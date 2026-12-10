@@ -400,3 +400,5 @@ git checkout v1.0-legacy
 ## License
 
 MIT.
+
+**Made by [ssrjkk](https://github.com/ssrjkk).**

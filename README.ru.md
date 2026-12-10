@@ -72,3 +72,5 @@ make ci
 ## Лицензия
 
 MIT — см. [LICENSE](LICENSE).
+
+**Сделано [ssrjkk](https://github.com/ssrjkk).**
