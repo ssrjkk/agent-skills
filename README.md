@@ -110,7 +110,7 @@ Frontmatter is strictly validated for cross-agent portability in CI
 | Total skills | **120** |
 | Russian translations | **120 (100%)** |
 | Domains | **20** |
-| Quality score | **97.5% avg (min 97.0)** |
+| Quality gate | **90% minimum for every skill** ([CI](https://github.com/ssrjkk/agent-skills/actions/workflows/validate.yml)) |
 | Test coverage | **93%** (CI gate: `--cov-fail-under=90`) |
 | License | MIT |
 
