@@ -158,21 +158,25 @@ class SkillSet:
         return sum(1 for s in self.skills if s.ru_path)
 
 
+_FRONTMATTER_DELIMITER = re.compile(r"^---[ \t]*\r?$", re.MULTILINE)
+
+
 def parse_frontmatter(content: str) -> tuple[dict[str, Any] | None, str, bool]:
     """Split a SKILL.md file into (frontmatter dict, body, ok).
 
-    Handles both ``---`` delimiters (opening/closing) regardless of whether
-    the file uses LF or CRLF line endings. Missing/empty frontmatter is not
-    an error at this level - callers decide how to react.
+    Delimiters are standalone lines using LF or CRLF. Hyphens inside YAML
+    values are part of the metadata. Missing/empty frontmatter is not an
+    error at this level - callers decide how to react.
     """
     try:
-        if not content.startswith("---"):
+        opening = _FRONTMATTER_DELIMITER.match(content)
+        if opening is None:
             return None, content.strip(), False
-        end = content.find("---", 3)
-        if end < 0:
+        closing = _FRONTMATTER_DELIMITER.search(content, opening.end())
+        if closing is None:
             return None, content.strip(), False
-        front = content[3:end].strip()
-        body = content[end + 3 :].lstrip("\r\n")
+        front = content[opening.end():closing.start()].strip()
+        body = content[closing.end():].lstrip("\r\n")
         parsed = yaml.safe_load(front)
         if not isinstance(parsed, dict):
             return None, body, False
