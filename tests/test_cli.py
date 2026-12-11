@@ -53,6 +53,7 @@ class TestCliImport:
             capture_output=True, text=True, check=False
         )
         assert result.returncode == 0
+        assert result.stdout.count("Made by ssrjkk.") == 1
         for name in ("stats", "validate", "quality", "search", "catalog", "install", "stale"):
             assert name in result.stdout
 

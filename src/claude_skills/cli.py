@@ -64,7 +64,7 @@ def resolve_skills_dir(dir_value: str | None) -> str:
     return str(path)
 
 
-@click.group()
+@click.group(epilog="Made by ssrjkk.")
 def cli() -> None:
     """Claude Skills Library CLI v4.1.1 - Production Ready."""
     ensure_utf8_console()
