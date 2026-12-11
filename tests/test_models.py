@@ -111,6 +111,32 @@ class TestParseFrontmatter:
         assert fm["version"] == "1.0.0"
         assert body.startswith("## Section")
 
+    @pytest.mark.parametrize("newline", ["\n", "\r\n"])
+    def test_hyphens_inside_yaml_values_are_not_the_closing_delimiter(self, newline: str):
+        content = newline.join([
+            "---",
+            'description: "Compare one --- two"',
+            "name: yaml-example",
+            "notes: |",
+            "  ---",
+            "  Metadata line",
+            "---",
+            "# Body",
+        ])
+        fm, body, ok = parse_frontmatter(content)
+        assert ok
+        assert fm is not None
+        assert fm["description"] == "Compare one --- two"
+        assert fm["name"] == "yaml-example"
+        assert fm["notes"] == "---\nMetadata line"
+        assert body == "# Body"
+
+    def test_delimiters_with_extra_text_do_not_form_frontmatter(self):
+        for content in ("--- not a delimiter\nname: test\n---", "---\nname: test\n--- still body"):
+            fm, _body, ok = parse_frontmatter(content)
+            assert not ok
+            assert fm is None
+
     def test_missing_frontmatter(self):
         fm, _body, ok = parse_frontmatter("Just text without frontmatter")
         assert not ok
