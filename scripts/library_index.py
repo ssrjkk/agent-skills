@@ -128,6 +128,11 @@ def collect(root: Path, output: Path, skills: list[dict], tracks: list[dict],
     rows.append(_row("practice", "ml-eval", "ai", _text(*(ml[lang]["title"] for lang in LANGS)),
                      _text(*(ml[lang]["intro"] for lang in LANGS)), {"en": "ml-eval.html", "ru": "ml-eval.ru.html"},
                      level="beginner", tags=["MAE", "evaluation", "regression", "ошибка", "оценка моделей"]))
+    web3 = json.loads((root / "academy/web3-receipts.json").read_text(encoding="utf-8"))
+    rows.append(_row("practice", "web3-receipts", "blockchain", _text(*(web3[lang]["title"] for lang in LANGS)),
+                     _text(*(web3[lang]["intro"] for lang in LANGS)),
+                     {"en": "web3-receipts.html", "ru": "web3-receipts.ru.html"}, level="beginner",
+                     tags=["Ethereum", "receipt", "status", "квитанция", "транзакция"]))
     rows.extend(_editorial(root))
     order = ["practice", "course", "video", "roadmap", "guide", "reference", "conveyor", "skill"]
     rows.sort(key=lambda r: (order.index(r["kind"]), r["id"]))

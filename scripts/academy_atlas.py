@@ -10,7 +10,7 @@ LANGUAGES = ("en", "ru")
 TRACKS = {
     "qa": ("practice", "qa-path{suffix}.html"),
     "ai": ("practice", "ml-eval{suffix}.html"),
-    "web3": ("roadmap", "../roadmaps/blockchain.html"),
+    "web3": ("practice", "web3-receipts{suffix}.html"),
     "devops": ("roadmap", "../roadmaps/devops.html"),
 }
 

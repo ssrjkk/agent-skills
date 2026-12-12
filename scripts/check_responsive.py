@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import functools
+import sys
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -24,36 +25,10 @@ def verify_academy_download(page, lang: str) -> None:
     assert f"| 3{separator}001 ₽ | 0 ₽ | 0 ₽ |" in report
 
 
-def verify_ml_practice(page) -> None:
-    form = page.locator("[data-ml-exercise]")
-    submit = form.locator('button[type="submit"]')
-    status = form.locator("[data-ml-result]")
-    solution = page.locator("[data-ml-solution]")
-    submit.click()
-    expect(status).to_have_attribute("data-state", "missing")
-    form.locator('input[value="b"]').check()
-    form.locator('input[name="mae-a"]').fill("1e0")
-    form.locator('input[name="mae-b"]').fill("3")
-    submit.click()
-    expect(status).to_have_attribute("data-state", "missing")
-    form.locator('input[name="mae-a"]').fill("2")
-    submit.click()
-    expect(status).to_have_attribute("data-state", "calculation")
-    form.locator('input[name="mae-a"]').fill("1")
-    submit.click()
-    expect(status).to_have_attribute("data-state", "selection")
-    expect(solution).to_be_hidden()
-    form.locator('input[value="a"]').check()
-    submit.click()
-    expect(status).to_have_attribute("data-state", "correct")
-    expect(solution).to_contain_text("(2 + 3 + 4) ÷ 3 = 3")
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    form.locator('input[name="mae-b"]').fill("4")
-    expect(status).to_be_empty()
-    expect(solution).to_be_hidden()
-
-
 def main() -> None:
+    sys.path.insert(0, str(ROOT))
+    from tests.browser_cases import verify_ml_practice, verify_web3_practice
+
     docs = ROOT / "docs"
     pages = [str(page.relative_to(docs)).replace("\\", "/") for page in sorted(docs.rglob("*.html"))]
     handler = functools.partial(SimpleHTTPRequestHandler, directory=str(docs))
@@ -112,6 +87,8 @@ def main() -> None:
                             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                         if path in ("academy/ml-eval.html", "academy/ml-eval.ru.html"):
                             verify_ml_practice(page)
+                        if path in ("academy/web3-receipts.html", "academy/web3-receipts.ru.html"):
+                            verify_web3_practice(page)
                         if path == "academy/qa-design.ru.html":
                             page.locator("button[type=submit]").click()
                             expect(page.locator("#design-status")).to_contain_text("ровно шесть")

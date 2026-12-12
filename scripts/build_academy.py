@@ -9,6 +9,7 @@ from pathlib import Path
 from scripts.academy_atlas import atlas_html, read_atlas, shell_header
 from scripts.academy_ml import build_ml_practice
 from scripts.academy_qa_path import build_qa_path
+from scripts.academy_web3 import build_web3_practice
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://ssrjkk.github.io/agent-skills/"
@@ -222,4 +223,5 @@ def build_academy(output: Path, source: Path = ROOT) -> bool:
         content = atlas_html(atlas, lang, course["id"], course["version"], api_id, api_version, third_key)
         (dest / filename).write_text(content, encoding="utf-8")
     build_ml_practice(dest, source, atlas)
+    build_web3_practice(dest, source, atlas)
     return True

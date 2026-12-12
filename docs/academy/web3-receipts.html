@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-fixed-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A submitted transaction is not necessarily a successful one. Read three simulated Ethereum records and classify the outcome of each.">
+  <meta name="theme-color" content="#080b10">
+  <title>Read a transaction receipt · Agent Skills Academy</title>
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/academy/web3-receipts.html">
+  <link rel="alternate" hreflang="en" href="https://ssrjkk.github.io/agent-skills/academy/web3-receipts.html">
+  <link rel="alternate" hreflang="ru" href="https://ssrjkk.github.io/agent-skills/academy/web3-receipts.ru.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="academy.css">
+  <script src="../site.js" defer></script>
+  <script src="web3-receipts.js" defer></script>
+</head>
+<body class="ac-body">
+  <a class="skip-link" href="#qa-main">Read a transaction receipt</a>
+  <header class="ac-mast">
+    <a class="ac-brand" href="index.html">
+      <svg aria-hidden="true" viewBox="0 0 32 32" width="30" height="30" fill="none">
+        <path d="M6 10l10 4 10-4M6 16l10 4 10-4M6 22l10 4 10-4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span>Agent Skills <strong>Academy</strong></span>
+    </a>
+    <nav aria-label="Academy navigation">
+      <a href="library.html">Library</a>
+      <a href="index.html#atlas">Skill map</a>
+      <a href="qa-path.html">QA practice</a>
+      <a href="web3-receipts.ru.html" hreflang="ru" lang="ru" aria-label="Open Russian version">RU</a>
+    </nav>
+  </header>
+  <main class="ac-shell" id="qa-main">
+    <header class="ac-hero">
+      <p class="ac-kicker">WEB3 · PRACTICE 01</p>
+      <h1>Read a transaction receipt</h1>
+      <p class="ac-lede">A submitted transaction is not necessarily a successful one. Read three simulated Ethereum records and classify the outcome of each.</p>
+    </header>
+    <section class="ac-workbench">
+      <aside class="ac-sidebar">
+        <p>No receipt: inclusion is not verified. Receipt status 0: included, but execution failed. Status 1: included and executed successfully.</p>
+        <p>A successful receipt does not by itself establish finality or prove that a particular transfer occurred. No wallet, network connection or funds are needed here.</p>
+        <p><a href="index.html#atlas-web3">← Back to the skill map</a></p>
+        <p><a href="../roadmaps/blockchain.html">Web3 roadmap →</a></p>
+        <a href="https://ethereum.org/developers/docs/apis/json-rpc/#eth_gettransactionreceipt"><code>eth_getTransactionReceipt</code> ↗</a>
+      </aside>
+      <div class="ac-case">
+        <table class="ml-data">
+          <thead><tr><th scope="col">Record</th><th scope="col">Block</th><th scope="col">Status</th></tr></thead>
+          <tbody><tr><th scope="row">01</th><td>—</td><td>—</td></tr><tr><th scope="row">02</th><td>4201</td><td>0</td></tr><tr><th scope="row">03</th><td>4202</td><td>1</td></tr></tbody>
+        </table>
+        <form hidden class="ml-form" data-receipt-exercise data-messages="{&quot;missing&quot;: &quot;Choose an outcome for each of the three records.&quot;, &quot;wrong&quot;: &quot;At least one outcome does not match the receipt. Check the difference between no receipt and a receipt with status 0.&quot;, &quot;correct&quot;: &quot;Correct. You distinguished an unverified inclusion from failed and successful execution.&quot;}">
+          <div class="receipt-inputs"><label>Record 01<select name="record-01" data-outcome="unverified"><option value="">Not checked</option><option value="unverified">Inclusion unverified</option><option value="failed">Execution failed</option><option value="success">Execution succeeded</option></select></label><label>Record 02<select name="record-02" data-outcome="failed"><option value="">Not checked</option><option value="unverified">Inclusion unverified</option><option value="failed">Execution failed</option><option value="success">Execution succeeded</option></select></label><label>Record 03<select name="record-03" data-outcome="success"><option value="">Not checked</option><option value="unverified">Inclusion unverified</option><option value="failed">Execution failed</option><option value="success">Execution succeeded</option></select></label></div>
+          <button type="submit" class="ac-button">Check all three</button>
+          <p data-receipt-result role="status"></p>
+        </form>
+        <details data-receipt-solution>
+          <summary>Why these outcomes?</summary>
+          <ol><li><strong>01.</strong> No receipt was returned. That can mean pending, dropped or unknown; it does not prove failure.</li><li><strong>02.</strong> The receipt has status 0. Inclusion in a block does not make the execution successful.</li><li><strong>03.</strong> The receipt has status 1. That reports successful execution, not finality.</li></ol>
+        </details>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
