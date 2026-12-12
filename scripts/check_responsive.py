@@ -175,6 +175,14 @@ def main() -> None:
                             assert page.locator("html").get_attribute("lang") == "en"
                             assert page.locator(".ac-download").is_visible()
                             verify_academy_download(page, "en")
+                        if path == "academy/qa-lab.ru.html" and width == 390:
+                            expect(page.locator("html")).to_have_attribute("lang", "ru")
+                            for filename in ("delivery.py", "check_delivery.py"):
+                                with page.expect_download() as downloaded:
+                                    page.locator(f'a[download][href="qa-delivery-lab/{filename}"]').click()
+                                assert downloaded.value.suggested_filename == filename
+                                assert downloaded.value.path().read_bytes() == (docs / "academy" / "qa-delivery-lab" / filename).read_bytes()
+                            expect(page.locator("main code").first).to_have_text("python check_delivery.py --report before.json")
                         if path == "academy/qa-api.ru.html":
                             page.locator("#api-expected").fill("299")
                             page.locator("button[type=submit]").click()

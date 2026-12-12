@@ -8,6 +8,7 @@ from pathlib import Path
 
 from scripts.academy_atlas import atlas_html, read_atlas, shell_header
 from scripts.academy_ml import build_ml_practice
+from scripts.academy_qa_lab import build_qa_lab
 from scripts.academy_qa_path import build_qa_path
 from scripts.academy_web3 import build_web3_practice
 
@@ -194,6 +195,7 @@ def build_api_practice(destination: Path, source: Path, course: dict, atlas: dic
         <div id="api-results" class="ac-api-results"></div>
         <pre><code>assert response["shipping_rub"] == expected_rub</code></pre>
         <p><a href="qa-design{suffix}.html">{'Следующая практика: тест-дизайн' if lang == 'ru' else 'Next practice: test design'} →</a></p>
+        <p><a href="qa-lab{suffix}.html">{'Запусти свои тесты: локальная QA-лаборатория' if lang == 'ru' else 'Run your own tests in the local QA lab'} →</a></p>
         <a href="https://github.com/ssrjkk/qualix/blob/4b095ef1109e707256c86a305596e746330f2725/tests/conftest.py">{d['resource']} ↗</a>
       </div>
     </section>
@@ -224,6 +226,7 @@ def build_academy(output: Path, source: Path = ROOT) -> bool:
         filename = "index.html" if lang == "en" else "index.ru.html"
         content = atlas_html(atlas, lang, course["id"], course["version"], api_id, api_version, third_key)
         (dest / filename).write_text(content, encoding="utf-8")
+    build_qa_lab(dest, source, atlas)
     build_ml_practice(dest, source, atlas)
     build_web3_practice(dest, source, atlas)
     return True
