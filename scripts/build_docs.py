@@ -699,7 +699,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
 
     html_doc = page_head(
         f"Agent Skills Library — {meta['total_skills']} curated bilingual skills",
-        f"{meta['total_skills']} curated bilingual (EN + RU) skills in the universal Agent Skills format for Claude Code, OpenCode, Cursor, Windsurf and every LLM/GLM agent.",
+        f"{meta['total_skills']} curated bilingual (EN + RU) skills in the universal Agent Skills format for Claude Code, OpenCode, Cursor, Windsurf and other tools that support the Agent Skills format.",
         BASE,
         '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Agent Skills Library","url":"' + BASE + '"}</script>',
         css_path="style.css",
@@ -708,7 +708,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     <header class="hero reveal in">
       <div class="hero-badge pulse">● Universal Agent Skills Format · EN + RU</div>
       <h1>Agent Skills <span class="gradient">Library</span></h1>
-      <p class="hero-sub" data-i18n="hero_sub" data-i18n-html>Curated bilingual skills for <strong>Claude Code, OpenCode, Cursor, Windsurf</strong> and every Agent Skills–compatible agent. Pick a skill → copy the path → ship.</p>
+      <p class="hero-sub" data-i18n="hero_sub" data-i18n-html>Find reusable instructions for <strong>Claude Code, OpenCode, Cursor, Windsurf</strong> and other tools that support the Agent Skills format. Open a skill to read its instructions or copy its path.</p>
       <div class="hero-models">Models: {models_badges}</div>
       <div class="hero-cta">
         <a class="btn-primary shine" href="#catalog" data-i18n="browse">Browse skills ↓</a>
@@ -1341,6 +1341,7 @@ def build_style_css(output_dir: Path) -> None:
   --border:rgba(125,255,74,.14);--radius:4px;
   --font:'JetBrains Mono','Consolas','Menlo',monospace;
   --mono:'JetBrains Mono','Consolas','Menlo',monospace;
+  --reading:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   --grid:linear-gradient(rgba(125,255,74,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(125,255,74,.03) 1px,transparent 1px);
   --accent-grad:linear-gradient(135deg,#7dff4a,#00ffd1);
   --glow:0 0 22px rgba(125,255,74,.22);
@@ -1412,7 +1413,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 }
 .hero h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:700;letter-spacing:-.01em;line-height:1.15}
 .hero h1 .gradient{color:var(--accent)}
-.hero-sub{max-width:640px;margin:.9rem auto 1.2rem;color:var(--muted);font-size:1rem}
+.hero-sub{max-width:62ch;margin:.9rem auto 1.2rem;color:var(--text);font:400 1rem/1.6 var(--reading)}
 .hero-models{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}
 .model-badge{
   padding:.18rem .6rem;font-size:.72rem;border:1px solid var(--border);color:var(--muted);background:var(--card);
@@ -1516,7 +1517,7 @@ a.glass-chip:hover{border-color:var(--accent);color:var(--accent);transform:tran
 .card-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .card-name{font-family:var(--mono);font-weight:700;font-size:.9rem;color:var(--accent);min-width:0;overflow-wrap:anywhere}
 .card-name::before{content:"$ ";opacity:.5}
-.card-desc{color:var(--muted);font-size:.78rem;margin:.5rem 0 .5rem;line-height:1.5}
+.card-desc{color:var(--text);font:400 .875rem/1.55 var(--reading);margin:.5rem 0}
 .card-code{
   background:var(--bg2);border:1px solid var(--border);padding:.5rem .7rem;margin:0 0 .5rem;font-family:var(--mono);font-size:.66rem;line-height:1.4;overflow-x:auto;color:#9fc98f;
 }
@@ -1552,7 +1553,7 @@ footer a:hover{text-decoration:underline}
   display:inline-block;padding:.22rem .7rem;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;border:1px solid;
 }
 .skill-page-title{font-size:1.9rem;font-weight:700;letter-spacing:-.01em;margin:.8rem 0 .4rem}
-.skill-page-desc{color:var(--muted);font-size:.92rem;max-width:720px}
+.skill-page-desc{color:var(--text);font:400 1rem/1.6 var(--reading);max-width:68ch}
 .skill-page-meta{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0;font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
 .skill-page-meta strong{color:var(--accent);font-family:var(--mono)}
 .skill-page-actions{display:flex;gap:.7rem;margin:1rem 0}
@@ -1560,15 +1561,16 @@ footer a:hover{text-decoration:underline}
 .page-nav{display:flex;justify-content:space-between;gap:1rem;margin:1.2rem 0}
 .page-nav-link{color:var(--accent);text-decoration:none;font-size:.82rem}
 .page-nav-link:hover{text-decoration:underline}
-.skill-page-body{overflow-wrap:anywhere}
+.skill-page-body{font-family:var(--reading);line-height:1.65;overflow-wrap:anywhere}
+.skill-page-body code,.skill-page-body pre,.skill-page-body kbd{font-family:var(--mono)}
 .skill-page-body h1{font-size:1.4rem;margin:1.4rem 0 .6rem}
 .skill-page-body h2{font-size:1.15rem;margin:1.3rem 0 .5rem;letter-spacing:.01em}
 .skill-page-body h3{font-size:1rem;margin:1.1rem 0 .5rem}
-.skill-page-body p{margin:.5rem 0;color:var(--text);font-size:.88rem}
+.skill-page-body p{margin:.55rem 0;color:var(--text);font-size:1rem}
 .skill-page-body ul{margin:.5rem 0 .5rem 1.2rem}
-.skill-page-body li{margin:.25rem 0;font-size:.88rem}
+.skill-page-body li{margin:.25rem 0;font-size:1rem}
 .skill-page-body blockquote{border-left:2px solid var(--accent);padding-left:.9rem;color:var(--muted);margin:.8rem 0}
-.skill-page-body .ordered{margin:.3rem 0;color:var(--text);font-size:.88rem}
+.skill-page-body .ordered{margin:.3rem 0;color:var(--text);font-size:1rem}
 .codeblock{position:relative;margin:1rem 0;background:var(--bg2);border:1px solid var(--border);overflow:hidden;border-radius:var(--radius)}
 .code{display:block;padding:.9rem;overflow-x:auto;font-family:var(--mono);font-size:.74rem;line-height:1.5;color:var(--text)}
 .code-copy{position:absolute;top:.4rem;right:.4rem;font-size:.62rem;padding:.2rem .5rem}
@@ -1688,7 +1690,7 @@ body[data-theme="light"] .tab-btn.active{background:linear-gradient(135deg,rgba(
 .rm-timeline{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem;margin-top:1.1rem}
 .rm-stage{min-width:0;border:1px dashed var(--border);border-left:3px solid var(--accent);border-radius:6px;padding:.8rem 1rem;background:var(--bg2)}
 .rm-stage h3{font-size:.85rem;display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}
-.rm-stage p{color:var(--muted);font-size:.78rem;margin-top:.25rem;overflow-wrap:anywhere}
+.rm-stage p{color:var(--text);font:400 .875rem/1.55 var(--reading);margin-top:.25rem;overflow-wrap:anywhere}
 .rm-note{margin-top:1rem;color:var(--muted);font-size:.78rem;text-align:center}
 .roadmaps-teaser .rm-detail{text-align:left}
 .roadmaps-teaser .rm-stage li{text-align:left}
@@ -1696,7 +1698,7 @@ body[data-theme="light"] .tab-btn.active{background:linear-gradient(135deg,rgba(
 .live-pill.big{font-size:.68rem;padding:.2rem .7rem}
 .rm-detail-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
 .rm-stage ul{margin:.45rem 0 .1rem 1.1rem;color:var(--muted);font-size:.78rem}
-.rm-stage li{margin:.2rem 0}
+.rm-stage li{margin:.2rem 0;font:400 .875rem/1.55 var(--reading)}
 .rm-related{margin-top:1.2rem}
 .rm-related h3{font-size:.85rem;margin-bottom:.5rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .rm-chips{display:flex;flex-wrap:wrap;gap:.45rem}
@@ -1713,8 +1715,8 @@ body[data-theme="light"] .tab-btn.active{background:linear-gradient(135deg,rgba(
 .guide-card:hover::after{opacity:1;transform:none}
 .guide-card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:var(--glow)}
 .guide-num{font-family:var(--mono);font-weight:700;font-size:.72rem;letter-spacing:.12em;background:var(--accent-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.guide-card-title{font-weight:700;font-size:.88rem;line-height:1.35;overflow-wrap:anywhere}
-.guide-card-excerpt{color:var(--muted);font-size:.74rem;line-height:1.45;overflow-wrap:anywhere}
+.guide-card-title{font:700 .95rem/1.35 var(--reading);overflow-wrap:anywhere}
+.guide-card-excerpt{color:var(--text);font:400 .875rem/1.55 var(--reading);overflow-wrap:anywhere}
 .guide-card-meta{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:.4rem}
 .guide-words{font-size:.66rem;color:var(--muted);font-family:var(--mono)}
 .prompt-block{margin:1.1rem 0;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg2);overflow:hidden;min-width:0}

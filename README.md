@@ -22,6 +22,7 @@
 <p align="center">Works with Claude Code, OpenCode, Cursor, Windsurf and every Agent Skills-compatible tool</p>
 
   <a href="https://ssrjkk.github.io/agent-skills/">Live Catalog Site</a> ·
+  <a href="https://ssrjkk.github.io/agent-skills/academy/">Academy</a> ·
   <a href="https://github.com/ssrjkk/agent-skills/releases">Releases</a> ·
   <a href="https://github.com/ssrjkk/agent-skills/issues">Issues</a> ·
   <a href="https://github.com/ssrjkk/agent-skills/discussions">Discussions</a> ·
@@ -312,12 +313,7 @@ Every skill is scored on 5 dimensions:
 
 ## Author
 
-**ssrjkk** — creator & maintainer
-
-  <a href="https://github.com/ssrjkk"></a>
-  <a href="https://t.me/ssrjkk_bot"></a>
-  <a href="https://t.me/ssrjkk"></a>
-  <a href="mailto:ray013lefe@gmail.com"></a>
+Made and maintained by [ssrjkk](https://github.com/ssrjkk).
 
 ## For Contributors
 

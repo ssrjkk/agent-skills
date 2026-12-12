@@ -70,6 +70,7 @@ make ci
 ## Документация
 
 - [Каталог](https://ssrjkk.github.io/agent-skills/)
+- [Academy: практики QA, AI/ML и Web3](https://ssrjkk.github.io/agent-skills/academy/index.ru.html)
 - [Реестр JSON](https://ssrjkk.github.io/agent-skills/skills_catalog.json)
 - [IT Roadmaps](https://ssrjkk.github.io/agent-skills/roadmaps.html)
 - [Руководства](https://ssrjkk.github.io/agent-skills/guides.html)
@@ -79,3 +80,5 @@ make ci
 ## Лицензия
 
 MIT — см. [LICENSE](LICENSE).
+
+Автор и разработчик: [ssrjkk](https://github.com/ssrjkk).
