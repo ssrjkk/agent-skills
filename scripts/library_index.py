@@ -157,6 +157,12 @@ def collect(root: Path, output: Path, skills: list[dict], tracks: list[dict],
                      _text(*(capstone[lang]["intro"] for lang in LANGS)),
                      {"en": "ml-threshold-capstone.html", "ru": "ml-threshold-capstone.ru.html"},
                      level="intermediate", tags=["threshold", "capacity", "порог", "валидация"]))
+    ledger = json.loads((root / "academy/web3-reconciliation-capstone.json").read_text(encoding="utf-8"))
+    rows.append(_row("practice", "web3-reconciliation-capstone", "blockchain",
+                     _text(*(ledger[lang]["title"] for lang in LANGS)),
+                     _text(*(ledger[lang]["intro"] for lang in LANGS)),
+                     {"en": "web3-reconciliation-capstone.html", "ru": "web3-reconciliation-capstone.ru.html"},
+                     level="intermediate", tags=["reconciliation", "event journal", "сверка", "журнал событий"]))
     rows.extend(_editorial(root))
     order = ["practice", "course", "video", "roadmap", "guide", "reference", "conveyor", "skill"]
     rows.sort(key=lambda r: (order.index(r["kind"]), r["id"]))

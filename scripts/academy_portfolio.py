@@ -41,6 +41,7 @@ LABS = (
     ("ml-evaluation-lab", "ML: data leakage", "ML: утечка данных"),
     ("ml-threshold-capstone", "ML: decision threshold", "ML: порог решения"),
     ("web3-finality-lab", "Web3: receipts and finality", "Web3: квитанции и финальность"),
+    ("web3-reconciliation-capstone", "Web3: event reconciliation", "Web3: сверка событий"),
 )
 
 

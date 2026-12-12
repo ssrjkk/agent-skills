@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "fixture": "training-event-ledger-v1",
+  "before_fork": {
+    "canonical": {"10": "lab-a10", "11": "lab-a11"},
+    "events": [
+      {"id": "opening", "height": 10, "block_hash": "lab-a10", "account": "demo-blue", "delta": 10},
+      {"id": "correction", "height": 11, "block_hash": "lab-a11", "account": "demo-blue", "delta": -4}
+    ]
+  },
+  "after_fork": {
+    "canonical": {"10": "lab-a10", "11": "lab-b11", "12": "lab-b12"},
+    "events": [
+      {"id": "opening", "height": 10, "block_hash": "lab-a10", "account": "demo-blue", "delta": 10},
+      {"id": "correction", "height": 11, "block_hash": "lab-a11", "account": "demo-blue", "delta": -4},
+      {"id": "replacement", "height": 11, "block_hash": "lab-b11", "account": "demo-blue", "delta": 3},
+      {"id": "replacement", "height": 11, "block_hash": "lab-b11", "account": "demo-blue", "delta": 3},
+      {"id": "move-out", "height": 12, "block_hash": "lab-b12", "account": "demo-blue", "delta": -2},
+      {"id": "move-in", "height": 12, "block_hash": "lab-b12", "account": "demo-gold", "delta": 2}
+    ]
+  }
+}

@@ -42,6 +42,9 @@ def build_offline_assignment(
         if slug == "ml-evaluation-lab":
             label = "Дальше: итоговый ML-проект" if lang == "ru" else "Next: ML capstone"
             next_step = f'<p><a href="ml-threshold-capstone{tail}.html">{label} →</a></p>'
+        if slug == "web3-finality-lab":
+            label = "Дальше: итоговый Web3-проект" if lang == "ru" else "Next: Web3 capstone"
+            next_step = f'<p><a href="web3-reconciliation-capstone{tail}.html">{label} →</a></p>'
         page = f"""<!doctype html>
 <html lang="{lang}" data-fixed-lang="{lang}">
 <head>
@@ -140,4 +143,13 @@ def build_ml_threshold_capstone(dest: Path, source: Path, atlas: dict) -> None:
         archive_name="ml-threshold-v1.zip", back_slug="ml-evaluation-lab",
         learner_files=("README.md", "README.ru.md", "run_lab.py", "validation.csv", "holdout.csv"),
         commands=("python run_lab.py", "python run_lab.py --threshold YOUR_CHOICE --evidence ml-threshold.json"),
+    )
+
+
+def build_web3_reconciliation_capstone(dest: Path, source: Path, atlas: dict) -> None:
+    build_offline_assignment(
+        dest, source, atlas, slug="web3-reconciliation-capstone", folder="web3-reconciliation",
+        archive_name="web3-reconciliation-v1.zip", back_slug="web3-finality-lab",
+        learner_files=("README.md", "README.ru.md", "fixtures.json", "checks.py", "reconcile.py", "run_lab.py"),
+        commands=("python run_lab.py --evidence evidence-before.json", "python run_lab.py --evidence evidence-after.json"),
     )

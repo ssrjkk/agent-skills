@@ -231,6 +231,7 @@ def main() -> None:
                             "academy/ml-evaluation-lab.ru.html": "ml-evaluation-v1.zip",
                             "academy/ml-threshold-capstone.ru.html": "ml-threshold-v1.zip",
                             "academy/web3-finality-lab.ru.html": "web3-finality-v1.zip",
+                            "academy/web3-reconciliation-capstone.ru.html": "web3-reconciliation-v1.zip",
                             "academy/qualix-contract-lab.ru.html": "qualix-contract-v1.zip",
                         }.get(path)
                         if archive and width == 390:

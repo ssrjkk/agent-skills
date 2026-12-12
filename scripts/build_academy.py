@@ -14,6 +14,7 @@ from scripts.academy_offline_assignments import (
     build_qa_capstone,
     build_qualix_lab,
     build_web3_finality_lab,
+    build_web3_reconciliation_capstone,
 )
 from scripts.academy_portfolio import build_portfolio
 from scripts.academy_qa_lab import build_qa_lab
@@ -242,5 +243,6 @@ def build_academy(output: Path, source: Path = ROOT) -> bool:
     build_ml_threshold_capstone(dest, source, atlas)
     build_web3_practice(dest, source, atlas)
     build_web3_finality_lab(dest, source, atlas)
+    build_web3_reconciliation_capstone(dest, source, atlas)
     build_portfolio(dest, source, atlas)
     return True

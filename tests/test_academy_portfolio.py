@@ -43,6 +43,7 @@ def test_shipped_portfolio_accepts_real_evidence_and_rejects_inconsistent_report
         ("ml-evaluation", ("--seed", "7"), 0),
         ("ml-threshold", ("--threshold", "50"), 0),
         ("web3-finality", ("--answers", str(answers)), 0),
+        ("web3-reconciliation", (), 1),
     ]
     reports = []
     for idx, (lab, args, expected) in enumerate(cases):
@@ -63,18 +64,21 @@ const reports = JSON.parse(readFileSync(0, "utf8"));
 reports[0].checks[0].id = "PRIVATE_NAME_123";
 reports[2].errors[0] = "PRIVATE_NAME_123";
 const rows = reports.map(summarize);
-assert.deepEqual(rows.map(row => row.id), ["qa","qa","qualix","ml","ml-threshold","web3"]);
+assert.deepEqual(rows.map(row => row.id), ["qa","qa","qualix","ml","ml-threshold","web3","web3-ledger"]);
 assert.equal(rows[2].errors, 3);
 assert.equal(rows[3].baseline, 10);
 assert.equal(rows[3].valid, 13);
 assert.equal(rows[3].leaked, 20);
 assert.equal(rows[4].reviews, 6);
 assert.equal(rows[5].passed, 5);
+assert.equal(rows[6].passed, 1);
+assert.equal(rows[6].total, 4);
 assert.throws(() => summarize({...reports[0], passed: false}));
 assert.throws(() => summarize({...reports[2], valid: true}));
 assert.throws(() => summarize({...reports[5], checks: reports[5].checks.slice(1)}));
 assert.throws(() => summarize({...reports[3], test_count: 21}));
 assert.throws(() => summarize({...reports[4], holdout_budget_met: true}));
+assert.throws(() => summarize({...reports[6], passed: true}));
 assert.throws(() => summarize({format: "agent-skills-academy-progress", version: 1}));
 for (const ru of [true, false]) {
   const output = markdown(rows, ru);
