@@ -24,7 +24,7 @@ python scripts/margins_benchmark.py --cases lean-cases.json --output fixture-rep
 
 ## Local model pilot / Локальная модель
 
-A [three-arm local Qwen3 pilot](margins/LOCAL-PILOT.md) is available with a raw report and reproduction command. It measures real local inference, not the original Caveman proxy, warm caching, a complete agent loop or provider billing. It does not close the four-arm comparison below.
+A [three-arm local Qwen3 pilot](margins/LOCAL-PILOT.md) is available with a raw report and reproduction command. It measures real local inference, not the original Caveman proxy, warm caching, a complete agent loop or provider billing. It does not close the four-arm comparison below. A second [local four-arm cache pilot](margins/CACHE-PILOT.md) includes the actual pinned Caveman proxy, which forwarded the fixture unchanged; it still does not represent a provider or multi-turn benchmark.
 
 [Локальный пилот на Qwen3](margins/LOCAL-PILOT.md) содержит реальные замеры и команду воспроизведения. Он не заменяет сравнение четырёх полных конфигураций.
 
