@@ -1,4 +1,4 @@
-// Read-only simulation. No wallet APIs, RPC, storage or transactions.
+// Read-only simulation. No wallet APIs, RPC or transactions. Only a local completion marker is saved.
 (() => {
   'use strict';
   const form = document.querySelector('[data-receipt-exercise]');
@@ -24,6 +24,10 @@
     result.textContent = messages[state];
     solution.hidden = state !== 'correct';
     solution.open = state === 'correct';
+    if (state === 'correct') {
+      try { window.localStorage.setItem('agent-skills:academy:web3-receipts-01-v1', 'verified'); }
+      catch (_) { /* Feedback and the solution still work without storage. */ }
+    }
   });
   reset();
   form.hidden = false;

@@ -26,17 +26,35 @@
   const section = document.querySelector("[data-case-one]");
   const start = document.querySelector("[data-atlas-start]");
   if (!section || !start) return;
-  try {
-    const prefix = "agent-skills:academy:";
-    const completed = [section.dataset.caseOne, section.dataset.caseTwo, section.dataset.caseThree]
-      .map(key => window.localStorage.getItem(prefix + key) === "verified");
-    const count = completed.filter(Boolean).length;
-    section.querySelector("[data-progress-count]").textContent = count + " / " + completed.length;
-    section.querySelector("progress").value = count;
-    if (count) {
+  const milestones = document.querySelector("[data-milestones]");
+  const prefix = "agent-skills:academy:";
+  function updateProgress() {
+    try {
+      const has = key => window.localStorage.getItem(prefix + key) === "verified";
+      const completed = [section.dataset.caseOne, section.dataset.caseTwo, section.dataset.caseThree].map(has);
+      const count = completed.filter(Boolean).length;
+      section.querySelector("[data-progress-count]").textContent = count + " / " + completed.length;
+      section.querySelector("progress").value = count;
       const next = completed.indexOf(false);
-      start.href = next < 0 ? start.dataset.third : [start.dataset.first, start.dataset.next, start.dataset.third][next];
-      start.textContent = (next < 0 ? start.dataset.revisit : start.dataset.continue) + " →";
-    }
-  } catch (_) { /* The start link and the map still work without storage. */ }
+      start.href = !count ? start.dataset.path : next < 0 ? start.dataset.third
+        : [start.dataset.first, start.dataset.next, start.dataset.third][next];
+      start.textContent = (!count ? start.dataset.start : next < 0 ? start.dataset.revisit : start.dataset.continue) + " →";
+      if (!milestones) return;
+      const units = new Set();
+      for (const badge of milestones.querySelectorAll("[data-milestone]")) {
+        const keys = badge.dataset.keys.trim().split(/\s+/);
+        keys.forEach(key => units.add(key));
+        const earned = keys.length > 0 && keys.every(has);
+        badge.dataset.earned = String(earned);
+        badge.querySelector("[data-badge-status]").textContent = earned ? milestones.dataset.earned : milestones.dataset.unearned;
+      }
+      milestones.querySelector("[data-total-count]").textContent = Array.from(units).filter(has).length + " / " + units.size;
+      milestones.hidden = false;
+    } catch (_) { if (milestones) milestones.hidden = true; }
+  }
+  updateProgress();
+  window.addEventListener("pageshow", updateProgress);
+  window.addEventListener("storage", event => {
+    if (!event.key || event.key.startsWith(prefix)) updateProgress();
+  });
 }());

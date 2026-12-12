@@ -27,7 +27,7 @@ def verify_academy_download(page, lang: str) -> None:
 
 def main() -> None:
     sys.path.insert(0, str(ROOT))
-    from tests.browser_cases import verify_ml_practice, verify_web3_practice
+    from tests.browser_cases import verify_academy_milestones, verify_ml_practice, verify_web3_practice
 
     docs = ROOT / "docs"
     pages = [str(page.relative_to(docs)).replace("\\", "/") for page in sorted(docs.rglob("*.html"))]
@@ -38,6 +38,11 @@ def main() -> None:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(headless=True)
             try:
+                milestone_page = browser.new_page(viewport={"width": 390, "height": 900})
+                try:
+                    verify_academy_milestones(milestone_page, f"http://127.0.0.1:{server.server_port}")
+                finally:
+                    milestone_page.close()
                 for width in (360, 390, 768, 1440):
                     page = browser.new_page(viewport={"width": width, "height": 900})
                     errors: list[str] = []

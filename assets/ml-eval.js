@@ -1,4 +1,4 @@
-// Static practice. Submissions are evaluated locally and never sent or stored.
+// Static practice. Submissions are evaluated locally. Only a completion marker is stored; answers are never sent or stored.
 (() => {
   'use strict';
   const form = document.querySelector('[data-ml-exercise]');
@@ -34,6 +34,10 @@
     result.textContent = messages[state];
     solution.hidden = state !== 'correct';
     solution.open = state === 'correct';
+    if (state === 'correct') {
+      try { window.localStorage.setItem('agent-skills:academy:ml-mae-01-v1', 'verified'); }
+      catch (_) { /* Feedback and the solution still work without storage. */ }
+    }
   });
   clearFeedback();
   form.hidden = false;

@@ -92,6 +92,11 @@ def test_atlas_routes_keep_roadmaps_distinct_from_interactive_practice(tmp_path)
     assert html.count("Только роадмап") == 2
     assert 'href="web3-receipts.ru.html"' in html
     assert 'href="qa-path.ru.html" data-atlas-start' in html
+    assert html.count("data-milestone data-keys=") == 3
+    assert 'data-total-count>0 / 5<' in html
+    assert 'data-keys="qa-checkout-01-v1 qa-shipping-api-02-v1 qa-quantity-boundaries-03-v1"' in html
+    assert 'data-keys="ml-mae-01-v1"' in html
+    assert 'data-keys="web3-receipts-01-v1"' in html
     assert 'href="index.ru.html#atlas"' in (dest / "qa-api.ru.html").read_text(encoding="utf-8")
 
 

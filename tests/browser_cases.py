@@ -53,3 +53,20 @@ def verify_web3_practice(page: Page) -> None:
     form.locator('select[name="record-03"]').select_option("failed")
     expect(status).to_be_empty()
     expect(solution).to_be_hidden()
+
+
+def verify_academy_milestones(page: Page, base: str) -> None:
+    """Exercise both newly tracked tracks in a fresh browser context."""
+    page.goto(f"{base}/academy/index.ru.html")
+    expect(page.locator("[data-total-count]")).to_have_text("0 / 5")
+    page.goto(f"{base}/academy/ml-eval.ru.html")
+    verify_ml_practice(page)
+    page.goto(f"{base}/academy/index.ru.html")
+    expect(page.locator("[data-total-count]")).to_have_text("1 / 5")
+    page.goto(f"{base}/academy/web3-receipts.html")
+    verify_web3_practice(page)
+    page.goto(f"{base}/academy/index.html")
+    expect(page.locator("[data-total-count]")).to_have_text("2 / 5")
+    expect(page.locator("[data-earned=true]")).to_have_count(2)
+    expect(page.locator("[data-progress-count]")).to_have_text("0 / 3")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

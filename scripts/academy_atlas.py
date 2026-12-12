@@ -30,7 +30,8 @@ def read_atlas(root: Path) -> dict:
     required = {
         "library", "map", "practice_nav", "nav_label", "switch", "edition", "title_line", "title_accent",
         "intro", "start", "browse", "map_title", "map_copy", "progress", "local", "continue", "revisit",
-        "checked", "practice", "roadmap", "open", "routes",
+        "checked", "practice", "roadmap", "open", "routes", "milestones", "all_checked",
+        "saved_badge", "locked_badge", "qa_badge", "ai_badge", "web3_badge",
     }
     for lang in LANGUAGES:
         d = data[lang]
@@ -114,7 +115,7 @@ def atlas_html(atlas: dict, lang: str, case_id: str, version: int, api_id: str, 
         <p class="atlas-lede">{tr('intro')}</p>
         <div class="atlas-actions">
           <a class="ac-button" href="qa-path{tail}.html" data-atlas-start data-first="qa{tail}.html" data-next="qa-api{tail}.html" data-third="qa-design{tail}.html"
-             data-continue="{tr('continue')}" data-revisit="{tr('revisit')}">{tr('start')} →</a>
+             data-path="qa-path{tail}.html" data-start="{tr('start')}" data-continue="{tr('continue')}" data-revisit="{tr('revisit')}">{tr('start')} →</a>
           <a href="#atlas">{tr('browse')} ↓</a>
         </div>
       </div>
@@ -125,6 +126,19 @@ def atlas_html(atlas: dict, lang: str, case_id: str, version: int, api_id: str, 
         <progress value="0" max="3" aria-labelledby="atlas-progress-title"></progress>
         <small>{tr('local')}</small>
       </section>
+    </section>
+    <section class="atlas-milestones" data-milestones hidden aria-labelledby="milestones-title"
+             data-earned="{tr('saved_badge')}" data-unearned="{tr('locked_badge')}">
+      <h2 id="milestones-title">{tr('milestones')}</h2>
+      <p><strong data-total-count>0 / 5</strong> {tr('all_checked')}. {tr('local')}</p>
+      <ul>
+        <li data-milestone data-keys="{escape(case_id)}-v{version} {escape(api_id)}-v{api_version} {escape(third_key)}">
+          <a href="qa-path{tail}.html">{tr('qa_badge')}</a><small data-badge-status>{tr('locked_badge')}</small></li>
+        <li data-milestone data-keys="ml-mae-01-v1">
+          <a href="ml-eval{tail}.html">{tr('ai_badge')}</a><small data-badge-status>{tr('locked_badge')}</small></li>
+        <li data-milestone data-keys="web3-receipts-01-v1">
+          <a href="web3-receipts{tail}.html">{tr('web3_badge')}</a><small data-badge-status>{tr('locked_badge')}</small></li>
+      </ul>
     </section>
     <section class="atlas-layout" id="atlas" aria-labelledby="atlas-map-title">
       <header><h2 id="atlas-map-title">{tr('map_title')}</h2><p>{tr('map_copy')}</p></header>
