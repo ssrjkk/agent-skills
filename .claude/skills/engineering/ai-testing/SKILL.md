@@ -21,7 +21,11 @@ Ask for candidate inputs and the reason each case matters. For this exercise the
 | Only quantities 1, 5, 10 | No | All already-valid values pass even if clamping is accidentally removed. |
 | Quantities 0, 1, 5, 10, 11 with independently checked outputs | Yes | They test both bounds and confirm that valid values are unchanged. |
 
-## Example
+## When to Use
+
+Use a model for brainstorming around a defined contract. If the spec and implementation disagree, ask the owner to resolve it instead of generating tests to enshrine the current behavior. For undocumented legacy code, distinguish characterization tests (what happens now) from acceptance tests (what should happen).
+
+## Examples
 
 Save as `test_quantity.py`, then run `python -m pytest -q test_quantity.py`. The two deliberately broken implementations are local, synthetic comparison fixtures. Replace them with relevant, isolated regressions when adapting this exercise.
 
@@ -64,6 +68,24 @@ def test_reviewed_suite_catches_each_known_bug(candidate, rejected_inputs):
 ```
 
 Expected: nine tests pass. The coverage check intentionally demonstrates that the thin suite fails to catch either broken implementation while the reviewed suite catches both. It is not an automatic audit of all possible defects or a measurement of which model writes better tests.
+
+## Step-by-Step
+
+1. Start with the two-sided boundary spec and list how each expected value follows from it.
+2. Review the candidate cases without changing the implementation. Reject proposals that omit a boundary or use the current implementation as the oracle.
+3. Run the reviewed test file against the reference implementation. Compare results with the two known-wrong implementations before considering coverage.
+4. Keep or discard candidate tests based on observations, not on the model's confidence.
+
+## Validation
+
+After saving the example, run:
+
+```bash
+python -m pip install pytest
+python -m pytest -q test_quantity.py
+```
+
+Then replace the clamp function body with `return quantity` and rerun. Exactly the two out-of-range contract cases must fail. Restore the correct body afterward. A setup failure or import failure does not count as a caught behavior regression.
 
 ## Review Checklist
 

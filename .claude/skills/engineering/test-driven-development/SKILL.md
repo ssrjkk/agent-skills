@@ -13,7 +13,22 @@ author: ssrjkk
 
 Drive a behavior change with an executable contract: red, green, then refactor. A red test is evidence only if it fails for the behavior you intended, not because an import or fixture is broken.
 
-## Exercise: a shipping boundary
+## Quick Start
+
+Create a virtual environment, install pytest, and put both files below in the same empty directory.
+
+```bash
+python -m pip install pytest
+python -m pytest -q
+```
+
+## When to Use
+
+- An exact business rule, such as a price threshold, can be stated independently of the code.
+- A bug report already specifies the input and the incorrect outcome.
+- During exploration, use a spike to learn the contract first. Do not turn guesses into permanent tests.
+
+## Examples: a shipping boundary
 
 Rule: shipping is 500 cents below a 2,500-cent subtotal; shipping is free at and above that boundary. Subtotals below zero are invalid. Use integer cents so the boundary is exact.
 
@@ -51,6 +66,24 @@ def shipping_cost(subtotal_cents: int) -> int:
 ```
 
 For **refactor**, extract the threshold and charge into named constants without changing the contract, then rerun all four tests. Keep assertions on the public result, not where the constants live.
+
+## Step-by-Step
+
+Use a separate checkpoint after each stage:
+
+1. In red, confirm that collection succeeds and that only the intended assertion fails.
+2. In green, change the comparison rather than adjusting the expected result.
+3. In refactor, keep the entire public contract fixed. Re-run the suite after each small mechanical change.
+
+## Validation
+
+| Stage | Expected result |
+| --- | --- |
+| Red | The exact-threshold test fails, and three others pass. |
+| Green | All four pass with the corrected inclusive boundary. |
+| Refactor | All four still pass with named constants. |
+
+Assertions distinguish one cent below the threshold, the exact boundary, one cent above, and invalid input. They do not choose a rounding or currency-conversion policy. Define those rules before using this example with decimal or converted amounts.
 
 ## Use it well
 

@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">ai-testing</h1>
         <p class="skill-page-desc">Review AI-assisted test proposals against independent expectations and deliberate local regressions.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>75%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>1</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>4</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>79</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>101</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -82,7 +82,9 @@
 <p>| --- | --- | --- |</p>
 <p>| Only quantities 1, 5, 10 | No | All already-valid values pass even if clamping is accidentally removed. |</p>
 <p>| Quantities 0, 1, 5, 10, 11 with independently checked outputs | Yes | They test both bounds and confirm that valid values are unchanged. |</p>
-<h2>Example</h2>
+<h2>When to Use</h2>
+<p>Use a model for brainstorming around a defined contract. If the spec and implementation disagree, ask the owner to resolve it instead of generating tests to enshrine the current behavior. For undocumented legacy code, distinguish characterization tests (what happens now) from acceptance tests (what should happen).</p>
+<h2>Examples</h2>
 <p>Save as <code>test_quantity.py</code>, then run <code>python -m pytest -q test_quantity.py</code>. The two deliberately broken implementations are local, synthetic comparison fixtures. Replace them with relevant, isolated regressions when adapting this exercise.</p>
 <div class="codeblock"><pre class="code"><code>import pytest
 
@@ -120,6 +122,18 @@ def test_thin_suite_misses_each_known_bug(candidate):
 def test_reviewed_suite_catches_each_known_bug(candidate, rejected_inputs):
     assert [quantity for quantity, expected in REVIEWED if candidate(quantity) != expected] == rejected_inputs</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <p>Expected: nine tests pass. The coverage check intentionally demonstrates that the thin suite fails to catch either broken implementation while the reviewed suite catches both. It is not an automatic audit of all possible defects or a measurement of which model writes better tests.</p>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Start with the two-sided boundary spec and list how each expected value follows from it.</li>
+<li>Review the candidate cases without changing the implementation. Reject proposals that omit a boundary or use the current implementation as the oracle.</li>
+<li>Run the reviewed test file against the reference implementation. Compare results with the two known-wrong implementations before considering coverage.</li>
+<li>Keep or discard candidate tests based on observations, not on the model&#x27;s confidence.</li>
+</ol>
+<h2>Validation</h2>
+<p>After saving the example, run:</p>
+<div class="codeblock"><pre class="code"><code>python -m pip install pytest
+python -m pytest -q test_quantity.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Then replace the clamp function body with <code>return quantity</code> and rerun. Exactly the two out-of-range contract cases must fail. Restore the correct body afterward. A setup failure or import failure does not count as a caught behavior regression.</p>
 <h2>Review Checklist</h2>
 <ol>
 <li>Write down the behavior and how you know the expected result. Never generate an oracle by calling the implementation under test.</li>
@@ -141,7 +155,9 @@ def test_reviewed_suite_catches_each_known_bug(candidate, rejected_inputs):
 <p>| --- | --- | --- |</p>
 <p>| Только количества 1, 5, 10 | Нет | Все допустимые значения пройдут, даже если ограничение случайно убрали. |</p>
 <p>| Количества 0, 1, 5, 10, 11 с независимо проверенными ответами | Да | Проверяются обе границы и неизменность допустимых значений. |</p>
-<h2>Пример</h2>
+<h2>Когда использовать</h2>
+<p>Модель полезна для поиска сценариев вокруг уже заданного контракта. Если спецификация и реализация расходятся, сначала выясни у владельца, какое поведение нужно. В старом коде раздельно проверяй, что происходит сейчас и что должно происходить по требованиям.</p>
+<h2>Примеры</h2>
 <p>Сохрани как <code>test_quantity.py</code> и запусти <code>python -m pytest -q test_quantity.py</code>. Две заведомо неправильные реализации здесь нужны только для локального сравнения. В своём проекте выбери характерные изолированные регрессии.</p>
 <div class="codeblock"><pre class="code"><code>import pytest
 
@@ -179,6 +195,18 @@ def test_thin_suite_misses_each_known_bug(candidate):
 def test_reviewed_suite_catches_each_known_bug(candidate, rejected_inputs):
     assert [quantity for quantity, expected in REVIEWED if candidate(quantity) != expected] == rejected_inputs</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <p>Должно пройти девять тестов. Пример показывает, что слабый набор пропускает обе ошибки, а проверенный ловит обе. Это не поиск всех возможных ошибок и не сравнение качества моделей.</p>
+<h2>Пошагово</h2>
+<ol>
+<li>Зафиксируй обе границы и объясни каждый ожидаемый результат через правило.</li>
+<li>Просмотри предложения, не меняя реализацию. Убери сценарии, которые пропускают границу или вычисляют эталон проверяемой функцией.</li>
+<li>Запусти вычитанный файл на правильной реализации. Затем сравни результат на двух известных ошибках, прежде чем смотреть покрытие.</li>
+<li>Оставляй сценарии по наблюдаемым результатам, а не по уверенности модели.</li>
+</ol>
+<h2>Валидация</h2>
+<p>После сохранения примера запусти:</p>
+<div class="codeblock"><pre class="code"><code>python -m pip install pytest
+python -m pytest -q test_quantity.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Затем замени тело функции на <code>return quantity</code> и повтори запуск. Должны упасть ровно два теста контракта: для значений за нижней и верхней границами. После этого верни исправную функцию. Ошибки установки или импорта не доказывают обнаружение регрессии.</p>
 <h2>Чек-лист проверки</h2>
 <ol>
 <li>Зафиксируй нужное поведение и источник ожидаемого результата. Не вычисляй правильный ответ той же функцией, которую тестируешь.</li>

@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">browser-automation</h1>
         <p class="skill-page-desc">Verify browser UI with Playwright: accessible locators, explicit assertions, controlled network fixtures, and CI.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>85%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>4</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>134</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>151</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -82,7 +82,7 @@
 python -m playwright install chromium
 python browser_contract.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <p>Save the next block as <code>browser_contract.py</code>. It runs three independent browser contexts against an in-memory sample page. No website, running server, or credentials are required.</p>
-<h2>Example</h2>
+<h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>import os
 from urllib.parse import parse_qs, urlsplit
 
@@ -170,6 +170,21 @@ with sync_playwright() as playwright:
         browser.close()
 print(&quot;browser contract: 3 cases passed&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <p>The expected output is <code>browser contract: 3 cases passed</code>. A browser error, a missed request, a wrong query, or an incorrect UI result fails the command. The failure case expects a visible error, not a successful empty state.</p>
+<h2>When to Use</h2>
+<ul>
+<li>A loading, empty, offline or server-error state must look and behave differently.</li>
+<li>A form must send the value the user entered, not simply navigate to the next screen.</li>
+<li>Use a backend contract test instead when the risk is response compatibility rather than the UI.</li>
+</ul>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Identify the visible outcome and the expected request before opening the browser.</li>
+<li>Register route handlers in a fresh context, before navigation. Unexpected requests fail the test.</li>
+<li>Submit real input through the form and check both the visible status and the matching result rows.</li>
+<li>Repeat with an empty success and a server error to rule out a shared fallback.</li>
+</ol>
+<h2>Validation</h2>
+<p>Run the exercise after changing its error message to <code>No matches</code>. The two successful scenarios remain valid, but the last check must reject the mislabeled failure. Restore the original and rerun. If setup fails before navigation, check the browser installation first; that is not a failed UI contract.</p>
 <h2>Best Practices</h2>
 <ul>
 <li>Select controls by accessible role and label. For lists, assert the item contents as well as the state shown to the user.</li>
@@ -193,7 +208,7 @@ print(&quot;browser contract: 3 cases passed&quot;)</code></pre><button class="c
 python -m playwright install chromium
 python browser_contract.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <p>Сохрани следующий блок как <code>browser_contract.py</code>. Он запускает три независимых контекста браузера на учебной странице, которую сам выдаёт из памяти. Сторонний сайт, сервер и учётные данные не нужны.</p>
-<h2>Пример</h2>
+<h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>import os
 from urllib.parse import parse_qs, urlsplit
 
@@ -281,6 +296,21 @@ with sync_playwright() as playwright:
         browser.close()
 print(&quot;browser contract: 3 cases passed&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <p>Ожидаемый вывод: <code>browser contract: 3 cases passed</code>. Ошибка браузера, пропущенный запрос, неверный параметр или неправильное состояние интерфейса приводят к ошибке команды. При сбое API тест ждёт видимое сообщение об ошибке, а не пустой результат.</p>
+<h2>Когда использовать</h2>
+<ul>
+<li>Загрузка, пустая выдача и ошибка сервера должны выглядеть и вести себя по-разному.</li>
+<li>Форма должна отправлять именно то, что ввёл пользователь, а не просто открывать следующий экран.</li>
+<li>Если риск в совместимости ответа, а не в интерфейсе, нужна отдельная проверка контракта бэкенда.</li>
+</ul>
+<h2>Пошагово</h2>
+<ol>
+<li>До запуска браузера зафиксируй ожидаемый запрос и видимый результат.</li>
+<li>Зарегистрируй обработчики в новом контексте до навигации. Неожиданный запрос ломает тест.</li>
+<li>Отправь данные через форму и проверь и видимый статус, и сами строки результата.</li>
+<li>Повтори для успешной пустой выдачи и ошибки сервера, чтобы исключить общий запасной ответ.</li>
+</ol>
+<h2>Валидация</h2>
+<p>Замени сообщение об ошибке на <code>No matches</code>. Первые два сценария останутся корректными, но последний обязан отклонить неверную подпись. Верни исходное сообщение и повтори запуск. Если браузер не дошёл до навигации, сначала проверь установку: это ещё не ошибка контракта интерфейса.</p>
 <h2>Практика</h2>
 <ul>
 <li>Выбирай элементы по доступной роли и подписи. Для списка проверяй содержимое и состояние, которое видит пользователь.</li>

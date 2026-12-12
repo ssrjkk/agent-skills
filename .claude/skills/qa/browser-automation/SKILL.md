@@ -25,7 +25,7 @@ python browser_contract.py
 
 Save the next block as `browser_contract.py`. It runs three independent browser contexts against an in-memory sample page. No website, running server, or credentials are required.
 
-## Example
+## Examples
 
 ```python
 import os
@@ -117,6 +117,23 @@ print("browser contract: 3 cases passed")
 ```
 
 The expected output is `browser contract: 3 cases passed`. A browser error, a missed request, a wrong query, or an incorrect UI result fails the command. The failure case expects a visible error, not a successful empty state.
+
+## When to Use
+
+- A loading, empty, offline or server-error state must look and behave differently.
+- A form must send the value the user entered, not simply navigate to the next screen.
+- Use a backend contract test instead when the risk is response compatibility rather than the UI.
+
+## Step-by-Step
+
+1. Identify the visible outcome and the expected request before opening the browser.
+2. Register route handlers in a fresh context, before navigation. Unexpected requests fail the test.
+3. Submit real input through the form and check both the visible status and the matching result rows.
+4. Repeat with an empty success and a server error to rule out a shared fallback.
+
+## Validation
+
+Run the exercise after changing its error message to `No matches`. The two successful scenarios remain valid, but the last check must reject the mislabeled failure. Restore the original and rerun. If setup fails before navigation, check the browser installation first; that is not a failed UI contract.
 
 ## Best Practices
 
