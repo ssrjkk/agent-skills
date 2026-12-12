@@ -93,7 +93,7 @@
   (function() {
     var saved = null;
     try { saved = localStorage.getItem('theme') || sessionStorage.getItem('theme'); } catch (e) {}
-    setLang(lang());
+    if (!document.documentElement.hasAttribute('data-fixed-lang')) setLang(lang());
     if (saved === 'light') {
       document.body.setAttribute('data-theme', 'light');
       var btn = document.querySelector('.theme-toggle');

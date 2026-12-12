@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-fixed-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A training checkout promises free delivery from 3,000 ₽. Compare the rule with the recorded checkout results, then turn your finding into a bug report.">
+  <meta name="theme-color" content="#101410">
+  <title>Find the bug at the boundary. · Agent Skills Academy</title>
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/academy/qa.html">
+  <link rel="alternate" hreflang="en" href="https://ssrjkk.github.io/agent-skills/academy/qa.html">
+  <link rel="alternate" hreflang="ru" href="https://ssrjkk.github.io/agent-skills/academy/qa.ru.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="academy.css">
+  <script src="../site.js" defer></script>
+  <script src="academy.js" defer></script>
+</head>
+<body class="ac-body">
+  <a class="skip-link" href="#practice">Open the case</a>
+  <header class="ac-mast"><a href="../index.html">Agent Skills</a>
+    <nav aria-label="Agent Skills">
+      <a href="../index.html#catalog">Library</a>
+      <a href="qa.ru.html" hreflang="ru" lang="ru">RU</a>
+    </nav>
+  </header>
+  <main class="ac-shell">
+    <section class="ac-hero" aria-labelledby="page-title">
+      <p class="ac-kicker">AGENT SKILLS ACADEMY · PRACTICE 01</p>
+      <h1 id="page-title">Find the bug at the boundary.</h1>
+      <p class="ac-lede">A training checkout promises free delivery from 3,000 ₽. Compare the rule with the recorded checkout results, then turn your finding into a bug report.</p>
+      <a class="ac-button" href="#practice">Open the case ↓</a>
+      <p class="ac-meta">Simulated shop · No account · Progress stays in this browser</p>
+    </section>
+    <section class="ac-workbench" id="practice" aria-labelledby="evidence">
+      <aside class="ac-sidebar">
+        <p class="ac-kicker">Field Notes / QA</p>
+        <ol><li>Read the rule</li><li>Identify the failing case</li><li>Export evidence</li></ol>
+        <p id="qa-progress">0 of 1 checks verified</p>
+        <a href="../roadmaps/qa.html">QA roadmap →</a>
+      </aside>
+      <div class="ac-case">
+        <h2 id="evidence">Checkout evidence</h2>
+        <p>Delivery is 299 ₽ below 3,000 ₽ and free at or above 3,000 ₽.</p>
+        <table aria-labelledby="evidence"><thead><tr><th scope="col">Basket subtotal</th><th scope="col">Expected delivery</th><th scope="col">Recorded delivery</th></tr></thead><tbody><tr><th scope="row">2,999 ₽</th><td>299 ₽</td><td>299 ₽</td></tr><tr><th scope="row">3,000 ₽</th><td>0 ₽</td><td>299 ₽</td></tr><tr><th scope="row">3,001 ₽</th><td>0 ₽</td><td>0 ₽</td></tr></tbody></table>
+        <noscript><p>The fixture is available above. Enable JavaScript for answer checks and report export.</p></noscript>
+        <form hidden data-qa-case="qa-checkout-01-v1" data-messages="{&quot;none&quot;: &quot;Choose a basket first.&quot;, &quot;wrong&quot;: &quot;That result matches the rule. Look for the smallest subtotal that qualifies for free delivery.&quot;, &quot;correct&quot;: &quot;Verified: at exactly 3,000 ₽, checkout charges 299 ₽ instead of 0 ₽.&quot;, &quot;restore&quot;: &quot;A verified finding was restored from this browser.&quot;, &quot;local_error&quot;: &quot;Checked for this visit. Browser storage is unavailable.&quot;, &quot;done&quot;: &quot;1 of 1 checks verified&quot;}"
+              data-report="# Delivery is charged at the free-delivery threshold
+
+## Reproduction
+Open the simulated checkout with a basket of 3,000 ₽. Inspect delivery in the order summary.
+
+## Expected
+0 ₽ delivery.
+
+## Actual
+299 ₽ delivery.
+
+## Evidence
+Compare 2,999 ₽, 3,000 ₽ and 3,001 ₽ against the published rule. Fixture: qa-checkout-01 v1.
+">
+          <fieldset><legend>Which basket demonstrates a defect?</legend><label class="ac-choice"><input type="radio" name="basket" value="below" data-fails="false"> 2,999 ₽</label><label class="ac-choice"><input type="radio" name="basket" value="boundary" data-fails="true"> 3,000 ₽</label><label class="ac-choice"><input type="radio" name="basket" value="above" data-fails="false"> 3,001 ₽</label></fieldset>
+          <button class="ac-button" type="submit">Check my finding</button>
+          <p id="qa-feedback" role="status" aria-live="polite"></p>
+          <button class="ac-download" type="button" hidden>Download bug report (.md)</button>
+        </form>
+        <section class="ac-next">
+          <h2>Next: test design</h2><p>Compare just below, exactly at, and just above a threshold.</p>
+          <a href="../skills/test-driven-development.html">Test-driven development →</a>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

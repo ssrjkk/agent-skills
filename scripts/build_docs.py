@@ -582,6 +582,10 @@ def rm_statuses(tracks: list[dict]) -> tuple[int, int]:
 
 def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = None) -> str:
     meta, skills, metrics = load_all(catalog_path, jobs=jobs)
+    academy_cta = (
+        '<a class="btn-ghost" href="academy/qa.html">Academy · QA →</a>'
+        if (catalog_path.parent / "academy" / "qa.json").is_file() else ""
+    )
 
     # roadmaps/ lives beside the catalog repo root (tests build into tmp/<out>)
     tracks = load_roadmap_tracks(output_dir.parent)
@@ -708,6 +712,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
       <div class="hero-cta">
         <a class="btn-primary shine" href="#catalog" data-i18n="browse">Browse skills ↓</a>
         <a class="btn-ghost" href="roadmaps.html"><span data-i18n="rm_t">IT Roadmaps</span> {rm_cta_pill()}</a>
+        {academy_cta}
         <a class="btn-ghost" href="guides.html"><span data-i18n="nav_guides">Guides</span> · {guides_n} maps →</a>
         {'<a class="btn-ghost" href="skills/margins.html">In the Margins →</a>' if any(s["name"] == "margins" for s in skills) else ''}
         <a class="btn-primary shine" href="hire.html" data-i18n="hire_cta">Hire me →</a>
@@ -2577,6 +2582,9 @@ def build_seo_files(output_dir: Path, catalog_path: Path) -> None:
     lines.append(f"  <url><loc>{BASE}guides.html</loc><priority>0.8</priority></url>")
     for g in load_guides():
         lines.append(f"  <url><loc>{BASE}guides/{esc(g['slug'])}.html</loc></url>")
+    for name in ("qa.html", "qa.ru.html"):
+        if (output_dir / "academy" / name).is_file():
+            lines.append(f"  <url><loc>{BASE}academy/{name}</loc></url>")
     lines.append("</urlset>")
     (output_dir / "sitemap.xml").write_text("\n".join(lines), encoding="utf-8")
     print(f"robots.txt and sitemap.xml written to {output_dir}")
@@ -2596,6 +2604,9 @@ def main() -> int:
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    from build_academy import build_academy
+
+    build_academy(output_dir, Path(args.catalog).parent)
     build_index_html(Path(args.catalog), output_dir, jobs=args.jobs)
     build_skill_pages(Path(args.catalog), output_dir, jobs=args.jobs)
     build_domain_pages(Path(args.catalog), output_dir)

@@ -41,6 +41,23 @@ def main() -> None:
                             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (path, width, "ru")
                             page.locator('button[data-slang="en"]').click()
                             assert page.locator('[data-slang-body="en"]').is_visible()
+                        if path == "academy/qa.ru.html":
+                            assert page.locator("html").get_attribute("lang") == "ru"
+                            page.locator('input[value="below"]').check()
+                            page.locator("button[type=submit]").click()
+                            assert "соответствует правилу" in page.locator("#qa-feedback").inner_text()
+                            assert not page.locator(".ac-download").is_visible()
+                            page.locator('input[value="boundary"]').check()
+                            page.locator("button[type=submit]").click()
+                            assert "Подтверждено" in page.locator("#qa-feedback").inner_text()
+                            with page.expect_download() as exported:
+                                page.locator(".ac-download").click()
+                            assert exported.value.suggested_filename == "qa-checkout-01-v1.md"
+                            page.reload(wait_until="load")
+                            assert page.locator(".ac-download").is_visible()
+                            page.locator('a[hreflang="en"]').click()
+                            assert page.locator("html").get_attribute("lang") == "en"
+                            assert page.locator(".ac-download").is_visible()
                         assert not errors, errors
                         print(f"{path}: width={width}, overflow={overflow}, outside_controls={outside}")
                     page.close()
