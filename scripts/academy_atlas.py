@@ -32,6 +32,8 @@ def read_atlas(root: Path) -> dict:
         "intro", "start", "browse", "map_title", "map_copy", "progress", "local", "continue", "revisit",
         "checked", "practice", "roadmap", "open", "routes", "milestones", "all_checked",
         "saved_badge", "locked_badge", "qa_badge", "ai_badge", "web3_badge",
+        "backup_title", "backup_info", "backup_export", "backup_file", "backup_import", "backup_selected",
+        "backup_saved", "backup_restored", "backup_invalid", "backup_failed",
     }
     for lang in LANGUAGES:
         d = data[lang]
@@ -141,6 +143,19 @@ def atlas_html(atlas: dict, lang: str, case_id: str, version: int, api_id: str, 
           <a href="web3-receipts{tail}.html">{tr('web3_badge')}</a><small data-badge-status>{tr('locked_badge')}</small></li>
       </ul>
     </section>
+    <details class="atlas-backup" data-progress-backup hidden
+             data-selected="{tr('backup_selected')}" data-saved="{tr('backup_saved')}"
+             data-restored="{tr('backup_restored')}" data-invalid="{tr('backup_invalid')}" data-failed="{tr('backup_failed')}">
+      <summary>{tr('backup_title')}</summary>
+      <p>{tr('backup_info')}</p>
+      <button class="ac-button" type="button" data-backup-export>{tr('backup_export')}</button>
+      <div class="atlas-backup-input">
+        <label for="atlas-backup-file">{tr('backup_file')}</label>
+        <input id="atlas-backup-file" type="file" accept=".json,application/json">
+        <button class="ac-button" type="button" data-backup-import>{tr('backup_import')}</button>
+      </div>
+      <p data-backup-status role="status" aria-live="polite"></p>
+    </details>
     <section class="atlas-layout" id="atlas" aria-labelledby="atlas-map-title">
       <header><h2 id="atlas-map-title">{tr('map_title')}</h2><p>{tr('map_copy')}</p></header>
       <div class="atlas-map">

@@ -1,5 +1,7 @@
 """Reusable browser checks for Academy practice pages."""
 
+import json
+
 from playwright.sync_api import Page, expect
 
 
@@ -70,3 +72,51 @@ def verify_academy_milestones(page: Page, base: str) -> None:
     expect(page.locator("[data-earned=true]")).to_have_count(2)
     expect(page.locator("[data-progress-count]")).to_have_text("0 / 3")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def verify_progress_backup(source: Page, target: Page, base: str) -> None:
+    """Download real milestones, import into another profile, reject invalid data."""
+    source.evaluate("localStorage.setItem('unrelated-browser-setting', 'not-for-export')")
+    source.locator("[data-progress-backup] summary").click()
+    with source.expect_download() as download:
+        source.locator("[data-backup-export]").click()
+    assert download.value.suggested_filename == "agent-skills-progress-v1.json"
+    data = json.loads(download.value.path().read_text(encoding="utf-8"))
+    assert data == {
+        "format": "agent-skills-academy-progress",
+        "version": 1,
+        "completed": ["ml-mae-01-v1", "web3-receipts-01-v1"],
+    }
+    target.goto(f"{base}/academy/index.ru.html")
+    expect(target.locator("[data-total-count]")).to_have_text("0 / 5")
+    target.evaluate("""() => {
+      localStorage.setItem('unrelated-browser-setting', 'keep');
+      const existing = document.querySelector('[data-case-one]').dataset.caseOne;
+      localStorage.setItem('agent-skills:academy:' + existing, 'verified');
+    }""")
+    target.reload()
+    expect(target.locator("[data-total-count]")).to_have_text("1 / 5")
+    target.locator("[data-progress-backup] summary").click()
+    status = target.locator("[data-backup-status]")
+    restore = target.locator("[data-backup-import]")
+    restore.click()
+    expect(status).to_have_attribute("data-state", "selected")
+
+    def send(content: bytes) -> None:
+        target.locator("#atlas-backup-file").set_input_files(
+            {"name": "progress.json", "mimeType": "application/json", "buffer": content}
+        )
+        restore.click()
+
+    for invalid in (b"{", b"x" * 8193, json.dumps({**data, "version": 2}).encode()):
+        send(invalid)
+        expect(status).to_have_attribute("data-state", "invalid")
+        expect(target.locator("[data-total-count]")).to_have_text("1 / 5")
+
+    send(json.dumps({**data, "completed": [*data["completed"], "archived-lesson-v1", data["completed"][0]]}).encode())
+    expect(status).to_have_text("Добавлено отметок: 2. Пропущено неизвестных: 1.")
+    expect(target.locator("[data-total-count]")).to_have_text("3 / 5")
+    assert target.evaluate("localStorage.getItem('unrelated-browser-setting')") == "keep"
+    assert target.evaluate("localStorage.getItem('agent-skills:academy:archived-lesson-v1')") is None
+    target.reload()
+    expect(target.locator("[data-total-count]")).to_have_text("3 / 5")

@@ -64,7 +64,7 @@ def verify_catalog_progressive_loading(browser, base_url: str) -> None:
 
 def main() -> None:
     sys.path.insert(0, str(ROOT))
-    from tests.browser_cases import verify_academy_milestones, verify_ml_practice, verify_web3_practice
+    from tests.browser_cases import verify_academy_milestones, verify_ml_practice, verify_progress_backup, verify_web3_practice
 
     docs = ROOT / "docs"
     pages = [str(page.relative_to(docs)).replace("\\", "/") for page in sorted(docs.rglob("*.html"))]
@@ -78,6 +78,11 @@ def main() -> None:
                 milestone_page = browser.new_page(viewport={"width": 390, "height": 900})
                 try:
                     verify_academy_milestones(milestone_page, f"http://127.0.0.1:{server.server_port}")
+                    target = browser.new_page(viewport={"width": 390, "height": 900})
+                    try:
+                        verify_progress_backup(milestone_page, target, f"http://127.0.0.1:{server.server_port}")
+                    finally:
+                        target.close()
                 finally:
                     milestone_page.close()
                 verify_catalog_progressive_loading(browser, f"http://127.0.0.1:{server.server_port}/")
