@@ -22,6 +22,12 @@ python scripts/margins_benchmark.py --cases lean-cases.json --output fixture-rep
   --caveman-commit 35c0b3066f039a5e49f07faec2585270da15e37f --fixture
 ```
 
+## Local model pilot / Локальная модель
+
+A [three-arm local Qwen3 pilot](margins/LOCAL-PILOT.md) is available with a raw report and reproduction command. It measures real local inference, not the original Caveman proxy, warm caching, a complete agent loop or provider billing. It does not close the four-arm comparison below.
+
+[Локальный пилот на Qwen3](margins/LOCAL-PILOT.md) содержит реальные замеры и команду воспроизведения. Он не заменяет сравнение четырёх полных конфигураций.
+
 ## Provider measurements
 
 Replace `--fixture` with the last argument group `--runner python /absolute/path/to/adapter.py`, and use exact model and client versions. This CLI never calls providers directly. Only execute your own reviewed adapter and choose a provider budget before launching. Stdin is one JSON object. Each invocation starts in a fresh temporary work directory; that is isolation of working files, **not** an OS or credential sandbox. The runner can access the host/network, so run it in your own restricted test environment for agent work. Never put credentials in the manifest or argv.
