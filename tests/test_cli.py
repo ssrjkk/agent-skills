@@ -741,8 +741,8 @@ def test_fetch_remote_catalog_raises_on_bad_payload(monkeypatch: pytest.MonkeyPa
         def __exit__(self, *args: object) -> None:
             return None
 
-        def read(self) -> bytes:
-            return self._payload
+        def read(self, size: int) -> bytes:
+            return self._payload[:size]
 
     monkeypatch.setattr(
         "urllib.request.urlopen", lambda _req, **_kwargs: FakeUrlopen(b'{"unexpected": true}')

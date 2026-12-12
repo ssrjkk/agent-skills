@@ -25,12 +25,12 @@ from claude_skills.margins.cli import margins_cli
 from claude_skills.models import QualityScore, SkillFile, ValidationResult, parse_frontmatter
 from claude_skills.portable import ExportError, Language, export_skills
 from claude_skills.quality import QualityAnalyzer, QualityReport
+from claude_skills.registry import REGISTRY_URL
+from claude_skills.registry import fetch_remote_catalog as fetch_remote_catalog
 from claude_skills.validator import ValidationPipeline
 
 DEFAULT_SKILLS = ".claude/skills"
 LIBRARY_DIR_HELP = f"Skills dir (default: {DEFAULT_SKILLS} if present, otherwise bundled library)"
-REGISTRY_URL = "https://ssrjkk.github.io/agent-skills/skills_catalog.json"
-
 
 def score_entry(entry: dict[str, Any], query: str) -> int:
     """Simple relevance score shared by local and remote search (0 = no match)."""
@@ -43,23 +43,6 @@ def score_entry(entry: dict[str, Any], query: str) -> int:
     if any(q in tag.lower() for tag in entry["tags"]):
         score += 10
     return score
-
-
-def fetch_remote_catalog(url: str = REGISTRY_URL) -> list[dict[str, Any]]:
-    """Download the published registry (catalog.json) and return its skill entries."""
-    import urllib.error
-    import urllib.request
-
-    request = urllib.request.Request(url, headers={"User-Agent": "agent-skills-cli"})
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            payload = json_lib.loads(response.read().decode("utf-8"))
-    except (urllib.error.URLError, OSError, ValueError) as exc:
-        raise click.ClickException(f"registry unavailable ({url}): {exc}") from exc
-    entries = payload.get("skills") if isinstance(payload, dict) else payload
-    if not isinstance(entries, list) or not all(isinstance(e, dict) for e in entries):
-        raise click.ClickException(f"unexpected registry payload ({url})")
-    return entries
 
 
 def _bundled_skills_dir() -> Path:

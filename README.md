@@ -102,6 +102,9 @@ agent-skills quality        # Quality analysis
 agent-skills catalog        # Rebuild skills_catalog.json
 ```
 
+If the remote registry is unavailable or invalid, the command exits with an error.
+Run the same search without `--remote` to use the local library.
+
 ## Using the skills with your agent
 
 Export one skill, or omit `--name` to export the full library to a new folder:
