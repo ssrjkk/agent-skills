@@ -1,0 +1,98 @@
+from __future__ import annotations
+
+import copy
+import json
+from pathlib import Path
+
+import pytest
+
+from tests.load_scripts import load_script
+
+atlas_module = load_script("academy_atlas.py")
+docs_module = load_script("build_docs.py")
+index_module = load_script("library_index.py")
+page_module = load_script("build_library.py")
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+
+
+@pytest.fixture(scope="module")
+def index_rows():
+    skills = json.loads((DOCS / "skills_catalog.json").read_text(encoding="utf-8"))["skills"]
+    return index_module.collect(ROOT, DOCS, skills, docs_module.load_roadmap_tracks(ROOT),
+                                docs_module.load_guides(ROOT), docs_module.load_conveyors(ROOT))
+
+
+def test_legacy_sources_keep_their_type_and_provenance(index_rows, tmp_path):
+    by_id = {item["id"]: item for item in index_rows}
+    assert len(by_id) == len(index_rows) >= 170
+    assert by_id["skill:margins"]["level"] == "unclassified"
+    assert by_id["practice:qa-api"]["links"]["ru"] == "qa-api.ru.html"
+    assert by_id["video:mit-intro-ml-video"]["languages"] == ["en"]
+    assert set(by_id["video:mit-intro-ml-video"]["title"]) == {"en", "ru"}
+    assert by_id["course:google-ml-linear-regression"]["minutes"] == 80
+    assert by_id["guide:ethereum-networks"]["origin"] == "external"
+    assert not [key for key in by_id if key.lower().startswith("guide:resume")]
+    out = tmp_path / "index.json"
+    index_module.write_index(out, index_rows)
+    d = json.loads(out.read_text(encoding="utf-8"))
+    assert d["schema"] == 1 and sum(d["counts"].values()) == len(d["entries"])
+    assert d == json.loads((DOCS / "academy/library-index.json").read_text(encoding="utf-8"))
+
+
+def test_ui_shows_all_localized_filters_and_noscript_routes(index_rows):
+    atlas = atlas_module.read_atlas(ROOT)
+    tracks = docs_module.load_roadmap_tracks(ROOT)
+    for lang, link in (("en", "qa.html"), ("ru", "qa.ru.html")):
+        page = page_module.render(atlas, lang, tracks, index_rows)
+        assert f'<html lang="{lang}" data-fixed-lang="{lang}">' in page
+        assert 'id="lib-controls" hidden' in page
+        assert page.count('id="lib-status" role="status"') == 1
+        assert f'href="{link}"' in page
+        assert all(f'name="{key}"' in page for key in ("q", "kind", "level", "language", "domain", "origin"))
+
+
+@pytest.mark.parametrize(
+    ("row_id", "patch", "message"),
+    [
+        ("skill:margins", {"level": "invented"}, "invalid Library row"),
+        ("skill:margins", {"title": {"en": ""}}, "invalid Library copy"),
+        ("skill:margins", {"tags": [""]}, "invalid Library tags"),
+        ("skill:margins", {"links": {"en": "https://example.org"}}, "unsupported internal link"),
+        ("skill:margins", {"links": {"en": "../skills/missing.html"}}, "missing Library target"),
+        ("video:mit-intro-ml-video", {"links": {"en": "https://example.org/watch"}}, "unsupported editorial link"),
+    ],
+)
+def test_index_rejects_bad_metadata_or_targets(index_rows, row_id, patch, message):
+    row = copy.deepcopy(next(r for r in index_rows if r["id"] == row_id))
+    row.update(patch)
+    with pytest.raises(ValueError, match=message):
+        index_module.validate_index([row], DOCS)
+
+
+def test_index_rejects_duplicate_ids(index_rows):
+    with pytest.raises(ValueError, match="duplicate"):
+        index_module.validate_index([index_rows[0], index_rows[0]], DOCS)
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("schema", 0, "invalid Library resource schema"),
+        ("level", "unclassified", "unclassified editorial entry"),
+        ("title", {"en": "Only one copy"}, "editorial copies"),
+        ("minutes", 0, "invalid editorial duration"),
+    ],
+)
+def test_editorial_schema_is_enforced(tmp_path, field, value, message):
+    data = json.loads((ROOT / "academy/resources.json").read_text(encoding="utf-8"))
+    if field == "schema":
+        data[field] = value
+    else:
+        data["resources"][0][field] = value
+    path = tmp_path / "academy" / "resources.json"
+    path.parent.mkdir()
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match=message):
+        index_module._editorial(tmp_path)

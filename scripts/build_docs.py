@@ -584,6 +584,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     meta, skills, metrics = load_all(catalog_path, jobs=jobs)
     academy_cta = (
         '<a class="btn-ghost" href="academy/index.html" data-academy-entry="academy/index.ru.html">Academy →</a>'
+        '<a class="btn-ghost" href="academy/library.html" data-academy-entry="academy/library.ru.html">Library 2.0 →</a>'
         if (catalog_path.parent / "academy" / "qa.json").is_file() else ""
     )
 
@@ -2587,7 +2588,7 @@ def build_seo_files(output_dir: Path, catalog_path: Path) -> None:
     lines.append(f"  <url><loc>{BASE}guides.html</loc><priority>0.8</priority></url>")
     for g in load_guides():
         lines.append(f"  <url><loc>{BASE}guides/{esc(g['slug'])}.html</loc></url>")
-    for name in ("index.html", "index.ru.html", "qa.html", "qa.ru.html", "qa-api.html", "qa-api.ru.html"):
+    for name in ("index.html", "index.ru.html", "qa.html", "qa.ru.html", "qa-api.html", "qa-api.ru.html", "library.html", "library.ru.html"):
         if (output_dir / "academy" / name).is_file():
             lines.append(f"  <url><loc>{BASE}academy/{name}</loc></url>")
     lines.append("</urlset>")
@@ -2611,18 +2612,23 @@ def main() -> int:
 
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     from scripts.build_academy import build_academy
+    from scripts.build_library import build_library
 
-    build_academy(output_dir, Path(args.catalog).parent)
+    source_dir = Path(args.catalog).parent
+    has_academy = build_academy(output_dir, source_dir)
     build_index_html(Path(args.catalog), output_dir, jobs=args.jobs)
     build_skill_pages(Path(args.catalog), output_dir, jobs=args.jobs)
     build_domain_pages(Path(args.catalog), output_dir)
-    build_roadmaps(output_dir)
+    tracks = build_roadmaps(output_dir, source_dir)
     build_guides(output_dir)
     build_conveyors(output_dir)
     build_feed(output_dir, Path(args.catalog).parent)
     build_style_css(output_dir)
     build_site_js(output_dir)
-    build_search_index(Path(args.catalog), output_dir, source_dir=Path(args.catalog).parent)
+    build_search_index(Path(args.catalog), output_dir, source_dir=source_dir)
+    if has_academy:
+        skills = read_catalog(Path(args.catalog))["skills"]
+        build_library(output_dir, source_dir, skills, tracks, load_guides(source_dir), load_conveyors(source_dir))
     build_seo_files(output_dir, Path(args.catalog))
 
     import shutil

@@ -5,7 +5,7 @@ import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -55,6 +55,20 @@ def main() -> None:
                             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (path, width, "ru")
                             page.locator('button[data-slang="en"]').click()
                             assert page.locator('[data-slang-body="en"]').is_visible()
+                        if path == "academy/library.ru.html":
+                            expect(page.locator("#lib-list li")).to_have_count(12)
+                            page.locator("#lib-more").click()
+                            expect(page.locator("#lib-list li")).to_have_count(24)
+                            page.locator("#lib-kind").select_option("course")
+                            page.locator("#lib-language").select_option("ru")
+                            page.locator("#lib-origin").select_option("external")
+                            page.locator("#lib-query").fill("Линейная регрессия")
+                            expect(page.locator("#lib-list h2")).to_have_text("Линейная регрессия")
+                            page.reload(wait_until="load")
+                            expect(page.locator("#lib-list li")).to_have_count(1)
+                            page.locator(".lib-reset").click()
+                            expect(page.locator("#lib-list li")).to_have_count(12)
+                            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                         if path == "academy/index.ru.html":
                             assert page.locator("html").get_attribute("lang") == "ru"
                             assert page.locator("[data-atlas-node]").count() == 4

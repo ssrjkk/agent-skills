@@ -51,6 +51,7 @@ def shell_header(atlas: dict, lang: str, slug: str) -> str:
     other = suffix(alt)
     current = ' aria-current="page"' if slug == "index" else ""
     in_qa = ' aria-current="location"' if slug in {"qa", "qa-api"} else ""
+    in_library = ' aria-current="page"' if slug == "library" else ""
     return f"""<header class="ac-mast">
     <a class="ac-brand" href="index{tail}.html"{current}>
       <svg aria-hidden="true" viewBox="0 0 32 32" width="30" height="30" fill="none">
@@ -58,7 +59,7 @@ def shell_header(atlas: dict, lang: str, slug: str) -> str:
       </svg><span>Agent Skills <strong>Academy</strong></span>
     </a>
     <nav aria-label="{escape(d['nav_label'])}">
-      <a href="../index.html#catalog">{escape(d['library'])}</a>
+      <a href="library{tail}.html"{in_library}>{escape(d['library'])}</a>
       <a href="index{tail}.html#atlas">{escape(d['map'])}</a>
       <a href="qa{tail}.html"{in_qa}>{escape(d['practice_nav'])}</a>
       <a href="{slug}{other}.html" hreflang="{alt}" lang="{alt}" aria-label="{escape(d['switch'])}">{alt.upper()}</a>
