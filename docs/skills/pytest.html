@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>pytest — Agent Skills Library</title>
-  <meta name="description" content="Write reliable Python tests with pytest: fixtures, parametrize, mocking, async tests, and CI integration. Use for any Python testing.">
+  <meta name="description" content="Test observable Python behavior with pytest: boundary cases, isolated fixtures, async results, and mocked dependencies. Start with examples that run without a service.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/pytest.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="pytest — Agent Skills Library">
-  <meta property="og:description" content="Write reliable Python tests with pytest: fixtures, parametrize, mocking, async tests, and CI integration. Use for any Python testing.">
+  <meta property="og:description" content="Test observable Python behavior with pytest: boundary cases, isolated fixtures, async results, and mocked dependencies. Start with examples that run without a service.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/pytest.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="pytest — Agent Skills Library">
-  <meta name="twitter:description" content="Write reliable Python tests with pytest: fixtures, parametrize, mocking, async tests, and CI integration. Use for any Python testing.">
+  <meta name="twitter:description" content="Test observable Python behavior with pytest: boundary cases, isolated fixtures, async results, and mocked dependencies. Start with examples that run without a service.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">pytest</span><span class="tag">python</span><span class="tag">testing</span><span class="tag">fixtures</span><span class="tag">mocking</span><span class="tag">parametrize</span><span class="tag">coverage</span>
         </div>
         <h1 class="skill-page-title">pytest</h1>
-        <p class="skill-page-desc">Write reliable Python tests with pytest: fixtures, parametrize, mocking, async tests, and CI integration. Use for any Python testing.</p>
+        <p class="skill-page-desc">Test observable Python behavior with pytest: boundary cases, isolated fixtures, async results, and mocked dependencies. Start with examples that run without a service.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>126</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>149</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,209 +75,223 @@
       <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en">
         <h1>pytest</h1>
-<blockquote>Writing reliable Python tests with pytest.</blockquote>
+<blockquote>Test a behavior that could break, not just a line that could run.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>pip install pytest pytest-cov
-pytest tests/ -v --cov=src --cov-report=term-missing</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>In an activated virtual environment, install pytest. Save all four Python blocks from **Examples**, in order, into one file named `test_checkout.py`. Run this command from the directory containing the file.</p>
+<div class="codeblock"><pre class="code"><code>python -m pip install pytest
+python -m pytest -q test_checkout.py</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Expect **7 passed**. Change `&gt;= 3000` to `&gt; 3000` in `shipping_fee` and rerun: exactly `test_shipping_fee[at-threshold]` should fail. Revert the change. That failure shows the suite detects the bug at the free-shipping boundary.</p>
 <h2>When to Use</h2>
 <ul>
-<li>Unit tests for functions and classes</li>
-<li>Integration tests with real services</li>
-<li>Regression suites in CI</li>
-<li>Testing async code and data pipelines</li>
+<li>Unit tests for decisions and edge cases.</li>
+<li>Local integration tests for stored data or cooperating components.</li>
+<li>Regression checks that reproduce a specific behavior before a fix.</li>
+<li>Tests of async behavior without live API calls.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Test Structure</h3>
 <ul>
-<li>Name tests clearly: `test_&lt;behavior&gt;`</li>
-<li>Arrange, act, assert per test</li>
-<li>One behavior per test</li>
-<li>Put tests in `tests/` mirroring the package</li>
-</ul>
-<h3>Fixtures</h3>
-<ul>
-<li>Use fixtures for setup/teardown and shared resources</li>
-<li>Scope fixtures (`function`, `session`, `module`)</li>
-<li>Make fixtures narrow and composable</li>
-<li>Yield fixtures for cleanup</li>
-</ul>
-<h3>Parametrization</h3>
-<ul>
-<li>Use `@pytest.mark.parametrize` for input variants</li>
-<li>Cover boundaries and error cases</li>
-<li>Use `pytest.raises` for expected exceptions</li>
-<li>Use `monkeypatch` for env and side effects</li>
-</ul>
-<h3>Isolation</h3>
-<ul>
-<li>Mock external calls (`mock.patch`)</li>
-<li>Avoid network and filesystem in unit tests</li>
-<li>Use `tmp_path` for file-based tests</li>
-<li>Keep tests deterministic and fast</li>
+<li>Use names that describe the behavior; arrange inputs, call it, then assert the visible result.</li>
+<li>Parametrize boundaries and error cases with readable IDs.</li>
+<li>Use function-scoped fixtures by default. Share resources only when cleanup and isolation are clear.</li>
+<li>Keep pure unit tests independent of networks and ambient state. Use `tmp_path` for deliberate file-backed integration tests.</li>
+<li>Replace the dependency at its boundary; call real application logic and check what it returns or sends.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install pytest pytest-cov pytest-asyncio
-# mocking: pytest-mock</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The examples need only pytest and the Python standard library. In a project that already configures pytest-cov, measure the actual import package (replace `your_package`):</p>
+<div class="codeblock"><pre class="code"><code>python -m pip install pytest-cov
+python -m pytest tests/ --cov=your_package --cov-report=term-missing</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Coverage identifies code that wasn&#x27;t run, not assertions that detect wrong results.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Basic test with parametrize
-import pytest
+<div class="codeblock"><pre class="code"><code>import pytest
 
-def add(a, b):
-    return a + b
 
-@pytest.mark.parametrize(&quot;a,b,expected&quot;, [
-    (1, 2, 3),
-    (0, 0, 0),
-    (-1, 1, 0),
-])
-def test_add(a, b, expected):
-    assert add(a, b) == expected</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Fixtures with cleanup
-import pytest
+def shipping_fee(subtotal: int) -&gt; int:
+    if subtotal &lt; 0:
+        raise ValueError(&quot;negative subtotal&quot;)
+    return 0 if subtotal &gt;= 3000 else 299
+
+
+@pytest.mark.parametrize(
+    &quot;subtotal, expected&quot;,
+    [(2999, 299), (3000, 0), (3001, 0)],
+    ids=[&quot;below-threshold&quot;, &quot;at-threshold&quot;, &quot;above-threshold&quot;],
+)
+def test_shipping_fee(subtotal, expected):
+    assert shipping_fee(subtotal) == expected
+
+
+def test_negative_subtotal_is_rejected():
+    with pytest.raises(ValueError, match=&quot;negative subtotal&quot;):
+        shipping_fee(-1)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>import sqlite3
+from contextlib import closing
+
 
 @pytest.fixture
-def temp_db(tmp_path):
-    db = create_db(tmp_path / &quot;test.db&quot;)
-    yield db
-    db.close()</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Async test
-import pytest
-import pytest_asyncio
+def orders_db(tmp_path):
+    database = tmp_path / &quot;orders.db&quot;
+    with closing(sqlite3.connect(database)) as conn:
+        conn.execute(&quot;CREATE TABLE orders (total INTEGER)&quot;)
+        yield conn, database
 
-@pytest.mark.asyncio
-async def test_fetch():
-    data = await fetch_data()
-    assert &quot;items&quot; in data</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Mocking external call
-from unittest.mock import patch
 
-def test_api(mock_session):
-    with patch(&quot;app.client.get&quot;, return_value={&quot;ok&quot;: True}):
-        result = app.client.get(&quot;/health&quot;)
-    assert result == {&quot;ok&quot;: True}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+def test_order_is_stored(orders_db):
+    conn, database = orders_db
+    with conn:
+        conn.execute(&quot;INSERT INTO orders VALUES (?)&quot;, (3000,))
+    with closing(sqlite3.connect(database)) as reopened:
+        assert reopened.execute(&quot;SELECT total FROM orders&quot;).fetchall() == [(3000,)]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>import asyncio
+
+
+async def checkout_summary():
+    await asyncio.sleep(0)
+    return {&quot;shipping&quot;: shipping_fee(3001)}
+
+
+def test_checkout_summary():
+    assert asyncio.run(checkout_summary()) == {&quot;shipping&quot;: 0}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>from unittest.mock import Mock
+
+
+def show_shipping(subtotal, send):
+    fee = shipping_fee(subtotal)
+    send({&quot;shipping&quot;: fee})
+    return fee
+
+
+def test_show_shipping_sends_calculated_fee():
+    send = Mock()
+    assert show_shipping(2999, send) == 299
+    send.assert_called_once_with({&quot;shipping&quot;: 299})</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Install pytest and set up a `tests/` directory.</p>
-<p class='ordered'>2. Write focused tests for the core behavior.</p>
-<p class='ordered'>3. Extract setup into fixtures.</p>
-<p class='ordered'>4. Parametrize input variants and edge cases.</p>
-<p class='ordered'>5. Mock external services for isolation.</p>
-<p class='ordered'>6. Add coverage measurement and a threshold.</p>
-<p class='ordered'>7. Wire pytest into CI on every PR.</p>
-<p class='ordered'>8. Run with `-x`, `--ff`, and `-p no:cacheprovider` for speed.</p>
+<p class='ordered'>1. Write down the expected behavior in terms the user would notice.</p>
+<p class='ordered'>2. Add the smallest test that fails for the defect. Check that the failure is for the expected reason.</p>
+<p class='ordered'>3. Fix the behavior, then run the same test and its neighboring edge cases.</p>
+<p class='ordered'>4. Move resource setup into fixtures if multiple tests need it.</p>
+<p class='ordered'>5. Run the full suite in CI; keep live service tests separate from the offline suite.</p>
 <h2>Validation</h2>
-<p class='ordered'>1. All tests pass locally and in CI</p>
-<p class='ordered'>2. Coverage meets the project threshold</p>
-<p class='ordered'>3. No tests depend on network or fixed absolute paths</p>
-<p class='ordered'>4. Tests are deterministic across runs</p>
-<p class='ordered'>5. Failures point to the specific behavior</p>
+<ul>
+<li>In the demo, the full suite passes and changing the boundary fails exactly one case.</li>
+<li>Tests check return values, persisted data, or calls made by real application code.</li>
+<li>The demo has no network requests, shared database, or fixed filesystem paths.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Flaky tests: find shared state or timing dependence.</li>
-<li>Slow suite: mark integration tests and run unit separately.</li>
-<li>Coverage gaps: check which branches lack assertions.</li>
+<li>Use `-x` to stop at the first failure; it is not a full run.</li>
+<li>Use `--ff` to run known failures first. It depends on pytest&#x27;s cache. Use `--lf` to rerun only last failures, then rerun the whole suite.</li>
+<li>If async tests in a larger project manage an event loop through pytest-asyncio, use its `@pytest.mark.asyncio` support instead of calling `asyncio.run()` inside an async test.</li>
+<li>See [pytest parametrization](https://docs.pytest.org/en/stable/how-to/parametrize.html), [fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html), and [cache options](https://docs.pytest.org/en/stable/how-to/cache.html).</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>pytest (Пайтест)</h1>
-<blockquote>Написание надёжных Python-тестов через pytest.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" hidden><h1>pytest</h1>
+<blockquote>Тестируйте поведение, которое может сломаться, а не просто строку, которую можно выполнить.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>pip install pytest pytest-cov
-pytest tests/ -v --cov=src --cov-report=term-missing</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>В активированном виртуальном окружении установите pytest. Скопируйте все четыре Python-блока из раздела «Примеры» по порядку в один файл `test_checkout.py`. Запустите команды из папки с этим файлом.</p>
+<div class="codeblock"><pre class="code"><code>python -m pip install pytest
+python -m pytest -q test_checkout.py</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Ожидаемый результат: **7 passed**. В `shipping_fee` замените `&gt;= 3000` на `&gt; 3000` и повторите запуск. Должен упасть только `test_shipping_fee[at-threshold]`. Верните исходное условие. Падение показывает, что тест находит ошибку ровно на пороге бесплатной доставки.</p>
 <h2>Когда использовать</h2>
 <ul>
-<li>Юнит-тесты функций и классов</li>
-<li>Интеграционные тесты с реальными сервисами</li>
-<li>Регрессионные сьюты в CI</li>
-<li>Тестирование async-кода и пайплайнов данных</li>
+<li>Модульные тесты для правил и граничных случаев.</li>
+<li>Локальные интеграционные тесты для хранения данных или взаимодействия компонентов.</li>
+<li>Регрессионные тесты, которые воспроизводят конкретную ошибку до исправления.</li>
+<li>Проверка асинхронного поведения без запросов к реальному API.</li>
 </ul>
 <h2>Лучшие практики</h2>
-<h3>Структура тестов</h3>
 <ul>
-<li>Ясные имена: `test_&lt;поведение&gt;`</li>
-<li>На каждый тест — arrange, act, assert</li>
-<li>Одно поведение на тест</li>
-<li>Тесты в `tests/`, зеркаля пакет</li>
-</ul>
-<h3>Фикстуры</h3>
-<ul>
-<li>Фикстуры — для setup/teardown и общих ресурсов</li>
-<li>Скоупы (`function`, `session`, `module`)</li>
-<li>Делайте фикстуры узкими и компонуемыми</li>
-<li>Yield-фикстуры для очистки</li>
-</ul>
-<h3>Параметризация</h3>
-<ul>
-<li>`@pytest.mark.parametrize` для вариантов ввода</li>
-<li>Покрывайте границы и error-кейсы</li>
-<li>`pytest.raises` для ожидаемых исключений</li>
-<li>`monkeypatch` для env и сайд-эффектов</li>
-</ul>
-<h3>Изоляция</h3>
-<ul>
-<li>Мокайте внешние вызовы (`mock.patch`)</li>
-<li>В юнит-тестах без сети и файловой системы</li>
-<li>Для файловых тестов — `tmp_path`</li>
-<li>Держите тесты детерминированными и быстрыми</li>
+<li>Назовите ожидаемое поведение, подготовьте входные данные, вызовите код и проверьте наблюдаемый результат.</li>
+<li>Параметризуйте границы и ошибки; задавайте понятные имена сценариев.</li>
+<li>По умолчанию создавайте фикстуру на каждый тест. Делите ресурс между тестами, только если понятно, как очищать и изолировать состояние.</li>
+<li>Не привязывайте модульные тесты к сети и окружению. Если тест специально проверяет запись в файл, используйте `tmp_path`.</li>
+<li>Подменяйте зависимость на границе, а вызывайте настоящий код приложения. Проверяйте, что он возвращает или отправляет.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install pytest pytest-cov pytest-asyncio
-# мокинг: pytest-mock</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Для примеров нужны только pytest и стандартная библиотека Python. Если проект использует pytest-cov, измеряйте покрытие реального пакета: замените `your_package` на его имя при импорте.</p>
+<div class="codeblock"><pre class="code"><code>python -m pip install pytest-cov
+python -m pytest tests/ --cov=your_package --cov-report=term-missing</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Покрытие показывает, какой код не выполнялся, но не доказывает, что тест заметит неверный результат.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Базовый тест с параметризацией
-import pytest
+<div class="codeblock"><pre class="code"><code>import pytest
 
-def add(a, b):
-    return a + b
 
-@pytest.mark.parametrize(&quot;a,b,expected&quot;, [
-    (1, 2, 3),
-    (0, 0, 0),
-    (-1, 1, 0),
-])
-def test_add(a, b, expected):
-    assert add(a, b) == expected</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Фикстуры с очисткой
-import pytest
+def shipping_fee(subtotal: int) -&gt; int:
+    if subtotal &lt; 0:
+        raise ValueError(&quot;negative subtotal&quot;)
+    return 0 if subtotal &gt;= 3000 else 299
+
+
+@pytest.mark.parametrize(
+    &quot;subtotal, expected&quot;,
+    [(2999, 299), (3000, 0), (3001, 0)],
+    ids=[&quot;below-threshold&quot;, &quot;at-threshold&quot;, &quot;above-threshold&quot;],
+)
+def test_shipping_fee(subtotal, expected):
+    assert shipping_fee(subtotal) == expected
+
+
+def test_negative_subtotal_is_rejected():
+    with pytest.raises(ValueError, match=&quot;negative subtotal&quot;):
+        shipping_fee(-1)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>import sqlite3
+from contextlib import closing
+
 
 @pytest.fixture
-def temp_db(tmp_path):
-    db = create_db(tmp_path / &quot;test.db&quot;)
-    yield db
-    db.close()</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Async тест
-import pytest
-import pytest_asyncio
+def orders_db(tmp_path):
+    database = tmp_path / &quot;orders.db&quot;
+    with closing(sqlite3.connect(database)) as conn:
+        conn.execute(&quot;CREATE TABLE orders (total INTEGER)&quot;)
+        yield conn, database
 
-@pytest.mark.asyncio
-async def test_fetch():
-    data = await fetch_data()
-    assert &quot;items&quot; in data</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Мокирование внешнего вызова
-from unittest.mock import patch
 
-def test_api(mock_session):
-    with patch(&quot;app.client.get&quot;, return_value={&quot;ok&quot;: True}):
-        result = app.client.get(&quot;/health&quot;)
-    assert result == {&quot;ok&quot;: True}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+def test_order_is_stored(orders_db):
+    conn, database = orders_db
+    with conn:
+        conn.execute(&quot;INSERT INTO orders VALUES (?)&quot;, (3000,))
+    with closing(sqlite3.connect(database)) as reopened:
+        assert reopened.execute(&quot;SELECT total FROM orders&quot;).fetchall() == [(3000,)]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>import asyncio
+
+
+async def checkout_summary():
+    await asyncio.sleep(0)
+    return {&quot;shipping&quot;: shipping_fee(3001)}
+
+
+def test_checkout_summary():
+    assert asyncio.run(checkout_summary()) == {&quot;shipping&quot;: 0}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>from unittest.mock import Mock
+
+
+def show_shipping(subtotal, send):
+    fee = shipping_fee(subtotal)
+    send({&quot;shipping&quot;: fee})
+    return fee
+
+
+def test_show_shipping_sends_calculated_fee():
+    send = Mock()
+    assert show_shipping(2999, send) == 299
+    send.assert_called_once_with({&quot;shipping&quot;: 299})</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Установите pytest и создайте директорию `tests/`.</p>
-<p class='ordered'>2. Напишите сфокусированные тесты на ядро поведения.</p>
-<p class='ordered'>3. Вынесите setup в фикстуры.</p>
-<p class='ordered'>4. Параметризуйте варианты ввода и edge cases.</p>
-<p class='ordered'>5. Для изоляции мокайте внешние сервисы.</p>
-<p class='ordered'>6. Добавьте замер покрытия и порог.</p>
-<p class='ordered'>7. Подключите pytest в CI на каждом PR.</p>
-<p class='ordered'>8. Для скорости — `-x`, `--ff`, `-p no:cacheprovider`.</p>
+<p class='ordered'>1. Опишите ожидаемое поведение, которое заметит пользователь.</p>
+<p class='ordered'>2. Напишите минимальный тест, воспроизводящий ошибку. Убедитесь, что он упал по ожидаемой причине.</p>
+<p class='ordered'>3. Исправьте поведение и повторите тест вместе с соседними граничными случаями.</p>
+<p class='ordered'>4. Вынесите подготовку ресурса в фикстуру, если она нужна нескольким тестам.</p>
+<p class='ordered'>5. Запускайте полный набор в CI. Проверки реальных сервисов держите отдельно от автономных тестов.</p>
 <h2>Валидация</h2>
-<p class='ordered'>1. Все тесты проходят локально и в CI</p>
-<p class='ordered'>2. Покрытие соответствует порогу проекта</p>
-<p class='ordered'>3. Тесты не зависят от сети или абсолютных путей</p>
-<p class='ordered'>4. Тесты детерминированы между запусками</p>
-<p class='ordered'>5. Фейлы указывают на конкретное поведение</p>
+<ul>
+<li>В демо проходит весь набор, а смена условия на границе ломает ровно один тест.</li>
+<li>Тесты проверяют возвращаемые значения, сохранённые данные или вызовы, сделанные настоящим кодом приложения.</li>
+<li>В демо нет сетевых запросов, общей базы данных и жёстко заданных путей.</li>
+</ul>
 <h2>Устранение неполадок</h2>
 <ul>
-<li>Флаки: ищите общее состояние или зависимость от времени.</li>
-<li>Медленный сьют: помечайте интеграционные тесты и гоняйте юнит отдельно.</li>
-<li>Пробелы покрытия: проверьте, какие ветки не имеют ассертов.</li>
+<li>`-x` останавливает запуск на первой ошибке. Это не полный прогон.</li>
+<li>`--ff` запускает прошлые падения первыми и использует кеш pytest. `--lf` оставляет только прошлые падения; после отладки прогоните весь набор.</li>
+<li>Если в проекте асинхронными тестами управляет pytest-asyncio, используйте его `@pytest.mark.asyncio`, а не `asyncio.run()` внутри асинхронного теста.</li>
+<li>Первоисточники: [параметризация](https://docs.pytest.org/en/stable/how-to/parametrize.html), [фикстуры](https://docs.pytest.org/en/stable/how-to/fixtures.html), [кеш](https://docs.pytest.org/en/stable/how-to/cache.html).</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="jest.html">← jest</a></div>
     </article>
