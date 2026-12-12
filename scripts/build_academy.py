@@ -14,6 +14,7 @@ from scripts.academy_offline_assignments import (
     build_qualix_lab,
     build_web3_finality_lab,
 )
+from scripts.academy_portfolio import build_portfolio
 from scripts.academy_qa_lab import build_qa_lab
 from scripts.academy_qa_path import build_qa_path
 from scripts.academy_web3 import build_web3_practice
@@ -239,4 +240,5 @@ def build_academy(output: Path, source: Path = ROOT) -> bool:
     build_ml_evaluation_lab(dest, source, atlas)
     build_web3_practice(dest, source, atlas)
     build_web3_finality_lab(dest, source, atlas)
+    build_portfolio(dest, source, atlas)
     return True

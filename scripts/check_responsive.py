@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import functools
+import json
 import sys
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -62,6 +63,45 @@ def verify_catalog_progressive_loading(browser, base_url: str) -> None:
         page.close()
 
 
+
+def verify_portfolio(page, base_url: str, lang: str = "ru") -> None:
+    tail = ".ru" if lang == "ru" else ""
+    response = page.goto(f"{base_url}/academy/index{tail}.html", wait_until="load")
+    assert response and response.ok
+    page.locator(f'a[href="portfolio{tail}.html"]').click()
+    picker = page.locator("#portfolio-files")
+    expect(picker).to_be_visible()
+    export = page.locator("[data-export]")
+    expect(export).to_be_disabled()
+    report = {
+        "schema": 1, "lab": "qa-order-lifecycle", "version": 1, "fixture": "correct",
+        "scope": "local_synthetic_exercise", "checks": [{"id": "<private>", "status": "pass"}],
+        "passed": True,
+    }
+    payload = {"name": "private-report.json", "mimeType": "application/json",
+               "buffer": json.dumps(report).encode()}
+    invalid = {"name": "invalid.json", "mimeType": "application/json", "buffer": b"{"}
+    large = {"name": "large.json", "mimeType": "application/json", "buffer": b" " * 65537}
+    outgoing = []
+    page.on("request", lambda request: outgoing.append(request.url))
+    picker.set_input_files([payload, payload, invalid, large])
+    feedback = page.locator("[data-portfolio] [role=status]")
+    expect(feedback).to_have_text("Добавлено: 1. Повторных: 1. Не принято: 2." if lang == "ru" else
+                                  "Added: 1. Duplicates: 1. Rejected: 2.")
+    expect(page.locator("[data-portfolio] li")).to_have_count(1)
+    with page.expect_download() as downloaded:
+        export.click()
+    artifact = downloaded.value
+    assert artifact.suggested_filename == "academy-portfolio.md"
+    output = artifact.path().read_text("utf-8")
+    assert ("пройдено 1 из 1" if lang == "ru" else "1 of 1 passed") in output
+    assert "<private>" not in output and "private-report.json" not in output
+    assert all(url.startswith("blob:") for url in outgoing), outgoing
+    page.locator("[data-clear]").click()
+    expect(export).to_be_disabled()
+    expect(page.locator("[data-portfolio] li")).to_have_count(0)
+
+
 def main() -> None:
     sys.path.insert(0, str(ROOT))
     from tests.browser_cases import verify_academy_milestones, verify_ml_practice, verify_progress_backup, verify_web3_practice
@@ -86,6 +126,12 @@ def main() -> None:
                 finally:
                     milestone_page.close()
                 verify_catalog_progressive_loading(browser, f"http://127.0.0.1:{server.server_port}/")
+                for lang in ("en", "ru"):
+                    portfolio = browser.new_page(viewport={"width": 390, "height": 900})
+                    try:
+                        verify_portfolio(portfolio, f"http://127.0.0.1:{server.server_port}", lang)
+                    finally:
+                        portfolio.close()
                 for enabled in (True, False):
                     reduced = browser.new_page(java_script_enabled=enabled, reduced_motion="reduce",
                                                viewport={"width": 1320, "height": 760})
