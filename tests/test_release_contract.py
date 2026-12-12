@@ -1,5 +1,6 @@
 """Regression guards for the catalog's first paint and Pages privileges."""
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -142,3 +143,15 @@ def test_catalog_default_is_sorted_without_client_and_roadmaps_are_not_inline() 
     assert "var RM_DATA" not in html
     assert "fetch('roadmaps.json')" in html
     assert 'id="catalog-roadmap-status" role="status"' in html
+
+
+def test_readmes_pin_the_same_reviewed_portable_onboarding_revision() -> None:
+    pins = []
+    for file, language in (("README.md", "en"), ("README.ru.md", "ru")):
+        text = (ROOT / file).read_text(encoding="utf-8")
+        found = re.findall(r"git checkout --detach ([0-9a-f]{40})", text)
+        assert len(found) == 2 and found[0] == found[1]
+        assert f"export --name pytest --target portable-pytest-{language} --language {language}" in text
+        assert "e1edfe0478a7377fa4f4a107ade2057b0d8f8e25" not in text
+        pins.append(found[0])
+    assert pins[0] == pins[1]

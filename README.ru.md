@@ -20,7 +20,7 @@
 | --- | --- |
 | Понять пользу навыка | [Найди ошибку оплаты доставки](https://ssrjkk.github.io/agent-skills/academy/qa.ru.html), затем открой [навык pytest](.claude/skills/qa/pytest/SKILL.ru.md). Установка и аккаунт не нужны. |
 | Запустить пример у себя | Из проверенной копии репозитория выполни `python examples/first-skill/run.py`. [Пример](examples/first-skill/README.md) без зависимостей показывает ошибку на пороге и три успешные проверки после исправления. |
-| Примерить навык, не меняя настройки агента | После установки SDK из этой копии: `agent-skills search pytest`, затем `agent-skills install pytest --target .demo-skills`. Просмотри файлы, прежде чем переносить их в каталог агента. |
+| Примерить навык, не меняя настройки агента | После установки SDK из этой копии: `agent-skills search pytest`, затем `agent-skills export --name pytest --target portable-pytest-ru --language ru`. Просмотри `SKILL.md`, прежде чем переносить их в каталог агента. |
 
 Навык — это инструкция, а не отдельная модель или готовая интеграция. Если
 инструкция пригодилась, звезда поможет другим найти проект. Если хочешь
@@ -30,7 +30,7 @@
 
 - 121 навык в 20 предметных областях.
 - Поиск по локальной библиотеке и опубликованному реестру.
-- Валидация frontmatter, качества и совместимости с агентами.
+- Валидация редакционной структуры и переносимый экспорт по спецификации Agent Skills.
 - Генерация каталога, документации и npm-снимка.
 - CI на Python 3.10–3.13, CodeQL и проверка сгенерированных файлов.
 
@@ -47,50 +47,63 @@ agent-skills quality
 agent-skills catalog
 ```
 
-<details>
-<summary>Windows: проверить SDK без изменения PATH</summary>
-
-В PowerShell из корня репозитория:
-
-```powershell
-py -3 -m venv .venv-demo
-.\.venv-demo\Scripts\python.exe -m pip install .
-.\.venv-demo\Scripts\agent-skills.exe search pytest
-.\.venv-demo\Scripts\agent-skills.exe install pytest --target .demo-skills
-```
-
-</details>
-
 **Пакеты в реестрах:** в опубликованном [PyPI 4.1.1](https://pypi.org/project/agent-skills-library/4.1.1/) нет встроенных навыков, поэтому локальный поиск и установка требуют отдельной копии репозитория. Имя
 `agent-skills-library` в npm занято другим пакетом. Для npm CLI используй команду
 `node ./npm/bin/agent-skills.js list` из проверенной копии, а не установку по имени из реестра.
 
 ## Установка навыков
 
+Эта ревизия содержит рабочий урок pytest и переносимый экспорт. Клонируйте в
+обычную рабочую папку, не в каталог агента. Перед установкой просмотрите код.
+
 ```bash
-git clone https://github.com/ssrjkk/agent-skills.git
-cd agent-skills
-bash scripts/install.sh e1edfe0478a7377fa4f4a107ade2057b0d8f8e25 .venv-agent-skills
-.venv-agent-skills/bin/agent-skills search pytest
-.venv-agent-skills/bin/agent-skills install pytest --target .demo-skills
+git clone --no-checkout https://github.com/ssrjkk/agent-skills.git &&
+cd agent-skills &&
+git checkout --detach e7e29f74eba0be7f59ae96a812218a912253a385
 ```
 
-Открой `.demo-skills/qa/pytest/SKILL.md` или `SKILL.ru.md`, чтобы увидеть, что прочитает агент.
-Команды не затрагивают настройки агента и уже установленные навыки. Скрипт проверяет Git-коммит,
-создаёт новое окружение Python и не подменяет установку пакетом из реестра.
+Из проверенной копии:
 
-Каждый навык — отдельная директория:
-
-```text
-.claude/skills/
-  {domain}/
-    {skill-name}/
-      SKILL.md
-      SKILL.ru.md
+```bash
+python3 -m venv .venv-agent-skills &&
+.venv-agent-skills/bin/python -m pip install . &&
+.venv-agent-skills/bin/agent-skills search pytest &&
+.venv-agent-skills/bin/agent-skills export --name pytest --target portable-pytest-ru --language ru
 ```
 
-Тот же формат используется в `.opencode/skills/`, `.cursor/skills/` и других
-каталогах агентов, реализующих Agent Skills.
+<details>
+<summary>Windows: то же из PowerShell, без изменения PATH</summary>
+
+Из каталога клонированного репозитория:
+
+```powershell
+git checkout --detach e7e29f74eba0be7f59ae96a812218a912253a385
+if ($LASTEXITCODE -ne 0) { throw 'Не удалось открыть проверенный коммит' }
+py -3 -m venv .venv-agent-skills
+if ($LASTEXITCODE -ne 0) { throw 'Не удалось создать окружение SDK' }
+.\.venv-agent-skills\Scripts\python.exe -m pip install .
+if ($LASTEXITCODE -ne 0) { throw 'Не удалось установить SDK' }
+.\.venv-agent-skills\Scripts\agent-skills.exe search pytest
+.\.venv-agent-skills\Scripts\agent-skills.exe export --name pytest --target portable-pytest-ru --language ru
+```
+
+</details>
+
+Откройте `portable-pytest-ru/pytest/SKILL.md`. Чтобы сделать основным
+английский, задайте `--target portable-pytest-en --language en`. Без `--name`
+экспортируется весь каталог. Целевая папка должна быть новой; команда
+не меняет конфигурацию агента и не перезаписывает навыки.
+
+После проверки можно перенести папку `pytest/` в каталог навыков проекта:
+`.claude/skills/`, `.opencode/skills/`, `.cursor/skills/` или
+`.windsurf/skills/`. Это пути проекта, не глобальные настройки.
+
+Исходники в `.claude/skills/{domain}/{skill-name}/` содержат
+дополнительные редакционные поля. `agent-skills install` по-прежнему копирует
+эти исходники для совместимости. Для переноса используйте `export`, а не
+ручное переименование `SKILL.ru.md`. CI проверяет оба варианта экспорта
+[официальным валидатором](https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e/skills-ref).
+Это проверка формата, а не гарантия поведения во всех моделях и клиентах.
 
 ## Локальные проверки
 

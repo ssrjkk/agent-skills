@@ -37,7 +37,7 @@ def portable_markdown(content: str, name: str, *, language: Language) -> str:
             or not body.strip()):
         raise ExportError(f"Expected a single-line description and a nonempty body: {name}")
 
-    metadata = {"language": language}
+    metadata: dict[str, str] = {"language": language}
     for key in ("author", "version"):
         value = source.get(key)
         if isinstance(value, (str, int, float)) and not isinstance(value, bool) and str(value).strip():

@@ -14,7 +14,7 @@ hands-on exercise. Built by [ssrjkk](https://github.com/ssrjkk).
 | --- | --- |
 | See what a skill helps me do | [Find a checkout bug in the browser](https://ssrjkk.github.io/agent-skills/academy/qa.html), then open the [pytest skill](.claude/skills/qa/pytest/SKILL.md). No account or installation. |
 | Run something locally | Run `python examples/first-skill/run.py` from a reviewed checkout. The [self-contained demo](examples/first-skill/README.md) uses only the standard library and shows one failing boundary case becoming three passing checks. |
-| Add a skill without changing my agent setup | With the SDK installed from this checkout, run `agent-skills search pytest` and `agent-skills install pytest --target .demo-skills`. Inspect the EN and RU files before putting them in your agent's skills directory. |
+| Add a skill without changing my agent setup | With the SDK installed from this checkout, run `agent-skills search pytest`, then `agent-skills export --name pytest --target portable-pytest-en --language en`. Inspect the exported `SKILL.md` before copying it to an agent. |
 
 <details>
 <summary>Catalog preview</summary>
@@ -30,28 +30,44 @@ Fork when you want to change or contribute a workflow.
 
 ## Install from a reviewed Git revision
 
-Clone the repository into a normal working directory, not over an agent's existing skills folder. Review the commit before running local scripts.
+Clone into a normal working directory, not an agent's skills folder. This exact
+revision includes the revised runnable pytest lesson and the portable exporter.
+Review it before installing.
 
-    git clone https://github.com/ssrjkk/agent-skills.git
-    cd agent-skills
-    bash scripts/install.sh e1edfe0478a7377fa4f4a107ade2057b0d8f8e25 .venv-agent-skills
-    .venv-agent-skills/bin/agent-skills search pytest
-    .venv-agent-skills/bin/agent-skills install pytest --target .demo-skills
+```bash
+git clone --no-checkout https://github.com/ssrjkk/agent-skills.git &&
+cd agent-skills &&
+git checkout --detach e7e29f74eba0be7f59ae96a812218a912253a385
+```
 
-Open `.demo-skills/qa/pytest/SKILL.md` or `SKILL.ru.md` to inspect what the agent would read.
-These commands leave your agent's settings and existing skills alone. The Bash installer verifies the
-Git revision, creates a new Python environment, and does not fall back to a registry package.
+From that reviewed checkout:
+
+```bash
+python3 -m venv .venv-agent-skills &&
+.venv-agent-skills/bin/python -m pip install . &&
+.venv-agent-skills/bin/agent-skills search pytest &&
+.venv-agent-skills/bin/agent-skills export --name pytest --target portable-pytest-en --language en
+```
+
+Open `portable-pytest-en/pytest/SKILL.md`. To get Russian as the primary language,
+use `--target portable-pytest-ru --language ru` instead. Export requires a **new**
+directory and never writes to an agent profile.
 
 <details>
-<summary>Windows: try the SDK without changing PATH</summary>
+<summary>Windows: try the same reviewed checkout without changing PATH</summary>
 
-From the repository root in PowerShell, run:
+Complete the Git checkout above first, or run the following from its repository
+directory in PowerShell:
 
 ```powershell
-py -3 -m venv .venv-demo
-.\.venv-demo\Scripts\python.exe -m pip install .
-.\.venv-demo\Scripts\agent-skills.exe search pytest
-.\.venv-demo\Scripts\agent-skills.exe install pytest --target .demo-skills
+git checkout --detach e7e29f74eba0be7f59ae96a812218a912253a385
+if ($LASTEXITCODE -ne 0) { throw 'Could not check out the reviewed revision' }
+py -3 -m venv .venv-agent-skills
+if ($LASTEXITCODE -ne 0) { throw 'Could not create the SDK environment' }
+.\.venv-agent-skills\Scripts\python.exe -m pip install .
+if ($LASTEXITCODE -ne 0) { throw 'Could not install the SDK' }
+.\.venv-agent-skills\Scripts\agent-skills.exe search pytest
+.\.venv-agent-skills\Scripts\agent-skills.exe export --name pytest --target portable-pytest-en --language en
 ```
 
 </details>
@@ -63,11 +79,10 @@ registry command.
 
 ## What is this?
 
-Curated bilingual (English + Russian) skills following the
-**Agent Skills format** — the `SKILL.md` convention shared by Claude
-Code, OpenCode, Cursor, Windsurf and other agents. Each skill in this catalog ships with an English `SKILL.md` and its
-Russian companion `SKILL.ru.md`. Check your client’s installation and
-metadata requirements before copying the files.
+A bilingual library of editorial skill sources, with a separate export for the
+[Agent Skills specification](https://agentskills.io/specification). The sources
+include catalog fields used by our SDK. Use the exported primary `SKILL.md`
+when you want to share or install a portable skill.
 
 The library ships with a Python SDK + CLI for validation, quality scoring,
 cataloging and search, all enforced in CI.
@@ -89,29 +104,28 @@ agent-skills catalog        # Rebuild skills_catalog.json
 
 ## Using the skills with your agent
 
-Every skill is a standard Agent Skills directory:
+Export one skill, or omit `--name` to export the full library to a new folder:
 
-```
-.claude/skills/
-  {domain}/
-    {skill-name}/
-      SKILL.md        <- English (primary)
-      SKILL.ru.md     <- Russian (parallel)
+```bash
+agent-skills export --name pytest --language ru --target portable-pytest-ru
+agent-skills export --language en --target portable-library-en
 ```
 
-To install a skill into another agent, point it at the same folder — the file
-format is identical, only the root directory changes:
+The chosen language is the actual `<slug>/SKILL.md`, not a sidecar that may be
+ignored by the client. After reviewing it, copy the **skill directory** into your
+client's project skills root. Do not copy the editorial `.claude/skills` tree
+as a standards-validated export. `agent-skills install` still copies those
+original library files for existing workflows.
 
-| Agent      | Default skills root     | Notes |
-|------------|-------------------------|-------|
-| Claude Code | `.claude/skills/`       | Native |
-| OpenCode   | `.opencode/skills/`     | Same `SKILL.md` format |
-| Cursor     | `.cursor/skills/`       | Same `SKILL.md` format |
-| Windsurf   | `.windsurf/skills/`     | Same `SKILL.md` format |
+| Agent | Project skills root |
+| --- | --- |
+| Claude Code | `.claude/skills/` |
+| [OpenCode](https://opencode.ai/docs/skills/#discovery) | `.opencode/skills/` |
+| Cursor | `.cursor/skills/` |
+| Windsurf | `.windsurf/skills/` |
 
-Frontmatter is strictly validated for cross-agent portability in CI
-(`scripts/check_agent_interop.py`): portable `name`, single-line
-`description`, no duplicate names.
+CI validates both exported languages with the [official reference validator](https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e/skills-ref).
+That establishes the file-format check, not behavior in every client or model.
 
 ## Stats
 
@@ -120,11 +134,11 @@ Frontmatter is strictly validated for cross-agent portability in CI
 | Total skills | **121** |
 | Russian translations | **121 (100%)** |
 | Domains | **20** |
-| Quality gate | **90% minimum for every skill** ([CI](https://github.com/ssrjkk/agent-skills/actions/workflows/validate.yml)) |
+| Quality gate | **90% minimum automated structure score per skill** ([CI](https://github.com/ssrjkk/agent-skills/actions/workflows/validate.yml)) |
 | Test coverage | **93%** (CI gate: `--cov-fail-under=90`) |
 | License | MIT |
 
-Only skills that pass validation with zero errors and zero warnings are
+Only skills that pass validation without errors are
 kept on `main` — the catalog is rebuilt and re-verified on every change.
 
 ## Skills by domain
@@ -314,9 +328,9 @@ Every skill is scored on 5 dimensions:
 |-----------|--------|-----------------|
 | Completeness | 25% | Section coverage (Quick Start, Validation, etc.) |
 | Depth | 25% | Content length & substance |
-| Code Quality | 20% | Working code examples |
+| Example structure | 20% | Fenced-code presence, not executed behavior |
 | Freshness | 15% | Recency of last update |
-| Bilingual | 15% | Russian translation quality |
+| Bilingual structure | 15% | Russian companion and section parity, not translation quality |
 
 ## Domains (20)
 `ai` · `backend` · `blockchain` · `communications` · `data` · `database` ·
