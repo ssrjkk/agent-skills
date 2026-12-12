@@ -8,8 +8,11 @@ console.log(`
 Thanks for installing agent-skills-library!
 
 Quick start:
-  npx agent-skills list              # List all skills
-  npx agent-skills install <name>    # Install a skill
+  npm exec --offline -- agent-skills list
+  npm exec --offline -- agent-skills install <name>
+
+Run from the project where this tarball was installed. Do not fetch
+a similarly named package with a bare npm/npx command.
 
 Or use the API:
   const skills = require('agent-skills-library');

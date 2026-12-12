@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { installTree, directoryOrMissing } = require('./install-skill');
 
 const CATALOG_PATH = path.join(__dirname, '..', 'skills_catalog.json');
 const SKILLS_SOURCE = [
@@ -22,7 +23,8 @@ function getTargetDir(agent) {
     'cursor': path.join(home, '.cursor', 'skills'),
     'windsurf': path.join(home, '.windsurf', 'skills'),
   };
-  return agents[agent] || agents['claude'];
+  if (!Object.prototype.hasOwnProperty.call(agents, agent)) throw new Error('Unknown agent: ' + agent);
+  return agents[agent];
 }
 
 function listSkills() {
@@ -58,38 +60,21 @@ function installSkill(name, agent = 'claude') {
     console.error('Error: Skill files are not bundled. Rebuild from the Agent Skills repository.');
     process.exit(1);
   }
-  const sourceDir = path.join(SKILLS_SOURCE, skill.category, name);
-  if (!fs.existsSync(sourceDir)) {
-    console.error(`Error: Skill files not found at ${sourceDir}`);
-    process.exit(1);
+  if (![skill.category, name].every((value) => typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value))) {
+    throw new Error('Invalid skill catalog path');
   }
+  const source = path.join(SKILLS_SOURCE, skill.category, name);
+  const root = getTargetDir(agent);
+  const agentConfig = path.dirname(root);
+  if (!directoryOrMissing(agentConfig, fs)) fs.mkdirSync(agentConfig, { recursive: true, mode: 0o700 });
+  if (!directoryOrMissing(root, fs)) fs.mkdirSync(root, { recursive: true, mode: 0o700 });
+  const domain = path.join(root, skill.category);
+  if (!directoryOrMissing(domain, fs)) fs.mkdirSync(domain, { recursive: true, mode: 0o700 });
+  const target = path.join(domain, name);
+  installTree(source, target);
 
-  const targetDir = path.join(getTargetDir(agent), skill.category, name);
-
-  // Create target directory
-  fs.mkdirSync(path.dirname(targetDir), { recursive: true });
-
-  // Copy files
-  copyDir(sourceDir, targetDir);
-
-  console.log(`\nInstalled '${name}' -> ${targetDir}`);
+  console.log(`\nInstalled '${name}' -> ${target}`);
   console.log(`Agent: ${agent}\n`);
-}
-
-function copyDir(src, dest) {
-  fs.mkdirSync(dest, { recursive: true });
-  const entries = fs.readdirSync(src, { withFileTypes: true });
-
-  for (const entry of entries) {
-    const srcPath = path.join(src, entry.name);
-    const destPath = path.join(dest, entry.name);
-
-    if (entry.isDirectory()) {
-      copyDir(srcPath, destPath);
-    } else {
-      fs.copyFileSync(srcPath, destPath);
-    }
-  }
 }
 
 function showHelp() {
@@ -127,11 +112,23 @@ if (!command || command === 'help' || command === '--help') {
 
   let agent = 'claude';
   const agentIdx = args.indexOf('--agent');
-  if (agentIdx !== -1 && args[agentIdx + 1]) {
-    agent = args[agentIdx + 1];
+  if (agentIdx !== -1) {
+    if (agentIdx !== 2 || args.length !== 4) {
+      console.error('Error: expected --agent followed by one supported agent');
+      process.exit(1);
+    }
+    agent = args[3];
+  } else if (args.length !== 2) {
+    console.error('Error: unknown install arguments');
+    process.exit(1);
   }
 
-  installSkill(name, agent);
+  try {
+    installSkill(name, agent);
+  } catch (error) {
+    console.error(`Error: ${error.message}`);
+    process.exitCode = 1;
+  }
 } else {
   console.error(`Unknown command: ${command}`);
   showHelp();

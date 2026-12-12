@@ -368,9 +368,18 @@ class TestCommandValidateErrors:
     def test_validate_reports_errors(self, tmp_path: Path):
         self._write_broken_skill(tmp_path, "broken-skill")
         result = CliRunner().invoke(cli, ["validate", "--dir", str(tmp_path / ".claude" / "skills")])
-        assert result.exit_code == 0
+        assert result.exit_code == 1
         output = _strip_ansi(result.output)
         assert "Errors: 1" in output
+
+    def test_validate_empty_directory_is_not_success(self, tmp_path: Path) -> None:
+        report = tmp_path / "report.json"
+        args = ["validate", "--dir", str(tmp_path), "--json", str(report)]
+        result = CliRunner().invoke(cli, args)
+        assert result.exit_code == 1
+        assert "No SKILL.md files found" in result.output
+        assert '"total": 0' in report.read_text(encoding="utf-8")
+        assert CliRunner().invoke(cli, [*args, "--report-only"]).exit_code == 0
 
     def test_validate_missing_dir_errors(self, tmp_path: Path):
         result = CliRunner().invoke(cli, ["validate", "--dir", str(tmp_path / "nope")])

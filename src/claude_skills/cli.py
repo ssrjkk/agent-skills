@@ -110,8 +110,9 @@ def stats(dir: str | None, json: str | None) -> None:
 @cli.command()
 @click.option('--dir', type=click.Path(), default=None, help=f'Skills dir (default: {DEFAULT_SKILLS})')
 @click.option('--json', '--output', 'json', type=click.Path(), help='Output JSON report')
-def validate(dir: str | None, json: str | None) -> None:
-    """Validate all skills (EN + RU)."""
+@click.option("--report-only", is_flag=True, help="Generate a report without failing on errors or an empty skill set.")
+def validate(dir: str | None, json: str | None, report_only: bool) -> None:
+    """Validate all skills (EN + RU); fail on errors or an empty skill set."""
     start = time.perf_counter()
 
     skills_dir = resolve_skills_dir(dir)
@@ -150,6 +151,12 @@ def validate(dir: str | None, json: str | None) -> None:
     if json:
         Path(json).write_text(json_lib.dumps(report, indent=2), encoding="utf-8")
         print(f"   Report saved to {Fore.CYAN}{json}{Style.RESET_ALL}\n")
+
+    if not report_only:
+        if not en_results:
+            raise click.ClickException("No SKILL.md files found. Check --dir or install from a reviewed checkout.")
+        if report["errors"]:
+            raise click.ClickException("Skill validation failed. See the report above.")
 
 
 @cli.command()
