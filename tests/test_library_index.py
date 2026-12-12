@@ -96,3 +96,47 @@ def test_editorial_schema_is_enforced(tmp_path, field, value, message):
     path.write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(ValueError, match=message):
         index_module._editorial(tmp_path)
+
+
+def test_review_ledger_covers_the_index_without_promoting_link_checks(index_rows):
+    evidence = page_module.compile_reviews(ROOT, index_rows)
+    by_id = evidence["by_id"]
+    assert set(by_id) == {row["id"] for row in index_rows}
+    assert evidence == json.loads((DOCS / "academy/library-review.json").read_text(encoding="utf-8"))
+    for row in index_rows:
+        entry = by_id[row["id"]]
+        if row["origin"] == "external":
+            assert entry["link"] in {"http", "source", "missing", "unchecked"}
+            assert entry["run"] == "none"
+            assert entry["content"] == "pending"
+        if entry["run"] != "none":
+            assert entry["content"] == "reviewed"
+            assert (DOCS / "audit" / entry["report"]).is_file()
+    assert by_id["skill:pytest"]["run"] == "offline"
+    assert by_id["skill:llm-evals"]["run"] == "fixtures"
+    assert by_id["skill:prompt-caching"]["effectiveness"] == "unmeasured"
+
+
+@pytest.mark.parametrize("revision,expected", [("crlf", "reviewed"), ("edited", "stale")])
+def test_review_expires_when_either_language_changes(index_rows, tmp_path, revision, expected):
+    row = next(row for row in index_rows if row["id"] == "skill:pytest")
+    manifest = json.loads((ROOT / "academy/reviews.json").read_text(encoding="utf-8"))
+    record = manifest["reviews"][row["id"]]
+    (tmp_path / "academy").mkdir()
+    (tmp_path / "academy/reviews.json").write_text(
+        json.dumps({"schema": 1, "reviews": {row["id"]: record}}), encoding="utf-8"
+    )
+    report = tmp_path / "docs/audit" / record["report"]
+    report.parent.mkdir(parents=True)
+    report.write_text("Evidence", encoding="utf-8")
+    skill = Path(".claude/skills/qa/pytest")
+    (tmp_path / skill).mkdir(parents=True)
+    for name in ("SKILL.md", "SKILL.ru.md"):
+        text = (ROOT / skill / name).read_text(encoding="utf-8")
+        if revision == "edited" and name == "SKILL.ru.md":
+            text += "\nEdited after review\n"
+        (tmp_path / skill / name).write_bytes(text.replace("\n", "\r\n").encode("utf-8"))
+    entry = page_module.compile_reviews(tmp_path, [row])["by_id"][row["id"]]
+    assert entry["content"] == expected
+    assert entry["run"] == ("offline" if expected == "reviewed" else "none")
+    assert entry["effectiveness"] == ("regression" if expected == "reviewed" else "unmeasured")

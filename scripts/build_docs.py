@@ -797,6 +797,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
           <span data-i18n="learn_explore">Explore</span>
           <a href="roadmaps.html" data-i18n="rm_t">IT Roadmaps</a>
           {academy_library}
+          {'<a href="academy/library.html#verification" data-academy-entry="academy/library.ru.html#verification" data-i18n="matrix_verification">Verification log</a>' if has_academy else ''}
           <a href="guides.html"><span data-i18n="nav_guides">Guides</span> · {guides_n} maps →</a>
           {'<a href="skills/margins.html">In the Margins</a>' if any(s["name"] == "margins" for s in skills) else ''}
           <a href="{REPO}/blob/main/README.md#install-from-a-reviewed-git-revision" data-i18n="matrix_sdk">SDK install</a>

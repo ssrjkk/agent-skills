@@ -12,10 +12,11 @@
   const previous = document.getElementById("lib-prev");
   const pager = document.getElementById("lib-pager");
   const pageLabel = document.getElementById("lib-page");
-  const controls = ["q", "kind", "level", "language", "domain", "origin"];
+  const controls = ["q", "kind", "level", "language", "domain", "origin", "review"];
   const pageSize = 12;
   let page = 0;
   let documents = [];
+  let evidence = null;
 
   const normalize = value => value.normalize("NFKC").toLowerCase().replace(/ё/g, "е")
     .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -43,6 +44,7 @@
     for (const link of document.querySelectorAll(".ac-mast a[hreflang]")) {
       const target = new URL(link.href);
       target.search = url.search;
+      if (url.hash) target.hash = url.hash;
       link.href = target.href;
     }
   }
@@ -57,6 +59,37 @@
     if (value !== undefined) node.textContent = value;
     return node;
   }
+  function auditDetails(row) {
+    const review = evidence && evidence.by_id[row.id];
+    if (!review) return null;
+    const details = el("div");
+    details.className = "lib-evidence";
+    details.dataset.review = review.content;
+    const status = labels.link_labels[review.link] +
+      (["http", "source"].includes(review.link) && evidence.link_date ? " · " + evidence.link_date : "");
+    for (const message of [status, labels.content_labels[review.content],
+      labels.run_labels[review.run], labels.effectiveness_labels[review.effectiveness]]) {
+      details.append(el("span", message));
+    }
+    if (review.report && /^[a-z0-9-]+\.md$/.test(review.report)) {
+      const notes = el("a", labels.evidence_report + " · " + review.date);
+      notes.href = "https://github.com/ssrjkk/agent-skills/blob/main/docs/audit/" + review.report;
+      notes.rel = "noreferrer";
+      details.append(notes);
+      if (review.content === "reviewed" && review.scope) {
+        const scope = el("p", preferred(review.scope));
+        scope.lang = review.scope[language] ? language : "en";
+        details.append(scope);
+      }
+    }
+    return details;
+  }
+  function matchesReview(row, filter) {
+    if (!filter || !evidence) return true;
+    const review = evidence.by_id[row.id];
+    if (!review) return false;
+    return filter === "run" ? review.run !== "none" : review.content === filter;
+  }
   function listing(row, filters) {
     const item = el("li");
     item.className = "lib-row";
@@ -66,6 +99,7 @@
     const link = el("a", preferred(row.title));
     const target = row.links[filters.language] || row.links[language] || row.links.en || row.links.ru;
     link.href = safeHref(target);
+    link.lang = row.title[language] ? language : row.title.en ? "en" : "ru";
     if (row.origin === "external") link.rel = "noreferrer";
     h2.append(link);
     focus.append(h2);
@@ -77,7 +111,7 @@
     }
     const details = [];
     if (row.updated) details.push(labels.updated + ": " + row.updated);
-    if (row.checked) details.push(labels.checked + ": " + row.checked);
+    if (!evidence && row.checked) details.push(labels.checked + ": " + row.checked);
     if (row.minutes) details.push(row.minutes + " " + labels.minutes);
     if (details.length) focus.append(el("small", details.join(" · ")));
     const badges = el("div");
@@ -87,6 +121,8 @@
       labels.kinds[row.kind], labels.domains[row.domain], labels.levels[row.level], materialLanguages, row.source
     ]) badges.append(el("span", value));
     item.append(focus, badges);
+    const review = auditDetails(row);
+    if (review) item.append(review);
     return item;
   }
   function prepare(entry) {
@@ -104,6 +140,7 @@
       (!filters.language || r.languages.includes(filters.language)) &&
       (!filters.domain || r.domain === filters.domain) &&
       (!filters.origin || r.origin === filters.origin) &&
+      matchesReview(r, filters.review) &&
       terms.every(term => body.includes(term))
     );
     const score = row => (query && row.title.includes(query) ? 10 : 0) +
@@ -142,18 +179,45 @@
   previous.addEventListener("click", () => advance(-1));
   more.addEventListener("click", () => advance(1));
   window.addEventListener("popstate", () => { hydrate(); restart(); });
-  fetch("library-index.json", {credentials: "omit"}).then(response => {
-    if (!response.ok) throw new Error("Index not available");
-    return response.json();
-  }).then(data => {
+  function readFile(file, signal) {
+    return fetch(file, {credentials: "omit", signal}).then(response => {
+      if (!response.ok) throw new Error("Index not available");
+      return response.json();
+    });
+  }
+  const reviewRequest = new AbortController();
+  const timeout = window.setTimeout(() => reviewRequest.abort(), 3000);
+  const reviewData = readFile("library-review.json", reviewRequest.signal).catch(() => null)
+    .finally(() => window.clearTimeout(timeout));
+  function validReview(row, audits) {
+    const item = audits.by_id[row.id];
+    return item && Object.hasOwn(labels.link_labels, item.link) &&
+      Object.hasOwn(labels.content_labels, item.content) &&
+      Object.hasOwn(labels.run_labels, item.run) &&
+      Object.hasOwn(labels.effectiveness_labels, item.effectiveness);
+  }
+  Promise.all([readFile("library-index.json"), reviewData]).then(([data, audits]) => {
     if (data.schema !== 1 || !Array.isArray(data.entries)) throw new Error("Invalid index");
+    if (audits && audits.schema === 1 && audits.total === data.entries.length && audits.by_id &&
+        data.entries.every(row => Object.hasOwn(audits.by_id, row.id) && validReview(row, audits))) {
+      evidence = audits;
+    } else {
+      const filter = form.elements.namedItem("review");
+      filter.disabled = true;
+      filter.closest("label").hidden = true;
+      document.querySelector(".lib-show-runs").hidden = true;
+      document.getElementById("lib-review-error").hidden = false;
+      controls.pop();
+    }
     documents = data.entries.map(prepare);
     hydrate();
     render();
     form.hidden = false;
     results.hidden = false;
+    if (location.hash === "#lib-results") results.focus();
   }).catch(() => {
     results.hidden = false;
+    if (location.hash === "#lib-results") results.focus();
     status.textContent = labels.error;
   });
 }());

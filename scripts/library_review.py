@@ -1,0 +1,102 @@
+"""Compile per-material evidence without confusing link checks and content review."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from collections import Counter
+from datetime import date
+from pathlib import Path
+from urllib.parse import urldefrag
+
+MANIFEST = Path("academy/reviews.json")
+REPORT_DIR = Path("docs/audit")
+REPORT_NAME = re.compile(r"[a-z0-9-]+\.md")
+AUDIT_NAME = re.compile(r"materials-[0-9]{4}-[0-9]{2}-[0-9]{2}\.json")
+SHA256 = re.compile(r"[0-9a-f]{64}")
+SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+
+
+def read_json(path: Path) -> dict:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"Expected an object in {path.name}")
+    return data
+
+
+def text_hash(path: Path) -> str:
+    """Ignore platform newline conversion, not changes to the reviewed text."""
+    return hashlib.sha256(path.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
+
+
+def compile_reviews(root: Path, rows: list[dict]) -> dict:
+    by_id = {row["id"]: row for row in rows}
+    config = read_json(root / MANIFEST) if (root / MANIFEST).exists() else {"schema": 1, "reviews": {}}
+    reviews = config.get("reviews")
+    if config.get("schema") != 1 or not isinstance(reviews, dict) or set(reviews) - set(by_id):
+        raise ValueError("Invalid review manifest or unknown Library material")
+    url_statuses: dict[str, str] = {}
+    link_date: str | None = None
+    audit = config.get("link_audit")
+    if audit is not None:
+        if not isinstance(audit, str) or not AUDIT_NAME.fullmatch(audit):
+            raise ValueError("Invalid link audit filename")
+        report = read_json(root / REPORT_DIR / audit)
+        link_date = date.fromisoformat(report["date_utc"]).isoformat()
+        for record in report["destinations"]:
+            for url in [record["url"], *record.get("references", [])]:
+                url_statuses.setdefault(urldefrag(url)[0], record["status"])
+
+    evidence = {}
+    for key, row in by_id.items():
+        if row["origin"] == "library":
+            target = "build"
+        else:
+            statuses = {url_statuses.get(urldefrag(url)[0], "unknown") for url in row["links"].values()}
+            target = "missing" if "missing" in statuses else (
+                "http" if statuses == {"reachable"} else
+                "source" if statuses <= {"reachable", "confirmed_by_source"} else "unchecked"
+            )
+        entry = {"link": target, "content": "pending", "run": "none", "effectiveness": "unmeasured"}
+        review = reviews.get(key)
+        if review is not None:
+            if not isinstance(review, dict) or row["kind"] != "skill" or row["origin"] != "library":
+                raise ValueError(f"Unsupported review target: {key}")
+            repo_report = review.get("report")
+            if (not isinstance(repo_report, str) or not REPORT_NAME.fullmatch(repo_report)
+                    or not (root / REPORT_DIR / repo_report).is_file()):
+                raise ValueError(f"Missing review report: {key}")
+            reviewed_on = date.fromisoformat(review["date"]).isoformat()
+            hashes = review.get("sha256")
+            slug = key.split(":", 1)[1]
+            category = row["domain"]
+            if (not isinstance(hashes, dict) or set(hashes) != set(row["languages"])
+                    or not all(isinstance(d, str) and SHA256.fullmatch(d) for d in hashes.values())
+                    or not SLUG.fullmatch(category) or not SLUG.fullmatch(slug)):
+                raise ValueError(f"Invalid reviewed text hashes: {key}")
+            run = review.get("run")
+            effectiveness = review.get("effectiveness")
+            scope = review.get("scope")
+            if (run not in {"offline", "fixtures", "none"} or effectiveness not in {"regression", "unmeasured"}
+                    or (run == "none" and effectiveness != "unmeasured") or not isinstance(scope, dict)
+                    or set(scope) != {"en", "ru"} or not all(isinstance(s, str) and s.strip() for s in scope.values())):
+                raise ValueError(f"Invalid evidence scope: {key}")
+            current = all(
+                text_hash(root / ".claude/skills" / category / slug / ("SKILL.md" if lang == "en" else "SKILL.ru.md")) == digest
+                for lang, digest in hashes.items()
+            )
+            entry = {
+                **entry, "content": "reviewed" if current else "stale",
+                "run": run if current else "none",
+                "effectiveness": effectiveness if current else "unmeasured",
+                "date": reviewed_on, "report": repo_report, "scope": scope,
+            }
+        evidence[key] = entry
+
+    return {
+        "schema": 1, "link_date": link_date, "total": len(rows),
+        "content_counts": dict(Counter(item["content"] for item in evidence.values())),
+        "run_counts": dict(Counter(item["run"] for item in evidence.values())),
+        "by_id": evidence,
+    }

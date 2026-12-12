@@ -8,6 +8,7 @@ from pathlib import Path
 
 from scripts.academy_atlas import BASE, LANGUAGES, read_atlas, shell_header, suffix
 from scripts.library_index import collect, write_index
+from scripts.library_review import compile_reviews
 
 UI = {
     "en": {
@@ -49,6 +50,33 @@ UI = {
         "langs": {"en": "Английский", "ru": "Русский"},
     },
 }
+REVIEW_UI = {
+    "en": {
+        "review": "Evidence", "ledger": "Verification log", "sources_checked": "Content reviewed",
+        "examples_run": "Examples exercised", "awaiting_review": "Need review",
+        "ledger_explainer": "A link that opens is not a technical review. A local or simulated run is not a measurement of live effectiveness.",
+        "ledger_unavailable": "The verification log could not load. Search is still available.",
+        "evidence_report": "Review notes", "show_runs": "Show exercised examples →",
+        "review_filters": {"run": "Examples exercised", "reviewed": "Content reviewed", "pending": "Awaiting review", "stale": "Changed since review"},
+        "link_labels": {"build": "Local target in build", "http": "External URL responded", "source": "External URL confirmed by publisher", "unchecked": "External URL not confirmed", "missing": "External URL missing"},
+        "content_labels": {"pending": "Content: review pending", "reviewed": "Content: reviewed", "stale": "Content changed after review"},
+        "run_labels": {"none": "Examples: not recorded", "offline": "Examples: run offline", "fixtures": "Examples: simulated inputs"},
+        "effectiveness_labels": {"unmeasured": "Effectiveness not measured", "regression": "Detects a specified regression"},
+    },
+    "ru": {
+        "review": "Проверка", "ledger": "Журнал проверок", "sources_checked": "Вычитано по содержанию",
+        "examples_run": "Примеры проверены запуском", "awaiting_review": "Нужна проверка",
+        "ledger_explainer": "Рабочая ссылка не доказывает корректность. Локальный запуск или проверка на подставных данных не измеряют эффективность в реальной работе.",
+        "ledger_unavailable": "Журнал проверок не загрузился. Поиск по материалам работает.",
+        "evidence_report": "Отчёт о проверке", "show_runs": "Показать проверенные примеры →",
+        "review_filters": {"run": "Есть запуск примеров", "reviewed": "Вычитано по содержанию", "pending": "Ожидает вычитки", "stale": "Изменилось после проверки"},
+        "link_labels": {"build": "Страница есть в сборке", "http": "Внешний адрес ответил", "source": "Внешний адрес подтверждён издателем", "unchecked": "Внешний адрес не подтверждён", "missing": "Внешний адрес не найден"},
+        "content_labels": {"pending": "Содержание: не вычитано", "reviewed": "Содержание: вычитано", "stale": "Содержание изменилось после проверки"},
+        "run_labels": {"none": "Примеры: запуск не записан", "offline": "Примеры: запуск без сети", "fixtures": "Примеры: подставные данные"},
+        "effectiveness_labels": {"unmeasured": "Эффективность не измерена", "regression": "Ловит конкретную регрессию"},
+    },
+}
+
 SPECIAL_DOMAINS = {
     "general": {"en": "General", "ru": "Общее"},
     "ai": {"en": "AI / ML", "ru": "AI / ML"},
@@ -57,8 +85,12 @@ SPECIAL_DOMAINS = {
 }
 
 
-def render(atlas: dict, lang: str, tracks: list[dict], rows: list[dict]) -> str:
-    d = UI[lang]
+def render(atlas: dict, lang: str, tracks: list[dict], rows: list[dict], evidence: dict | None = None) -> str:
+    d = {**UI[lang], **REVIEW_UI[lang]}
+    review = evidence or {"total": len(rows), "content_counts": {}, "run_counts": {}}
+    reviewed = review["content_counts"].get("reviewed", 0)
+    exercised = review["total"] - review["run_counts"].get("none", review["total"])
+    waiting = review["total"] - reviewed
     tail = suffix(lang)
     alt = "en" if lang == "ru" else "ru"
     domains = {track["slug"]: track.get("name_ru", track["name"]) if lang == "ru" else track["name"] for track in tracks}
@@ -83,6 +115,7 @@ def render(atlas: dict, lang: str, tracks: list[dict], rows: list[dict]) -> str:
         select("language", d["langs"], {v for r in rows for v in r["languages"]}),
         select("domain", domains, used),
         select("origin", d["origins"], {r["origin"] for r in rows}),
+        select("review", d["review_filters"], set(d["review_filters"])),
     )
     known_links = [
         ("skills", "../index.html#catalog"),
@@ -119,6 +152,17 @@ def render(atlas: dict, lang: str, tracks: list[dict], rows: list[dict]) -> str:
       <h1>{tr('title')}</h1>
       <p>{tr('intro')}</p>
     </header>
+    <section class="lib-verification" id="verification" aria-labelledby="lib-verification-title">
+      <h2 id="lib-verification-title"><span aria-hidden="true">[ ✓ ]</span> {tr('ledger')}</h2>
+      <dl class="lib-verification-metrics">
+        <div><dt>{tr('sources_checked')}</dt><dd>{reviewed} / {review["total"]}</dd></div>
+        <div><dt>{tr('examples_run')}</dt><dd>{exercised}</dd></div>
+        <div><dt>{tr('awaiting_review')}</dt><dd>{waiting}</dd></div>
+      </dl>
+      <p>{tr('ledger_explainer')}</p>
+      <a class="lib-show-runs" href="?review=run#lib-results">{tr('show_runs')}</a>
+      <p id="lib-review-error" role="status" hidden>{tr('ledger_unavailable')}</p>
+    </section>
     <section class="lib-fallback" aria-labelledby="lib-fallback-title">
       <h2 id="lib-fallback-title">{tr('fallback')}</h2><p>{tr('fallback_intro')}</p>
       <ul>{fallback}</ul>
@@ -130,7 +174,7 @@ def render(atlas: dict, lang: str, tracks: list[dict], rows: list[dict]) -> str:
       <div class="lib-filters">{''.join(controls)}</div>
       <button type="reset" class="lib-reset">{tr('reset')}</button>
     </form>
-    <section id="lib-results" hidden aria-label="{tr('search')}">
+    <section id="lib-results" tabindex="-1" hidden aria-label="{tr('search')}">
       <p id="lib-status" role="status" aria-live="polite"></p>
       <nav id="lib-pager" class="result-pager" aria-label="{tr('search')}" hidden>
         <button id="lib-prev" class="ac-download" type="button">{tr('previous')}</button>
@@ -152,8 +196,12 @@ def build_library(output: Path, root: Path, skills: list[dict], tracks: list[dic
     rows = collect(root, output, skills, tracks, guides, conveyors)
     destination = output / "academy"
     write_index(destination / "library-index.json", rows)
+    evidence = compile_reviews(root, rows)
+    (destination / "library-review.json").write_text(
+        json.dumps(evidence, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
+    )
     for lang in LANGUAGES:
-        (destination / f"library{suffix(lang)}.html").write_text(render(atlas, lang, tracks, rows), encoding="utf-8")
+        (destination / f"library{suffix(lang)}.html").write_text(render(atlas, lang, tracks, rows, evidence), encoding="utf-8")
     for name in ("library.js", "library.css"):
         shutil.copyfile(root / "assets" / name, destination / name)
     return rows
