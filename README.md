@@ -34,10 +34,13 @@ Clone the repository into a normal working directory, not over an agent's existi
 
     git clone https://github.com/ssrjkk/agent-skills.git
     cd agent-skills
-    bash scripts/install.sh 98cb98da55523ff5ced420effd9ef4829406f7eb .venv-agent-skills
-    .venv-agent-skills/bin/agent-skills install margins --target ~/.claude/skills
+    bash scripts/install.sh e1edfe0478a7377fa4f4a107ade2057b0d8f8e25 .venv-agent-skills
+    .venv-agent-skills/bin/agent-skills search pytest
+    .venv-agent-skills/bin/agent-skills install pytest --target .demo-skills
 
-The example SHA is a verified snapshot that includes In the Margins. Bash creates an isolated SDK environment, verifies the requested Git commit and refuses to replace an existing environment. It never installs from a different source on failure. For Windows or for an already checked out commit, create and activate a Python virtual environment, then run `python -m pip install .`.
+Open `.demo-skills/qa/pytest/SKILL.md` or `SKILL.ru.md` to inspect what the agent would read.
+These commands leave your agent's settings and existing skills alone. The Bash installer verifies the
+Git revision, creates a new Python environment, and does not fall back to a registry package.
 
 <details>
 <summary>Windows: try the SDK without changing PATH</summary>
@@ -53,7 +56,7 @@ py -3 -m venv .venv-demo
 
 </details>
 
-**Registry status:** the published PyPI 4.1.1 wheel does not bundle this catalog or In the Margins. The
+**Registry status:** the published [PyPI 4.1.1](https://pypi.org/project/agent-skills-library/4.1.1/) wheel lacks the bundled skills; local search and install need a separate checkout. The
 unscoped npm name `agent-skills-library` currently points to an unrelated package. Use the reviewed
 checkout above, or run `node ./npm/bin/agent-skills.js list` from it. Do not substitute a bare npm/npx
 registry command.

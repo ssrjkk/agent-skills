@@ -27,6 +27,7 @@ from claude_skills.quality import QualityAnalyzer, QualityReport
 from claude_skills.validator import ValidationPipeline
 
 DEFAULT_SKILLS = ".claude/skills"
+LIBRARY_DIR_HELP = f"Skills dir (default: {DEFAULT_SKILLS} if present, otherwise bundled library)"
 REGISTRY_URL = "https://ssrjkk.github.io/agent-skills/skills_catalog.json"
 
 
@@ -60,8 +61,16 @@ def fetch_remote_catalog(url: str = REGISTRY_URL) -> list[dict[str, Any]]:
     return entries
 
 
-def resolve_skills_dir(dir_value: str | None) -> str:
+def _bundled_skills_dir() -> Path:
+    return Path(__file__).resolve().parent / "_bundled_skills"
+
+
+def resolve_skills_dir(dir_value: str | None, *, use_bundle: bool = False) -> str:
     if dir_value is None:
+        if use_bundle and not Path(DEFAULT_SKILLS).exists():
+            bundled = _bundled_skills_dir()
+            if bundled.is_dir():
+                return str(bundled)
         return DEFAULT_SKILLS
     path = Path(dir_value)
     if not path.is_dir():
@@ -76,13 +85,13 @@ def cli() -> None:
 
 
 @cli.command()
-@click.option('--dir', type=click.Path(), default=None, help=f'Skills dir (default: {DEFAULT_SKILLS})')
+@click.option('--dir', type=click.Path(), default=None, help=LIBRARY_DIR_HELP)
 @click.option('--json', '--output', 'json', type=click.Path(), help='Output JSON report')
 def stats(dir: str | None, json: str | None) -> None:
     """Show library statistics."""
     start = time.perf_counter()
 
-    builder = CatalogBuilder(base=resolve_skills_dir(dir))
+    builder = CatalogBuilder(base=resolve_skills_dir(dir, use_bundle=True))
     catalog = builder.build_catalog()
 
     print(f"\n{Fore.CYAN}{'=' * 60}{Style.RESET_ALL}")
@@ -109,14 +118,14 @@ def stats(dir: str | None, json: str | None) -> None:
 
 
 @cli.command()
-@click.option('--dir', type=click.Path(), default=None, help=f'Skills dir (default: {DEFAULT_SKILLS})')
+@click.option('--dir', type=click.Path(), default=None, help=LIBRARY_DIR_HELP)
 @click.option('--json', '--output', 'json', type=click.Path(), help='Output JSON report')
 @click.option("--report-only", is_flag=True, help="Generate a report without failing on errors or an empty skill set.")
 def validate(dir: str | None, json: str | None, report_only: bool) -> None:
     """Validate all skills (EN + RU); fail on errors or an empty skill set."""
     start = time.perf_counter()
 
-    skills_dir = resolve_skills_dir(dir)
+    skills_dir = resolve_skills_dir(dir, use_bundle=True)
     pipeline = ValidationPipeline(Path(skills_dir))
     en_results = pipeline.run_all()
     ru_results = pipeline.run_ru_all()
@@ -161,7 +170,7 @@ def validate(dir: str | None, json: str | None, report_only: bool) -> None:
 
 
 @cli.command()
-@click.option('--dir', type=click.Path(), default=None, help=f'Skills dir (default: {DEFAULT_SKILLS})')
+@click.option('--dir', type=click.Path(), default=None, help=LIBRARY_DIR_HELP)
 @click.option('--json', '--output', 'json', type=click.Path(), help='Output JSON report')
 @click.option('--top', type=int, default=10, help='Show top N skills')
 def quality(dir: str | None, json: str | None, top: int) -> None:
@@ -170,7 +179,7 @@ def quality(dir: str | None, json: str | None, top: int) -> None:
         raise click.ClickException("--top must be > 0")
     start = time.perf_counter()
 
-    builder = CatalogBuilder(base=resolve_skills_dir(dir))
+    builder = CatalogBuilder(base=resolve_skills_dir(dir, use_bundle=True))
     catalog = builder.build_catalog()
     analyzer = QualityAnalyzer()
 
@@ -260,7 +269,7 @@ def quality(dir: str | None, json: str | None, top: int) -> None:
 
 @cli.command()
 @click.argument('query')
-@click.option('--dir', type=click.Path(), default=None, help=f'Skills dir (default: {DEFAULT_SKILLS})')
+@click.option('--dir', type=click.Path(), default=None, help=LIBRARY_DIR_HELP)
 @click.option('--domain', help='Filter by domain')
 @click.option('--limit', type=int, default=10, help='Max results')
 @click.option('--remote', is_flag=True, help='Search the published online registry (skills_catalog.json) instead of local files')
@@ -273,7 +282,7 @@ def search(query: str, dir: str | None, domain: str | None, limit: int, remote: 
     if remote:
         entries: list[dict[str, Any]] = fetch_remote_catalog()
     else:
-        builder = CatalogBuilder(base=resolve_skills_dir(dir))
+        builder = CatalogBuilder(base=resolve_skills_dir(dir, use_bundle=True))
         catalog = builder.build_catalog()
         entries = [
             {
@@ -421,7 +430,7 @@ def install(name: str, target: str | None, dir: str | None) -> None:
     else:
         package_dir = Path(__file__).resolve().parent
         candidates = (
-            package_dir / "_bundled_skills",
+            _bundled_skills_dir(),
             package_dir.parent.parent / ".claude" / "skills",
             Path.cwd() / ".claude" / "skills",
         )

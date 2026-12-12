@@ -9,7 +9,13 @@ The site, source tarballs and public registries are separate. A successful Pages
 3. In [PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/adding-a-publisher/), configure the existing project for GitHub `ssrjkk/agent-skills`, workflow `pypi.yml`, environment `pypi`. No API token is passed. Remove obsolete stored release tokens only under the owner's credential-rotation process.
 4. After the release checklist is satisfied, choose an unused version, update version metadata, and wait for exact-main Validate & Deploy and CodeQL. An authorized maintainer creates its matching tag on that exact commit. Dispatch **Prepare or publish to PyPI** on `main` with the tag and `publish=false` to build and test without requesting registry credentials.
 5. Only after the protected configuration is verified, enable `PUBLISH_TO_PYPI` and explicitly dispatch with `publish=true`. The job verifies latest exact-main push workflows, builds and tests both distributions, transfers the checked files with SHA-256, then asks the protected environment to publish via OIDC. A tag alone is not a publish event.
-6. Install from the actual public registry in a clean environment and verify bundled languages and the Margins entry point. Publish an official GitHub Release only after the requested public artifacts are verified; this workflow does not create GitHub releases.
+6. In fresh environments outside the checkout, install the exact public version from each supported registry. Repeat the CLI checks below and verify the registry description: the primary quickstart must be runnable, link to the right repository and not point at a deleted installer. Publish a GitHub Release only after the public artifacts are verified; this workflow does not create GitHub releases.
+
+## Acceptance checks
+
+- GitHub's `Installed packages` jobs install the wheel and sdist on Ubuntu and Windows. The smoke check compares every bundled skill file to its checkout counterpart, runs stats, finds the exact `pytest` and `margins` search results, installs both languages to a disposable folder, and calls `margins --help`.
+- To run the same check against local builds: `python -m build`, then `python scripts/check_installed_package.py dist/*.whl dist/*.tar.gz` in Bash with a clean `dist/`. The script uses separate virtual environments and working directories for both archives.
+- npm CI packs and installs the private tarball offline, then runs the installed executable. This is evidence for that tarball, not for the unrelated registry package with the same name.
 
 ## Кратко по-русски
 

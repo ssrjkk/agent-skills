@@ -58,6 +58,35 @@ class TestCliImport:
             assert name in result.stdout
 
 
+def test_bundle_is_used_outside_a_project_but_explicit_paths_win(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bundled_root = tmp_path / "distribution"
+    _make_skill(bundled_root, "bundled-demo", "qa")
+    monkeypatch.setattr(cli_mod, "_bundled_skills_dir", lambda: bundled_root / ".claude" / "skills")
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.chdir(work)
+    runner = CliRunner()
+
+    search = runner.invoke(cli, ["search", "bundled-demo"])
+    assert search.exit_code == 0
+    assert "1. bundled-demo" in _strip_ansi(search.output)
+    stats_file = work / "stats.json"
+    assert runner.invoke(cli, ["stats", "--json", str(stats_file)]).exit_code == 0
+    stats = json.loads(stats_file.read_text(encoding="utf-8"))
+    assert stats["total_ru"] == stats["total_skills"] == 1
+
+    missing = runner.invoke(cli, ["search", "bundled-demo", "--dir", "no-such-directory"])
+    assert missing.exit_code != 0
+    assert "Skills directory not found" in missing.output
+
+    _make_skill(work, "project-demo", "qa")
+    project = runner.invoke(cli, ["search", "demo"])
+    assert "1. project-demo" in _strip_ansi(project.output)
+    assert "bundled-demo" not in project.output
+
+
 class TestCommandSearch:
     def test_search_found(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         _make_skill(tmp_path, "my-tester", "qa")

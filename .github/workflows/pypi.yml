@@ -80,22 +80,7 @@ jobs:
         run: twine check dist/*
 
       - name: Test the wheel and sdist outside the checkout
-        run: |
-          set -euo pipefail
-          for archive in "$PWD"/dist/*.whl "$PWD"/dist/*.tar.gz; do
-            tmp="$(mktemp -d)"
-            python -m venv "$tmp/env"
-            "$tmp/env/bin/python" -m pip install "$archive"
-            mkdir "$tmp/work"
-            (
-              cd "$tmp/work"
-              "$tmp/env/bin/agent-skills" install margins --target skills
-              test -s skills/ai/margins/SKILL.md
-              test -s skills/ai/margins/SKILL.ru.md
-              "$tmp/env/bin/margins" --help
-            )
-            rm -rf "$tmp"
-          done
+        run: python scripts/check_installed_package.py dist/*.whl dist/*.tar.gz
 
       - name: Record tested artifact hashes
         working-directory: dist

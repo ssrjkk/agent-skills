@@ -14,6 +14,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  package-smoke:
+    name: Installed packages (${{ matrix.os }})
+    permissions:
+      contents: read
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Build the wheel and sdist, then verify the installed CLI
+        shell: bash
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check dist/*
+          python scripts/check_installed_package.py dist/*.whl dist/*.tar.gz
+
   validate:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -107,20 +132,6 @@ jobs:
             --output "${RUNNER_TEMP}/margins-fixture.json" --model fixture --client fixture \
             --repeats 2 --seed 2026 --caveman-commit 35c0b3066f039a5e49f07faec2585270da15e37f --fixture
 
-      - name: Verify package builds
-        run: |
-          pip install build
-          python -m build
-          twine check dist/*
-          install_dir="$(mktemp -d)"
-          pip install --no-deps --target "$install_dir/site" dist/*.whl
-          (
-            cd "$install_dir"
-            PYTHONPATH="$install_dir/site" python -m claude_skills.cli install margins --target "$install_dir/skills"
-            test -f "$install_dir/skills/ai/margins/SKILL.ru.md"
-            PYTHONPATH="$install_dir/site" "$install_dir/site/bin/margins" --help
-          )
-
       - name: Verify GitHub Action Docker image builds
         run: docker build -t claude-skills-action:test .
 
@@ -139,9 +150,9 @@ jobs:
         run: |
           npm test
           tmp="$(mktemp -d)"
-          npm pack --pack-destination "$tmp"
-          tar -xzf "$tmp"/*.tgz -C "$tmp"
-          HOME="$tmp" node "$tmp/package/bin/agent-skills.js" install margins
+          npm --cache "$tmp/cache" pack --pack-destination "$tmp"
+          npm --cache "$tmp/cache" install --offline --ignore-scripts --no-audit --no-fund --prefix "$tmp" "$tmp"/*.tgz
+          (cd "$tmp"; HOME="$tmp" ./node_modules/.bin/agent-skills install margins)
           test -f "$tmp/.claude/skills/ai/margins/SKILL.md"
           test -f "$tmp/.claude/skills/ai/margins/SKILL.ru.md"
 
@@ -195,7 +206,7 @@ jobs:
 
   deploy-pages:
     if: github.ref == 'refs/heads/main' && vars.DEPLOY_PAGES == 'true'
-    needs: validate
+    needs: [validate, package-smoke]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

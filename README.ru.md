@@ -61,7 +61,7 @@ py -3 -m venv .venv-demo
 
 </details>
 
-**Пакеты в реестрах:** опубликованный PyPI 4.1.1 не включает каталог и «На полях». Имя
+**Пакеты в реестрах:** в опубликованном [PyPI 4.1.1](https://pypi.org/project/agent-skills-library/4.1.1/) нет встроенных навыков, поэтому локальный поиск и установка требуют отдельной копии репозитория. Имя
 `agent-skills-library` в npm занято другим пакетом. Для npm CLI используй команду
 `node ./npm/bin/agent-skills.js list` из проверенной копии, а не установку по имени из реестра.
 
@@ -70,11 +70,14 @@ py -3 -m venv .venv-demo
 ```bash
 git clone https://github.com/ssrjkk/agent-skills.git
 cd agent-skills
-bash scripts/install.sh 98cb98da55523ff5ced420effd9ef4829406f7eb .venv-agent-skills
-.venv-agent-skills/bin/agent-skills install margins --target ~/.claude/skills
+bash scripts/install.sh e1edfe0478a7377fa4f4a107ade2057b0d8f8e25 .venv-agent-skills
+.venv-agent-skills/bin/agent-skills search pytest
+.venv-agent-skills/bin/agent-skills install pytest --target .demo-skills
 ```
 
-Пример фиксирует проверенный коммит. Скрипт не меняет уже установленный SDK и не пишет в глобальный Python. Для Windows: создать и активировать venv, затем установить проверенную копию репозитория через `python -m pip install .`.
+Открой `.demo-skills/qa/pytest/SKILL.md` или `SKILL.ru.md`, чтобы увидеть, что прочитает агент.
+Команды не затрагивают настройки агента и уже установленные навыки. Скрипт проверяет Git-коммит,
+создаёт новое окружение Python и не подменяет установку пакетом из реестра.
 
 Каждый навык — отдельная директория:
 

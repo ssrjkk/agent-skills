@@ -21,9 +21,18 @@ def test_only_pages_deployment_can_write_pages_or_request_oidc() -> None:
     assert jobs["validate"]["permissions"] == {"contents": "read"}
     deployment = jobs["deploy-pages"]
     assert deployment["permissions"] == {"pages": "write", "id-token": "write"}
-    assert deployment["needs"] == "validate"
+    assert set(deployment["needs"]) == {"validate", "package-smoke"}
     assert "refs/heads/main" in deployment["if"]
     assert jobs["validate"]["steps"][0]["with"]["persist-credentials"] is False
+
+
+def test_package_check_is_required_on_linux_and_windows() -> None:
+    job = workflows("validate.yml")["package-smoke"]
+    assert job["permissions"] == {"contents": "read"}
+    assert set(job["strategy"]["matrix"]["os"]) == {"ubuntu-24.04", "windows-latest"}
+    assert job["steps"][0]["with"]["persist-credentials"] is False
+    run = job["steps"][-1]["run"]
+    assert "scripts/check_installed_package.py dist/*.whl dist/*.tar.gz" in run
 
 
 def test_codeql_checkout_has_no_saved_credentials() -> None:
@@ -86,7 +95,7 @@ def test_pypi_cannot_publish_unverified_artifacts_or_skip_existing_version() -> 
     assert "release_ci_gate.py" in gate["run"] and "validate.yml codeql.yml" in gate["run"]
     assert "pyproject.toml" in tag["run"]
     assert 'dist/*.whl' in test["run"] and 'dist/*.tar.gz' in test["run"]
-    assert 'skills/ai/margins/SKILL.ru.md' in test["run"]
+    assert "scripts/check_installed_package.py" in test["run"]
     assert uploader["with"]["name"] == publish["steps"][0]["with"]["name"]
     assert "sha256sum --check --strict" in publish["steps"][1]["run"]
     assert "with" not in publish["steps"][-1]

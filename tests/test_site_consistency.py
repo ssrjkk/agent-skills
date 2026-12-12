@@ -212,7 +212,7 @@ def test_pages_artifact_comes_from_one_checked_matrix_build():
 def test_pages_deploy_consumes_artifact_without_recreating_docs():
     workflow = yaml.safe_load((ROOT / ".github" / "workflows" / "validate.yml").read_text(encoding="utf-8"))
     deploy = workflow["jobs"]["deploy-pages"]
-    assert deploy["needs"] == "validate"
+    assert set(deploy["needs"]) == {"validate", "package-smoke"}
     assert "github.ref == 'refs/heads/main'" in deploy["if"]
     assert "vars.DEPLOY_PAGES == 'true'" in deploy["if"]
     steps = deploy["steps"]
