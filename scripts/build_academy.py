@@ -6,7 +6,7 @@ import shutil
 from html import escape
 from pathlib import Path
 
-from scripts.academy_atlas import atlas_html, journey_steps, practice_journey, read_atlas, shell_header
+from scripts.academy_atlas import atlas_html, journey_steps, practice_journey, progress_not_saved, read_atlas, shell_header
 from scripts.academy_career import build_career
 from scripts.academy_ml import build_ml_practice
 from scripts.academy_offline_assignments import (
@@ -158,7 +158,7 @@ def build_api_practice(destination: Path, source: Path, course: dict, atlas: dic
 
     for lang in LANGUAGES:
         d = {key: escape(value) for key, value in lesson[lang].items()}
-        messages = escape(json.dumps(lesson[lang], ensure_ascii=False))
+        messages = escape(json.dumps({**lesson[lang], "not_saved": progress_not_saved(lang)}, ensure_ascii=False))
         suffix = ".ru" if lang == "ru" else ""
         alt_suffix = "" if lang == "ru" else ".ru"
         alt = "en" if lang == "ru" else "ru"

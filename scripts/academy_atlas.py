@@ -19,6 +19,14 @@ def suffix(lang: str) -> str:
     return ".ru" if lang == "ru" else ""
 
 
+def progress_not_saved(lang: str) -> str:
+    return (
+        "Прогресс не сохранился. Проверь настройки хранения данных сайта и отправь ответ ещё раз."
+        if lang == "ru" else
+        "Progress was not saved. Check the site's storage settings and submit your answer again."
+    )
+
+
 def read_atlas(root: Path) -> dict:
     data = json.loads((root / "academy" / "atlas.json").read_text(encoding="utf-8"))
     rows = data["tracks"]

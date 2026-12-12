@@ -192,6 +192,7 @@ def main() -> None:
         verify_academy_milestones,
         verify_ml_practice,
         verify_practice_journey,
+        verify_practice_storage_denied,
         verify_progress_backup,
         verify_web3_practice,
     )
@@ -222,6 +223,11 @@ def main() -> None:
                     verify_practice_journey(journey, f"http://127.0.0.1:{server.server_port}")
                 finally:
                     journey.close()
+                blocked = browser.new_page(viewport={"width": 360, "height": 800})
+                try:
+                    verify_practice_storage_denied(blocked, f"http://127.0.0.1:{server.server_port}")
+                finally:
+                    blocked.close()
                 for lang in ("en", "ru"):
                     portfolio = browser.new_page(viewport={"width": 390, "height": 900})
                     try:

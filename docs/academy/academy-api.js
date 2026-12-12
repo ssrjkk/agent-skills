@@ -80,7 +80,7 @@
       status.textContent = expected !== 0 ? text.wrong : verified ? text.ok : text.error;
       if (verified) {
         try { window.localStorage.setItem("agent-skills:academy:" + form.dataset.apiPractice, "verified"); window.dispatchEvent(new Event("academy:verified")); }
-        catch (_) { /* The test works without persistent progress. */ }
+        catch (_) { if (text.not_saved) status.textContent += " " + text.not_saved; }
       }
     } catch (_) {
       results.replaceChildren();

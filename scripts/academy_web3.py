@@ -6,7 +6,7 @@ import shutil
 from html import escape
 from pathlib import Path
 
-from scripts.academy_atlas import LANGUAGES, suffix
+from scripts.academy_atlas import LANGUAGES, progress_not_saved, suffix
 from scripts.academy_qa_path import shell
 
 SLUG = "web3-receipts"
@@ -60,7 +60,9 @@ def render(atlas: dict, fixture: dict, lang: str) -> str:
         f'<label>{d["record"]} {r["id"]}<select name="record-{r["id"]}" '
         f'data-outcome="{OUTCOMES[r["status"]]}">{options}</select></label>' for r in rows
     )
-    messages = escape(json.dumps({key: raw[key] for key in ("missing", "wrong", "correct")}, ensure_ascii=False))
+    feedback = {key: raw[key] for key in ("missing", "wrong", "correct")}
+    feedback["not_saved"] = progress_not_saved(lang)
+    messages = escape(json.dumps(feedback, ensure_ascii=False))
     explanation = {None: d["explain_none"], 0: d["explain_fail"], 1: d["explain_success"]}
     steps = "".join(f'<li><strong>{r["id"]}.</strong> {explanation[r["status"]]}</li>' for r in rows)
     fragment = f"""

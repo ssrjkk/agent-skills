@@ -6,7 +6,7 @@ import shutil
 from html import escape
 from pathlib import Path
 
-from scripts.academy_atlas import LANGUAGES, suffix
+from scripts.academy_atlas import LANGUAGES, progress_not_saved, suffix
 from scripts.academy_qa_path import shell
 
 SLUG = "ml-eval"
@@ -57,7 +57,9 @@ def render(atlas: dict, data: dict, lang: str) -> str:
         f'<li>{d[f"mae_{key}"]}: ({" + ".join(map(str, series))}) ÷ {len(series)} = {answer}</li>'
         for key, series, answer in zip(("a", "b"), errors, maes, strict=True)
     )
-    messages = escape(json.dumps({key: raw[key] for key in ("missing", "calculation", "selection", "correct")}, ensure_ascii=False))
+    feedback = {key: raw[key] for key in ("missing", "calculation", "selection", "correct")}
+    feedback["not_saved"] = progress_not_saved(lang)
+    messages = escape(json.dumps(feedback, ensure_ascii=False))
     fragment = f"""
     <section class="ac-workbench" aria-labelledby="ml-data">
       <aside class="ac-sidebar">

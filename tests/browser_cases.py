@@ -194,3 +194,46 @@ def verify_practice_journey(page: Page, base: str) -> None:
     expect(action).to_have_attribute("href", "portfolio.ru.html")
     action.click()
     expect(page).to_have_url(f"{base}/academy/portfolio.ru.html")
+
+
+def verify_practice_storage_denied(page: Page, base: str) -> None:
+    """A correct answer remains correct even when the browser denies saving it."""
+    page.add_init_script("""
+      window.restoreTestStorage = (() => {
+        const original = Storage.prototype.setItem;
+        Storage.prototype.setItem = function () { throw new DOMException('Test storage denial', 'QuotaExceededError'); };
+        return () => { Storage.prototype.setItem = original; };
+      })();
+    """)
+    cases = (
+        ("qa-api", "[data-api-practice]", "#api-status"),
+        ("ml-eval", "[data-ml-exercise]", "[data-ml-result]"),
+        ("web3-receipts", "[data-receipt-exercise]", "[data-receipt-result]"),
+    )
+    for lang in ("en", "ru"):
+        tail = ".ru" if lang == "ru" else ""
+        warning = "Прогресс не сохранился." if lang == "ru" else "Progress was not saved."
+        for slug, form_selector, result_selector in cases:
+            page.goto(f"{base}/academy/{slug}{tail}.html")
+            page.evaluate("localStorage.clear(); window.dispatchEvent(new Event('pageshow'))")
+            form = page.locator(form_selector)
+            feedback = page.locator(result_selector)
+            submit = form.locator('button[type="submit"]')
+            route = page.locator("[data-practice-journey]")
+            if slug == "qa-api":
+                form.locator('input[type="number"]').fill("0")
+            elif slug == "ml-eval":
+                form.locator('input[value="a"]').check()
+                form.locator('[name="mae-a"]').fill("1")
+                form.locator('[name="mae-b"]').fill("3")
+            else:
+                for i, outcome in enumerate(("unverified", "failed", "success"), 1):
+                    form.locator(f'[name="record-{i:02d}"]').select_option(outcome)
+            submit.click()
+            expect(feedback).to_contain_text(warning)
+            expect(route.locator('li[data-checked="true"]')).to_have_count(0)
+            expect(submit).to_be_enabled()
+            page.evaluate("window.restoreTestStorage()")
+            submit.click()
+            expect(route.locator('li[data-checked="true"]')).to_have_count(1)
+            expect(feedback).not_to_contain_text(warning)
