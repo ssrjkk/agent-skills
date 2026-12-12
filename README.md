@@ -231,13 +231,13 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 | `education` | `ai-coder-career-architect` | Accelerates AI-Native Developer, DevOps, and Platform Engineer careers with XYZ-formula resumes, production pet-project blueprints, Senior/Staff System Design (10k+ RPS, Multi-AZ), and technical interview prep. Use for portfolio packaging, resume rewriting, and interview readiness. |
 | `education` | `explain-anything` | Deconstructs complex algorithms, distributed systems, research papers, and unfamiliar codebases using the Feynman method, progressive 3-layer depth, ASCII mental models, and runnable micro-examples. Use for technical teaching, onboarding, and deep comprehension. |
 | `embedded` | `rust-embedded` | Write embedded firmware in Rust: ARM Cortex-M and RISC-V, no-std, HALs, and memory safety over C/C++. Use for IoT and safety-critical devices. |
-| `engineering` | `ai-testing` | AI-powered test generation and validation |
+| `engineering` | `ai-testing` | Review AI-assisted test proposals against independent expectations and deliberate local regressions. |
 | `engineering` | `claude-code-commands` | Use Claude Code effectively: slash commands, context management, hooks, MCP, permissions, and workflows. Use for agentic coding with Claude Code. |
 | `engineering` | `clean-architecture` | Structure codebases with clean architecture: layers, dependency rule, use cases, ports and adapters. Use for maintainable large codebases. |
 | `engineering` | `code-review` | Conduct effective code reviews: correctness, security, performance, style, and actionable feedback. Use for reviewing any pull request or diff. |
 | `engineering` | `git-workflow` | Use Git effectively: branching, commits, rebase vs merge, history hygiene, conflict resolution, and collaboration workflows. Use for any git-based project. |
 | `engineering` | `system-design` | Design scalable systems: requirements, architecture, data models, trade-offs, and scaling strategies. Use for architecture and interviews. |
-| `engineering` | `test-driven-development` | Practice test-driven development: red-green-refactor, test design, refactoring safely, and coverage discipline. Use for reliable code evolution. |
+| `engineering` | `test-driven-development` | Drive a behavior change with a red-green-refactor loop and a reproducible boundary regression. |
 | `finance` | `algorithmic-trading` | Build algorithmic trading systems: backtesting, strategy design, order execution, risk management, and market data pipelines. Use for quantitative finance. |
 | `finance` | `risk-modeling` | Build financial risk models: VaR, CVaR, Monte Carlo simulation, stress testing, and portfolio risk decomposition. Use for quantitative risk management. |
 | `frontend` | `angular` | Build Angular apps with components, signals, services, dependency injection, and testing. Use for structured frontends. |
@@ -262,7 +262,7 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 | `mobile` | `flutter` | Build cross-platform mobile apps with Flutter: widgets, state management, navigation, platform channels, and release builds. Use for iOS/Android/desktop. |
 | `mobile` | `kotlin-android` | Build Android apps with Kotlin: Compose UI, coroutines, architecture components, and Gradle. Use for modern native Android development. |
 | `mobile` | `swift-ios` | Build iOS apps with Swift and SwiftUI: views, state, navigation, concurrency, and Combine. Use for native Apple platforms. |
-| `qa` | `browser-automation` | Automate browsers with Playwright: selectors, waits, assertions, screenshots, network interception, and CI. Use for E2E tests and scraping. |
+| `qa` | `browser-automation` | Verify browser UI with Playwright: accessible locators, explicit assertions, controlled network fixtures, and CI. |
 | `qa` | `jest` | Write reliable JavaScript tests with Jest: unit tests, mocking, snapshots, coverage, and CI integration. Use for JS/TS testing. |
 | `qa` | `pytest` | Test observable Python behavior with pytest: boundary cases, isolated fixtures, async results, and mocked dependencies. Start with examples that run without a service. |
 | `security` | `api-security` | Secure web APIs: authentication, authorization, rate limiting, input validation, and abuse protection. Use for hardening any API. |

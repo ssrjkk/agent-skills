@@ -1,127 +1,133 @@
 ---
 name: browser-automation
-description: "Automate browsers with Playwright: selectors, waits, assertions, screenshots, network interception, and CI. Use for E2E tests and scraping."
+description: "Verify browser UI with Playwright: accessible locators, explicit assertions, controlled network fixtures, and CI."
 category: qa
-tags: [playwright, browser, e2e, testing, automation, scraping, selectors]
+tags: [playwright, browser, e2e, testing, automation, fixtures, selectors]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-25
-updated: 2026-09-28
+updated: 2026-12-12
 author: ssrjkk
 ---
 # Browser Automation
 
-> Automating real browsers with Playwright for E2E tests and scraping.
+Use Playwright to verify what a user sees and does. Use a controlled API response to diagnose UI behavior; keep a separate integration test for the real service.
 
 ## Quick Start
+
+Create a virtual environment, then install Python Playwright and Chromium. On a fresh Linux CI runner use `python -m playwright install --with-deps chromium` to install the browser and system libraries.
+
 ```bash
-npm init playwright@latest
-npx playwright test
-# or in Python:
-pip install playwright && playwright install
+python -m pip install playwright
+python -m playwright install chromium
+python browser_contract.py
 ```
 
-## When to Use
-- End-to-end tests of user flows
-- Visual regression and screenshot checks
-- Web scraping and data collection
-- Monitoring critical user journeys
+Save the next block as `browser_contract.py`. It runs three independent browser contexts against an in-memory sample page. No website, running server, or credentials are required.
+
+## Example
+
+```python
+import os
+from urllib.parse import parse_qs, urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+ORIGIN = "https://fixture.test"
+PAGE = """<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Catalog fixture</title>
+<form>
+  <label>Search <input name="q" required></label>
+  <button>Find</button>
+</form>
+<p role="status"></p>
+<ul aria-label="Results"></ul>
+<script>
+const form = document.querySelector("form");
+const status = document.querySelector("[role=status]");
+const list = document.querySelector("ul");
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  list.replaceChildren();
+  status.textContent = "Searching";
+  try {
+    const r = await fetch("/api/search?" + new URLSearchParams(new FormData(form)));
+    if (!r.ok) throw new Error("Search failed");
+    const {items} = await r.json();
+    for (const name of items) {
+      const li = document.createElement("li");
+      li.textContent = name;
+      list.append(li);
+    }
+    status.textContent = items.length ? "Results found" : "No matches";
+  } catch {
+    status.textContent = "Search unavailable";
+  }
+});
+</script></html>
+"""
+
+
+def check(browser, http_status, items, expected_label):
+    with browser.new_context(service_workers="block") as context:
+        context.set_default_timeout(3_000)
+        page = context.new_page()
+        calls = []
+        unexpected = []
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+
+        def intercept(route):
+            url = urlsplit(route.request.url)
+            if url.scheme == "https" and url.netloc == "fixture.test":
+                if url.path == "/":
+                    route.fulfill(content_type="text/html; charset=utf-8", body=PAGE)
+                    return
+                if url.path == "/api/search":
+                    calls.append((route.request.method, parse_qs(url.query)))
+                    route.fulfill(status=http_status, json={"items": items})
+                    return
+            unexpected.append(route.request.url)
+            route.abort()
+
+        context.route("**/*", intercept)
+        page.goto(ORIGIN, wait_until="domcontentloaded")
+        page.get_by_role("textbox", name="Search").fill("pytest basics")
+        page.get_by_role("button", name="Find").click()
+        expect(page.get_by_role("status")).to_have_text(expected_label, timeout=3_000)
+        expect(page.get_by_role("listitem")).to_have_count(len(items), timeout=3_000)
+        if items:
+            expect(page.get_by_role("listitem")).to_have_text(items, timeout=3_000)
+        assert calls == [("GET", {"q": ["pytest basics"]})], calls
+        assert not errors, errors
+        assert not unexpected, unexpected
+
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(
+        executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE") or None
+    )
+    try:
+        check(browser, 200, ["pytest"], "Results found")
+        check(browser, 200, [], "No matches")
+        check(browser, 503, [], "Search unavailable")
+    finally:
+        browser.close()
+print("browser contract: 3 cases passed")
+```
+
+The expected output is `browser contract: 3 cases passed`. A browser error, a missed request, a wrong query, or an incorrect UI result fails the command. The failure case expects a visible error, not a successful empty state.
 
 ## Best Practices
 
-### Selectors
-- Prefer role and text selectors over CSS/XPath
-- Use `getByRole`, `getByLabel`, `getByText` for robust queries
-- Add `data-testid` for complex components
-- Avoid brittle CSS selectors tied to layout
+- Select controls by accessible role and label. For lists, assert the item contents as well as the state shown to the user.
+- Wait for UI assertions, not fixed sleeps or `networkidle`. Use a specific response wait only when that response is part of the contract.
+- Register routes before navigation. Block service workers in this isolated fixture so they cannot bypass interception. Never silently fall through to public requests in a fixture test.
+- Fix isolation, test data and readiness before enabling retries. A test passing on retry is a flaky signal, not a fix.
+- This fixture does not verify the deployed backend, auth, CORS, service workers, or performance. Add targeted tests against a test environment you control for those concerns.
 
-### Waits & Timing
-- Use auto-waiting actions; avoid fixed sleeps
-- Wait for explicit conditions (`waitFor` network idle)
-- Prefer `expect().toBeVisible()` over sleep
-- Set generous timeouts for slow environments
+## References
 
-### Assertions
-- Assert user-visible behavior, not internals
-- Use soft assertions where failure shouldn't abort
-- Take screenshots on failure for debugging
-- Verify network requests and responses
-
-### Reliability
-- Run tests in CI with retries on flakiness
-- Isolate tests: fresh state per test
-- Use parallel workers carefully with shared state
-- Handle popups, dialogs, and multi-tab flows
-
-## Dependencies
-```bash
-npm init playwright@latest
-npx playwright install --with-deps
-# or Python:
-pip install pytest-playwright
-```
-
-## Examples
-```python
-from playwright.sync_api import sync_playwright, expect
-
-with sync_playwright() as p:
-    browser = p.chromium.launch()
-    page = browser.new_page()
-    page.goto("https://example.com/login")
-    page.get_by_label("Email").fill("user@example.com")
-    page.get_by_label("Password").fill("secret")
-    page.get_by_role("button", name="Sign in").click()
-    expect(page).to_have_url("https://example.com/dashboard")
-    browser.close()
-```
-```python
-# Test file with Playwright test runner
-from playwright.sync_api import Page, expect
-
-def test_login(page: Page):
-    page.goto("/login")
-    page.get_by_label("Email").fill("user@example.com")
-    page.get_by_role("button", name="Sign in").click()
-    expect(page.get_by_text("Welcome back")).to_be_visible()
-```
-```js
-// JavaScript E2E test
-const { test, expect } = require("@playwright/test");
-
-test("search flow", async ({ page }) => {
-  await page.goto("/");
-  await page.getByPlaceholder("Search...").fill("playwright");
-  await page.keyboard.press("Enter");
-  await expect(page.locator("h1")).toContainText("Results");
-});
-```
-```python
-# Network interception and screenshot
-def test_intercept(page):
-    page.route("**/api/data", lambda route: route.fulfill(json={"ok": True}))
-    page.goto("/")
-    page.screenshot(path="home.png", full_page=True)
-```
-
-## Step-by-Step
-1. Install Playwright and set up the test project.
-2. Identify the critical user flows to cover first.
-3. Write tests with role-based selectors and auto-waiting.
-4. Assert user-visible behavior; add screenshots on failure.
-5. Intercept external APIs to isolate tests.
-6. Run locally; fix flakiness with retries and waits.
-7. Add tests to CI with parallel workers.
-8. Extend coverage to visual regression and monitoring.
-
-## Validation
-1. Tests pass consistently across 3+ runs
-2. Selectors survive minor UI changes
-3. Failure screenshots capture the failing state
-4. No network dependency leaks into tests
-5. CI runs them on every PR with acceptable runtime
-
-## Troubleshooting
-- Flaky waits: replace sleeps with explicit waits and assertions.
-- Element not found: use role/text selectors; check iframes and shadow DOM.
-- Slow suite: parallelize and limit full-page screenshots.
+- [Playwright: Mock APIs](https://playwright.dev/python/docs/mock)
+- [Playwright: Assertions](https://playwright.dev/python/docs/test-assertions)
+- [Playwright: Network](https://playwright.dev/python/docs/network)

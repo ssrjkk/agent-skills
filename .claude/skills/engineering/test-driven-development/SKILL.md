@@ -1,121 +1,64 @@
 ---
 name: test-driven-development
-description: "Practice test-driven development: red-green-refactor, test design, refactoring safely, and coverage discipline. Use for reliable code evolution."
+description: "Drive a behavior change with a red-green-refactor loop and a reproducible boundary regression."
 category: engineering
 tags: [tdd, testing, red-green-refactor, refactoring, test-first, engineering]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-12
 author: ssrjkk
 ---
 # Test-Driven Development
 
-> Writing tests first to drive clean, reliable code.
+Drive a behavior change with an executable contract: red, green, then refactor. A red test is evidence only if it fails for the behavior you intended, not because an import or fixture is broken.
 
-## Quick Start
-```text
-1. RED: write a failing test
-2. GREEN: make it pass minimally
-3. REFACTOR: clean up safely
-```
+## Exercise: a shipping boundary
 
-## When to Use
-- New features and bug fixes
-- Refactoring existing code safely
-- Designing APIs by usage
-- Reducing regression risk
+Rule: shipping is 500 cents below a 2,500-cent subtotal; shipping is free at and above that boundary. Subtotals below zero are invalid. Use integer cents so the boundary is exact.
 
-## Best Practices
+Save the first block as `test_shipping.py`.
 
-### Red-Green-Refactor
-- Write one failing test at a time
-- Implement the minimal code to pass
-- Refactor without changing behavior
-- Repeat in small cycles
-
-### Test Design
-- Test behavior, not implementation
-- One assertion concept per test
-- Name tests by expected behavior
-- Cover boundaries and errors
-
-### Refactoring Safely
-- Run tests before/after each change
-- Use small, mechanical refactors
-- Keep tests green between steps
-- Use the IDE's refactoring tools
-
-### Discipline
-- Never write code without a failing test
-- Avoid skipping to "just make it work"
-- Keep tests fast
-- Cover the happy path and edge cases
-
-## Dependencies
-```bash
-# pick a framework for your language
-# Python: pytest, JS: jest, Go: testing
-```
-
-## Examples
 ```python
-# 1. Write the failing test first
 import pytest
 
-def test_cart_total_includes_tax():
-    cart = Cart()
-    cart.add("book", 10.0)
-    assert cart.total() == pytest.approx(10.9)  # 9% tax
+from shipping import shipping_cost
+
+
+@pytest.mark.parametrize(
+    ("subtotal", "expected"),
+    [(2499, 500), (2500, 0), (2501, 0)],
+    ids=["below-threshold", "at-threshold", "above-threshold"],
+)
+def test_shipping_cost(subtotal, expected):
+    assert shipping_cost(subtotal) == expected
+
+
+def test_negative_subtotal_is_rejected():
+    with pytest.raises(ValueError, match="cannot be negative"):
+        shipping_cost(-1)
 ```
+
+For **red**, save the second block as `shipping.py` with `>=` changed to `>`. Run `python -m pytest -q`: exactly the `at-threshold` case should fail; the others should pass. If collection fails, fix the harness before interpreting the result.
+
+For **green**, restore `>=` and rerun the tests.
+
 ```python
-# 2. Minimal implementation to pass
-class Cart:
-    def __init__(self):
-        self._items = []
-
-    def add(self, name: str, price: float) -> None:
-        self._items.append(price)
-
-    def total(self) -> float:
-        return sum(self._items) * 1.09
-```
-```python
-# 3. Refactor: extract tax into a constant
-TAX_RATE = 0.09
-
-class Cart:
-    def total(self) -> float:
-        return sum(self._items) * (1 + TAX_RATE)
-```
-```python
-# Add edge case tests
-def test_cart_empty_total_is_zero():
-    assert Cart().total() == 0.0
-
-def test_cart_negative_price_rejected():
-    with pytest.raises(ValueError):
-        Cart().add("x", -1.0)
+def shipping_cost(subtotal_cents: int) -> int:
+    if subtotal_cents < 0:
+        raise ValueError("subtotal cannot be negative")
+    return 0 if subtotal_cents >= 2500 else 500
 ```
 
-## Step-by-Step
-1. Pick a small behavior to implement.
-2. Write a failing test that expresses it (RED).
-3. Run it and confirm it fails for the right reason.
-4. Write the minimal code to pass (GREEN).
-5. Run the suite; then refactor safely.
-6. Repeat for the next behavior.
-7. Add edge case and error tests.
-8. Commit small, green increments.
+For **refactor**, extract the threshold and charge into named constants without changing the contract, then rerun all four tests. Keep assertions on the public result, not where the constants live.
 
-## Validation
-1. Every behavior is covered by a test that failed first
-2. Refactors keep all tests green
-3. Tests are fast and deterministic
-4. Boundaries and errors are covered
-5. The suite gates CI
+## Use it well
 
-## Troubleshooting
-- Test too big: split into smaller behaviors.
-- Over-implementing: write the minimal code to pass.
-- Temptation to skip: remember tests prevent regressions.
+- Start with the smallest observable behavior. Reproduce a reported defect before changing production code.
+- To change behavior safely in poorly understood legacy code, first record the behavior you must preserve.
+- Review what tests fail to detect. Coverage shows which lines ran; the deliberate boundary mutation shows one specific error the assertions catch.
+
+## References
+
+- [Agile Alliance: Test-Driven Development](https://agilealliance.org/glossary/tdd/)
+- [pytest: parametrization](https://docs.pytest.org/en/stable/how-to/parametrize.html)

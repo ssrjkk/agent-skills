@@ -1,146 +1,78 @@
 ---
 name: ai-testing
-description: "AI-powered test generation and validation"
+description: "Review AI-assisted test proposals against independent expectations and deliberate local regressions."
 category: engineering
 tags: [ai-testing, engineering, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1.0
 language: ru
 original: ai-testing
 ---
-# AI Testing (AI-Тестирование)
+# Тестирование с помощью ИИ
 
-> Генерируйте, валидируйте и поддерживайте тесты с помощью AI-генерации.
+Пусть модель предлагает сценарии, а не решает, что код работает правильно. Ожидаемый результат бери из спецификации или авторитетного примера, независимо от реализации. Не запускай автоматически сгенерированный код и не устанавливай предложенные моделью пакеты.
 
 ## Быстрый старт
+
+Попроси перечислить входные данные и объяснить, зачем нужен каждый сценарий. Правило упражнения: ограничить целое количество диапазоном от 1 до 10 включительно. Нужен хотя бы один вход ниже, внутри и выше диапазона. Передавай минимальную обезличенную спецификацию, если у тебя нет разрешения отправлять исходники.
+
+| Кандидаты | Принять? | Почему |
+| --- | --- | --- |
+| Только количества 1, 5, 10 | Нет | Все допустимые значения пройдут, даже если ограничение случайно убрали. |
+| Количества 0, 1, 5, 10, 11 с независимо проверенными ответами | Да | Проверяются обе границы и неизменность допустимых значений. |
+
+## Пример
+
+Сохрани как `test_quantity.py` и запусти `python -m pytest -q test_quantity.py`. Две заведомо неправильные реализации здесь нужны только для локального сравнения. В своём проекте выбери характерные изолированные регрессии.
+
 ```python
-# AI-генерация тестов через Claude
-from anthropic import Anthropic
-import ast
-import os
+import pytest
 
-client = Anthropic()
 
-def generate_tests(source_file: str) -> str:
-    "Генерация юнит-тестов для Python-модуля с помощью AI."
-    with open(source_file) as f:
-        source = f.read()
+def clamp_quantity(quantity: int) -> int:
+    return min(10, max(1, quantity))
 
-    tree = ast.parse(source)
-    functions = [node.name for node in ast.walk(tree)
-                 if isinstance(node, ast.FunctionDef) and not node.name.startswith('_')]
-    classes = [node.name for node in ast.walk(tree)
-               if isinstance(node, ast.ClassDef)]
 
-    prompt = f'''Сгенерируйте полный набор pytest-тестов для модуля.
+THIN = [(1, 1), (5, 5), (10, 10)]
+REVIEWED = [(0, 1), *THIN, (11, 10)]
 
-Module: {os.path.basename(source_file)}
-Functions: {', '.join(functions)}
-Classes: {', '.join(classes)}
 
-Requirements:
-- Coverage: happy path, edge cases, error handling
-- Используйте pytest fixtures для setup
-- Включите property-based тесты там, где уместно
-- Mock внешних зависимостей (I/O, сеть, БД)
-- Достичь coverage > 90%
+@pytest.mark.parametrize(("quantity", "expected"), REVIEWED)
+def test_quantity_contract(quantity, expected):
+    assert clamp_quantity(quantity) == expected
 
-Source code:
-<source>
-{source}
-</source>
 
-Generate tests only:'''
+def missing_lower_bound(quantity: int) -> int:
+    return min(10, quantity)
 
-    response = client.messages.create(
-        model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5"),
-        messages=[{"role": "user", "content": prompt}],
-        max_tokens=4096
-    )
 
-    return response.content[0].text
+def missing_upper_bound(quantity: int) -> int:
+    return max(1, quantity)
 
-# AI-валидация качества тестов
-def validate_test_quality(test_code: str) -> dict:
-    response = client.messages.create(
-        model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5"),
-        messages=[{"role": "user", "content": f'''Оцените набор тестов по:
 
-1. Coverage: покрыты ли edge cases?
-2. Isolation: тесты изолированы?
-3. Maintainability: читаемость?
-4. Completeness: чего не хватает?
+@pytest.mark.parametrize("candidate", [missing_lower_bound, missing_upper_bound])
+def test_thin_suite_misses_each_known_bug(candidate):
+    assert all(candidate(quantity) == expected for quantity, expected in THIN)
 
-Test code:
-<test_code>
-{test_code}
-</test_code>
 
-Score each category 1-10 и перечислите пробелы.'''}],
-        max_tokens=1000
-    )
-    return response.content[0].text
+@pytest.mark.parametrize(
+    ("candidate", "rejected_inputs"),
+    [(missing_lower_bound, [0]), (missing_upper_bound, [11])],
+)
+def test_reviewed_suite_catches_each_known_bug(candidate, rejected_inputs):
+    assert [quantity for quantity, expected in REVIEWED if candidate(quantity) != expected] == rejected_inputs
 ```
 
-```bash
-# Запуск сгенерированных тестов
-pytest tests/ --cov=src --cov-report=term-missing
+Должно пройти девять тестов. Пример показывает, что слабый набор пропускает обе ошибки, а проверенный ловит обе. Это не поиск всех возможных ошибок и не сравнение качества моделей.
 
-# Регенерация тестов при изменении исходников в CI:
-# если coverage упал более чем на 5%, перегенерировать тесты
-```
+## Чек-лист проверки
 
-## Ключевые концепции
-AI пишет тесты быстрее, но их нужно валидировать. Комбинируйте AI-генерацию с классическими инструментами (coverage, mutation testing). Проверяйте сгенерированные тесты — они могут галлюцинировать API или терять контекст.
+1. Зафиксируй нужное поведение и источник ожидаемого результата. Не вычисляй правильный ответ той же функцией, которую тестируешь.
+2. Оставляй только сценарии с содержательным утверждением, причиной и управляемыми входными данными. Сверь использованные API тестового фреймворка с документацией.
+3. Запусти вручную вычитанные тесты в изолированном окружении. Не записывай сырые ответы модели в проект и не включай автоматическую перегенерацию тестов при падении покрытия.
+4. Добавь контрольную ошибку: проверенный набор обязан её поймать. Оценка модели и покрытие строк не заменяют это доказательство.
 
-## Когда использовать
-- Легаси-кодбазы без тестового покрытия
-- Быстрое прототипирование, где писать тесты вручную долго
-- Генерация тестовых данных и фикстур
-- CI-пайплайн с подсказками тестов для нового кода
+## Источники
 
-## Пошаговое руководство
-1. Разберите модуль: обойдите AST и соберите публичные функции, классы и сигнатуры.
-2. Соберите промпт: попросите модель сгенерировать pytest с фикстурами, edge cases и моками внешних зависимостей.
-3. Сгенерируйте и сохраните: запишите AI-тесты в `tests/` (имя вида `test_<module>.py`).
-4. Запустите coverage: `pytest tests/ --cov=src --cov-report=term-missing` и посмотрите пробелы.
-5. Проверьте качество: попросите модель оценить coverage/isolation/maintainability; фиксите галлюцинации повторным прогоном.
-6. Автоматизируйте в CI: перегенерируйте тесты при падении coverage > 5%; для числовых/логических функций добавьте property-based кейсы.
-
-## Примеры
-```python
-# Автоматическая регенерация тестов после изменения исходника
-import subprocess, pathlib
-
-def regenerate_for(source: str) -> None:
-    tests = generate_tests(source)          # из Quick Start
-    out = pathlib.Path("tests") / f"test_{pathlib.Path(source).stem}.py"
-    out.write_text(tests)
-    subprocess.run(["pytest", str(out), "--cov=src", "--cov-report=term-missing"], check=False)
-```
-```bash
-# Quality gate в CI
-pytest tests/ --cov=src --cov-fail-under=80 --cov-report=term-missing
-# Mutation testing spot-check
-pip install mutmut && mutmut run --paths-to-mutate src/
-```
-
-## Лучшие практики
-- Тестируйте вывод модели на golden-наборе с детерминированными промптами.
-- LLM-as-judge с рубрикой для субъективного качества.
-- Регрессионные гейты в CI для изменений промпта/модели.
-- Трекайте токены, стоимость и задержку вместе с корректностью.
-- Edge cases: пустой ввод, adversarial, длинный контекст.
-- Детерминизм: temperature 0, фиксированный seed.
-
-## Устранение неполадок
-- Флаки скоре: чините недетерминизм сэмплинга.
-- Предвзятость судьи: калибруйте рубрику человеческими метками.
-- Медленный сьют: кэшируйте вызовы модели и сэмплируйте.
-- Дрейф: переоценка по расписанию и алерты на регрессии.
-
-## Валидация
-1. AI-тесты проходят при прогоне по исходникам
-2. Coverage достигает порога (> 80%)
-3. В сгенерированных тестах нет галлюцинированных вызовов
-4. Тесты детерминированы (одинаковые результаты на каждом прогоне)
+- [pytest: параметризация](https://docs.pytest.org/en/stable/how-to/parametrize.html)
+- [pytest: утверждения](https://docs.pytest.org/en/stable/how-to/assert.html)

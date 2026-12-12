@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ai-testing — Agent Skills Library</title>
-  <meta name="description" content="AI-powered test generation and validation">
+  <meta name="description" content="Review AI-assisted test proposals against independent expectations and deliberate local regressions.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/ai-testing.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="ai-testing — Agent Skills Library">
-  <meta property="og:description" content="AI-powered test generation and validation">
+  <meta property="og:description" content="Review AI-assisted test proposals against independent expectations and deliberate local regressions.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/ai-testing.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="ai-testing — Agent Skills Library">
-  <meta name="twitter:description" content="AI-powered test generation and validation">
+  <meta name="twitter:description" content="Review AI-assisted test proposals against independent expectations and deliberate local regressions.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">testing</span><span class="tag">ai</span><span class="tag">test-generation</span><span class="tag">quality</span><span class="tag">automation</span>
         </div>
         <h1 class="skill-page-title">ai-testing</h1>
-        <p class="skill-page-desc">AI-powered test generation and validation</p>
+        <p class="skill-page-desc">Review AI-assisted test proposals against independent expectations and deliberate local regressions.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>149</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>75%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>1</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>4</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>79</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,265 +74,123 @@
       <div class="page-nav"><span></span><a class="page-nav-link" href="claude-code-commands.html">claude-code-commands →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>AI Testing</h1>
-<blockquote>Generate, validate, and maintain test suites using AI-powered test generation.</blockquote>
+        <h1>AI-Assisted Testing</h1>
+<p>Use a model to propose cases, not to decide whether the tested code is correct. Take expected results from a written contract or authoritative example, independently of the implementation. Do not automatically execute generated code or install packages it proposes.</p>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code># AI test generation with Claude
-from anthropic import Anthropic
-import ast
-import os
+<p>Ask for candidate inputs and the reason each case matters. For this exercise the spec is: clamp integer quantities to the inclusive range 1–10. Ask for at least one input below, inside and above the range. Share a minimal sanitized contract unless you are authorized to send the project source.</p>
+<p>| Candidate cases | Accept? | Why |</p>
+<p>| --- | --- | --- |</p>
+<p>| Only quantities 1, 5, 10 | No | All already-valid values pass even if clamping is accidentally removed. |</p>
+<p>| Quantities 0, 1, 5, 10, 11 with independently checked outputs | Yes | They test both bounds and confirm that valid values are unchanged. |</p>
+<h2>Example</h2>
+<p>Save as <code>test_quantity.py</code>, then run <code>python -m pytest -q test_quantity.py</code>. The two deliberately broken implementations are local, synthetic comparison fixtures. Replace them with relevant, isolated regressions when adapting this exercise.</p>
+<div class="codeblock"><pre class="code"><code>import pytest
 
-client = Anthropic()
 
-def generate_tests(source_file: str) -&gt; str:
-    &quot;&quot;&quot;Generate unit tests for a Python module using AI.&quot;&quot;&quot;
-    with open(source_file) as f:
-        source = f.read()
+def clamp_quantity(quantity: int) -&gt; int:
+    return min(10, max(1, quantity))
 
-    # Parse to understand structure
-    tree = ast.parse(source)
-    functions = [node.name for node in ast.walk(tree) 
-                 if isinstance(node, ast.FunctionDef) and not node.name.startswith(&#x27;_&#x27;)]
-    classes = [node.name for node in ast.walk(tree) 
-               if isinstance(node, ast.ClassDef)]
 
-    prompt = f&quot;&quot;&quot;Generate comprehensive pytest tests for this module.
+THIN = [(1, 1), (5, 5), (10, 10)]
+REVIEWED = [(0, 1), *THIN, (11, 10)]
 
-Module: {os.path.basename(source_file)}
-Functions: {&#x27;, &#x27;.join(functions)}
-Classes: {&#x27;, &#x27;.join(classes)}
 
-Requirements:
-- Cover: happy path, edge cases, error handling
-- Use pytest fixtures for setup
-- Include property-based tests where appropriate
-- Mock external dependencies (I/O, network, DB)
-- Achieve &gt; 90% code coverage
+@pytest.mark.parametrize((&quot;quantity&quot;, &quot;expected&quot;), REVIEWED)
+def test_quantity_contract(quantity, expected):
+    assert clamp_quantity(quantity) == expected
 
-Source code:
-&lt;source&gt;
-{source}
-&lt;/source&gt;
 
-Generate tests only:&quot;&quot;&quot;
+def missing_lower_bound(quantity: int) -&gt; int:
+    return min(10, quantity)
 
-    response = client.messages.create(
-        model=os.getenv(&quot;ANTHROPIC_MODEL&quot;, &quot;claude-sonnet-5-5&quot;),
-        messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt}],
-        max_tokens=4096
-    )
 
-    return response.content[0].text
+def missing_upper_bound(quantity: int) -&gt; int:
+    return max(1, quantity)
 
-# AI-powered test validation
-def validate_test_quality(test_code: str) -&gt; dict:
-    &quot;&quot;&quot;Evaluate test quality with AI.&quot;&quot;&quot;
-    response = client.messages.create(
-        model=os.getenv(&quot;ANTHROPIC_MODEL&quot;, &quot;claude-sonnet-5-5&quot;),
-        messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;&quot;&quot;Evaluate this test suite for:
 
-1. Coverage: Are edge cases covered?
-2. Isolation: Are tests properly isolated?
-3. Maintainability: Are tests readable?
-4. Completeness: What&#x27;s missing?
+@pytest.mark.parametrize(&quot;candidate&quot;, [missing_lower_bound, missing_upper_bound])
+def test_thin_suite_misses_each_known_bug(candidate):
+    assert all(candidate(quantity) == expected for quantity, expected in THIN)
 
-Test code:
-&lt;test_code&gt;
-{test_code}
-&lt;/test_code&gt;
 
-Score each category 1-10 and list gaps.&quot;&quot;&quot;}],
-        max_tokens=1000
-    )
-    return response.content[0].text</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Run AI-generated tests
-pytest tests/ --cov=src --cov-report=term-missing
-
-# Continuous test regeneration on source changes
-# Add to CI: if coverage drops &gt; 5%, regenerate tests</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Key Concepts</h2>
-<p>AI generates tests faster but needs validation. Combine AI generation with traditional tools (coverage, mutation testing). Review AI-generated tests for correctness — they may hallucinate APIs or miss context.</p>
-<h2>When to Use</h2>
-<ul>
-<li>Legacy codebases lacking test coverage</li>
-<li>Rapid prototyping where manual test writing is slow</li>
-<li>Generating test data and fixtures</li>
-<li>CI pipeline to suggest tests for new code</li>
-</ul>
-<h2>Step-by-Step</h2>
+@pytest.mark.parametrize(
+    (&quot;candidate&quot;, &quot;rejected_inputs&quot;),
+    [(missing_lower_bound, [0]), (missing_upper_bound, [11])],
+)
+def test_reviewed_suite_catches_each_known_bug(candidate, rejected_inputs):
+    assert [quantity for quantity, expected in REVIEWED if candidate(quantity) != expected] == rejected_inputs</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Expected: nine tests pass. The coverage check intentionally demonstrates that the thin suite fails to catch either broken implementation while the reviewed suite catches both. It is not an automatic audit of all possible defects or a measurement of which model writes better tests.</p>
+<h2>Review Checklist</h2>
 <ol>
-<li>Parse the target module: walk the AST to list public functions, classes, and their signatures.</li>
-<li>Build a prompt: instruct the model to generate pytest with fixtures, edge cases, and mocked external deps.</li>
-<li>Generate and save: write the AI-produced tests into <code>tests/</code> (name like <code>test_&lt;module&gt;.py</code>).</li>
-<li>Run coverage: <code>pytest tests/ --cov=src --cov-report=term-missing</code> to see gaps.</li>
-<li>Validate quality: ask the model to score coverage/isolation/maintainability and list missing cases; fix hallucinations by re-running tests.</li>
-<li>Automate in CI: regenerate tests when coverage drops &gt; 5%; add adversarial cases (property-based) for numeric/logic functions.</li>
+<li>Write down the behavior and how you know the expected result. Never generate an oracle by calling the implementation under test.</li>
+<li>Keep only proposals with a real assertion, a reason, and a controllable input. Check framework APIs against current docs.</li>
+<li>Run the hand-reviewed tests in an isolated test environment. Do not write raw model responses to the project tree or make test regeneration an automatic response to lower coverage.</li>
+<li>Verify a meaningful negative control: a known incorrect behavior that the reviewed suite must reject. Keep model judgment and line coverage separate from that evidence.</li>
 </ol>
-<h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Regenerate tests automatically after a source change
-import subprocess, pathlib
-
-def regenerate_for(source: str) -&gt; None:
-    tests = generate_tests(source)          # from Quick Start
-    out = pathlib.Path(&quot;tests&quot;) / f&quot;test_{pathlib.Path(source).stem}.py&quot;
-    out.write_text(tests)
-    subprocess.run([&quot;pytest&quot;, str(out), &quot;--cov=src&quot;, &quot;--cov-report=term-missing&quot;], check=False)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Enforce quality gate in CI
-pytest tests/ --cov=src --cov-fail-under=80 --cov-report=term-missing
-# Mutation testing spot-check
-pip install mutmut &amp;&amp; mutmut run --paths-to-mutate src/</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Best Practices</h2>
+<h2>References</h2>
 <ul>
-<li>Test model outputs with a golden set and deterministic prompts.</li>
-<li>Use LLM-as-judge with a rubric for subjective quality.</li>
-<li>Add regression gates in CI for prompt and model changes.</li>
-<li>Track token cost and latency alongside correctness.</li>
-<li>Test edge cases: empty input, adversarial, and long context.</li>
-<li>Keep tests deterministic (temperature 0, fixed seed).</li>
+<li><a href="https://docs.pytest.org/en/stable/how-to/parametrize.html" rel="noopener">pytest: parametrization</a></li>
+<li><a href="https://docs.pytest.org/en/stable/how-to/assert.html" rel="noopener">pytest: assertions</a></li>
 </ul>
-<h2>Troubleshooting</h2>
-<ul>
-<li>Flaky scores: fix nondeterminism in sampling.</li>
-<li>Judge bias: calibrate the rubric with human labels.</li>
-<li>Slow suite: cache model calls and sample the set.</li>
-<li>Drift: re-run evals on schedule and alert on regressions.</li>
-</ul>
-<h2>Validation</h2>
-<ol>
-<li>AI-generated tests pass when run against the source</li>
-<li>Coverage meets the target threshold (&gt; 80%)</li>
-<li>No hallucinated function calls in generated tests</li>
-<li>Tests are deterministic (same results on each run)</li>
-</ol>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>AI Testing (AI-Тестирование)</h1>
-<blockquote>Генерируйте, валидируйте и поддерживайте тесты с помощью AI-генерации.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Тестирование с помощью ИИ</h1>
+<p>Пусть модель предлагает сценарии, а не решает, что код работает правильно. Ожидаемый результат бери из спецификации или авторитетного примера, независимо от реализации. Не запускай автоматически сгенерированный код и не устанавливай предложенные моделью пакеты.</p>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code># AI-генерация тестов через Claude
-from anthropic import Anthropic
-import ast
-import os
+<p>Попроси перечислить входные данные и объяснить, зачем нужен каждый сценарий. Правило упражнения: ограничить целое количество диапазоном от 1 до 10 включительно. Нужен хотя бы один вход ниже, внутри и выше диапазона. Передавай минимальную обезличенную спецификацию, если у тебя нет разрешения отправлять исходники.</p>
+<p>| Кандидаты | Принять? | Почему |</p>
+<p>| --- | --- | --- |</p>
+<p>| Только количества 1, 5, 10 | Нет | Все допустимые значения пройдут, даже если ограничение случайно убрали. |</p>
+<p>| Количества 0, 1, 5, 10, 11 с независимо проверенными ответами | Да | Проверяются обе границы и неизменность допустимых значений. |</p>
+<h2>Пример</h2>
+<p>Сохрани как <code>test_quantity.py</code> и запусти <code>python -m pytest -q test_quantity.py</code>. Две заведомо неправильные реализации здесь нужны только для локального сравнения. В своём проекте выбери характерные изолированные регрессии.</p>
+<div class="codeblock"><pre class="code"><code>import pytest
 
-client = Anthropic()
 
-def generate_tests(source_file: str) -&gt; str:
-    &quot;Генерация юнит-тестов для Python-модуля с помощью AI.&quot;
-    with open(source_file) as f:
-        source = f.read()
+def clamp_quantity(quantity: int) -&gt; int:
+    return min(10, max(1, quantity))
 
-    tree = ast.parse(source)
-    functions = [node.name for node in ast.walk(tree)
-                 if isinstance(node, ast.FunctionDef) and not node.name.startswith(&#x27;_&#x27;)]
-    classes = [node.name for node in ast.walk(tree)
-               if isinstance(node, ast.ClassDef)]
 
-    prompt = f&#x27;&#x27;&#x27;Сгенерируйте полный набор pytest-тестов для модуля.
+THIN = [(1, 1), (5, 5), (10, 10)]
+REVIEWED = [(0, 1), *THIN, (11, 10)]
 
-Module: {os.path.basename(source_file)}
-Functions: {&#x27;, &#x27;.join(functions)}
-Classes: {&#x27;, &#x27;.join(classes)}
 
-Requirements:
-- Coverage: happy path, edge cases, error handling
-- Используйте pytest fixtures для setup
-- Включите property-based тесты там, где уместно
-- Mock внешних зависимостей (I/O, сеть, БД)
-- Достичь coverage &gt; 90%
+@pytest.mark.parametrize((&quot;quantity&quot;, &quot;expected&quot;), REVIEWED)
+def test_quantity_contract(quantity, expected):
+    assert clamp_quantity(quantity) == expected
 
-Source code:
-&lt;source&gt;
-{source}
-&lt;/source&gt;
 
-Generate tests only:&#x27;&#x27;&#x27;
+def missing_lower_bound(quantity: int) -&gt; int:
+    return min(10, quantity)
 
-    response = client.messages.create(
-        model=os.getenv(&quot;ANTHROPIC_MODEL&quot;, &quot;claude-sonnet-5-5&quot;),
-        messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt}],
-        max_tokens=4096
-    )
 
-    return response.content[0].text
+def missing_upper_bound(quantity: int) -&gt; int:
+    return max(1, quantity)
 
-# AI-валидация качества тестов
-def validate_test_quality(test_code: str) -&gt; dict:
-    response = client.messages.create(
-        model=os.getenv(&quot;ANTHROPIC_MODEL&quot;, &quot;claude-sonnet-5-5&quot;),
-        messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&#x27;&#x27;&#x27;Оцените набор тестов по:
 
-1. Coverage: покрыты ли edge cases?
-2. Isolation: тесты изолированы?
-3. Maintainability: читаемость?
-4. Completeness: чего не хватает?
+@pytest.mark.parametrize(&quot;candidate&quot;, [missing_lower_bound, missing_upper_bound])
+def test_thin_suite_misses_each_known_bug(candidate):
+    assert all(candidate(quantity) == expected for quantity, expected in THIN)
 
-Test code:
-&lt;test_code&gt;
-{test_code}
-&lt;/test_code&gt;
 
-Score each category 1-10 и перечислите пробелы.&#x27;&#x27;&#x27;}],
-        max_tokens=1000
-    )
-    return response.content[0].text</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Запуск сгенерированных тестов
-pytest tests/ --cov=src --cov-report=term-missing
-
-# Регенерация тестов при изменении исходников в CI:
-# если coverage упал более чем на 5%, перегенерировать тесты</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Ключевые концепции</h2>
-<p>AI пишет тесты быстрее, но их нужно валидировать. Комбинируйте AI-генерацию с классическими инструментами (coverage, mutation testing). Проверяйте сгенерированные тесты — они могут галлюцинировать API или терять контекст.</p>
-<h2>Когда использовать</h2>
-<ul>
-<li>Легаси-кодбазы без тестового покрытия</li>
-<li>Быстрое прототипирование, где писать тесты вручную долго</li>
-<li>Генерация тестовых данных и фикстур</li>
-<li>CI-пайплайн с подсказками тестов для нового кода</li>
-</ul>
-<h2>Пошаговое руководство</h2>
+@pytest.mark.parametrize(
+    (&quot;candidate&quot;, &quot;rejected_inputs&quot;),
+    [(missing_lower_bound, [0]), (missing_upper_bound, [11])],
+)
+def test_reviewed_suite_catches_each_known_bug(candidate, rejected_inputs):
+    assert [quantity for quantity, expected in REVIEWED if candidate(quantity) != expected] == rejected_inputs</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Должно пройти девять тестов. Пример показывает, что слабый набор пропускает обе ошибки, а проверенный ловит обе. Это не поиск всех возможных ошибок и не сравнение качества моделей.</p>
+<h2>Чек-лист проверки</h2>
 <ol>
-<li>Разберите модуль: обойдите AST и соберите публичные функции, классы и сигнатуры.</li>
-<li>Соберите промпт: попросите модель сгенерировать pytest с фикстурами, edge cases и моками внешних зависимостей.</li>
-<li>Сгенерируйте и сохраните: запишите AI-тесты в <code>tests/</code> (имя вида <code>test_&lt;module&gt;.py</code>).</li>
-<li>Запустите coverage: <code>pytest tests/ --cov=src --cov-report=term-missing</code> и посмотрите пробелы.</li>
-<li>Проверьте качество: попросите модель оценить coverage/isolation/maintainability; фиксите галлюцинации повторным прогоном.</li>
-<li>Автоматизируйте в CI: перегенерируйте тесты при падении coverage &gt; 5%; для числовых/логических функций добавьте property-based кейсы.</li>
+<li>Зафиксируй нужное поведение и источник ожидаемого результата. Не вычисляй правильный ответ той же функцией, которую тестируешь.</li>
+<li>Оставляй только сценарии с содержательным утверждением, причиной и управляемыми входными данными. Сверь использованные API тестового фреймворка с документацией.</li>
+<li>Запусти вручную вычитанные тесты в изолированном окружении. Не записывай сырые ответы модели в проект и не включай автоматическую перегенерацию тестов при падении покрытия.</li>
+<li>Добавь контрольную ошибку: проверенный набор обязан её поймать. Оценка модели и покрытие строк не заменяют это доказательство.</li>
 </ol>
-<h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Автоматическая регенерация тестов после изменения исходника
-import subprocess, pathlib
-
-def regenerate_for(source: str) -&gt; None:
-    tests = generate_tests(source)          # из Quick Start
-    out = pathlib.Path(&quot;tests&quot;) / f&quot;test_{pathlib.Path(source).stem}.py&quot;
-    out.write_text(tests)
-    subprocess.run([&quot;pytest&quot;, str(out), &quot;--cov=src&quot;, &quot;--cov-report=term-missing&quot;], check=False)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Quality gate в CI
-pytest tests/ --cov=src --cov-fail-under=80 --cov-report=term-missing
-# Mutation testing spot-check
-pip install mutmut &amp;&amp; mutmut run --paths-to-mutate src/</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Лучшие практики</h2>
+<h2>Источники</h2>
 <ul>
-<li>Тестируйте вывод модели на golden-наборе с детерминированными промптами.</li>
-<li>LLM-as-judge с рубрикой для субъективного качества.</li>
-<li>Регрессионные гейты в CI для изменений промпта/модели.</li>
-<li>Трекайте токены, стоимость и задержку вместе с корректностью.</li>
-<li>Edge cases: пустой ввод, adversarial, длинный контекст.</li>
-<li>Детерминизм: temperature 0, фиксированный seed.</li>
-</ul>
-<h2>Устранение неполадок</h2>
-<ul>
-<li>Флаки скоре: чините недетерминизм сэмплинга.</li>
-<li>Предвзятость судьи: калибруйте рубрику человеческими метками.</li>
-<li>Медленный сьют: кэшируйте вызовы модели и сэмплируйте.</li>
-<li>Дрейф: переоценка по расписанию и алерты на регрессии.</li>
-</ul>
-<h2>Валидация</h2>
-<ol>
-<li>AI-тесты проходят при прогоне по исходникам</li>
-<li>Coverage достигает порога (&gt; 80%)</li>
-<li>В сгенерированных тестах нет галлюцинированных вызовов</li>
-<li>Тесты детерминированы (одинаковые результаты на каждом прогоне)</li>
-</ol></div>
+<li><a href="https://docs.pytest.org/en/stable/how-to/parametrize.html" rel="noopener">pytest: параметризация</a></li>
+<li><a href="https://docs.pytest.org/en/stable/how-to/assert.html" rel="noopener">pytest: утверждения</a></li>
+</ul></div>
       <div class="page-nav"><span></span><a class="page-nav-link" href="claude-code-commands.html">claude-code-commands →</a></div>
     </article>
   </div>

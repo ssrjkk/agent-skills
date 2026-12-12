@@ -1,148 +1,78 @@
 ---
 name: ai-testing
-description: "AI-powered test generation and validation"
+description: "Review AI-assisted test proposals against independent expectations and deliberate local regressions."
 category: engineering
 tags: [testing, ai, test-generation, quality, automation]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-05-14
-updated: 2026-09-29
+updated: 2026-12-12
 ---
-# AI Testing
+# AI-Assisted Testing
 
-> Generate, validate, and maintain test suites using AI-powered test generation.
+Use a model to propose cases, not to decide whether the tested code is correct. Take expected results from a written contract or authoritative example, independently of the implementation. Do not automatically execute generated code or install packages it proposes.
 
 ## Quick Start
+
+Ask for candidate inputs and the reason each case matters. For this exercise the spec is: clamp integer quantities to the inclusive range 1–10. Ask for at least one input below, inside and above the range. Share a minimal sanitized contract unless you are authorized to send the project source.
+
+| Candidate cases | Accept? | Why |
+| --- | --- | --- |
+| Only quantities 1, 5, 10 | No | All already-valid values pass even if clamping is accidentally removed. |
+| Quantities 0, 1, 5, 10, 11 with independently checked outputs | Yes | They test both bounds and confirm that valid values are unchanged. |
+
+## Example
+
+Save as `test_quantity.py`, then run `python -m pytest -q test_quantity.py`. The two deliberately broken implementations are local, synthetic comparison fixtures. Replace them with relevant, isolated regressions when adapting this exercise.
+
 ```python
-# AI test generation with Claude
-from anthropic import Anthropic
-import ast
-import os
+import pytest
 
-client = Anthropic()
 
-def generate_tests(source_file: str) -> str:
-    """Generate unit tests for a Python module using AI."""
-    with open(source_file) as f:
-        source = f.read()
+def clamp_quantity(quantity: int) -> int:
+    return min(10, max(1, quantity))
 
-    # Parse to understand structure
-    tree = ast.parse(source)
-    functions = [node.name for node in ast.walk(tree) 
-                 if isinstance(node, ast.FunctionDef) and not node.name.startswith('_')]
-    classes = [node.name for node in ast.walk(tree) 
-               if isinstance(node, ast.ClassDef)]
 
-    prompt = f"""Generate comprehensive pytest tests for this module.
+THIN = [(1, 1), (5, 5), (10, 10)]
+REVIEWED = [(0, 1), *THIN, (11, 10)]
 
-Module: {os.path.basename(source_file)}
-Functions: {', '.join(functions)}
-Classes: {', '.join(classes)}
 
-Requirements:
-- Cover: happy path, edge cases, error handling
-- Use pytest fixtures for setup
-- Include property-based tests where appropriate
-- Mock external dependencies (I/O, network, DB)
-- Achieve > 90% code coverage
+@pytest.mark.parametrize(("quantity", "expected"), REVIEWED)
+def test_quantity_contract(quantity, expected):
+    assert clamp_quantity(quantity) == expected
 
-Source code:
-<source>
-{source}
-</source>
 
-Generate tests only:"""
+def missing_lower_bound(quantity: int) -> int:
+    return min(10, quantity)
 
-    response = client.messages.create(
-        model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5"),
-        messages=[{"role": "user", "content": prompt}],
-        max_tokens=4096
-    )
 
-    return response.content[0].text
+def missing_upper_bound(quantity: int) -> int:
+    return max(1, quantity)
 
-# AI-powered test validation
-def validate_test_quality(test_code: str) -> dict:
-    """Evaluate test quality with AI."""
-    response = client.messages.create(
-        model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5"),
-        messages=[{"role": "user", "content": f"""Evaluate this test suite for:
 
-1. Coverage: Are edge cases covered?
-2. Isolation: Are tests properly isolated?
-3. Maintainability: Are tests readable?
-4. Completeness: What's missing?
+@pytest.mark.parametrize("candidate", [missing_lower_bound, missing_upper_bound])
+def test_thin_suite_misses_each_known_bug(candidate):
+    assert all(candidate(quantity) == expected for quantity, expected in THIN)
 
-Test code:
-<test_code>
-{test_code}
-</test_code>
 
-Score each category 1-10 and list gaps."""}],
-        max_tokens=1000
-    )
-    return response.content[0].text
+@pytest.mark.parametrize(
+    ("candidate", "rejected_inputs"),
+    [(missing_lower_bound, [0]), (missing_upper_bound, [11])],
+)
+def test_reviewed_suite_catches_each_known_bug(candidate, rejected_inputs):
+    assert [quantity for quantity, expected in REVIEWED if candidate(quantity) != expected] == rejected_inputs
 ```
 
-```bash
-# Run AI-generated tests
-pytest tests/ --cov=src --cov-report=term-missing
+Expected: nine tests pass. The coverage check intentionally demonstrates that the thin suite fails to catch either broken implementation while the reviewed suite catches both. It is not an automatic audit of all possible defects or a measurement of which model writes better tests.
 
-# Continuous test regeneration on source changes
-# Add to CI: if coverage drops > 5%, regenerate tests
-```
+## Review Checklist
 
-## Key Concepts
-AI generates tests faster but needs validation. Combine AI generation with traditional tools (coverage, mutation testing). Review AI-generated tests for correctness — they may hallucinate APIs or miss context.
+1. Write down the behavior and how you know the expected result. Never generate an oracle by calling the implementation under test.
+2. Keep only proposals with a real assertion, a reason, and a controllable input. Check framework APIs against current docs.
+3. Run the hand-reviewed tests in an isolated test environment. Do not write raw model responses to the project tree or make test regeneration an automatic response to lower coverage.
+4. Verify a meaningful negative control: a known incorrect behavior that the reviewed suite must reject. Keep model judgment and line coverage separate from that evidence.
 
-## When to Use
-- Legacy codebases lacking test coverage
-- Rapid prototyping where manual test writing is slow
-- Generating test data and fixtures
-- CI pipeline to suggest tests for new code
+## References
 
-## Step-by-Step
-1. Parse the target module: walk the AST to list public functions, classes, and their signatures.
-2. Build a prompt: instruct the model to generate pytest with fixtures, edge cases, and mocked external deps.
-3. Generate and save: write the AI-produced tests into `tests/` (name like `test_<module>.py`).
-4. Run coverage: `pytest tests/ --cov=src --cov-report=term-missing` to see gaps.
-5. Validate quality: ask the model to score coverage/isolation/maintainability and list missing cases; fix hallucinations by re-running tests.
-6. Automate in CI: regenerate tests when coverage drops > 5%; add adversarial cases (property-based) for numeric/logic functions.
-
-## Examples
-```python
-# Regenerate tests automatically after a source change
-import subprocess, pathlib
-
-def regenerate_for(source: str) -> None:
-    tests = generate_tests(source)          # from Quick Start
-    out = pathlib.Path("tests") / f"test_{pathlib.Path(source).stem}.py"
-    out.write_text(tests)
-    subprocess.run(["pytest", str(out), "--cov=src", "--cov-report=term-missing"], check=False)
-```
-```bash
-# Enforce quality gate in CI
-pytest tests/ --cov=src --cov-fail-under=80 --cov-report=term-missing
-# Mutation testing spot-check
-pip install mutmut && mutmut run --paths-to-mutate src/
-```
-
-## Best Practices
-- Test model outputs with a golden set and deterministic prompts.
-- Use LLM-as-judge with a rubric for subjective quality.
-- Add regression gates in CI for prompt and model changes.
-- Track token cost and latency alongside correctness.
-- Test edge cases: empty input, adversarial, and long context.
-- Keep tests deterministic (temperature 0, fixed seed).
-
-## Troubleshooting
-- Flaky scores: fix nondeterminism in sampling.
-- Judge bias: calibrate the rubric with human labels.
-- Slow suite: cache model calls and sample the set.
-- Drift: re-run evals on schedule and alert on regressions.
-
-## Validation
-1. AI-generated tests pass when run against the source
-2. Coverage meets the target threshold (> 80%)
-3. No hallucinated function calls in generated tests
-4. Tests are deterministic (same results on each run)
+- [pytest: parametrization](https://docs.pytest.org/en/stable/how-to/parametrize.html)
+- [pytest: assertions](https://docs.pytest.org/en/stable/how-to/assert.html)
