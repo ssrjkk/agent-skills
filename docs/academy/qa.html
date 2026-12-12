@@ -45,17 +45,25 @@
         <form hidden data-qa-case="qa-checkout-01-v1" data-messages="{&quot;none&quot;: &quot;Choose a basket first.&quot;, &quot;wrong&quot;: &quot;That result matches the rule. Look for the smallest subtotal that qualifies for free delivery.&quot;, &quot;correct&quot;: &quot;Verified: at exactly 3,000 ₽, checkout charges 299 ₽ instead of 0 ₽.&quot;, &quot;restore&quot;: &quot;A verified finding was restored from this browser.&quot;, &quot;local_error&quot;: &quot;Checked for this visit. Browser storage is unavailable.&quot;, &quot;done&quot;: &quot;1 of 1 checks verified&quot;}"
               data-report="# Delivery is charged at the free-delivery threshold
 
+Training simulation. Fixture: qa-checkout-01 v1.
+
 ## Reproduction
-Open the simulated checkout with a basket of 3,000 ₽. Inspect delivery in the order summary.
+Open the recorded checkout results. Compare the rows for 2,999 ₽, 3,000 ₽, and 3,001 ₽ with the delivery rule. Select the 3,000 ₽ row and check the finding.
 
 ## Expected
-0 ₽ delivery.
+At 3,000 ₽, delivery is 0 ₽.
 
 ## Actual
-299 ₽ delivery.
+At 3,000 ₽, the recorded delivery charge is 299 ₽.
 
 ## Evidence
-Compare 2,999 ₽, 3,000 ₽ and 3,001 ₽ against the published rule. Fixture: qa-checkout-01 v1.
+The middle row is the only mismatch. The rows just below and above the threshold match the rule.
+
+| Basket subtotal | Expected delivery | Recorded delivery |
+| --- | --- | --- |
+| 2,999 ₽ | 299 ₽ | 299 ₽ |
+| 3,000 ₽ | 0 ₽ | 299 ₽ |
+| 3,001 ₽ | 0 ₽ | 0 ₽ |
 ">
           <fieldset><legend>Which basket demonstrates a defect?</legend><label class="ac-choice"><input type="radio" name="basket" value="below" data-fails="false"> 2,999 ₽</label><label class="ac-choice"><input type="radio" name="basket" value="boundary" data-fails="true"> 3,000 ₽</label><label class="ac-choice"><input type="radio" name="basket" value="above" data-fails="false"> 3,001 ₽</label></fieldset>
           <button class="ac-button" type="submit">Check my finding</button>

@@ -35,7 +35,15 @@ def test_build_linked_bilingual_lab(tmp_path):
         parser.feed(content)
         assert [v["value"] for v in parser.inputs if v["data-fails"] == "true"] == ["boundary"]
         assert parser.form["data-qa-case"] == "qa-checkout-01-v1"
-        assert (parser.form["data-report"] or "").count("## ") == 4
+        report = parser.form["data-report"] or ""
+        assert report.count("## ") == 4
+        assert "qa-checkout-01 v1" in report
+        assert ("Учебная симуляция" if locale == "ru" else "Training simulation") in report
+        assert ("таблицу" if locale == "ru" else "recorded checkout results") in report
+        separator = " " if locale == "ru" else ","
+        assert f"| 2{separator}999 ₽ | 299 ₽ | 299 ₽ |" in report
+        assert f"| 3{separator}000 ₽ | 0 ₽ | 299 ₽ |" in report
+        assert f"| 3{separator}001 ₽ | 0 ₽ | 0 ₽ |" in report
     assert not module.build_academy(tmp_path, tmp_path)
 
 

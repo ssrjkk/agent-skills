@@ -10,6 +10,20 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def verify_academy_download(page, lang: str) -> None:
+    with page.expect_download() as exported:
+        page.locator(".ac-download").click()
+    artifact = exported.value
+    assert artifact.suggested_filename == "qa-checkout-01-v1.md"
+    report = artifact.path().read_text(encoding="utf-8")
+    assert "qa-checkout-01 v1" in report
+    separator = " " if lang == "ru" else ","
+    assert ("Учебная симуляция" if lang == "ru" else "Training simulation") in report
+    assert f"| 2{separator}999 ₽ | 299 ₽ | 299 ₽ |" in report
+    assert f"| 3{separator}000 ₽ | 0 ₽ | 299 ₽ |" in report
+    assert f"| 3{separator}001 ₽ | 0 ₽ | 0 ₽ |" in report
+
+
 def main() -> None:
     docs = ROOT / "docs"
     pages = [str(page.relative_to(docs)).replace("\\", "/") for page in sorted(docs.rglob("*.html"))]
@@ -50,14 +64,13 @@ def main() -> None:
                             page.locator('input[value="boundary"]').check()
                             page.locator("button[type=submit]").click()
                             assert "Подтверждено" in page.locator("#qa-feedback").inner_text()
-                            with page.expect_download() as exported:
-                                page.locator(".ac-download").click()
-                            assert exported.value.suggested_filename == "qa-checkout-01-v1.md"
+                            verify_academy_download(page, "ru")
                             page.reload(wait_until="load")
                             assert page.locator(".ac-download").is_visible()
                             page.locator('a[hreflang="en"]').click()
                             assert page.locator("html").get_attribute("lang") == "en"
                             assert page.locator(".ac-download").is_visible()
+                            verify_academy_download(page, "en")
                         assert not errors, errors
                         print(f"{path}: width={width}, overflow={overflow}, outside_controls={outside}")
                     page.close()

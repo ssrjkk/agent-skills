@@ -55,7 +55,12 @@ def render(course: dict, lang: str) -> str:
         f'{money(row["subtotal"])}</label>' for row in course["fixture"]
     )
     report = d["report"]
-    markdown = f"# {report[0]}\n" + "".join(f"\n## {report[i]}\n{report[i + 1]}\n" for i in range(1, 9, 2))
+    markdown = f"# {report[0]}\n\n{d['fixture_label']}: {course['id']} v{course['version']}.\n"
+    markdown += "".join(f"\n## {report[i]}\n{report[i + 1]}\n" for i in range(1, 9, 2))
+    markdown += "\n| " + " | ".join(d["columns"]) + " |\n| --- | --- | --- |\n"
+    for row in course["fixture"]:
+        values = (money(row[k]) for k in ("subtotal", "expected_shipping", "actual_shipping"))
+        markdown += "| " + " | ".join(values) + " |\n"
     messages = escape(json.dumps({key: d[key] for key in ("none", "wrong", "correct", "restore", "local_error", "done")}, ensure_ascii=False))
     columns = "".join(f'<th scope="col">{escape(col)}</th>' for col in d["columns"])
     steps = "".join(f'<li>{escape(step)}</li>' for step in d["steps"])
