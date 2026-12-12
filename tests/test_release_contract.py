@@ -73,3 +73,17 @@ def test_pypi_cannot_publish_unverified_artifacts_or_skip_existing_version() -> 
     assert 'dist/*.whl' in test["run"] and 'dist/*.tar.gz' in test["run"]
     assert 'skills/ai/margins/SKILL.ru.md' in test["run"]
     assert not upload["with"].get("skip-existing", False)
+
+
+def test_catalog_default_is_sorted_without_client_and_roadmaps_are_not_inline() -> None:
+    import re
+
+    html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    assert len(html.encode("utf-8")) <= 300_000  # uncompressed first-document budget
+    scores = [int(value) for value in re.findall(r'data-score="([0-9]+)"', html)]
+    assert len(scores) >= 100
+    assert scores == sorted(scores, reverse=True)
+    assert f"{len(scores)} of {len(scores)} shown" in html
+    assert "var RM_DATA" not in html
+    assert "fetch('roadmaps.json')" in html
+    assert 'id="catalog-roadmap-status" role="status"' in html

@@ -6,7 +6,7 @@
     ru: {skip:"К каталогу",nav_catalog:"Каталог",nav_roadmaps:"Роадмапы",nav_guides:"Гайды",nav_conveyors:"Конвейеры",nav_hire:"Найм",docs_results:"Доки и мапы",nav_stats:"Статистика",nav_how:"Как это работает",soon:"скоро",back_top:"Наверх",copied:"Скопировано: ",copy:"копировать",copy_path:"скопировать путь",view_source:"исходник",models:"Модели:",quality:"Качество",blocks:"Блоки кода",sections:"Разделы",lines:"Строк",ru_tr:"Перевод RU",back_catalog:"← Назад в каталог",back_roadmaps:"← Все роадмапы",back_guides:"← Все гайды",open_map:"Открыть мапу →",rel_skills:"Смежные скиллы →",src:"Источник:",words_n:"~{n} слов",full_resume:"Полное резюме →",hire_cta:"Найм →",copied_btn:"✓ готово",hero_sub:"Готовые инструкции для <strong>Claude Code, OpenCode, Cursor, Windsurf</strong> и других инструментов, поддерживающих формат Agent Skills. Откройте навык, чтобы прочитать инструкцию или скопировать путь к файлу.",how_t:"Как это работает",how_s:"— 3 шага, 30 секунд",f1t:"Найди",f1d:"Ищи по задаче, домену или тегу. На каждой карточке — качество, блоки и бейдж RU.",f2t:"Скопируй",f2d:"Один клик копирует путь к скиллу или команду установки для твоего агента.",f3t:"Зашипь",f3d:"Вставь SKILL.md в контекст. Проверь через agent-skills validate.",inst_t:"Установка в одну строку",inst_s:"— выбери свой агент",cat_t:"Каталог",cat_s:"— {total} скиллов, {ru} с RU",search_ph:"Ищи скиллы по имени, домену или тегу…",guides_search_ph:"Ищи мапы по названию или треку…",search_aria:"Поиск скиллов",sort_domain:"Сорт: домен",sort_name:"Сорт: имя",sort_score:"Сорт: качество (сначала лучшие)",sort_aria:"Сортировка скиллов",empty_t:"Ничего не найдено.",count_t:"Показано {v} из {t}",rm_t:"IT-роадмапы",rm_s:"{live} live · {total} скоро",rm_d:"Пошаговые мапы по каждому IT-направлению — от фронтенда до AI. Статусы живые, контент скоро.",rm_b:"Открыть роадмапы →",foot_t:"Автор ssrjkk · {n} скиллов · {d} доменов",keys:"<kbd>/</kbd> поиск · <kbd>1–6</kbd> вкладки · <kbd>t</kbd> тема · <kbd>Esc</kbd> очистить",browse:"Смотреть скиллы ↓",st_skills:"Скиллы",st_ru:"На русском",st_dom:"Домены",st_q:"Качество",stat_t:"По доменам",stat_s:"— клик по пилюле фильтрует ↓",tab_install:"Установка",rm_hd:"Одна вкладка — одно направление. Каждая мапа живёт на своей странице и в своём файле (<code>roadmaps/&lt;slug&gt;.json</code>) — клади свои мапы туда, и они подхватятся сами."}
   };
   function lang() { try { return localStorage.getItem('lang') || ((navigator.language || 'en').slice(0, 2) === 'ru' ? 'ru' : 'en'); } catch (e) { return 'en'; } }
-  function setLang(l) {
+  function setLang(l, initial) {
     try { localStorage.setItem('lang', l); } catch (e) {}
     document.documentElement.setAttribute('lang', l);
     document.querySelectorAll('[data-academy-entry]').forEach(function(link) {
@@ -35,8 +35,10 @@
       b.textContent = l === 'ru' ? 'EN' : 'РУ';
       b.setAttribute('aria-label', l === 'ru' ? 'EN · Переключить на английский' : 'РУ · Switch to Russian');
     });
-    if (typeof refreshTrack === 'function') { try { refreshTrack(); } catch (e) {} }
-    if (typeof applyFilter === 'function') { try { applyFilter(); } catch (e) {} }
+    if (!(initial && document.body.classList.contains('catalog-system-fonts'))) {
+      if (typeof refreshTrack === 'function') { try { refreshTrack(); } catch (e) {} }
+      if (typeof applyFilter === 'function') { try { applyFilter(); } catch (e) {} }
+    }
   }
   function toggleLang() { setLang(lang() === 'ru' ? 'en' : 'ru'); }
   function copyText(text) {
@@ -100,7 +102,7 @@
   (function() {
     var saved = null;
     try { saved = localStorage.getItem('theme') || sessionStorage.getItem('theme'); } catch (e) {}
-    if (!document.documentElement.hasAttribute('data-fixed-lang')) setLang(lang());
+    if (!document.documentElement.hasAttribute('data-fixed-lang')) setLang(lang(), true);
     if (saved === 'light') {
       document.body.setAttribute('data-theme', 'light');
       var btn = document.querySelector('.theme-toggle');
@@ -189,13 +191,14 @@
     var h = (location.hash || '').replace('#', '');
     if (h === 'dashboard') h = 'stats';
     var hMain = h.split('/')[0];
-    showTab(['catalog', 'roadmaps', 'guides', 'stats', 'how', 'install'].indexOf(hMain) >= 0 ? hMain : 'catalog');
+    var defaultCatalog = document.body.classList.contains('catalog-system-fonts') && (!hMain || hMain === 'catalog');
+    if (!defaultCatalog) showTab(['catalog', 'roadmaps', 'guides', 'stats', 'how', 'install'].indexOf(hMain) >= 0 ? hMain : 'catalog');
     if (h.indexOf('roadmaps/') === 0 && typeof showTrack === 'function') {
       var slug = h.split('/')[1];
       var b = document.querySelector('.rm-tab[data-track="' + slug.replace(/"/g, '') + '"]');
       if (b) showTrack(slug, b);
     }
-    if (typeof applyFilter === 'function') applyFilter();
+    if (!defaultCatalog && typeof applyFilter === 'function') applyFilter();
   }
   // in-page hash changes (back/forward, shared links) re-route tabs
   window.addEventListener('hashchange', function() {
@@ -228,6 +231,7 @@
         }
       });
     }, {threshold: 0.08});
-    document.querySelectorAll('.reveal, .cards').forEach(function(el) { io.observe(el); });
-    document.querySelectorAll('.card').forEach(function(c) { c.classList.add('reveal'); });
+    var catalog = document.body.classList.contains('catalog-system-fonts');
+    document.querySelectorAll(catalog ? '.reveal' : '.reveal, .cards').forEach(function(el) { io.observe(el); });
+    if (!catalog) document.querySelectorAll('.card').forEach(function(c) { c.classList.add('reveal'); });
   })();

@@ -118,8 +118,16 @@
     });
     var L = (typeof I18N !== 'undefined' && (I18N[lang()] || I18N.en)) || {open_map: 'Open full map', rel_skills: 'Related skills'};
     var actions = document.getElementById('rm-actions');
-    actions.innerHTML = '<a class=\'btn-ghost\' href=\'roadmaps/\' + encodeURIComponent(t.slug) + \'.html\'><span>' + L.open_map + '</span></a>'
-      + (t.catalog_domain ? '<a class=\'btn-ghost\' href=\'domains/\' + encodeURIComponent(t.catalog_domain) + \'.html\'><span>' + L.rel_skills + '</span></a>' : '');
+    actions.textContent = '';
+    function addTrackAction(path, slug, label) {
+      var link = document.createElement('a');
+      link.className = 'btn-ghost';
+      link.href = path + encodeURIComponent(slug) + '.html';
+      link.textContent = label;
+      actions.appendChild(link);
+    }
+    addTrackAction('roadmaps/', t.slug, L.open_map);
+    if (t.catalog_domain) addTrackAction('domains/', t.catalog_domain, L.rel_skills);
     box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
     if (location.hash !== '#' + slug) history.replaceState(null, '', '#' + slug);
   }

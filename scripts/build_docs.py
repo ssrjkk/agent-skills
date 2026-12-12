@@ -677,7 +677,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
         )
 
     cards = []
-    for s in sorted(skills, key=lambda x: (x["category"], x["name"])):
+    for s in sorted(skills, key=lambda x: (-metrics[x["name"]]["score"], x["category"], x["name"])):
         color = DOMAIN_COLORS.get(s["category"], "#64748b")
         tags = s.get("tags", [])[:3]
         tag_html = "".join(f'<span class="tag">{esc(t)}</span>' for t in tags)
@@ -803,6 +803,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
         <p data-i18n="rm_d">Step-by-step maps for every IT direction — frontend to AI. Statuses are live, content drops next.</p>
       </div>
       <div class="rm-tabs" role="tablist">{rm_tabs_html}</div>
+      <p id="catalog-roadmap-status" role="status" hidden></p>
       <div class="rm-detail" id="rm-detail">
         <div class="rm-detail-head">
           <h2 id="rm-name">{esc(tracks[0]["icon"])} {rm_pair(tracks[0]["name"], tracks[0].get("name_ru"))}</h2>
@@ -839,7 +840,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
           {doc_anchor}
           </div>
         </div>
-      <div class="result-count" id="result-count" data-i18n="count_t" data-i18n-html data-v="" data-t=""></div>
+      <div class="result-count" id="result-count" data-i18n="count_t" data-v="{meta["total_skills"]}" data-t="{meta["total_skills"]}">{meta["total_skills"]} of {meta["total_skills"]} shown</div>
       <div class="pills" id="pills">
         <button class="pill active" data-domain="all" onclick="filterByDomain(this.getAttribute('data-domain'), this)">all<span class="pill-count">{meta["total_skills"]}</span></button>
         {"".join(domain_pills)}
@@ -874,25 +875,49 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
         {"slug": t["slug"], "name": t["name"], "icon": t["icon"], "status": t.get("status", "soon")}
         for t in tracks
     ]) + """;
-  var RM_DATA = """ + json_for_script([{k: v for k, v in t.items() if not k.startswith("$")} for t in tracks]) + """;
+  var catalogRoadmapRequest = null;
+  var catalogRoadmapSelection = 0;
+  var catalogRoadmapData = null;
+  function loadCatalogRoadmaps() {
+    if (!catalogRoadmapRequest) {
+      catalogRoadmapRequest = fetch('roadmaps.json').then(function(r) {
+        if (!r.ok) throw new Error('Roadmap preview unavailable');
+        return r.json();
+      }).then(function(x) {
+        if (!Array.isArray(x.tracks)) throw new Error('Invalid roadmap data');
+        catalogRoadmapData = x.tracks;
+        return catalogRoadmapData;
+      }).catch(function(err) {
+        catalogRoadmapRequest = null;
+        throw err;
+      });
+    }
+    return catalogRoadmapRequest;
+  }
 
   function showAgent(name, btn) {
     document.getElementById('agent-cmd').textContent = AGENT_CMDS[name];
     document.querySelectorAll('.agent-tab').forEach(function(b) { b.classList.remove('active'); });
     btn.classList.add('active');
   }
-  var docEntries = [];
+  var searchRequest = null;
   function loadSearchIndex() {
-    if (searchIndex) return Promise.resolve(searchIndex);
-    return fetch('search-index.json').then(function(r) { return r.json(); }).then(function(data) {
-      searchIndex = {};
-      docEntries = [];
+    if (searchIndex || searchRequest) return;
+    searchRequest = fetch('search-index.json').then(function(r) {
+      if (!r.ok) throw new Error('Search index unavailable');
+      return r.json();
+    }).then(function(data) {
+      var index = Object.create(null);
       data.forEach(function(e) {
-        if (e.kind && e.kind !== 'skill') { docEntries.push(e); return; }
-        searchIndex[e.name] = ((e.content || '') + ' ' + (e.content_ru || '')).toLowerCase();
+        if (!e.kind || e.kind === 'skill') {
+          index[e.name] = ((e.content || '') + ' ' + (e.content_ru || '')).toLowerCase();
+        }
       });
-      applyFilter();
-    }).catch(function() { searchIndex = {}; });
+      searchIndex = index;
+      if (document.getElementById('search').value.trim()) applyFilter();
+    }).catch(function() {
+      // Name/domain/tag matching works independently; a later input retries.
+    }).finally(function() { searchRequest = null; });
   }
   function filterByDomain(domain, btn) {
     activeDomain = domain;
@@ -900,7 +925,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     btn.classList.add('active');
     applyFilter();
   }
-  function onSearch(q) { loadSearchIndex(); applyFilter(); }
+  function onSearch(q) { applyFilter(); if (q.trim()) loadSearchIndex(); }
   function scoreSkill(q, name, domain, tags, desc, content) {
     var score = 0;
     if (!q) return score;
@@ -916,9 +941,11 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     return score;
   }
   function applyFilter() {
-    var q = (document.getElementById('search').value || '').toLowerCase();
+    var q = document.getElementById('search').value.trim().toLowerCase();
     var sort = document.getElementById('sort').value;
-    var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+    var grid = document.getElementById('cards');
+    var current = Array.prototype.slice.call(grid.children);
+    var cards = current.slice();
     var visible = 0;
     cards.forEach(function(c) {
       var name = c.getAttribute('data-name');
@@ -944,8 +971,11 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
       if (sort === 'name') return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name'));
       return a.getAttribute('data-domain').localeCompare(b.getAttribute('data-domain'));
     });
-    var grid = document.getElementById('cards');
-    cards.forEach(function(c) { grid.appendChild(c); });
+    if (cards.some(function(c, i) { return c !== current[i]; })) {
+      var batch = document.createDocumentFragment();
+      cards.forEach(function(c) { batch.appendChild(c); });
+      grid.appendChild(batch);
+    }
     document.getElementById('empty').hidden = visible !== 0;
     var docBox = document.getElementById('doc-results');
     if (docBox) {
@@ -1003,10 +1033,6 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
       if (on) {
         if (p.classList.contains('reveal')) p.classList.add('in');
         p.querySelectorAll('.reveal').forEach(function(el) { el.classList.add('in'); });
-        Array.prototype.forEach.call(p.querySelectorAll('.card'), function(c, i) {
-          c.style.transitionDelay = Math.min(i * 30, 600) + 'ms';
-          c.classList.add('in');
-        });
       }
     });
     if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
@@ -1039,14 +1065,33 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
   }
   function refreshTrack() {
     var btn = document.querySelector('.rm-tab.active');
-    if (btn && btn.getAttribute('data-track')) { try { showTrack(btn.getAttribute('data-track'), btn); } catch (e) {} }
-    if (typeof showSkillLang === 'function') { try { showSkillLang(lang()); } catch (e2) {} }
+    if (btn && catalogRoadmapData) {
+      var t = catalogRoadmapData.find(function(x) { return x.slug === btn.dataset.track; });
+      if (t) renderCatalogTrack(t);
+    }
+    if (typeof showSkillLang === 'function') showSkillLang(lang());
   }
   function showTrack(slug, btn) {
-    document.querySelectorAll('.rm-tab').forEach(function(b) { b.classList.remove('active'); });
-    btn.classList.add('active');
-    var t = RM_DATA.find(function(x) { return x.slug === slug; });
-    if (!t) return;
+    var request = ++catalogRoadmapSelection;
+    var status = document.getElementById('catalog-roadmap-status');
+    status.textContent = lang() === 'ru' ? 'Загружаем роадмап…' : 'Loading roadmap…';
+    status.hidden = false;
+    loadCatalogRoadmaps().then(function(data) {
+      if (request !== catalogRoadmapSelection) return;
+      var t = data.find(function(x) { return x.slug === slug; });
+      if (!t || !Array.isArray(t.stages)) throw new Error('Unknown roadmap');
+      renderCatalogTrack(t);
+      document.querySelectorAll('.rm-tab').forEach(function(b) { b.classList.toggle('active', b === btn); });
+      showSkillLang(lang());
+      status.hidden = true;
+    }).catch(function() {
+      if (request !== catalogRoadmapSelection) return;
+      status.textContent = lang() === 'ru'
+        ? 'Не удалось загрузить превью. Повторите попытку или откройте все роадмапы.'
+        : 'Could not load the preview. Retry or open all roadmaps.';
+    });
+  }
+  function renderCatalogTrack(t) {
     document.getElementById('rm-name').innerHTML = escH(t.icon) + ' ' + rmPair(t.name, t.name_ru);
     document.getElementById('rm-tagline').innerHTML = rmPair(t.tagline, t.tagline_ru);
     var box = document.getElementById('rm-stages');
@@ -1058,9 +1103,17 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     });
     var L = (typeof I18N !== 'undefined' && (I18N[lang()] || I18N.en)) || {open_map: 'Open full map', rel_skills: 'Related skills'};
     var actions = document.getElementById('rm-actions');
-    actions.innerHTML = '<a class=\\'btn-ghost\\' href=\\'roadmaps/\\' + encodeURIComponent(t.slug) + \\'.html\\'><span>' + L.open_map + '</span></a>'
-      + (t.catalog_domain ? '<a class=\\'btn-ghost\\' href=\\'domains/\\' + encodeURIComponent(t.catalog_domain) + \\'.html\\'><span>' + L.rel_skills + '</span></a>' : '');
-    box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
+    actions.textContent = '';
+    function addTrackAction(path, slug, label) {
+      var link = document.createElement('a');
+      link.className = 'btn-ghost';
+      link.href = path + encodeURIComponent(slug) + '.html';
+      link.textContent = label;
+      actions.appendChild(link);
+    }
+    addTrackAction('roadmaps/', t.slug, L.open_map);
+    if (t.catalog_domain) addTrackAction('domains/', t.catalog_domain, L.rel_skills);
+
   }
   // --- guides filter (guides tab) ---
   function filterGuides(q) {
@@ -1747,6 +1800,11 @@ ul.task-list input[type=checkbox]{accent-color:var(--accent);flex:none}
 body[data-theme="light"] .md-table{background:#f0f3ec}
 body[data-theme="light"] .md-table th{background:rgba(26,127,55,.1);color:#1a7f37}
 @media (max-width:600px){.guide-grid{grid-template-columns:1fr}}
+/* Keep the catalog palette without continuously repainting the first screen. */
+.catalog-system-fonts .orb{display:none}
+.catalog-system-fonts .hero h1 .gradient,.catalog-system-fonts .hero .pulse,.catalog-system-fonts .hero .shine::after{animation:none}
+.catalog-system-fonts .nav,.catalog-system-fonts .glass-chip,.catalog-system-fonts .tabs{backdrop-filter:none}
+.catalog-system-fonts .search-section.reveal,.catalog-system-fonts .hero.reveal{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}.reveal{opacity:1;transform:none}}
 """
     raw_len = len(css)
@@ -1997,8 +2055,16 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
     });
     var L = (typeof I18N !== 'undefined' && (I18N[lang()] || I18N.en)) || {open_map: 'Open full map', rel_skills: 'Related skills'};
     var actions = document.getElementById('rm-actions');
-    actions.innerHTML = '<a class=\\'btn-ghost\\' href=\\'roadmaps/\\' + encodeURIComponent(t.slug) + \\'.html\\'><span>' + L.open_map + '</span></a>'
-      + (t.catalog_domain ? '<a class=\\'btn-ghost\\' href=\\'domains/\\' + encodeURIComponent(t.catalog_domain) + \\'.html\\'><span>' + L.rel_skills + '</span></a>' : '');
+    actions.textContent = '';
+    function addTrackAction(path, slug, label) {
+      var link = document.createElement('a');
+      link.className = 'btn-ghost';
+      link.href = path + encodeURIComponent(slug) + '.html';
+      link.textContent = label;
+      actions.appendChild(link);
+    }
+    addTrackAction('roadmaps/', t.slug, L.open_map);
+    if (t.catalog_domain) addTrackAction('domains/', t.catalog_domain, L.rel_skills);
     box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
     if (location.hash !== '#' + slug) history.replaceState(null, '', '#' + slug);
   }

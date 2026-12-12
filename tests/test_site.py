@@ -721,7 +721,10 @@ class TestPortalTabs:
     def test_roadmaps_explorer_embedded_in_index(self, tmp_path: Path):
         docs = _build_site(tmp_path)
         index = (docs / "index.html").read_text(encoding="utf-8")
-        assert "var RM_DATA" in index
+        assert "var RM_DATA" not in index
+        assert "fetch('roadmaps.json')" in index
+        tracks = json.loads((docs / "roadmaps.json").read_text(encoding="utf-8"))["tracks"]
+        assert tracks and all(track["slug"] and track["stages"] for track in tracks)
         assert "function showTrack(" in index
         assert "function refreshTrack(" in index
         assert 'id="rm-stages"' in index
@@ -752,8 +755,8 @@ class TestHirePage:
     def test_hire_page_generated_with_contacts_and_tracks(self, tmp_path: Path):
         docs = _build_site(tmp_path)
         page = (docs / "hire.html").read_text(encoding="utf-8")
-        assert "ray013lefe@gmail.com" in page
-        assert "tel:+79003132487" in page
+        assert re.search(r'href="mailto:[^"@]+@[^"@]+\.[^"]+"', page)
+        assert re.search(r'href="tel:\+?[0-9]{7,15}"', page)
         assert "Senior Fullstack &amp; Systems Engineer" in page
         assert "amoCRM" in page
         assert page.count("how-card") >= 3

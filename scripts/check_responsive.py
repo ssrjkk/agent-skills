@@ -25,6 +25,43 @@ def verify_academy_download(page, lang: str) -> None:
     assert f"| 3{separator}001 ₽ | 0 ₽ | 0 ₽ |" in report
 
 
+def verify_catalog_progressive_loading(browser, base_url: str) -> None:
+    page = browser.new_page(locale="en-US", viewport={"width": 390, "height": 900})
+    requests: list[str] = []
+    page.on("request", lambda request: requests.append(request.url))
+    try:
+        page.goto(base_url, wait_until="load")
+        cards = page.locator("#cards .card")
+        scores = cards.evaluate_all("cards => cards.map(card => Number(card.dataset.score))")
+        assert scores and scores == sorted(scores, reverse=True)
+        expect(page.locator("#result-count")).to_have_text(f"{len(scores)} of {len(scores)} shown")
+        assert not [url for url in requests if url.endswith(("/roadmaps.json", "/search-index.json"))]
+
+        # First request fails; the static preview and normal fallback links stay usable.
+        page.route("**/roadmaps.json", lambda route: route.fulfill(status=503), times=1)
+        page.locator('[data-tab="roadmaps"]').click()
+        track = page.locator('#roadmaps .rm-tab[data-track="devops"]')
+        track.click()
+        expect(page.locator("#catalog-roadmap-status")).to_contain_text("Could not load")
+        expect(page.locator('#roadmaps > a[href="roadmaps.html"]')).to_be_visible()
+        track.click()
+        expect(page.locator('#rm-actions a[href="roadmaps/devops.html"]')).to_be_visible()
+        expect(page.locator("#catalog-roadmap-status")).to_be_hidden()
+        assert len([url for url in requests if url.endswith("/roadmaps.json")]) == 2
+
+        page.locator('[data-tab="catalog"]').click()
+        with page.expect_response("**/search-index.json"):
+            page.locator("#search").fill("margins")
+        expect(page.locator('#cards [data-name="margins"]')).to_be_visible()
+        page.locator(".lang-toggle").click()
+        expect(page.locator("#result-count")).to_contain_text("Показано")
+        page.goto(base_url + "roadmaps.html")
+        page.locator('.rm-tab[data-track="devops"]').click()
+        expect(page.locator('#rm-actions a[href="roadmaps/devops.html"]')).to_be_visible()
+    finally:
+        page.close()
+
+
 def main() -> None:
     sys.path.insert(0, str(ROOT))
     from tests.browser_cases import verify_academy_milestones, verify_ml_practice, verify_web3_practice
@@ -43,6 +80,7 @@ def main() -> None:
                     verify_academy_milestones(milestone_page, f"http://127.0.0.1:{server.server_port}")
                 finally:
                     milestone_page.close()
+                verify_catalog_progressive_loading(browser, f"http://127.0.0.1:{server.server_port}/")
                 for enabled in (True, False):
                     reduced = browser.new_page(java_script_enabled=enabled, reduced_motion="reduce",
                                                viewport={"width": 1320, "height": 760})
