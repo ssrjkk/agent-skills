@@ -63,7 +63,7 @@ def shell_header(atlas: dict, lang: str, slug: str) -> str:
       <a href="library{tail}.html"{in_library}>{escape(d['library'])}</a>
       <a href="index{tail}.html#atlas">{escape(d['map'])}</a>
       <a href="qa-path{tail}.html"{in_qa}>{escape(d['practice_nav'])}</a>
-      <a href="{slug}{other}.html" hreflang="{alt}" lang="{alt}" aria-label="{escape(d['switch'])}">{alt.upper()}</a>
+      <a href="{slug}{other}.html" hreflang="{alt}" lang="{alt}" aria-label="{alt.upper()} · {escape(d['switch'])}">{alt.upper()}</a>
     </nav>
   </header>"""
 

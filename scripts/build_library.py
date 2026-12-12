@@ -117,6 +117,10 @@ def render(atlas: dict, lang: str, tracks: list[dict], rows: list[dict]) -> str:
       <h1>{tr('title')}</h1>
       <p>{tr('intro')}</p>
     </header>
+    <section class="lib-fallback" aria-labelledby="lib-fallback-title">
+      <h2 id="lib-fallback-title">{tr('fallback')}</h2><p>{tr('fallback_intro')}</p>
+      <ul>{fallback}</ul>
+    </section>
     <form id="lib-controls" hidden aria-label="{tr('filters')}">
       <label for="lib-query">{tr('search')}
         <input id="lib-query" name="q" type="search" placeholder="{tr('placeholder')}" maxlength="160">
@@ -128,10 +132,6 @@ def render(atlas: dict, lang: str, tracks: list[dict], rows: list[dict]) -> str:
       <p id="lib-status" role="status" aria-live="polite"></p>
       <ol id="lib-list"></ol>
       <button id="lib-more" class="ac-button" type="button" hidden>{tr('more')}</button>
-    </section>
-    <section class="lib-fallback" aria-labelledby="lib-fallback-title">
-      <h2 id="lib-fallback-title">{tr('fallback')}</h2><p>{tr('fallback_intro')}</p>
-      <ul>{fallback}</ul>
     </section>
   </main>
 </body>

@@ -29,7 +29,7 @@
 ## Ключевые сценарии (вход → результат)
 1. Установка SDK: `pip install agent-skills-library` → `agent-skills stats/search/validate/quality/catalog` (PyPI 430 загрузок/мес).
 2. Поиск по живому registry: `agent-skills search <q> --remote` → канонический путь скилла.
-3. Установка скиллов агенту: `git clone --depth 1 … ~/.claude/skills` или `npx agent-skills install <name>` (npm-CLI с fallback на shallow clone).
+3. Установка скиллов агенту: `git clone --depth 1 … ~/.claude/skills` или `node ./npm/bin/agent-skills.js install <name>` из проверенной копии. Не устанавливать одноимённый пакет из npm.
 4. Чтение портала: index → вкладки Catalog/Roadmaps/Guides → страница скилла/трека/мапы (EN/RU-переключение).
 5. Найм: hire.html → контакты + evidence grid, каждое заявление — живая ссылка.
 6. Добавление нового скилла (автор): файлы → make validate/quality/catalog/sync-readme/docs → CI-гейты → main → автодеплой.

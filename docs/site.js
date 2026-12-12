@@ -31,7 +31,10 @@
       var v = D[el.getAttribute('data-i18n-aria')];
       if (v) el.setAttribute('aria-label', v);
     });
-    document.querySelectorAll('.lang-toggle').forEach(function(b) { b.textContent = l === 'ru' ? 'EN' : 'РУ'; });
+    document.querySelectorAll('.lang-toggle').forEach(function(b) {
+      b.textContent = l === 'ru' ? 'EN' : 'РУ';
+      b.setAttribute('aria-label', l === 'ru' ? 'EN · Переключить на английский' : 'РУ · Switch to Russian');
+    });
     if (typeof refreshTrack === 'function') { try { refreshTrack(); } catch (e) {} }
     if (typeof applyFilter === 'function') { try { applyFilter(); } catch (e) {} }
   }
@@ -138,7 +141,7 @@
     var el = document.getElementById('term-body');
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var lines = [
-      '<span class="ln">~$</span> <span class="cmd">pip install agent-skills-library</span>',
+      '<span class="ln">~$</span> <span class="cmd">python -m pip install .</span>',
       '<span class="ok">&#10003; library ready · EN+RU</span>',
       '<span class="ln">~$</span> <span class="cmd">agent-skills search diagram</span>',
       '<span class="ok">&#10003; diagram-as-code · design-spec-md</span>',

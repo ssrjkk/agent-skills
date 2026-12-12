@@ -33,6 +33,10 @@ agent-skills quality
 agent-skills catalog
 ```
 
+**Пакеты в реестрах:** опубликованный PyPI 4.1.1 не включает каталог и «На полях». Имя
+`agent-skills-library` в npm занято другим пакетом. Для npm CLI используй команду
+`node ./npm/bin/agent-skills.js list` из проверенной копии, а не установку по имени из реестра.
+
 ## Установка навыков
 
 ```bash

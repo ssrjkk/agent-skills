@@ -693,7 +693,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
             f'<div class="bar"><div class="bar-fill" style="width:{score}%;background:{bar_color}"></div></div></div>'
             f'<div class="card-meta"><span>{m["blocks"]} blocks</span><span>{m["sections"]} sections</span><span>{m["lines"]} lines</span></div>'
             f'<div class="card-tags">{tag_html}</div>'
-            f'<div class="card-domain" style="color:{color}">{esc(s["category"])}</div>'
+            f'<div class="card-domain" style="--domain-accent:{color}">{esc(s["category"])}</div>'
             "</a>"
         )
 
@@ -732,7 +732,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
           <span class="term-title">agent-skills — zsh</span>
         </div>
         <div class="term-body" id="term-body">
-          <div class="term-line"><span class="ln">~$</span> <span class="cmd">pip install agent-skills-library</span></div>
+          <div class="term-line"><span class="ln">~$</span> <span class="cmd">python -m pip install .</span></div>
           <div class="term-line"><span class="ln">~$</span> <span class="cmd">agent-skills search diagram</span></div>
           <div class="term-line"><span class="ln">~$</span> <span class="cmd">agent-skills validate</span></div>
         </div>
@@ -1508,7 +1508,7 @@ a.glass-chip:hover{border-color:var(--accent);color:var(--accent);transform:tran
 .pill:hover{border-color:var(--dc,#7dff4a);transform:translateY(-1px)}
 .pill.active{background:var(--dc,#7dff4a);border-color:var(--dc,#7dff4a);color:#0b0f0a}
 .pill-count{font-size:.62rem;opacity:.7;background:rgba(0,0,0,.2);padding:.05rem .45rem}
-.pill.active .pill-count{background:rgba(0,0,0,.25);color:#0b0f0a}
+.pill.active .pill-count{background:rgba(0,0,0,.12);color:#0b0f0a;opacity:1}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:.8rem}
 .card{
   position:relative;background:var(--card);border:1px solid var(--border);
@@ -1523,7 +1523,7 @@ a.glass-chip:hover{border-color:var(--accent);color:var(--accent);transform:tran
 .card-name::before{content:"$ ";opacity:.5}
 .card-desc{color:var(--text);font:400 .875rem/1.55 var(--reading);margin:.5rem 0}
 .card-code{
-  background:var(--bg2);border:1px solid var(--border);padding:.5rem .7rem;margin:0 0 .5rem;font-family:var(--mono);font-size:.66rem;line-height:1.4;overflow-x:auto;color:#9fc98f;
+  background:var(--bg2);border:1px solid var(--border);padding:.5rem .7rem;margin:0 0 .5rem;font-family:var(--mono);font-size:.66rem;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;color:#9fc98f;
 }
 .card-score{margin:.2rem 0 .4rem}
 .score-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.3rem;font-size:.74rem}
@@ -1537,7 +1537,7 @@ a.glass-chip:hover{border-color:var(--accent);color:var(--accent);transform:tran
 .tag{
   font-size:.62rem;padding:.1rem .45rem;color:var(--muted);border:1px solid var(--border);
 }
-.card-domain{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;opacity:.85}
+.card-domain{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--text);border-inline-start:2px solid var(--domain-accent,var(--ac-line));padding-inline-start:.35rem}
 .empty{text-align:center;color:var(--muted);padding:3rem 0;font-size:1rem}
 footer{margin-top:3rem;text-align:center;color:var(--muted);font-size:.78rem}
 footer p{margin:.3rem 0}

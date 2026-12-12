@@ -47,6 +47,11 @@ Clone the repository into a normal working directory, not over an agent's existi
 
 The example SHA is a verified snapshot that includes In the Margins. Bash creates an isolated SDK environment, verifies the requested Git commit and refuses to replace an existing environment. It never installs from a different source on failure. For Windows or for an already checked out commit, create and activate a Python virtual environment, then run `python -m pip install .`.
 
+**Registry status:** the published PyPI 4.1.1 wheel does not bundle this catalog or In the Margins. The
+unscoped npm name `agent-skills-library` currently points to an unrelated package. Use the reviewed
+checkout above, or run `node ./npm/bin/agent-skills.js list` from it. Do not substitute a bare npm/npx
+registry command.
+
 ## What is this?
 
 Curated bilingual (English + Russian) skills following the

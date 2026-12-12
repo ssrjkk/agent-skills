@@ -192,7 +192,7 @@ def build_api_practice(destination: Path, source: Path, course: dict, atlas: dic
         <div id="api-results" class="ac-api-results"></div>
         <pre><code>assert response["shipping_rub"] == expected_rub</code></pre>
         <p><a href="qa-design{suffix}.html">{'Следующая практика: тест-дизайн' if lang == 'ru' else 'Next practice: test design'} →</a></p>
-        <a href="https://github.com/ssrjkk/qualix/blob/main/tests/conftest.py">{d['resource']} ↗</a>
+        <a href="https://github.com/ssrjkk/qualix/blob/4b095ef1109e707256c86a305596e746330f2725/tests/conftest.py">{d['resource']} ↗</a>
       </div>
     </section>
   </main>
