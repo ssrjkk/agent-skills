@@ -43,6 +43,15 @@ def main() -> None:
                     verify_academy_milestones(milestone_page, f"http://127.0.0.1:{server.server_port}")
                 finally:
                     milestone_page.close()
+                for enabled in (True, False):
+                    reduced = browser.new_page(java_script_enabled=enabled, reduced_motion="reduce",
+                                               viewport={"width": 1320, "height": 760})
+                    try:
+                        reduced.goto(f"http://127.0.0.1:{server.server_port}/")
+                        expect(reduced.locator("#term-body .term-line")).to_have_count(3)
+                        expect(reduced.locator("#term-body")).to_contain_text("agent-skills validate")
+                    finally:
+                        reduced.close()
                 for width in (360, 390, 768, 1440):
                     page = browser.new_page(viewport={"width": width, "height": 900})
                     errors: list[str] = []

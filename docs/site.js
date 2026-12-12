@@ -136,7 +136,7 @@
   // terminal typing animation
   (function() {
     var el = document.getElementById('term-body');
-    if (!el) return;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var lines = [
       '<span class="ln">~$</span> <span class="cmd">pip install agent-skills-library</span>',
       '<span class="ok">&#10003; library ready · EN+RU</span>',

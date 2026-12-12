@@ -68,11 +68,23 @@ def _fold(text: str, allowed_lines: frozenset[str]) -> str:
     return candidate if len(candidate.encode()) < len(text.encode()) else text
 
 
-def scope_key(c: Capabilities, workload: str, mode: Mode, safe_duplicate_lines: frozenset[str] = frozenset()) -> str:
-    """Versioned scope isolates calibration across capability and policy changes."""
+def scope_key(
+    c: Capabilities,
+    workload: str,
+    mode: Mode,
+    safe_duplicate_lines: frozenset[str] = frozenset(),
+    *,
+    effort_transition: tuple[str, str] | None = None,
+) -> str:
+    """Isolate base-policy evidence from measurements of an exact reasoning change."""
     log_policy = hashlib.sha256(json.dumps(sorted(safe_duplicate_lines), ensure_ascii=False).encode()).hexdigest()
-    parts = ("v1", c.model, c.client, workload, mode.value, log_policy, c.native_compaction,
+    parts: tuple[object, ...] = ("v1", c.model, c.client, workload, mode.value, log_policy, c.native_compaction,
              c.native_reasoning, c.reasoning_levels, c.effort_mutable_without_cache_change)
+    if effort_transition is not None:
+        before, after = effort_transition
+        if before == after or not all(level in c.reasoning_levels for level in (before, after)):
+            raise ValueError("effort transition must contain distinct supported levels")
+        parts = (*parts, "effort-transition-v1", effort_transition)
     return hashlib.sha256(json.dumps(parts, ensure_ascii=False).encode()).hexdigest()
 
 
@@ -88,6 +100,7 @@ def plan(
     safe_duplicate_lines: frozenset[str] = frozenset(),
     calibrate: bool = False,
     allow_auto_effort: bool = False,
+    current_effort: str | None = None,
     context_tokens: int | None = None,
     context_budget: int | None = None,
     locale: str = "en",
@@ -116,9 +129,14 @@ def plan(
     recommend = "high" if mode in {Mode.DEEP, Mode.AUDIT} or complexity == "critical" else (
         "low" if complexity == "simple" and (mode == Mode.ECO or (mode == Mode.ADAPTIVE and not pressure)) else "medium")
     levels = capabilities.reasoning_levels
-    override = recommend if (allow_auto_effort and not capabilities.native_reasoning
-                             and capabilities.effort_mutable_without_cache_change and recommend in levels
-                             and gate.enabled and not calibrate) else None
+    override = None
+    if (allow_auto_effort and not capabilities.native_reasoning and capabilities.effort_mutable_without_cache_change
+            and current_effort is not None and current_effort in levels and recommend in levels
+            and current_effort != recommend and gate.enabled and not calibrate):
+        effort_scope = scope_key(capabilities, workload, mode, safe_duplicate_lines,
+                                 effort_transition=(current_effort, recommend))
+        if benefit(effort_scope, observations).enabled:
+            override = recommend
     out = list(original)
     originals: dict[int, Block] = {}
     if gate.enabled and safe_duplicate_lines:

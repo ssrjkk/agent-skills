@@ -90,7 +90,26 @@ def test_isolated_measured_policy_and_effort():
                 effort_mutable_without_cache_change=True)
     scope = scope_key(c, "suite", Mode.ADAPTIVE, KEYWORDS)
     rows = [pair(scope)] * 3
-    assert example(c, observations=rows, complexity="simple", allow_auto_effort=True).effort_override == "low"
+    def check(observations: list[Observation], **overrides: Any) -> Plan:
+        args = {"complexity": "simple", "allow_auto_effort": True, "current_effort": "medium", **overrides}
+        return example(c, observations=observations, **args)
+
+    assert check(rows).reasoning_recommendation == "low"
+    assert check(rows).effort_override is None
+    low = scope_key(c, "suite", Mode.ADAPTIVE, KEYWORDS, effort_transition=("medium", "low"))
+    reverse = scope_key(c, "suite", Mode.ADAPTIVE, KEYWORDS, effort_transition=("low", "medium"))
+    assert len({scope, low, reverse}) == 3
+    assert check([*rows, *([pair(low)] * 3)]).effort_override == "low"
+    assert check([*rows, *([pair(reverse)] * 3)]).effort_override is None
+    calibrated = [*rows, *([pair(low)] * 3)]
+    assert check(calibrated, current_effort=None).effort_override is None
+    assert check(calibrated, calibrate=True).effort_override is None
+    assert check([*calibrated, pair(low, cached_tokens=299)]).effort_override is None
+    assert check([pair(low)] * 3).effort_override is None
+    assert check(calibrated, current_effort="low").effort_override is None
+    assert check(calibrated, complexity="normal", current_effort="low").effort_override is None
+    with pytest.raises(ValueError, match="distinct supported levels"):
+        scope_key(c, "suite", Mode.ADAPTIVE, KEYWORDS, effort_transition=("unsupported", "low"))
     assert example(c, observations=rows).effort_override is None
     assert not example(CAPS, observations=rows).gate.enabled
     assert not example(c, mode=Mode.ECO, observations=rows).gate.enabled

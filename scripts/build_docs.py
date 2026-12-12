@@ -731,7 +731,11 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
           <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
           <span class="term-title">agent-skills — zsh</span>
         </div>
-        <div class="term-body" id="term-body"></div>
+        <div class="term-body" id="term-body">
+          <div class="term-line"><span class="ln">~$</span> <span class="cmd">pip install agent-skills-library</span></div>
+          <div class="term-line"><span class="ln">~$</span> <span class="cmd">agent-skills search diagram</span></div>
+          <div class="term-line"><span class="ln">~$</span> <span class="cmd">agent-skills validate</span></div>
+        </div>
       </div>
     </header>
 
@@ -1371,14 +1375,14 @@ body{
     radial-gradient(800px 500px at 90% 0%,rgba(0,255,209,.05),transparent 60%);
 }
 .nav{position:sticky;top:0;z-index:50;background:rgba(11,15,10,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
-.nav-inner{max-width:1180px;margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
-.nav-brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--text)}
+.nav-inner{max-width:1180px;margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.nav-brand{display:flex;flex:0 0 auto;align-items:center;gap:.6rem;text-decoration:none;color:var(--text)}
 .nav-logo{width:30px;height:30px;display:block;flex:none}
 .nav-logo svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 6px rgba(125,255,74,.35));transition:transform .2s ease}
 .nav-brand:hover .nav-logo svg{transform:rotate(-8deg) scale(1.08)}
 .nav-name{font-weight:700;letter-spacing:.02em}
-.nav-right{display:flex;align-items:center;gap:1.2rem}
-.nav-link{color:var(--muted);text-decoration:none;font-size:.85rem;transition:color .15s}
+.nav-right{display:flex;align-items:center;flex-wrap:wrap;min-width:0;gap:.5rem clamp(.5rem,.9vw,1rem)}
+.nav-link{color:var(--muted);text-decoration:none;white-space:nowrap;font-size:.85rem;transition:color .15s}
 .nav-link:hover{color:var(--accent)}
 .nav-link::before{content:"> ";color:var(--accent);opacity:.7}
 .theme-toggle{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);width:32px;height:32px;cursor:pointer;font-size:1rem}
