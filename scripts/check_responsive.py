@@ -102,6 +102,38 @@ def verify_portfolio(page, base_url: str, lang: str = "ru") -> None:
     expect(page.locator("[data-portfolio] li")).to_have_count(0)
 
 
+
+def verify_career(page, base_url: str, lang: str) -> None:
+    tail = ".ru" if lang == "ru" else ""
+    response = page.goto(f"{base_url}/academy/career-evidence{tail}.html", wait_until="load")
+    assert response and response.ok
+    form = page.locator("[data-career]")
+    expect(form).to_be_visible()
+    button = form.locator('button[type="submit"]')
+    download = form.locator("[data-download]")
+    status = form.locator("[role=status]")
+    button.click()
+    expect(status).to_be_empty()
+    expect(download).to_be_hidden()
+    for name, option in (("api", "direct"), ("production", "direct"), ("mobile", "direct"), ("sql", "gap")):
+        page.locator(f"#evidence-{name}").select_option(option)
+    outgoing = []
+    page.on("request", lambda request: outgoing.append(request.url))
+    button.click()
+    expect(status).to_have_text("Верно: 3 из 4." if lang == "ru" else "Correct: 3 of 4.")
+    page.locator("#evidence-production").select_option("related")
+    expect(download).to_be_hidden()
+    button.click()
+    expect(status).to_have_text("Верно: 4 из 4." if lang == "ru" else "Correct: 4 of 4.")
+    with page.expect_download() as exported:
+        download.click()
+    artifact = exported.value
+    assert artifact.suggested_filename == "academy-career-evidence.json"
+    report = json.loads(artifact.path().read_text("utf-8"))
+    assert report["passed"] is True and len(report["checks"]) == 4
+    assert all(url.startswith("blob:") for url in outgoing), outgoing
+
+
 def main() -> None:
     sys.path.insert(0, str(ROOT))
     from tests.browser_cases import verify_academy_milestones, verify_ml_practice, verify_progress_backup, verify_web3_practice
@@ -130,6 +162,7 @@ def main() -> None:
                     portfolio = browser.new_page(viewport={"width": 390, "height": 900})
                     try:
                         verify_portfolio(portfolio, f"http://127.0.0.1:{server.server_port}", lang)
+                        verify_career(portfolio, f"http://127.0.0.1:{server.server_port}", lang)
                     finally:
                         portfolio.close()
                 for enabled in (True, False):

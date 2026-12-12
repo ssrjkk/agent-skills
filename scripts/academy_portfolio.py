@@ -36,6 +36,7 @@ COPY = {
     },
 }
 LABS = (
+    ("career-evidence", "Career: evidence for claims", "Карьера: доказательства навыков"),
     ("qa-capstone", "QA: order lifecycle", "QA: жизненный цикл заказа"),
     ("qualix-contract-lab", "Qualix: API contract", "Qualix: контракт API"),
     ("ml-evaluation-lab", "ML: data leakage", "ML: утечка данных"),

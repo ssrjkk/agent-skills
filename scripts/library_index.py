@@ -163,6 +163,12 @@ def collect(root: Path, output: Path, skills: list[dict], tracks: list[dict],
                      _text(*(ledger[lang]["intro"] for lang in LANGS)),
                      {"en": "web3-reconciliation-capstone.html", "ru": "web3-reconciliation-capstone.ru.html"},
                      level="intermediate", tags=["reconciliation", "event journal", "сверка", "журнал событий"]))
+    career = json.loads((root / "academy/career-evidence.json").read_text(encoding="utf-8"))
+    rows.append(_row("practice", "career-evidence", "qa",
+                     _text(*(career[lang]["title"] for lang in LANGS)),
+                     _text(*(career[lang]["intro"] for lang in LANGS)),
+                     {"en": "career-evidence.html", "ru": "career-evidence.ru.html"},
+                     level="beginner", tags=["career", "interview", "карьера", "собеседование"]))
     rows.extend(_editorial(root))
     order = ["practice", "course", "video", "roadmap", "guide", "reference", "conveyor", "skill"]
     rows.sort(key=lambda r: (order.index(r["kind"]), r["id"]))

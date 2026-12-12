@@ -5,7 +5,7 @@ const object = value => value !== null && typeof value === "object" && !Array.is
 const integer = (value, min = 0, max = 10000) => Number.isSafeInteger(value) && value >= min && value <= max;
 const QUALIX = "4b095ef1109e707256c86a305596e746330f2725";
 const WEB3 = ["first_seen", "after_fork", "seen_again", "threshold_reached", "foreign_chain"];
-const ORDER = ["qa", "qualix", "ml", "ml-threshold", "web3", "web3-ledger"];
+const ORDER = ["qa", "qualix", "ml", "ml-threshold", "web3", "web3-ledger", "career"];
 
 function accuracy(metrics, total) {
   const fields = ["true_positive", "true_negative", "false_positive", "false_negative"];
@@ -43,6 +43,17 @@ export function summarize(report) {
     const passed = checks.filter(check => check.status === "pass").length;
     if (report.passed !== (passed === checks.length)) throw new Error("Inconsistent QA outcome");
     return {id: "qa", fixture: report.fixture, passed, total: checks.length};
+  }
+  if (report.lab === "career-claim-evidence" && report.version === 1) {
+    const ids = ["api", "production", "mobile", "sql"];
+    const checks = report.checks;
+    if (!Array.isArray(checks) || checks.length !== ids.length ||
+        !checks.every((check, i) => object(check) && check.id === ids[i] && typeof check.passed === "boolean")) {
+      throw new Error("Invalid career practice report");
+    }
+    const passed = checks.filter(check => check.passed).length;
+    if (report.passed !== (passed === checks.length)) throw new Error("Inconsistent career outcome");
+    return {id: "career", passed, total: checks.length};
   }
   if (report.lab === "web3-event-reconciliation" && report.fixture === "training-event-ledger-v1") {
     const checks = report.checks;
@@ -102,6 +113,7 @@ function labels(ru) {
     ml: ru ? "ML: утечка данных" : "ML: data leakage",
     "ml-threshold": ru ? "ML: порог решения" : "ML: decision threshold",
     web3: ru ? "Web3: квитанции и финальность" : "Web3: receipts and finality",
+    career: ru ? "Карьера: доказательства навыков" : "Career: evidence for claims",
     "web3-ledger": ru ? "Web3: сверка событий" : "Web3: event reconciliation"
   };
 }

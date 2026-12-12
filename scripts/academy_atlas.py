@@ -157,6 +157,7 @@ def atlas_html(atlas: dict, lang: str, case_id: str, version: int, api_id: str, 
       <p data-backup-status role="status" aria-live="polite"></p>
     </details>
     <p><a href="portfolio{tail}.html">{'Собрать портфолио из отчётов' if lang == 'ru' else 'Build a portfolio from lab reports'} →</a></p>
+    <p><a href="career-evidence{tail}.html">{'Потренировать аргументы для вакансии' if lang == 'ru' else 'Practice evidence for a job application'} →</a></p>
     <section class="atlas-layout" id="atlas" aria-labelledby="atlas-map-title">
       <header><h2 id="atlas-map-title">{tr('map_title')}</h2><p>{tr('map_copy')}</p></header>
       <div class="atlas-map">

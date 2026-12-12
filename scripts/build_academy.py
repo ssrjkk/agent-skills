@@ -7,6 +7,7 @@ from html import escape
 from pathlib import Path
 
 from scripts.academy_atlas import atlas_html, read_atlas, shell_header
+from scripts.academy_career import build_career
 from scripts.academy_ml import build_ml_practice
 from scripts.academy_offline_assignments import (
     build_ml_evaluation_lab,
@@ -245,4 +246,5 @@ def build_academy(output: Path, source: Path = ROOT) -> bool:
     build_web3_finality_lab(dest, source, atlas)
     build_web3_reconciliation_capstone(dest, source, atlas)
     build_portfolio(dest, source, atlas)
+    build_career(dest, source, atlas)
     return True
