@@ -618,6 +618,11 @@ class TestBuildRobustness:
             "scoreMiss: scoreSkill('zzz', 'fastapi', 'backend', 'x', 'y', 'z'),"
             "scoreEmpty: scoreSkill('', 'a', 'b', 'c', 'd', 'e'),"
             "scoreMid: scoreSkill('api', 'go-rest-api', 'backend', 'go gin', 'rest', 'x'),"
+            "forward: scoreSkill('pytest fixtures', 'pytest', 'qa', 'python', 'tests', 'using fixtures'),"
+            "reverse: scoreSkill('fixtures pytest', 'pytest', 'qa', 'python', 'tests', 'using fixtures'),"
+            "missingTerm: scoreSkill('pytest absent', 'pytest', 'qa', 'python', 'tests', 'using fixtures'),"
+            "cyrillic: scoreSkill('все тесты', 'pytest', 'qa', 'python', 'тесты', 'цвет и всё'),"
+            "technical: scoreSkill('C++', 'cpp', 'backend', 'native', 'C++ tooling', ''),"
             "fns: [typeof showTab, typeof applyFilter, typeof onSearch,"
             " typeof filterByDomain, typeof scoreSkill].join(',')}));\n",
             encoding="utf-8",
@@ -629,6 +634,9 @@ class TestBuildRobustness:
         assert out["scoreMiss"] == 0, out
         assert out["scoreEmpty"] == 0, out
         assert out["scoreMid"] == 30, out
+        assert out["forward"] == out["reverse"] > 0, out
+        assert out["missingTerm"] == 0, out
+        assert out["cyrillic"] > 0 and out["technical"] > 0, out
         assert out["fns"] == "function,function,function,function,function", out
 
 

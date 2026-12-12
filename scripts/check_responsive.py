@@ -190,6 +190,35 @@ def verify_matrix_entry(browser, base_url: str) -> None:
             page.close()
 
 
+def verify_matrix_word_search(browser, base_url: str) -> None:
+    page = browser.new_page(viewport={"width": 320, "height": 900}, reduced_motion="reduce")
+    try:
+        page.route("**/search-index.json", lambda route: route.fulfill(status=503), times=1)
+        page.goto(base_url, wait_until="load")
+
+        def search(query: str) -> list[str]:
+            entry = page.locator("#matrix-search")
+            entry.fill(query)
+            entry.press("Enter")
+            expect(page.locator("#search")).to_have_value(query)
+            expect(page.locator("#search")).to_be_focused()
+            page.wait_for_function("searchRequest === null")
+            return page.locator("#cards .card").evaluate_all("cards => cards.map(card => card.dataset.name)")
+
+        offline = search("pytest fixtures")
+        assert offline and offline[0] == "pytest"
+        forward = search("pytest fixtures")
+        reverse = search("fixtures pytest")
+        assert forward == reverse and forward[0] == "pytest"
+        assert len(reverse) <= 24  # Pagination still bounds the live DOM.
+        assert search("pytest nonmatch_2846") == []
+        expect(page.locator("#empty")).to_be_visible()
+        page.locator("#search").press("Escape")
+        assert page.locator("#cards .card").count() == 24
+    finally:
+        page.close()
+
+
 def verify_portable_install_route(browser, base_url: str) -> None:
     page = browser.new_page(viewport={"width": 320, "height": 900}, reduced_motion="reduce")
     try:
@@ -350,6 +379,7 @@ def main() -> None:
                 verify_catalog_progressive_loading(browser, f"http://127.0.0.1:{server.server_port}/")
                 verify_theme_system(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_matrix_entry(browser, f"http://127.0.0.1:{server.server_port}/")
+                verify_matrix_word_search(browser, f"http://127.0.0.1:{server.server_port}/")
                 verify_portable_install_route(browser, f"http://127.0.0.1:{server.server_port}/")
                 verify_copy_and_skip(browser, f"http://127.0.0.1:{server.server_port}/")
                 journey = browser.new_page(viewport={"width": 360, "height": 800})

@@ -930,7 +930,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
       <div class="cards" id="cards">
         {"".join(cards)}
       </div>
-      <div class="empty" id="empty" hidden data-i18n="empty_t">No skills match your search.</div>
+      <div class="empty" id="empty" role="status" hidden data-i18n="empty_t">No skills match your search.</div>
     </section>
 
     <footer>
@@ -944,6 +944,19 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
   var catalogCards = Array.from(document.querySelectorAll('#cards > .card'));
+  var catalogSearchRows = catalogCards.map(function(card) {
+    var desc = card.querySelector('.card-desc');
+    return {
+      card: card,
+      slug: card.dataset.name,
+      domain: card.dataset.domain,
+      fields: searchFields(card.dataset.name, card.dataset.domain, card.dataset.tags, desc ? desc.textContent : '', '')
+    };
+  });
+  var catalogDocRows = Array.from(document.querySelectorAll('#doc-results .doc-hit')).map(function(link) {
+    return {link: link, searchable: normalizeSearch(link.dataset.search)};
+  });
+
   var catalogPage = 0;
   var catalogPageSize = 24;
   var catalogState = '';
@@ -1016,15 +1029,17 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     }).then(function(data) {
       var index = Object.create(null);
       data.forEach(function(e) {
-        if (!e.kind || e.kind === 'skill') {
-          index[e.name] = ((e.content || '') + ' ' + (e.content_ru || '')).toLowerCase();
+        if (e && typeof e.name === 'string' && (!e.kind || e.kind === 'skill')) {
+          index[e.name] = normalizeSearch((e.content || '') + ' ' + (e.content_ru || ''));
         }
       });
       searchIndex = index;
-      if (document.getElementById('search').value.trim()) applyFilter();
     }).catch(function() {
       // Name/domain/tag matching works independently; a later input retries.
-    }).finally(function() { searchRequest = null; });
+    }).finally(function() {
+      searchRequest = null;
+      if (document.getElementById('search').value.trim()) applyFilter();
+    });
   }
   function filterByDomain(domain, btn) {
     activeDomain = domain;
@@ -1032,39 +1047,57 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     btn.classList.add('active');
     applyFilter();
   }
-  function onSearch(q) { applyFilter(); if (q.trim()) loadSearchIndex(); }
-  function scoreSkill(q, name, domain, tags, desc, content) {
-    var score = 0;
-    if (!q) return score;
-    if (name.indexOf(q) === 0) score += 50;
-    else if (name.indexOf(q) >= 0) score += 30;
-    if (domain.indexOf(q) >= 0) score += 5;
-    var tagList = (tags || '').split(' ');
-    for (var i = 0; i < tagList.length; i++) {
-      if (tagList[i] && tagList[i].indexOf(q) >= 0) { score += 20; break; }
+  function normalizeSearch(value) {
+    return String(value || '').normalize('NFKC').toLowerCase().replace(/ё/g, 'е')
+      .replace(/[^\\p{L}\\p{N}+#]+/gu, ' ').trim();
+  }
+  function searchTerms(value) {
+    return Array.from(new Set(normalizeSearch(value).split(' ').filter(function(term) {
+      return /[\\p{L}\\p{N}]/u.test(term);
+    })));
+  }
+  function searchFields(name, domain, tags, desc, content) {
+    return {
+      name: normalizeSearch(name), domain: normalizeSearch(domain), tags: normalizeSearch(tags),
+      desc: normalizeSearch(desc), content: normalizeSearch(content)
+    };
+  }
+  function scoreTerms(terms, fields, content) {
+    if (!terms.length) return 0;
+    var sum = 0;
+    for (var term of terms) {
+      var score = fields.name.indexOf(term) === 0 ? 50 : fields.name.includes(term) ? 30 : 0;
+      if (fields.domain.includes(term)) score += 5;
+      if (fields.tags.includes(term)) score += 20;
+      if (fields.desc.includes(term)) score += 15;
+      if (content.includes(term)) score += 10;
+      if (!score) return 0; // AND across metadata and the loaded bilingual text.
+      sum += score;
     }
-    if ((desc || '').indexOf(q) >= 0) score += 15;
-    if ((content || '').indexOf(q) >= 0) score += 10;
-    return score;
+    return sum;
+  }
+  function scoreSkill(q, name, domain, tags, desc, content) {
+    var fields = searchFields(name, domain, tags, desc, content);
+    return scoreTerms(searchTerms(q), fields, fields.content);
+  }
+  function onSearch(q) {
+    if (searchTerms(q).length) loadSearchIndex();
+    applyFilter();
   }
   function applyFilter() {
-    var q = document.getElementById('search').value.trim().toLowerCase();
+    var q = document.getElementById('search').value.trim();
+    var terms = searchTerms(q);
     var sort = document.getElementById('sort').value;
     var grid = document.getElementById('cards');
-    var state = JSON.stringify([q, sort, activeDomain]);
+    var state = JSON.stringify([terms.slice().sort(), Boolean(q), sort, activeDomain]);
     if (state !== catalogState) catalogPage = 0;
     catalogState = state;
     var scored = [];
-    catalogCards.forEach(function(c) {
-      var name = c.getAttribute('data-name');
-      var domain = c.getAttribute('data-domain');
-      if (activeDomain !== 'all' && domain !== activeDomain) return;
-      var tags = c.getAttribute('data-tags') || '';
-      var content = (searchIndex && searchIndex[name]) || '';
-      var descEl = c.querySelector('.card-desc');
-      var desc = descEl ? descEl.textContent.toLowerCase() : '';
-      var score = scoreSkill(q, name, domain, tags, desc, content);
-      if (!q || score > 0) scored.push({card: c, rel: score});
+    catalogSearchRows.forEach(function(row) {
+      if (activeDomain !== 'all' && row.domain !== activeDomain) return;
+      var content = (searchIndex && searchIndex[row.slug]) || '';
+      var score = scoreTerms(terms, row.fields, content);
+      if (!q || score > 0) scored.push({card: row.card, rel: score});
     });
     scored.sort(function(a, b) {
       if (q && a.rel !== b.rel) return b.rel - a.rel;
@@ -1085,13 +1118,18 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     document.getElementById('catalog-prev').disabled = catalogPage === 0;
     document.getElementById('catalog-next').disabled = catalogPage + 1 >= pages;
     document.getElementById('catalog-page').textContent = (catalogPage + 1) + ' / ' + pages;
-    document.getElementById('empty').hidden = visible !== 0;
+    var empty = document.getElementById('empty');
+    var dictionary = (typeof I18N !== 'undefined' && (I18N[lang()] || I18N.en)) || {
+      empty_t: 'No skills match your search.', search_pending: 'Checking full-text matches…'
+    };
+    empty.hidden = visible !== 0;
+    empty.textContent = searchRequest && terms.length ? dictionary.search_pending : dictionary.empty_t;
     var docBox = document.getElementById('doc-results');
     if (docBox) {
       var docHits = 0;
-      docBox.querySelectorAll('.doc-hit').forEach(function(a) {
-        var show = q && a.getAttribute('data-search').indexOf(q) >= 0;
-        a.style.display = show ? '' : 'none';
+      catalogDocRows.forEach(function(row) {
+        var show = terms.length && terms.every(function(term) { return row.searchable.includes(term); });
+        row.link.style.display = show ? '' : 'none';
         if (show) docHits++;
       });
       docBox.hidden = !(q && docHits);
@@ -1156,8 +1194,8 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     var q = query.trim().slice(0, 120);
     showTab('catalog', true);
     input.value = q;
+    if (searchTerms(q).length) loadSearchIndex();
     filterByDomain('all', document.querySelector('.pill[data-domain="all"]'));
-    if (q) loadSearchIndex();
     if (remember) {
       var url = new URL(location.href);
       if (q) url.searchParams.set('q', q);

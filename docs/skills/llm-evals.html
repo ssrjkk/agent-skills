@@ -60,9 +60,9 @@
         <p class="skill-page-desc">Build evaluation suites for LLM applications: golden datasets, metrics, LLM-as-judge, regression gates, and CI integration. Use for trustworthy model behavior.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>146</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>170</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,257 +75,273 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>LLM Evals</h1>
-<blockquote>Measuring and guarding LLM application quality with evaluation suites.</blockquote>
+<blockquote>A regression gate that catches critical failures even when the average stays the same.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>pip install pytest openai
-# collect a golden set, score answers, gate releases in CI</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Copy the four Python blocks in order into <code>eval_demo.py</code>. Run both commands. No keys or provider calls are needed.</p>
+<div class="codeblock"><pre class="code"><code>python eval_demo.py unchanged
+python eval_demo.py same-score</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The first command exits 0. The second exits 1: both runs score 3/4, but the candidate refuses a critical case. Run <code>python eval_demo.py drop</code> to see a separate 3/4 → 2/4 regression.</p>
 <h2>When to Use</h2>
 <ul>
-<li>Tracking prompt and model quality over time</li>
-<li>Comparing prompt variants and model versions</li>
-<li>Catching regressions before release</li>
-<li>Building confidence in production agents and RAG</li>
+<li>Compare two versions of the same application on one dataset.</li>
+<li>Keep blocking PR checks deterministic and diagnose critical failures without hiding them in an average.</li>
+<li>Separate offline harness tests from repeated live model evaluations.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Golden Datasets</h3>
-<ul>
-<li>Cover happy paths, edge cases, and adversarial inputs</li>
-<li>Use real user queries plus synthetic variations</li>
-<li>Include expected answers or rubrics per case</li>
-<li>Keep the set small (20-100) and maintainable</li>
-</ul>
-<h3>Metrics</h3>
-<ul>
-<li>Use exact-match for structured outputs (JSON, codes)</li>
-<li>Use similarity for free text (semantic or lexical)</li>
-<li>Prefer LLM-as-judge with a rubric for subjective quality</li>
-<li>Track per-metric scores and aggregate over the set</li>
-</ul>
-<h3>LLM-as-Judge</h3>
-<ul>
-<li>Give the judge an explicit scoring rubric</li>
-<li>Provide reference answers where possible</li>
-<li>Use a different model than the one evaluated</li>
-<li>Calibrate: spot-check judge vs human labels</li>
-</ul>
-<h3>CI Gating</h3>
-<ul>
-<li>Run evals on every PR for changed prompts/models</li>
-<li>Set pass thresholds; fail on regressions</li>
-<li>Keep flaky checks out of the blocking path</li>
-<li>Report diffs against the baseline</li>
-</ul>
+<p>Build fixtures from representative synthetic or approved, redacted cases. Record a dataset version and case IDs. Use structured matching for structured output; call out malformed output, refusal and incomplete output separately. For subjective scoring, give a separately calibrated judge the question, answer, rubric and reference when available. Validate the score against the rubric range, check refusals and compare a sample with human labels.</p>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install pytest openai numpy
-# optional: ragas, promptfoo, deepeval</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.10 and standard library only. This example exercises the harness using synthetic recorded replies, not a live model. Keep API keys and raw personal data out of fixtures. See <a href="https://developers.openai.com/api/docs/guides/evaluation-best-practices" rel="noopener">evaluation best practices</a>.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>import json
-import os
-import openai
+<div class="codeblock"><pre class="code"><code>import argparse
+import json
+from dataclasses import dataclass
 
-client = openai.OpenAI()
 
-def run_case(prompt: str, user_input: str) -&gt; str:
-    resp = client.chat.completions.create(
-        model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
-        messages=[
-            {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: prompt},
-            {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_input},
-        ],
-    )
-    return resp.choices[0].message.content</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Golden set with expected structured output
-GOLDEN = [
-    {
-        &quot;input&quot;: &quot;Alice works at Acme.&quot;,
-        &quot;expected&quot;: {&quot;name&quot;: &quot;Alice&quot;, &quot;org&quot;: &quot;Acme&quot;},
-    },
-    {
-        &quot;input&quot;: &quot;No company mentioned here.&quot;,
-        &quot;expected&quot;: {&quot;name&quot;: None, &quot;org&quot;: None},
-    },
-]
+@dataclass(frozen=True)
+class Case:
+    id: str
+    input: str
+    expected: dict[str, str | None]
+    critical: bool = False
 
-def exact_match(out: str, expected: dict) -&gt; bool:
+
+@dataclass(frozen=True)
+class Reply:
+    state: str = &quot;complete&quot;
+    text: str | None = None
+
+
+DATASET = &quot;synthetic-extraction-v1&quot;
+CASES = (
+    Case(&quot;required-name&quot;, &quot;Alice works at Acme.&quot;, {&quot;name&quot;: &quot;Alice&quot;, &quot;org&quot;: &quot;Acme&quot;}, critical=True),
+    Case(&quot;no-company&quot;, &quot;Bo called.&quot;, {&quot;name&quot;: &quot;Bo&quot;, &quot;org&quot;: None}),
+    Case(&quot;another-name&quot;, &quot;Chen joined Beta.&quot;, {&quot;name&quot;: &quot;Chen&quot;, &quot;org&quot;: &quot;Beta&quot;}),
+    Case(&quot;null-fields&quot;, &quot;There is no record.&quot;, {&quot;name&quot;: None, &quot;org&quot;: None}),
+)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>def json_object(pairs: list[tuple[str, object]]) -&gt; dict[str, object]:
+    value = dict(pairs)
+    if len(value) != len(pairs):
+        raise ValueError(&quot;Duplicate JSON keys&quot;)
+    return value
+
+
+def outcome(case: Case, reply: Reply) -&gt; str:
+    if reply.state in {&quot;refusal&quot;, &quot;incomplete&quot;}:
+        return reply.state
+    if reply.state != &quot;complete&quot; or not isinstance(reply.text, str):
+        return &quot;malformed&quot;
     try:
-        return json.loads(out) == expected
-    except json.JSONDecodeError:
-        return False</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># LLM-as-judge with rubric
-JUDGE_PROMPT = &quot;&quot;&quot;Rate the answer 1-5 using this rubric:
-5 = correct, complete, well-grounded. 1 = wrong or off-topic.
-Return only the number.&quot;&quot;&quot;
+        value = json.loads(reply.text, object_pairs_hook=json_object)
+    except ValueError:
+        return &quot;malformed&quot;
+    if not isinstance(value, dict) or set(value) != set(case.expected):
+        return &quot;malformed&quot;
+    if any(field is not None and not isinstance(field, str) for field in value.values()):
+        return &quot;malformed&quot;
+    return &quot;pass&quot; if value == case.expected else &quot;mismatch&quot;
 
-def judge(answer: str) -&gt; int:
-    resp = client.chat.completions.create(
-        model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
-        messages=[
-            {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: JUDGE_PROMPT},
-            {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: answer},
-        ],
-    )
-    return int(resp.choices[0].message.content)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Regression gate
-def run_suite() -&gt; float:
-    scores = []
-    for case in GOLDEN:
-        out = run_case(PROMPT, case[&quot;input&quot;])
-        scores.append(1.0 if exact_match(out, case[&quot;expected&quot;]) else 0.0)
-    return sum(scores) / len(scores)
 
-def test_no_regression():
-    assert run_suite() &gt;= 0.9, &quot;Eval score dropped below threshold&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+def evaluate(cases: tuple[Case, ...], replies: dict[str, Reply]) -&gt; dict[str, str]:
+    ids = {case.id for case in cases}
+    if not ids or len(ids) != len(cases) or ids != set(replies):
+        raise ValueError(&quot;Expected one reply per distinct case in a nonempty suite&quot;)
+    return {case.id: outcome(case, replies[case.id]) for case in cases}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>def passed(rows: dict[str, str]) -&gt; int:
+    return sum(result == &quot;pass&quot; for result in rows.values())
+
+
+def regressions(
+    cases: tuple[Case, ...], baseline: dict[str, str], candidate: dict[str, str],
+) -&gt; list[str]:
+    ids = {case.id for case in cases}
+    if not ids or len(ids) != len(cases) or ids != set(baseline) or ids != set(candidate):
+        raise ValueError(&quot;Compare the same nonempty dataset version and case IDs&quot;)
+    failures = [
+        f&quot;{case.id}: {candidate[case.id]}&quot;
+        for case in cases if case.critical and candidate[case.id] != &quot;pass&quot;
+    ]
+    if passed(candidate) &lt; passed(baseline):
+        failures.append(&quot;overall pass count fell below baseline&quot;)
+    return failures</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>def demo() -&gt; int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(&quot;candidate&quot;, choices=[&quot;unchanged&quot;, &quot;same-score&quot;, &quot;drop&quot;])
+    mode = parser.parse_args().candidate
+    baseline_replies = {case.id: Reply(text=json.dumps(case.expected)) for case in CASES}
+    baseline_replies[&quot;null-fields&quot;] = Reply(text=&quot;{broken&quot;)
+    candidate_replies = dict(baseline_replies)
+    if mode == &quot;same-score&quot;:
+        candidate_replies[&quot;required-name&quot;] = Reply(state=&quot;refusal&quot;)
+        candidate_replies[&quot;null-fields&quot;] = Reply(text=&#x27;{&quot;name&quot;: null, &quot;org&quot;: null}&#x27;)
+    elif mode == &quot;drop&quot;:
+        candidate_replies[&quot;no-company&quot;] = Reply(state=&quot;incomplete&quot;)
+
+    baseline = evaluate(CASES, baseline_replies)
+    candidate = evaluate(CASES, candidate_replies)
+    reasons = regressions(CASES, baseline, candidate)
+    print(f&quot;{DATASET}: baseline {passed(baseline)}/{len(CASES)}, candidate {passed(candidate)}/{len(CASES)}&quot;)
+    for case in CASES:
+        print(f&quot;{case.id}: {baseline[case.id]} -&gt; {candidate[case.id]}&quot;)
+    print(&quot;BLOCK: &quot; + &quot;; &quot;.join(reasons) if reasons else &quot;PASS&quot;)
+    return 1 if reasons else 0
+
+
+if __name__ == &quot;__main__&quot;:
+    raise SystemExit(demo())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Define what &quot;good&quot; means: correct format, factuality, helpfulness.</li>
-<li>Build a golden dataset with rubrics or expected answers.</li>
-<li>Choose metrics: exact-match, similarity, or LLM-as-judge.</li>
-<li>Implement the scoring harness and aggregate results.</li>
-<li>Establish a baseline score on the current prompt/model.</li>
-<li>Add a regression gate in CI with a threshold.</li>
-<li>Review judge quality against human labels.</li>
-<li>Extend the set as you find failure modes in production.</li>
+<li>Freeze the dataset version and distinguish critical cases.</li>
+<li>Score the baseline and candidate using the same per-case rule.</li>
+<li>Reject any critical failure and any aggregate drop.</li>
+<li>Check failure details before interpreting scores.</li>
+<li>For real model evaluations, record model snapshot, prompt, runs and uncertainty separately.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Evals run deterministically on the same inputs</li>
-<li>Threshold gate blocks clear regressions</li>
-<li>Judge scores correlate with human judgment</li>
-<li>Golden set covers the main failure modes</li>
-<li>Run time is practical for every PR</li>
-</ol>
+<ul>
+<li>Both repeatable fixture variants generate the expected exit code.</li>
+<li>Changing a noncritical case to compensate for a critical failure cannot hide it.</li>
+<li>An incomplete or malformed response never silently becomes a passing record.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Judge drift: recalibrate rubric and spot-check labels.</li>
-<li>Flaky scores: pin the model snapshot; use randomness controls only when the endpoint supports them.</li>
-<li>Too many cases: prioritize high-signal inputs and trim duplicates.</li>
+<li>Mismatched case IDs: compare evaluations made against the same dataset version.</li>
+<li>Flaky live scores: repeat across a fixed suite and report variance. Pinning a model does not guarantee identical outputs.</li>
+<li>Unexpected judge result: validate the output, and review a sample with people rather than treating a changed aggregate as ground truth.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>LLM Evals (Оценка LLM)</h1>
-<blockquote>Измерение и защита качества LLM-приложений через evaluation-сьюты.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>LLM Evals</h1>
+<blockquote>Проверка находит критические регрессии, даже если средний балл не изменился.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>pip install pytest openai
-# соберите golden-набор, оцените ответы, гейтите релизы в CI</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Скопируйте четыре Python-блока по порядку в <code>eval_demo.py</code> и выполните обе команды. API и ключи не нужны.</p>
+<div class="codeblock"><pre class="code"><code>python eval_demo.py unchanged
+python eval_demo.py same-score</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Первая команда завершится с кодом 0. Вторая — с кодом 1: оба прогона набрали 3 из 4, но кандидат отказался отвечать в критическом случае. Команда <code>python eval_demo.py drop</code> покажет отдельное падение результата с 3 из 4 до 2 из 4.</p>
 <h2>Когда использовать</h2>
 <ul>
-<li>Отслеживание качества промптов и моделей со временем</li>
-<li>Сравнение вариантов промптов и версий моделей</li>
-<li>Поиск регрессий до релиза</li>
-<li>Уверенность в продакшн-агентах и RAG</li>
+<li>Сравнение двух версий приложения на одном наборе.</li>
+<li>Воспроизводимая проверка в CI, которая не скрывает критический отказ за средним баллом.</li>
+<li>Разделение локальных проверок правил оценки и повторных запусков реальной модели.</li>
 </ul>
 <h2>Лучшие практики</h2>
-<h3>Golden-наборы</h3>
-<ul>
-<li>Покрывайте happy paths, edge cases и adversarial вводы</li>
-<li>Используйте реальные запросы плюс синтетические вариации</li>
-<li>Включайте ожидаемые ответы или рубрики на кейс</li>
-<li>Держите набор небольшим (20-100) и поддерживаемым</li>
-</ul>
-<h3>Метрики</h3>
-<ul>
-<li>exact-match — для структурированного вывода (JSON, коды)</li>
-<li>similarity — для свободного текста (семантическая или лексическая)</li>
-<li>LLM-as-judge с рубрикой — для субъективного качества</li>
-<li>Считайте скоре по метрике и агрегируйте по набору</li>
-</ul>
-<h3>LLM-as-Judge</h3>
-<ul>
-<li>Дайте судье явную рубрику оценки</li>
-<li>Где можно — референс-ответы</li>
-<li>Используйте другую модель, чем оцениваемая</li>
-<li>Калибруйте: выборочно сверяйте судью с человеческими метками</li>
-</ul>
-<h3>CI-гейтинг</h3>
-<ul>
-<li>Прогоняйте evals на каждом PR для изменённых промптов/моделей</li>
-<li>Ставьте пороги; фейльте при регрессиях</li>
-<li>Держите флаки-проверки вне блокирующего пути</li>
-<li>Репортите diff против базлайна</li>
-</ul>
+<p>Подбирайте вымышленные или разрешённые обезличенные случаи и храните версию набора и ID кейсов. Для структурированного ответа проверяйте структуру, отказ и завершённость отдельно. Для субъективной оценки передайте отдельно откалиброванному судье вопрос, ответ, рубрику и эталон, если он есть. Проверяйте допустимый диапазон балла и отказы, сверяйте выборку с человеческой разметкой.</p>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install pytest openai numpy
-# опционально: ragas, promptfoo, deepeval</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.10 и стандартная библиотека. В примере используются вымышленные ответы; работа живой модели не измеряется. Не кладите в фикстуры ключи или необработанные персональные данные. <a href="https://developers.openai.com/api/docs/guides/evaluation-best-practices" rel="noopener">Рекомендации по оценке</a>.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>import json
-import os
-import openai
+<div class="codeblock"><pre class="code"><code>import argparse
+import json
+from dataclasses import dataclass
 
-client = openai.OpenAI()
 
-def run_case(prompt: str, user_input: str) -&gt; str:
-    resp = client.chat.completions.create(
-        model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
-        messages=[
-            {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: prompt},
-            {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_input},
-        ],
-    )
-    return resp.choices[0].message.content</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Golden-набор с ожидаемым структурированным выводом
-GOLDEN = [
-    {
-        &quot;input&quot;: &quot;Alice works at Acme.&quot;,
-        &quot;expected&quot;: {&quot;name&quot;: &quot;Alice&quot;, &quot;org&quot;: &quot;Acme&quot;},
-    },
-    {
-        &quot;input&quot;: &quot;No company mentioned here.&quot;,
-        &quot;expected&quot;: {&quot;name&quot;: None, &quot;org&quot;: None},
-    },
-]
+@dataclass(frozen=True)
+class Case:
+    id: str
+    input: str
+    expected: dict[str, str | None]
+    critical: bool = False
 
-def exact_match(out: str, expected: dict) -&gt; bool:
+
+@dataclass(frozen=True)
+class Reply:
+    state: str = &quot;complete&quot;
+    text: str | None = None
+
+
+DATASET = &quot;synthetic-extraction-v1&quot;
+CASES = (
+    Case(&quot;required-name&quot;, &quot;Alice works at Acme.&quot;, {&quot;name&quot;: &quot;Alice&quot;, &quot;org&quot;: &quot;Acme&quot;}, critical=True),
+    Case(&quot;no-company&quot;, &quot;Bo called.&quot;, {&quot;name&quot;: &quot;Bo&quot;, &quot;org&quot;: None}),
+    Case(&quot;another-name&quot;, &quot;Chen joined Beta.&quot;, {&quot;name&quot;: &quot;Chen&quot;, &quot;org&quot;: &quot;Beta&quot;}),
+    Case(&quot;null-fields&quot;, &quot;There is no record.&quot;, {&quot;name&quot;: None, &quot;org&quot;: None}),
+)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>def json_object(pairs: list[tuple[str, object]]) -&gt; dict[str, object]:
+    value = dict(pairs)
+    if len(value) != len(pairs):
+        raise ValueError(&quot;Duplicate JSON keys&quot;)
+    return value
+
+
+def outcome(case: Case, reply: Reply) -&gt; str:
+    if reply.state in {&quot;refusal&quot;, &quot;incomplete&quot;}:
+        return reply.state
+    if reply.state != &quot;complete&quot; or not isinstance(reply.text, str):
+        return &quot;malformed&quot;
     try:
-        return json.loads(out) == expected
-    except json.JSONDecodeError:
-        return False</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># LLM-as-judge с рубрикой
-JUDGE_PROMPT = &quot;&quot;&quot;Rate the answer 1-5 using this rubric:
-5 = correct, complete, well-grounded. 1 = wrong or off-topic.
-Return only the number.&quot;&quot;&quot;
+        value = json.loads(reply.text, object_pairs_hook=json_object)
+    except ValueError:
+        return &quot;malformed&quot;
+    if not isinstance(value, dict) or set(value) != set(case.expected):
+        return &quot;malformed&quot;
+    if any(field is not None and not isinstance(field, str) for field in value.values()):
+        return &quot;malformed&quot;
+    return &quot;pass&quot; if value == case.expected else &quot;mismatch&quot;
 
-def judge(answer: str) -&gt; int:
-    resp = client.chat.completions.create(
-        model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
-        messages=[
-            {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: JUDGE_PROMPT},
-            {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: answer},
-        ],
-    )
-    return int(resp.choices[0].message.content)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Регрессионный гейт
-def run_suite() -&gt; float:
-    scores = []
-    for case in GOLDEN:
-        out = run_case(PROMPT, case[&quot;input&quot;])
-        scores.append(1.0 if exact_match(out, case[&quot;expected&quot;]) else 0.0)
-    return sum(scores) / len(scores)
 
-def test_no_regression():
-    assert run_suite() &gt;= 0.9, &quot;Eval score dropped below threshold&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+def evaluate(cases: tuple[Case, ...], replies: dict[str, Reply]) -&gt; dict[str, str]:
+    ids = {case.id for case in cases}
+    if not ids or len(ids) != len(cases) or ids != set(replies):
+        raise ValueError(&quot;Expected one reply per distinct case in a nonempty suite&quot;)
+    return {case.id: outcome(case, replies[case.id]) for case in cases}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>def passed(rows: dict[str, str]) -&gt; int:
+    return sum(result == &quot;pass&quot; for result in rows.values())
+
+
+def regressions(
+    cases: tuple[Case, ...], baseline: dict[str, str], candidate: dict[str, str],
+) -&gt; list[str]:
+    ids = {case.id for case in cases}
+    if not ids or len(ids) != len(cases) or ids != set(baseline) or ids != set(candidate):
+        raise ValueError(&quot;Compare the same nonempty dataset version and case IDs&quot;)
+    failures = [
+        f&quot;{case.id}: {candidate[case.id]}&quot;
+        for case in cases if case.critical and candidate[case.id] != &quot;pass&quot;
+    ]
+    if passed(candidate) &lt; passed(baseline):
+        failures.append(&quot;overall pass count fell below baseline&quot;)
+    return failures</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>def demo() -&gt; int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(&quot;candidate&quot;, choices=[&quot;unchanged&quot;, &quot;same-score&quot;, &quot;drop&quot;])
+    mode = parser.parse_args().candidate
+    baseline_replies = {case.id: Reply(text=json.dumps(case.expected)) for case in CASES}
+    baseline_replies[&quot;null-fields&quot;] = Reply(text=&quot;{broken&quot;)
+    candidate_replies = dict(baseline_replies)
+    if mode == &quot;same-score&quot;:
+        candidate_replies[&quot;required-name&quot;] = Reply(state=&quot;refusal&quot;)
+        candidate_replies[&quot;null-fields&quot;] = Reply(text=&#x27;{&quot;name&quot;: null, &quot;org&quot;: null}&#x27;)
+    elif mode == &quot;drop&quot;:
+        candidate_replies[&quot;no-company&quot;] = Reply(state=&quot;incomplete&quot;)
+
+    baseline = evaluate(CASES, baseline_replies)
+    candidate = evaluate(CASES, candidate_replies)
+    reasons = regressions(CASES, baseline, candidate)
+    print(f&quot;{DATASET}: baseline {passed(baseline)}/{len(CASES)}, candidate {passed(candidate)}/{len(CASES)}&quot;)
+    for case in CASES:
+        print(f&quot;{case.id}: {baseline[case.id]} -&gt; {candidate[case.id]}&quot;)
+    print(&quot;BLOCK: &quot; + &quot;; &quot;.join(reasons) if reasons else &quot;PASS&quot;)
+    return 1 if reasons else 0
+
+
+if __name__ == &quot;__main__&quot;:
+    raise SystemExit(demo())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
 <ol>
-<li>Определите, что значит &quot;хорошо&quot;: формат, фактологичность, полезность.</li>
-<li>Соберите golden-набор с рубриками или ожидаемыми ответами.</li>
-<li>Выберите метрики: exact-match, similarity или LLM-as-judge.</li>
-<li>Реализуйте харнесс оценки и агрегацию результатов.</li>
-<li>Зафиксируйте базовый скоре на текущем промпте/модели.</li>
-<li>Добавьте регрессионный гейт в CI с порогом.</li>
-<li>Проверяйте качество судьи против человеческих меток.</li>
-<li>Расширяйте набор по мере нахождения фейлов в проде.</li>
+<li>Зафиксируйте версию набора и отметьте критические кейсы.</li>
+<li>Оцените базовую и новую версии по одинаковым правилам.</li>
+<li>Блокируйте критические ошибки и падение общей оценки.</li>
+<li>Смотрите результаты каждого кейса, а не только среднее.</li>
+<li>Для живого прогона отдельно запишите снимок модели, промпт, число повторов и разброс.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li>Evals детерминированы на одинаковых входах</li>
-<li>Пороговый гейт блокирует явные регрессии</li>
-<li>Скоре судьи коррелирует с человеческой оценкой</li>
-<li>Golden-набор покрывает основные фейлы</li>
-<li>Время прогона практично для каждого PR</li>
-</ol>
+<ul>
+<li>Фикстуры воспроизводимо дают ожидаемый код завершения.</li>
+<li>Пройденный некритический случай не скрывает отказ в критическом.</li>
+<li>Некорректный или незавершённый ответ не превращается в успешный результат.</li>
+</ul>
 <h2>Устранение неполадок</h2>
 <ul>
-<li>Дрейф судьи: перекалибруйте рубрику и сверяйте метки.</li>
-<li>Flaky скоре: чините недетерминизм (temperature, модель, seed).</li>
-<li>Слишком много кейсов: приоритизируйте сигнальные вводы, убирайте дубли.</li>
+<li>Не совпали ID: используйте одну версию набора для обеих оценок.</li>
+<li>Скачут баллы живой модели: повторяйте прогоны и измеряйте разброс. Закреплённый снимок модели не гарантирует одинаковые ответы.</li>
+<li>Неожиданный балл судьи: проверьте форму ответа и сверяйте выборку с людьми, а не принимайте среднее за истину.</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="function-calling.html">← function-calling</a><a class="page-nav-link" href="llm-finetuning.html">llm-finetuning →</a></div>
     </article>

@@ -4,143 +4,167 @@ description: "Build evaluation suites for LLM applications: golden datasets, met
 category: ai
 tags: [llm-evals, ai, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1.0
 language: ru
 original: llm-evals
 author: ssrjkk
+updated: 2026-12-12
 ---
-# LLM Evals (Оценка LLM)
+# LLM Evals
 
-> Измерение и защита качества LLM-приложений через evaluation-сьюты.
+> Проверка находит критические регрессии, даже если средний балл не изменился.
 
 ## Быстрый старт
+
+Скопируйте четыре Python-блока по порядку в `eval_demo.py` и выполните обе команды. API и ключи не нужны.
+
 ```bash
-pip install pytest openai
-# соберите golden-набор, оцените ответы, гейтите релизы в CI
+python eval_demo.py unchanged
+python eval_demo.py same-score
 ```
 
+Первая команда завершится с кодом 0. Вторая — с кодом 1: оба прогона набрали 3 из 4, но кандидат отказался отвечать в критическом случае. Команда `python eval_demo.py drop` покажет отдельное падение результата с 3 из 4 до 2 из 4.
+
 ## Когда использовать
-- Отслеживание качества промптов и моделей со временем
-- Сравнение вариантов промптов и версий моделей
-- Поиск регрессий до релиза
-- Уверенность в продакшн-агентах и RAG
+
+- Сравнение двух версий приложения на одном наборе.
+- Воспроизводимая проверка в CI, которая не скрывает критический отказ за средним баллом.
+- Разделение локальных проверок правил оценки и повторных запусков реальной модели.
 
 ## Лучшие практики
 
-### Golden-наборы
-- Покрывайте happy paths, edge cases и adversarial вводы
-- Используйте реальные запросы плюс синтетические вариации
-- Включайте ожидаемые ответы или рубрики на кейс
-- Держите набор небольшим (20-100) и поддерживаемым
-
-### Метрики
-- exact-match — для структурированного вывода (JSON, коды)
-- similarity — для свободного текста (семантическая или лексическая)
-- LLM-as-judge с рубрикой — для субъективного качества
-- Считайте скоре по метрике и агрегируйте по набору
-
-### LLM-as-Judge
-- Дайте судье явную рубрику оценки
-- Где можно — референс-ответы
-- Используйте другую модель, чем оцениваемая
-- Калибруйте: выборочно сверяйте судью с человеческими метками
-
-### CI-гейтинг
-- Прогоняйте evals на каждом PR для изменённых промптов/моделей
-- Ставьте пороги; фейльте при регрессиях
-- Держите флаки-проверки вне блокирующего пути
-- Репортите diff против базлайна
+Подбирайте вымышленные или разрешённые обезличенные случаи и храните версию набора и ID кейсов. Для структурированного ответа проверяйте структуру, отказ и завершённость отдельно. Для субъективной оценки передайте отдельно откалиброванному судье вопрос, ответ, рубрику и эталон, если он есть. Проверяйте допустимый диапазон балла и отказы, сверяйте выборку с человеческой разметкой.
 
 ## Зависимости
-```bash
-pip install pytest openai numpy
-# опционально: ragas, promptfoo, deepeval
-```
+
+Python 3.10 и стандартная библиотека. В примере используются вымышленные ответы; работа живой модели не измеряется. Не кладите в фикстуры ключи или необработанные персональные данные. [Рекомендации по оценке](https://developers.openai.com/api/docs/guides/evaluation-best-practices).
 
 ## Примеры
+
 ```python
+import argparse
 import json
-import os
-import openai
+from dataclasses import dataclass
 
-client = openai.OpenAI()
 
-def run_case(prompt: str, user_input: str) -> str:
-    resp = client.chat.completions.create(
-        model=os.getenv("OPENAI_MODEL", "gpt-6.2-sol"),
-        messages=[
-            {"role": "system", "content": prompt},
-            {"role": "user", "content": user_input},
-        ],
-    )
-    return resp.choices[0].message.content
+@dataclass(frozen=True)
+class Case:
+    id: str
+    input: str
+    expected: dict[str, str | None]
+    critical: bool = False
+
+
+@dataclass(frozen=True)
+class Reply:
+    state: str = "complete"
+    text: str | None = None
+
+
+DATASET = "synthetic-extraction-v1"
+CASES = (
+    Case("required-name", "Alice works at Acme.", {"name": "Alice", "org": "Acme"}, critical=True),
+    Case("no-company", "Bo called.", {"name": "Bo", "org": None}),
+    Case("another-name", "Chen joined Beta.", {"name": "Chen", "org": "Beta"}),
+    Case("null-fields", "There is no record.", {"name": None, "org": None}),
+)
 ```
-```python
-# Golden-набор с ожидаемым структурированным выводом
-GOLDEN = [
-    {
-        "input": "Alice works at Acme.",
-        "expected": {"name": "Alice", "org": "Acme"},
-    },
-    {
-        "input": "No company mentioned here.",
-        "expected": {"name": None, "org": None},
-    },
-]
 
-def exact_match(out: str, expected: dict) -> bool:
+```python
+def json_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    value = dict(pairs)
+    if len(value) != len(pairs):
+        raise ValueError("Duplicate JSON keys")
+    return value
+
+
+def outcome(case: Case, reply: Reply) -> str:
+    if reply.state in {"refusal", "incomplete"}:
+        return reply.state
+    if reply.state != "complete" or not isinstance(reply.text, str):
+        return "malformed"
     try:
-        return json.loads(out) == expected
-    except json.JSONDecodeError:
-        return False
-```
-```python
-# LLM-as-judge с рубрикой
-JUDGE_PROMPT = """Rate the answer 1-5 using this rubric:
-5 = correct, complete, well-grounded. 1 = wrong or off-topic.
-Return only the number."""
+        value = json.loads(reply.text, object_pairs_hook=json_object)
+    except ValueError:
+        return "malformed"
+    if not isinstance(value, dict) or set(value) != set(case.expected):
+        return "malformed"
+    if any(field is not None and not isinstance(field, str) for field in value.values()):
+        return "malformed"
+    return "pass" if value == case.expected else "mismatch"
 
-def judge(answer: str) -> int:
-    resp = client.chat.completions.create(
-        model=os.getenv("OPENAI_MODEL", "gpt-6.2-sol"),
-        messages=[
-            {"role": "system", "content": JUDGE_PROMPT},
-            {"role": "user", "content": answer},
-        ],
-    )
-    return int(resp.choices[0].message.content)
-```
-```python
-# Регрессионный гейт
-def run_suite() -> float:
-    scores = []
-    for case in GOLDEN:
-        out = run_case(PROMPT, case["input"])
-        scores.append(1.0 if exact_match(out, case["expected"]) else 0.0)
-    return sum(scores) / len(scores)
 
-def test_no_regression():
-    assert run_suite() >= 0.9, "Eval score dropped below threshold"
+def evaluate(cases: tuple[Case, ...], replies: dict[str, Reply]) -> dict[str, str]:
+    ids = {case.id for case in cases}
+    if not ids or len(ids) != len(cases) or ids != set(replies):
+        raise ValueError("Expected one reply per distinct case in a nonempty suite")
+    return {case.id: outcome(case, replies[case.id]) for case in cases}
+```
+
+```python
+def passed(rows: dict[str, str]) -> int:
+    return sum(result == "pass" for result in rows.values())
+
+
+def regressions(
+    cases: tuple[Case, ...], baseline: dict[str, str], candidate: dict[str, str],
+) -> list[str]:
+    ids = {case.id for case in cases}
+    if not ids or len(ids) != len(cases) or ids != set(baseline) or ids != set(candidate):
+        raise ValueError("Compare the same nonempty dataset version and case IDs")
+    failures = [
+        f"{case.id}: {candidate[case.id]}"
+        for case in cases if case.critical and candidate[case.id] != "pass"
+    ]
+    if passed(candidate) < passed(baseline):
+        failures.append("overall pass count fell below baseline")
+    return failures
+```
+
+```python
+def demo() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("candidate", choices=["unchanged", "same-score", "drop"])
+    mode = parser.parse_args().candidate
+    baseline_replies = {case.id: Reply(text=json.dumps(case.expected)) for case in CASES}
+    baseline_replies["null-fields"] = Reply(text="{broken")
+    candidate_replies = dict(baseline_replies)
+    if mode == "same-score":
+        candidate_replies["required-name"] = Reply(state="refusal")
+        candidate_replies["null-fields"] = Reply(text='{"name": null, "org": null}')
+    elif mode == "drop":
+        candidate_replies["no-company"] = Reply(state="incomplete")
+
+    baseline = evaluate(CASES, baseline_replies)
+    candidate = evaluate(CASES, candidate_replies)
+    reasons = regressions(CASES, baseline, candidate)
+    print(f"{DATASET}: baseline {passed(baseline)}/{len(CASES)}, candidate {passed(candidate)}/{len(CASES)}")
+    for case in CASES:
+        print(f"{case.id}: {baseline[case.id]} -> {candidate[case.id]}")
+    print("BLOCK: " + "; ".join(reasons) if reasons else "PASS")
+    return 1 if reasons else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(demo())
 ```
 
 ## Пошаговое руководство
-1. Определите, что значит "хорошо": формат, фактологичность, полезность.
-2. Соберите golden-набор с рубриками или ожидаемыми ответами.
-3. Выберите метрики: exact-match, similarity или LLM-as-judge.
-4. Реализуйте харнесс оценки и агрегацию результатов.
-5. Зафиксируйте базовый скоре на текущем промпте/модели.
-6. Добавьте регрессионный гейт в CI с порогом.
-7. Проверяйте качество судьи против человеческих меток.
-8. Расширяйте набор по мере нахождения фейлов в проде.
+
+1. Зафиксируйте версию набора и отметьте критические кейсы.
+2. Оцените базовую и новую версии по одинаковым правилам.
+3. Блокируйте критические ошибки и падение общей оценки.
+4. Смотрите результаты каждого кейса, а не только среднее.
+5. Для живого прогона отдельно запишите снимок модели, промпт, число повторов и разброс.
 
 ## Валидация
-1. Evals детерминированы на одинаковых входах
-2. Пороговый гейт блокирует явные регрессии
-3. Скоре судьи коррелирует с человеческой оценкой
-4. Golden-набор покрывает основные фейлы
-5. Время прогона практично для каждого PR
+
+- Фикстуры воспроизводимо дают ожидаемый код завершения.
+- Пройденный некритический случай не скрывает отказ в критическом.
+- Некорректный или незавершённый ответ не превращается в успешный результат.
 
 ## Устранение неполадок
-- Дрейф судьи: перекалибруйте рубрику и сверяйте метки.
-- Flaky скоре: чините недетерминизм (temperature, модель, seed).
-- Слишком много кейсов: приоритизируйте сигнальные вводы, убирайте дубли.
+
+- Не совпали ID: используйте одну версию набора для обеих оценок.
+- Скачут баллы живой модели: повторяйте прогоны и измеряйте разброс. Закреплённый снимок модели не гарантирует одинаковые ответы.
+- Неожиданный балл судьи: проверьте форму ответа и сверяйте выборку с людьми, а не принимайте среднее за истину.

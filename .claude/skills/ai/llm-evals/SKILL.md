@@ -4,143 +4,166 @@ description: "Build evaluation suites for LLM applications: golden datasets, met
 category: ai
 tags: [llm-evals, evaluation, metrics, judge, testing, llm, regression]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-25
-updated: 2026-09-28
+updated: 2026-12-12
 author: ssrjkk
 ---
 # LLM Evals
 
-> Measuring and guarding LLM application quality with evaluation suites.
+> A regression gate that catches critical failures even when the average stays the same.
 
 ## Quick Start
+
+Copy the four Python blocks in order into `eval_demo.py`. Run both commands. No keys or provider calls are needed.
+
 ```bash
-pip install pytest openai
-# collect a golden set, score answers, gate releases in CI
+python eval_demo.py unchanged
+python eval_demo.py same-score
 ```
 
+The first command exits 0. The second exits 1: both runs score 3/4, but the candidate refuses a critical case. Run `python eval_demo.py drop` to see a separate 3/4 → 2/4 regression.
+
 ## When to Use
-- Tracking prompt and model quality over time
-- Comparing prompt variants and model versions
-- Catching regressions before release
-- Building confidence in production agents and RAG
+
+- Compare two versions of the same application on one dataset.
+- Keep blocking PR checks deterministic and diagnose critical failures without hiding them in an average.
+- Separate offline harness tests from repeated live model evaluations.
 
 ## Best Practices
 
-### Golden Datasets
-- Cover happy paths, edge cases, and adversarial inputs
-- Use real user queries plus synthetic variations
-- Include expected answers or rubrics per case
-- Keep the set small (20-100) and maintainable
-
-### Metrics
-- Use exact-match for structured outputs (JSON, codes)
-- Use similarity for free text (semantic or lexical)
-- Prefer LLM-as-judge with a rubric for subjective quality
-- Track per-metric scores and aggregate over the set
-
-### LLM-as-Judge
-- Give the judge an explicit scoring rubric
-- Provide reference answers where possible
-- Use a different model than the one evaluated
-- Calibrate: spot-check judge vs human labels
-
-### CI Gating
-- Run evals on every PR for changed prompts/models
-- Set pass thresholds; fail on regressions
-- Keep flaky checks out of the blocking path
-- Report diffs against the baseline
+Build fixtures from representative synthetic or approved, redacted cases. Record a dataset version and case IDs. Use structured matching for structured output; call out malformed output, refusal and incomplete output separately. For subjective scoring, give a separately calibrated judge the question, answer, rubric and reference when available. Validate the score against the rubric range, check refusals and compare a sample with human labels.
 
 ## Dependencies
-```bash
-pip install pytest openai numpy
-# optional: ragas, promptfoo, deepeval
-```
+
+Python 3.10 and standard library only. This example exercises the harness using synthetic recorded replies, not a live model. Keep API keys and raw personal data out of fixtures. See [evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices).
 
 ## Examples
+
 ```python
+import argparse
 import json
-import os
-import openai
+from dataclasses import dataclass
 
-client = openai.OpenAI()
 
-def run_case(prompt: str, user_input: str) -> str:
-    resp = client.chat.completions.create(
-        model=os.getenv("OPENAI_MODEL", "gpt-6.2-sol"),
-        messages=[
-            {"role": "system", "content": prompt},
-            {"role": "user", "content": user_input},
-        ],
-    )
-    return resp.choices[0].message.content
+@dataclass(frozen=True)
+class Case:
+    id: str
+    input: str
+    expected: dict[str, str | None]
+    critical: bool = False
+
+
+@dataclass(frozen=True)
+class Reply:
+    state: str = "complete"
+    text: str | None = None
+
+
+DATASET = "synthetic-extraction-v1"
+CASES = (
+    Case("required-name", "Alice works at Acme.", {"name": "Alice", "org": "Acme"}, critical=True),
+    Case("no-company", "Bo called.", {"name": "Bo", "org": None}),
+    Case("another-name", "Chen joined Beta.", {"name": "Chen", "org": "Beta"}),
+    Case("null-fields", "There is no record.", {"name": None, "org": None}),
+)
 ```
-```python
-# Golden set with expected structured output
-GOLDEN = [
-    {
-        "input": "Alice works at Acme.",
-        "expected": {"name": "Alice", "org": "Acme"},
-    },
-    {
-        "input": "No company mentioned here.",
-        "expected": {"name": None, "org": None},
-    },
-]
 
-def exact_match(out: str, expected: dict) -> bool:
+```python
+def json_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    value = dict(pairs)
+    if len(value) != len(pairs):
+        raise ValueError("Duplicate JSON keys")
+    return value
+
+
+def outcome(case: Case, reply: Reply) -> str:
+    if reply.state in {"refusal", "incomplete"}:
+        return reply.state
+    if reply.state != "complete" or not isinstance(reply.text, str):
+        return "malformed"
     try:
-        return json.loads(out) == expected
-    except json.JSONDecodeError:
-        return False
-```
-```python
-# LLM-as-judge with rubric
-JUDGE_PROMPT = """Rate the answer 1-5 using this rubric:
-5 = correct, complete, well-grounded. 1 = wrong or off-topic.
-Return only the number."""
+        value = json.loads(reply.text, object_pairs_hook=json_object)
+    except ValueError:
+        return "malformed"
+    if not isinstance(value, dict) or set(value) != set(case.expected):
+        return "malformed"
+    if any(field is not None and not isinstance(field, str) for field in value.values()):
+        return "malformed"
+    return "pass" if value == case.expected else "mismatch"
 
-def judge(answer: str) -> int:
-    resp = client.chat.completions.create(
-        model=os.getenv("OPENAI_MODEL", "gpt-6.2-sol"),
-        messages=[
-            {"role": "system", "content": JUDGE_PROMPT},
-            {"role": "user", "content": answer},
-        ],
-    )
-    return int(resp.choices[0].message.content)
-```
-```python
-# Regression gate
-def run_suite() -> float:
-    scores = []
-    for case in GOLDEN:
-        out = run_case(PROMPT, case["input"])
-        scores.append(1.0 if exact_match(out, case["expected"]) else 0.0)
-    return sum(scores) / len(scores)
 
-def test_no_regression():
-    assert run_suite() >= 0.9, "Eval score dropped below threshold"
+def evaluate(cases: tuple[Case, ...], replies: dict[str, Reply]) -> dict[str, str]:
+    ids = {case.id for case in cases}
+    if not ids or len(ids) != len(cases) or ids != set(replies):
+        raise ValueError("Expected one reply per distinct case in a nonempty suite")
+    return {case.id: outcome(case, replies[case.id]) for case in cases}
+```
+
+```python
+def passed(rows: dict[str, str]) -> int:
+    return sum(result == "pass" for result in rows.values())
+
+
+def regressions(
+    cases: tuple[Case, ...], baseline: dict[str, str], candidate: dict[str, str],
+) -> list[str]:
+    ids = {case.id for case in cases}
+    if not ids or len(ids) != len(cases) or ids != set(baseline) or ids != set(candidate):
+        raise ValueError("Compare the same nonempty dataset version and case IDs")
+    failures = [
+        f"{case.id}: {candidate[case.id]}"
+        for case in cases if case.critical and candidate[case.id] != "pass"
+    ]
+    if passed(candidate) < passed(baseline):
+        failures.append("overall pass count fell below baseline")
+    return failures
+```
+
+```python
+def demo() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("candidate", choices=["unchanged", "same-score", "drop"])
+    mode = parser.parse_args().candidate
+    baseline_replies = {case.id: Reply(text=json.dumps(case.expected)) for case in CASES}
+    baseline_replies["null-fields"] = Reply(text="{broken")
+    candidate_replies = dict(baseline_replies)
+    if mode == "same-score":
+        candidate_replies["required-name"] = Reply(state="refusal")
+        candidate_replies["null-fields"] = Reply(text='{"name": null, "org": null}')
+    elif mode == "drop":
+        candidate_replies["no-company"] = Reply(state="incomplete")
+
+    baseline = evaluate(CASES, baseline_replies)
+    candidate = evaluate(CASES, candidate_replies)
+    reasons = regressions(CASES, baseline, candidate)
+    print(f"{DATASET}: baseline {passed(baseline)}/{len(CASES)}, candidate {passed(candidate)}/{len(CASES)}")
+    for case in CASES:
+        print(f"{case.id}: {baseline[case.id]} -> {candidate[case.id]}")
+    print("BLOCK: " + "; ".join(reasons) if reasons else "PASS")
+    return 1 if reasons else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(demo())
 ```
 
 ## Step-by-Step
-1. Define what "good" means: correct format, factuality, helpfulness.
-2. Build a golden dataset with rubrics or expected answers.
-3. Choose metrics: exact-match, similarity, or LLM-as-judge.
-4. Implement the scoring harness and aggregate results.
-5. Establish a baseline score on the current prompt/model.
-6. Add a regression gate in CI with a threshold.
-7. Review judge quality against human labels.
-8. Extend the set as you find failure modes in production.
+
+1. Freeze the dataset version and distinguish critical cases.
+2. Score the baseline and candidate using the same per-case rule.
+3. Reject any critical failure and any aggregate drop.
+4. Check failure details before interpreting scores.
+5. For real model evaluations, record model snapshot, prompt, runs and uncertainty separately.
 
 ## Validation
-1. Evals run deterministically on the same inputs
-2. Threshold gate blocks clear regressions
-3. Judge scores correlate with human judgment
-4. Golden set covers the main failure modes
-5. Run time is practical for every PR
+
+- Both repeatable fixture variants generate the expected exit code.
+- Changing a noncritical case to compensate for a critical failure cannot hide it.
+- An incomplete or malformed response never silently becomes a passing record.
 
 ## Troubleshooting
-- Judge drift: recalibrate rubric and spot-check labels.
-- Flaky scores: pin the model snapshot; use randomness controls only when the endpoint supports them.
-- Too many cases: prioritize high-signal inputs and trim duplicates.
+
+- Mismatched case IDs: compare evaluations made against the same dataset version.
+- Flaky live scores: repeat across a fixed suite and report variance. Pinning a model does not guarantee identical outputs.
+- Unexpected judge result: validate the output, and review a sample with people rather than treating a changed aggregate as ground truth.
