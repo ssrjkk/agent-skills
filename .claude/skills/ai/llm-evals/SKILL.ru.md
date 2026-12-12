@@ -60,13 +60,14 @@ pip install pytest openai numpy
 ## Примеры
 ```python
 import json
+import os
 import openai
 
 client = openai.OpenAI()
 
 def run_case(prompt: str, user_input: str) -> str:
     resp = client.chat.completions.create(
-        model="gpt-6",
+        model=os.getenv("OPENAI_MODEL", "gpt-6.2-sol"),
         messages=[
             {"role": "system", "content": prompt},
             {"role": "user", "content": user_input},
@@ -101,7 +102,7 @@ Return only the number."""
 
 def judge(answer: str) -> int:
     resp = client.chat.completions.create(
-        model="gpt-6",
+        model=os.getenv("OPENAI_MODEL", "gpt-6.2-sol"),
         messages=[
             {"role": "system", "content": JUDGE_PROMPT},
             {"role": "user", "content": answer},

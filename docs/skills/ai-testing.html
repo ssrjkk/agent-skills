@@ -117,7 +117,7 @@ Source code:
 Generate tests only:&quot;&quot;&quot;
 
     response = client.messages.create(
-        model=&quot;claude-sonnet-4-5&quot;,
+        model=os.getenv(&quot;ANTHROPIC_MODEL&quot;, &quot;claude-sonnet-5-5&quot;),
         messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt}],
         max_tokens=4096
     )
@@ -128,7 +128,7 @@ Generate tests only:&quot;&quot;&quot;
 def validate_test_quality(test_code: str) -&gt; dict:
     &quot;&quot;&quot;Evaluate test quality with AI.&quot;&quot;&quot;
     response = client.messages.create(
-        model=&quot;claude-sonnet-4-5&quot;,
+        model=os.getenv(&quot;ANTHROPIC_MODEL&quot;, &quot;claude-sonnet-5-5&quot;),
         messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;&quot;&quot;Evaluate this test suite for:
 
 1. Coverage: Are edge cases covered?
@@ -243,7 +243,7 @@ Source code:
 Generate tests only:&#x27;&#x27;&#x27;
 
     response = client.messages.create(
-        model=&quot;claude-sonnet-4-5&quot;,
+        model=os.getenv(&quot;ANTHROPIC_MODEL&quot;, &quot;claude-sonnet-5-5&quot;),
         messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt}],
         max_tokens=4096
     )
@@ -253,7 +253,7 @@ Generate tests only:&#x27;&#x27;&#x27;
 # AI-валидация качества тестов
 def validate_test_quality(test_code: str) -&gt; dict:
     response = client.messages.create(
-        model=&quot;claude-sonnet-4-5&quot;,
+        model=os.getenv(&quot;ANTHROPIC_MODEL&quot;, &quot;claude-sonnet-5-5&quot;),
         messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&#x27;&#x27;&#x27;Оцените набор тестов по:
 
 1. Coverage: покрыты ли edge cases?

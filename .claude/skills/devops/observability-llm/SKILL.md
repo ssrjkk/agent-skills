@@ -30,7 +30,7 @@ def rag_query(question: str, context: str) -> str:
         input=question,
         output="generated answer",
         usage={"promptTokens": 150, "completionTokens": 80, "totalTokens": 230},
-        metadata={"retrieved_docs": 3, "model": "claude-sonnet-4"}
+        metadata={"retrieved_docs": 3, "model": "claude-sonnet-5-5"}
     )
     return "Generated answer"
 
@@ -92,7 +92,7 @@ def generate(query: str, docs: list[str]) -> str:
         input=query,
         output="answer text",
         usage={"promptTokens": 120, "completionTokens": 40, "totalTokens": 160},
-        metadata={"docs": docs, "model": "claude-sonnet-4"},
+        metadata={"docs": docs, "model": "claude-sonnet-5-5"},
     )
     return "answer text"
 

@@ -62,7 +62,7 @@
           <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>142</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>146</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -78,7 +78,7 @@
 <blockquote>Getting LLMs to reliably emit valid, schema-constrained output.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>pip install openai pydantic jsonschema
-# combine response_format with a JSON Schema for guaranteed shape</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# combine response_format with a JSON Schema for a schema-constrained response; handle refusals separately</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Data extraction into typed records</li>
@@ -112,6 +112,7 @@
 <div class="codeblock"><pre class="code"><code>pip install openai pydantic jsonschema</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>import json
+import os
 import openai
 from jsonschema import validate, ValidationError
 
@@ -124,15 +125,15 @@ SCHEMA = {
         &quot;age&quot;: {&quot;type&quot;: &quot;integer&quot;, &quot;minimum&quot;: 0},
         &quot;emails&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;items&quot;: {&quot;type&quot;: &quot;string&quot;}},
     },
-    &quot;required&quot;: [&quot;name&quot;, &quot;age&quot;],
+    &quot;required&quot;: [&quot;name&quot;, &quot;age&quot;, &quot;emails&quot;],
     &quot;additionalProperties&quot;: False,
 }
 
 def extract(text: str) -&gt; dict:
     resp = client.chat.completions.create(
-        model=&quot;gpt-6&quot;,
+        model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
         messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Extract from: {text}&quot;}],
-        response_format={&quot;type&quot;: &quot;json_schema&quot;, &quot;json_schema&quot;: {&quot;name&quot;: &quot;person&quot;, &quot;schema&quot;: SCHEMA}},
+        response_format={&quot;type&quot;: &quot;json_schema&quot;, &quot;json_schema&quot;: {&quot;name&quot;: &quot;person&quot;, &quot;strict&quot;: True, &quot;schema&quot;: SCHEMA}},
     )
     return json.loads(resp.choices[0].message.content)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Validate and recover on failure
@@ -151,18 +152,21 @@ from pydantic import BaseModel, Field
 class Person(BaseModel):
     name: str
     age: int = Field(ge=0)
-    emails: list[str] = []
+    emails: list[str]
 
-resp = client.beta.chat.completions.parse(
-    model=&quot;gpt-6&quot;,
+resp = client.chat.completions.parse(
+    model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Alice is 30, email a@b.com&quot;}],
     response_format=Person,
 )
-print(resp.choices[0].message.parsed.model_dump())</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+parsed = resp.choices[0].message.parsed
+if parsed is None:
+    raise ValueError(&quot;No structured response returned&quot;)
+print(parsed.model_dump())</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># JSON mode fallback for providers without json_schema
 def extract_json_mode(text: str) -&gt; dict:
     resp = client.chat.completions.create(
-        model=&quot;gpt-6&quot;,
+        model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
         messages=[
             {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;Respond only with valid JSON matching the schema.&quot;},
             {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: text},
@@ -230,6 +234,7 @@ def extract_json_mode(text: str) -&gt; dict:
 <div class="codeblock"><pre class="code"><code>pip install openai pydantic jsonschema</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>import json
+import os
 import openai
 from jsonschema import validate, ValidationError
 
@@ -242,15 +247,15 @@ SCHEMA = {
         &quot;age&quot;: {&quot;type&quot;: &quot;integer&quot;, &quot;minimum&quot;: 0},
         &quot;emails&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;items&quot;: {&quot;type&quot;: &quot;string&quot;}},
     },
-    &quot;required&quot;: [&quot;name&quot;, &quot;age&quot;],
+    &quot;required&quot;: [&quot;name&quot;, &quot;age&quot;, &quot;emails&quot;],
     &quot;additionalProperties&quot;: False,
 }
 
 def extract(text: str) -&gt; dict:
     resp = client.chat.completions.create(
-        model=&quot;gpt-6&quot;,
+        model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
         messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Extract from: {text}&quot;}],
-        response_format={&quot;type&quot;: &quot;json_schema&quot;, &quot;json_schema&quot;: {&quot;name&quot;: &quot;person&quot;, &quot;schema&quot;: SCHEMA}},
+        response_format={&quot;type&quot;: &quot;json_schema&quot;, &quot;json_schema&quot;: {&quot;name&quot;: &quot;person&quot;, &quot;strict&quot;: True, &quot;schema&quot;: SCHEMA}},
     )
     return json.loads(resp.choices[0].message.content)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Валидация и восстановление при фейле
@@ -269,18 +274,21 @@ from pydantic import BaseModel, Field
 class Person(BaseModel):
     name: str
     age: int = Field(ge=0)
-    emails: list[str] = []
+    emails: list[str]
 
-resp = client.beta.chat.completions.parse(
-    model=&quot;gpt-6&quot;,
+resp = client.chat.completions.parse(
+    model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Alice is 30, email a@b.com&quot;}],
     response_format=Person,
 )
-print(resp.choices[0].message.parsed.model_dump())</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+parsed = resp.choices[0].message.parsed
+if parsed is None:
+    raise ValueError(&quot;No structured response returned&quot;)
+print(parsed.model_dump())</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># JSON mode фолбэк для провайдеров без json_schema
 def extract_json_mode(text: str) -&gt; dict:
     resp = client.chat.completions.create(
-        model=&quot;gpt-6&quot;,
+        model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
         messages=[
             {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;Respond only with valid JSON matching the schema.&quot;},
             {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: text},

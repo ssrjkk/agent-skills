@@ -62,7 +62,7 @@
           <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>145</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>146</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -120,13 +120,14 @@
 # optional: ragas, promptfoo, deepeval</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>import json
+import os
 import openai
 
 client = openai.OpenAI()
 
 def run_case(prompt: str, user_input: str) -&gt; str:
     resp = client.chat.completions.create(
-        model=&quot;gpt-6&quot;,
+        model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
         messages=[
             {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: prompt},
             {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_input},
@@ -157,7 +158,7 @@ Return only the number.&quot;&quot;&quot;
 
 def judge(answer: str) -&gt; int:
     resp = client.chat.completions.create(
-        model=&quot;gpt-6&quot;,
+        model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
         messages=[
             {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: JUDGE_PROMPT},
             {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: answer},
@@ -192,7 +193,7 @@ def test_no_regression():
 <h2>Troubleshooting</h2>
 <ul>
 <li>Judge drift: recalibrate rubric and spot-check labels.</li>
-<li>Flaky scores: fix nondeterminism (temperature, model, seed).</li>
+<li>Flaky scores: pin the model snapshot; use randomness controls only when the endpoint supports them.</li>
 <li>Too many cases: prioritize high-signal inputs and trim duplicates.</li>
 </ul>
       </div>
@@ -242,13 +243,14 @@ def test_no_regression():
 # опционально: ragas, promptfoo, deepeval</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>import json
+import os
 import openai
 
 client = openai.OpenAI()
 
 def run_case(prompt: str, user_input: str) -&gt; str:
     resp = client.chat.completions.create(
-        model=&quot;gpt-6&quot;,
+        model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
         messages=[
             {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: prompt},
             {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_input},
@@ -279,7 +281,7 @@ Return only the number.&quot;&quot;&quot;
 
 def judge(answer: str) -&gt; int:
     resp = client.chat.completions.create(
-        model=&quot;gpt-6&quot;,
+        model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
         messages=[
             {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: JUDGE_PROMPT},
             {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: answer},

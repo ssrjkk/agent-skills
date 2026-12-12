@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>prompt-caching — Agent Skills Library</title>
-  <meta name="description" content="Optimize LLM cost and latency with prompt caching: cacheable prefixes, cache-control headers, context layout, and cache-aware prompting. Use for high-volume apps.">
+  <meta name="description" content="Optimize LLM cost and latency with prompt caching: cacheable prefixes, provider-specific settings, context layout, and cache-aware prompting. Use for high-volume apps.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/prompt-caching.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="prompt-caching — Agent Skills Library">
-  <meta property="og:description" content="Optimize LLM cost and latency with prompt caching: cacheable prefixes, cache-control headers, context layout, and cache-aware prompting. Use for high-volume apps.">
+  <meta property="og:description" content="Optimize LLM cost and latency with prompt caching: cacheable prefixes, provider-specific settings, context layout, and cache-aware prompting. Use for high-volume apps.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/prompt-caching.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="prompt-caching — Agent Skills Library">
-  <meta name="twitter:description" content="Optimize LLM cost and latency with prompt caching: cacheable prefixes, cache-control headers, context layout, and cache-aware prompting. Use for high-volume apps.">
+  <meta name="twitter:description" content="Optimize LLM cost and latency with prompt caching: cacheable prefixes, provider-specific settings, context layout, and cache-aware prompting. Use for high-volume apps.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">prompt-caching</span><span class="tag">caching</span><span class="tag">llm</span><span class="tag">cost</span><span class="tag">latency</span><span class="tag">context</span><span class="tag">optimization</span>
         </div>
         <h1 class="skill-page-title">prompt-caching</h1>
-        <p class="skill-page-desc">Optimize LLM cost and latency with prompt caching: cacheable prefixes, cache-control headers, context layout, and cache-aware prompting. Use for high-volume apps.</p>
+        <p class="skill-page-desc">Optimize LLM cost and latency with prompt caching: cacheable prefixes, provider-specific settings, context layout, and cache-aware prompting. Use for high-volume apps.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>150</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>127</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -77,15 +77,26 @@
         <h1>Prompt Caching</h1>
 <blockquote>Cutting LLM cost and latency by caching repeated prompt prefixes.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code># Put stable content first, mark it as cacheable
-resp = client.chat.completions.create(
-    model=&quot;gpt-6&quot;,
-    messages=[
-        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: LONG_SYSTEM_PROMPT},
-        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: dynamic_question},
+<div class="codeblock"><pre class="code"><code>import os
+from pathlib import Path
+from openai import OpenAI
+
+client = OpenAI()
+model = os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;)
+# Use a sufficiently long, non-sensitive reference shared by the requests.
+stable_prefix = Path(&quot;stable-prefix.txt&quot;).read_text(encoding=&quot;utf-8&quot;)
+question = &quot;Summarize the support policy for returns.&quot;
+resp = client.responses.create(
+    model=model,
+    input=[
+        {&quot;role&quot;: &quot;developer&quot;, &quot;content&quot;: stable_prefix},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question},
     ],
-    extra_headers={&quot;Cache-Control&quot;: &quot;ttl=3600, min_tokens=1024&quot;},
-)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    prompt_cache_key=&quot;support-workflow-v1&quot;,
+    prompt_cache_options={&quot;mode&quot;: &quot;implicit&quot;, &quot;ttl&quot;: &quot;30m&quot;},
+)
+details = getattr(resp.usage, &quot;input_tokens_details&quot;, None)
+print(&quot;cached input:&quot;, getattr(details, &quot;cached_tokens&quot;, 0))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Chat with long system prompts or tool definitions</li>
@@ -99,11 +110,11 @@ resp = client.chat.completions.create(
 <li>Put stable content first: system prompt, tools, static context</li>
 <li>Put dynamic content last: user turns, retrieved chunks</li>
 <li>Keep a stable prefix across all requests</li>
-<li>Minimum cacheable size varies by provider (e.g., 1024+ tokens)</li>
+<li>Minimum prefix size depends on provider and model</li>
 </ul>
 <h3>Cache-Control</h3>
 <ul>
-<li>Mark cacheable segments with cache-control headers</li>
+<li>Use the caching settings supported by the selected endpoint</li>
 <li>Set a TTL that matches your access pattern</li>
 <li>Don&#x27;t cache secrets or per-user data</li>
 <li>Verify cache hits via usage metadata (`cached_tokens`)</li>
@@ -125,60 +136,27 @@ resp = client.chat.completions.create(
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code>pip install openai anthropic</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>import openai
+<p>Configure caching in the OpenAI Responses request body, not in an HTTP Cache-Control header. Anthropic uses block-level cache controls. Check the current provider minimum prefix length and cache write pricing.</p>
+<div class="codeblock"><pre class="code"><code>import os
+from anthropic import Anthropic
 
-client = openai.OpenAI()
+client = Anthropic()
 
-# Stable prefix: system prompt + tools, marked cacheable
-STATIC = [
-    {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;You are a senior support agent.&quot;},
-    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Available tools: search, refund, escalate.&quot;},
-]
-
-def ask(question: str) -&gt; str:
-    resp = client.chat.completions.create(
-        model=&quot;gpt-6&quot;,
-        messages=STATIC + [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question}],
-        extra_headers={&quot;Cache-Control&quot;: &quot;ttl=3600, min_tokens=1024&quot;},
-    )
-    usage = resp.usage
-    print(&quot;cached:&quot;, getattr(usage, &quot;prompt_tokens_details&quot;, None))
-    return resp.choices[0].message.content</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Anthropic-style cache control
-import anthropic
-
-client = anthropic.Anthropic()
-
-def ask(question: str) -&gt; str:
+def ask(question: str, stable_prompt: str) -&gt; str:
     resp = client.messages.create(
-        model=&quot;claude-sonnet-4-5&quot;,
+        model=os.getenv(&quot;ANTHROPIC_MODEL&quot;, &quot;claude-sonnet-5-5&quot;),
         max_tokens=1024,
-        system=[
-            {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: SYSTEM_PROMPT, &quot;cache_control&quot;: {&quot;type&quot;: &quot;ephemeral&quot;}},
-        ],
+        system=[{&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: stable_prompt, &quot;cache_control&quot;: {&quot;type&quot;: &quot;ephemeral&quot;}}],
         messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question}],
     )
-    print(&quot;cache:&quot;, resp.usage.cache_creation_input_tokens, resp.usage.cache_read_input_tokens)
-    return resp.content[0].text</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Session-style caching: stable system across a conversation
-def chat_session():
-    messages = list(STATIC)
-    while True:
-        q = input(&quot;&gt; &quot;)
-        resp = client.chat.completions.create(
-            model=&quot;gpt-6&quot;, messages=messages + [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: q}],
-            extra_headers={&quot;Cache-Control&quot;: &quot;ttl=3600, min_tokens=1024&quot;},
-        )
-        answer = resp.choices[0].message.content
-        messages.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: q})
-        messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: answer})
-        print(answer)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Verify cache hits from usage metadata
-def report_cache(usage) -&gt; dict:
-    details = getattr(usage, &quot;prompt_tokens_details&quot;, None) or {}
-    cached = getattr(details, &quot;cached_tokens&quot;, 0)
-    total = usage.prompt_tokens
-    return {&quot;cached&quot;: cached, &quot;total&quot;: total, &quot;rate&quot;: cached / total if total else 0}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    print(&quot;cache read:&quot;, resp.usage.cache_read_input_tokens)
+    print(&quot;cache written:&quot;, resp.usage.cache_creation_input_tokens)
+    return &quot;&quot;.join(block.text for block in resp.content if block.type == &quot;text&quot;)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>def summarize_openai_cache(usage) -&gt; dict:
+    details = getattr(usage, &quot;input_tokens_details&quot;, None)
+    cached = getattr(details, &quot;cached_tokens&quot;, 0) or 0
+    total = getattr(usage, &quot;input_tokens&quot;, 0) or 0
+    return {&quot;cached&quot;: cached, &quot;total&quot;: total, &quot;hit_fraction&quot;: cached / total if total else 0}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <p class='ordered'>1. Identify the stable prefix in your prompts (system, tools, static).</p>
 <p class='ordered'>2. Move dynamic content to the end of the context.</p>
@@ -204,15 +182,26 @@ def report_cache(usage) -&gt; dict:
       <div class="skill-page-body" data-slang-body="ru" hidden><h1>Prompt Caching (Кэширование промптов)</h1>
 <blockquote>Снижение стоимости и задержки LLM через кэширование повторяющихся префиксов промптов.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code># Стабильный контент первым, пометьте его как cacheable
-resp = client.chat.completions.create(
-    model=&quot;gpt-6&quot;,
-    messages=[
-        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: LONG_SYSTEM_PROMPT},
-        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: dynamic_question},
+<div class="codeblock"><pre class="code"><code>import os
+from pathlib import Path
+from openai import OpenAI
+
+client = OpenAI()
+model = os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;)
+# Use a sufficiently long, non-sensitive reference shared by the requests.
+stable_prefix = Path(&quot;stable-prefix.txt&quot;).read_text(encoding=&quot;utf-8&quot;)
+question = &quot;Summarize the support policy for returns.&quot;
+resp = client.responses.create(
+    model=model,
+    input=[
+        {&quot;role&quot;: &quot;developer&quot;, &quot;content&quot;: stable_prefix},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question},
     ],
-    extra_headers={&quot;Cache-Control&quot;: &quot;ttl=3600, min_tokens=1024&quot;},
-)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    prompt_cache_key=&quot;support-workflow-v1&quot;,
+    prompt_cache_options={&quot;mode&quot;: &quot;implicit&quot;, &quot;ttl&quot;: &quot;30m&quot;},
+)
+details = getattr(resp.usage, &quot;input_tokens_details&quot;, None)
+print(&quot;cached input:&quot;, getattr(details, &quot;cached_tokens&quot;, 0))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Чат с длинными system-промптами или определениями tools</li>
@@ -230,7 +219,7 @@ resp = client.chat.completions.create(
 </ul>
 <h3>Cache-Control</h3>
 <ul>
-<li>Пометьте кэшируемые сегменты cache-control заголовками</li>
+<li>Используйте параметры кеширования конкретного API и модели</li>
 <li>TTL под ваш паттерн доступа</li>
 <li>Не кэшируйте секреты или per-user данные</li>
 <li>Проверяйте cache hits через usage metadata (`cached_tokens`)</li>
@@ -252,60 +241,27 @@ resp = client.chat.completions.create(
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code>pip install openai anthropic</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>import openai
+<p>В OpenAI передавайте параметры кеша в теле запроса Responses. Не заменяйте их HTTP-заголовком Cache-Control. Для Anthropic маркер кеша задаётся на блоке. Проверяйте лимиты и цену записи у провайдера.</p>
+<div class="codeblock"><pre class="code"><code>import os
+from anthropic import Anthropic
 
-client = openai.OpenAI()
+client = Anthropic()
 
-# Стабильный префикс: system + tools, помечен cacheable
-STATIC = [
-    {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;You are a senior support agent.&quot;},
-    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Available tools: search, refund, escalate.&quot;},
-]
-
-def ask(question: str) -&gt; str:
-    resp = client.chat.completions.create(
-        model=&quot;gpt-6&quot;,
-        messages=STATIC + [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question}],
-        extra_headers={&quot;Cache-Control&quot;: &quot;ttl=3600, min_tokens=1024&quot;},
-    )
-    usage = resp.usage
-    print(&quot;cached:&quot;, getattr(usage, &quot;prompt_tokens_details&quot;, None))
-    return resp.choices[0].message.content</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Anthropic-style cache control
-import anthropic
-
-client = anthropic.Anthropic()
-
-def ask(question: str) -&gt; str:
+def ask(question: str, stable_prompt: str) -&gt; str:
     resp = client.messages.create(
-        model=&quot;claude-sonnet-4-5&quot;,
+        model=os.getenv(&quot;ANTHROPIC_MODEL&quot;, &quot;claude-sonnet-5-5&quot;),
         max_tokens=1024,
-        system=[
-            {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: SYSTEM_PROMPT, &quot;cache_control&quot;: {&quot;type&quot;: &quot;ephemeral&quot;}},
-        ],
+        system=[{&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: stable_prompt, &quot;cache_control&quot;: {&quot;type&quot;: &quot;ephemeral&quot;}}],
         messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question}],
     )
-    print(&quot;cache:&quot;, resp.usage.cache_creation_input_tokens, resp.usage.cache_read_input_tokens)
-    return resp.content[0].text</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Сессионное кэширование: стабильный system на весь диалог
-def chat_session():
-    messages = list(STATIC)
-    while True:
-        q = input(&quot;&gt; &quot;)
-        resp = client.chat.completions.create(
-            model=&quot;gpt-6&quot;, messages=messages + [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: q}],
-            extra_headers={&quot;Cache-Control&quot;: &quot;ttl=3600, min_tokens=1024&quot;},
-        )
-        answer = resp.choices[0].message.content
-        messages.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: q})
-        messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: answer})
-        print(answer)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Проверка cache hits из usage metadata
-def report_cache(usage) -&gt; dict:
-    details = getattr(usage, &quot;prompt_tokens_details&quot;, None) or {}
-    cached = getattr(details, &quot;cached_tokens&quot;, 0)
-    total = usage.prompt_tokens
-    return {&quot;cached&quot;: cached, &quot;total&quot;: total, &quot;rate&quot;: cached / total if total else 0}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    print(&quot;cache read:&quot;, resp.usage.cache_read_input_tokens)
+    print(&quot;cache written:&quot;, resp.usage.cache_creation_input_tokens)
+    return &quot;&quot;.join(block.text for block in resp.content if block.type == &quot;text&quot;)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>def summarize_openai_cache(usage) -&gt; dict:
+    details = getattr(usage, &quot;input_tokens_details&quot;, None)
+    cached = getattr(details, &quot;cached_tokens&quot;, 0) or 0
+    total = getattr(usage, &quot;input_tokens&quot;, 0) or 0
+    return {&quot;cached&quot;: cached, &quot;total&quot;: total, &quot;hit_fraction&quot;: cached / total if total else 0}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
 <p class='ordered'>1. Найдите стабильный префикс в промптах (system, tools, статика).</p>
 <p class='ordered'>2. Переместите динамический контент в конец контекста.</p>

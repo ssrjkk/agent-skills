@@ -75,7 +75,7 @@ ROADMAP_TRACKS = [
     {"slug": "media", "name": "Media / Slides", "icon": "📽️", "tagline": "Decks as code, visuals", "status": "soon", "eta": "soon", "skills": 0, "stages": ["Fundamentals", "Core", "Advanced", "Expert"]},
 ]
 
-MODEL_ORDER = ["opus", "sonnet", "gpt-6", "gemini-3", "glm-5", "haiku"]
+MODEL_REFERENCES = Path(__file__).resolve().parent.parent / "models" / "provider-references.json"
 
 # Conveyor pipelines: conveyors/<slug>.json + prompts/<slug>[.ru].md -
 # staged quality gates that turn an idea/prototype/MVP into a full product.
@@ -645,11 +645,11 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
         if any(g["tier"] == tier_key for g in guides)
     )
 
-    model_names = set()
-    for s in skills:
-        model_names.update(s.get("models", []))
-    ordered_models = [m for m in MODEL_ORDER if m in model_names] + sorted(model_names - set(MODEL_ORDER))
-    models_badges = "".join(f'<span class="model-badge">{esc(m)}</span>' for m in ordered_models)
+    model_refs = json.loads(MODEL_REFERENCES.read_text(encoding="utf-8"))
+    models_badges = "".join(
+        f'<a class="model-badge" href="{esc(ref["url"])}">{esc(ref["label"])}</a>'
+        for ref in model_refs["references"]
+    )
 
     by_category: dict[str, list] = {}
     for s in skills:
@@ -715,7 +715,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
       <div class="hero-badge pulse">● Universal Agent Skills Format · EN + RU</div>
       <h1>Agent Skills <span class="gradient">Library</span></h1>
       <p class="hero-sub" data-i18n="hero_sub" data-i18n-html>Find reusable instructions for <strong>Claude Code, OpenCode, Cursor, Windsurf</strong> and other tools that support the Agent Skills format. Open a skill to read its instructions or copy its path.</p>
-      <div class="hero-models">Models: {models_badges}</div>
+      <div class="hero-models"><span data-i18n="provider_models">Provider models:</span> {models_badges} <a class="model-badge" href="{REPO}/blob/main/.claude/MODELS.md" data-i18n="model_guide">Compatibility notes ↗</a></div>
       <div class="hero-cta">
         <a class="btn-primary shine" href="#catalog" data-i18n="browse">Browse skills ↓</a>
         <a class="btn-ghost" href="roadmaps.html"><span data-i18n="rm_t">IT Roadmaps</span> {rm_cta_pill()}</a>

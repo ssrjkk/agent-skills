@@ -53,6 +53,7 @@ pip install openai pydantic jsonschema
 ## Примеры
 ```python
 import json
+import os
 import openai
 from jsonschema import validate, ValidationError
 
@@ -65,15 +66,15 @@ SCHEMA = {
         "age": {"type": "integer", "minimum": 0},
         "emails": {"type": "array", "items": {"type": "string"}},
     },
-    "required": ["name", "age"],
+    "required": ["name", "age", "emails"],
     "additionalProperties": False,
 }
 
 def extract(text: str) -> dict:
     resp = client.chat.completions.create(
-        model="gpt-6",
+        model=os.getenv("OPENAI_MODEL", "gpt-6.2-sol"),
         messages=[{"role": "user", "content": f"Extract from: {text}"}],
-        response_format={"type": "json_schema", "json_schema": {"name": "person", "schema": SCHEMA}},
+        response_format={"type": "json_schema", "json_schema": {"name": "person", "strict": True, "schema": SCHEMA}},
     )
     return json.loads(resp.choices[0].message.content)
 ```
@@ -96,20 +97,23 @@ from pydantic import BaseModel, Field
 class Person(BaseModel):
     name: str
     age: int = Field(ge=0)
-    emails: list[str] = []
+    emails: list[str]
 
-resp = client.beta.chat.completions.parse(
-    model="gpt-6",
+resp = client.chat.completions.parse(
+    model=os.getenv("OPENAI_MODEL", "gpt-6.2-sol"),
     messages=[{"role": "user", "content": "Alice is 30, email a@b.com"}],
     response_format=Person,
 )
-print(resp.choices[0].message.parsed.model_dump())
+parsed = resp.choices[0].message.parsed
+if parsed is None:
+    raise ValueError("No structured response returned")
+print(parsed.model_dump())
 ```
 ```python
 # JSON mode фолбэк для провайдеров без json_schema
 def extract_json_mode(text: str) -> dict:
     resp = client.chat.completions.create(
-        model="gpt-6",
+        model=os.getenv("OPENAI_MODEL", "gpt-6.2-sol"),
         messages=[
             {"role": "system", "content": "Respond only with valid JSON matching the schema."},
             {"role": "user", "content": text},

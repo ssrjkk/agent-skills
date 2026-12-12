@@ -70,11 +70,12 @@ Problem: A train travels 240 km in 3 hours. What is the average speed?
 ```
 
 ```python
+import os
 import openai
 
 client = openai.OpenAI()
 resp = client.chat.completions.create(
-    model="gpt-6",
+    model=os.getenv("OPENAI_MODEL", "gpt-6.2-sol"),
     messages=[
         {"role": "system", "content": "You extract entities to JSON."},
         {"role": "user", "content": '{"text": "Alice works at Acme"}'},

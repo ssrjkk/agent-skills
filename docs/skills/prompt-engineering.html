@@ -62,7 +62,7 @@
           <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>118</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>119</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -123,11 +123,12 @@ Solve the math problem step by step, then give the final answer.
 Show each calculation. End with: &quot;Answer: &lt;number&gt;&quot;.
 
 Problem: A train travels 240 km in 3 hours. What is the average speed?</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>import openai
+<div class="codeblock"><pre class="code"><code>import os
+import openai
 
 client = openai.OpenAI()
 resp = client.chat.completions.create(
-    model=&quot;gpt-6&quot;,
+    model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
     messages=[
         {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;You extract entities to JSON.&quot;},
         {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &#x27;{&quot;text&quot;: &quot;Alice works at Acme&quot;}&#x27;},
@@ -214,11 +215,12 @@ Solve the math problem step by step, then give the final answer.
 Show each calculation. End with: &quot;Answer: &lt;number&gt;&quot;.
 
 Problem: A train travels 240 km in 3 hours. What is the average speed?</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>import openai
+<div class="codeblock"><pre class="code"><code>import os
+import openai
 
 client = openai.OpenAI()
 resp = client.chat.completions.create(
-    model=&quot;gpt-6&quot;,
+    model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
     messages=[
         {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;You extract entities to JSON.&quot;},
         {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &#x27;{&quot;text&quot;: &quot;Alice works at Acme&quot;}&#x27;},

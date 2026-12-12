@@ -1,6 +1,6 @@
 ---
 name: prompt-caching
-description: "Optimize LLM cost and latency with prompt caching: cacheable prefixes, cache-control headers, context layout, and cache-aware prompting. Use for high-volume apps."
+description: "Optimize LLM cost and latency with prompt caching: cacheable prefixes, provider-specific settings, context layout, and cache-aware prompting. Use for high-volume apps."
 category: ai
 tags: [prompt-caching, ai, russian]
 models: [sonnet, opus]
@@ -15,15 +15,26 @@ author: ssrjkk
 
 ## Быстрый старт
 ```python
-# Стабильный контент первым, пометьте его как cacheable
-resp = client.chat.completions.create(
-    model="gpt-6",
-    messages=[
-        {"role": "system", "content": LONG_SYSTEM_PROMPT},
-        {"role": "user", "content": dynamic_question},
+import os
+from pathlib import Path
+from openai import OpenAI
+
+client = OpenAI()
+model = os.getenv("OPENAI_MODEL", "gpt-6.2-sol")
+# Use a sufficiently long, non-sensitive reference shared by the requests.
+stable_prefix = Path("stable-prefix.txt").read_text(encoding="utf-8")
+question = "Summarize the support policy for returns."
+resp = client.responses.create(
+    model=model,
+    input=[
+        {"role": "developer", "content": stable_prefix},
+        {"role": "user", "content": question},
     ],
-    extra_headers={"Cache-Control": "ttl=3600, min_tokens=1024"},
+    prompt_cache_key="support-workflow-v1",
+    prompt_cache_options={"mode": "implicit", "ttl": "30m"},
 )
+details = getattr(resp.usage, "input_tokens_details", None)
+print("cached input:", getattr(details, "cached_tokens", 0))
 ```
 
 ## Когда использовать
@@ -41,7 +52,7 @@ resp = client.chat.completions.create(
 - Минимальный кэшируемый размер зависит от провайдера (например, 1024+ токенов)
 
 ### Cache-Control
-- Пометьте кэшируемые сегменты cache-control заголовками
+- Используйте параметры кеширования конкретного API и модели
 - TTL под ваш паттерн доступа
 - Не кэшируйте секреты или per-user данные
 - Проверяйте cache hits через usage metadata (`cached_tokens`)
@@ -64,67 +75,33 @@ pip install openai anthropic
 ```
 
 ## Примеры
+
+В OpenAI передавайте параметры кеша в теле запроса Responses. Не заменяйте их HTTP-заголовком Cache-Control. Для Anthropic маркер кеша задаётся на блоке. Проверяйте лимиты и цену записи у провайдера.
+
 ```python
-import openai
+import os
+from anthropic import Anthropic
 
-client = openai.OpenAI()
+client = Anthropic()
 
-# Стабильный префикс: system + tools, помечен cacheable
-STATIC = [
-    {"role": "system", "content": "You are a senior support agent."},
-    {"role": "user", "content": "Available tools: search, refund, escalate."},
-]
-
-def ask(question: str) -> str:
-    resp = client.chat.completions.create(
-        model="gpt-6",
-        messages=STATIC + [{"role": "user", "content": question}],
-        extra_headers={"Cache-Control": "ttl=3600, min_tokens=1024"},
-    )
-    usage = resp.usage
-    print("cached:", getattr(usage, "prompt_tokens_details", None))
-    return resp.choices[0].message.content
-```
-```python
-# Anthropic-style cache control
-import anthropic
-
-client = anthropic.Anthropic()
-
-def ask(question: str) -> str:
+def ask(question: str, stable_prompt: str) -> str:
     resp = client.messages.create(
-        model="claude-sonnet-4-5",
+        model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5"),
         max_tokens=1024,
-        system=[
-            {"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}},
-        ],
+        system=[{"type": "text", "text": stable_prompt, "cache_control": {"type": "ephemeral"}}],
         messages=[{"role": "user", "content": question}],
     )
-    print("cache:", resp.usage.cache_creation_input_tokens, resp.usage.cache_read_input_tokens)
-    return resp.content[0].text
+    print("cache read:", resp.usage.cache_read_input_tokens)
+    print("cache written:", resp.usage.cache_creation_input_tokens)
+    return "".join(block.text for block in resp.content if block.type == "text")
 ```
+
 ```python
-# Сессионное кэширование: стабильный system на весь диалог
-def chat_session():
-    messages = list(STATIC)
-    while True:
-        q = input("> ")
-        resp = client.chat.completions.create(
-            model="gpt-6", messages=messages + [{"role": "user", "content": q}],
-            extra_headers={"Cache-Control": "ttl=3600, min_tokens=1024"},
-        )
-        answer = resp.choices[0].message.content
-        messages.append({"role": "user", "content": q})
-        messages.append({"role": "assistant", "content": answer})
-        print(answer)
-```
-```python
-# Проверка cache hits из usage metadata
-def report_cache(usage) -> dict:
-    details = getattr(usage, "prompt_tokens_details", None) or {}
-    cached = getattr(details, "cached_tokens", 0)
-    total = usage.prompt_tokens
-    return {"cached": cached, "total": total, "rate": cached / total if total else 0}
+def summarize_openai_cache(usage) -> dict:
+    details = getattr(usage, "input_tokens_details", None)
+    cached = getattr(details, "cached_tokens", 0) or 0
+    total = getattr(usage, "input_tokens", 0) or 0
+    return {"cached": cached, "total": total, "hit_fraction": cached / total if total else 0}
 ```
 
 ## Пошаговое руководство

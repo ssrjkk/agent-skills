@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">function-calling</h1>
         <p class="skill-page-desc">Implement LLM function/tool calling: schemas, multi-call handling, validation, error recovery, and structured execution. Use for agent tool use.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="quality">Quality</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>3</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>156</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>136</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -96,9 +96,9 @@
 </ul>
 <h3>Calling Loop</h3>
 <ul>
-<li>Detect tool_calls; execute them; append results as `tool` messages</li>
+<li>Read `function_call` items, validate arguments, and return `function_call_output` items</li>
 <li>Support multiple tool calls in one response</li>
-<li>Include the `tool_call_id` on every result</li>
+<li>Echo the original `call_id` on every result</li>
 <li>Cap iterations to avoid runaway loops</li>
 </ul>
 <h3>Validation &amp; Recovery</h3>
@@ -119,77 +119,60 @@
 <div class="codeblock"><pre class="code"><code>pip install openai pydantic
 # optional: instructor for schema-guided calls</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>import openai
+<p>This example exposes only a local demonstration tool. Its data is fictional. Set OPENAI_MODEL to override the example model. previous_response_id uses provider-managed response state.</p>
+<div class="codeblock"><pre class="code"><code>import json
+import os
+from openai import OpenAI
 
-client = openai.OpenAI()
+client = OpenAI()
+model = os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;)
+tools = [{
+    &quot;type&quot;: &quot;function&quot;,
+    &quot;name&quot;: &quot;lookup_sample_weather&quot;,
+    &quot;description&quot;: &quot;Look up fictional weather for a training example.&quot;,
+    &quot;strict&quot;: True,
+    &quot;parameters&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {&quot;city&quot;: {&quot;type&quot;: &quot;string&quot;}},
+        &quot;required&quot;: [&quot;city&quot;],
+        &quot;additionalProperties&quot;: False,
+    },
+}]
 
-TOOLS = [
-    {
-        &quot;type&quot;: &quot;function&quot;,
-        &quot;function&quot;: {
-            &quot;name&quot;: &quot;get_weather&quot;,
-            &quot;description&quot;: &quot;Get current weather for a city&quot;,
-            &quot;parameters&quot;: {
-                &quot;type&quot;: &quot;object&quot;,
-                &quot;properties&quot;: {&quot;city&quot;: {&quot;type&quot;: &quot;string&quot;}},
-                &quot;required&quot;: [&quot;city&quot;],
-            },
-        },
-    }
-]
-
-resp = client.chat.completions.create(
-    model=&quot;gpt-6&quot;,
-    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Weather in Tokyo?&quot;}],
-    tools=TOOLS,
-)
-call = resp.choices[0].message.tool_calls[0]
-print(call.function.name, call.function.arguments)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Execute the call and feed the result back
-import json
-
-def dispatch(name: str, args: dict) -&gt; str:
-    if name == &quot;get_weather&quot;:
-        return weather_api(args[&quot;city&quot;])
-    return json.dumps({&quot;error&quot;: f&quot;unknown tool: {name}&quot;})
-
-result = dispatch(call.function.name, json.loads(call.function.arguments))
-messages = [
-    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Weather in Tokyo?&quot;},
-    resp.choices[0].message,
-    {&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: call.id, &quot;content&quot;: result},
-]
-final = client.chat.completions.create(model=&quot;gpt-6&quot;, messages=messages, tools=TOOLS)
-print(final.choices[0].message.content)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Multi-call handling
-def run_tools(message) -&gt; list[dict]:
-    results = []
-    for call in message.tool_calls:
-        args = json.loads(call.function.arguments)
-        results.append(
-            {&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: call.id, &quot;content&quot;: dispatch(call.function.name, args)}
-        )
-    return results</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Validation with pydantic before execution
-from pydantic import BaseModel, ValidationError
-
-class WeatherArgs(BaseModel):
-    city: str
-    units: str = &quot;metric&quot;
-
-def safe_dispatch(name: str, args: dict) -&gt; str:
+def dispatch(name, arguments):
+    if name != &quot;lookup_sample_weather&quot;:
+        return {&quot;error&quot;: &quot;unknown tool&quot;}
     try:
-        if name == &quot;get_weather&quot;:
-            w = WeatherArgs(**args)
-            return weather_api(w.city, w.units)
-        return f&#x27;{{&quot;error&quot;: &quot;unknown tool {name}&quot;}}&#x27;
-    except ValidationError as e:
-        return f&#x27;{{&quot;error&quot;: &quot;invalid args: {e}&quot;}}&#x27;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        data = json.loads(arguments)
+    except (TypeError, ValueError):
+        return {&quot;error&quot;: &quot;expected a JSON object&quot;}
+    if not isinstance(data, dict) or set(data) != {&quot;city&quot;} or not isinstance(data[&quot;city&quot;], str):
+        return {&quot;error&quot;: &quot;expected a city name&quot;}
+    return {&quot;city&quot;: data[&quot;city&quot;], &quot;sample_temp_c&quot;: 18, &quot;synthetic&quot;: True}
+
+response = client.responses.create(
+    model=model, input=&quot;Use the demo tool for Tokyo and label the result synthetic.&quot;, tools=tools,
+)
+for round_number in range(4):
+    calls = [item for item in response.output if item.type == &quot;function_call&quot;]
+    if not calls:
+        print(response.output_text)
+        break
+    if round_number == 3:
+        raise RuntimeError(&quot;Tool-call limit reached&quot;)
+    results = [{
+        &quot;type&quot;: &quot;function_call_output&quot;,
+        &quot;call_id&quot;: call.call_id,
+        &quot;output&quot;: json.dumps(dispatch(call.name, call.arguments)),
+    } for call in calls]
+    response = client.responses.create(
+        model=model, previous_response_id=response.id, input=results, tools=tools,
+    )</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <p class='ordered'>1. Write the tool functions you want the model to call.</p>
 <p class='ordered'>2. Define JSON schemas with descriptions and required fields.</p>
 <p class='ordered'>3. Send the first request with `tools` and user intent.</p>
-<p class='ordered'>4. Execute returned `tool_calls` and append results with IDs.</p>
+<p class='ordered'>4. Dispatch only approved `function_call` items and return outputs with their call IDs.</p>
 <p class='ordered'>5. Loop until the model returns a final text answer.</p>
 <p class='ordered'>6. Validate args; return structured errors the model can use.</p>
 <p class='ordered'>7. Add guardrails for dangerous actions.</p>
@@ -229,9 +212,9 @@ def safe_dispatch(name: str, args: dict) -&gt; str:
 </ul>
 <h3>Цикл вызова</h3>
 <ul>
-<li>Детектируйте tool_calls; выполняйте; добавляйте результаты как `tool` сообщения</li>
+<li>Читайте элементы `function_call` и отправляйте результаты как `function_call_output`.</li>
 <li>Поддерживайте несколько вызовов в одном ответе</li>
-<li>Включайте `tool_call_id` в каждый результат</li>
+<li>Передавайте исходный `call_id` в каждом результате.</li>
 <li>Ограничьте итерации во избежание runaway-циклов</li>
 </ul>
 <h3>Валидация и восстановление</h3>
@@ -252,77 +235,60 @@ def safe_dispatch(name: str, args: dict) -&gt; str:
 <div class="codeblock"><pre class="code"><code>pip install openai pydantic
 # опционально: instructor для schema-guided вызовов</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>import openai
+<p>Модель вызывает только учебный инструмент. Значения вымышлены; ни сеть, ни файловая система не затрагиваются. Установите OPENAI_MODEL при необходимости. previous_response_id использует сохранённое состояние провайдера.</p>
+<div class="codeblock"><pre class="code"><code>import json
+import os
+from openai import OpenAI
 
-client = openai.OpenAI()
+client = OpenAI()
+model = os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;)
+tools = [{
+    &quot;type&quot;: &quot;function&quot;,
+    &quot;name&quot;: &quot;lookup_sample_weather&quot;,
+    &quot;description&quot;: &quot;Look up fictional weather for a training example.&quot;,
+    &quot;strict&quot;: True,
+    &quot;parameters&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {&quot;city&quot;: {&quot;type&quot;: &quot;string&quot;}},
+        &quot;required&quot;: [&quot;city&quot;],
+        &quot;additionalProperties&quot;: False,
+    },
+}]
 
-TOOLS = [
-    {
-        &quot;type&quot;: &quot;function&quot;,
-        &quot;function&quot;: {
-            &quot;name&quot;: &quot;get_weather&quot;,
-            &quot;description&quot;: &quot;Get current weather for a city&quot;,
-            &quot;parameters&quot;: {
-                &quot;type&quot;: &quot;object&quot;,
-                &quot;properties&quot;: {&quot;city&quot;: {&quot;type&quot;: &quot;string&quot;}},
-                &quot;required&quot;: [&quot;city&quot;],
-            },
-        },
-    }
-]
-
-resp = client.chat.completions.create(
-    model=&quot;gpt-6&quot;,
-    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Weather in Tokyo?&quot;}],
-    tools=TOOLS,
-)
-call = resp.choices[0].message.tool_calls[0]
-print(call.function.name, call.function.arguments)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Выполнение вызова и возврат результата
-import json
-
-def dispatch(name: str, args: dict) -&gt; str:
-    if name == &quot;get_weather&quot;:
-        return weather_api(args[&quot;city&quot;])
-    return json.dumps({&quot;error&quot;: f&quot;unknown tool: {name}&quot;})
-
-result = dispatch(call.function.name, json.loads(call.function.arguments))
-messages = [
-    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Weather in Tokyo?&quot;},
-    resp.choices[0].message,
-    {&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: call.id, &quot;content&quot;: result},
-]
-final = client.chat.completions.create(model=&quot;gpt-6&quot;, messages=messages, tools=TOOLS)
-print(final.choices[0].message.content)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Обработка нескольких вызовов
-def run_tools(message) -&gt; list[dict]:
-    results = []
-    for call in message.tool_calls:
-        args = json.loads(call.function.arguments)
-        results.append(
-            {&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: call.id, &quot;content&quot;: dispatch(call.function.name, args)}
-        )
-    return results</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Валидация через pydantic до выполнения
-from pydantic import BaseModel, ValidationError
-
-class WeatherArgs(BaseModel):
-    city: str
-    units: str = &quot;metric&quot;
-
-def safe_dispatch(name: str, args: dict) -&gt; str:
+def dispatch(name, arguments):
+    if name != &quot;lookup_sample_weather&quot;:
+        return {&quot;error&quot;: &quot;unknown tool&quot;}
     try:
-        if name == &quot;get_weather&quot;:
-            w = WeatherArgs(**args)
-            return weather_api(w.city, w.units)
-        return f&#x27;{{&quot;error&quot;: &quot;unknown tool {name}&quot;}}&#x27;
-    except ValidationError as e:
-        return f&#x27;{{&quot;error&quot;: &quot;invalid args: {e}&quot;}}&#x27;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        data = json.loads(arguments)
+    except (TypeError, ValueError):
+        return {&quot;error&quot;: &quot;expected a JSON object&quot;}
+    if not isinstance(data, dict) or set(data) != {&quot;city&quot;} or not isinstance(data[&quot;city&quot;], str):
+        return {&quot;error&quot;: &quot;expected a city name&quot;}
+    return {&quot;city&quot;: data[&quot;city&quot;], &quot;sample_temp_c&quot;: 18, &quot;synthetic&quot;: True}
+
+response = client.responses.create(
+    model=model, input=&quot;Use the demo tool for Tokyo and label the result synthetic.&quot;, tools=tools,
+)
+for round_number in range(4):
+    calls = [item for item in response.output if item.type == &quot;function_call&quot;]
+    if not calls:
+        print(response.output_text)
+        break
+    if round_number == 3:
+        raise RuntimeError(&quot;Tool-call limit reached&quot;)
+    results = [{
+        &quot;type&quot;: &quot;function_call_output&quot;,
+        &quot;call_id&quot;: call.call_id,
+        &quot;output&quot;: json.dumps(dispatch(call.name, call.arguments)),
+    } for call in calls]
+    response = client.responses.create(
+        model=model, previous_response_id=response.id, input=results, tools=tools,
+    )</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
 <p class='ordered'>1. Напишите функции, которые модель должна вызывать.</p>
 <p class='ordered'>2. Определите JSON-схемы с описаниями и required-полями.</p>
 <p class='ordered'>3. Отправьте первый запрос с `tools` и намерением пользователя.</p>
-<p class='ordered'>4. Выполните возвращённые `tool_calls` и добавьте результаты с ID.</p>
+<p class='ordered'>4. Выполните только разрешённые `function_call` и верните результаты с исходным `call_id`.</p>
 <p class='ordered'>5. Циклите, пока модель не вернёт финальный текстовый ответ.</p>
 <p class='ordered'>6. Валидируйте аргументы; возвращайте структурированные ошибки.</p>
 <p class='ordered'>7. Добавьте guardrails для опасных действий.</p>
