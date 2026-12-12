@@ -51,7 +51,7 @@ def _check_track(path: Path, errors: list[str], catalog_skills: set[str] | None,
     for key in ("name", "icon", "tagline", "target"):
         if not isinstance(track[key], str) or not track[key]:
             _fail(path, "", f"{key} must be a non-empty string", local)
-    if track["status"] not in STATUSES:
+    if not isinstance(track["status"], str) or track["status"] not in STATUSES:
         _fail(path, "", f"status must be one of {sorted(STATUSES)}", local)
     for key in ("name_ru", "tagline_ru", "target_ru"):
         if key in track and (not isinstance(track[key], str) or not track[key]):
@@ -85,17 +85,18 @@ def _check_track(path: Path, errors: list[str], catalog_skills: set[str] | None,
         gates = stage.get("gates")
         if not isinstance(gates, list) or len(gates) < 3 or not all(isinstance(g, str) and g.strip() for g in gates):
             _fail(path, where, "gates must be >= 3 non-empty strings", errors)
-        if STUB in [str(g) for g in gates if isinstance(g, str)] and live:
+        if STUB in [str(g) for g in (gates if isinstance(gates, list) else []) if isinstance(g, str)] and live:
             _fail(path, where, f'live stage must not contain the "{STUB}" stub', errors)
 
         for key in ("gates_ru", "artifacts_ru"):
             val = stage.get(key)
             en_key = "gates" if key == "gates_ru" else "artifacts"
-            if val is not None:
+            en_value = stage.get(en_key)
+            if val is not None or live:
                 if not isinstance(val, list) or not val or not all(isinstance(x, str) and x.strip() for x in val):
                     _fail(path, where, f"{key} must be a non-empty array of strings", errors)
-                elif live and len(val) != len(stage.get(en_key, [])):
-                    _fail(path, where, f"{key} ({len(val)}) must mirror {en_key} ({len(stage.get(en_key, []))}) one-to-one", errors)
+                elif live and isinstance(en_value, list) and len(val) != len(en_value):
+                    _fail(path, where, f"{key} ({len(val)}) must mirror {en_key} ({len(en_value)}) one-to-one", errors)
 
         skills = stage.get("skills")
         if not isinstance(skills, list) or not skills or not all(isinstance(x, str) for x in skills):
@@ -110,6 +111,9 @@ def _check_track(path: Path, errors: list[str], catalog_skills: set[str] | None,
             _fail(path, where, "prompts must be a non-empty array of prompt slugs", errors)
         else:
             for slug in prompts:
+                if not SLUG_RE.fullmatch(slug):
+                    _fail(path, where, "prompt slug must match ^[a-z0-9-]+$", errors)
+                    continue
                 en_p = prompts_dir / f"{slug}.md"
                 ru_p = prompts_dir / f"{slug}.ru.md"
                 if not en_p.exists():
@@ -146,14 +150,22 @@ def validate_directory(
         errors.append(f"no conveyor files found in {conveyors_dir}")
         return errors
 
-    names: set[str] = set()
+    names: set[str] | None = None
     if catalog_path is not None and catalog_path.exists():
-        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-        names = {s["name"] for s in catalog["skills"]}
+        try:
+            catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+            skills = catalog.get("skills") if isinstance(catalog, dict) else None
+            if not isinstance(skills, list) or any(
+                not isinstance(skill, dict) or not isinstance(skill.get("name"), str) for skill in skills
+            ):
+                raise ValueError("expected skills with string names")
+            names = {skill["name"] for skill in skills}
+        except (OSError, ValueError) as exc:
+            return [f"{catalog_path.name}: invalid catalog: {exc}"]
 
     pdir = prompts_dir or (conveyors_dir.parent / "prompts")
     for path in paths:
-        _check_track(path, errors, names or None, pdir)
+        _check_track(path, errors, names, pdir)
     return errors
 
 

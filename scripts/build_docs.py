@@ -709,6 +709,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
         <a class="btn-primary shine" href="#catalog" data-i18n="browse">Browse skills ↓</a>
         <a class="btn-ghost" href="roadmaps.html"><span data-i18n="rm_t">IT Roadmaps</span> {rm_cta_pill()}</a>
         <a class="btn-ghost" href="guides.html"><span data-i18n="nav_guides">Guides</span> · {guides_n} maps →</a>
+        {'<a class="btn-ghost" href="skills/margins.html">In the Margins →</a>' if any(s["name"] == "margins" for s in skills) else ''}
         <a class="btn-primary shine" href="hire.html" data-i18n="hire_cta">Hire me →</a>
 <button class="btn-ghost" onclick="copyText('pip install agent-skills-library')">pip install agent-skills-library</button>
       </div>

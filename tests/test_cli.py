@@ -43,7 +43,7 @@ def _make_skill(root: Path, name: str, category: str, description: str = "A test
 class TestCliImport:
     def test_cli_group(self):
         names = sorted(cli.commands.keys())
-        assert set(names) == {"stats", "validate", "quality", "search", "catalog", "install", "stale", "conveyors"}
+        assert set(names) == {"stats", "validate", "quality", "search", "catalog", "install", "stale", "conveyors", "margins"}
 
     def test_cli_help(self):
         import subprocess

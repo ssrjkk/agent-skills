@@ -92,29 +92,31 @@ jobs:
       - name: Conveyor validation
         run: python scripts/validate_conveyors.py
 
-      - name: Roadmap tracks validation
-        run: python scripts/validate_roadmaps.py
-
-      - name: Conveyor validation
-        run: python scripts/validate_conveyors.py
-
-      - name: Roadmap tracks validation
-        run: python scripts/validate_roadmaps.py
-
-      - name: Conveyor validation
-        run: python scripts/validate_conveyors.py
-
       - name: Python code fences in skills are valid
         run: python scripts/check_python_fences.py
 
       - name: Run tests with coverage
-        run: python -m pytest tests/ -v --tb=short --cov=src/claude_skills --cov-report=term-missing
+        run: python -m pytest tests/ -v --tb=short --cov=src/claude_skills --cov-report=term-missing --cov-fail-under=90
+
+      - name: Verify In the Margins benchmark contract offline
+        run: |
+          python scripts/margins_benchmark.py --cases tests/margins_cases.json \
+            --output "${RUNNER_TEMP}/margins-fixture.json" --model fixture --client fixture \
+            --repeats 2 --seed 2026 --caveman-commit 35c0b3066f039a5e49f07faec2585270da15e37f --fixture
 
       - name: Verify package builds
         run: |
           pip install build
           python -m build
           twine check dist/*
+          install_dir="$(mktemp -d)"
+          pip install --no-deps --target "$install_dir/site" dist/*.whl
+          (
+            cd "$install_dir"
+            PYTHONPATH="$install_dir/site" python -m claude_skills.cli install margins --target "$install_dir/skills"
+            test -f "$install_dir/skills/ai/margins/SKILL.ru.md"
+            PYTHONPATH="$install_dir/site" "$install_dir/site/bin/margins" --help
+          )
 
       - name: Verify GitHub Action Docker image builds
         run: docker build -t claude-skills-action:test .
@@ -127,6 +129,18 @@ jobs:
 
       - name: npm catalog snapshot in sync
         run: python scripts/sync_npm.py --check
+
+      - name: Verify npm package installs a bundled bilingual skill
+        if: matrix.python-version == '3.12'
+        working-directory: npm
+        run: |
+          npm test
+          tmp="$(mktemp -d)"
+          npm pack --pack-destination "$tmp"
+          tar -xzf "$tmp"/*.tgz -C "$tmp"
+          HOME="$tmp" node "$tmp/package/bin/agent-skills.js" install margins
+          test -f "$tmp/.claude/skills/ai/margins/SKILL.md"
+          test -f "$tmp/.claude/skills/ai/margins/SKILL.ru.md"
 
       - name: Verify catalog consistency
         run: |

@@ -107,8 +107,8 @@ Frontmatter is strictly validated for cross-agent portability in CI
 
 | Metric | Value |
 |--------|-------|
-| Total skills | **120** |
-| Russian translations | **120 (100%)** |
+| Total skills | **121** |
+| Russian translations | **121 (100%)** |
 | Domains | **20** |
 | Quality gate | **90% minimum for every skill** ([CI](https://github.com/ssrjkk/agent-skills/actions/workflows/validate.yml)) |
 | Test coverage | **93%** (CI gate: `--cov-fail-under=90`) |
@@ -129,6 +129,7 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 | `ai` | `llm-evals` | Build evaluation suites for LLM applications: golden datasets, metrics, LLM-as-judge, regression gates, and CI integration. Use for trustworthy model behavior. |
 | `ai` | `llm-finetuning` | Fine-tunes open-source LLMs (Llama, Mistral, Qwen) using LoRA/QLoRA with HuggingFace and Unsloth. Use for domain-specific model adaptation. |
 | `ai` | `llm-guardrails` | Add safety guardrails to LLM apps: prompt injection defense, content filtering, PII protection, policy enforcement, and red-teaming. Use for safe production AI. |
+| `ai` | `margins` | Integrate and evaluate caller-side agent optimization without rewriting native cache prefixes; use for context budgets, recoverable logs, tool loops and paired usage measurement. |
 | `ai` | `mcp-servers` | Build Model Context Protocol servers and clients: tools, resources, prompts, transport, and secure agent integration. Use for connecting agents to external systems. |
 | `ai` | `mlops` | Operate machine learning in production: experiment tracking, pipelines, model registry, serving, monitoring, and CI/CD for ML. Use for ML lifecycle. |
 | `ai` | `multi-agent-orchestration` | Design and run multi-agent systems: orchestrator-worker, routing, handoffs, shared state, and coordination patterns. Use for complex agent teams. |
@@ -243,6 +244,8 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 | `security` | `secrets-management` | Manage secrets safely: vaults, rotation, environment variables, scanning, and least privilege. Use for protecting credentials and keys. |
 
 ## SDK
+
+[In the Margins SDK and CLI](docs/margins/README.md) · [Four-arm benchmark / Бенчмарк](docs/MARGINS-BENCHMARK.md)
 
 ### Python
 

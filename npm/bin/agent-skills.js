@@ -9,12 +9,10 @@ const path = require('path');
 const os = require('os');
 
 const CATALOG_PATH = path.join(__dirname, '..', 'skills_catalog.json');
-// The npm tarball ships the catalog, not every skill file; when the
-// skills/ directory is absent, fall back to a shallow clone of the repo.
-let SKILLS_SOURCE = path.join(__dirname, '..', 'skills');
-if (!fs.existsSync(SKILLS_SOURCE)) {
-  SKILLS_SOURCE = null;
-}
+const SKILLS_SOURCE = [
+  path.join(__dirname, '..', 'bundled-skills'),
+  path.join(__dirname, '..', '..', '.claude', 'skills'),
+].find((directory) => fs.existsSync(directory));
 
 function getTargetDir(agent) {
   const home = os.homedir();
@@ -56,6 +54,10 @@ function installSkill(name, agent = 'claude') {
     process.exit(1);
   }
 
+  if (!SKILLS_SOURCE) {
+    console.error('Error: Skill files are not bundled. Rebuild from the Agent Skills repository.');
+    process.exit(1);
+  }
   const sourceDir = path.join(SKILLS_SOURCE, skill.category, name);
   if (!fs.existsSync(sourceDir)) {
     console.error(`Error: Skill files not found at ${sourceDir}`);

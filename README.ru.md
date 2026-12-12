@@ -1,5 +1,7 @@
 # Agent Skills
 
+[«На полях»: SDK и CLI](docs/margins/README.ru.md) · [Four-arm benchmark / Бенчмарк](docs/MARGINS-BENCHMARK.md)
+
 > **Языки:** [English](README.md) · [Русский](README.ru.md)
 
 Библиотека из 120 двуязычных навыков в формате Agent Skills: английский `SKILL.md`

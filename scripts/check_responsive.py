@@ -33,6 +33,14 @@ def main() -> None:
                             "els => els.filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < 0 || r.right > innerWidth + 1); }).length"
                         )
                         assert outside == 0, f"{path} at {width}px: {outside} navigation controls outside viewport"
+                        if path == "skills/margins.html":
+                            assert page.locator('[data-slang-body="en"]').is_visible()
+                            page.locator('button[data-slang="ru"]').click()
+                            assert page.get_by_text("Сбои и восстановление", exact=True).is_visible()
+                            assert not page.locator('[data-slang-body="en"]').is_visible()
+                            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (path, width, "ru")
+                            page.locator('button[data-slang="en"]').click()
+                            assert page.locator('[data-slang-body="en"]').is_visible()
                         assert not errors, errors
                         print(f"{path}: width={width}, overflow={overflow}, outside_controls={outside}")
                     page.close()

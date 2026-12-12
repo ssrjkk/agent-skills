@@ -17,6 +17,7 @@ from colorama import Fore, Style  # type: ignore[import-untyped]
 
 from claude_skills import ensure_utf8_console
 from claude_skills.catalog import CatalogBuilder, canonical_skill_path
+from claude_skills.margins.cli import margins_cli
 from claude_skills.models import QualityScore, SkillFile, ValidationResult, parse_frontmatter
 from claude_skills.quality import QualityAnalyzer, QualityReport
 from claude_skills.validator import ValidationPipeline
@@ -319,9 +320,13 @@ def install(name: str, target: str | None, dir: str | None) -> None:
     if dir:
         source_base = Path(dir)
     else:
-        source_base = Path(__file__).resolve().parent.parent.parent / ".claude" / "skills"
-        if not source_base.is_dir():  # pragma: no cover - bundled library always present in this repo
-            source_base = Path.cwd() / ".claude" / "skills"
+        package_dir = Path(__file__).resolve().parent
+        candidates = (
+            package_dir / "_bundled_skills",
+            package_dir.parent.parent / ".claude" / "skills",
+            Path.cwd() / ".claude" / "skills",
+        )
+        source_base = next((path for path in candidates if path.is_dir()), candidates[-1])
 
     found = None
     for sk in sorted(source_base.rglob("SKILL.md")):
@@ -468,6 +473,9 @@ def conveyors_command(root_dir: str, stage: str | None, as_json: bool) -> None:
             click.echo(f"  prompts: {', '.join(st['prompts'])}")
             click.echo(f"  artifacts: {'; '.join(st['artifacts'])}")
     click.echo("")
+
+
+cli.add_command(margins_cli)
 
 
 if __name__ == '__main__':  # pragma: no cover
