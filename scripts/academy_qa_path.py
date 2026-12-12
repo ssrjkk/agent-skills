@@ -38,6 +38,7 @@ def shell(atlas: dict, lang: str, slug: str, copy: dict, fragment: str, script: 
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{escape(copy['intro'])}">
   <meta name="theme-color" content="#080b10">
+  <link rel="icon" href="academy-icon.svg" type="image/svg+xml">
   <title>{escape(copy['title'])} · Agent Skills Academy</title>
   <link rel="canonical" href="{BASE}{slug}{tail}.html">
   <link rel="alternate" hreflang="{lang}" href="{BASE}{slug}{tail}.html">

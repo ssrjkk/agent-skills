@@ -505,12 +505,17 @@ def page_head(
     css_path: str = "../style.css",
     nav_index: str = "../index.html",
     lang_attr: str = "en",
+    system_fonts: bool = False,
 ) -> str:
     root = "" if nav_index == "index.html" else "../"
     roadmaps_href = f"{root}roadmaps.html"
     guides_href = f"{root}guides.html"
     hire_href = f"{root}hire.html"
     conveyors_href = f"{root}conveyors.html"
+    fonts = "" if system_fonts else """  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">"""
+    initial_hire = "Hire me" if system_fonts else "Hire"
     return f"""<!DOCTYPE html>
 <html lang="{lang_attr}">
 <head>
@@ -534,13 +539,11 @@ def page_head(
   <meta name="twitter:image" content="{REPO}/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="{BASE}feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+{fonts}
   <link rel="stylesheet" href="{css_path}">
   {extra}
 </head>
-<body data-theme="dark">
+<body data-theme="dark"{" class=\"catalog-system-fonts\"" if system_fonts else ""}>
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
   <a class="skip-link" href="{nav_index}#catalog" data-i18n="skip">Skip to catalog</a>
   <nav class="nav">
@@ -551,7 +554,7 @@ def page_head(
         <a class="nav-link nav-hot" href="{roadmaps_href}"><span data-i18n="nav_roadmaps">Roadmaps</span>{rm_nav_dot()}</a>
         <a class="nav-link" href="{guides_href}" data-i18n="nav_guides">Guides</a>
         <a class="nav-link" href="{conveyors_href}" data-i18n="nav_conveyors">Conveyors</a>
-        <a class="nav-link nav-hot" href="{hire_href}" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link nav-hot" href="{hire_href}" data-i18n="nav_hire">{initial_hire}</a>
         <a class="nav-link" href="{nav_index}#stats" data-i18n="nav_stats">Stats</a>
         <a class="nav-link" href="{nav_index}#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
         <a class="nav-link" href="{REPO}">GitHub</a>
@@ -704,6 +707,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
         '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Agent Skills Library","url":"' + BASE + '"}</script>',
         css_path="style.css",
         nav_index="index.html",
+        system_fonts=True,
     ) + f"""
     <header class="hero reveal in">
       <div class="hero-badge pulse">● Universal Agent Skills Format · EN + RU</div>
@@ -1072,7 +1076,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     });
   }
   </script>
-  <script src="site.js"></script>
+  <script src="site.js" defer></script>
   </div>
 </body>
 </html>"""
@@ -1374,6 +1378,7 @@ body{
     radial-gradient(700px 500px at 15% -10%,rgba(125,255,74,.06),transparent 60%),
     radial-gradient(800px 500px at 90% 0%,rgba(0,255,209,.05),transparent 60%);
 }
+.catalog-system-fonts{--font:ui-monospace,Consolas,"Liberation Mono",monospace;--mono:var(--font);--reading:system-ui,sans-serif}
 .nav{position:sticky;top:0;z-index:50;background:rgba(11,15,10,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
 .nav-inner{max-width:1180px;margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
 .nav-brand{display:flex;flex:0 0 auto;align-items:center;gap:.6rem;text-decoration:none;color:var(--text)}

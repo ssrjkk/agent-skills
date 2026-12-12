@@ -98,6 +98,7 @@ def render(atlas: dict, lang: str, tracks: list[dict], rows: list[dict]) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{tr('intro')}">
   <meta name="theme-color" content="#080b10">
+  <link rel="icon" href="academy-icon.svg" type="image/svg+xml">
   <title>{tr('title')} · Agent Skills Academy</title>
   <link rel="canonical" href="{BASE}library{tail}.html">
   <link rel="alternate" hreflang="{lang}" href="{BASE}library{tail}.html">

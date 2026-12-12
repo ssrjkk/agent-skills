@@ -95,6 +95,7 @@ def atlas_html(atlas: dict, lang: str, case_id: str, version: int, api_id: str, 
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{tr('intro')}">
   <meta name="theme-color" content="#080b10">
+  <link rel="icon" href="academy-icon.svg" type="image/svg+xml">
   <title>Agent Skills Academy · {tr('map')}</title>
   <link rel="canonical" href="{BASE}index{tail}.html">
   <link rel="alternate" hreflang="{lang}" href="{BASE}index{tail}.html">

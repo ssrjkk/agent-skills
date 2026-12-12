@@ -76,6 +76,7 @@ def render(course: dict, lang: str, atlas: dict) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{text('intro')}">
   <meta name="theme-color" content="#101410">
+  <link rel="icon" href="academy-icon.svg" type="image/svg+xml">
   <title>{text('title')} · Agent Skills Academy</title>
   <link rel="canonical" href="{BASE}academy/{link}">
   <link rel="alternate" hreflang="{lang}" href="{BASE}academy/{link}">
@@ -157,6 +158,7 @@ def build_api_practice(destination: Path, source: Path, course: dict, atlas: dic
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{d['intro']}">
   <meta name="theme-color" content="#101410">
+  <link rel="icon" href="academy-icon.svg" type="image/svg+xml">
   <title>{d['title']} · Agent Skills Academy</title>
   <link rel="canonical" href="{BASE}academy/qa-api{suffix}.html">
   <link rel="alternate" hreflang="{lang}" href="{BASE}academy/qa-api{suffix}.html">
@@ -214,7 +216,7 @@ def build_academy(output: Path, source: Path = ROOT) -> bool:
     for lang in LANGUAGES:
         filename = "qa.html" if lang == "en" else "qa.ru.html"
         (dest / filename).write_text(render(course, lang, atlas), encoding="utf-8")
-    for asset in ("academy.css", "academy.js", "academy-home.js"):
+    for asset in ("academy.css", "academy.js", "academy-home.js", "academy-icon.svg"):
         shutil.copyfile(source / "assets" / asset, dest / asset)
     api_id, api_version = build_api_practice(dest, source, course, atlas)
     third_key = build_qa_path(dest, source, atlas, f"{course['id']}-v{course['version']}", f"{api_id}-v{api_version}")
