@@ -3,6 +3,7 @@
 from pathlib import Path
 from typing import Any
 
+import pytest
 import yaml
 
 from tests.load_scripts import load_script
@@ -59,20 +60,65 @@ def test_generated_body_uses_system_fonts_only_on_catalog() -> None:
 
 
 def test_pypi_cannot_publish_unverified_artifacts_or_skip_existing_version() -> None:
-    job = workflows("pypi.yml")["publish"]
-    steps = job["steps"]
-    assert steps[0]["with"]["persist-credentials"] is False
-    checks = {step["name"]: (i, step) for i, step in enumerate(steps) if "name" in step}
+    jobs = workflows("pypi.yml")
+    source = (ROOT / ".github/workflows/pypi.yml").read_text("utf-8")
+    config = yaml.safe_load(source)
+    assert set(config[True]) == {"workflow_dispatch"}
+    assert config[True]["workflow_dispatch"]["inputs"]["publish"]["default"] is False
+    build, publish = jobs["build"], jobs["publish"]
+    assert build["permissions"] == {"contents": "read", "actions": "read"}
+    assert build["steps"][0]["with"]["persist-credentials"] is False
+    assert "refs/heads/main" in build["if"]
+    assert publish["needs"] == "build" and publish["environment"] == "pypi"
+    assert publish["permissions"] == {"id-token": "write"}
+    assert "inputs.publish" in publish["if"] and "vars.PUBLISH_TO_PYPI" in publish["if"]
+    assert "PYPI_API_TOKEN" not in source
+    checks = {step["name"]: (i, step) for i, step in enumerate(build["steps"]) if "name" in step}
     version_index, tag = checks["Require tag to match the package version"]
+    gate_index, gate = checks["Require green Validate and CodeQL for this main commit"]
     build_index, _ = checks["Build package"]
     smoke_index, test = checks["Test the wheel and sdist outside the checkout"]
-    publish_index, upload = checks["Publish to PyPI"]
-    assert version_index < build_index < smoke_index < publish_index
-    assert 'os.environ.get("GITHUB_REF_NAME") != expected' in tag["run"]
+    artifact_index, uploader = checks["Upload tested distribution"]
+    assert version_index < gate_index < build_index < smoke_index < artifact_index
+    assert 'os.environ["RELEASE_TAG"] != expected' in tag["run"]
+    assert 'test "$tagged" = "$GITHUB_SHA"' in tag["run"]
+    assert 'test "$main_sha" = "$GITHUB_SHA"' in gate["run"]
+    assert "release_ci_gate.py" in gate["run"] and "validate.yml codeql.yml" in gate["run"]
     assert "pyproject.toml" in tag["run"]
     assert 'dist/*.whl' in test["run"] and 'dist/*.tar.gz' in test["run"]
     assert 'skills/ai/margins/SKILL.ru.md' in test["run"]
-    assert not upload["with"].get("skip-existing", False)
+    assert uploader["with"]["name"] == publish["steps"][0]["with"]["name"]
+    assert "sha256sum --check --strict" in publish["steps"][1]["run"]
+    assert "with" not in publish["steps"][-1]
+
+
+def test_ci_gate_rejects_unrelated_and_rerun_status() -> None:
+    gate = load_script("release_ci_gate.py").require_success
+    sha = "a" * 40
+    passed = {
+        "id": 11, "run_number": 2, "run_attempt": 1, "path": ".github/workflows/validate.yml",
+        "event": "push", "head_branch": "main", "head_sha": sha,
+        "status": "completed", "conclusion": "success",
+    }
+    assert gate({"workflow_runs": [passed]}, "validate.yml", sha) == 11
+    for changes in (
+        {"head_sha": "b" * 40}, {"event": "pull_request"}, {"head_branch": "other"},
+        {"path": ".github/workflows/other.yml"}, {"run_attempt": None}, {"conclusion": "cancelled"},
+    ):
+        with pytest.raises(ValueError):
+            gate({"workflow_runs": [{**passed, **changes}]}, "validate.yml", sha)
+    rerun = {**passed, "run_attempt": 2, "status": "in_progress", "conclusion": None}
+    with pytest.raises(ValueError):
+        gate({"workflow_runs": [passed, rerun]}, "validate.yml", sha)
+
+
+def test_npm_source_tarball_is_not_publishable_under_the_colliding_name() -> None:
+    import json
+
+    package = json.loads((ROOT / "npm/package.json").read_text("utf-8"))
+    assert package["private"] is True
+    assert "postinstall" not in package["scripts"]
+    assert "agent-skills" in package["bin"]
 
 
 def test_catalog_default_is_sorted_without_client_and_roadmaps_are_not_inline() -> None:

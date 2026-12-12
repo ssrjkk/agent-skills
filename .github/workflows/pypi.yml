@@ -1,22 +1,38 @@
-name: Publish to PyPI
+name: Prepare or publish to PyPI
 
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Existing version tag, for example v4.1.2"
+        required: true
+        type: string
+      publish:
+        description: "Publish tested artifacts using the protected PyPI environment"
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
 
+concurrency:
+  group: agent-skills-pypi-release
+  cancel-in-progress: false
+
 jobs:
-  publish:
+  build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    if: startsWith(github.ref, 'refs/tags/v') && vars.PUBLISH_TO_PYPI == 'true'
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
@@ -24,21 +40,38 @@ jobs:
           python-version: "3.12"
 
       - name: Require tag to match the package version
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
+          set -euo pipefail
           python - <<'PYTAG'
-          import os, tomllib
+          import os, re, tomllib
           from pathlib import Path
 
           version = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
           expected = f"v{version}"
-          if os.environ.get("GITHUB_REF_NAME") != expected:
-              raise SystemExit(f"Release tag must match pyproject.toml: expected {expected}")
+          if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", expected) or os.environ["RELEASE_TAG"] != expected:
+              raise SystemExit(f"Release tag must match the stable pyproject.toml version: expected {expected}")
           PYTAG
+          tagged="$(git rev-parse --verify "refs/tags/${RELEASE_TAG}^{commit}")"
+          test "$tagged" = "$GITHUB_SHA"
+
+      - name: Require green Validate and CodeQL for this main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          main_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          test "$main_sha" = "$GITHUB_SHA"
+          for workflow in validate.yml codeql.yml; do
+            result="$RUNNER_TEMP/release-${workflow}.json"
+            gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs" \
+              -f head_sha="$GITHUB_SHA" -f branch=main -f event=push -F per_page=20 > "$result"
+            python scripts/release_ci_gate.py "$workflow" "$GITHUB_SHA" "$result"
+          done
 
       - name: Install build tools
-        run: |
-          pip install --upgrade pip
-          pip install build twine
+        run: python -m pip install build twine
 
       - name: Build package
         run: python -m build
@@ -64,7 +97,40 @@ jobs:
             rm -rf "$tmp"
           done
 
+      - name: Record tested artifact hashes
+        working-directory: dist
+        run: sha256sum -- *.whl *.tar.gz > SHA256SUMS
+
+      - name: Upload tested distribution
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: tested-pypi-distribution
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    if: github.ref == 'refs/heads/main' && inputs.publish && vars.PUBLISH_TO_PYPI == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - name: Download tested distribution
+        uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: tested-pypi-distribution
+          path: dist
+
+      - name: Verify downloaded artifact hashes
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          sha256sum --check --strict SHA256SUMS
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 3
+          rm -- SHA256SUMS
+
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
-        with:
-          password: ${{ secrets.PYPI_API_TOKEN }}

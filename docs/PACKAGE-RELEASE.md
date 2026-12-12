@@ -1,0 +1,19 @@
+# Package release runbook / Выпуск пакетов
+
+The site, source tarballs and public registries are separate. A successful Pages deployment does not publish a package. Do not replace or describe an existing version as a new release.
+
+## Before activating publishing
+
+1. Confirm the owner-controlled npm scope; the unscoped name is occupied by another project. The checkout npm package is intentionally marked private, but a locally packed tarball remains installable. Rename the package and update import examples after ownership is confirmed. Keep the `agent-skills` executable.
+2. In GitHub, configure environment `pypi` with only branch `main` allowed, required reviewers, no self-review or admin bypass where supported. Recheck protection against the repository's plan; if these controls cannot be enforced, leave publishing disabled.
+3. In [PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/adding-a-publisher/), configure the existing project for GitHub `ssrjkk/agent-skills`, workflow `pypi.yml`, environment `pypi`. No API token is passed. Remove obsolete stored release tokens only under the owner's credential-rotation process.
+4. After the release checklist is satisfied, choose an unused version, update version metadata, and wait for exact-main Validate & Deploy and CodeQL. An authorized maintainer creates its matching tag on that exact commit. Dispatch **Prepare or publish to PyPI** on `main` with the tag and `publish=false` to build and test without requesting registry credentials.
+5. Only after the protected configuration is verified, enable `PUBLISH_TO_PYPI` and explicitly dispatch with `publish=true`. The job verifies latest exact-main push workflows, builds and tests both distributions, transfers the checked files with SHA-256, then asks the protected environment to publish via OIDC. A tag alone is not a publish event.
+6. Install from the actual public registry in a clean environment and verify bundled languages and the Margins entry point. Publish an official GitHub Release only after the requested public artifacts are verified; this workflow does not create GitHub releases.
+
+## Кратко по-русски
+
+- Сайт, локальные сборки и реестры выпускаются отдельно. Одноимённый пакет npm принадлежит другому проекту: не публикуйте под этим именем. Локальный архив можно собрать через `npm pack` в каталоге `npm`.
+- Окружение `pypi` должно разрешать только `main`, требовать проверяющего и не позволять автору подтверждать свой запуск. На PyPI задайте доверенного издателя для `ssrjkk/agent-skills`, `pypi.yml`, окружения `pypi`. Пока это не подтверждено, оставьте публикацию выключенной.
+- Сначала новый номер версии, обе успешные проверки точного коммита и тег на нём. Затем ручной пробный запуск с `publish=false`. Только после проверки и разрешения включайте `PUBLISH_TO_PYPI` и запускайте отдельно с `publish=true`. Сам тег больше ничего не публикует.
+- Проверяйте установку именно из публичных реестров перед созданием GitHub Release. На данный момент этот документ не подтверждает наличие настроенного OIDC или новой опубликованной версии.
