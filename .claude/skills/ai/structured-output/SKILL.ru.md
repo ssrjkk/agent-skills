@@ -7,6 +7,7 @@ models: [sonnet, opus]
 version: "1.0"
 language: ru
 original: structured-output
+updated: 2026-12-12
 author: ssrjkk
 ---
 # Structured Output (Структурированный вывод)
@@ -41,9 +42,9 @@ pip install openai pydantic jsonschema
 
 ### Валидация и восстановление
 - Валидируйте каждый ответ по схеме
-- При ошибке — повторный промпт с сообщением об ошибке
-- Ограничьте retries; фолбэк на запись по умолчанию
-- Логируйте битые ответы для настройки промпта
+- Возвращайте явную ошибку вместо выдуманных записей
+- Ограничивайте повторы временных сбоев; не повторяйте отказы
+- Записывайте категорию ошибки, а не исходный ответ
 
 ## Зависимости
 ```bash
@@ -55,7 +56,7 @@ pip install openai pydantic jsonschema
 import json
 import os
 import openai
-from jsonschema import validate, ValidationError
+from jsonschema import validate
 
 client = openai.OpenAI()
 
@@ -70,26 +71,38 @@ SCHEMA = {
     "additionalProperties": False,
 }
 
+class ModelRefusal(RuntimeError):
+    pass
+
+
+class IncompleteResponse(RuntimeError):
+    pass
+
+
+def read_json_object(response) -> dict:
+    if not response.choices:
+        raise IncompleteResponse("No completion choices")
+    choice = response.choices[0]
+    if choice.message.refusal:
+        raise ModelRefusal("The model refused the request")
+    if choice.finish_reason != "stop" or not choice.message.content:
+        raise IncompleteResponse(f"Unusable completion: {choice.finish_reason}")
+    value = json.loads(choice.message.content)
+    if not isinstance(value, dict):
+        raise ValueError("Expected a JSON object")
+    validate(instance=value, schema=SCHEMA)
+    return value
+
+
 def extract(text: str) -> dict:
     resp = client.chat.completions.create(
         model=os.getenv("OPENAI_MODEL", "gpt-6.2-sol"),
         messages=[{"role": "user", "content": f"Extract from: {text}"}],
         response_format={"type": "json_schema", "json_schema": {"name": "person", "strict": True, "schema": SCHEMA}},
     )
-    return json.loads(resp.choices[0].message.content)
+    return read_json_object(resp)
 ```
-```python
-# Валидация и восстановление при фейле
-def safe_extract(text: str, retries: int = 2) -> dict:
-    for attempt in range(retries):
-        raw = extract(text)
-        try:
-            validate(instance=raw, schema=SCHEMA)
-            return raw
-        except ValidationError as e:
-            print(f"retry {attempt}: {e.message}")
-    return {"name": "unknown", "age": 0}
-```
+Отказ и фильтрация не являются ошибкой JSON. Не повторяйте их автоматически. При обрезанном ответе отдельно проверьте лимит вывода и не передавайте частичные данные дальше. Не подставляйте выдуманную запись вместо ошибки.
 ```python
 # Извлечение через Pydantic
 from pydantic import BaseModel, Field
@@ -101,11 +114,14 @@ class Person(BaseModel):
 
 resp = client.chat.completions.parse(
     model=os.getenv("OPENAI_MODEL", "gpt-6.2-sol"),
-    messages=[{"role": "user", "content": "Alice is 30, email a@b.com"}],
+    messages=[{"role": "user", "content": "The sample person is 30, email learner@example.test"}],
     response_format=Person,
 )
-parsed = resp.choices[0].message.parsed
-if parsed is None:
+choice = resp.choices[0]
+if choice.message.refusal:
+    raise ModelRefusal("The model refused the request")
+parsed = choice.message.parsed
+if choice.finish_reason != "stop" or parsed is None:
     raise ValueError("No structured response returned")
 print(parsed.model_dump())
 ```
@@ -120,23 +136,23 @@ def extract_json_mode(text: str) -> dict:
         ],
         response_format={"type": "json_object"},
     )
-    return json.loads(resp.choices[0].message.content)
+    return read_json_object(resp)
 ```
 
 ## Пошаговое руководство
 1. Определите точную форму вывода как JSON Schema.
 2. Выберите строжайший режим провайдера (schema > json_object > few-shot).
 3. Реализуйте извлечение со схемой.
-4. Валидируйте каждый ответ; при несовпадении — повторный промпт с ошибкой.
-5. Добавьте лимиты retries и безопасные дефолты.
-6. Логируйте фейлы для улучшения промпта или схемы.
+4. Проверьте, завершён ли ответ и нет ли отказа. Затем разберите JSON и проверьте схему.
+5. Ограничьте повторы временных сбоев, а невалидные ответы отклоняйте.
+6. Логируйте категории ошибок без содержимого запросов и ответов.
 7. Добавьте тесты на реалистичные вводы, включая edge cases.
 8. Версионируйте схемы и мониторьте дрейф.
 
 ## Валидация
 1. Весь вывод парсится как валидный JSON
 2. Каждый вывод удовлетворяет схеме (программная проверка)
-3. Невалидные вводы всё равно дают schema-conforming записи
+3. Невалидный ввод даёт явную ошибку, а не выдуманную запись
 4. Восстановление через retry работает без бесконечных циклов
 5. Изменения контракта версионируются
 

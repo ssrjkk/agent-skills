@@ -62,7 +62,7 @@
           <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>127</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>140</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -89,14 +89,19 @@ question = &quot;Summarize the support policy for returns.&quot;
 resp = client.responses.create(
     model=model,
     input=[
-        {&quot;role&quot;: &quot;developer&quot;, &quot;content&quot;: stable_prefix},
+        {&quot;role&quot;: &quot;developer&quot;, &quot;content&quot;: [{
+            &quot;type&quot;: &quot;input_text&quot;, &quot;text&quot;: stable_prefix,
+            &quot;prompt_cache_breakpoint&quot;: {&quot;mode&quot;: &quot;explicit&quot;},
+        }]},
         {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question},
     ],
     prompt_cache_key=&quot;support-workflow-v1&quot;,
-    prompt_cache_options={&quot;mode&quot;: &quot;implicit&quot;, &quot;ttl&quot;: &quot;30m&quot;},
+    prompt_cache_options={&quot;mode&quot;: &quot;explicit&quot;, &quot;ttl&quot;: &quot;30m&quot;},
 )
 details = getattr(resp.usage, &quot;input_tokens_details&quot;, None)
-print(&quot;cached input:&quot;, getattr(details, &quot;cached_tokens&quot;, 0))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(&quot;cache reads:&quot;, getattr(details, &quot;cached_tokens&quot;, None))
+print(&quot;cache writes:&quot;, getattr(details, &quot;cache_write_tokens&quot;, None))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The explicit breakpoint leaves the current question outside this request’s cache write. It does not change the provider’s data-retention policy. Compare cold and repeated requests with identical settings, separating uncached input, cache reads, writes by TTL and output. If a count or price is unavailable, do not claim savings.</p>
 <h2>When to Use</h2>
 <ul>
 <li>Chat with long system prompts or tool definitions</li>
@@ -154,9 +159,15 @@ def ask(question: str, stable_prompt: str) -&gt; str:
     return &quot;&quot;.join(block.text for block in resp.content if block.type == &quot;text&quot;)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>def summarize_openai_cache(usage) -&gt; dict:
     details = getattr(usage, &quot;input_tokens_details&quot;, None)
-    cached = getattr(details, &quot;cached_tokens&quot;, 0) or 0
-    total = getattr(usage, &quot;input_tokens&quot;, 0) or 0
-    return {&quot;cached&quot;: cached, &quot;total&quot;: total, &quot;hit_fraction&quot;: cached / total if total else 0}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    read = getattr(details, &quot;cached_tokens&quot;, None)
+    written = getattr(details, &quot;cache_write_tokens&quot;, None)
+    total = getattr(usage, &quot;input_tokens&quot;, None)
+    return {
+        &quot;input_tokens&quot;: total,
+        &quot;cache_read_tokens&quot;: read,
+        &quot;cache_write_tokens&quot;: written,
+        &quot;hit_fraction&quot;: read / total if read is not None and total else None,
+    }</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <p class='ordered'>1. Identify the stable prefix in your prompts (system, tools, static).</p>
 <p class='ordered'>2. Move dynamic content to the end of the context.</p>
@@ -194,14 +205,19 @@ question = &quot;Summarize the support policy for returns.&quot;
 resp = client.responses.create(
     model=model,
     input=[
-        {&quot;role&quot;: &quot;developer&quot;, &quot;content&quot;: stable_prefix},
+        {&quot;role&quot;: &quot;developer&quot;, &quot;content&quot;: [{
+            &quot;type&quot;: &quot;input_text&quot;, &quot;text&quot;: stable_prefix,
+            &quot;prompt_cache_breakpoint&quot;: {&quot;mode&quot;: &quot;explicit&quot;},
+        }]},
         {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question},
     ],
     prompt_cache_key=&quot;support-workflow-v1&quot;,
-    prompt_cache_options={&quot;mode&quot;: &quot;implicit&quot;, &quot;ttl&quot;: &quot;30m&quot;},
+    prompt_cache_options={&quot;mode&quot;: &quot;explicit&quot;, &quot;ttl&quot;: &quot;30m&quot;},
 )
 details = getattr(resp.usage, &quot;input_tokens_details&quot;, None)
-print(&quot;cached input:&quot;, getattr(details, &quot;cached_tokens&quot;, 0))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(&quot;cache reads:&quot;, getattr(details, &quot;cached_tokens&quot;, None))
+print(&quot;cache writes:&quot;, getattr(details, &quot;cache_write_tokens&quot;, None))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Явная граница оставляет текущий вопрос вне записи в кеш для этого запроса. Это не гарантия отсутствия хранения у провайдера. Сравнивайте холодные и повторные вызовы при одинаковых настройках: отдельно учитывайте обычный ввод, чтение, запись по TTL и вывод. Если поле или тариф неизвестны, экономию не заявляйте.</p>
 <h2>Когда использовать</h2>
 <ul>
 <li>Чат с длинными system-промптами или определениями tools</li>
@@ -259,9 +275,15 @@ def ask(question: str, stable_prompt: str) -&gt; str:
     return &quot;&quot;.join(block.text for block in resp.content if block.type == &quot;text&quot;)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>def summarize_openai_cache(usage) -&gt; dict:
     details = getattr(usage, &quot;input_tokens_details&quot;, None)
-    cached = getattr(details, &quot;cached_tokens&quot;, 0) or 0
-    total = getattr(usage, &quot;input_tokens&quot;, 0) or 0
-    return {&quot;cached&quot;: cached, &quot;total&quot;: total, &quot;hit_fraction&quot;: cached / total if total else 0}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    read = getattr(details, &quot;cached_tokens&quot;, None)
+    written = getattr(details, &quot;cache_write_tokens&quot;, None)
+    total = getattr(usage, &quot;input_tokens&quot;, None)
+    return {
+        &quot;input_tokens&quot;: total,
+        &quot;cache_read_tokens&quot;: read,
+        &quot;cache_write_tokens&quot;: written,
+        &quot;hit_fraction&quot;: read / total if read is not None and total else None,
+    }</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
 <p class='ordered'>1. Найдите стабильный префикс в промптах (system, tools, статика).</p>
 <p class='ordered'>2. Переместите динамический контент в конец контекста.</p>

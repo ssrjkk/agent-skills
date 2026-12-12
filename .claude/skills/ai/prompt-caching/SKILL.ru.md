@@ -7,6 +7,7 @@ models: [sonnet, opus]
 version: "1.0"
 language: ru
 original: prompt-caching
+updated: 2026-12-12
 author: ssrjkk
 ---
 # Prompt Caching (Кэширование промптов)
@@ -27,15 +28,21 @@ question = "Summarize the support policy for returns."
 resp = client.responses.create(
     model=model,
     input=[
-        {"role": "developer", "content": stable_prefix},
+        {"role": "developer", "content": [{
+            "type": "input_text", "text": stable_prefix,
+            "prompt_cache_breakpoint": {"mode": "explicit"},
+        }]},
         {"role": "user", "content": question},
     ],
     prompt_cache_key="support-workflow-v1",
-    prompt_cache_options={"mode": "implicit", "ttl": "30m"},
+    prompt_cache_options={"mode": "explicit", "ttl": "30m"},
 )
 details = getattr(resp.usage, "input_tokens_details", None)
-print("cached input:", getattr(details, "cached_tokens", 0))
+print("cache reads:", getattr(details, "cached_tokens", None))
+print("cache writes:", getattr(details, "cache_write_tokens", None))
 ```
+
+Явная граница оставляет текущий вопрос вне записи в кеш для этого запроса. Это не гарантия отсутствия хранения у провайдера. Сравнивайте холодные и повторные вызовы при одинаковых настройках: отдельно учитывайте обычный ввод, чтение, запись по TTL и вывод. Если поле или тариф неизвестны, экономию не заявляйте.
 
 ## Когда использовать
 - Чат с длинными system-промптами или определениями tools
@@ -99,9 +106,15 @@ def ask(question: str, stable_prompt: str) -> str:
 ```python
 def summarize_openai_cache(usage) -> dict:
     details = getattr(usage, "input_tokens_details", None)
-    cached = getattr(details, "cached_tokens", 0) or 0
-    total = getattr(usage, "input_tokens", 0) or 0
-    return {"cached": cached, "total": total, "hit_fraction": cached / total if total else 0}
+    read = getattr(details, "cached_tokens", None)
+    written = getattr(details, "cache_write_tokens", None)
+    total = getattr(usage, "input_tokens", None)
+    return {
+        "input_tokens": total,
+        "cache_read_tokens": read,
+        "cache_write_tokens": written,
+        "hit_fraction": read / total if read is not None and total else None,
+    }
 ```
 
 ## Пошаговое руководство
