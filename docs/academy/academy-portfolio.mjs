@@ -5,7 +5,7 @@ const object = value => value !== null && typeof value === "object" && !Array.is
 const integer = (value, min = 0, max = 10000) => Number.isSafeInteger(value) && value >= min && value <= max;
 const QUALIX = "4b095ef1109e707256c86a305596e746330f2725";
 const WEB3 = ["first_seen", "after_fork", "seen_again", "threshold_reached", "foreign_chain"];
-const ORDER = ["qa", "qualix", "ml", "web3"];
+const ORDER = ["qa", "qualix", "ml", "ml-threshold", "web3"];
 
 function accuracy(metrics, total) {
   const fields = ["true_positive", "true_negative", "false_positive", "false_negative"];
@@ -54,6 +54,22 @@ export function summarize(report) {
     if (report.passed !== (passed === checks.length)) throw new Error("Inconsistent Web3 outcome");
     return {id: "web3", passed, total: checks.length};
   }
+  if (report.lab === "ml-decision-threshold" && report.version === 1) {
+    function checkedRow(row) {
+      const fields = ["true_positive", "true_negative", "false_positive", "false_negative"];
+      if (!object(row) || !fields.every(key => integer(row[key], 0, 10)) ||
+          fields.reduce((sum, key) => sum + row[key], 0) !== 10 ||
+          row.reviews !== row.true_positive + row.false_positive ||
+          row.cost !== 4 * row.false_negative + row.false_positive) throw new Error("Invalid threshold metrics");
+      return row;
+    }
+    const chosen = checkedRow(report.holdout), baseline = checkedRow(report.baseline);
+    if (![40, 50, 60, 70, 80].includes(report.chosen_threshold) || chosen.threshold !== report.chosen_threshold ||
+        baseline.threshold !== 70 || report.review_budget !== 5 ||
+        report.holdout_budget_met !== (chosen.reviews <= 5)) throw new Error("Invalid threshold result");
+    return {id: "ml-threshold", threshold: chosen.threshold, reviews: chosen.reviews,
+      budget: 5, cost: chosen.cost, baselineCost: baseline.cost};
+  }
   if (report.lab === "ml-evaluation-leakage" && report.version === 1) {
     if (!Number.isSafeInteger(report.split_seed) || !integer(report.test_count, 1) ||
         report.valid_demo?.feature !== "queue_busy" || report.valid_demo?.available_at_dispatch !== true ||
@@ -74,6 +90,7 @@ function labels(ru) {
     qa: ru ? "QA: жизненный цикл заказа" : "QA: order lifecycle",
     qualix: ru ? "Qualix: контракт API" : "Qualix: API contract",
     ml: ru ? "ML: утечка данных" : "ML: data leakage",
+    "ml-threshold": ru ? "ML: порог решения" : "ML: decision threshold",
     web3: ru ? "Web3: квитанции и финальность" : "Web3: receipts and finality"
   };
 }
@@ -85,6 +102,9 @@ export function line(row, ru) {
   if (row.id === "ml") return ru
     ? `seed ${row.seed}, ${row.total} примеров: база ${pct(row.baseline)}, допустимый признак ${pct(row.valid)}, утечка ${pct(row.leaked)} (невалидный результат)`
     : `seed ${row.seed}, ${row.total} samples: baseline ${pct(row.baseline)}, valid feature ${pct(row.valid)}, leakage ${pct(row.leaked)} (invalid result)`;
+  if (row.id === "ml-threshold") return ru
+    ? `порог ${row.threshold}: ${row.reviews} проверок при лимите ${row.budget}, цена ${row.cost} против ${row.baselineCost} у базового порога`
+    : `threshold ${row.threshold}: ${row.reviews} reviews with a budget of ${row.budget}, cost ${row.cost} vs baseline ${row.baselineCost}`;
   if (row.id === "qualix") return row.passed
     ? (ru ? "контракт пройден" : "contract passed")
     : (ru ? `нарушений: ${row.errors}` : `violations: ${row.errors}`);

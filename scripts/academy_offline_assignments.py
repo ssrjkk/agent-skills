@@ -38,6 +38,10 @@ def build_offline_assignment(
         tail = suffix(lang)
         alt = "ru" if lang == "en" else "en"
         file = f"{slug}{tail}.html"
+        next_step = ""
+        if slug == "ml-evaluation-lab":
+            label = "Дальше: итоговый ML-проект" if lang == "ru" else "Next: ML capstone"
+            next_step = f'<p><a href="ml-threshold-capstone{tail}.html">{label} →</a></p>'
         page = f"""<!doctype html>
 <html lang="{lang}" data-fixed-lang="{lang}">
 <head>
@@ -72,7 +76,7 @@ def build_offline_assignment(
         <li>{d['step3']}</li>
       </ol>
       <pre><code>{command_text}</code></pre>
-      <p>{d['evidence']}</p>
+      <p>{d['evidence']}</p>{next_step}
       <p><a href="{back_slug}{tail}.html">← {d['back']}</a></p>
     </section>
   </main>
@@ -127,4 +131,13 @@ def build_qualix_lab(dest: Path, source: Path, atlas: dict) -> None:
             "python run_lab.py --response response-regression.json --evidence regression.json",
             "python run_lab.py --response my-response.json --evidence corrected.json",
         ),
+    )
+
+
+def build_ml_threshold_capstone(dest: Path, source: Path, atlas: dict) -> None:
+    build_offline_assignment(
+        dest, source, atlas, slug="ml-threshold-capstone", folder="ml-threshold",
+        archive_name="ml-threshold-v1.zip", back_slug="ml-evaluation-lab",
+        learner_files=("README.md", "README.ru.md", "run_lab.py", "validation.csv", "holdout.csv"),
+        commands=("python run_lab.py", "python run_lab.py --threshold YOUR_CHOICE --evidence ml-threshold.json"),
     )

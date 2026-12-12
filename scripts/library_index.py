@@ -151,6 +151,12 @@ def collect(root: Path, output: Path, skills: list[dict], tracks: list[dict],
                      _text(*(qualix[lang]["intro"] for lang in LANGS)),
                      {"en": "qualix-contract-lab.html", "ru": "qualix-contract-lab.ru.html"},
                      level="beginner", tags=["Qualix", "OpenAPI", "contract", "контракт API"]))
+    capstone = json.loads((root / "academy/ml-threshold-capstone.json").read_text(encoding="utf-8"))
+    rows.append(_row("practice", "ml-threshold-capstone", "ai",
+                     _text(*(capstone[lang]["title"] for lang in LANGS)),
+                     _text(*(capstone[lang]["intro"] for lang in LANGS)),
+                     {"en": "ml-threshold-capstone.html", "ru": "ml-threshold-capstone.ru.html"},
+                     level="intermediate", tags=["threshold", "capacity", "порог", "валидация"]))
     rows.extend(_editorial(root))
     order = ["practice", "course", "video", "roadmap", "guide", "reference", "conveyor", "skill"]
     rows.sort(key=lambda r: (order.index(r["kind"]), r["id"]))

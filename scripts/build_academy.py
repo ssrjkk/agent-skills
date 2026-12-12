@@ -10,6 +10,7 @@ from scripts.academy_atlas import atlas_html, read_atlas, shell_header
 from scripts.academy_ml import build_ml_practice
 from scripts.academy_offline_assignments import (
     build_ml_evaluation_lab,
+    build_ml_threshold_capstone,
     build_qa_capstone,
     build_qualix_lab,
     build_web3_finality_lab,
@@ -238,6 +239,7 @@ def build_academy(output: Path, source: Path = ROOT) -> bool:
     build_qualix_lab(dest, source, atlas)
     build_ml_practice(dest, source, atlas)
     build_ml_evaluation_lab(dest, source, atlas)
+    build_ml_threshold_capstone(dest, source, atlas)
     build_web3_practice(dest, source, atlas)
     build_web3_finality_lab(dest, source, atlas)
     build_portfolio(dest, source, atlas)

@@ -39,6 +39,7 @@ LABS = (
     ("qa-capstone", "QA: order lifecycle", "QA: жизненный цикл заказа"),
     ("qualix-contract-lab", "Qualix: API contract", "Qualix: контракт API"),
     ("ml-evaluation-lab", "ML: data leakage", "ML: утечка данных"),
+    ("ml-threshold-capstone", "ML: decision threshold", "ML: порог решения"),
     ("web3-finality-lab", "Web3: receipts and finality", "Web3: квитанции и финальность"),
 )
 
