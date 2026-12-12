@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def check_distribution(archive: Path) -> None:
     archive = archive.resolve(strict=True)
     with tempfile.TemporaryDirectory(prefix="agent-skills-smoke-") as temp:
-        root = Path(temp)
+        root = Path(temp).resolve()
         venv.EnvBuilder(with_pip=True).create(root / "env")
         windows = os.name == "nt"
         bins = root / "env" / ("Scripts" if windows else "bin")
