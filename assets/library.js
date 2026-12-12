@@ -9,9 +9,12 @@
   const list = document.getElementById("lib-list");
   const status = document.getElementById("lib-status");
   const more = document.getElementById("lib-more");
+  const previous = document.getElementById("lib-prev");
+  const pager = document.getElementById("lib-pager");
+  const pageLabel = document.getElementById("lib-page");
   const controls = ["q", "kind", "level", "language", "domain", "origin"];
   const pageSize = 12;
-  let limit = pageSize;
+  let page = 0;
   let documents = [];
 
   const normalize = value => value.normalize("NFKC").toLowerCase().replace(/ё/g, "е")
@@ -110,30 +113,34 @@
   function render() {
     const active = state();
     const matches = search(active);
-    const visible = matches.slice(0, limit);
+    const pages = Math.max(1, Math.ceil(matches.length / pageSize));
+    page = Math.min(page, pages - 1);
+    const start = page * pageSize;
+    const visible = matches.slice(start, start + pageSize);
     list.replaceChildren(...visible.map(row => listing(row.entry, active)));
-    const count = labels.count.replace("{shown}", visible.length).replace("{total}", matches.length);
+    const count = labels.count.replace("{shown}", matches.length ? (start + 1) + "–" + (start + visible.length) : "0").replace("{total}", matches.length);
     status.textContent = matches.length ?
       count + (matches.length < documents.length ? ". " + labels.matches.replace("{matches}", documents.length) : "") :
       labels.empty;
-    more.hidden = matches.length <= limit;
+    pager.hidden = pages < 2;
+    previous.disabled = page === 0;
+    more.disabled = page + 1 >= pages;
+    pageLabel.textContent = (page + 1) + " / " + pages;
     saveFilters(active);
   }
-  function restart() { limit = pageSize; render(); }
+  function restart() { page = 0; render(); }
 
   form.addEventListener("input", restart);
   form.addEventListener("submit", event => { event.preventDefault(); restart(); });
   form.addEventListener("reset", () => { window.setTimeout(restart, 0); });
-  more.addEventListener("click", () => {
-    const previous = limit;
-    limit += pageSize;
+  function advance(step) {
+    page += step;
     render();
-    // If the final batch hides the button, continue keyboard browsing at the first newly visible link.
-    if (more.hidden) {
-      const firstNew = list.querySelectorAll("h2 a")[previous];
-      if (firstNew) firstNew.focus();
-    }
-  });
+    const first = list.querySelector("h2 a");
+    if (first) first.focus();
+  }
+  previous.addEventListener("click", () => advance(-1));
+  more.addEventListener("click", () => advance(1));
   window.addEventListener("popstate", () => { hydrate(); restart(); });
   fetch("library-index.json", {credentials: "omit"}).then(response => {
     if (!response.ok) throw new Error("Index not available");

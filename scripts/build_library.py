@@ -16,10 +16,10 @@ UI = {
         "intro": "Browse existing skills, roadmaps and hands-on exercises, plus a small set of material from the original publishers. An agent instruction is not the same thing as a lesson.",
         "search": "Search all materials", "placeholder": "Try API, pytest, or regression",
         "filters": "Filter materials", "kind": "Type", "level": "Level", "language": "Material language",
-        "domain": "Topic", "origin": "Source type", "all": "Any", "reset": "Clear filters", "more": "Show more",
+        "domain": "Topic", "origin": "Source type", "all": "Any", "reset": "Clear filters", "more": "Next", "previous": "Previous",
         "open": "Open material", "checked": "Link checked", "updated": "Source updated", "minutes": "min",
         "count": "{shown} of {total} shown", "matches": "{matches} materials in the library.",
-        "empty": "Nothing matches this combination.", "error": "Search is unavailable. The original sections still open below.",
+        "empty": "Nothing matches this combination.", "error": "Search is unavailable. The original sections still open above.",
         "fallback": "Browse the original sections", "fallback_intro": "These links work without JavaScript.",
         "categories": {"skills": "Agent skills", "maps": "Roadmaps", "guides": "Guides", "practice": "QA practice"},
         "kinds": {"skill": "Agent instruction", "guide": "Guide", "roadmap": "Roadmap", "practice": "Practice",
@@ -35,10 +35,10 @@ UI = {
         "intro": "Здесь собраны навыки, роадмапы и практики, а также материалы от авторов первоисточников. Инструкция для агента и урок для человека отмечены отдельно.",
         "search": "Поиск по материалам", "placeholder": "Например: API, pytest, регрессия",
         "filters": "Фильтры материалов", "kind": "Тип", "level": "Уровень", "language": "Язык материала",
-        "domain": "Тема", "origin": "Источник", "all": "Любой", "reset": "Сбросить фильтры", "more": "Показать ещё",
+        "domain": "Тема", "origin": "Источник", "all": "Любой", "reset": "Сбросить фильтры", "more": "Дальше", "previous": "Назад",
         "open": "Открыть материал", "checked": "Ссылка проверена", "updated": "Источник обновлён", "minutes": "мин",
         "count": "Показано {shown} из {total}", "matches": "Всего в библиотеке: {matches}.",
-        "empty": "По этой комбинации ничего не найдено.", "error": "Поиск недоступен. Исходные разделы можно открыть по ссылкам ниже.",
+        "empty": "По этой комбинации ничего не найдено.", "error": "Поиск недоступен. Исходные разделы можно открыть по ссылкам выше.",
         "fallback": "Исходные разделы", "fallback_intro": "Эти ссылки работают и без JavaScript.",
         "categories": {"skills": "Навыки для агентов", "maps": "Роадмапы", "guides": "Гайды", "practice": "Практика QA"},
         "kinds": {"skill": "Инструкция для агента", "guide": "Гайд", "roadmap": "Роадмап", "practice": "Практика",
@@ -98,6 +98,7 @@ def render(atlas: dict, lang: str, tracks: list[dict], rows: list[dict]) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{tr('intro')}">
   <meta name="theme-color" content="#080b10">
+  <meta name="author" content="ssrjkk">
   <link rel="icon" href="academy-icon.svg" type="image/svg+xml">
   <title>{tr('title')} · Agent Skills Academy</title>
   <link rel="canonical" href="{BASE}library{tail}.html">
@@ -131,10 +132,15 @@ def render(atlas: dict, lang: str, tracks: list[dict], rows: list[dict]) -> str:
     </form>
     <section id="lib-results" hidden aria-label="{tr('search')}">
       <p id="lib-status" role="status" aria-live="polite"></p>
+      <nav id="lib-pager" class="result-pager" aria-label="{tr('search')}" hidden>
+        <button id="lib-prev" class="ac-download" type="button">{tr('previous')}</button>
+        <span id="lib-page" role="status"></span>
+        <button id="lib-more" class="ac-download" type="button">{tr('more')}</button>
+      </nav>
       <ol id="lib-list"></ol>
-      <button id="lib-more" class="ac-button" type="button" hidden>{tr('more')}</button>
     </section>
   </main>
+  <footer class="project-credit"><a href="https://github.com/ssrjkk" rel="author">by ssrjkk</a></footer>
 </body>
 </html>
 """

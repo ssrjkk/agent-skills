@@ -14,6 +14,7 @@ LEVELS = {"beginner", "intermediate", "advanced", "multi", "unclassified"}
 SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
 TRUSTED_EDITORIAL = {
     "playwright.dev", "docs.pytest.org", "developers.google.com", "ocw.mit.edu", "ethereum.org", "github.com",
+    "vuejs.org", "www.qemu.org",
 }
 
 

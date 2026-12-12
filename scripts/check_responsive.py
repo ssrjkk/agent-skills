@@ -35,7 +35,17 @@ def verify_catalog_progressive_loading(browser, base_url: str) -> None:
         cards = page.locator("#cards .card")
         scores = cards.evaluate_all("cards => cards.map(card => Number(card.dataset.score))")
         assert scores and scores == sorted(scores, reverse=True)
-        expect(page.locator("#result-count")).to_have_text(f"{len(scores)} of {len(scores)} shown")
+        assert len(scores) == 24
+        total = int(page.locator("#result-count").get_attribute("data-t"))
+        expect(page.locator("#result-count")).to_have_text(f"{total} matches · {total} skills")
+        first_batch = set(cards.evaluate_all("cards => cards.map(c => c.dataset.name)"))
+        page.locator("#catalog-next").click()
+        expect(page.locator("#catalog-page")).to_contain_text("2 /")
+        expect(cards).to_have_count(24)
+        assert not first_batch.intersection(cards.evaluate_all("cards => cards.map(c => c.dataset.name)"))
+        page.locator("#catalog-prev").click()
+        expect(page.locator("#catalog-page")).to_contain_text("1 /")
+        assert first_batch == set(cards.evaluate_all("cards => cards.map(c => c.dataset.name)"))
         assert not [url for url in requests if url.endswith(("/roadmaps.json", "/search-index.json"))]
 
         # First request fails; the static preview and normal fallback links stay usable.
@@ -55,7 +65,7 @@ def verify_catalog_progressive_loading(browser, base_url: str) -> None:
             page.locator("#search").fill("margins")
         expect(page.locator('#cards [data-name="margins"]')).to_be_visible()
         page.locator(".lang-toggle").click()
-        expect(page.locator("#result-count")).to_contain_text("Показано")
+        expect(page.locator("#result-count")).to_contain_text("Найдено")
         page.goto(base_url + "roadmaps.html")
         page.locator('.rm-tab[data-track="devops"]').click()
         expect(page.locator('#rm-actions a[href="roadmaps/devops.html"]')).to_be_visible()
@@ -267,8 +277,14 @@ def main() -> None:
                             assert page.locator('[data-slang-body="en"]').is_visible()
                         if path == "academy/library.ru.html":
                             expect(page.locator("#lib-list li")).to_have_count(12)
+                            first_title = page.locator("#lib-list h2").first.text_content()
                             page.locator("#lib-more").click()
-                            expect(page.locator("#lib-list li")).to_have_count(24)
+                            expect(page.locator("#lib-list li")).to_have_count(12)
+                            expect(page.locator("#lib-page")).to_contain_text("2 /")
+                            assert page.locator("#lib-list h2").first.text_content() != first_title
+                            page.locator("#lib-prev").click()
+                            expect(page.locator("#lib-page")).to_contain_text("1 /")
+                            assert page.locator("#lib-list h2").first.text_content() == first_title
                             page.locator("#lib-kind").select_option("course")
                             page.locator("#lib-language").select_option("ru")
                             page.locator("#lib-origin").select_option("external")

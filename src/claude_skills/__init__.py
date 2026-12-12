@@ -1,4 +1,4 @@
-"""Claude Skills SDK — validate, analyze, and manage curated bilingual skills."""
+"""Agent Skills SDK by ssrjkk. Validate and manage bilingual skills."""
 
 import contextlib
 import sys

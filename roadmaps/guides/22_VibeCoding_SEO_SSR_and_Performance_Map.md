@@ -31,7 +31,7 @@
 
 - [ ] Положить в корень сайта корректный **`sitemap.xml`** со списком всех канонических страниц и датами обновления `<lastmod>`.
 - [ ] Положить в корень **`robots.txt`** с разрешением индексации (`Allow: /`) и директивой `Sitemap: https://domain.tld/sitemap.xml`.
-- [ ] Зарегистрировать домен и отправить `sitemap.xml` в **[Google Search Console](https://search.google.com/search-console/about)** и **[Яндекс Вебмастер](https://webmaster.yandex.com/site/optimization/seo-guide/?section=QUICK_START)** для контроля проиндексированных страниц.
+- [ ] Зарегистрировать домен и отправить `sitemap.xml` в **[Google Search Console](https://search.google.com/search-console/about)** и **[Яндекс Вебмастер](https://yandex.ru/support/webmaster/ru/service/quick-start)** для контроля проиндексированных страниц.
 
 ---
 

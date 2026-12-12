@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a premium multi-page catalog site from skills.
+"""Agent Skills Library by ssrjkk. Generate the static catalog and learning site.
 
 Pages:
   index.html          - landing with hero, dashboard, search, filters, cards
@@ -526,6 +526,7 @@ def page_head(
     initial_hire = "Hire me" if system_fonts else "Hire"
     body_class = ' class="catalog-system-fonts"' if system_fonts else ""
     theme_bootstrap = THEME_BOOTSTRAP if system_fonts else ""
+    author_meta = '\n  <meta name="author" content="ssrjkk">' if system_fonts else ""
     return f"""<!DOCTYPE html>
 <html lang="{lang_attr}">
 <head>
@@ -534,7 +535,7 @@ def page_head(
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(desc)}">
   <link rel="canonical" href="{canonical}">
-  <meta name="theme-color" content="#0b0f0a">
+  <meta name="theme-color" content="#0b0f0a">{author_meta}
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Agent Skills Library">
   <meta property="og:locale" content="en_US">
@@ -741,7 +742,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
         <a href="{REPO}/blob/main/README.md#install-from-a-reviewed-git-revision">SDK install</a>
         <a href="hire.html" data-i18n="hire_cta">Hire me →</a>
       </div>
-      <div class="hero-models"><span data-i18n="provider_models">Provider models:</span> {models_badges} <a class="model-badge" href="{REPO}/blob/main/.claude/MODELS.md" data-i18n="model_guide">Compatibility notes ↗</a></div>
+      <div class="hero-models"><span data-i18n="provider_models">Selected provider models:</span> {models_badges} <a class="model-badge" href="{REPO}/blob/main/.claude/MODELS.md" data-i18n="model_guide">Compatibility notes ↗</a></div>
       <div class="hero-chips">
         <span class="glass-chip"><strong>{meta["total_skills"]}</strong> <span data-i18n="st_skills">skills</span></span>
         <span class="glass-chip"><strong>{meta["total_ru"]}</strong> <span data-i18n="st_ru">Russian</span></span>
@@ -865,6 +866,11 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     </section>
 
     <section class="results tab-panel active" data-panel="catalog">
+      <nav class="result-pager" id="catalog-pager" aria-label="Catalog pages" data-i18n-aria="cat_pages" hidden>
+        <button type="button" class="btn btn-outline" id="catalog-prev" data-i18n="prev_page">Previous</button>
+        <span id="catalog-page" role="status"></span>
+        <button type="button" class="btn btn-outline" id="catalog-next" data-i18n="next_page">Next</button>
+      </nav>
       <div class="cards" id="cards">
         {"".join(cards)}
       </div>
@@ -872,7 +878,8 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     </section>
 
     <footer>
-      <p data-i18n="foot_t" data-i18n-html data-n="{meta["total_skills"]}" data-d="{len(meta["domains"])}">Created by ssrjkk · {meta["total_skills"]} skills · {len(meta["domains"])} domains</p>
+      <p data-i18n="foot_t" data-i18n-html data-n="{meta["total_skills"]}" data-d="{len(meta["domains"])}">{meta["total_skills"]} skills · {len(meta["domains"])} domains</p>
+      <p class="project-credit"><a href="https://github.com/ssrjkk" rel="author">by ssrjkk</a></p>
       <p class="shortcuts" data-i18n="keys" data-i18n-html><kbd>/</kbd> search · <kbd>1–6</kbd> tabs · <kbd>t</kbd> theme · <kbd>Esc</kbd> clear</p>
       <p><a href="{REPO}">GitHub</a> · <a href="{REPO}/issues">Report Issue</a> · <a href="{REPO}/discussions">Discussions</a> · <a href="feed.xml">RSS</a> · <a href="https://t.me/ssrjkk_bot">Telegram</a></p>
     </footer>
@@ -880,6 +887,10 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
   <div class="toast" id="toast"></div>
   <script>
+  var catalogCards = Array.from(document.querySelectorAll('#cards > .card'));
+  var catalogPage = 0;
+  var catalogPageSize = 24;
+  var catalogState = '';
   var activeDomain = 'all';
   var searchIndex = null;
   var AGENT_CMDS = {
@@ -961,38 +972,40 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     var q = document.getElementById('search').value.trim().toLowerCase();
     var sort = document.getElementById('sort').value;
     var grid = document.getElementById('cards');
-    var current = Array.prototype.slice.call(grid.children);
-    var cards = current.slice();
-    var visible = 0;
-    cards.forEach(function(c) {
+    var state = JSON.stringify([q, sort, activeDomain]);
+    if (state !== catalogState) catalogPage = 0;
+    catalogState = state;
+    var scored = [];
+    catalogCards.forEach(function(c) {
       var name = c.getAttribute('data-name');
       var domain = c.getAttribute('data-domain');
+      if (activeDomain !== 'all' && domain !== activeDomain) return;
       var tags = c.getAttribute('data-tags') || '';
-      var domainMatch = activeDomain === 'all' || domain === activeDomain;
       var content = (searchIndex && searchIndex[name]) || '';
       var descEl = c.querySelector('.card-desc');
       var desc = descEl ? descEl.textContent.toLowerCase() : '';
       var score = scoreSkill(q, name, domain, tags, desc, content);
-      var textMatch = !q || score > 0;
-      var show = domainMatch && textMatch;
-      c.style.display = show ? '' : 'none';
-      c.setAttribute('data-rel', score);
-      if (show) visible++;
+      if (!q || score > 0) scored.push({card: c, rel: score});
     });
-    cards.sort(function(a, b) {
-      if (q) {
-        var rel = (parseInt(b.getAttribute('data-rel'), 10) || 0) - (parseInt(a.getAttribute('data-rel'), 10) || 0);
-        if (rel !== 0) return rel;
-      }
-      if (sort === 'score') return (b.getAttribute('data-score') || 0) - (a.getAttribute('data-score') || 0);
-      if (sort === 'name') return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name'));
-      return a.getAttribute('data-domain').localeCompare(b.getAttribute('data-domain'));
+    scored.sort(function(a, b) {
+      if (q && a.rel !== b.rel) return b.rel - a.rel;
+      if (sort === 'score') return Number(b.card.dataset.score) - Number(a.card.dataset.score);
+      if (sort === 'name') return a.card.dataset.name.localeCompare(b.card.dataset.name);
+      return a.card.dataset.domain.localeCompare(b.card.dataset.domain);
     });
-    if (cards.some(function(c, i) { return c !== current[i]; })) {
-      var batch = document.createDocumentFragment();
-      cards.forEach(function(c) { batch.appendChild(c); });
-      grid.appendChild(batch);
+    var visible = scored.length;
+    var pages = Math.max(1, Math.ceil(visible / catalogPageSize));
+    catalogPage = Math.min(catalogPage, pages - 1);
+    var start = catalogPage * catalogPageSize;
+    var next = scored.slice(start, start + catalogPageSize).map(function(row) { return row.card; });
+    if (grid.children.length !== next.length || next.some(function(card, i) { return card !== grid.children[i]; })) {
+      grid.replaceChildren.apply(grid, next);
     }
+    var pager = document.getElementById('catalog-pager');
+    pager.hidden = pages < 2;
+    document.getElementById('catalog-prev').disabled = catalogPage === 0;
+    document.getElementById('catalog-next').disabled = catalogPage + 1 >= pages;
+    document.getElementById('catalog-page').textContent = (catalogPage + 1) + ' / ' + pages;
     document.getElementById('empty').hidden = visible !== 0;
     var docBox = document.getElementById('doc-results');
     if (docBox) {
@@ -1006,12 +1019,23 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     }
     var cnt = document.getElementById('result-count');
     if (cnt) {
-      var D = (typeof I18N !== 'undefined' && (I18N[lang()] || I18N.en)) || {count_t: '{v} of {t} shown'};
-      var total = cards.length;
-      cnt.textContent = (D.count_t || '{v} of {t} shown').split('{v}').join(visible).split('{t}').join(total);
+      var D = (typeof I18N !== 'undefined' && (I18N[lang()] || I18N.en)) || {count_t: '{v} matches · {t} skills'};
+      var total = catalogCards.length;
+      cnt.textContent = (D.count_t || '{v} matches · {t} skills').split('{v}').join(visible).split('{t}').join(total);
       cnt.dataset.v = visible;
       cnt.dataset.t = total;
     }
+  }
+  if (document.getElementById('catalog-pager')) {
+    ['catalog-prev', 'catalog-next'].forEach(function(id, index) {
+      document.getElementById(id).addEventListener('click', function() {
+        catalogPage += index ? 1 : -1;
+        applyFilter();
+        var first = document.querySelector('#cards a[href]');
+        if (first) first.focus();
+      });
+    });
+    applyFilter();
   }
   // keyboard shortcuts: / search, 1-5 tabs, t theme, Esc clear
   document.addEventListener('keydown', function(e) {
@@ -1463,6 +1487,8 @@ body{
     radial-gradient(560px 380px at 15% -10%,rgba(83,247,131,.07),transparent 65%),
     radial-gradient(800px 500px at 90% 0%,rgba(130,255,186,.05),transparent 60%);
 }
+html:has(.catalog-system-fonts){scroll-behavior:auto}
+.catalog-system-fonts .tab-panel.active{animation:none}
 .catalog-system-fonts{--font:ui-monospace,Consolas,"Liberation Mono",monospace;--mono:var(--font);--reading:system-ui,sans-serif}
 .nav{position:sticky;top:0;z-index:50;background:var(--nav-surface);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
 .nav-inner{max-width:1180px;margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
@@ -1641,6 +1667,11 @@ footer{margin-top:3rem;text-align:center;color:var(--muted);font-size:.78rem}
 footer p{margin:.3rem 0}
 footer a{color:var(--accent);text-decoration:none}
 footer a:hover{text-decoration:underline}
+.project-credit{font-family:var(--display)}
+.result-pager{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.85rem;margin:1.25rem 0}
+.result-pager button{min-height:44px;min-width:44px}
+.result-pager button:disabled{cursor:not-allowed;opacity:.65}
+.result-pager[hidden]{display:none}
 .toast{
   position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);
   background:var(--bg2);border:1px solid var(--accent);color:var(--text);

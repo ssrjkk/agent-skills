@@ -172,6 +172,7 @@ def atlas_html(atlas: dict, lang: str, case_id: str, version: int, api_id: str, 
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{tr('intro')}">
   <meta name="theme-color" content="#080b10">
+  <meta name="author" content="ssrjkk">
   <link rel="icon" href="academy-icon.svg" type="image/svg+xml">
   <title>Agent Skills Academy · {tr('map')}</title>
   <link rel="canonical" href="{BASE}index{tail}.html">
@@ -253,6 +254,7 @@ def atlas_html(atlas: dict, lang: str, case_id: str, version: int, api_id: str, 
       <div class="atlas-panels">{''.join(panels)}</div>
     </section>
   </main>
+  <footer class="project-credit"><a href="https://github.com/ssrjkk" rel="author">by ssrjkk</a></footer>
 </body>
 </html>
 """
