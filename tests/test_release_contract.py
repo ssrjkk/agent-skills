@@ -56,3 +56,20 @@ def test_generated_body_uses_system_fonts_only_on_catalog() -> None:
     assert "fonts.googleapis.com" not in catalog
     assert '<body data-theme="dark">' in elsewhere
     assert "fonts.googleapis.com" in elsewhere
+
+
+def test_pypi_cannot_publish_unverified_artifacts_or_skip_existing_version() -> None:
+    job = workflows("pypi.yml")["publish"]
+    steps = job["steps"]
+    assert steps[0]["with"]["persist-credentials"] is False
+    checks = {step["name"]: (i, step) for i, step in enumerate(steps) if "name" in step}
+    version_index, tag = checks["Require tag to match the package version"]
+    build_index, _ = checks["Build package"]
+    smoke_index, test = checks["Test the wheel and sdist outside the checkout"]
+    publish_index, upload = checks["Publish to PyPI"]
+    assert version_index < build_index < smoke_index < publish_index
+    assert 'os.environ.get("GITHUB_REF_NAME") != expected' in tag["run"]
+    assert "pyproject.toml" in tag["run"]
+    assert 'dist/*.whl' in test["run"] and 'dist/*.tar.gz' in test["run"]
+    assert 'skills/ai/margins/SKILL.ru.md' in test["run"]
+    assert not upload["with"].get("skip-existing", False)

@@ -15,11 +15,25 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v') && vars.PUBLISH_TO_PYPI == 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
+
+      - name: Require tag to match the package version
+        run: |
+          python - <<'PYTAG'
+          import os, tomllib
+          from pathlib import Path
+
+          version = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+          expected = f"v{version}"
+          if os.environ.get("GITHUB_REF_NAME") != expected:
+              raise SystemExit(f"Release tag must match pyproject.toml: expected {expected}")
+          PYTAG
 
       - name: Install build tools
         run: |
@@ -32,8 +46,25 @@ jobs:
       - name: Verify package
         run: twine check dist/*
 
+      - name: Test the wheel and sdist outside the checkout
+        run: |
+          set -euo pipefail
+          for archive in "$PWD"/dist/*.whl "$PWD"/dist/*.tar.gz; do
+            tmp="$(mktemp -d)"
+            python -m venv "$tmp/env"
+            "$tmp/env/bin/python" -m pip install "$archive"
+            mkdir "$tmp/work"
+            (
+              cd "$tmp/work"
+              "$tmp/env/bin/agent-skills" install margins --target skills
+              test -s skills/ai/margins/SKILL.md
+              test -s skills/ai/margins/SKILL.ru.md
+              "$tmp/env/bin/margins" --help
+            )
+            rm -rf "$tmp"
+          done
+
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         with:
           password: ${{ secrets.PYPI_API_TOKEN }}
-          skip-existing: true
