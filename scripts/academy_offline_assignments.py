@@ -115,3 +115,16 @@ def build_web3_finality_lab(dest: Path, source: Path, atlas: dict) -> None:
             "python run_lab.py --answers my-answers.json --evidence evidence.json",
         ),
     )
+
+
+def build_qualix_lab(dest: Path, source: Path, atlas: dict) -> None:
+    build_offline_assignment(
+        dest, source, atlas, slug="qualix-contract-lab", folder="qualix-contract",
+        archive_name="qualix-contract-v1.zip", back_slug="qa-path",
+        learner_files=("README.md", "README.ru.md", "run_lab.py", "extract_schema.py",
+                       "contract.json", "LICENSE.upstream", "response-correct.json", "response-regression.json"),
+        commands=(
+            "python run_lab.py --response response-regression.json --evidence regression.json",
+            "python run_lab.py --response my-response.json --evidence corrected.json",
+        ),
+    )

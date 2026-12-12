@@ -2665,7 +2665,7 @@ def build_seo_files(output_dir: Path, catalog_path: Path) -> None:
     lines.append(f"  <url><loc>{BASE}guides.html</loc><priority>0.8</priority></url>")
     for g in load_guides():
         lines.append(f"  <url><loc>{BASE}guides/{esc(g['slug'])}.html</loc></url>")
-    for slug in ("index", "qa", "qa-api", "qa-design", "qa-path", "qa-lab", "qa-capstone", "ml-eval", "ml-evaluation-lab", "web3-receipts", "web3-finality-lab", "library"):
+    for slug in ("index", "qa", "qa-api", "qa-design", "qa-path", "qa-lab", "qa-capstone", "qualix-contract-lab", "ml-eval", "ml-evaluation-lab", "web3-receipts", "web3-finality-lab", "library"):
         for name in (f"{slug}.html", f"{slug}.ru.html"):
             if (output_dir / "academy" / name).is_file():
                 lines.append(f"  <url><loc>{BASE}academy/{name}</loc></url>")

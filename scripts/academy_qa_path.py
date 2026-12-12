@@ -86,7 +86,7 @@ def render_path(atlas: dict, lang: str, route: dict, keys: tuple[str, ...]) -> s
       </div>
       <ol class="qa-units">{''.join(rows)}</ol>
     </section>
-    <section class="qa-route-outcomes"><h2>{d['outcomes']}</h2><p>{d['evidence']}</p><p>{d['limits']}</p><p><a href="qa-lab{tail}.html">{'Дополнительно: локальная QA-лаборатория' if lang == 'ru' else 'Optional: run the local QA lab'} →</a></p><p><a href="qa-capstone{tail}.html">{'Самостоятельный QA-проект' if lang == 'ru' else 'Independent QA capstone'} →</a></p></section>
+    <section class="qa-route-outcomes"><h2>{d['outcomes']}</h2><p>{d['evidence']}</p><p>{d['limits']}</p><p><a href="qa-lab{tail}.html">{'Дополнительно: локальная QA-лаборатория' if lang == 'ru' else 'Optional: run the local QA lab'} →</a></p><p><a href="qa-capstone{tail}.html">{'Самостоятельный QA-проект' if lang == 'ru' else 'Independent QA capstone'} →</a></p><p><a href="qualix-contract-lab{tail}.html">{'Практикум по контракту Qualix' if lang == 'ru' else 'Qualix contract lab'} →</a></p></section>
     """
     return shell(atlas, lang, "qa-path", raw, fragment, "qa-path.js")
 

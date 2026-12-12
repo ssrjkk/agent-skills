@@ -145,6 +145,12 @@ def collect(root: Path, output: Path, skills: list[dict], tracks: list[dict],
                      _text(*(offline_web3[lang]["intro"] for lang in LANGS)),
                      {"en": "web3-finality-lab.html", "ru": "web3-finality-lab.ru.html"},
                      level="beginner", tags=["finality", "receipt", "reorg", "квитанции", "финальность"]))
+    qualix = json.loads((root / "academy/qualix-contract-lab.json").read_text(encoding="utf-8"))
+    rows.append(_row("practice", "qualix-contract-lab", "qa",
+                     _text(*(qualix[lang]["title"] for lang in LANGS)),
+                     _text(*(qualix[lang]["intro"] for lang in LANGS)),
+                     {"en": "qualix-contract-lab.html", "ru": "qualix-contract-lab.ru.html"},
+                     level="beginner", tags=["Qualix", "OpenAPI", "contract", "контракт API"]))
     rows.extend(_editorial(root))
     order = ["practice", "course", "video", "roadmap", "guide", "reference", "conveyor", "skill"]
     rows.sort(key=lambda r: (order.index(r["kind"]), r["id"]))
