@@ -196,10 +196,7 @@ class TestRealRepoPortalSmoke:
         mod = _load()
         out = tmp_path / "docs"
         out.mkdir()
-        # build_index_html reads roadmaps from output_dir.parent (repo layout)
-        import shutil as _shutil
-
-        _shutil.copytree(ROOT / "roadmaps", tmp_path / "roadmaps")
+        # The output directory stands alone: no source inputs beside it.
         mod.build_index_html(ROOT / "skills_catalog.json", out)
         mod.build_roadmaps(out, source_dir=ROOT)
         mod.build_guides(out, source_dir=ROOT)

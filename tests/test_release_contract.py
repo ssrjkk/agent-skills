@@ -5,6 +5,8 @@ from typing import Any
 
 import yaml
 
+from tests.load_scripts import load_script
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -43,3 +45,14 @@ def test_academy_routes_use_packaged_favicon() -> None:
     assert (academy / "academy-icon.svg").is_file()
     assert all('rel="icon" href="academy-icon.svg"' in page.read_text(encoding="utf-8")
                for page in academy.glob("*.html"))
+
+
+
+def test_generated_body_uses_system_fonts_only_on_catalog() -> None:
+    page_head = load_script("build_docs.py").page_head
+    catalog = page_head("Catalog", "Skills", "https://example.org/", system_fonts=True)
+    elsewhere = page_head("Guide", "Skills", "https://example.org/guide")
+    assert '<body data-theme="dark" class="catalog-system-fonts">' in catalog
+    assert "fonts.googleapis.com" not in catalog
+    assert '<body data-theme="dark">' in elsewhere
+    assert "fonts.googleapis.com" in elsewhere

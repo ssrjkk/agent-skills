@@ -516,6 +516,7 @@ def page_head(
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">"""
     initial_hire = "Hire me" if system_fonts else "Hire"
+    body_class = ' class="catalog-system-fonts"' if system_fonts else ""
     return f"""<!DOCTYPE html>
 <html lang="{lang_attr}">
 <head>
@@ -543,7 +544,7 @@ def page_head(
   <link rel="stylesheet" href="{css_path}">
   {extra}
 </head>
-<body data-theme="dark"{" class=\"catalog-system-fonts\"" if system_fonts else ""}>
+<body data-theme="dark"{body_class}>
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
   <a class="skip-link" href="{nav_index}#catalog" data-i18n="skip">Skip to catalog</a>
   <nav class="nav">
@@ -584,20 +585,21 @@ def rm_statuses(tracks: list[dict]) -> tuple[int, int]:
 
 
 def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = None) -> str:
+    source_dir = catalog_path.parent
     meta, skills, metrics = load_all(catalog_path, jobs=jobs)
     academy_cta = (
         '<a class="btn-ghost" href="academy/index.html" data-academy-entry="academy/index.ru.html">Academy →</a>'
         '<a class="btn-ghost" href="academy/library.html" data-academy-entry="academy/library.ru.html">Library 2.0 →</a>'
-        if (catalog_path.parent / "academy" / "qa.json").is_file() else ""
+        if (source_dir / "academy" / "qa.json").is_file() else ""
     )
 
-    # roadmaps/ lives beside the catalog repo root (tests build into tmp/<out>)
-    tracks = load_roadmap_tracks(output_dir.parent)
+    # Read source content next to the catalog, not relative to the build target.
+    tracks = load_roadmap_tracks(source_dir)
     rm_live, rm_soon = rm_statuses(tracks)
     _remember_rm_state(tracks)
-    guides = load_guides(output_dir.parent)
+    guides = load_guides(source_dir)
     guides_n = len(guides)
-    conveyors = load_conveyors(output_dir.parent)
+    conveyors = load_conveyors(source_dir)
     prompt_owner: dict[str, str] = {}
     for c in conveyors:
         for stage in c["stages"]:
@@ -605,7 +607,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
                 prompt_owner.setdefault(slug, c["slug"])
     doc_anchor_parts = []
     for g in guides:
-        blob = md_search_blob(output_dir.parent / "roadmaps" / "guides" / f"{g['slug']}.md", 260)
+        blob = md_search_blob(source_dir / "roadmaps" / "guides" / f"{g['slug']}.md", 260)
         title_esc = esc(g["title"])
         href = f"guides/{esc(g['slug'])}.html"
         doc_anchor_parts.append(
@@ -616,7 +618,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
         doc_anchor_parts.append(
             f'<a class="doc-hit" data-search="{esc(blob)}" href="{href}">🏭 {esc(c["name"])}</a>')
         for slug in c.get_stage_prompts() if False else [sp for st in c["stages"] for sp in st.get("prompts", [])]:
-            pblob = md_search_blob(output_dir.parent / "prompts" / f"{slug}.md", 260)
+            pblob = md_search_blob(source_dir / "prompts" / f"{slug}.md", 260)
             phref = f"conveyors/{esc(c['slug'])}.html"
             doc_anchor_parts.append(
                 f'<a class="doc-hit" data-search="{esc((slug + " " + pblob).lower())}" href="{phref}">📝 {esc(slug)}</a>')
