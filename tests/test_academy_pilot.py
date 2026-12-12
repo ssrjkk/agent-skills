@@ -60,3 +60,20 @@ def test_rejects_inconsistent_course_data(tmp_path, defect):
     path.write_text(json.dumps(course))
     with pytest.raises(ValueError):
         module.read_course(tmp_path)
+
+
+def test_api_regression_fixtures_are_tied_to_the_first_lesson(tmp_path):
+    module = load_script("build_academy.py")
+    assert module.build_academy(tmp_path, ROOT)
+    base = tmp_path / "academy"
+    observed, corrected = (json.loads((base / f"qa-api-{variant}.json").read_text())
+                           for variant in ("observed", "corrected"))
+    assert observed["case_id"] == corrected["case_id"] == "qa-checkout-01"
+    assert [row["subtotal_rub"] for row in observed["cases"]] == [2999, 3000, 3001]
+    expectation = [299, 0, 0]
+    assert [row["shipping_rub"] == value for row, value in zip(observed["cases"], expectation, strict=True)] == [
+        True, False, True
+    ]
+    assert [row["shipping_rub"] for row in corrected["cases"]] == expectation
+    assert 'data-fixed-lang="ru"' in (base / "qa-api.ru.html").read_text()
+    assert 'href="qa-api.html"' in (base / "qa.html").read_text()

@@ -416,7 +416,7 @@ class TestCommandInstall:
         assert result.exit_code == 0
         assert not (target / "qa" / "clean-me.tmp").exists()
 
-    def test_install_clears_stale_tmp_dir(self, tmp_path: Path):
+    def test_install_preserves_unowned_stale_tmp_dir(self, tmp_path: Path):
         _make_skill(tmp_path, "fresh-me", "qa")
         target = tmp_path / "target" / ".claude" / "skills"
         stale_tmp = target / "qa" / "fresh-me.tmp"
@@ -426,7 +426,7 @@ class TestCommandInstall:
             cli, ["install", "fresh-me", "--target", str(target), "--dir", str(tmp_path / ".claude" / "skills")]
         )
         assert result.exit_code == 0
-        assert not stale_tmp.exists()
+        assert (stale_tmp / "leftover.txt").read_text(encoding="utf-8") == "stale"
         assert (target / "qa" / "fresh-me" / "SKILL.md").exists()
 
     def test_install_failure_cleans_tmp_and_raises(self, tmp_path: Path):
@@ -451,6 +451,86 @@ class TestCommandInstall:
         )
         assert result.exit_code == 0
         assert "already exists" in _strip_ansi(result.output)
+
+    def test_install_restores_previous_skill_on_failed_swap(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+        source = _make_skill(tmp_path, "try-again", "qa", description="new")
+        target = tmp_path / "target"
+        dest = target / "qa" / "try-again"
+        dest.mkdir(parents=True)
+        (dest / "SKILL.md").write_text("old version", encoding="utf-8")
+        original_rename = Path.rename
+
+        def fail_publish(path: Path, new: Path) -> Path:
+            if path.name == "new":
+                assert (path.parent / "previous" / "SKILL.md").read_text(encoding="utf-8") == "old version"
+                raise PermissionError("fixture: rename denied")
+            return original_rename(path, new)
+
+        monkeypatch.setattr(Path, "rename", fail_publish)
+        result = CliRunner().invoke(cli, ["install", "try-again", "--target", str(target), "--dir", str(source.parents[1])])
+        assert result.exit_code != 0
+        assert "rename denied" in _strip_ansi(result.output)
+        assert (dest / "SKILL.md").read_text(encoding="utf-8") == "old version"
+        assert list(dest.parent.iterdir()) == [dest]
+
+    def test_install_keeps_previous_version_if_restore_fails(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+        source = _make_skill(tmp_path, "recover-me", "qa")
+        target = tmp_path / "target"
+        dest = target / "qa" / "recover-me"
+        dest.mkdir(parents=True)
+        (dest / "SKILL.md").write_text("keep this", encoding="utf-8")
+        original_rename = Path.rename
+
+        def fail_swap(path: Path, new: Path) -> Path:
+            if path.name in {"new", "previous"}:
+                raise PermissionError("fixture: rename denied")
+            return original_rename(path, new)
+
+        monkeypatch.setattr(Path, "rename", fail_swap)
+        result = CliRunner().invoke(cli, ["install", "recover-me", "--target", str(target), "--dir", str(source.parents[1])])
+        assert result.exit_code != 0
+        previous = next(dest.parent.glob(".recover-me.install-*/previous"))
+        assert str(previous) in _strip_ansi(result.output)
+        assert (previous / "SKILL.md").read_text(encoding="utf-8") == "keep this"
+        assert not (dest.parent / ".recover-me.install.lock").exists()
+
+    def test_install_respects_other_installers_lock(self, tmp_path: Path):
+        source = _make_skill(tmp_path, "active", "qa")
+        target = tmp_path / "target"
+        category = target / "qa"
+        lock = category / ".active.install.lock"
+        lock.mkdir(parents=True)
+        (lock / "owner").write_text("other installer", encoding="utf-8")
+
+        result = CliRunner().invoke(cli, ["install", "active", "--target", str(target), "--dir", str(source.parents[1])])
+        assert result.exit_code != 0
+        assert "Installation is busy" in _strip_ansi(result.output)
+        assert (lock / "owner").read_text(encoding="utf-8") == "other installer"
+        assert list(category.iterdir()) == [lock]
+
+    def test_install_rejects_target_category_symlink(self, tmp_path: Path):
+        source = _make_skill(tmp_path, "not-here", "qa")
+        target = tmp_path / "target"
+        target.mkdir()
+        elsewhere = tmp_path / "separate"
+        elsewhere.mkdir()
+        try:
+            (target / "qa").symlink_to(elsewhere, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            pytest.skip("Needs directory symlink support")
+
+        result = CliRunner().invoke(cli, ["install", "not-here", "--target", str(target), "--dir", str(source.parents[1])])
+        assert result.exit_code != 0
+        assert "symbolic link" in _strip_ansi(result.output)
+        assert not list(elsewhere.iterdir())
+
+    def test_install_does_not_overwrite_source_checkout(self, tmp_path: Path):
+        source = _make_skill(tmp_path, "keep-source", "qa")
+        skills = str(source.parents[1])
+        result = CliRunner().invoke(cli, ["install", "keep-source", "--target", skills, "--dir", skills])
+        assert result.exit_code != 0
+        assert "overlap" in _strip_ansi(result.output)
+        assert (source / "SKILL.md").exists()
 
     def test_install_defaults_to_home_claude(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         _make_skill(tmp_path, "default-home", "qa")

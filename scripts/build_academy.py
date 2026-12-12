@@ -117,6 +117,7 @@ def render(course: dict, lang: str) -> str:
         </form>
         <section class="ac-next">
           <h2>{text('resources')}</h2><p>{text('resource_text')}</p>
+          <p><a href="{'qa-api.ru.html' if lang == 'ru' else 'qa-api.html'}">{'Следующая практика: регрессия API' if lang == 'ru' else 'Next practice: API regression'} →</a></p>
           <a href="../skills/test-driven-development.html">Test-driven development →</a>
         </section>
       </div>
@@ -125,6 +126,82 @@ def render(course: dict, lang: str) -> str:
 </body>
 </html>
 """
+
+
+def build_api_practice(destination: Path, source: Path, course: dict) -> None:
+    lesson = json.loads((source / "academy" / "qa-api.json").read_text(encoding="utf-8"))
+    if lesson.get("schema") != 1 or lesson["en"].keys() != lesson["ru"].keys():
+        raise ValueError("invalid API practice schema or localization")
+    if any(not isinstance(v, str) or not v.strip() for lang in LANGUAGES for v in lesson[lang].values()):
+        raise ValueError("API practice strings must not be empty")
+
+    for variant, field in (("observed", "actual_shipping"), ("corrected", "expected_shipping")):
+        body = {
+            "schema": 1, "case_id": course["id"], "version": course["version"],
+            "cases": [{"subtotal_rub": row["subtotal"], "shipping_rub": row[field]} for row in course["fixture"]],
+        }
+        (destination / f"qa-api-{variant}.json").write_text(json.dumps(body, indent=2) + "\n", encoding="utf-8")
+
+    for lang in LANGUAGES:
+        d = {key: escape(value) for key, value in lesson[lang].items()}
+        messages = escape(json.dumps(lesson[lang], ensure_ascii=False))
+        suffix = ".ru" if lang == "ru" else ""
+        alt_suffix = "" if lang == "ru" else ".ru"
+        alt = "en" if lang == "ru" else "ru"
+        body = f"""<!doctype html>
+<html lang="{lang}" data-fixed-lang="{lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{d['intro']}">
+  <meta name="theme-color" content="#101410">
+  <title>{d['title']} · Agent Skills Academy</title>
+  <link rel="canonical" href="{BASE}academy/qa-api{suffix}.html">
+  <link rel="alternate" hreflang="{lang}" href="{BASE}academy/qa-api{suffix}.html">
+  <link rel="alternate" hreflang="{alt}" href="{BASE}academy/qa-api{alt_suffix}.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="academy.css">
+  <script src="../site.js" defer></script>
+  <script src="academy-api.js" defer></script>
+</head>
+<body class="ac-body">
+  <a class="skip-link" href="#practice">{d['submit']}</a>
+  <header class="ac-mast"><a href="../index.html">Agent Skills</a>
+    <nav aria-label="Agent Skills">
+      <a href="qa{suffix}.html">{d['lab']}</a>
+      <a href="qa-api{alt_suffix}.html" hreflang="{alt}" lang="{alt}">{alt.upper()}</a>
+    </nav>
+  </header>
+  <main class="ac-shell ac-api">
+    <section class="ac-hero">
+      <p class="ac-kicker">{d['label']}</p>
+      <h1>{d['title']}</h1>
+      <p class="ac-lede">{d['intro']}</p>
+      <p class="ac-meta">{d['privacy']}</p>
+    </section>
+    <section class="ac-workbench" id="practice">
+      <aside class="ac-sidebar"><p>{d['rule']}</p>
+        <a href="qa-api-observed.json">{d['observed']} ↗</a><br>
+        <a href="qa-api-corrected.json">{d['corrected']} ↗</a>
+      </aside>
+      <div class="ac-case">
+        <form hidden data-api-practice data-messages="{messages}">
+          <label for="api-expected">{d['expected']}</label>
+          <input id="api-expected" type="number" min="0" max="99999" step="1" inputmode="numeric" required>
+          <button class="ac-button" type="submit">{d['submit']}</button>
+        </form>
+        <p id="api-status" role="status" aria-live="polite">{d['idle']}</p>
+        <div id="api-results" class="ac-api-results"></div>
+        <pre><code>assert response["shipping_rub"] == expected_rub</code></pre>
+        <a href="https://github.com/ssrjkk/qualix/blob/main/tests/conftest.py">{d['resource']} ↗</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
+"""
+        (destination / f"qa-api{suffix}.html").write_text(body, encoding="utf-8")
+    shutil.copyfile(source / "assets" / "academy-api.js", destination / "academy-api.js")
 
 
 def build_academy(output: Path, source: Path = ROOT) -> bool:
@@ -138,4 +215,5 @@ def build_academy(output: Path, source: Path = ROOT) -> bool:
         (dest / filename).write_text(render(course, lang), encoding="utf-8")
     for asset in ("academy.css", "academy.js"):
         shutil.copyfile(source / "assets" / asset, dest / asset)
+    build_api_practice(dest, source, course)
     return True

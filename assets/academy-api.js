@@ -1,0 +1,89 @@
+(function () {
+  "use strict";
+  const form = document.querySelector("[data-api-practice]");
+  if (!form) return;
+  const text = JSON.parse(form.dataset.messages);
+  const status = document.getElementById("api-status");
+  const results = document.getElementById("api-results");
+  const submit = form.querySelector("button");
+  const input = form.querySelector("input");
+  const cases = [2999, 3000, 3001];
+  const format = new Intl.NumberFormat(document.documentElement.lang);
+  const currency = value => format.format(value) + " ₽";
+
+  async function readFixture(url) {
+    const response = await fetch(url, {credentials: "omit"});
+    if (!response.ok) throw new Error("Fixture HTTP " + response.status);
+    const data = await response.json();
+    if (data.schema !== 1 || data.case_id !== "qa-checkout-01" || data.version !== 1 ||
+        !Array.isArray(data.cases) || data.cases.length !== cases.length ||
+        !data.cases.every((row, index) => row && row.subtotal_rub === cases[index] &&
+          Number.isInteger(row.shipping_rub) && row.shipping_rub >= 0)) {
+      throw new Error("Unexpected fixture format");
+    }
+    return data.cases;
+  }
+
+  function compare(rows, expect) {
+    return rows.map((row, index) => ({
+      subtotal: row.subtotal_rub,
+      expected: expect[index],
+      actual: row.shipping_rub,
+      ok: expect[index] === row.shipping_rub,
+    }));
+  }
+
+  function addRows(title, comparisons) {
+    const section = document.createElement("section");
+    const heading = document.createElement("h2");
+    heading.textContent = title;
+    section.append(heading);
+    const table = document.createElement("table");
+    table.setAttribute("aria-label", title);
+    const header = table.createTHead().insertRow();
+    for (const label of [text.case, text.want, text.got, text.verdict]) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = label;
+      header.append(th);
+    }
+    const body = table.createTBody();
+    for (const row of comparisons) {
+      const tr = body.insertRow();
+      for (const value of [currency(row.subtotal), currency(row.expected), currency(row.actual), row.ok ? text.passed : text.failed]) {
+        tr.insertCell().textContent = value;
+      }
+      tr.dataset.passed = String(row.ok);
+    }
+    section.append(table);
+    results.append(section);
+  }
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const expected = input.valueAsNumber;
+    if (submit.disabled || !input.checkValidity() || !Number.isInteger(expected)) return;
+    results.replaceChildren();
+    submit.disabled = true;
+    status.textContent = text.running;
+    try {
+      const [before, after] = await Promise.all([
+        readFixture("qa-api-observed.json"), readFixture("qa-api-corrected.json"),
+      ]);
+      const expectedValues = [299, expected, 0];
+      const observed = compare(before, expectedValues);
+      const corrected = compare(after, expectedValues);
+      addRows(text.observed, observed);
+      addRows(text.corrected, corrected);
+      const correctedPasses = corrected.every(row => row.ok);
+      status.textContent = expected !== 0 ? text.wrong : !correctedPasses ? text.error :
+        observed[0].ok && !observed[1].ok && observed[2].ok ? text.ok : text.error;
+    } catch (_) {
+      results.replaceChildren();
+      status.textContent = text.error;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  form.hidden = false;
+}());

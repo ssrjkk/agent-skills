@@ -35,20 +35,16 @@
 
 ---
 
-## Install in one line
+## Install from a reviewed Git revision
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/ssrjkk/agent-skills/main/scripts/install.sh | bash
-```
+Clone the repository into a normal working directory, not over an agent's existing skills folder. Review the commit before running local scripts.
 
-Or clone directly into your agent's skills directory:
+    git clone https://github.com/ssrjkk/agent-skills.git
+    cd agent-skills
+    bash scripts/install.sh 98cb98da55523ff5ced420effd9ef4829406f7eb .venv-agent-skills
+    .venv-agent-skills/bin/agent-skills install margins --target ~/.claude/skills
 
-| Agent      | Command |
-|------------|---------|
-| Claude Code | `git clone --depth 1 https://github.com/ssrjkk/agent-skills.git ~/.claude/skills` |
-| OpenCode   | `git clone --depth 1 https://github.com/ssrjkk/agent-skills.git ~/.opencode/skills` |
-| Cursor     | `git clone --depth 1 https://github.com/ssrjkk/agent-skills.git ~/.cursor/skills` |
-| Windsurf   | `git clone --depth 1 https://github.com/ssrjkk/agent-skills.git ~/.windsurf/skills` |
+The example SHA is a verified snapshot that includes In the Margins. Bash creates an isolated SDK environment, verifies the requested Git commit and refuses to replace an existing environment. It never installs from a different source on failure. For Windows or for an already checked out commit, create and activate a Python virtual environment, then run `python -m pip install .`.
 
 ## What is this?
 
@@ -65,8 +61,8 @@ cataloging and search, all enforced in CI.
 ## Quick Start
 
 ```bash
-# Install the SDK + CLI from PyPI
-pip install agent-skills-library
+# Install this checkout into your active virtual environment
+python -m pip install .
 
 # Explore the library (both `agent-skills` and `claude-skills` work)
 agent-skills stats          # Library statistics
@@ -374,7 +370,7 @@ CLI) · `scripts/` (CI helpers) · `docs/` (generated site, do not hand-edit).
 - **Works across every LLM/GLM ecosystem** — skills are written to work with
   Claude (Sonnet/Opus), OpenAI (GPT), Google (Gemini), and Zhipu GLM models.
 - **Quality enforced in CI** — validation, quality scoring, anti-pattern
-  detection, cross-agent interop checks, 100% test coverage. What you see in
+  detection, cross-agent interop checks, and a minimum coverage gate. What you see in
   `main` is what passes the bar.
 - **SDK + CLI + GitHub Action** — validate, score, catalog and search any
   skills library programmatically.

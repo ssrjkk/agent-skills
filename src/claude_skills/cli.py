@@ -8,6 +8,9 @@ Cursor, Windsurf, etc.) thanks to the universal Agent Skills file layout.
 from __future__ import annotations
 
 import json as json_lib
+import re
+import shutil
+import tempfile
 import time
 from pathlib import Path
 from typing import Any
@@ -307,13 +310,75 @@ def search(query: str, dir: str | None, domain: str | None, limit: int, remote: 
         print()
 
 
+_INSTALL_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.ASCII)
+
+
+def _replace_skill(source: Path, dest: Path) -> bool:
+    """Stage a complete copy and preserve the previous skill until the swap succeeds."""
+    if dest.parent.is_symlink() or dest.parent.resolve() != dest.parent:
+        raise click.ClickException(f"Refusing a symbolic link in the target category: {dest.parent}")
+    if source == dest or source.is_relative_to(dest) or dest.is_relative_to(source):
+        raise click.ClickException("Source and destination overlap; choose a different target")
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    lock = dest.parent / f".{dest.name}.install.lock"
+    try:
+        lock.mkdir(mode=0o700)
+    except FileExistsError as exc:
+        raise click.ClickException(
+            f"Installation is busy or a previous install was interrupted: {lock}. "
+            "Check for an active installation before clearing the lock."
+        ) from exc
+
+    staging: Path | None = None
+    preserve_backup = False
+    try:
+        if dest.is_symlink() or (dest.exists() and not dest.is_dir()):
+            raise click.ClickException(f"Refusing to replace a symbolic link or non-directory: {dest}")
+        if any(entry.is_symlink() for entry in source.rglob("*")):
+            raise click.ClickException(f"Refusing a skill containing symbolic links: {source}")
+
+        staging = Path(tempfile.mkdtemp(prefix=f".{dest.name}.install-", dir=dest.parent))
+        updated = staging / "new"
+        previous = staging / "previous"
+        shutil.copytree(source, updated)
+        replaced = dest.exists()
+        try:
+            if replaced:
+                dest.rename(previous)
+            updated.rename(dest)
+        except BaseException as exc:
+            if previous.exists():
+                # Avoid overwriting a directory created by something outside our lock.
+                try:
+                    if dest.exists() or dest.is_symlink():
+                        raise OSError("Destination is occupied")
+                    previous.rename(dest)
+                except OSError:
+                    preserve_backup = True
+                    raise click.ClickException(f"Install interrupted; previous version preserved at {previous}") from exc
+            raise
+        return replaced
+    finally:
+        if staging is not None and not preserve_backup:
+            try:
+                shutil.rmtree(staging)
+            except OSError as exc:
+                click.echo(f"Warning: could not clean up installation staging at {staging}: {exc}", err=True)
+        try:
+            lock.rmdir()
+        except OSError as exc:
+            click.echo(f"Warning: could not remove installation lock at {lock}: {exc}", err=True)
+
+
 @cli.command()
 @click.argument('name')
 @click.option('--target', default=None, help='Target agent skills dir (e.g. ~/.claude/skills)')
 @click.option('--dir', type=click.Path(), default=None, help='Source skills dir (default: bundled library)')
 def install(name: str, target: str | None, dir: str | None) -> None:
     """Install a single skill by name into an agent's skills directory."""
-    import shutil
+    if not _INSTALL_SLUG.fullmatch(name):
+        raise click.ClickException("Skill name must be a lowercase, hyphenated slug")
 
     target_dir = Path(target).expanduser() if target else Path.home() / ".claude" / "skills"
 
@@ -328,6 +393,7 @@ def install(name: str, target: str | None, dir: str | None) -> None:
         )
         source_base = next((path for path in candidates if path.is_dir()), candidates[-1])
 
+    source_base = source_base.resolve()
     found = None
     for sk in sorted(source_base.rglob("SKILL.md")):
         if sk.parent.name == name:
@@ -338,23 +404,16 @@ def install(name: str, target: str | None, dir: str | None) -> None:
         raise click.ClickException(f"Skill '{name}' not found in {source_base}")
 
     category = found.parent.name
-    dest = target_dir / category / name
+    if not _INSTALL_SLUG.fullmatch(category) or found.resolve() != found:
+        raise click.ClickException(f"Invalid skill category or symbolic link in source: {found}")
+    dest = target_dir.resolve() / category / name
 
-    # copy to a temp sibling first, then swap: a failure never leaves
-    # a half-written skill behind (the old dest stays intact until rename)
-    tmp_dest = dest.parent / (dest.name + ".tmp")
-    if tmp_dest.exists():
-        shutil.rmtree(tmp_dest)
     try:
-        shutil.copytree(found, tmp_dest)
-        if dest.exists():
-            print(f"{Fore.YELLOW}Skill '{name}' already exists at {dest}, overwriting...{Style.RESET_ALL}")
-            shutil.rmtree(dest)
-        tmp_dest.rename(dest)
-    except Exception:
-        if tmp_dest.exists():
-            shutil.rmtree(tmp_dest)
-        raise
+        replaced = _replace_skill(found, dest)
+    except OSError as exc:
+        raise click.ClickException(f"Could not install '{name}': {exc}") from exc
+    if replaced:
+        print(f"{Fore.YELLOW}Skill '{name}' already exists at {dest}; replaced it safely.{Style.RESET_ALL}")
 
     file_count = sum(1 for _ in dest.glob("SKILL*.md"))
     print(f"\n{Fore.GREEN}Installed '{name}' -> {dest}{Style.RESET_ALL}")

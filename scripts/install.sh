@@ -1,65 +1,59 @@
 #!/usr/bin/env bash
+# Install a reviewed Git revision into a dedicated Python environment.
 set -euo pipefail
 
-# Claude Skills Library — Installer
-# Usage: curl -fsSL https://raw.githubusercontent.com/ssrjkk/agent-skills/main/scripts/install.sh | bash
+repo=https://github.com/ssrjkk/agent-skills.git
+usage() {
+  cat <<'HELP'
+Usage: bash scripts/install.sh <full-commit-sha> [new-venv-directory]
+Requires Git and Python 3.10+ with venv. Does not change an existing install
+or write to any agent's skills directory. No PyPI fallback to an older SDK.
+Vendor dependencies are resolved by pip; the Git pin verifies source identity,
+not signatures or dependency hashes.
+HELP
+}
 
-REPO="ssrjkk/agent-skills"
-BRANCH="main"
-INSTALL_DIR="${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}"
-
-echo " Installing Claude Skills Library..."
-echo " Target: $INSTALL_DIR"
-
-# Check for git
-if ! command -v git &>/dev/null; then
-    echo " git is required. Install it first: https://git-scm.com/downloads"
-    exit 1
+if [[ "${1:-}" == '--help' || "${1:-}" == '-h' ]]; then usage; exit 0; fi
+if [[ "$#" -lt 1 || "$#" -gt 2 || ! "$1" =~ ^[0-9a-f]{40}$ ]]; then
+  usage >&2
+  echo 'A full lowercase Git commit SHA is required.' >&2
+  exit 2
+fi
+revision=$1
+destination=${2:-"${XDG_DATA_HOME:-$HOME/.local/share}/agent-skills/sdk-$revision"}
+python=${PYTHON:-python3}
+if ! command -v git >/dev/null || ! command -v "$python" >/dev/null; then
+  echo 'Git and Python are required.' >&2
+  exit 1
+fi
+"$python" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else "Python 3.10+ is required.")'
+destination=$("$python" -c 'import os,sys; print(os.path.abspath(sys.argv[1]))' "$destination")
+if [[ -e "$destination" || -L "$destination" ]]; then
+  echo "Refusing to replace an existing install: $destination" >&2
+  exit 1
 fi
 
-# Check for Python
-if ! command -v python3 &>/dev/null && ! command -v python &>/dev/null; then
-    echo "  Python 3.10+ recommended for SDK tools"
-    echo "   Install: https://python.org/downloads/"
+source_dir=$(mktemp -d "${TMPDIR:-/tmp}/agent-skills-src.XXXXXXXX")
+trap 'rm -rf -- "$source_dir"' EXIT
+git -C "$source_dir" init --quiet
+git -C "$source_dir" fetch --quiet --no-tags --depth=1 "$repo" "$revision"
+actual=$(git -C "$source_dir" rev-parse 'FETCH_HEAD^{commit}')
+if [[ "$actual" != "$revision" ]]; then
+  echo 'Fetched revision did not match the requested commit.' >&2
+  exit 1
+fi
+git -C "$source_dir" checkout --quiet --detach "$actual"
+
+mkdir -p -- "$(dirname -- "$destination")"
+mkdir -- "$destination"
+if ! "$python" -m venv "$destination" ||
+   ! "$destination/bin/python" -m pip install --disable-pip-version-check "$source_dir" ||
+   ! "$destination/bin/python" -m claude_skills.cli --help; then
+  echo "Installation did not complete. The new directory was left at: $destination" >&2
+  echo 'Any previous installation was left untouched. Retry with a new destination.' >&2
+  exit 1
 fi
 
-# Clone or update
-if [ -d "$INSTALL_DIR/.git" ]; then
-    echo " Updating existing installation..."
-    cd "$INSTALL_DIR"
-    git pull origin "$BRANCH"
-else
-    echo " Cloning repository..."
-    mkdir -p "$(dirname "$INSTALL_DIR")"
-    git clone --depth 1 --branch "$BRANCH" "https://github.com/$REPO.git" "$INSTALL_DIR"
-fi
-
-# Install Python SDK (prefer PyPI; fall back to local install)
-if command -v pip3 &>/dev/null; then
-    echo " Installing Python SDK from PyPI..."
-    pip3 install agent-skills-library 2>/dev/null || pip3 install "$INSTALL_DIR" 2>/dev/null || true
-elif command -v pip &>/dev/null; then
-    echo " Installing Python SDK from PyPI..."
-    pip install agent-skills-library 2>/dev/null || pip install "$INSTALL_DIR" 2>/dev/null || true
-fi
-
-echo ""
-echo " Claude Skills Library installed!"
-echo ""
-echo " Stats:"
-if command -v agent-skills &>/dev/null; then
-    agent-skills stats
-elif command -v claude-skills &>/dev/null; then
-    claude-skills stats
-elif [ -f "$INSTALL_DIR/scripts/list-skills.py" ]; then
-    cd "$INSTALL_DIR" && python scripts/list-skills.py
-fi
-echo ""
-echo " Usage:"
-echo "   cd $INSTALL_DIR"
-echo "   make validate    # Validate all skills"
-echo "   make quality     # Quality analysis"
-echo "   make stats       # Show statistics"
-echo ""
-echo " Add skills to your Claude Code workflow:"
-echo '   export CLAUDE_SKILLS_DIR="$HOME/.claude/skills"'
+printf '%s\n' "$actual" > "$destination/.agent-skills-revision"
+printf '\nVerified SDK checkout: %s\nSDK environment: %s\n' "$actual" "$destination"
+printf 'Use: %q install <skill> --target <agent-skills-directory>\n' "$destination/bin/agent-skills"

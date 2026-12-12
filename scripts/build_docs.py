@@ -716,7 +716,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
         <a class="btn-ghost" href="guides.html"><span data-i18n="nav_guides">Guides</span> · {guides_n} maps →</a>
         {'<a class="btn-ghost" href="skills/margins.html">In the Margins →</a>' if any(s["name"] == "margins" for s in skills) else ''}
         <a class="btn-primary shine" href="hire.html" data-i18n="hire_cta">Hire me →</a>
-<button class="btn-ghost" onclick="copyText('pip install agent-skills-library')">pip install agent-skills-library</button>
+<a class="btn-ghost" href="{REPO}/blob/main/README.md#install-from-a-reviewed-git-revision">SDK install ↗</a>
       </div>
       <div class="hero-chips">
         <span class="glass-chip"><strong>{meta["total_skills"]}</strong> <span data-i18n="st_skills">skills</span></span>
@@ -768,7 +768,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
         <button class="agent-tab" onclick="showAgent('windsurf', this)">Windsurf</button>
       </div>
       <div class="install-box">
-        <code id="agent-cmd">git clone --depth 1 https://github.com/ssrjkk/agent-skills.git ~/.claude/skills</code>
+        <code id="agent-cmd">agent-skills install margins --target ~/.claude/skills</code>
         <button class="copy-btn" onclick="copyText(document.getElementById('agent-cmd').textContent)" data-i18n="copy">copy</button>
       </div>
       <div class="install-links">
@@ -854,10 +854,10 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
   var activeDomain = 'all';
   var searchIndex = null;
   var AGENT_CMDS = {
-    claude: 'git clone --depth 1 https://github.com/ssrjkk/agent-skills.git ~/.claude/skills',
-    opencode: 'git clone --depth 1 https://github.com/ssrjkk/agent-skills.git ~/.opencode/skills',
-    cursor: 'git clone --depth 1 https://github.com/ssrjkk/agent-skills.git ~/.cursor/skills',
-    windsurf: 'git clone --depth 1 https://github.com/ssrjkk/agent-skills.git ~/.windsurf/skills'
+    claude: 'agent-skills install margins --target ~/.claude/skills',
+    opencode: 'agent-skills install margins --target ~/.opencode/skills',
+    cursor: 'agent-skills install margins --target ~/.cursor/skills',
+    windsurf: 'agent-skills install margins --target ~/.windsurf/skills'
   };
   var RM_TRACKS = """ + json_for_script([
         {"slug": t["slug"], "name": t["name"], "icon": t["icon"], "status": t.get("status", "soon")}
@@ -2582,7 +2582,7 @@ def build_seo_files(output_dir: Path, catalog_path: Path) -> None:
     lines.append(f"  <url><loc>{BASE}guides.html</loc><priority>0.8</priority></url>")
     for g in load_guides():
         lines.append(f"  <url><loc>{BASE}guides/{esc(g['slug'])}.html</loc></url>")
-    for name in ("qa.html", "qa.ru.html"):
+    for name in ("qa.html", "qa.ru.html", "qa-api.html", "qa-api.ru.html"):
         if (output_dir / "academy" / name).is_file():
             lines.append(f"  <url><loc>{BASE}academy/{name}</loc></url>")
     lines.append("</urlset>")

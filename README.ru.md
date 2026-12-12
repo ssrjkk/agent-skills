@@ -4,7 +4,7 @@
 
 > **Языки:** [English](README.md) · [Русский](README.ru.md)
 
-Библиотека из 120 двуязычных навыков в формате Agent Skills: английский `SKILL.md`
+Библиотека из 121 двуязычного навыков в формате Agent Skills: английский `SKILL.md`
 и русский `SKILL.ru.md` в каждой директории. Каталог, IT-roadmaps и руководства
 опубликованы на отдельном сайте; Python SDK и CLI проверяют структуру, качество
 и синхронность данных.
@@ -14,7 +14,7 @@
 
 ## Возможности
 
-- 120 навыков в 20 предметных областях.
+- 121 навык в 20 предметных областях.
 - Поиск по локальной библиотеке и опубликованному реестру.
 - Валидация frontmatter, качества и совместимости с агентами.
 - Генерация каталога, документации и npm-снимка.
@@ -23,7 +23,7 @@
 ## Установка SDK и CLI
 
 ```bash
-pip install agent-skills-library
+python -m pip install .  # из проверенного checkout в активном venv
 
 agent-skills stats
 agent-skills search fastapi
@@ -36,8 +36,13 @@ agent-skills catalog
 ## Установка навыков
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ssrjkk/agent-skills/main/scripts/install.sh | bash
+git clone https://github.com/ssrjkk/agent-skills.git
+cd agent-skills
+bash scripts/install.sh 98cb98da55523ff5ced420effd9ef4829406f7eb .venv-agent-skills
+.venv-agent-skills/bin/agent-skills install margins --target ~/.claude/skills
 ```
+
+Пример фиксирует проверенный коммит. Скрипт не меняет уже установленный SDK и не пишет в глобальный Python. Для Windows: создать и активировать venv, затем установить проверенную копию репозитория через `python -m pip install .`.
 
 Каждый навык — отдельная директория:
 

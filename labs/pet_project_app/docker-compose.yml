@@ -3,7 +3,7 @@ services:
     build: .
     container_name: backend-api
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
       - PORT=8080
       - POSTGRES_ADDR=postgres:5432
@@ -20,7 +20,7 @@ services:
     container_name: postgres
     environment:
       POSTGRES_USER: app
-      POSTGRES_PASSWORD: secretpassword
+      POSTGRES_PASSWORD: "${LAB_POSTGRES_PASSWORD:?Set LAB_POSTGRES_PASSWORD in the lab .env file}"
       POSTGRES_DB: orders_db
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U app -d orders_db"]
@@ -45,23 +45,24 @@ services:
     volumes:
       - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
 
   loki:
     image: grafana/loki:3.1.1
     container_name: loki
     ports:
-      - "3100:3100"
+      - "127.0.0.1:3100:3100"
     command: -config.file=/etc/loki/local-config.yaml
 
   grafana:
     image: grafana/grafana:11.2.0
     container_name: grafana
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=admin
-      - GF_USERS_ALLOW_SIGN_UP=false
+      GF_SECURITY_ADMIN_PASSWORD: "${LAB_GRAFANA_PASSWORD:?Set LAB_GRAFANA_PASSWORD in the lab .env file}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
     volumes:
       - ./observability/grafana-datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
     depends_on:

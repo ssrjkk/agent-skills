@@ -71,6 +71,17 @@ def main() -> None:
                             assert page.locator("html").get_attribute("lang") == "en"
                             assert page.locator(".ac-download").is_visible()
                             verify_academy_download(page, "en")
+                        if path == "academy/qa-api.ru.html":
+                            page.locator("#api-expected").fill("299")
+                            page.locator("button[type=submit]").click()
+                            page.get_by_text("тоже не проходит", exact=False).wait_for()
+                            page.locator("#api-expected").fill("0")
+                            page.locator("button[type=submit]").click()
+                            page.get_by_text("Подтверждено:", exact=False).wait_for()
+                            sections = page.locator("#api-results section")
+                            assert sections.count() == 2
+                            assert sections.nth(0).locator('tr[data-passed="false"]').count() == 1
+                            assert sections.nth(1).locator('tr[data-passed="false"]').count() == 0
                         assert not errors, errors
                         print(f"{path}: width={width}, overflow={overflow}, outside_controls={outside}")
                     page.close()
