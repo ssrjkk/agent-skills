@@ -190,6 +190,30 @@ def verify_matrix_entry(browser, base_url: str) -> None:
             page.close()
 
 
+def verify_portable_install_route(browser, base_url: str) -> None:
+    page = browser.new_page(viewport={"width": 320, "height": 900}, reduced_motion="reduce")
+    try:
+        page.goto(base_url + "skills/pytest.html", wait_until="load")
+        page.get_by_role("link", name="Export pytest").click()
+        expect(page.locator("#install-skill")).to_have_value("pytest")
+        expect(page.locator("#install-language")).to_have_value("en")
+        expect(page.locator("#agent-cmd")).to_have_text(
+            "agent-skills export --name pytest --target portable-pytest-en --language en"
+        )
+        page.locator("#install-language").select_option("ru")
+        page.get_by_role("button", name="OpenCode").click()
+        expect(page.locator("#install-destination")).to_have_text(".opencode/skills/pytest/")
+        expect(page.locator("#agent-cmd")).to_have_text(
+            "agent-skills export --name pytest --target portable-pytest-ru --language ru"
+        )
+        page.locator("#install-skill").select_option("jest")
+        expect(page.locator("#agent-cmd")).to_contain_text("export --name jest")
+        expect(page.locator("#install-destination")).to_have_text(".opencode/skills/jest/")
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    finally:
+        page.close()
+
+
 def verify_copy_and_skip(browser, base_url: str) -> None:
     page = browser.new_page(viewport={"width": 320, "height": 900}, reduced_motion="reduce")
     try:
@@ -326,6 +350,7 @@ def main() -> None:
                 verify_catalog_progressive_loading(browser, f"http://127.0.0.1:{server.server_port}/")
                 verify_theme_system(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_matrix_entry(browser, f"http://127.0.0.1:{server.server_port}/")
+                verify_portable_install_route(browser, f"http://127.0.0.1:{server.server_port}/")
                 verify_copy_and_skip(browser, f"http://127.0.0.1:{server.server_port}/")
                 journey = browser.new_page(viewport={"width": 360, "height": 800})
                 try:

@@ -59,6 +59,26 @@ def check_distribution(archive: Path) -> None:
         if stats["total_skills"] * 2 != len(expected) or stats["total_ru"] != stats["total_skills"]:
             raise RuntimeError(f"Installed catalog statistics are incomplete: {stats}")
 
+        run(agent, "catalog", "--output", "catalog.json")
+        catalog = json.loads((work / "catalog.json").read_text(encoding="utf-8"))
+        if catalog["metadata"]["total_skills"] != stats["total_skills"]:
+            raise RuntimeError("Installed catalog command selected a different skill source")
+        if not all(
+            skill["path"] == f".claude/skills/{skill['category']}/{skill['name']}/SKILL.md"
+            for skill in catalog["skills"]
+        ):
+            raise RuntimeError("Installed catalog contains a noncanonical skill path")
+        if "all 0 skills" in run(agent, "stale", "--days", "36500").stdout:
+            raise RuntimeError("Installed stale command did not find the bundled skills")
+        for lang in ("en", "ru"):
+            portable = work / f"portable-{lang}"
+            run(agent, "export", "--name", "pytest", "--target", portable, "--language", lang)
+            primary = (portable / "pytest" / "SKILL.md").read_text(encoding="utf-8")
+            header, body = primary.split("\n---\n", 1)
+            original = (source / "qa" / "pytest" / ("SKILL.md" if lang == "en" else "SKILL.ru.md"))
+            if f"language: {lang}" not in header or not body.endswith(original.read_text(encoding="utf-8").split("\n---\n", 1)[1].lstrip("\n")):
+                raise RuntimeError(f"Installed portable export differs from {lang} lesson")
+
         for category, name in (("qa", "pytest"), ("ai", "margins")):
             output = run(agent, "search", name, "--domain", category).stdout
             plain = re.sub(r"\x1b\[[0-9;]*m", "", output)
@@ -72,7 +92,7 @@ def check_distribution(archive: Path) -> None:
         run(bins / f"margins{suffix}", "--help")
         if (home / ".claude").exists() or (work / ".claude").exists():
             raise RuntimeError("Explicit install target unexpectedly wrote to a default agent directory")
-        print(f"{archive.name}: {len(actual)} bundled files; search, bilingual installs and margins CLI passed")
+        print(f"{archive.name}: {len(actual)} bundled files; catalog, search, bilingual installs and exports, and margins CLI passed")
 
 
 def main() -> None:

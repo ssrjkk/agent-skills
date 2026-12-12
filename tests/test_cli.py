@@ -43,7 +43,7 @@ def _make_skill(root: Path, name: str, category: str, description: str = "A test
 class TestCliImport:
     def test_cli_group(self):
         names = sorted(cli.commands.keys())
-        assert set(names) == {"stats", "validate", "quality", "search", "catalog", "install", "stale", "conveyors", "margins"}
+        assert set(names) == {"stats", "validate", "quality", "search", "catalog", "install", "export", "stale", "conveyors", "margins"}
 
     def test_cli_help(self):
         import subprocess
@@ -63,7 +63,9 @@ def test_bundle_is_used_outside_a_project_but_explicit_paths_win(
 ) -> None:
     bundled_root = tmp_path / "distribution"
     _make_skill(bundled_root, "bundled-demo", "qa")
-    monkeypatch.setattr(cli_mod, "_bundled_skills_dir", lambda: bundled_root / ".claude" / "skills")
+    neutral_bundle = bundled_root / "_bundled_skills"
+    (bundled_root / ".claude" / "skills").rename(neutral_bundle)
+    monkeypatch.setattr(cli_mod, "_bundled_skills_dir", lambda: neutral_bundle)
     work = tmp_path / "work"
     work.mkdir()
     monkeypatch.chdir(work)
@@ -76,6 +78,19 @@ def test_bundle_is_used_outside_a_project_but_explicit_paths_win(
     assert runner.invoke(cli, ["stats", "--json", str(stats_file)]).exit_code == 0
     stats = json.loads(stats_file.read_text(encoding="utf-8"))
     assert stats["total_ru"] == stats["total_skills"] == 1
+
+    assert runner.invoke(cli, ["catalog"]).exit_code == 0
+    catalog = json.loads((work / "skills_catalog.json").read_text(encoding="utf-8"))
+    assert catalog["skills"][0]["path"] == ".claude/skills/qa/bundled-demo/SKILL.md"
+    stale = runner.invoke(cli, ["stale"])
+    assert stale.exit_code == 0 and "bundled-demo" in stale.output
+
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    before = (work / "skills_catalog.json").read_bytes()
+    result = runner.invoke(cli, ["catalog", "--dir", str(empty)])
+    assert result.exit_code != 0 and "No skills found" in result.output
+    assert (work / "skills_catalog.json").read_bytes() == before
 
     missing = runner.invoke(cli, ["search", "bundled-demo", "--dir", "no-such-directory"])
     assert missing.exit_code != 0
@@ -158,9 +173,9 @@ class TestCommandCatalog:
     def test_catalog_with_missing_skills(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         monkeypatch.chdir(tmp_path)
         result = CliRunner().invoke(cli, ["catalog"])
-        assert result.exit_code == 0
-        catalog = json.loads((tmp_path / "skills_catalog.json").read_text(encoding="utf-8"))
-        assert catalog["metadata"]["total_skills"] == 0
+        assert result.exit_code != 0
+        assert "No skills found" in result.output
+        assert not (tmp_path / "skills_catalog.json").exists()
 
     def test_catalog_custom_dir_and_output(self, tmp_path: Path):
         _make_skill(tmp_path, "out-skill", "qa")

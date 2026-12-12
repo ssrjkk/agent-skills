@@ -107,7 +107,7 @@ class CatalogBuilder:
                     "tags": s.tags,
                     "models": s.models,
                     "version": s.version,
-                    "path": canonical_skill_path(s.path),
+                    "path": self.registry_path(s.path),
                     "languages": s.languages,
                     "has_ru": s.has_ru,
                     "created": s.created or "",
@@ -120,6 +120,11 @@ class CatalogBuilder:
         if path:
             path.write_text(text, encoding="utf-8")
         return text
+
+    def registry_path(self, path: Path) -> str:
+        if path.is_relative_to(self.skills_dir):
+            return (Path(self.BASE) / path.relative_to(self.skills_dir)).as_posix()
+        return canonical_skill_path(path)
 
     def _parse_frontmatter(self, filepath: Path) -> dict[str, Any] | None:
         try:

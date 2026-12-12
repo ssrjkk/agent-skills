@@ -743,6 +743,15 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
             "</article>"
         )
 
+    ordered_skill_names = sorted(s["name"] for s in skills)
+    sample_skill = "pytest" if "pytest" in ordered_skill_names else next(iter(ordered_skill_names), "")
+    sample_command = (f"agent-skills export --name {sample_skill} --target portable-{sample_skill}-en --language en"
+                      if sample_skill else "No skills to export")
+    install_options = "".join(
+        f'<option value="{esc(name)}"{" selected" if name == sample_skill else ""}>{esc(name)}</option>'
+        for name in ordered_skill_names
+    )
+
     html_doc = page_head(
         f"Agent Skills Library — {meta['total_skills']} curated bilingual skills",
         f"{meta['total_skills']} curated bilingual (EN + RU) skills in the universal Agent Skills format for Claude Code, OpenCode, Cursor, Windsurf and other tools that support the Agent Skills format.",
@@ -826,8 +835,14 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     </nav>
 
     <section class="install reveal tab-panel" id="install" data-panel="install">
-      <div class="install-header"><h2><span data-i18n="inst_t">Install a skill</span> <span class="h-sub" data-i18n="inst_s">— pick your agent</span></h2></div>
+      <div class="install-header"><h2><span data-i18n="inst_t">Install a skill</span> <span class="h-sub" data-i18n="inst_s">— export a portable file</span></h2></div>
       <p class="install-prereq"><span data-i18n="install_prereq">First,</span> <a href="{REPO}/blob/main/README.md#install-from-a-reviewed-git-revision" data-readme-en="{REPO}/blob/main/README.md#install-from-a-reviewed-git-revision" data-readme-ru="{REPO}/blob/main/README.ru.md#установка-навыков" data-i18n="install_sdk">set up the SDK from a reviewed revision</a>.</p>
+      <div class="search-row install-choices">
+        <label><span data-i18n="install_skill">Skill</span> <select id="install-skill" class="sort">{install_options}</select></label>
+        <label><span data-i18n="install_language">Language</span>
+          <select id="install-language" class="sort"><option value="en">English</option><option value="ru">Русский</option></select>
+        </label>
+      </div>
       <div class="agent-tabs" role="group" aria-label="Target agent" data-i18n-aria="target_agent">
         <button class="agent-tab active" aria-pressed="true" onclick="showAgent('claude', this)">Claude Code</button>
         <button class="agent-tab" aria-pressed="false" onclick="showAgent('opencode', this)">OpenCode</button>
@@ -835,9 +850,12 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
         <button class="agent-tab" aria-pressed="false" onclick="showAgent('windsurf', this)">Windsurf</button>
       </div>
       <div class="install-box">
-        <code id="agent-cmd">agent-skills install margins --target ~/.claude/skills</code>
+        <code id="agent-cmd">{esc(sample_command)}</code>
         <button class="copy-btn" onclick="copyText(document.getElementById('agent-cmd').textContent)" data-i18n="copy">copy</button>
       </div>
+      <p class="install-prereq"><span data-i18n="install_copy">After inspecting the exported skill, copy its directory into the project skills folder:</span>
+        <code id="install-destination">.claude/skills/{esc(sample_skill)}/</code>
+        <span data-i18n="install_no_replace">The export does not modify your agent settings.</span></p>
       <div class="install-links">
         <a href="skills_catalog.json" download>Download catalog (JSON)</a> ·
         <a href="skills_catalog.schema.json" download>JSON Schema</a> ·
@@ -931,12 +949,31 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
   var catalogState = '';
   var activeDomain = 'all';
   var searchIndex = null;
-  var AGENT_CMDS = {
-    claude: 'agent-skills install margins --target ~/.claude/skills',
-    opencode: 'agent-skills install margins --target ~/.opencode/skills',
-    cursor: 'agent-skills install margins --target ~/.cursor/skills',
-    windsurf: 'agent-skills install margins --target ~/.windsurf/skills'
+  var AGENT_ROOTS = {
+    claude: '.claude/skills',
+    opencode: '.opencode/skills',
+    cursor: '.cursor/skills',
+    windsurf: '.windsurf/skills'
   };
+  var installAgent = 'claude';
+  var installSkill = document.getElementById('install-skill');
+  var installLanguage = document.getElementById('install-language');
+  function refreshInstall() {
+    if (!installSkill || !installLanguage) return;
+    var slug = installSkill.value;
+    var locale = installLanguage.value;
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !['en', 'ru'].includes(locale)) return;
+    document.getElementById('agent-cmd').textContent =
+      'agent-skills export --name ' + slug + ' --target portable-' + slug + '-' + locale + ' --language ' + locale;
+    document.getElementById('install-destination').textContent = AGENT_ROOTS[installAgent] + '/' + slug + '/';
+  }
+  if (installSkill && installLanguage) {
+    var chosen = new URLSearchParams(location.search).get('skill');
+    if (Array.from(installSkill.options).some(function(option) { return option.value === chosen; })) installSkill.value = chosen;
+    installSkill.addEventListener('change', refreshInstall);
+    installLanguage.addEventListener('change', refreshInstall);
+    refreshInstall();
+  }
   var RM_TRACKS = """ + json_for_script([
         {"slug": t["slug"], "name": t["name"], "icon": t["icon"], "status": t.get("status", "soon")}
         for t in tracks
@@ -962,7 +999,9 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
   }
 
   function showAgent(name, btn) {
-    document.getElementById('agent-cmd').textContent = AGENT_CMDS[name];
+    if (!Object.prototype.hasOwnProperty.call(AGENT_ROOTS, name)) return;
+    installAgent = name;
+    refreshInstall();
     document.querySelectorAll('.agent-tab').forEach(function(b) {
       b.classList.toggle('active', b === btn);
       b.setAttribute('aria-pressed', String(b === btn));
@@ -1331,6 +1370,10 @@ def _write_skill_page(s: dict, domain_skills: list, metrics: dict, skills_dir: P
         # render markdown-ish body: code fences, headings, lists, paragraphs
     rendered = render_skill_body(body)
 
+    install_link = (
+        '          <a class="btn-ghost" href="../index.html?skill=pytest#install" data-i18n="install_this">Export pytest</a>\n'
+        if name == "pytest" else ""
+    )
     html_doc = page_head(
         f"{name} — Agent Skills Library",
         s["description"],
@@ -1354,7 +1397,7 @@ def _write_skill_page(s: dict, domain_skills: list, metrics: dict, skills_dir: P
         <div class="skill-page-actions">
           <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/{esc(cat)}/{esc(name)}" data-i18n="copy_path">copy path</button>
           <a class="btn-ghost" href="{REPO}/tree/main/.claude/skills/{esc(cat)}/{esc(name)}" data-i18n="view_source">view source</a>
-        </div>
+{install_link}        </div>
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> {models_html}</div>
       {nav_html}
@@ -1623,6 +1666,10 @@ html:has(.catalog-system-fonts){scroll-behavior:auto}
 .card-link:focus-visible::after{outline:2px solid var(--accent);outline-offset:-2px}
 .card-copy{position:relative;z-index:1;min-width:28px;min-height:28px}
 .install-prereq{margin-bottom:.6rem}
+.install-choices{margin:0 0 .7rem}
+.install-choices label{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.install-choices select{min-height:44px;padding:.4rem .55rem}
+.install-prereq code,#agent-cmd{overflow-wrap:anywhere}
 .install-prereq a{color:var(--accent);text-underline-offset:.14em}
 .copy-manual{max-width:calc(100vw - 2rem);width:32rem;margin:auto;padding:1rem;background:var(--card);color:var(--text);border:1px solid var(--accent);border-radius:var(--radius)}
 .copy-manual::backdrop{background:rgba(0,0,0,.56)}

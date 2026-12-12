@@ -23,6 +23,7 @@ from claude_skills import ensure_utf8_console
 from claude_skills.catalog import CatalogBuilder, canonical_skill_path
 from claude_skills.margins.cli import margins_cli
 from claude_skills.models import QualityScore, SkillFile, ValidationResult, parse_frontmatter
+from claude_skills.portable import ExportError, Language, export_skills
 from claude_skills.quality import QualityAnalyzer, QualityReport
 from claude_skills.validator import ValidationPipeline
 
@@ -464,15 +465,32 @@ def install(name: str, target: str | None, dir: str | None) -> None:
     print(f"  Agent: {target_dir}\n")
 
 
+@cli.command("export")
+@click.option("--name", help="Export a single skill; omit to export all skills")
+@click.option("--target", type=click.Path(path_type=Path), required=True, help="New export directory")
+@click.option("--language", type=click.Choice(["en", "ru"]), default="en", show_default=True)
+@click.option("--dir", type=click.Path(), default=None, help=LIBRARY_DIR_HELP)
+def export_command(name: str | None, target: Path, language: Language, dir: str | None) -> None:
+    """Export portable Agent Skills files without changing any agent setup."""
+    source = Path(resolve_skills_dir(dir, use_bundle=True))
+    try:
+        count = export_skills(source, target, language=language, name=name)
+    except (ExportError, OSError, UnicodeError) as error:
+        raise click.ClickException(str(error)) from error
+    click.echo(f"Exported {count} portable skill(s) ({language}): {target}")
+
+
 @cli.command()
-@click.option('--dir', type=click.Path(), default=None, help=f'Skills dir (default: {DEFAULT_SKILLS})')
+@click.option('--dir', type=click.Path(), default=None, help=LIBRARY_DIR_HELP)
 @click.option('--output', type=click.Path(), default='skills_catalog.json', help='Output catalog path')
 def catalog(dir: str | None, output: str) -> None:
     """Regenerate catalog."""
     start = time.perf_counter()
 
-    builder = CatalogBuilder(base=resolve_skills_dir(dir))
+    builder = CatalogBuilder(base=resolve_skills_dir(dir, use_bundle=True))
     cat = builder.build_catalog()
+    if not cat.skills:
+        raise click.ClickException(f"No skills found in {builder.skills_dir}")
     builder.to_json(cat, path=Path(output))
 
     duration = time.perf_counter() - start
@@ -487,7 +505,7 @@ def catalog(dir: str | None, output: str) -> None:
 
 
 @cli.command()
-@click.option('--dir', type=click.Path(), default=None, help=f'Skills dir (default: {DEFAULT_SKILLS})')
+@click.option('--dir', type=click.Path(), default=None, help=LIBRARY_DIR_HELP)
 @click.option('--days', type=int, default=180, help='Flag skills not updated within N days')
 def stale(dir: str | None, days: int) -> None:
     """List skills whose `updated` date is older than N days (review queue)."""
@@ -495,8 +513,10 @@ def stale(dir: str | None, days: int) -> None:
         raise click.ClickException("--days must be > 0")
     import datetime
 
-    builder = CatalogBuilder(base=resolve_skills_dir(dir))
+    builder = CatalogBuilder(base=resolve_skills_dir(dir, use_bundle=True))
     catalog = builder.build_catalog()
+    if not catalog.skills:
+        raise click.ClickException(f"No skills found in {builder.skills_dir}")
     today = datetime.datetime.now(tz=datetime.timezone.utc).date()
 
     rows = []

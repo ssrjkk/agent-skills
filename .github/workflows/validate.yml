@@ -114,6 +114,23 @@ jobs:
       - name: Agent-interop compatibility (universal format)
         run: python scripts/check_agent_interop.py
 
+      - name: Check out the official Agent Skills reference validator
+        if: matrix.python-version == '3.12'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: agentskills/agentskills
+          ref: 83021e2be457a9b6679148719c1f6074f0ad975e
+          path: .reference-agent-skills
+          persist-credentials: false
+
+      - name: Validate EN and RU portable exports with skills-ref
+        if: matrix.python-version == '3.12'
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.reference-agent-skills/skills-ref/src
+        run: |
+          python -m pip install strictyaml==1.7.3 python-dateutil==2.9.0.post0 six==1.17.0
+          python scripts/check_portable_exports.py
+
       - name: Roadmap tracks validation
         run: python scripts/validate_roadmaps.py
 
