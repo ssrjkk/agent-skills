@@ -34,7 +34,7 @@
     const issue = verify();
     if (issue) { setOutcome(issue, false); return; }
     let message = messages.success;
-    try { window.localStorage.setItem(key, "verified"); }
+    try { window.localStorage.setItem(key, "verified"); window.dispatchEvent(new Event("academy:verified")); }
     catch (_) { message += " " + messages.not_saved; }
     setOutcome(message, true);
   });

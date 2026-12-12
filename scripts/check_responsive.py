@@ -188,7 +188,13 @@ def verify_theme_system(browser, base_url: str) -> None:
 
 def main() -> None:
     sys.path.insert(0, str(ROOT))
-    from tests.browser_cases import verify_academy_milestones, verify_ml_practice, verify_progress_backup, verify_web3_practice
+    from tests.browser_cases import (
+        verify_academy_milestones,
+        verify_ml_practice,
+        verify_practice_journey,
+        verify_progress_backup,
+        verify_web3_practice,
+    )
 
     docs = ROOT / "docs"
     pages = [str(page.relative_to(docs)).replace("\\", "/") for page in sorted(docs.rglob("*.html"))]
@@ -211,6 +217,11 @@ def main() -> None:
                     milestone_page.close()
                 verify_catalog_progressive_loading(browser, f"http://127.0.0.1:{server.server_port}/")
                 verify_theme_system(browser, f"http://127.0.0.1:{server.server_port}")
+                journey = browser.new_page(viewport={"width": 360, "height": 800})
+                try:
+                    verify_practice_journey(journey, f"http://127.0.0.1:{server.server_port}")
+                finally:
+                    journey.close()
                 for lang in ("en", "ru"):
                     portfolio = browser.new_page(viewport={"width": 390, "height": 900})
                     try:

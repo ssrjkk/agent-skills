@@ -644,7 +644,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
         return "".join(links)
 
     rm_tabs_html = "".join(
-        f'<button class="rm-tab{" active" if i == 0 else ""}" data-track="{esc(t["slug"])}" '
+        f'<button class="rm-tab{" active" if i == 0 else ""}" data-track="{esc(t["slug"])}" aria-pressed="{str(i == 0).lower()}" '
         f'style="--dc:{DOMAIN_COLORS.get(t["slug"], "#64748b")}" '
         f"onclick=\"showTrack('{esc(t['slug'])}', this)\">{esc(t['icon'])} {esc(t['name'])}"
         f'{rm_status_pill(t.get("status", "soon"))}</button>'
@@ -819,7 +819,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
         <h2><span data-i18n="rm_t">IT Roadmaps</span> <span class="soon-pill big" data-i18n="rm_s" data-live="{rm_live}" data-total="{rm_soon}">{rm_soon_hero(rm_live, rm_soon)}</span></h2>
         <p data-i18n="rm_d">Step-by-step maps for every IT direction — frontend to AI. Statuses are live, content drops next.</p>
       </div>
-      <div class="rm-tabs" role="tablist">{rm_tabs_html}</div>
+      <div class="rm-tabs" role="group" aria-label="Roadmap tracks">{rm_tabs_html}</div>
       <p id="catalog-roadmap-status" role="status" hidden></p>
       <div class="rm-detail" id="rm-detail">
         <div class="rm-detail-head">
@@ -1098,7 +1098,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
       var t = data.find(function(x) { return x.slug === slug; });
       if (!t || !Array.isArray(t.stages)) throw new Error('Unknown roadmap');
       renderCatalogTrack(t);
-      document.querySelectorAll('.rm-tab').forEach(function(b) { b.classList.toggle('active', b === btn); });
+      document.querySelectorAll('.rm-tab').forEach(function(b) { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
       showSkillLang(lang());
       status.hidden = true;
     }).catch(function() {
@@ -1867,6 +1867,11 @@ ul.task-list input[type=checkbox]{accent-color:var(--accent);flex:none}
   .catalog-system-fonts .tab-btn{min-height:44px;padding:.3rem .35rem;justify-content:center;text-align:center;font-size:.69rem}
   .catalog-system-fonts .tab-btn::after{bottom:0}
 }
+.domain-chip[style]{color:var(--text)!important}
+.skill-page-body .code{white-space:pre-wrap;overflow-wrap:anywhere}
+:is(body[data-theme="light"],html[data-site-theme="light"] body) .rm-detail,:is(body[data-theme="light"],html[data-site-theme="light"] body) .rm-chip,:is(body[data-theme="light"],html[data-site-theme="light"] body) .tab-panel,:is(body[data-theme="light"],html[data-site-theme="light"] body) .live-dot,:is(body[data-theme="light"],html[data-site-theme="light"] body) .soon-pill{animation:none}
+:is(body[data-theme="light"],html[data-site-theme="light"] body) .roadmaps-teaser{background:var(--card)}
+:is(body[data-theme="light"],html[data-site-theme="light"] body) .rm-tab.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}.reveal{opacity:1;transform:none}}
 """
     raw_len = len(css)
@@ -2030,7 +2035,7 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
         color = DOMAIN_COLORS.get(t["slug"], "#64748b")
         active = " active" if i == 0 else ""
         tabs.append(
-            f'<button class="rm-tab{active}" data-track="{esc(t["slug"])}" style="--dc:{color}" '
+            f'<button class="rm-tab{active}" data-track="{esc(t["slug"])}" aria-pressed="{str(i == 0).lower()}" style="--dc:{color}" '
             f'onclick="showTrack(\'{esc(t["slug"])}\', this)">{esc(t["icon"])} {esc(t["name"])}'
             f'{rm_status_pill(t.get("status", "soon"))}</button>'
         )
@@ -2055,7 +2060,7 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
         <h1><span data-i18n="rm_t">IT Roadmaps</span> <span class="gradient" data-i18n="rm_s" data-live="{live_n}" data-total="{soon_n}">{rm_soon_hero(live_n, soon_n)}</span></h1>
         <p data-i18n="rm_hd" data-i18n-html>One tab per IT direction. Each map lives on its own page and in its own source file (<code>roadmaps/&lt;slug&gt;.json</code>) — drop your maps there and they plug straight in.</p>
       </header>
-      <div class="rm-tabs" role="tablist">{"".join(tabs)}</div>
+      <div class="rm-tabs" role="group" aria-label="Roadmap tracks">{"".join(tabs)}</div>
       <div class="rm-detail" id="rm-detail">
         <div class="rm-detail-head">
           <h2 id="rm-name">{esc(first["icon"])} {rm_pair(first["name"], first.get("name_ru"))}</h2>
@@ -2102,8 +2107,7 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
     if (typeof showSkillLang === 'function') { try { showSkillLang(lang()); } catch (e2) {} }
   }
   function showTrack(slug, btn) {
-    document.querySelectorAll('.rm-tab').forEach(function(b) { b.classList.remove('active'); });
-    btn.classList.add('active');
+    document.querySelectorAll('.rm-tab').forEach(function(b) { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
     var t = RM_DATA.find(function(x) { return x.slug === slug; });
     if (!t) return;
     document.getElementById('rm-name').innerHTML = escH(t.icon) + ' ' + rmPair(t.name, t.name_ru);

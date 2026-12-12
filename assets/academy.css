@@ -246,3 +246,35 @@
 .atlas-journey-step small{color:var(--ac-muted);font-family:var(--mono)}
 .atlas-journey-step[data-step-state="done"] small{color:var(--ac-bright)}
 @media(max-width:520px){.atlas-journey ol{grid-template-columns:1fr}}
+
+.practice-journey {
+  background:var(--ac-panel);border:1px solid var(--ac-line);border-inline-start:4px solid var(--ac-bright);
+  border-radius:.4rem;padding:clamp(.9rem,3vw,1.3rem);margin:1.5rem 0 2.5rem;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.5rem 1rem;
+}
+.practice-journey h2 { font:600 1.1rem/1.35 var(--display); }
+.practice-journey p { margin:.25rem 0;color:var(--ac-muted); }
+.practice-journey ol { display:flex;flex-wrap:wrap;gap:.3rem;list-style:none;margin:0;padding:0; }
+.practice-journey ol a {
+  display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid var(--ac-input-line);
+  border-radius:.25rem;background:var(--ac-quiet);color:inherit;text-decoration:none;font:600 .8rem/1 var(--display);
+}
+.practice-journey ol a[aria-current="step"] { outline:2px solid var(--ac-focus);outline-offset:-3px; }
+.practice-journey li[data-checked="true"] a { background:var(--ac-bright);color:var(--ac-accent-text); }
+.practice-journey a span { display:none;font-size:.7rem;line-height:1; }
+.practice-journey li[data-checked="true"] a span { display:block; }
+.practice-journey .practice-summary:empty { display:none; }
+.practice-actions { grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:.35rem 1rem; }
+.practice-actions > a:last-child { display:inline-flex;align-items:center;min-height:44px; }
+@media (max-width:620px) { .practice-journey { grid-template-columns:minmax(0,1fr); } }
+
+/* Light exercises use the same opaque surfaces as the learning library. */
+:is(body.ac-body[data-theme="light"],html[data-site-theme="light"] .ac-body) .atlas-map { background:var(--ac-map); }
+.ac-body .ac-choice:has(input:checked) { border-color:var(--ac-bright);background:var(--ac-quiet); }
+.ac-body .ac-choice:focus-within { outline:2px solid var(--ac-focus);outline-offset:2px; }
+.ac-body .ml-inputs input { background:var(--ac-input);border-color:var(--ac-input-line); }
+.ac-body [data-state="correct"] { color:var(--ac-bright); }
+.ac-body [data-state="wrong"],.ac-body [data-state="calculation"],.ac-body [data-state="selection"] { color:var(--ac-error); }
+
+.ac-hero h1 { overflow-wrap:anywhere; }
+.ac-case pre { max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere; }

@@ -151,3 +151,46 @@ def verify_progress_backup(source: Page, target: Page, base: str) -> None:
     assert target.evaluate("localStorage.getItem('agent-skills:academy:archived-lesson-v1')") is None
     target.reload()
     expect(target.locator("[data-total-count]")).to_have_text("3 / 5")
+
+
+def verify_practice_journey(page: Page, base: str) -> None:
+    page.goto(f"{base}/academy/index.ru.html")
+    page.locator(".theme-toggle").click()
+    expect(page.locator("body")).to_have_attribute("data-theme", "light")
+    page.locator("[data-atlas-start]").click()
+    expect(page).to_have_url(f"{base}/academy/qa.ru.html")
+    route = page.locator("[data-practice-journey]")
+    summary = route.locator("[data-practice-summary]")
+    action = route.locator("[data-practice-action]")
+    expect(route.locator('a[aria-current="step"]')).to_have_text("01", use_inner_text=True)
+    expect(summary).to_have_text("Проверено: 0 / 5")
+    expect(action).to_be_hidden()
+    form = page.locator("[data-qa-case]")
+    form.locator('input[data-fails="false"]').first.check()
+    form.locator('button[type="submit"]').click()
+    expect(summary).to_have_text("Проверено: 0 / 5")
+    form.locator('input[data-fails="true"]').check()
+    form.locator('button[type="submit"]').click()
+    expect(summary).to_have_text("Проверено: 1 / 5")
+    expect(route.locator('li[data-checked="true"] a')).to_have_attribute("aria-label", "01 · QA · Правило доставки · Проверено")
+    action.click()
+    expect(page).to_have_url(f"{base}/academy/qa-api.ru.html")
+    expect(page.locator("body")).to_have_attribute("data-theme", "light")
+    expect(route.locator('a[aria-current="step"]')).to_have_text("02", use_inner_text=True)
+    expect(summary).to_have_text("Проверено: 1 / 5")
+    api = page.locator("[data-api-practice]")
+    api.locator('input[type="number"]').fill("0")
+    api.locator('button[type="submit"]').click()
+    expect(summary).to_have_text("Проверено: 2 / 5")
+    expect(action).to_have_attribute("href", f"{base}/academy/qa-design.ru.html")
+    page.reload()
+    expect(summary).to_have_text("Проверено: 2 / 5")
+    page.evaluate("""() => {
+      for (const step of document.querySelectorAll('[data-practice-key]')) {
+        localStorage.setItem('agent-skills:academy:' + step.dataset.practiceKey, 'verified');
+      }
+      window.dispatchEvent(new Event('pageshow'));
+    }""")
+    expect(action).to_have_attribute("href", "portfolio.ru.html")
+    action.click()
+    expect(page).to_have_url(f"{base}/academy/portfolio.ru.html")

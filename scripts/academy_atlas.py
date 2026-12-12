@@ -73,6 +73,53 @@ def shell_header(atlas: dict, lang: str, slug: str) -> str:
   </header>"""
 
 
+def journey_steps(lang: str, case_id: str, version: int, api_id: str, api_version: int, third_key: str) -> tuple:
+    tail = suffix(lang)
+    qa_keys = (f"{case_id}-v{version}", f"{api_id}-v{api_version}", third_key)
+    return (
+        (qa_keys[0], f"qa{tail}.html", "QA · Shipping rule", "QA · Правило доставки"),
+        (qa_keys[1], f"qa-api{tail}.html", "QA · API contract", "QA · Контракт API"),
+        (qa_keys[2], f"qa-design{tail}.html", "QA · Test design", "QA · Тест-дизайн"),
+        ("ml-mae-01-v1", f"ml-eval{tail}.html", "ML · Compare errors", "ML · Сравнение ошибок"),
+        ("web3-receipts-01-v1", f"web3-receipts{tail}.html", "Web3 · Read a receipt", "Web3 · Чтение квитанции"),
+    )
+
+
+def practice_journey(lang: str, training: tuple, current: str) -> str:
+    ru = lang == "ru"
+    tail = suffix(lang)
+    title, opened, checked, unavailable, complete, go, back, again = (
+        ("Маршрут практики", "Шаг", "Проверено", "Браузер не сохраняет прогресс",
+         "Все пять практик проверены", "Дальше", "Весь маршрут", "Собрать портфолио") if ru else
+        ("Practice route", "Step", "Checked", "This browser cannot save progress",
+         "All five exercises checked", "Next", "View full route", "Build your portfolio")
+    )
+    step_current = ' aria-current="step"'
+    steps = "".join(
+        f'<li data-practice-key="{escape(key)}" title="{escape(en if not ru else localized)}">'
+        f'<a href="{escape(href)}"'
+        f'{step_current if key == current else ""}'
+        f' aria-label="{index:02} · {escape(en if not ru else localized)}" data-practice-label="{escape(en if not ru else localized)}">{index:02}<span aria-hidden="true">✓</span></a></li>'
+        for index, (key, href, en, localized) in enumerate(training, 1)
+    )
+    position = next(index for index, (key, *_fields) in enumerate(training, 1) if key == current)
+    return f"""
+    <section class="practice-journey" aria-labelledby="practice-journey-title"
+        data-practice-journey data-checked="{checked}" data-unavailable="{unavailable}"
+        data-complete="{complete}" data-go="{go}" data-portfolio="portfolio{tail}.html" data-again="{again}">
+      <div>
+        <h2 id="practice-journey-title">{title}</h2>
+        <p>{opened} {position} / {len(training)}</p>
+      </div>
+      <ol aria-label="{title}">{steps}</ol>
+      <p class="practice-summary" role="status" data-practice-summary></p>
+      <div class="practice-actions">
+        <a class="ac-button" data-practice-action hidden href="index{tail}.html#journey"></a>
+        <a href="index{tail}.html#journey">{back} ↑</a>
+      </div>
+    </section>
+    <script src="academy-journey.js" defer></script>
+"""
 def atlas_html(atlas: dict, lang: str, case_id: str, version: int, api_id: str, api_version: int, third_key: str) -> str:
     d = atlas[lang]
     tail = suffix(lang)
@@ -80,14 +127,7 @@ def atlas_html(atlas: dict, lang: str, case_id: str, version: int, api_id: str, 
     other = suffix(alt)
     def tr(key: str) -> str:
         return escape(d[key])
-    qa_keys = (f"{case_id}-v{version}", f"{api_id}-v{api_version}", third_key)
-    training = (
-        (qa_keys[0], f"qa{tail}.html", "QA · Shipping rule", "QA · Правило доставки"),
-        (qa_keys[1], f"qa-api{tail}.html", "QA · API contract", "QA · Контракт API"),
-        (qa_keys[2], f"qa-design{tail}.html", "QA · Test design", "QA · Тест-дизайн"),
-        ("ml-mae-01-v1", f"ml-eval{tail}.html", "ML · Compare errors", "ML · Сравнение ошибок"),
-        ("web3-receipts-01-v1", f"web3-receipts{tail}.html", "Web3 · Read a receipt", "Web3 · Чтение квитанции"),
-    )
+    training = journey_steps(lang, case_id, version, api_id, api_version, third_key)
     ru = lang == "ru"
     journey_title = "Твой маршрут" if ru else "Your learning route"
     journey_intro = (
@@ -98,7 +138,7 @@ def atlas_html(atlas: dict, lang: str, case_id: str, version: int, api_id: str, 
     portfolio_label = "Собрать портфолио" if ru else "Build your portfolio"
     route_start = "Начать" if ru else "Start"
     route_progress = "Твой прогресс" if ru else "Your progress"
-    journey_steps = "".join(
+    journey_items = "".join(
         f'<li class="atlas-journey-step" data-atlas-step="{escape(key)}">'
         f'<a href="{escape(href)}" data-step-link>{escape(title_ru if ru else title_en)}</a>'
         f'<small data-step-state-label hidden>{escape(open_label)}</small></li>'
@@ -158,11 +198,11 @@ def atlas_html(atlas: dict, lang: str, case_id: str, version: int, api_id: str, 
         <small>{tr('local')}</small>
       </section>
     </section>
-    <section class="atlas-journey" data-atlas-journey aria-labelledby="atlas-journey-title"
+    <section id="journey" class="atlas-journey" data-atlas-journey aria-labelledby="atlas-journey-title"
              data-next="{escape(next_label)}" data-done="{escape(done_label)}" data-open="{escape(open_label)}">
       <h2 id="atlas-journey-title">{escape(journey_title)}</h2>
       <p>{escape(journey_intro)}</p>
-      <ol>{journey_steps}</ol>
+      <ol>{journey_items}</ol>
     </section>
     <section class="atlas-milestones" data-milestones hidden aria-labelledby="milestones-title"
              data-earned="{tr('saved_badge')}" data-unearned="{tr('locked_badge')}">

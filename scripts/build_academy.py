@@ -6,7 +6,7 @@ import shutil
 from html import escape
 from pathlib import Path
 
-from scripts.academy_atlas import atlas_html, read_atlas, shell_header
+from scripts.academy_atlas import atlas_html, journey_steps, practice_journey, read_atlas, shell_header
 from scripts.academy_career import build_career
 from scripts.academy_ml import build_ml_practice
 from scripts.academy_offline_assignments import (
@@ -247,4 +247,14 @@ def build_academy(output: Path, source: Path = ROOT) -> bool:
     build_web3_reconciliation_capstone(dest, source, atlas)
     build_portfolio(dest, source, atlas)
     build_career(dest, source, atlas)
+    for lang in LANGUAGES:
+        steps = journey_steps(lang, course["id"], course["version"], api_id, api_version, third_key)
+        for key, href, *_labels in steps:
+            path = dest / href
+            page = path.read_text(encoding="utf-8")
+            marker = "  </main>"
+            if page.count(marker) != 1:
+                raise ValueError(f"one closing main element required for {path.name}")
+            path.write_text(page.replace(marker, practice_journey(lang, steps, key) + marker), encoding="utf-8")
+    shutil.copyfile(source / "assets" / "academy-journey.js", dest / "academy-journey.js")
     return True

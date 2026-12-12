@@ -79,7 +79,7 @@
       const verified = expected === 0 && correctedPasses && observed[0].ok && !observed[1].ok && observed[2].ok;
       status.textContent = expected !== 0 ? text.wrong : verified ? text.ok : text.error;
       if (verified) {
-        try { window.localStorage.setItem("agent-skills:academy:" + form.dataset.apiPractice, "verified"); }
+        try { window.localStorage.setItem("agent-skills:academy:" + form.dataset.apiPractice, "verified"); window.dispatchEvent(new Event("academy:verified")); }
         catch (_) { /* The test works without persistent progress. */ }
       }
     } catch (_) {

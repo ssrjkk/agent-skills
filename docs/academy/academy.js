@@ -30,6 +30,7 @@
     }
     try {
       window.localStorage.setItem(key, "verified");
+      window.dispatchEvent(new Event("academy:verified"));
       complete(messages.correct);
     } catch (_) {
       complete(messages.correct + " " + messages.local_error);

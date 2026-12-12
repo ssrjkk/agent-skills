@@ -25,7 +25,7 @@
     solution.hidden = state !== 'correct';
     solution.open = state === 'correct';
     if (state === 'correct') {
-      try { window.localStorage.setItem('agent-skills:academy:web3-receipts-01-v1', 'verified'); }
+      try { window.localStorage.setItem('agent-skills:academy:web3-receipts-01-v1', 'verified'); window.dispatchEvent(new Event("academy:verified")); }
       catch (_) { /* Feedback and the solution still work without storage. */ }
     }
   });
