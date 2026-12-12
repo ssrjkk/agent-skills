@@ -64,6 +64,7 @@ def build_qa_lab(dest: Path, source: Path, atlas: dict) -> None:
         <p>{d['verify']}</p>
         <details><summary>{d['hint_title']}</summary><p>{d['hint']}</p></details>
         <p>{d['scope']}</p>
+        <p><a href="qa-capstone{suffix}.html">{'Дальше: самостоятельный QA-проект' if lang == 'ru' else 'Next: independent QA capstone'} →</a></p>
         <p><a href="qa-api{suffix}.html">← {d['back']}</a></p>
       </div>
     </section>

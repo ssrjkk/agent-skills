@@ -8,6 +8,7 @@ from pathlib import Path
 
 from scripts.academy_atlas import atlas_html, read_atlas, shell_header
 from scripts.academy_ml import build_ml_practice
+from scripts.academy_qa_capstone import build_qa_capstone
 from scripts.academy_qa_lab import build_qa_lab
 from scripts.academy_qa_path import build_qa_path
 from scripts.academy_web3 import build_web3_practice
@@ -227,6 +228,7 @@ def build_academy(output: Path, source: Path = ROOT) -> bool:
         content = atlas_html(atlas, lang, course["id"], course["version"], api_id, api_version, third_key)
         (dest / filename).write_text(content, encoding="utf-8")
     build_qa_lab(dest, source, atlas)
+    build_qa_capstone(dest, source, atlas)
     build_ml_practice(dest, source, atlas)
     build_web3_practice(dest, source, atlas)
     return True

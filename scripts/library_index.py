@@ -113,7 +113,7 @@ def collect(root: Path, output: Path, skills: list[dict], tracks: list[dict],
         rows.append(_row("conveyor", slug, "general", _text(c["name"], c.get("name_ru", "")),
                          _text(c["tagline"], c.get("tagline_ru", "")),
                          dict.fromkeys(langs, f"../conveyors/{slug}.html"), level="multi"))
-    for slug, file in (("qa", "qa.json"), ("qa-api", "qa-api.json"), ("qa-design", "qa-design.json"), ("qa-lab", "qa-lab.json")):
+    for slug, file in (("qa", "qa.json"), ("qa-api", "qa-api.json"), ("qa-design", "qa-design.json"), ("qa-lab", "qa-lab.json"), ("qa-capstone", "qa-capstone.json")):
         data = json.loads((root / "academy" / file).read_text(encoding="utf-8"))
         rows.append(_row("practice", slug, "qa",
                          _text(*(data[lang]["title"] for lang in LANGS)),

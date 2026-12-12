@@ -53,7 +53,7 @@ def shell_header(atlas: dict, lang: str, slug: str) -> str:
     alt = "en" if lang == "ru" else "ru"
     other = suffix(alt)
     current = ' aria-current="page"' if slug == "index" else ""
-    in_qa = ' aria-current="location"' if slug in {"qa", "qa-api", "qa-design", "qa-path", "qa-lab"} else ""
+    in_qa = ' aria-current="location"' if slug in {"qa", "qa-api", "qa-design", "qa-path", "qa-lab", "qa-capstone"} else ""
     in_library = ' aria-current="page"' if slug == "library" else ""
     return f"""<header class="ac-mast">
     <a class="ac-brand" href="index{tail}.html"{current}>
