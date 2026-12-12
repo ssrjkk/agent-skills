@@ -744,12 +744,15 @@ class TestPortalTabs:
         assert "Handbook &amp; Index" in index
         assert "data-title=" in index
 
-    def test_hero_glass_chips(self, tmp_path: Path):
+    def test_matrix_hero_has_real_search_and_honest_counts(self, tmp_path: Path):
         docs = _build_site(tmp_path)
         index = (docs / "index.html").read_text(encoding="utf-8")
-        assert 'class="glass-chip"' in index
-        assert "<strong>3</strong> maps" in index
-        assert "<strong>0/2</strong> live" in index
+        assert 'class="matrix-console"' in index
+        assert 'id="matrix-search-form" action="index.html#catalog"' in index
+        assert '<label for="matrix-search"' in index
+        assert '<strong>2</strong> <span data-i18n="st_skills">Skills</span>' in index
+        assert '<span class="stat-num">3</span><span class="stat-label" data-i18n="nav_guides">Guides</span>' in index
+        assert 'id="term-body"' not in index
 
 
 class TestHirePage:

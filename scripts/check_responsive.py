@@ -145,6 +145,50 @@ def verify_career(page, base_url: str, lang: str) -> None:
 
 
 
+def verify_matrix_entry(browser, base_url: str) -> None:
+    for width in (320, 1440):
+        page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+        try:
+            page.goto(base_url, wait_until="load")
+            expect(page.locator("#matrix-console-title")).to_have_text("Skill terminal")
+            preview = page.locator(".matrix-first-skill")
+            expect(preview).to_have_attribute("href", "skills/pytest.html")
+            if width == 320:
+                summary = page.locator(".matrix-nav-menu summary")
+                summary.focus()
+                page.keyboard.press("Enter")
+                expect(page.locator(".matrix-nav-panel a").first).to_be_visible()
+                page.locator(".matrix-nav-panel a").first.focus()
+                page.keyboard.press("Escape")
+                expect(summary).to_be_focused()
+                expect(page.locator(".matrix-nav-panel a").first).to_be_hidden()
+            else:
+                expect(page.locator(".matrix-nav-menu")).to_be_hidden()
+            page.locator("#matrix-search").fill("pytest")
+            page.locator("#matrix-search").press("Enter")
+            search = page.locator("#search")
+            expect(search).to_be_focused()
+            expect(page.locator("#cards .card").first).to_have_attribute("data-name", "pytest")
+            assert page.evaluate("""
+                () => document.activeElement.getBoundingClientRect().top >=
+                  document.querySelector('.nav').getBoundingClientRect().bottom
+            """)
+            assert page.url.endswith("?q=pytest#catalog")
+            page.reload(wait_until="load")
+            expect(search).to_have_value("pytest")
+            page.locator(".lang-toggle").click()
+            expect(page.locator("#matrix-console-title")).to_have_text("Терминал навыков")
+            page.locator(".theme-toggle").click()
+            expect(page.locator("body")).to_have_attribute("data-theme", "light")
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+            page.locator(".matrix-first-skill").click()
+            expect(page.locator("body")).to_have_attribute("data-theme", "light")
+            assert page.url.endswith("/skills/pytest.html")
+            expect(page.get_by_text("7 passed", exact=False).last).to_be_visible()
+        finally:
+            page.close()
+
+
 def verify_theme_system(browser, base_url: str) -> None:
     page = browser.new_page(viewport={"width": 390, "height": 900})
     try:
@@ -228,6 +272,7 @@ def main() -> None:
                     milestone_page.close()
                 verify_catalog_progressive_loading(browser, f"http://127.0.0.1:{server.server_port}/")
                 verify_theme_system(browser, f"http://127.0.0.1:{server.server_port}")
+                verify_matrix_entry(browser, f"http://127.0.0.1:{server.server_port}/")
                 journey = browser.new_page(viewport={"width": 360, "height": 800})
                 try:
                     verify_practice_journey(journey, f"http://127.0.0.1:{server.server_port}")
@@ -250,8 +295,8 @@ def main() -> None:
                                                viewport={"width": 1320, "height": 760})
                     try:
                         reduced.goto(f"http://127.0.0.1:{server.server_port}/")
-                        expect(reduced.locator("#term-body .term-line")).to_have_count(3)
-                        expect(reduced.locator("#term-body")).to_contain_text("agent-skills validate")
+                        expect(reduced.locator("#matrix-search")).to_be_visible()
+                        expect(reduced.locator(".matrix-first-skill")).to_have_attribute("href", "skills/pytest.html")
                     finally:
                         reduced.close()
                 for width in (360, 390, 768, 1440):

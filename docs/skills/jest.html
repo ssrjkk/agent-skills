@@ -60,9 +60,9 @@
         <p class="skill-page-desc">Write reliable JavaScript tests with Jest: unit tests, mocking, snapshots, coverage, and CI integration. Use for JS/TS testing.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>119</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>161</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -77,8 +77,12 @@
         <h1>Jest</h1>
 <blockquote>Testing JavaScript and TypeScript with Jest.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>npm i -D jest @types/jest ts-jest
-npx jest</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use Node.js 24. Run the setup commands in a scratch directory, then save the four examples with their shown filenames. Run `npm test -- --ci --runInBand`: expect 4 suites and 7 tests to pass. Running the tests needs no network.</p>
+<div class="codeblock"><pre class="code"><code>mkdir jest-demo
+cd jest-demo
+npm init -y
+npm install --save-dev --save-exact jest@30.5.2
+npm pkg set scripts.test=jest</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Unit tests for JS/TS code</li>
@@ -104,8 +108,8 @@ npx jest</code></pre><button class="copy-btn code-copy" onclick="copyText(this.p
 <h3>Mocking</h3>
 <ul>
 <li>Mock external modules and side effects</li>
-<li>Use `jest.fn()` and `jest.spyOn()`</li>
-<li>Reset mocks between tests (`clearMocks`)</li>
+<li>Use `jestApi.fn()` and `jestApi.spyOn()`</li>
+<li>`clearMocks` clears usage, `resetMocks` also resets implementations, and `restoreMocks` restores spies.</li>
 <li>Avoid over-mocking your own code</li>
 </ul>
 <h3>Coverage &amp; CI</h3>
@@ -116,38 +120,68 @@ npx jest</code></pre><button class="copy-btn code-copy" onclick="copyText(this.p
 <li>Keep tests fast and isolated</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>npm i -D jest @types/jest ts-jest
-# React: @testing-library/react</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The examples only need Jest, and .cjs selects CommonJS. For TypeScript, follow the [Jest transform setup](https://jestjs.io/docs/getting-started#using-typescript) and run type-checking separately. For time-dependent code, see [fake timers](https://jestjs.io/docs/timer-mocks).</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>// Basic test
-function add(a: number, b: number) {
+<h3>`sum.test.cjs`</h3>
+<div class="codeblock"><pre class="code"><code>const {expect, test} = require(&#x27;@jest/globals&#x27;);
+
+function add(a, b) {
   return a + b;
 }
 
-test(&quot;adds two numbers&quot;, () =&gt; {
+test(&#x27;adds two numbers&#x27;, () =&gt; {
   expect(add(2, 3)).toBe(5);
 });</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Mocking a module
-import { fetchUsers } from &quot;./api&quot;;
-jest.mock(&quot;./api&quot;);
+<h3>`users.test.cjs`</h3>
+<div class="codeblock"><pre class="code"><code>const {expect, jest: jestApi, test} = require(&#x27;@jest/globals&#x27;);
 
-test(&quot;renders users&quot;, async () =&gt; {
-  fetchUsers.mockResolvedValue([{ id: 1, name: &quot;Alice&quot; }]);
-  const users = await loadUsers();
-  expect(users).toHaveLength(1);
+async function loadNames(fetchUsers) {
+  const users = await fetchUsers({active: true});
+  return users.map((user) =&gt; user.name);
+}
+
+test(&#x27;loads and transforms active users&#x27;, async () =&gt; {
+  const fetchUsers = jestApi.fn().mockResolvedValue([{id: 1, name: &#x27;Alice&#x27;}]);
+  await expect(loadNames(fetchUsers)).resolves.toEqual([&#x27;Alice&#x27;]);
+  expect(fetchUsers).toHaveBeenCalledTimes(1);
+  expect(fetchUsers).toHaveBeenCalledWith({active: true});
 });</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Parameterized tests
-test.each([
-  [1, 1, 2],
-  [2, 3, 5],
-  [-1, 1, 0],
-])(&quot;adds %i + %i = %i&quot;, (a, b, expected) =&gt; {
-  expect(add(a, b)).toBe(expected);
+<h3>`shipping.test.cjs`</h3>
+<div class="codeblock"><pre class="code"><code>const {expect, test} = require(&#x27;@jest/globals&#x27;);
+
+function shippingFee(subtotal) {
+  return subtotal &gt;= 3000 ? 0 : 299;
+}
+
+test.each([[2999, 299], [3000, 0], [3001, 0]])(
+  &#x27;subtotal %i has shipping fee %i&#x27;,
+  (subtotal, fee) =&gt; expect(shippingFee(subtotal)).toBe(fee),
+);</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h3>`port.test.cjs`</h3>
+<div class="codeblock"><pre class="code"><code>const {expect, jest: jestApi, test} = require(&#x27;@jest/globals&#x27;);
+
+function configurePort(port, logger) {
+  if (!Number.isInteger(port) || port &lt; 1 || port &gt; 65535) {
+    logger.warn(&#x27;invalid port&#x27;);
+    throw new RangeError(&#x27;port must be an integer from 1 to 65535&#x27;);
+  }
+  return {port};
+}
+
+test(&#x27;accepts a valid port&#x27;, () =&gt; {
+  expect(configurePort(8080, {warn: jestApi.fn()})).toEqual({port: 8080});
+});
+
+test(&#x27;rejects port zero and reports why&#x27;, () =&gt; {
+  const logger = {warn() {}};
+  const spy = jestApi.spyOn(logger, &#x27;warn&#x27;);
+  try {
+    expect(() =&gt; configurePort(0, logger)).toThrow(RangeError);
+    expect(spy).toHaveBeenCalledWith(&#x27;invalid port&#x27;);
+  } finally {
+    spy.mockRestore();
+  }
 });</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Spy and error test
-const spy = jest.spyOn(console, &quot;error&quot;).mockImplementation(() =&gt; {});
-expect(() =&gt; risky()).toThrow();
-spy.mockRestore();</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <p class='ordered'>1. Install Jest and configure for your stack.</p>
 <p class='ordered'>2. Add the test script and coverage thresholds.</p>
@@ -158,10 +192,11 @@ spy.mockRestore();</code></pre><button class="copy-btn code-copy" onclick="copyT
 <p class='ordered'>7. Wire Jest into CI.</p>
 <p class='ordered'>8. Keep tests deterministic and fast.</p>
 <h2>Validation</h2>
+<p>Change `subtotal &gt;= 3000` to `subtotal &gt; 3000` in the shipping example. Only the 3000 case should fail. Revert the change.</p>
 <p class='ordered'>1. All tests pass locally and in CI</p>
 <p class='ordered'>2. Coverage meets the threshold</p>
 <p class='ordered'>3. Mocks are reset between tests</p>
-<p class='ordered'>4. No tests depend on network or timers</p>
+<p class='ordered'>4. Unit tests do not depend on the network or real-time delays</p>
 <p class='ordered'>5. Failures pinpoint the behavior</p>
 <h2>Troubleshooting</h2>
 <ul>
@@ -173,8 +208,12 @@ spy.mockRestore();</code></pre><button class="copy-btn code-copy" onclick="copyT
       <div class="skill-page-body" data-slang-body="ru" hidden><h1>Jest (Джест)</h1>
 <blockquote>Тестирование JavaScript и TypeScript через Jest.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>npm i -D jest @types/jest ts-jest
-npx jest</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Нужен Node.js 24. В отдельной папке выполните команды ниже, затем сохраните четыре примера в файлы с указанными именами. Запустите `npm test -- --ci --runInBand`: должны пройти 4 набора и 7 тестов. Во время запуска тестов сеть не нужна.</p>
+<div class="codeblock"><pre class="code"><code>mkdir jest-demo
+cd jest-demo
+npm init -y
+npm install --save-dev --save-exact jest@30.5.2
+npm pkg set scripts.test=jest</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Юнит-тесты JS/TS кода</li>
@@ -200,8 +239,8 @@ npx jest</code></pre><button class="copy-btn code-copy" onclick="copyText(this.p
 <h3>Моки</h3>
 <ul>
 <li>Мокайте внешние модули и сайд-эффекты</li>
-<li>`jest.fn()` и `jest.spyOn()`</li>
-<li>Сброс моков между тестами (`clearMocks`)</li>
+<li>`jestApi.fn()` и `jestApi.spyOn()`</li>
+<li>`clearMocks` очищает историю вызовов, `resetMocks` также сбрасывает реализации, `restoreMocks` восстанавливает оригинальные методы.</li>
 <li>Не перемокивайте свой код</li>
 </ul>
 <h3>Покрытие и CI</h3>
@@ -212,38 +251,68 @@ npx jest</code></pre><button class="copy-btn code-copy" onclick="copyText(this.p
 <li>Быстрые и изолированные тесты</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>npm i -D jest @types/jest ts-jest
-# React: @testing-library/react</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Примерам нужен только Jest. Расширение .cjs явно выбирает CommonJS. Для TypeScript настройте трансформацию по [документации Jest](https://jestjs.io/docs/getting-started#using-typescript) и отдельно запускайте проверку типов. Для таймеров смотрите [подмену времени](https://jestjs.io/docs/timer-mocks).</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>// Базовый тест
-function add(a: number, b: number) {
+<h3>`sum.test.cjs`</h3>
+<div class="codeblock"><pre class="code"><code>const {expect, test} = require(&#x27;@jest/globals&#x27;);
+
+function add(a, b) {
   return a + b;
 }
 
-test(&quot;adds two numbers&quot;, () =&gt; {
+test(&#x27;adds two numbers&#x27;, () =&gt; {
   expect(add(2, 3)).toBe(5);
 });</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Мок модуля
-import { fetchUsers } from &quot;./api&quot;;
-jest.mock(&quot;./api&quot;);
+<h3>`users.test.cjs`</h3>
+<div class="codeblock"><pre class="code"><code>const {expect, jest: jestApi, test} = require(&#x27;@jest/globals&#x27;);
 
-test(&quot;renders users&quot;, async () =&gt; {
-  fetchUsers.mockResolvedValue([{ id: 1, name: &quot;Alice&quot; }]);
-  const users = await loadUsers();
-  expect(users).toHaveLength(1);
+async function loadNames(fetchUsers) {
+  const users = await fetchUsers({active: true});
+  return users.map((user) =&gt; user.name);
+}
+
+test(&#x27;loads and transforms active users&#x27;, async () =&gt; {
+  const fetchUsers = jestApi.fn().mockResolvedValue([{id: 1, name: &#x27;Alice&#x27;}]);
+  await expect(loadNames(fetchUsers)).resolves.toEqual([&#x27;Alice&#x27;]);
+  expect(fetchUsers).toHaveBeenCalledTimes(1);
+  expect(fetchUsers).toHaveBeenCalledWith({active: true});
 });</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Параметризованные тесты
-test.each([
-  [1, 1, 2],
-  [2, 3, 5],
-  [-1, 1, 0],
-])(&quot;adds %i + %i = %i&quot;, (a, b, expected) =&gt; {
-  expect(add(a, b)).toBe(expected);
+<h3>`shipping.test.cjs`</h3>
+<div class="codeblock"><pre class="code"><code>const {expect, test} = require(&#x27;@jest/globals&#x27;);
+
+function shippingFee(subtotal) {
+  return subtotal &gt;= 3000 ? 0 : 299;
+}
+
+test.each([[2999, 299], [3000, 0], [3001, 0]])(
+  &#x27;subtotal %i has shipping fee %i&#x27;,
+  (subtotal, fee) =&gt; expect(shippingFee(subtotal)).toBe(fee),
+);</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h3>`port.test.cjs`</h3>
+<div class="codeblock"><pre class="code"><code>const {expect, jest: jestApi, test} = require(&#x27;@jest/globals&#x27;);
+
+function configurePort(port, logger) {
+  if (!Number.isInteger(port) || port &lt; 1 || port &gt; 65535) {
+    logger.warn(&#x27;invalid port&#x27;);
+    throw new RangeError(&#x27;port must be an integer from 1 to 65535&#x27;);
+  }
+  return {port};
+}
+
+test(&#x27;accepts a valid port&#x27;, () =&gt; {
+  expect(configurePort(8080, {warn: jestApi.fn()})).toEqual({port: 8080});
+});
+
+test(&#x27;rejects port zero and reports why&#x27;, () =&gt; {
+  const logger = {warn() {}};
+  const spy = jestApi.spyOn(logger, &#x27;warn&#x27;);
+  try {
+    expect(() =&gt; configurePort(0, logger)).toThrow(RangeError);
+    expect(spy).toHaveBeenCalledWith(&#x27;invalid port&#x27;);
+  } finally {
+    spy.mockRestore();
+  }
 });</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Spy и тест ошибки
-const spy = jest.spyOn(console, &quot;error&quot;).mockImplementation(() =&gt; {});
-expect(() =&gt; risky()).toThrow();
-spy.mockRestore();</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
 <p class='ordered'>1. Установите Jest и настройте под ваш стек.</p>
 <p class='ordered'>2. Добавьте test-скрипт и пороги покрытия.</p>
@@ -254,10 +323,11 @@ spy.mockRestore();</code></pre><button class="copy-btn code-copy" onclick="copyT
 <p class='ordered'>7. Подключите Jest в CI.</p>
 <p class='ordered'>8. Держите тесты детерминированными и быстрыми.</p>
 <h2>Валидация</h2>
+<p>Измените `subtotal &gt;= 3000` на `subtotal &gt; 3000` в примере доставки: должен упасть ровно случай на 3000. Верните исходное условие.</p>
 <p class='ordered'>1. Все тесты проходят локально и в CI</p>
 <p class='ordered'>2. Покрытие соответствует порогу</p>
 <p class='ordered'>3. Моки сбрасываются между тестами</p>
-<p class='ordered'>4. Нет тестов на сеть или таймеры</p>
+<p class='ordered'>4. Модульные тесты не зависят от сети и реальных задержек</p>
 <p class='ordered'>5. Фейлы указывают на поведение</p>
 <h2>Устранение неполадок</h2>
 <ul>

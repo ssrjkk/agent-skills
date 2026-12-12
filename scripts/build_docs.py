@@ -527,6 +527,20 @@ def page_head(
     body_class = ' class="catalog-system-fonts"' if system_fonts else ""
     theme_bootstrap = THEME_BOOTSTRAP if system_fonts else ""
     author_meta = '\n  <meta name="author" content="ssrjkk">' if system_fonts else ""
+    nav_routes = f"""        <a class="nav-link" href="{nav_index}#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="{roadmaps_href}"><span data-i18n="nav_roadmaps">Roadmaps</span>{rm_nav_dot()}</a>
+        <a class="nav-link" href="{guides_href}" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="{conveyors_href}" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="{hire_href}" data-i18n="nav_hire">{initial_hire}</a>
+        <a class="nav-link" href="{nav_index}#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="{nav_index}#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="{REPO}">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+"""
+    compact_menu = (
+        f'<details class="matrix-nav-menu"><summary aria-label="Menu" data-i18n-aria="matrix_menu">☰</summary>'
+        f'<div class="matrix-nav-panel">{nav_routes}</div></details>' if system_fonts else ''
+    )
     return f"""<!DOCTYPE html>
 <html lang="{lang_attr}">
 <head>
@@ -561,18 +575,9 @@ def page_head(
     <div class="nav-inner">
       <a class="nav-brand" href="{nav_index}"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
       <div class="nav-right">
-        <a class="nav-link" href="{nav_index}#catalog" data-i18n="nav_catalog">Catalog</a>
-        <a class="nav-link nav-hot" href="{roadmaps_href}"><span data-i18n="nav_roadmaps">Roadmaps</span>{rm_nav_dot()}</a>
-        <a class="nav-link" href="{guides_href}" data-i18n="nav_guides">Guides</a>
-        <a class="nav-link" href="{conveyors_href}" data-i18n="nav_conveyors">Conveyors</a>
-        <a class="nav-link nav-hot" href="{hire_href}" data-i18n="nav_hire">{initial_hire}</a>
-        <a class="nav-link" href="{nav_index}#stats" data-i18n="nav_stats">Stats</a>
-        <a class="nav-link" href="{nav_index}#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
-        <a class="nav-link" href="{REPO}">GitHub</a>
-        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
-        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+{nav_routes}        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
         <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
-      </div>
+{compact_menu}      </div>
     </div>
   </nav>
   <div class="container">
@@ -725,41 +730,51 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
         nav_index="index.html",
         system_fonts=True,
     ) + f"""
-    <header class="hero reveal in">
-      <div class="hero-badge pulse">● Universal Agent Skills Format · EN + RU</div>
-      <h1>Agent Skills <span class="gradient">Library</span></h1>
-      <p class="hero-sub" data-i18n="hero_sub" data-i18n-html>Find reusable instructions for <strong>Claude Code, OpenCode, Cursor, Windsurf</strong> and other tools that support the Agent Skills format. Open a skill to read its instructions or copy its path.</p>
-      <div class="hero-cta">
-        {academy_cta}
-        <a class="{'btn-ghost' if has_academy else 'btn-primary'}" href="#catalog" data-i18n="browse">Browse skills ↓</a>
-      </div>
-      <div class="hero-destinations">
-        <span data-i18n="learn_explore">Explore</span>
-        <a href="roadmaps.html" data-i18n="rm_t">IT Roadmaps</a>
-        {academy_library}
-        <a href="guides.html"><span data-i18n="nav_guides">Guides</span> · {guides_n} maps →</a>
-        {'<a href="skills/margins.html">In the Margins</a>' if any(s["name"] == "margins" for s in skills) else ''}
-        <a href="{REPO}/blob/main/README.md#install-from-a-reviewed-git-revision">SDK install</a>
-        <a href="hire.html" data-i18n="hire_cta">Hire me →</a>
-      </div>
-      <div class="hero-models"><span data-i18n="provider_models">Selected provider models:</span> {models_badges} <a class="model-badge" href="{REPO}/blob/main/.claude/MODELS.md" data-i18n="model_guide">Compatibility notes ↗</a></div>
-      <div class="hero-chips">
-        <span class="glass-chip"><strong>{meta["total_skills"]}</strong> <span data-i18n="st_skills">skills</span></span>
-        <span class="glass-chip"><strong>{meta["total_ru"]}</strong> <span data-i18n="st_ru">Russian</span></span>
-        <span class="glass-chip"><strong>{len(meta["domains"])}</strong> <span data-i18n="st_dom">domains</span></span>
-        <span class="glass-chip"><strong>{guides_n}</strong> maps</span>
-        <span class="glass-chip"><strong>{rm_live}/{rm_live + rm_soon}</strong> live</span>
-      </div>
-      <div class="term-box tilt" aria-hidden="true">
-        <div class="term-bar">
-          <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
-          <span class="term-title">agent-skills — zsh</span>
+    <header class="hero matrix-hero reveal in">
+      <div class="matrix-grid">
+        <div class="matrix-intro">
+          <p class="matrix-kicker"><span aria-hidden="true">[ // ]</span> <span data-i18n="matrix_kicker">Field manual for coding agents</span></p>
+          <h1>Agent Skills <span class="gradient">Library</span></h1>
+          <p class="hero-sub" data-i18n="hero_sub" data-i18n-html>Give your coding agent a playbook. Find bilingual instructions you can read, reuse or practice in the Academy.</p>
+          <div class="hero-cta">
+            {academy_cta}
+            <a class="{'btn-ghost' if has_academy else 'btn-primary'}" href="#catalog" id="matrix-browse" data-i18n="browse">Browse skills ↓</a>
+          </div>
         </div>
-        <div class="term-body" id="term-body">
-          <div class="term-line"><span class="ln">~$</span> <span class="cmd">python -m pip install .</span></div>
-          <div class="term-line"><span class="ln">~$</span> <span class="cmd">agent-skills search diagram</span></div>
-          <div class="term-line"><span class="ln">~$</span> <span class="cmd">agent-skills validate</span></div>
+        <section class="matrix-console" aria-labelledby="matrix-console-title">
+          <div class="matrix-console-bar">
+            <h2 id="matrix-console-title" data-i18n="matrix_console">Skill terminal</h2>
+            <span class="matrix-signal"><i aria-hidden="true"></i>EN / RU</span>
+          </div>
+          <form class="matrix-form" id="matrix-search-form" action="index.html#catalog" method="get" role="search" data-i18n-aria="matrix_find" aria-label="Find a skill">
+            <label for="matrix-search" data-i18n="matrix_find">Find a skill</label>
+            <div class="matrix-query">
+              <span aria-hidden="true">$</span>
+              <input type="search" name="q" id="matrix-search" data-i18n-ph="matrix_placeholder" placeholder="e.g. pytest, docker, RAG" maxlength="120" autocomplete="off">
+              <button type="submit" data-i18n="matrix_go">Search</button>
+            </div>
+            <noscript><p><a href="#catalog">Browse the offline catalog · Каталог без JavaScript</a></p></noscript>
+          </form>
+          <div class="matrix-console-foot">
+            <p><strong>{meta["total_skills"]}</strong> <span data-i18n="st_skills">Skills</span> <span aria-hidden="true">/</span> <strong>{len(meta["domains"])}</strong> <span data-i18n="st_dom">Domains</span></p>
+            {'<a href="skills/pytest.html" class="matrix-first-skill"><span data-i18n="matrix_first">Try a tested lesson</span> <code>pytest</code><span aria-hidden="true"> ↗</span></a>' if any(s["name"] == "pytest" for s in skills) else ''}
+          </div>
+        </section>
+      </div>
+      <div class="matrix-directory">
+        <div class="hero-destinations">
+          <span data-i18n="learn_explore">Explore</span>
+          <a href="roadmaps.html" data-i18n="rm_t">IT Roadmaps</a>
+          {academy_library}
+          <a href="guides.html"><span data-i18n="nav_guides">Guides</span> · {guides_n} maps →</a>
+          {'<a href="skills/margins.html">In the Margins</a>' if any(s["name"] == "margins" for s in skills) else ''}
+          <a href="{REPO}/blob/main/README.md#install-from-a-reviewed-git-revision" data-i18n="matrix_sdk">SDK install</a>
+          <a href="hire.html" data-i18n="hire_cta">Hire me →</a>
         </div>
+        <details class="matrix-compat">
+          <summary data-i18n="matrix_models">Model compatibility</summary>
+          <div class="hero-models">{models_badges} <a class="model-badge" href="{REPO}/blob/main/.claude/MODELS.md" data-i18n="model_guide">Compatibility notes ↗</a></div>
+        </details>
       </div>
     </header>
 
@@ -776,7 +791,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
       <div class="stat"><span class="stat-num" data-count="{meta["total_skills"]}">{meta["total_skills"]}</span><span class="stat-label" data-i18n="st_skills">Skills</span></div>
       <div class="stat"><span class="stat-num" data-count="{meta["total_ru"]}">{meta["total_ru"]}</span><span class="stat-label" data-i18n="st_ru">Russian</span></div>
       <div class="stat"><span class="stat-num" data-count="{len(meta["domains"])}">{len(meta["domains"])}</span><span class="stat-label" data-i18n="st_dom">Domains</span></div>
-      <div class="stat"><span class="stat-num">100%</span><span class="stat-label" data-i18n="st_q">Quality</span></div>
+      <div class="stat"><span class="stat-num">{guides_n}</span><span class="stat-label" data-i18n="nav_guides">Guides</span></div>
     </section>
 
     <div class="tabs reveal in" role="tablist" aria-label="Site sections">
@@ -1061,7 +1076,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
   });
   // tabs: one screen instead of a long ribbon (deep-linkable via hash)
   var TAB_NAMES = ['catalog', 'roadmaps', 'guides', 'stats', 'how', 'install'];
-  function showTab(name) {
+  function showTab(name, keepScroll) {
     if (TAB_NAMES.indexOf(name) < 0) name = 'catalog';
     document.querySelectorAll('.tab-btn').forEach(function(b) {
       var on = b.getAttribute('data-tab') === name;
@@ -1077,8 +1092,60 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
       }
     });
     if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
-    window.scrollTo({top: 0, behavior: 'smooth'});
+    if (!keepScroll) window.scrollTo({top: 0, behavior: 'smooth'});
   }
+  function focusCatalogSearch() {
+    var input = document.getElementById('search');
+    input.focus({preventScroll: true});
+    input.scrollIntoView({block: 'center', behavior: 'instant'});
+  }
+  function runMatrixSearch(query, remember) {
+    var input = document.getElementById('search');
+    var q = query.trim().slice(0, 120);
+    showTab('catalog', true);
+    input.value = q;
+    filterByDomain('all', document.querySelector('.pill[data-domain="all"]'));
+    if (q) loadSearchIndex();
+    if (remember) {
+      var url = new URL(location.href);
+      if (q) url.searchParams.set('q', q);
+      else url.searchParams.delete('q');
+      history.replaceState(null, '', url);
+    }
+    focusCatalogSearch();
+  }
+  var matrixBrowse = document.getElementById('matrix-browse');
+  if (matrixBrowse) matrixBrowse.addEventListener('click', function(e) {
+    e.preventDefault();
+    showTab('catalog', true);
+    focusCatalogSearch();
+  });
+  var mobileNav = document.querySelector('.matrix-nav-menu');
+  if (mobileNav) {
+    mobileNav.querySelectorAll('a').forEach(function(a) {
+      a.addEventListener('click', function(e) {
+        mobileNav.open = false;
+        if (a.getAttribute('href') === 'index.html#catalog') {
+          e.preventDefault();
+          showTab('catalog', true);
+          focusCatalogSearch();
+        }
+      });
+    });
+    mobileNav.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && mobileNav.open) {
+        mobileNav.open = false;
+        mobileNav.querySelector('summary').focus();
+      }
+    });
+  }
+  var matrixForm = document.getElementById('matrix-search-form');
+  if (matrixForm) matrixForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    runMatrixSearch(document.getElementById('matrix-search').value, true);
+  });
+  var initialQuery = matrixForm && new URLSearchParams(location.search).get('q');
+  if (initialQuery && location.hash === '#catalog') runMatrixSearch(initialQuery, false);
   // --- roadmaps explorer (embedded from the roadmaps page) ---
   function escH(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
@@ -1547,6 +1614,46 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .hero-destinations span{color:var(--muted);font-weight:500}
 .hero-destinations a{display:inline-flex;align-items:center;min-height:36px;color:var(--accent);text-underline-offset:.23em}
 .hero-cta .btn-primary,.hero-cta .btn-ghost{min-height:44px;display:inline-flex;align-items:center;border-radius:.35rem}
+
+/* Matrix console by ssrjkk: a useful search, not a looping terminal. */
+.matrix-hero{padding:clamp(2rem,5vw,4.25rem) 0 1.1rem;text-align:start}
+.matrix-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(1.4rem,4vw,3.3rem);align-items:center}
+.matrix-intro{min-width:0}
+.matrix-kicker{display:flex;align-items:center;gap:.65rem;color:var(--accent);font:600 .75rem/1.55 var(--display);letter-spacing:.055em}
+.matrix-kicker span:first-child{color:var(--muted);white-space:nowrap}
+.matrix-hero h1{font-size:clamp(2.45rem,6vw,4.8rem);letter-spacing:-.055em;line-height:1.02;margin:.78rem 0 1.05rem;max-width:13ch}
+.matrix-hero h1 .gradient{display:block;background:none;color:var(--accent)}
+.matrix-hero .hero-sub{margin:0;max-width:39ch;font-size:clamp(1rem,1.5vw,1.16rem);color:var(--text)}
+.matrix-hero .hero-cta{justify-content:flex-start;margin-top:1.25rem;gap:.55rem}
+.matrix-console{min-width:0;border:1px solid var(--border);border-top:2px solid var(--accent);background:var(--bg2);position:relative;box-shadow:var(--menu-shadow)}
+.matrix-console::before{content:"";position:absolute;inset:0;opacity:.72;pointer-events:none;background-image:var(--grid);background-size:22px 22px}
+.matrix-console>*{position:relative}
+.matrix-console-bar,.matrix-console-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.22rem .9rem;padding:.62rem .95rem;color:var(--muted);font:600 .72rem/1.5 var(--display)}
+.matrix-console-bar{border-bottom:1px solid var(--border);min-height:44px}
+.matrix-console-bar h2{font:inherit;letter-spacing:.085em;text-transform:uppercase;color:var(--text)}
+.matrix-signal{white-space:nowrap;display:inline-flex;align-items:center;gap:.45em}
+.matrix-signal i{border-radius:50%;background:var(--accent);width:.47em;height:.47em}
+.matrix-form{padding:1.08rem .95rem 1.22rem}
+.matrix-form label{display:block;color:var(--text);font:600 clamp(1.03rem,1.7vw,1.35rem)/1.3 var(--reading);margin-bottom:.7rem}
+.matrix-query{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.55rem;padding:3px 3px 3px .62rem;background:var(--card);border:1px solid var(--border)}
+.matrix-query:focus-within{border-color:var(--accent)}
+.matrix-query>span{color:var(--accent)}
+.matrix-query input{min-width:0;width:100%;min-height:44px;border:0;background:transparent;color:var(--text);font:400 1rem/1.35 var(--reading)}
+.matrix-query input::placeholder{color:var(--muted);opacity:1}
+.matrix-query button{min-height:44px;border:0;padding:.35rem .72rem;background:var(--accent);color:var(--on-accent);font:700 .84rem/1.2 var(--reading);cursor:pointer}
+.matrix-query input:focus-visible,.matrix-query button:focus-visible,.matrix-first-skill:focus-visible,.matrix-compat summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.matrix-console-foot{border-top:1px solid var(--border);min-height:49px}
+.matrix-console-foot strong,.matrix-first-skill{color:var(--accent)}
+.matrix-first-skill{min-height:44px;display:inline-flex;align-items:center;gap:.42em;text-underline-offset:.23em}
+.matrix-directory{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:.15rem 1rem;border-top:1px solid var(--border);margin-top:clamp(1.5rem,3vw,2.55rem)}
+.matrix-directory .hero-destinations{justify-content:flex-start;margin:0;min-height:46px}
+.matrix-compat{max-width:100%;font:.8rem/1.5 var(--reading);color:var(--muted)}
+.matrix-compat[open]{flex-basis:100%}
+.matrix-compat summary{cursor:pointer;padding:.78rem 0;min-height:44px}
+.matrix-compat .hero-models{justify-content:flex-start;margin:0 0 .65rem}
+@media(max-width:750px){.matrix-grid{grid-template-columns:minmax(0,1fr)}.matrix-hero h1{font-size:clamp(2.35rem,10vw,4.4rem)}}
+@media(max-width:370px){.matrix-console-bar,.matrix-console-foot,.matrix-form{padding-inline:.65rem}.matrix-query button{padding-inline:.56rem}}
+
 .hero-chips{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:1.2rem}
 .glass-chip{padding:.35rem .85rem;border:1px solid var(--border);background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:blur(8px);border-radius:20px;font-size:.72rem;color:var(--muted);font-family:var(--mono)}
 .glass-chip strong{color:var(--accent);font-weight:700}
@@ -1889,11 +1996,23 @@ ul.task-list input[type=checkbox]{accent-color:var(--accent);flex:none}
   .catalog-system-fonts .nav{position:static}
   .catalog-system-fonts .tabs{top:0;background:var(--bg2)}
 }
+.matrix-nav-menu{display:none}
+@media(max-width:760px){
+  .catalog-system-fonts .nav-inner{position:relative;gap:.35rem}
+  .catalog-system-fonts .nav-right{width:auto;flex-wrap:nowrap;gap:.3rem}
+  .catalog-system-fonts .nav-right>a{display:none}
+  .catalog-system-fonts .nav-right>button{width:40px;min-width:40px;min-height:44px;padding-inline:0}
+  .matrix-nav-menu{display:block}
+  .matrix-nav-menu summary{list-style:none;min-width:44px;min-height:44px;display:grid;place-items:center;background:var(--card);border:1px solid var(--border);color:var(--accent);cursor:pointer}
+  .matrix-nav-menu summary::-webkit-details-marker{display:none}
+  .matrix-nav-menu summary:focus-visible,.matrix-nav-panel a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .matrix-nav-panel{position:absolute;top:100%;inset-inline:1rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem;padding:.6rem;background:var(--bg2);border:1px solid var(--border);box-shadow:var(--menu-shadow)}
+  .catalog-system-fonts .matrix-nav-panel .nav-link{display:flex;align-items:center;min-height:44px;padding-inline:.3rem;line-height:1.25;overflow-wrap:anywhere}
+}
 @media(max-width:560px){
-  .catalog-system-fonts .nav-inner{padding:.7rem 1rem}
+  .catalog-system-fonts .nav-inner{padding:.5rem 1rem}
   .hero-cta .btn-primary,.hero-cta .btn-ghost{min-height:44px}
-  .catalog-system-fonts .nav-right{column-gap:.75rem}
-  .catalog-system-fonts .nav-link{min-height:33px;display:inline-flex;align-items:center;font-size:.79rem}
+  .catalog-system-fonts .nav-link{min-height:33px;align-items:center;font-size:.79rem}
   .catalog-system-fonts .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:none;gap:.2rem}
   .catalog-system-fonts .tab-btn{min-height:44px;padding:.3rem .35rem;justify-content:center;text-align:center;font-size:.69rem}
   .catalog-system-fonts .tab-btn::after{bottom:0}
