@@ -65,6 +65,7 @@ def render(atlas: dict, data: dict, lang: str) -> str:
         <p>{d['scope']}</p>
         <p><a href="index{tail}.html#atlas-ai">← {d['back']}</a></p>
         <p><a href="../roadmaps/ai.html">{d['roadmap']} →</a></p>
+        <p><a href="ml-evaluation-lab{tail}.html">{'Локальная практика: утечка данных' if lang == 'ru' else 'Offline lab: data leakage'} →</a></p>
         <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/loss?hl={lang}">{d['reference']} ↗</a>
       </aside>
       <div class="ac-case">

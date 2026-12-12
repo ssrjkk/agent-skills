@@ -12,12 +12,23 @@ LEARNER_FILES = ("README.md", "README.ru.md", "order_lifecycle.py", "contract_ch
 ARCHIVE = "qa-capstone-v1.zip"
 
 
-def build_qa_capstone(dest: Path, source: Path, atlas: dict) -> None:
-    lesson = json.loads((source / "academy" / "qa-capstone.json").read_text(encoding="utf-8"))
-    lab = source / "labs" / "qa-capstone"
-    with ZipFile(dest / ARCHIVE, "w") as archive:
-        for name in LEARNER_FILES:
-            item = ZipInfo(f"qa-capstone/{name}")
+def build_offline_assignment(
+    dest: Path,
+    source: Path,
+    atlas: dict,
+    *,
+    slug: str,
+    folder: str,
+    archive_name: str,
+    learner_files: tuple[str, ...],
+    commands: tuple[str, ...],
+    back_slug: str,
+) -> None:
+    lesson = json.loads((source / "academy" / f"{slug}.json").read_text(encoding="utf-8"))
+    lab = source / "labs" / folder
+    with ZipFile(dest / archive_name, "w") as archive:
+        for name in learner_files:
+            item = ZipInfo(f"{folder}/{name}")
             item.compress_type = ZIP_DEFLATED
             item.external_attr = 0o100644 << 16
             archive.writestr(item, (lab / name).read_bytes())
@@ -25,7 +36,7 @@ def build_qa_capstone(dest: Path, source: Path, atlas: dict) -> None:
         d = {key: escape(value) for key, value in lesson[lang].items()}
         tail = suffix(lang)
         alt = "ru" if lang == "en" else "en"
-        file = f"qa-capstone{tail}.html"
+        file = f"{slug}{tail}.html"
         page = f"""<!doctype html>
 <html lang="{lang}" data-fixed-lang="{lang}">
 <head>
@@ -35,7 +46,7 @@ def build_qa_capstone(dest: Path, source: Path, atlas: dict) -> None:
   <title>{d['title']} · Agent Skills Academy</title>
   <link rel="canonical" href="{BASE}{file}">
   <link rel="alternate" hreflang="{lang}" href="{BASE}{file}">
-  <link rel="alternate" hreflang="{alt}" href="{BASE}qa-capstone{suffix(alt)}.html">
+  <link rel="alternate" hreflang="{alt}" href="{BASE}{slug}{suffix(alt)}.html">
   <link rel="icon" href="academy-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="academy.css">
@@ -43,14 +54,14 @@ def build_qa_capstone(dest: Path, source: Path, atlas: dict) -> None:
 </head>
 <body class="ac-body">
   <a class="skip-link" href="#assignment">{d['steps']}</a>
-  {shell_header(atlas, lang, "qa-capstone")}
+  {shell_header(atlas, lang, slug)}
   <main class="ac-shell ac-capstone">
     <header class="ac-hero">
       <p class="ac-kicker">{d['label']}</p>
       <h1>{d['title']}</h1>
       <p class="ac-lede">{d['intro']}</p>
       <p>{d['requirements']}</p>
-      <a class="ac-button" href="{ARCHIVE}" download>{d['download']}</a>
+      <a class="ac-button" href="{archive_name}" download>{d['download']}</a>
     </header>
     <section class="ac-case" id="assignment">
       <h2>{d['steps']}</h2>
@@ -59,13 +70,35 @@ def build_qa_capstone(dest: Path, source: Path, atlas: dict) -> None:
         <li>{d['step2']}</li>
         <li>{d['step3']}</li>
       </ol>
-      <pre><code>python run_lab.py --fixture regression --evidence evidence-regression.json
-python run_lab.py --fixture correct --evidence evidence-correct.json</code></pre>
+      <pre><code>{escape(chr(10).join(commands))}</code></pre>
       <p>{d['evidence']}</p>
-      <p><a href="qa-path{tail}.html">← {d['back']}</a></p>
+      <p><a href="{back_slug}{tail}.html">← {d['back']}</a></p>
     </section>
   </main>
 </body>
 </html>
 """
         (dest / file).write_text(page, encoding="utf-8")
+
+
+
+def build_qa_capstone(dest: Path, source: Path, atlas: dict) -> None:
+    build_offline_assignment(
+        dest, source, atlas, slug="qa-capstone", folder="qa-capstone", archive_name=ARCHIVE,
+        learner_files=LEARNER_FILES, back_slug="qa-path",
+        commands=(
+            "python run_lab.py --fixture regression --evidence evidence-regression.json",
+            "python run_lab.py --fixture correct --evidence evidence-correct.json",
+        ),
+    )
+
+
+def build_ml_evaluation_lab(dest: Path, source: Path, atlas: dict) -> None:
+    build_offline_assignment(
+        dest, source, atlas, slug="ml-evaluation-lab", folder="ml-evaluation", archive_name="ml-evaluation-v1.zip",
+        learner_files=("README.md", "README.ru.md", "run_lab.py"), back_slug="ml-eval",
+        commands=(
+            "python run_lab.py --seed 7 --evidence evidence-seed-7.json",
+            "python run_lab.py --seed 23 --evidence evidence-seed-23.json",
+        ),
+    )

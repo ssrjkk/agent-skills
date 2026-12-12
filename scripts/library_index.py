@@ -128,6 +128,12 @@ def collect(root: Path, output: Path, skills: list[dict], tracks: list[dict],
     rows.append(_row("practice", "ml-eval", "ai", _text(*(ml[lang]["title"] for lang in LANGS)),
                      _text(*(ml[lang]["intro"] for lang in LANGS)), {"en": "ml-eval.html", "ru": "ml-eval.ru.html"},
                      level="beginner", tags=["MAE", "evaluation", "regression", "ошибка", "оценка моделей"]))
+    offline_ml = json.loads((root / "academy/ml-evaluation-lab.json").read_text(encoding="utf-8"))
+    rows.append(_row("practice", "ml-evaluation-lab", "ai",
+                     _text(*(offline_ml[lang]["title"] for lang in LANGS)),
+                     _text(*(offline_ml[lang]["intro"] for lang in LANGS)),
+                     {"en": "ml-evaluation-lab.html", "ru": "ml-evaluation-lab.ru.html"},
+                     level="beginner", tags=["data leakage", "evaluation", "train/test", "утечка данных"]))
     web3 = json.loads((root / "academy/web3-receipts.json").read_text(encoding="utf-8"))
     rows.append(_row("practice", "web3-receipts", "blockchain", _text(*(web3[lang]["title"] for lang in LANGS)),
                      _text(*(web3[lang]["intro"] for lang in LANGS)),

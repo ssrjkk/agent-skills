@@ -180,12 +180,16 @@ def main() -> None:
                             assert page.locator("html").get_attribute("lang") == "en"
                             assert page.locator(".ac-download").is_visible()
                             verify_academy_download(page, "en")
-                        if path == "academy/qa-capstone.ru.html" and width == 390:
+                        archive = {
+                            "academy/qa-capstone.ru.html": "qa-capstone-v1.zip",
+                            "academy/ml-evaluation-lab.ru.html": "ml-evaluation-v1.zip",
+                        }.get(path)
+                        if archive and width == 390:
                             expect(page.locator("html")).to_have_attribute("lang", "ru")
                             with page.expect_download() as downloaded:
-                                page.locator('a[download][href="qa-capstone-v1.zip"]').click()
-                            assert downloaded.value.suggested_filename == "qa-capstone-v1.zip"
-                            assert downloaded.value.path().read_bytes() == (docs / "academy" / "qa-capstone-v1.zip").read_bytes()
+                                page.locator(f'a[download][href="{archive}"]').click()
+                            assert downloaded.value.suggested_filename == archive
+                            assert downloaded.value.path().read_bytes() == (docs / "academy" / archive).read_bytes()
                         if path == "academy/qa-lab.ru.html" and width == 390:
                             expect(page.locator("html")).to_have_attribute("lang", "ru")
                             for filename in ("delivery.py", "check_delivery.py"):
