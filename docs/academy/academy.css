@@ -1,7 +1,7 @@
 .ac-body {
   margin: 0; background: #101410; color: #ebf2e8;
   font-family: system-ui, sans-serif; line-height: 1.55;
-  --ac-line: #3b4b38; --ac-bright: #b6ff58; --ac-muted: #becbb9;
+  --ac-line: #3b4b38; --ac-bright: #53f783; --ac-muted: #becbb9;
 }
 .ac-body a { color: var(--ac-bright); text-underline-offset: .24em; }
 .ac-body :focus-visible { outline: 3px solid #7af2e0; outline-offset: 4px; }
@@ -11,6 +11,7 @@
 .ac-mast > a { color: inherit; font-weight: 800; text-decoration: none; }
 .ac-mast nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
 .ac-hero { padding: clamp(2rem, 7vw, 6.5rem) 0 2.2rem; }
+.ac-kicker::before { content:">_"; margin-inline-end:.65em; }
 .ac-kicker { margin: 0 0 1rem; color: var(--ac-bright); font: 700 .78rem/1.5 ui-monospace, monospace; letter-spacing: .1em; }
 .ac-hero h1 { max-width: 18ch; font-size: clamp(2.6rem, 8vw, 6.5rem); line-height: 1.03; letter-spacing: -.065em; margin: 0 0 1.2rem; text-wrap: balance; }
 .ac-lede { max-width: 59ch; font-size: clamp(1.05rem, 2vw, 1.38rem); margin-bottom: 1.4rem; color: var(--ac-muted); }
@@ -45,33 +46,33 @@
 .ac-api-results [data-passed='false'] td:last-child { color: var(--ac-error); font-weight: 700; }
 .ac-api-results [data-passed='true'] td:last-child { color: var(--ac-bright); }
 
-/* Academy design tokens and reusable shell. Catalog styles stay untouched. */
+/* Academy surfaces share the catalog palette; domain colors keep their meaning. */
 .ac-body {
-  background: #080b10;
-  color: #edf3ef;
-  --ac-line: #354341;
-  --ac-bright: #b6ff58;
-  --ac-muted: #bac9c7;
-  --ac-panel: #11161e;
-  --ac-quiet: #141c24;
-  --ac-focus: #48e5cf;
+  background: #080b0a;
+  color: #e1f5e6;
+  --ac-line: #3f5747;
+  --ac-bright: #53f783;
+  --ac-muted: #adc4b5;
+  --ac-panel: #131a16;
+  --ac-quiet: #19241d;
+  --ac-focus: #82ffba;
   --ac-qa: #92dcff;
-  --ac-accent-text:#141e0d;
-  --ac-input:#111922;--ac-input-line:#688783;
-  --ac-map:#0b1016;--ac-map-halo:#182520;--ac-map-grid:#1b2428;
-  --ac-map-wires:#658682;--ac-map-node:#111922;--ac-map-node-active:#1b2a34;
+  --ac-accent-text:#08160c;
+  --ac-input:#101a13;--ac-input-line:#688876;
+  --ac-map:#0d130f;--ac-map-halo:#17291d;--ac-map-grid:#203428;
+  --ac-map-wires:#6c9680;--ac-map-node:#101a13;--ac-map-node-active:#1d3526;
   --ac-ai:#d8bcff;--ac-web3:#ffc87d;--ac-hub:#142018;
   --ac-error:#ffc2b6;
 }
 :is(body.ac-body[data-theme="light"],html[data-site-theme="light"] .ac-body){
-  background:#f2f5ee;color:#1b3023;
-  --ac-line:#b9c8b8;--ac-bright:#245c37;--ac-muted:#465d4c;
-  --ac-panel:#fbfcfa;--ac-quiet:#e9efe5;--ac-focus:#226a66;--ac-qa:#1e5976;
-  --ac-accent-text:#f7fcf8;
-  --ac-input:#fbfcfa;--ac-input-line:#67816d;
-  --ac-map:#e9efe5;--ac-map-halo:#e9efe5;--ac-map-grid:#d9e4d6;
-  --ac-map-wires:#789782;--ac-map-node:#fbfcfa;--ac-map-node-active:#e0ebdf;
-  --ac-ai:#634280;--ac-web3:#785017;--ac-hub:#dfebde;
+  background:#f5f8f6;color:#14291c;
+  --ac-line:#afc4b6;--ac-bright:#116333;--ac-muted:#43574a;
+  --ac-panel:#ffffff;--ac-quiet:#ebf1ed;--ac-focus:#226a66;--ac-qa:#1e5976;
+  --ac-accent-text:#ffffff;
+  --ac-input:#ffffff;--ac-input-line:#5e7b69;
+  --ac-map:#ebf1ed;--ac-map-halo:#ebf1ed;--ac-map-grid:#d8e6dd;
+  --ac-map-wires:#789782;--ac-map-node:#ffffff;--ac-map-node-active:#dceee2;
+  --ac-ai:#634280;--ac-web3:#785017;--ac-hub:#e2efe7;
   --ac-error:#963526;
 }
 .ac-body .ac-theme-toggle{width:44px;height:44px;border-radius:.5rem;margin-inline-start:.15rem}
@@ -80,7 +81,7 @@
 
 .ac-body :focus-visible { outline-color: var(--ac-focus); }
 .ac-mast { gap: .6rem 1rem; min-height: 4rem; }
-.ac-mast .ac-brand { display: inline-flex; flex: 0 0 auto; align-items: center; gap: .55rem; font-weight: 760; text-decoration: none; }
+.ac-mast .ac-brand { font-family:var(--display); display: inline-flex; flex: 0 0 auto; align-items: center; gap: .55rem; font-weight: 760; text-decoration: none; }
 .ac-brand svg, .ac-brand strong { color: var(--ac-bright); }
 .ac-mast nav { align-items: center; justify-content: flex-end; }
 .ac-mast nav a { color: var(--ac-muted); display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
@@ -94,8 +95,8 @@
   padding-block: clamp(2.2rem, 8vw, 7rem) clamp(2rem, 6vw, 4.5rem);
 }
 .atlas-hero h1 {
-  margin: 0; color: inherit; letter-spacing: -.077em; line-height: .99;
-  font-size: clamp(2.5rem, 6.4vw, 5rem);
+  margin: 0; color: inherit; font-family:var(--display); font-weight:600; letter-spacing:-.045em; line-height:1.03; overflow-wrap:anywhere;
+  font-size: clamp(2.15rem, 6.4vw, 4.5rem);
   text-wrap: balance;
 }
 .atlas-hero h1 span { color: var(--ac-bright); }

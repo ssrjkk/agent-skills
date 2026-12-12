@@ -141,8 +141,14 @@ def verify_theme_system(browser, base_url: str) -> None:
         page.goto(f"{base_url}/", wait_until="load")
         page.locator(".theme-toggle").click()
         expect(page.locator("body")).to_have_attribute("data-theme", "light")
-        expect(page.locator(".nav")).to_have_css("background-color", "rgb(233, 239, 229)")
+        expect(page.locator(".nav")).to_have_css("background-color", "rgb(235, 241, 237)")
         expect(page.locator(".bg-glow")).to_be_hidden()
+        expect(page.locator(".hero h1").first).to_have_css("font-family", '"Plex Terminal", ui-monospace, Consolas, monospace')
+        for sample in ("Agent Skills", "Практика"):
+            assert page.evaluate(
+                """async sample => (await document.fonts.load('600 1em "Plex Terminal"', sample)).length === 1""",
+                sample,
+            ), sample
         expect(page.locator(".btn-primary").first).to_have_css("box-shadow", "none")
         assert page.evaluate("getComputedStyle(document.documentElement).colorScheme") == "light"
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
@@ -163,7 +169,7 @@ def verify_theme_system(browser, base_url: str) -> None:
               return (brightness(style.backgroundColor)+.05)/(brightness(style.color)+.05) >= 4.5;
             }"""), route
         page.goto(f"{base_url}/academy/library.ru.html", wait_until="load")
-        expect(page.locator("#lib-controls input").first).to_have_css("background-color", "rgb(251, 252, 250)")
+        expect(page.locator("#lib-controls input").first).to_have_css("background-color", "rgb(255, 255, 255)")
         page.locator(".theme-toggle").click()
         expect(page.locator("body")).to_have_attribute("data-theme", "dark")
         page.goto(f"{base_url}/", wait_until="load")
@@ -175,7 +181,7 @@ def verify_theme_system(browser, base_url: str) -> None:
         for route in ("index.html", "academy/index.ru.html"):
             assert page.goto(f"{base_url}/{route}", wait_until="load").ok
             expect(page.locator("html")).to_have_attribute("data-site-theme", "light")
-            expect(page.locator("body")).to_have_css("background-color", "rgb(242, 245, 238)")
+            expect(page.locator("body")).to_have_css("background-color", "rgb(245, 248, 246)")
     finally:
         page.close()
 

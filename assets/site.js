@@ -112,7 +112,7 @@
       btn.title = label;
     });
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = light ? '#f2f5ee' : (document.body.classList.contains('ac-body') ? '#080b10' : '#0b0f0a');
+    if (meta) meta.content = light ? '#f5f8f6' : '#080b0a';
   }
   function toggleTheme() {
     var next = document.documentElement.dataset.siteTheme === 'light' ? 'dark' : 'light';
