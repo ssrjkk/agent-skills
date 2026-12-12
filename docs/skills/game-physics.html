@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">game-physics</h1>
         <p class="skill-page-desc">Implement 2D/3D game physics: rigid bodies, collisions, constraints, raycasting, and performance optimization. Use for realistic game mechanics.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>8</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>214</strong></span>
@@ -72,8 +72,8 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><span></span><a class="page-nav-link" href="unity-ecs.html">unity-ecs →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Game Physics</h1>
 <blockquote>Building realistic game physics with collision detection, rigid bodies, and constraints.</blockquote>
 <h2>Quick Start</h2>
@@ -90,7 +90,7 @@ class RigidBody:
 
     def update(self, dt):
         self.velocity = tuple(v + a * dt for v, a in zip(self.velocity, self.acceleration))
-        self.position = tuple(p + v * dt for p, v in zip(self.position, self.velocity))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        self.position = tuple(p + v * dt for p, v in zip(self.position, self.velocity))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Building platformers, shooters, or physics-based puzzles</li>
@@ -102,9 +102,9 @@ class RigidBody:
 <h3>1. Choose Your Physics Scope</h3>
 <p>Determine what level of physics your game needs:</p>
 <ul>
-<li>**Arcade**: Simple AABB collisions, basic gravity</li>
-<li>**Casual**: Circle/sphere collisions, friction, bounce</li>
-<li>**Realistic**: Full rigid body dynamics, constraints, joints</li>
+<li><strong>Arcade</strong>: Simple AABB collisions, basic gravity</li>
+<li><strong>Casual</strong>: Circle/sphere collisions, friction, bounce</li>
+<li><strong>Realistic</strong>: Full rigid body dynamics, constraints, joints</li>
 </ul>
 <h3>2. Collision Detection</h3>
 <p>Implement broad phase then narrow phase:</p>
@@ -120,7 +120,7 @@ def narrow_phase_circle(c1, c2):
     dx = c1.x - c2.x
     dy = c1.y - c2.y
     distance = (dx * dx + dy * dy) ** 0.5
-    return distance &lt; (c1.radius + c2.radius)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return distance &lt; (c1.radius + c2.radius)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>3. Collision Response</h3>
 <p>Handle what happens after collision:</p>
 <div class="codeblock"><pre class="code"><code>def resolve_collision(body_a, body_b, normal, depth):
@@ -137,7 +137,7 @@ def narrow_phase_circle(c1, c2):
 
     impulse_vector = tuple(impulse * n for n in normal)
     body_a.velocity = tuple(v - impulse / body_a.mass for v in impulse_vector)
-    body_b.velocity = tuple(v + impulse / body_b.mass for v in impulse_vector)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    body_b.velocity = tuple(v + impulse / body_b.mass for v in impulse_vector)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>4. Constraints and Joints</h3>
 <div class="codeblock"><pre class="code"><code>class DistanceConstraint:
     &quot;&quot;&quot;Keep two bodies at fixed distance.&quot;&quot;&quot;
@@ -165,7 +165,7 @@ def narrow_phase_circle(c1, c2):
         self.body_b.position = (
             self.body_b.position[0] - normal[0] * correction,
             self.body_b.position[1] - normal[1] * correction
-        )</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        )</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>5. Raycasting</h3>
 <div class="codeblock"><pre class="code"><code>def raycast(origin, direction, objects, max_distance):
     &quot;&quot;&quot;Find first object hit by ray.&quot;&quot;&quot;
@@ -178,14 +178,14 @@ def narrow_phase_circle(c1, c2):
             closest_distance = distance
             closest_hit = obj
 
-    return closest_hit, closest_distance</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return closest_hit, closest_distance</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Best Practices</h2>
 <ul>
-<li>**Use spatial partitioning** (quadtree, octree) for broad phase</li>
-<li>**Fixed timestep** for deterministic physics (important for multiplayer)</li>
-<li>**Sleeping bodies** — disable physics for stationary objects</li>
-<li>**Continuous collision detection** for fast-moving objects</li>
-<li>**Separate physics and rendering** — run physics at fixed rate</li>
+<li><strong>Use spatial partitioning</strong> (quadtree, octree) for broad phase</li>
+<li><strong>Fixed timestep</strong> for deterministic physics (important for multiplayer)</li>
+<li><strong>Sleeping bodies</strong> — disable physics for stationary objects</li>
+<li><strong>Continuous collision detection</strong> for fast-moving objects</li>
+<li><strong>Separate physics and rendering</strong> — run physics at fixed rate</li>
 </ul>
 <h2>Common Pitfalls</h2>
 <ul>
@@ -213,7 +213,7 @@ def narrow_phase_circle(c1, c2):
             self.grounded = False
 
         # Gravity
-        self.velocity.y += self.gravity * dt</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        self.velocity.y += self.gravity * dt</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>Vehicle Physics</h3>
 <div class="codeblock"><pre class="code"><code>class Vehicle:
     def apply_engine_force(self, throttle):
@@ -224,7 +224,7 @@ def narrow_phase_circle(c1, c2):
         self.apply_friction_to_all_wheels(brake_force)
 
     def steer(self, angle):
-        self.front_wheel_angle = angle</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        self.front_wheel_angle = angle</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Validation</h2>
 <div class="codeblock"><pre class="code"><code># Test your physics implementation
 def test_collision_detection():
@@ -236,9 +236,9 @@ def test_gravity():
     body = RigidBody(1, (0, 10), (0, 0))
     body.apply_force((0, -9.8))
     body.update(1.0)
-    assert body.velocity[1] &lt; 0  # Falling</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    assert body.velocity[1] &lt; 0  # Falling</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Физика в играх</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Физика в играх</h1>
 <blockquote>Создание реалистичной игровой физики с обнаружением столкновений, твёрдыми телами и ограничениями.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code># Базовая настройка твёрдого тела (паттерн для типичного физического движка)
@@ -254,7 +254,7 @@ class RigidBody:
 
     def update(self, dt):
         self.velocity = tuple(v + a * dt for v, a in zip(self.velocity, self.acceleration))
-        self.position = tuple(p + v * dt for p, v in zip(self.position, self.velocity))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        self.position = tuple(p + v * dt for p, v in zip(self.position, self.velocity))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Создание платформеров, шутеров или головоломок с физикой</li>
@@ -266,9 +266,9 @@ class RigidBody:
 <h3>1. Определите масштаб физики</h3>
 <p>Определите, какой уровень физики нужен вашей игре:</p>
 <ul>
-<li>**Аркадная**: простые AABB столкновения, базовая гравитация</li>
-<li>**Казуальная**: круговые/сферические столкновения, трение, отскок</li>
-<li>**Реалистичная**: полная динамика твёрдых тел, ограничения, суставы</li>
+<li><strong>Аркадная</strong>: простые AABB столкновения, базовая гравитация</li>
+<li><strong>Казуальная</strong>: круговые/сферические столкновения, трение, отскок</li>
+<li><strong>Реалистичная</strong>: полная динамика твёрдых тел, ограничения, суставы</li>
 </ul>
 <h3>2. Обнаружение столкновений</h3>
 <p>Реализуйте широкую фазу, затем узкую:</p>
@@ -284,7 +284,7 @@ def narrow_phase_circle(c1, c2):
     dx = c1.x - c2.x
     dy = c1.y - c2.y
     distance = (dx * dx + dy * dy) ** 0.5
-    return distance &lt; (c1.radius + c2.radius)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return distance &lt; (c1.radius + c2.radius)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>3. Реакция на столкновение</h3>
 <p>Обработка того, что происходит после столкновения:</p>
 <div class="codeblock"><pre class="code"><code>def resolve_collision(body_a, body_b, normal, depth):
@@ -301,7 +301,7 @@ def narrow_phase_circle(c1, c2):
 
     impulse_vector = tuple(impulse * n for n in normal)
     body_a.velocity = tuple(v - impulse / body_a.mass for v in impulse_vector)
-    body_b.velocity = tuple(v + impulse / body_b.mass for v in impulse_vector)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    body_b.velocity = tuple(v + impulse / body_b.mass for v in impulse_vector)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>4. Ограничения и суставы</h3>
 <div class="codeblock"><pre class="code"><code>class DistanceConstraint:
     &quot;&quot;&quot;Поддержание фиксированного расстояния между двумя телами.&quot;&quot;&quot;
@@ -329,7 +329,7 @@ def narrow_phase_circle(c1, c2):
         self.body_b.position = (
             self.body_b.position[0] - normal[0] * correction,
             self.body_b.position[1] - normal[1] * correction
-        )</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        )</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>5. Рейкастинг</h3>
 <div class="codeblock"><pre class="code"><code>def raycast(origin, direction, objects, max_distance):
     &quot;&quot;&quot;Поиск первого объекта, пересечённого лучом.&quot;&quot;&quot;
@@ -342,14 +342,14 @@ def narrow_phase_circle(c1, c2):
             closest_distance = distance
             closest_hit = obj
 
-    return closest_hit, closest_distance</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return closest_hit, closest_distance</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Лучшие практики</h2>
 <ul>
-<li>**Используйте пространственное разбиение** (quadtree, octree) для широкой фазы</li>
-<li>**Фиксированный шаг времени** для детерминированной физики (важно для мультиплеера)</li>
-<li>**Спящие тела** — отключайте физику для неподвижных объектов</li>
-<li>**Непрерывное обнаружение столкновений** для быстро движущихся объектов</li>
-<li>**Разделяйте физику и рендеринг** — запускайте физику с фиксированной частотой</li>
+<li><strong>Используйте пространственное разбиение</strong> (quadtree, octree) для широкой фазы</li>
+<li><strong>Фиксированный шаг времени</strong> для детерминированной физики (важно для мультиплеера)</li>
+<li><strong>Спящие тела</strong> — отключайте физику для неподвижных объектов</li>
+<li><strong>Непрерывное обнаружение столкновений</strong> для быстро движущихся объектов</li>
+<li><strong>Разделяйте физику и рендеринг</strong> — запускайте физику с фиксированной частотой</li>
 </ul>
 <h2>Типичные ошибки</h2>
 <ul>
@@ -377,7 +377,7 @@ def narrow_phase_circle(c1, c2):
             self.grounded = False
 
         # Гравитация
-        self.velocity.y += self.gravity * dt</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        self.velocity.y += self.gravity * dt</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>Физика транспорта</h3>
 <div class="codeblock"><pre class="code"><code>class Vehicle:
     def apply_engine_force(self, throttle):
@@ -388,7 +388,7 @@ def narrow_phase_circle(c1, c2):
         self.apply_friction_to_all_wheels(brake_force)
 
     def steer(self, angle):
-        self.front_wheel_angle = angle</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        self.front_wheel_angle = angle</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Валидация</h2>
 <div class="codeblock"><pre class="code"><code># Тестирование реализации физики
 def test_collision_detection():
@@ -400,12 +400,12 @@ def test_gravity():
     body = RigidBody(1, (0, 10), (0, 0))
     body.apply_force((0, -9.8))
     body.update(1.0)
-    assert body.velocity[1] &lt; 0  # Падает</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div></div>
+    assert body.velocity[1] &lt; 0  # Падает</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div></div>
       <div class="page-nav"><span></span><a class="page-nav-link" href="unity-ecs.html">unity-ecs →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

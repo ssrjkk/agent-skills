@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">expo-rn</h1>
         <p class="skill-page-desc">Ship iOS and Android from one codebase with Expo: native features, OTA updates, EAS build, and no native tooling setup. Use for cross-platform MVPs.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>141</strong></span>
@@ -72,8 +72,8 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><span></span><a class="page-nav-link" href="flutter.html">flutter →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Expo SDK</h1>
 <blockquote>Build cross-platform mobile apps with Expo SDK and React Native.</blockquote>
 <h2>Quick Start</h2>
@@ -116,7 +116,7 @@ export default function HomeScreen() {
       &lt;/TouchableOpacity&gt;
     &lt;/View&gt;
   );
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Create and develop
 npx create-expo-app my-app --template blank-typescript
 cd my-app
@@ -132,7 +132,7 @@ eas submit --platform ios
 eas submit --platform android
 
 # OTA updates
-npx expo update</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+npx expo update</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Key Concepts</h2>
 <p>Expo provides a managed workflow with built-in APIs (camera, location, SQLite, notifications, auth). Expo Router provides file-based navigation. EAS Build handles native compilation. OTA updates skip app store review.</p>
 <h2>When to Use</h2>
@@ -143,12 +143,14 @@ npx expo update</code></pre><button class="copy-btn code-copy" onclick="copyText
 <li>Teams wanting to avoid native build tooling setup</li>
 </ul>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Scaffold: `npx create-expo-app my-app --template blank-typescript`, then `cd my-app &amp;&amp; npx expo start`.</p>
-<p class='ordered'>2. Add routing: install `expo-router` and use file-based routes under `app/` (or run with the default router template).</p>
-<p class='ordered'>3. Configure native APIs: run `npx expo install expo-camera expo-location expo-sqlite` and add the plugin config in `app.json`.</p>
-<p class='ordered'>4. Develop on device: open in Expo Go or run `npx expo run:ios`/`run:android` for a native dev build.</p>
-<p class='ordered'>5. Store data locally: use `expo-sqlite` (SQL via `db.getAllAsync`) or AsyncStorage for key-value state.</p>
-<p class='ordered'>6. Ship: `eas build --platform all`, then `eas submit`; iterate with `npx expo update` (OTA).</p>
+<ol>
+<li>Scaffold: <code>npx create-expo-app my-app --template blank-typescript</code>, then <code>cd my-app &amp;&amp; npx expo start</code>.</li>
+<li>Add routing: install <code>expo-router</code> and use file-based routes under <code>app/</code> (or run with the default router template).</li>
+<li>Configure native APIs: run <code>npx expo install expo-camera expo-location expo-sqlite</code> and add the plugin config in <code>app.json</code>.</li>
+<li>Develop on device: open in Expo Go or run <code>npx expo run:ios</code>/<code>run:android</code> for a native dev build.</li>
+<li>Store data locally: use <code>expo-sqlite</code> (SQL via <code>db.getAllAsync</code>) or AsyncStorage for key-value state.</li>
+<li>Ship: <code>eas build --platform all</code>, then <code>eas submit</code>; iterate with <code>npx expo update</code> (OTA).</li>
+</ol>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>// app/todo/[id].tsx — dynamic route with local SQLite
 import { useLocalSearchParams } from &#x27;expo-router&#x27;;
@@ -166,15 +168,15 @@ export default function TodoDetail() {
       &lt;Text&gt;{todo?.completed ? &#x27;Done&#x27; : &#x27;Pending&#x27;}&lt;/Text&gt;
     &lt;/View&gt;
   );
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Native build &amp; OTA
 npx expo prebuild
 eas build --platform android --profile preview
-npx expo update</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+npx expo update</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Best Practices</h2>
 <ul>
 <li>Use Expo SDK with Expo Go for fast development iteration.</li>
-<li>Manage dependencies with `expo install` for compatible versions.</li>
+<li>Manage dependencies with <code>expo install</code> for compatible versions.</li>
 <li>Structure with typed components and hooks for shared logic.</li>
 <li>Handle deep links and navigation with expo-router.</li>
 <li>Optimize images and use expo-av for media carefully.</li>
@@ -182,18 +184,20 @@ npx expo update</code></pre><button class="copy-btn code-copy" onclick="copyText
 </ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Version mismatch: run `npx expo install --fix`.</li>
+<li>Version mismatch: run <code>npx expo install --fix</code>.</li>
 <li>Build failures: check EAS credentials and app config.</li>
 <li>Native module missing: prebuild and add the config plugin.</li>
 <li>Slow reload: split the bundle and avoid heavy imports.</li>
 </ul>
 <h2>Validation</h2>
-<p class='ordered'>1. `npx expo start` launches Metro bundler successfully</p>
-<p class='ordered'>2. App renders on both iOS simulator and Android emulator</p>
-<p class='ordered'>3. Native features (camera, SQLite) work on both platforms</p>
-<p class='ordered'>4. `eas build` produces installable binaries</p>
+<ol>
+<li><code>npx expo start</code> launches Metro bundler successfully</li>
+<li>App renders on both iOS simulator and Android emulator</li>
+<li>Native features (camera, SQLite) work on both platforms</li>
+<li><code>eas build</code> produces installable binaries</li>
+</ol>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Expo SDK</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Expo SDK</h1>
 <blockquote>Создавайте кросс-платформенные мобильные приложения с Expo SDK и React Native.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>// app/index.tsx — file-based роутинг Expo Router
@@ -235,7 +239,7 @@ export default function HomeScreen() {
       &lt;/TouchableOpacity&gt;
     &lt;/View&gt;
   );
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Создание и разработка
 npx create-expo-app my-app --template blank-typescript
 cd my-app
@@ -251,7 +255,7 @@ eas submit --platform ios
 eas submit --platform android
 
 # OTA-обновления
-npx expo update</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+npx expo update</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Ключевые концепции</h2>
 <p>Expo даёт managed workflow со встроенными API (камера, геолокация, SQLite, уведомления, auth). Expo Router — file-based навигация. EAS Build делает нативную компиляцию. OTA-обновления минуют ревью в сторах.</p>
 <h2>Когда использовать</h2>
@@ -262,12 +266,14 @@ npx expo update</code></pre><button class="copy-btn code-copy" onclick="copyText
 <li>Команды без настройки нативной сборки</li>
 </ul>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Скаффолд: `npx create-expo-app my-app --template blank-typescript`, затем `cd my-app &amp;&amp; npx expo start`.</p>
-<p class='ordered'>2. Роутинг: установите `expo-router` и используйте file-based маршруты в `app/`.</p>
-<p class='ordered'>3. Нативные API: `npx expo install expo-camera expo-location expo-sqlite` и плагин-конфиг в `app.json`.</p>
-<p class='ordered'>4. Разработка на устройстве: откройте в Expo Go или `npx expo run:ios`/`run:android` для нативного dev-билда.</p>
-<p class='ordered'>5. Локальные данные: `expo-sqlite` (SQL через `db.getAllAsync`) или AsyncStorage для key-value состояния.</p>
-<p class='ordered'>6. Релиз: `eas build --platform all`, затем `eas submit`; итерации через `npx expo update` (OTA).</p>
+<ol>
+<li>Скаффолд: <code>npx create-expo-app my-app --template blank-typescript</code>, затем <code>cd my-app &amp;&amp; npx expo start</code>.</li>
+<li>Роутинг: установите <code>expo-router</code> и используйте file-based маршруты в <code>app/</code>.</li>
+<li>Нативные API: <code>npx expo install expo-camera expo-location expo-sqlite</code> и плагин-конфиг в <code>app.json</code>.</li>
+<li>Разработка на устройстве: откройте в Expo Go или <code>npx expo run:ios</code>/<code>run:android</code> для нативного dev-билда.</li>
+<li>Локальные данные: <code>expo-sqlite</code> (SQL через <code>db.getAllAsync</code>) или AsyncStorage для key-value состояния.</li>
+<li>Релиз: <code>eas build --platform all</code>, затем <code>eas submit</code>; итерации через <code>npx expo update</code> (OTA).</li>
+</ol>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>// app/todo/[id].tsx — динамический маршрут с локальным SQLite
 import { useLocalSearchParams } from &#x27;expo-router&#x27;;
@@ -285,15 +291,15 @@ export default function TodoDetail() {
       &lt;Text&gt;{todo?.completed ? &#x27;Done&#x27; : &#x27;Pending&#x27;}&lt;/Text&gt;
     &lt;/View&gt;
   );
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Нативная сборка и OTA
 npx expo prebuild
 eas build --platform android --profile preview
-npx expo update</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+npx expo update</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Лучшие практики</h2>
 <ul>
 <li>Expo SDK с Expo Go для быстрой итерации.</li>
-<li>Зависимости через `expo install` для совместимых версий.</li>
+<li>Зависимости через <code>expo install</code> для совместимых версий.</li>
 <li>Типизированные компоненты и хуки для общей логики.</li>
 <li>Deep links и навигация через expo-router.</li>
 <li>Оптимизация изображений; expo-av аккуратно.</li>
@@ -301,21 +307,23 @@ npx expo update</code></pre><button class="copy-btn code-copy" onclick="copyText
 </ul>
 <h2>Устранение неполадок</h2>
 <ul>
-<li>Несовпадение версий: `npx expo install --fix`.</li>
+<li>Несовпадение версий: <code>npx expo install --fix</code>.</li>
 <li>Фейлы сборки: проверьте EAS-креды и app config.</li>
 <li>Нет нативного модуля: prebuild и config plugin.</li>
 <li>Медленный reload: разбейте бандл и уберите тяжёлые импорты.</li>
 </ul>
 <h2>Валидация</h2>
-<p class='ordered'>1. `npx expo start` запускает Metro Bundler успешно</p>
-<p class='ordered'>2. Приложение рендерится на iOS-симуляторе и Android-эмуляторе</p>
-<p class='ordered'>3. Нативные фичи (камера, SQLite) работают на обеих платформах</p>
-<p class='ordered'>4. `eas build` собирает устанавливаемые бинарники</p></div>
+<ol>
+<li><code>npx expo start</code> запускает Metro Bundler успешно</li>
+<li>Приложение рендерится на iOS-симуляторе и Android-эмуляторе</li>
+<li>Нативные фичи (камера, SQLite) работают на обеих платформах</li>
+<li><code>eas build</code> собирает устанавливаемые бинарники</li>
+</ol></div>
       <div class="page-nav"><span></span><a class="page-nav-link" href="flutter.html">flutter →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

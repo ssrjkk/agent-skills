@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">function-calling</h1>
         <p class="skill-page-desc">Implement LLM function/tool calling: schemas, multi-call handling, validation, error recovery, and structured execution. Use for agent tool use.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>90%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>3</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>136</strong></span>
@@ -72,13 +72,13 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="few-shot-learning.html">← few-shot-learning</a><a class="page-nav-link" href="llm-evals.html">llm-evals →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Function Calling</h1>
 <blockquote>Wiring LLMs to real functions with tool calling.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>pip install openai
-# declare tools, let the model call them, execute, and loop</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# declare tools, let the model call them, execute, and loop</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Letting the model query data, compute, or take actions</li>
@@ -90,15 +90,15 @@
 <h3>Tool Schemas</h3>
 <ul>
 <li>Write clear, complete JSON schemas per function</li>
-<li>Use `description` on every param to guide the model</li>
-<li>Enforce `required` and sensible `enum`/`pattern`</li>
+<li>Use <code>description</code> on every param to guide the model</li>
+<li>Enforce <code>required</code> and sensible <code>enum</code>/<code>pattern</code></li>
 <li>Keep parameter names self-explanatory</li>
 </ul>
 <h3>Calling Loop</h3>
 <ul>
-<li>Read `function_call` items, validate arguments, and return `function_call_output` items</li>
+<li>Read <code>function_call</code> items, validate arguments, and return <code>function_call_output</code> items</li>
 <li>Support multiple tool calls in one response</li>
-<li>Echo the original `call_id` on every result</li>
+<li>Echo the original <code>call_id</code> on every result</li>
 <li>Cap iterations to avoid runaway loops</li>
 </ul>
 <h3>Validation &amp; Recovery</h3>
@@ -117,7 +117,7 @@
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code>pip install openai pydantic
-# optional: instructor for schema-guided calls</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# optional: instructor for schema-guided calls</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <p>This example exposes only a local demonstration tool. Its data is fictional. Set OPENAI_MODEL to override the example model. previous_response_id uses provider-managed response state.</p>
 <div class="codeblock"><pre class="code"><code>import json
@@ -167,22 +167,26 @@ for round_number in range(4):
     } for call in calls]
     response = client.responses.create(
         model=model, previous_response_id=response.id, input=results, tools=tools,
-    )</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    )</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Write the tool functions you want the model to call.</p>
-<p class='ordered'>2. Define JSON schemas with descriptions and required fields.</p>
-<p class='ordered'>3. Send the first request with `tools` and user intent.</p>
-<p class='ordered'>4. Dispatch only approved `function_call` items and return outputs with their call IDs.</p>
-<p class='ordered'>5. Loop until the model returns a final text answer.</p>
-<p class='ordered'>6. Validate args; return structured errors the model can use.</p>
-<p class='ordered'>7. Add guardrails for dangerous actions.</p>
-<p class='ordered'>8. Log traces; test with edge cases and malformed args.</p>
+<ol>
+<li>Write the tool functions you want the model to call.</li>
+<li>Define JSON schemas with descriptions and required fields.</li>
+<li>Send the first request with <code>tools</code> and user intent.</li>
+<li>Dispatch only approved <code>function_call</code> items and return outputs with their call IDs.</li>
+<li>Loop until the model returns a final text answer.</li>
+<li>Validate args; return structured errors the model can use.</li>
+<li>Add guardrails for dangerous actions.</li>
+<li>Log traces; test with edge cases and malformed args.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. Model emits valid, schema-conforming calls for the test set</p>
-<p class='ordered'>2. Multi-call responses are executed in order</p>
-<p class='ordered'>3. Errors are surfaced back to the model for recovery</p>
-<p class='ordered'>4. Loop terminates within the iteration cap</p>
-<p class='ordered'>5. Dangerous tools require explicit approval</p>
+<ol>
+<li>Model emits valid, schema-conforming calls for the test set</li>
+<li>Multi-call responses are executed in order</li>
+<li>Errors are surfaced back to the model for recovery</li>
+<li>Loop terminates within the iteration cap</li>
+<li>Dangerous tools require explicit approval</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>Model skips tools: add tool usage examples to the system prompt.</li>
@@ -190,11 +194,11 @@ for round_number in range(4):
 <li>Loops: cap iterations and detect repeated identical calls.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Function Calling (Вызов функций)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Function Calling (Вызов функций)</h1>
 <blockquote>Подключение LLM к реальным функциям через tool calling.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>pip install openai
-# объявите tools, дайте модели их вызвать, выполните и зациклите</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# объявите tools, дайте модели их вызвать, выполните и зациклите</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Запрос данных, вычислений или действий от модели</li>
@@ -206,15 +210,15 @@ for round_number in range(4):
 <h3>Схемы инструментов</h3>
 <ul>
 <li>Пишите ясные полные JSON-схемы на функцию</li>
-<li>Используйте `description` на каждом параметре</li>
-<li>Задавайте `required` и разумные `enum`/`pattern`</li>
+<li>Используйте <code>description</code> на каждом параметре</li>
+<li>Задавайте <code>required</code> и разумные <code>enum</code>/<code>pattern</code></li>
 <li>Имена параметров должны говорить сами за себя</li>
 </ul>
 <h3>Цикл вызова</h3>
 <ul>
-<li>Читайте элементы `function_call` и отправляйте результаты как `function_call_output`.</li>
+<li>Читайте элементы <code>function_call</code> и отправляйте результаты как <code>function_call_output</code>.</li>
 <li>Поддерживайте несколько вызовов в одном ответе</li>
-<li>Передавайте исходный `call_id` в каждом результате.</li>
+<li>Передавайте исходный <code>call_id</code> в каждом результате.</li>
 <li>Ограничьте итерации во избежание runaway-циклов</li>
 </ul>
 <h3>Валидация и восстановление</h3>
@@ -233,7 +237,7 @@ for round_number in range(4):
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code>pip install openai pydantic
-# опционально: instructor для schema-guided вызовов</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# опционально: instructor для schema-guided вызовов</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <p>Модель вызывает только учебный инструмент. Значения вымышлены; ни сеть, ни файловая система не затрагиваются. Установите OPENAI_MODEL при необходимости. previous_response_id использует сохранённое состояние провайдера.</p>
 <div class="codeblock"><pre class="code"><code>import json
@@ -283,22 +287,26 @@ for round_number in range(4):
     } for call in calls]
     response = client.responses.create(
         model=model, previous_response_id=response.id, input=results, tools=tools,
-    )</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    )</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Напишите функции, которые модель должна вызывать.</p>
-<p class='ordered'>2. Определите JSON-схемы с описаниями и required-полями.</p>
-<p class='ordered'>3. Отправьте первый запрос с `tools` и намерением пользователя.</p>
-<p class='ordered'>4. Выполните только разрешённые `function_call` и верните результаты с исходным `call_id`.</p>
-<p class='ordered'>5. Циклите, пока модель не вернёт финальный текстовый ответ.</p>
-<p class='ordered'>6. Валидируйте аргументы; возвращайте структурированные ошибки.</p>
-<p class='ordered'>7. Добавьте guardrails для опасных действий.</p>
-<p class='ordered'>8. Логируйте трейсы; тестируйте edge cases и битые аргументы.</p>
+<ol>
+<li>Напишите функции, которые модель должна вызывать.</li>
+<li>Определите JSON-схемы с описаниями и required-полями.</li>
+<li>Отправьте первый запрос с <code>tools</code> и намерением пользователя.</li>
+<li>Выполните только разрешённые <code>function_call</code> и верните результаты с исходным <code>call_id</code>.</li>
+<li>Циклите, пока модель не вернёт финальный текстовый ответ.</li>
+<li>Валидируйте аргументы; возвращайте структурированные ошибки.</li>
+<li>Добавьте guardrails для опасных действий.</li>
+<li>Логируйте трейсы; тестируйте edge cases и битые аргументы.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Модель выдаёт валидные schema-conforming вызовы на тестовом наборе</p>
-<p class='ordered'>2. Multi-call ответы выполняются по порядку</p>
-<p class='ordered'>3. Ошибки возвращаются модели для восстановления</p>
-<p class='ordered'>4. Цикл завершается в пределах лимита итераций</p>
-<p class='ordered'>5. Опасные инструменты требуют явного апрува</p>
+<ol>
+<li>Модель выдаёт валидные schema-conforming вызовы на тестовом наборе</li>
+<li>Multi-call ответы выполняются по порядку</li>
+<li>Ошибки возвращаются модели для восстановления</li>
+<li>Цикл завершается в пределах лимита итераций</li>
+<li>Опасные инструменты требуют явного апрува</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Модель не вызывает tools: добавьте примеры использования в system prompt.</li>
@@ -309,7 +317,7 @@ for round_number in range(4):
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

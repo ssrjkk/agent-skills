@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">rust-embedded</h1>
         <p class="skill-page-desc">Write embedded firmware in Rust: ARM Cortex-M and RISC-V, no-std, HALs, and memory safety over C/C++. Use for IoT and safety-critical devices.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>160</strong></span>
@@ -72,8 +72,8 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Rust Embedded</h1>
 <blockquote>Develop embedded systems firmware with Rust for safety, performance, and modern tooling.</blockquote>
 <h2>Quick Start</h2>
@@ -114,14 +114,14 @@ fn main() -&gt; ! {
         led.set_low().unwrap();
         timer.wait();
     }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># .cargo/config.toml — Cross-compilation target
 [target.thumbv7em-none-eabihf]
 runner = &quot;gdb-multiarch&quot;
 rustflags = [&quot;-C&quot;, &quot;link-arg=-Tlink.x&quot;, &quot;-C&quot;, &quot;linker=arm-none-eabi-gcc&quot;]
 
 [build]
-target = &quot;thumbv7em-none-eabihf&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+target = &quot;thumbv7em-none-eabihf&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>// Embedded HAL traits — abstraction for portability
 use embedded_hal::{
     blocking::delay::DelayMs,
@@ -137,9 +137,9 @@ fn control_display&lt;D: DelayMs&lt;u32&gt;, P: OutputPin&gt;(
     delay.delay_ms(10);
     reset.set_high().unwrap();
     delay.delay_ms(100);
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Key Concepts</h2>
-<p>`#![no_std]` enables bare-metal code without the standard library. The Embedded HAL provides portable hardware abstraction. `cortex-m-rt` handles vector table and startup. Use probe-rs for flashing and debugging.</p>
+<p><code>#![no_std]</code> enables bare-metal code without the standard library. The Embedded HAL provides portable hardware abstraction. <code>cortex-m-rt</code> handles vector table and startup. Use probe-rs for flashing and debugging.</p>
 <h2>When to Use</h2>
 <ul>
 <li>Firmware for ARM Cortex-M, RISC-V microcontrollers</li>
@@ -148,12 +148,14 @@ fn control_display&lt;D: DelayMs&lt;u32&gt;, P: OutputPin&gt;(
 <li>Replacing C/C++ with memory-safe Rust</li>
 </ul>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Pick the board/target: install `rustup target add thumbv7em-none-eabihf` for Cortex-M4F or the RISC-V equivalent.</p>
-<p class='ordered'>2. Configure the linker: add `.cargo/config.toml` with `rustflags` (link.x) and default build target.</p>
-<p class='ordered'>3. Scaffold a `no_std` crate: use `#![no_std]` + `#![no_main]`, add `cortex-m-rt` for startup and a panic handler.</p>
-<p class='ordered'>4. Get a HAL: enable `stm32f4xx_hal` (or `nrf-hal`, `esp-hal`) peripheral features matching the chip.</p>
-<p class='ordered'>5. Flash &amp; debug: use `probe-rs`/`cargo embed` (or `openocd + gdb-multiarch`) with the target config.</p>
-<p class='ordered'>6. Verify on device: blink an LED, then exercise a sensor/UART; check binary size with `cargo size`.</p>
+<ol>
+<li>Pick the board/target: install <code>rustup target add thumbv7em-none-eabihf</code> for Cortex-M4F or the RISC-V equivalent.</li>
+<li>Configure the linker: add <code>.cargo/config.toml</code> with <code>rustflags</code> (link.x) and default build target.</li>
+<li>Scaffold a <code>no_std</code> crate: use <code>#![no_std]</code> + <code>#![no_main]</code>, add <code>cortex-m-rt</code> for startup and a panic handler.</li>
+<li>Get a HAL: enable <code>stm32f4xx_hal</code> (or <code>nrf-hal</code>, <code>esp-hal</code>) peripheral features matching the chip.</li>
+<li>Flash &amp; debug: use <code>probe-rs</code>/<code>cargo embed</code> (or <code>openocd + gdb-multiarch</code>) with the target config.</li>
+<li>Verify on device: blink an LED, then exercise a sensor/UART; check binary size with <code>cargo size</code>.</li>
+</ol>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>// Read a button and toggle an LED via embedded-hal traits
 #![no_std]
@@ -182,14 +184,14 @@ fn main() -&gt; ! {
         }
         cortex_m::asm::delay(100_000);
     }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Build, flash, and inspect the binary
 cargo build --release
 cargo size --release
-cargo embed --release   # flashes via probe-rs using the target config</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+cargo embed --release   # flashes via probe-rs using the target config</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Best Practices</h2>
 <ul>
-<li>Use `no_std` crates for bare-metal targets.</li>
+<li>Use <code>no_std</code> crates for bare-metal targets.</li>
 <li>Keep memory and stack usage bounded and profiled.</li>
 <li>Use interrupts and DMA for I/O; avoid busy polling.</li>
 <li>Pin toolchain and target for reproducible builds.</li>
@@ -204,12 +206,14 @@ cargo embed --release   # flashes via probe-rs using the target config</code></p
 <li>No output: verify the UART config and baud rate.</li>
 </ul>
 <h2>Validation</h2>
-<p class='ordered'>1. `cargo build --target thumbv7em-none-eabihf` compiles without std</p>
-<p class='ordered'>2. Firmware flashes to device and runs (LED blinks)</p>
-<p class='ordered'>3. UART/sensor output matches expected values</p>
-<p class='ordered'>4. Binary size fits within target flash memory</p>
+<ol>
+<li><code>cargo build --target thumbv7em-none-eabihf</code> compiles without std</li>
+<li>Firmware flashes to device and runs (LED blinks)</li>
+<li>UART/sensor output matches expected values</li>
+<li>Binary size fits within target flash memory</li>
+</ol>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Rust Embedded</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Rust Embedded</h1>
 <blockquote>Разрабатывайте прошивки для встраиваемых систем на Rust: безопасность, производительность, современный инструментарий.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>//! Blinky для микроконтроллера STM32
@@ -245,14 +249,14 @@ fn main() -&gt; ! {
         led.set_low().unwrap();
         timer.wait();
     }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># .cargo/config.toml — кросс-компиляция
 [target.thumbv7em-none-eabihf]
 runner = &quot;gdb-multiarch&quot;
 rustflags = [&quot;-C&quot;, &quot;link-arg=-Tlink.x&quot;, &quot;-C&quot;, &quot;linker=arm-none-eabi-gcc&quot;]
 
 [build]
-target = &quot;thumbv7em-none-eabihf&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+target = &quot;thumbv7em-none-eabihf&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>// Embedded HAL — абстракции для переносимости
 use embedded_hal::{
     blocking::delay::DelayMs,
@@ -268,9 +272,9 @@ fn control_display&lt;D: DelayMs&lt;u32&gt;, P: OutputPin&gt;(
     delay.delay_ms(10);
     reset.set_high().unwrap();
     delay.delay_ms(100);
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Ключевые концепции</h2>
-<p>`#![no_std]` даёт bare-metal код без стандартной библиотеки. Embedded HAL — переносимые абстракции железа. `cortex-m-rt` берёт на себя vector table и startup. Для прошивки и отладки — probe-rs.</p>
+<p><code>#![no_std]</code> даёт bare-metal код без стандартной библиотеки. Embedded HAL — переносимые абстракции железа. <code>cortex-m-rt</code> берёт на себя vector table и startup. Для прошивки и отладки — probe-rs.</p>
 <h2>Когда использовать</h2>
 <ul>
 <li>Прошивки для ARM Cortex-M, RISC-V микроконтроллеров</li>
@@ -279,12 +283,14 @@ fn control_display&lt;D: DelayMs&lt;u32&gt;, P: OutputPin&gt;(
 <li>Замена C/C++ на memory-safe Rust</li>
 </ul>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Выберите плату/таргет: `rustup target add thumbv7em-none-eabihf` для Cortex-M4F или аналог для RISC-V.</p>
-<p class='ordered'>2. Настройте линкер: `.cargo/config.toml` с `rustflags` (link.x) и таргетом по умолчанию.</p>
-<p class='ordered'>3. Скаффолд `no_std` крейта: `#![no_std]` + `#![no_main]`, добавьте `cortex-m-rt` для startup и panic handler.</p>
-<p class='ordered'>4. Подключите HAL: включите фичи периферии `stm32f4xx_hal` (или `nrf-hal`, `esp-hal`) под чип.</p>
-<p class='ordered'>5. Прошивка и отладка: используйте `probe-rs`/`cargo embed` (или `openocd + gdb-multiarch`) с конфигом таргета.</p>
-<p class='ordered'>6. Проверка на устройстве: замигайте LED, затем проверьте сенсор/UART; контроль размера через `cargo size`.</p>
+<ol>
+<li>Выберите плату/таргет: <code>rustup target add thumbv7em-none-eabihf</code> для Cortex-M4F или аналог для RISC-V.</li>
+<li>Настройте линкер: <code>.cargo/config.toml</code> с <code>rustflags</code> (link.x) и таргетом по умолчанию.</li>
+<li>Скаффолд <code>no_std</code> крейта: <code>#![no_std]</code> + <code>#![no_main]</code>, добавьте <code>cortex-m-rt</code> для startup и panic handler.</li>
+<li>Подключите HAL: включите фичи периферии <code>stm32f4xx_hal</code> (или <code>nrf-hal</code>, <code>esp-hal</code>) под чип.</li>
+<li>Прошивка и отладка: используйте <code>probe-rs</code>/<code>cargo embed</code> (или <code>openocd + gdb-multiarch</code>) с конфигом таргета.</li>
+<li>Проверка на устройстве: замигайте LED, затем проверьте сенсор/UART; контроль размера через <code>cargo size</code>.</li>
+</ol>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>// Чтение кнопки и переключение LED через embedded-hal
 #![no_std]
@@ -313,14 +319,14 @@ fn main() -&gt; ! {
         }
         cortex_m::asm::delay(100_000);
     }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Сборка, прошивка и анализ бинарника
 cargo build --release
 cargo size --release
-cargo embed --release   # прошивка через probe-rs по конфигу таргета</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+cargo embed --release   # прошивка через probe-rs по конфигу таргета</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Лучшие практики</h2>
 <ul>
-<li>`no_std` крейты для bare-metal таргетов.</li>
+<li><code>no_std</code> крейты для bare-metal таргетов.</li>
 <li>Память и стек ограничены и профилированы.</li>
 <li>Прерывания и DMA для I/O; без busy polling.</li>
 <li>Зафиксируйте toolchain и target для воспроизводимых сборок.</li>
@@ -335,15 +341,17 @@ cargo embed --release   # прошивка через probe-rs по конфиг
 <li>Нет вывода: проверьте конфиг UART и baud rate.</li>
 </ul>
 <h2>Валидация</h2>
-<p class='ordered'>1. `cargo build --target thumbv7em-none-eabihf` компилируется без std</p>
-<p class='ordered'>2. Прошивка загружается в устройство и работает (LED мигает)</p>
-<p class='ordered'>3. Вывод UART/сенсора соответствует ожиданиям</p>
-<p class='ordered'>4. Бинарник умещается во flash таргета</p></div>
+<ol>
+<li><code>cargo build --target thumbv7em-none-eabihf</code> компилируется без std</li>
+<li>Прошивка загружается в устройство и работает (LED мигает)</li>
+<li>Вывод UART/сенсора соответствует ожиданиям</li>
+<li>Бинарник умещается во flash таргета</li>
+</ol></div>
       
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

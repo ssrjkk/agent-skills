@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">git-workflow</h1>
         <p class="skill-page-desc">Use Git effectively: branching, commits, rebase vs merge, history hygiene, conflict resolution, and collaboration workflows. Use for any git-based project.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>112</strong></span>
@@ -72,15 +72,15 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="code-review.html">← code-review</a><a class="page-nav-link" href="system-design.html">system-design →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Git Workflow</h1>
 <blockquote>Using Git effectively for clean history and smooth collaboration.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>git clone &lt;repo&gt;
 git checkout -b feat/my-feature
 # ... work, commit ...
-git push -u origin feat/my-feature</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+git push -u origin feat/my-feature</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Every software project (or even docs and config)</li>
@@ -92,14 +92,14 @@ git push -u origin feat/my-feature</code></pre><button class="copy-btn code-copy
 <h3>Branching</h3>
 <ul>
 <li>Use feature branches off main; keep them short-lived</li>
-<li>Follow a naming convention: `feat/`, `fix/`, `docs/`, `chore/`</li>
-<li>Sync with main regularly (`git fetch &amp;&amp; git rebase`)</li>
+<li>Follow a naming convention: <code>feat/</code>, <code>fix/</code>, <code>docs/</code>, <code>chore/</code></li>
+<li>Sync with main regularly (<code>git fetch &amp;&amp; git rebase</code>)</li>
 <li>Delete merged branches</li>
 </ul>
 <h3>Commits</h3>
 <ul>
 <li>Commit small, focused changes with clear messages</li>
-<li>Follow conventional commits: `feat:`, `fix:`, `refactor:`</li>
+<li>Follow conventional commits: <code>feat:</code>, <code>fix:</code>, <code>refactor:</code></li>
 <li>Explain the &quot;why&quot; in the body when needed</li>
 <li>Never commit secrets or large binaries</li>
 </ul>
@@ -107,69 +107,73 @@ git push -u origin feat/my-feature</code></pre><button class="copy-btn code-copy
 <ul>
 <li>Prefer rebase for local cleanup; merge for shared integration</li>
 <li>Squash WIP commits before merging</li>
-<li>Use `git log --oneline --graph` to review</li>
+<li>Use <code>git log --oneline --graph</code> to review</li>
 <li>Avoid rewriting pushed history on shared branches</li>
 </ul>
 <h3>Collaboration</h3>
 <ul>
 <li>Pull with rebase to keep history linear</li>
 <li>Resolve conflicts by understanding both sides</li>
-<li>Use `git stash` for interruptions</li>
-<li>Keep `main` always green and releasable</li>
+<li>Use <code>git stash</code> for interruptions</li>
+<li>Keep <code>main</code> always green and releasable</li>
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code># Git 2.40+ recommended
 git --version
 # Optional: GitHub CLI for PRs
-gh --version</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+gh --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code># Start a feature branch and commit well
 git switch -c feat/user-auth
 git add src/ tests/
 git commit -m &quot;feat: add user authentication
 
-Adds email/password login with JWT issuance.&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+Adds email/password login with JWT issuance.&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Rebase onto latest main
 git fetch origin
 git rebase origin/main
-git push --force-with-lease</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+git push --force-with-lease</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Undo safely
 git restore src/          # discard working changes
 git reset --soft HEAD~1   # undo commit, keep changes
-git revert &lt;sha&gt;          # safe undo on shared history</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+git revert &lt;sha&gt;          # safe undo on shared history</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Inspect history
 git log --oneline --graph -15
 git show &lt;sha&gt;
-git diff HEAD~1</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+git diff HEAD~1</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Pull the latest main and create a focused feature branch.</p>
-<p class='ordered'>2. Implement in small, logical commits with clear messages.</p>
-<p class='ordered'>3. Rebase onto main before pushing to keep history clean.</p>
-<p class='ordered'>4. Open a PR, run CI, and address review feedback.</p>
-<p class='ordered'>5. Merge with squash once green; delete the branch.</p>
-<p class='ordered'>6. On conflicts, understand both sides before resolving.</p>
-<p class='ordered'>7. Use `git reflog` to recover from accidental resets.</p>
-<p class='ordered'>8. Keep `main` green; tag releases for traceability.</p>
+<ol>
+<li>Pull the latest main and create a focused feature branch.</li>
+<li>Implement in small, logical commits with clear messages.</li>
+<li>Rebase onto main before pushing to keep history clean.</li>
+<li>Open a PR, run CI, and address review feedback.</li>
+<li>Merge with squash once green; delete the branch.</li>
+<li>On conflicts, understand both sides before resolving.</li>
+<li>Use <code>git reflog</code> to recover from accidental resets.</li>
+<li>Keep <code>main</code> green; tag releases for traceability.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. History is linear and readable (`git log --graph`)</p>
-<p class='ordered'>2. Every commit builds and passes tests</p>
-<p class='ordered'>3. No secrets or large files in history</p>
-<p class='ordered'>4. PRs are small and focused</p>
-<p class='ordered'>5. `main` is always in a releasable state</p>
+<ol>
+<li>History is linear and readable (<code>git log --graph</code>)</li>
+<li>Every commit builds and passes tests</li>
+<li>No secrets or large files in history</li>
+<li>PRs are small and focused</li>
+<li><code>main</code> is always in a releasable state</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Conflict confusion: fetch both sides, edit carefully, then `git add` + commit.</li>
-<li>Accidentally reset: `git reflog` to find the commit and `git reset --hard &lt;sha&gt;`.</li>
-<li>Push rejected: rebase onto the remote branch, then `--force-with-lease`.</li>
+<li>Conflict confusion: fetch both sides, edit carefully, then <code>git add</code> + commit.</li>
+<li>Accidentally reset: <code>git reflog</code> to find the commit and <code>git reset --hard &lt;sha&gt;</code>.</li>
+<li>Push rejected: rebase onto the remote branch, then <code>--force-with-lease</code>.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Git Workflow (Гит-воркфлоу)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Git Workflow (Гит-воркфлоу)</h1>
 <blockquote>Эффективное использование Git для чистой истории и гладкой коллаборации.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>git clone &lt;repo&gt;
 git checkout -b feat/my-feature
 # ... работа, коммиты ...
-git push -u origin feat/my-feature</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+git push -u origin feat/my-feature</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Каждый программный проект (даже доки и конфиг)</li>
@@ -181,14 +185,14 @@ git push -u origin feat/my-feature</code></pre><button class="copy-btn code-copy
 <h3>Ветвление</h3>
 <ul>
 <li>Feature-ветки от main; держите их недолгоживущими</li>
-<li>Нейминг по конвенции: `feat/`, `fix/`, `docs/`, `chore/`</li>
-<li>Синхронизируйтесь с main регулярно (`git fetch &amp;&amp; git rebase`)</li>
+<li>Нейминг по конвенции: <code>feat/</code>, <code>fix/</code>, <code>docs/</code>, <code>chore/</code></li>
+<li>Синхронизируйтесь с main регулярно (<code>git fetch &amp;&amp; git rebase</code>)</li>
 <li>Удаляйте смёрженные ветки</li>
 </ul>
 <h3>Коммиты</h3>
 <ul>
 <li>Коммитьте небольшими сфокусированными изменениями с ясными сообщениями</li>
-<li>Conventional commits: `feat:`, `fix:`, `refactor:`</li>
+<li>Conventional commits: <code>feat:</code>, <code>fix:</code>, <code>refactor:</code></li>
 <li>Объясняйте &quot;почему&quot; в теле сообщения при необходимости</li>
 <li>Никогда не коммитьте секреты и большие бинарники</li>
 </ul>
@@ -196,66 +200,70 @@ git push -u origin feat/my-feature</code></pre><button class="copy-btn code-copy
 <ul>
 <li>Для локальной чистки — rebase; для общей интеграции — merge</li>
 <li>Скушивайте WIP-коммиты перед мержем</li>
-<li>Смотрите историю через `git log --oneline --graph`</li>
+<li>Смотрите историю через <code>git log --oneline --graph</code></li>
 <li>Не переписывайте запушенную историю в общих ветках</li>
 </ul>
 <h3>Коллаборация</h3>
 <ul>
 <li>Pull с rebase для линейной истории</li>
 <li>Конфликты решайте, понимая обе стороны</li>
-<li>Для прерываний используйте `git stash`</li>
-<li>Держите `main` всегда зелёным и релизабельным</li>
+<li>Для прерываний используйте <code>git stash</code></li>
+<li>Держите <code>main</code> всегда зелёным и релизабельным</li>
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code># Git 2.40+ рекомендуется
 git --version
 # Опционально: GitHub CLI для PR
-gh --version</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+gh --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code># Начните feature-ветку и коммитьте хорошо
 git switch -c feat/user-auth
 git add src/ tests/
 git commit -m &quot;feat: add user authentication
 
-Adds email/password login with JWT issuance.&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+Adds email/password login with JWT issuance.&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Rebase на свежий main
 git fetch origin
 git rebase origin/main
-git push --force-with-lease</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+git push --force-with-lease</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Безопасный откат
 git restore src/          # отбросить рабочие изменения
 git reset --soft HEAD~1   # отменить коммит, сохранить изменения
-git revert &lt;sha&gt;          # безопасный откат на общей истории</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+git revert &lt;sha&gt;          # безопасный откат на общей истории</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Инспекция истории
 git log --oneline --graph -15
 git show &lt;sha&gt;
-git diff HEAD~1</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+git diff HEAD~1</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Подтяните свежий main и создайте сфокусированную feature-ветку.</p>
-<p class='ordered'>2. Реализуйте небольшими логичными коммитами с ясными сообщениями.</p>
-<p class='ordered'>3. Перед пушем rebase на main, чтобы держать историю чистой.</p>
-<p class='ordered'>4. Откройте PR, прогоните CI и учтите фидбек ревью.</p>
-<p class='ordered'>5. После зелёного CI мержите через squash; удалите ветку.</p>
-<p class='ordered'>6. При конфликтах понимайте обе стороны до решения.</p>
-<p class='ordered'>7. Для восстановления после случайных reset используйте `git reflog`.</p>
-<p class='ordered'>8. Держите `main` зелёным; тегируйте релизы для трассируемости.</p>
+<ol>
+<li>Подтяните свежий main и создайте сфокусированную feature-ветку.</li>
+<li>Реализуйте небольшими логичными коммитами с ясными сообщениями.</li>
+<li>Перед пушем rebase на main, чтобы держать историю чистой.</li>
+<li>Откройте PR, прогоните CI и учтите фидбек ревью.</li>
+<li>После зелёного CI мержите через squash; удалите ветку.</li>
+<li>При конфликтах понимайте обе стороны до решения.</li>
+<li>Для восстановления после случайных reset используйте <code>git reflog</code>.</li>
+<li>Держите <code>main</code> зелёным; тегируйте релизы для трассируемости.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. История линейна и читаема (`git log --graph`)</p>
-<p class='ordered'>2. Каждый коммит собирается и проходит тесты</p>
-<p class='ordered'>3. В истории нет секретов и больших файлов</p>
-<p class='ordered'>4. PR небольшие и сфокусированные</p>
-<p class='ordered'>5. `main` всегда в релизабельном состоянии</p>
+<ol>
+<li>История линейна и читаема (<code>git log --graph</code>)</li>
+<li>Каждый коммит собирается и проходит тесты</li>
+<li>В истории нет секретов и больших файлов</li>
+<li>PR небольшие и сфокусированные</li>
+<li><code>main</code> всегда в релизабельном состоянии</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
-<li>Путаница с конфликтами: возьмите обе стороны, аккуратно отредактируйте, затем `git add` + commit.</li>
-<li>Случайный reset: `git reflog` найдите коммит и `git reset --hard &lt;sha&gt;`.</li>
-<li>Push rejected: rebase на удалённую ветку, затем `--force-with-lease`.</li>
+<li>Путаница с конфликтами: возьмите обе стороны, аккуратно отредактируйте, затем <code>git add</code> + commit.</li>
+<li>Случайный reset: <code>git reflog</code> найдите коммит и <code>git reset --hard &lt;sha&gt;</code>.</li>
+<li>Push rejected: rebase на удалённую ветку, затем <code>--force-with-lease</code>.</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="code-review.html">← code-review</a><a class="page-nav-link" href="system-design.html">system-design →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

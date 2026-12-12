@@ -29,7 +29,7 @@
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,13 +48,13 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="guide-page">
       <p class="back-link"><a href="../guides.html" data-i18n="back_guides">← All guides</a></p>
       <header class="rm-hero">
         <div class="skill-page-badges">
-          <span class="domain-chip"><span data-slang-body="en">Principal &amp; AI-Infra · Maps 14–20</span><span data-slang-body="ru" hidden>Principal и AI-Infra · мапы 14–20</span></span>
+          <span class="domain-chip"><span lang="en" data-slang-body="en">Principal &amp; AI-Infra · Maps 14–20</span><span lang="ru" data-slang-body="ru" hidden>Principal и AI-Infra · мапы 14–20</span></span>
           <a class="rm-chip" href="../roadmaps/devops.html">devops track →</a>
         </div>
         <h1 class="skill-page-title">Карта 20: Практический Тренажер Траблшутинга (Chaos Drill Lab)</h1>
@@ -66,7 +66,7 @@
       </header>
       <div class="page-nav"><a class="page-nav-link" href="19_Data_Streaming_Kafka_ClickHouse_and_Lakehouse_Map.html">← Карта 19: Highload Data Infrastructure —</a><a class="page-nav-link" href="21_VibeCoding_GitHub_Ecosystem_and_MCP_Map.html">Карта 21: Экосистема Вайбкодинга — 4 Гла →</a></div>
       <div class="skill-page-body guide-body">
-        <p>Теория без практики быстро забывается. В папке <code>troubleshooting_lab/</code> этого архива лежит боевой манифест <strong><code>break-my-cluster.yaml</code></strong>, который разворачивает в твоем локальном кластере (Minikube / Kind / k3s) неймспейс <code>chaos-drill</code> с <strong>4 реалистичными поломками</strong>, которые постоянно встречаются на продакшене и технических собеседованиях.</p>
+        <p>Теория без практики быстро забывается. В папке <code>troubleshooting_lab/</code> этого архива лежит боевой манифест <strong>`break-my-cluster.yaml`</strong>, который разворачивает в твоем локальном кластере (Minikube / Kind / k3s) неймспейс <code>chaos-drill</code> с <strong>4 реалистичными поломками</strong>, которые постоянно встречаются на продакшене и технических собеседованиях.</p>
 <hr>
 <h2>Как запустить полигон:</h2>
 <div class="codeblock"><pre class="code"><code>kubectl apply -f troubleshooting_lab/break-my-cluster.yaml
@@ -74,10 +74,10 @@ kubectl get pods,svc,netpol -n chaos-drill</code></pre><button class="copy-btn c
 <hr>
 <h2>Задания лабы (Попробуй найти и починить сам, прежде чем читать разбор ниже!)</h2>
 <ol>
-<li><strong>Кейс 1 (<code>broken-readonly-app</code>):</strong> Под постоянно падает в <code>CrashLoopBackOff</code>. Приложение пытается записать PID-файл при старте, но что-то ему мешает.</li>
-<li><strong>Кейс 2 (<code>oom-and-probe-trap</code>):</strong> Под запускается, но каждые 15 секунд убивается с <code>Exit Code: 137</code>. Тут сразу две закладки — одна по памяти, вторая в пробе!</li>
-<li><strong>Кейс 3 (<code>phantom-service</code>):</strong> Под <code>healthy-backend</code> зеленый (<code>Running</code>, <code>1/1 Ready</code>), но при попытке обратиться к его <code>Service</code> (<code>curl http://healthy-backend-svc.chaos-drill.svc:8080</code>) соединение мгновенно сбрасывается.</li>
-<li><strong>Кейс 4 (<code>blackhole-netpol</code>):</strong> Даже после починки <code>Service</code> из Кейса 3 трафик от тестового пода не проходит из-за сетевой изоляции.</li>
+<li><strong>Кейс 1 (`broken-readonly-app`):</strong> Под постоянно падает в <code>CrashLoopBackOff</code>. Приложение пытается записать PID-файл при старте, но что-то ему мешает.</li>
+<li><strong>Кейс 2 (`oom-and-probe-trap`):</strong> Под запускается, но каждые 15 секунд убивается с <code>Exit Code: 137</code>. Тут сразу две закладки — одна по памяти, вторая в пробе!</li>
+<li><strong>Кейс 3 (`phantom-service`):</strong> Под <code>healthy-backend</code> зеленый (<code>Running</code>, <code>1/1 Ready</code>), но при попытке обратиться к его <code>Service</code> (<code>curl http://healthy-backend-svc.chaos-drill.svc:8080</code>) соединение мгновенно сбрасывается.</li>
+<li><strong>Кейс 4 (`blackhole-netpol`):</strong> Даже после починки <code>Service</code> из Кейса 3 трафик от тестового пода не проходит из-за сетевой изоляции.</li>
 </ol>
 <hr>
 <h2>Спойлер: Разбор и ключи к починке (Инженерные ответы)</h2>
@@ -111,7 +111,7 @@ kubectl get pods,svc,netpol -n chaos-drill</code></pre><button class="copy-btn c
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

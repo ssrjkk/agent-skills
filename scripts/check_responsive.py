@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import functools
 import json
+import re
 import sys
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -189,6 +190,58 @@ def verify_matrix_entry(browser, base_url: str) -> None:
             page.close()
 
 
+def verify_copy_and_skip(browser, base_url: str) -> None:
+    page = browser.new_page(viewport={"width": 320, "height": 900}, reduced_motion="reduce")
+    try:
+        page.add_init_script("""
+            window.copyAllowed = false;
+            Object.defineProperty(navigator, 'clipboard', {
+              value: {writeText: async (s) => {
+                if (!window.copyAllowed) throw Error('Copy disabled');
+                window.copiedValue = s;
+              }}
+            });
+            document.execCommand = () => false;
+        """)
+        page.goto(base_url, wait_until="load")
+        page.locator(".skip-link").focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("#search")).to_be_focused()
+        card = page.locator("#cards .card").first
+        copy = card.locator("button.card-copy")
+        assert card.locator("a button").count() == 0
+        path = copy.get_attribute("data-path")
+        copy.focus()
+        page.keyboard.press("Enter")
+        expect(page.locator('dialog.copy-manual')).to_be_visible()
+        expect(page.locator('dialog.copy-manual textarea')).to_have_value(path)
+        expect(copy).not_to_have_class(re.compile(r"copied"))
+        expect(page.locator("#toast")).to_contain_text("Not copied")
+        page.keyboard.press("Escape")
+        expect(page.locator('dialog.copy-manual')).to_have_count(0)
+        page.evaluate("window.copyAllowed = true")
+        copy.click()
+        expect(copy).to_have_class(re.compile(r"copied"))
+        assert page.evaluate("window.copiedValue") == path
+
+        page.goto(base_url + "guides.html", wait_until="load")
+        skip = page.locator(".skip-link")
+        expect(skip).to_have_attribute("href", "#main-content")
+        skip.focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("#main-content")).to_be_focused()
+
+        page.goto(base_url + "skills/pytest.html", wait_until="load")
+        lesson = page.locator('.skill-page-body[data-slang-body="en"]')
+        expect(lesson.locator("strong", has_text="7 passed")).to_be_visible()
+        expect(lesson.get_by_role("link", name="fixtures")).to_have_attribute(
+            "href", "https://docs.pytest.org/en/stable/how-to/fixtures.html"
+        )
+        expect(lesson.locator("ol").first).to_be_visible()
+    finally:
+        page.close()
+
+
 def verify_theme_system(browser, base_url: str) -> None:
     page = browser.new_page(viewport={"width": 390, "height": 900})
     try:
@@ -273,6 +326,7 @@ def main() -> None:
                 verify_catalog_progressive_loading(browser, f"http://127.0.0.1:{server.server_port}/")
                 verify_theme_system(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_matrix_entry(browser, f"http://127.0.0.1:{server.server_port}/")
+                verify_copy_and_skip(browser, f"http://127.0.0.1:{server.server_port}/")
                 journey = browser.new_page(viewport={"width": 360, "height": 800})
                 try:
                     verify_practice_journey(journey, f"http://127.0.0.1:{server.server_port}")

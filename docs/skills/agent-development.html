@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">agent-development</h1>
         <p class="skill-page-desc">Build reliable LLM agents and agentic workflows: tool use, memory, loops, guardrails, and evaluation. Use for autonomous AI systems.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>126</strong></span>
@@ -72,13 +72,13 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><span></span><a class="page-nav-link" href="context-engineering.html">context-engineering →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Agent Development</h1>
 <blockquote>Building reliable LLM agents with tools, memory, and guardrails.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>pip install openai
-# define tools, a loop, and safety limits</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# define tools, a loop, and safety limits</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Automating multi-step tasks that need decisions</li>
@@ -117,7 +117,7 @@
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code>pip install openai pydantic
-# optional: langgraph, crewai, or your own loop</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# optional: langgraph, crewai, or your own loop</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>from pydantic import BaseModel, Field
 
@@ -131,7 +131,7 @@ class WeatherTool:
     }
 
     def run(self, city: str) -&gt; str:
-        return f&quot;Weather in {city}: sunny, 22C&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        return f&quot;Weather in {city}: sunny, 22C&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Minimal agent loop with max steps
 def run_agent(user_input: str, tools: dict, max_steps: int = 10) -&gt; str:
     messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_input}]
@@ -142,34 +142,38 @@ def run_agent(user_input: str, tools: dict, max_steps: int = 10) -&gt; str:
         for call in resp.tool_calls:
             result = tools[call.function.name].run(**call.function.arguments)
             messages.append({&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: call.id, &quot;content&quot;: result})
-    return &quot;Reached max steps without final answer.&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return &quot;Reached max steps without final answer.&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Approval gate for destructive actions
 def run_tool_safe(name: str, args: dict) -&gt; str:
     if name in DANGEROUS_TOOLS:
         if not confirm(f&quot;Approve {name}({args})? &quot;):
             return &quot;Action denied by user.&quot;
-    return tools[name].run(**args)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return tools[name].run(**args)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Summarize context to fit window
 def compress(messages, keep_last=6):
     head = messages[:2]                      # system + original
     tail = messages[-keep_last:]
     summary = summarize(messages[2:-keep_last])
-    return head + [{&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: f&quot;[Summary] {summary}&quot;}] + tail</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return head + [{&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: f&quot;[Summary] {summary}&quot;}] + tail</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Define the agent&#x27;s goal, inputs, and stopping criteria.</p>
-<p class='ordered'>2. Design a small set of tools with clear schemas.</p>
-<p class='ordered'>3. Implement the perceive-decide-act loop with max steps.</p>
-<p class='ordered'>4. Add memory: short-term context and persistent store.</p>
-<p class='ordered'>5. Gate dangerous actions behind approvals.</p>
-<p class='ordered'>6. Add guardrails: budget, timeout, content filters.</p>
-<p class='ordered'>7. Evaluate on a benchmark of representative tasks.</p>
-<p class='ordered'>8. Log traces for debugging and regressions.</p>
+<ol>
+<li>Define the agent&#x27;s goal, inputs, and stopping criteria.</li>
+<li>Design a small set of tools with clear schemas.</li>
+<li>Implement the perceive-decide-act loop with max steps.</li>
+<li>Add memory: short-term context and persistent store.</li>
+<li>Gate dangerous actions behind approvals.</li>
+<li>Add guardrails: budget, timeout, content filters.</li>
+<li>Evaluate on a benchmark of representative tasks.</li>
+<li>Log traces for debugging and regressions.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. Agent completes tasks within max steps</p>
-<p class='ordered'>2. No infinite loops or repeated identical actions</p>
-<p class='ordered'>3. Destructive tools require approval</p>
-<p class='ordered'>4. Tool errors are handled gracefully (retry or explain)</p>
-<p class='ordered'>5. Cost and latency within budget on the eval set</p>
+<ol>
+<li>Agent completes tasks within max steps</li>
+<li>No infinite loops or repeated identical actions</li>
+<li>Destructive tools require approval</li>
+<li>Tool errors are handled gracefully (retry or explain)</li>
+<li>Cost and latency within budget on the eval set</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>Agent loops: tighten max_steps and detect repeated tool calls.</li>
@@ -177,11 +181,11 @@ def compress(messages, keep_last=6):
 <li>Context overflow: summarize and trim older turns.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Agent Development (Разработка агентов)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Agent Development (Разработка агентов)</h1>
 <blockquote>Создание надёжных LLM-агентов с инструментами, памятью и защитами.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>pip install openai
-# определите инструменты, цикл и лимиты безопасности</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# определите инструменты, цикл и лимиты безопасности</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Автоматизация многошаговых задач, требующих решений</li>
@@ -220,7 +224,7 @@ def compress(messages, keep_last=6):
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code>pip install openai pydantic
-# опционально: langgraph, crewai или свой цикл</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# опционально: langgraph, crewai или свой цикл</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>from pydantic import BaseModel, Field
 
@@ -234,7 +238,7 @@ class WeatherTool:
     }
 
     def run(self, city: str) -&gt; str:
-        return f&quot;Weather in {city}: sunny, 22C&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        return f&quot;Weather in {city}: sunny, 22C&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Минимальный цикл агента с лимитом шагов
 def run_agent(user_input: str, tools: dict, max_steps: int = 10) -&gt; str:
     messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_input}]
@@ -245,34 +249,38 @@ def run_agent(user_input: str, tools: dict, max_steps: int = 10) -&gt; str:
         for call in resp.tool_calls:
             result = tools[call.function.name].run(**call.function.arguments)
             messages.append({&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: call.id, &quot;content&quot;: result})
-    return &quot;Reached max steps without final answer.&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return &quot;Reached max steps without final answer.&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Апрув-гейт для разрушительных действий
 def run_tool_safe(name: str, args: dict) -&gt; str:
     if name in DANGEROUS_TOOLS:
         if not confirm(f&quot;Approve {name}({args})? &quot;):
             return &quot;Action denied by user.&quot;
-    return tools[name].run(**args)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return tools[name].run(**args)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Сжатие контекста под окно
 def compress(messages, keep_last=6):
     head = messages[:2]                      # system + оригинал
     tail = messages[-keep_last:]
     summary = summarize(messages[2:-keep_last])
-    return head + [{&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: f&quot;[Summary] {summary}&quot;}] + tail</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return head + [{&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: f&quot;[Summary] {summary}&quot;}] + tail</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Определите цель агента, входы и критерии остановки.</p>
-<p class='ordered'>2. Спроектируйте небольшой набор инструментов с ясными схемами.</p>
-<p class='ordered'>3. Реализуйте цикл perceive-decide-act с max steps.</p>
-<p class='ordered'>4. Добавьте память: short-term контекст и персистентное хранилище.</p>
-<p class='ordered'>5. Ограничьте опасные действия апрувами.</p>
-<p class='ordered'>6. Добавьте guardrails: бюджет, таймаут, фильтры контента.</p>
-<p class='ordered'>7. Оцените на бенчмарке репрезентативных задач.</p>
-<p class='ordered'>8. Логируйте трассы для отладки и регрессий.</p>
+<ol>
+<li>Определите цель агента, входы и критерии остановки.</li>
+<li>Спроектируйте небольшой набор инструментов с ясными схемами.</li>
+<li>Реализуйте цикл perceive-decide-act с max steps.</li>
+<li>Добавьте память: short-term контекст и персистентное хранилище.</li>
+<li>Ограничьте опасные действия апрувами.</li>
+<li>Добавьте guardrails: бюджет, таймаут, фильтры контента.</li>
+<li>Оцените на бенчмарке репрезентативных задач.</li>
+<li>Логируйте трассы для отладки и регрессий.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Агент завершает задачи в пределах max steps</p>
-<p class='ordered'>2. Нет бесконечных циклов и повторяющихся одинаковых действий</p>
-<p class='ordered'>3. Разрушительные инструменты требуют апрува</p>
-<p class='ordered'>4. Ошибки инструментов обрабатываются корректно (retry или объяснение)</p>
-<p class='ordered'>5. Стоимость и задержка в рамках бюджета на eval-наборе</p>
+<ol>
+<li>Агент завершает задачи в пределах max steps</li>
+<li>Нет бесконечных циклов и повторяющихся одинаковых действий</li>
+<li>Разрушительные инструменты требуют апрува</li>
+<li>Ошибки инструментов обрабатываются корректно (retry или объяснение)</li>
+<li>Стоимость и задержка в рамках бюджета на eval-наборе</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Агент зацикливается: ужесточите max_steps и детектируйте повторные вызовы.</li>
@@ -283,7 +291,7 @@ def compress(messages, keep_last=6):
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

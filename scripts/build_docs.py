@@ -160,8 +160,8 @@ def rm_cta_pill() -> str:
 def rm_tier_label(en: str, ru: str) -> str:
     """Bilingual tier/label pair using the data-slang-body mechanism."""
     return (
-        f'<span data-slang-body="en">{esc(en)}</span>'
-        f'<span data-slang-body="ru" hidden>{esc(ru)}</span>'
+        f'<span lang="en" data-slang-body="en">{esc(en)}</span>'
+        f'<span lang="ru" data-slang-body="ru" hidden>{esc(ru)}</span>'
     )
 
 
@@ -194,20 +194,34 @@ def rm_soon_hero(live: int, soon: int) -> str:
 # Guides (roadmaps/guides/*.md → site pages)
 
 
+_MD_INLINE = re.compile(
+    r"`(?P<code>[^`\n]+)`|\*\*(?P<bold>[^*\n]+)\*\*|"
+    r"\[(?P<label>[^\[\]\n]+)\]\((?P<url>[^\s()<>]+)\)"
+)
+
+
 def md_inline(text: str) -> str:
-    """Inline markdown (bold, code, links) on top of strict escaping.
-    Links are restricted to http(s)/# targets — anything else stays text."""
-    s = esc(text)
-    s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
-    s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+    """Render a small inline Markdown dialect. Escape all user-controlled text once.
 
-    def _link(m: re.Match[str]) -> str:
-        raw = html_lib.unescape(m.group(2)).strip()
-        if not raw.startswith(("https://", "http://", "#")):
-            return m.group(0)
-        return f'<a href="{esc(raw)}" rel="noopener">{m.group(1)}</a>'
-
-    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", _link, s)
+    Pattern branches cannot re-interpret rendered HTML or format inside inline code.
+    Links outside HTTP(S) and same-page fragments stay visible as literal text.
+    """
+    parts: list[str] = []
+    cursor = 0
+    for token in _MD_INLINE.finditer(text):
+        parts.append(esc(text[cursor:token.start()]))
+        code, bold, label, url = token.group("code", "bold", "label", "url")
+        if code is not None:
+            parts.append(f"<code>{esc(code)}</code>")
+        elif bold is not None:
+            parts.append(f"<strong>{esc(bold)}</strong>")
+        elif url is not None and label is not None and url.startswith(("https://", "http://", "#")):
+            parts.append(f'<a href="{esc(url)}" rel="noopener">{esc(label)}</a>')
+        else:
+            parts.append(esc(token.group()))
+        cursor = token.end()
+    parts.append(esc(text[cursor:]))
+    return "".join(parts)
 
 
 def render_guide_markdown(body: str) -> str:
@@ -526,6 +540,11 @@ def page_head(
     initial_hire = "Hire me" if system_fonts else "Hire"
     body_class = ' class="catalog-system-fonts"' if system_fonts else ""
     theme_bootstrap = THEME_BOOTSTRAP if system_fonts else ""
+    skip_href = f"{nav_index}#catalog" if system_fonts else "#main-content"
+    skip_label = "Skip to catalog" if system_fonts else "Skip to content"
+    skip_key = "skip" if system_fonts else "skip_content"
+    content_attrs = ' id="main-content" role="main" tabindex="-1"'
+    extra_markup = f"  {extra}\n" if extra else "\n"
     author_meta = '\n  <meta name="author" content="ssrjkk">' if system_fonts else ""
     nav_routes = f"""        <a class="nav-link" href="{nav_index}#catalog" data-i18n="nav_catalog">Catalog</a>
         <a class="nav-link nav-hot" href="{roadmaps_href}"><span data-i18n="nav_roadmaps">Roadmaps</span>{rm_nav_dot()}</a>
@@ -566,11 +585,10 @@ def page_head(
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
 {fonts}
   <link rel="stylesheet" href="{css_path}">
-  {extra}
-</head>
+{extra_markup}</head>
 <body data-theme="dark"{body_class}>
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="{nav_index}#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="{skip_href}" data-i18n="{skip_key}">{skip_label}</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="{nav_index}"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -580,14 +598,14 @@ def page_head(
 {compact_menu}      </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container"{content_attrs}>
 """
 
 
 def page_foot(js_path: str = "../site.js") -> str:
     return f"""  </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({{top:0,behavior:'smooth'}})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="{js_path}"></script>
 </body>
 </html>"""
@@ -707,18 +725,22 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
         preview = esc(m["preview"])
         preview_html = f'<pre class="card-code"><code>{preview}</code></pre>' if preview else ""
         cards.append(
-            f'<a class="card" href="skills/{esc(s["name"])}.html" data-name="{esc(s["name"].lower())}" '
+            f'<article class="card" data-name="{esc(s["name"].lower())}" '
             f'data-domain="{esc(s["category"].lower())}" data-score="{score}" '
             f'data-tags=\'{esc(" ".join(s.get("tags", [])).lower())}\'>'
-            f'<div class="card-top"><span class="card-name">{esc(s["name"])}</span><span class="card-top-right">{ru_badge}<span class="card-copy" role="button" tabindex="0" title="copy skill path" data-i18n-aria="copy" aria-label="copy skill path" onclick="event.preventDefault();event.stopPropagation();copyBtn(this,this.getAttribute(\'data-path\'))" data-path=".claude/skills/{esc(s["category"])}/{esc(s["name"])}">⧉</span></span></div>'
+            f'<div class="card-top"><a class="card-name card-link" href="skills/{esc(s["name"])}.html">'
+            f'{esc(s["name"])}</a><span class="card-top-right">{ru_badge}'
+            f'<button class="card-copy" type="button" title="Copy skill path" data-i18n-aria="copy_path"'
+            f' aria-label="Copy skill path" onclick="copyBtn(this,this.dataset.path)"'
+            f' data-path=".claude/skills/{esc(s["category"])}/{esc(s["name"])}">⧉</button></span></div>'
             f'<div class="card-desc">{esc(s["description"])}</div>'
             f'{preview_html}'
-            f'<div class="card-score"><div class="score-row"><span data-i18n="quality">Quality</span><strong>{score}%</strong></div>'
+            f'<div class="card-score"><div class="score-row"><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span><strong>{score}%</strong></div>'
             f'<div class="bar"><div class="bar-fill" style="width:{score}%;background:{bar_color}"></div></div></div>'
             f'<div class="card-meta"><span>{m["blocks"]} blocks</span><span>{m["sections"]} sections</span><span>{m["lines"]} lines</span></div>'
             f'<div class="card-tags">{tag_html}</div>'
             f'<div class="card-domain" style="--domain-accent:{color}">{esc(s["category"])}</div>'
-            "</a>"
+            "</article>"
         )
 
     html_doc = page_head(
@@ -794,22 +816,23 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
       <div class="stat"><span class="stat-num">{guides_n}</span><span class="stat-label" data-i18n="nav_guides">Guides</span></div>
     </section>
 
-    <div class="tabs reveal in" role="tablist" aria-label="Site sections">
-      <button class="tab-btn active" data-tab="catalog" role="tab" aria-selected="true" onclick="showTab('catalog')"><span data-i18n="nav_catalog">Catalog</span><span class="tab-count">{meta["total_skills"]}</span></button>
-      <button class="tab-btn" data-tab="roadmaps" role="tab" aria-selected="false" onclick="showTab('roadmaps')"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="tab-count live">{rm_live}/{rm_live + rm_soon}</span></button>
-      <button class="tab-btn" data-tab="guides" role="tab" aria-selected="false" onclick="showTab('guides')"><span data-i18n="nav_guides">Guides</span><span class="tab-count">{guides_n}</span></button>
-      <button class="tab-btn" data-tab="stats" role="tab" aria-selected="false" onclick="showTab('stats')"><span data-i18n="nav_stats">Stats</span></button>
-      <button class="tab-btn" data-tab="how" role="tab" aria-selected="false" onclick="showTab('how')"><span data-i18n="nav_how">How it works</span></button>
-      <button class="tab-btn" data-tab="install" role="tab" aria-selected="false" onclick="showTab('install')"><span data-i18n="tab_install">Install</span></button>
-    </div>
+    <nav class="tabs reveal in" aria-label="Site sections" data-i18n-aria="section_nav">
+      <button class="tab-btn active" data-tab="catalog" type="button" aria-pressed="true" onclick="showTab('catalog')"><span data-i18n="nav_catalog">Catalog</span><span class="tab-count">{meta["total_skills"]}</span></button>
+      <button class="tab-btn" data-tab="roadmaps" type="button" aria-pressed="false" onclick="showTab('roadmaps')"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="tab-count live">{rm_live}/{rm_live + rm_soon}</span></button>
+      <button class="tab-btn" data-tab="guides" type="button" aria-pressed="false" onclick="showTab('guides')"><span data-i18n="nav_guides">Guides</span><span class="tab-count">{guides_n}</span></button>
+      <button class="tab-btn" data-tab="stats" type="button" aria-pressed="false" onclick="showTab('stats')"><span data-i18n="nav_stats">Stats</span></button>
+      <button class="tab-btn" data-tab="how" type="button" aria-pressed="false" onclick="showTab('how')"><span data-i18n="nav_how">How it works</span></button>
+      <button class="tab-btn" data-tab="install" type="button" aria-pressed="false" onclick="showTab('install')"><span data-i18n="tab_install">Install</span></button>
+    </nav>
 
     <section class="install reveal tab-panel" id="install" data-panel="install">
-      <div class="install-header"><h2><span data-i18n="inst_t">Install in one line</span> <span class="h-sub" data-i18n="inst_s">— pick your agent</span></h2></div>
-      <div class="agent-tabs" role="tablist">
-        <button class="agent-tab active" onclick="showAgent('claude', this)">Claude Code</button>
-        <button class="agent-tab" onclick="showAgent('opencode', this)">OpenCode</button>
-        <button class="agent-tab" onclick="showAgent('cursor', this)">Cursor</button>
-        <button class="agent-tab" onclick="showAgent('windsurf', this)">Windsurf</button>
+      <div class="install-header"><h2><span data-i18n="inst_t">Install a skill</span> <span class="h-sub" data-i18n="inst_s">— pick your agent</span></h2></div>
+      <p class="install-prereq"><span data-i18n="install_prereq">First,</span> <a href="{REPO}/blob/main/README.md#install-from-a-reviewed-git-revision" data-readme-en="{REPO}/blob/main/README.md#install-from-a-reviewed-git-revision" data-readme-ru="{REPO}/blob/main/README.ru.md#установка-навыков" data-i18n="install_sdk">set up the SDK from a reviewed revision</a>.</p>
+      <div class="agent-tabs" role="group" aria-label="Target agent" data-i18n-aria="target_agent">
+        <button class="agent-tab active" aria-pressed="true" onclick="showAgent('claude', this)">Claude Code</button>
+        <button class="agent-tab" aria-pressed="false" onclick="showAgent('opencode', this)">OpenCode</button>
+        <button class="agent-tab" aria-pressed="false" onclick="showAgent('cursor', this)">Cursor</button>
+        <button class="agent-tab" aria-pressed="false" onclick="showAgent('windsurf', this)">Windsurf</button>
       </div>
       <div class="install-box">
         <code id="agent-cmd">agent-skills install margins --target ~/.claude/skills</code>
@@ -857,14 +880,14 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
       {guides_sections_html}
     </section>
 
-    <section class="search-section reveal tab-panel active" id="catalog" data-panel="catalog">
+    <section class="search-section reveal tab-panel active" id="catalog" data-panel="catalog" tabindex="-1">
       <h2><span data-i18n="cat_t">Catalog</span> <span class="h-sub" data-i18n="cat_s" data-total="{meta["total_skills"]}" data-ru="{meta["total_ru"]}">— {meta["total_skills"]} skills, {meta["total_ru"]} with RU</span></h2>
       <div class="search-row">
         <input type="search" id="search" class="search" data-i18n-ph="search_ph" placeholder="Search skills by name, domain, or tag…" aria-label="Search skills" data-i18n-aria="search_aria" autocomplete="off" oninput="onSearch(this.value)">
         <select id="sort" class="sort" onchange="applyFilter()" aria-label="Sort skills" data-i18n-aria="sort_aria">
           <option value="domain" data-i18n="sort_domain">Sort: domain</option>
           <option value="name" data-i18n="sort_name">Sort: name</option>
-          <option value="score" selected data-i18n="sort_score">Sort: quality (high→low)</option>
+          <option value="score" selected data-i18n="sort_score">Sort: structure (high→low)</option>
         </select>
       </div>
       <div id="doc-results" hidden>
@@ -895,12 +918,12 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     <footer>
       <p data-i18n="foot_t" data-i18n-html data-n="{meta["total_skills"]}" data-d="{len(meta["domains"])}">{meta["total_skills"]} skills · {len(meta["domains"])} domains</p>
       <p class="project-credit"><a href="https://github.com/ssrjkk" rel="author">by ssrjkk</a></p>
-      <p class="shortcuts" data-i18n="keys" data-i18n-html><kbd>/</kbd> search · <kbd>1–6</kbd> tabs · <kbd>t</kbd> theme · <kbd>Esc</kbd> clear</p>
+      <p class="shortcuts" data-i18n="keys" data-i18n-html>In search: <kbd>Esc</kbd> clears the query.</p>
       <p><a href="{REPO}">GitHub</a> · <a href="{REPO}/issues">Report Issue</a> · <a href="{REPO}/discussions">Discussions</a> · <a href="feed.xml">RSS</a> · <a href="https://t.me/ssrjkk_bot">Telegram</a></p>
     </footer>
 """ + """
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
   var catalogCards = Array.from(document.querySelectorAll('#cards > .card'));
   var catalogPage = 0;
@@ -940,8 +963,10 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
 
   function showAgent(name, btn) {
     document.getElementById('agent-cmd').textContent = AGENT_CMDS[name];
-    document.querySelectorAll('.agent-tab').forEach(function(b) { b.classList.remove('active'); });
-    btn.classList.add('active');
+    document.querySelectorAll('.agent-tab').forEach(function(b) {
+      b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-pressed', String(b === btn));
+    });
   }
   var searchRequest = null;
   function loadSearchIndex() {
@@ -1052,26 +1077,14 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     });
     applyFilter();
   }
-  // keyboard shortcuts: / search, 1-5 tabs, t theme, Esc clear
-  document.addEventListener('keydown', function(e) {
-    var tag = (document.activeElement && document.activeElement.tagName) || '';
-    var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-    if (e.key === 'Escape') {
-      var s = document.getElementById('search');
-      if (s && document.activeElement === s) { s.value = ''; applyFilter(); s.blur(); }
-      return;
-    }
-    if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === '/') { e.preventDefault(); showTab('catalog'); var s2 = document.getElementById('search'); if (s2) s2.focus(); }
-    else if (e.key >= '1' && e.key <= '6') { showTab(TAB_NAMES[parseInt(e.key, 10) - 1]); }
-    else if (e.key === 't') { toggleTheme(); }
-  });
-  // card copy action is a span[role=button]: Enter/Space must trigger it
-  document.addEventListener('keydown', function(e) {
-    var t = e.target;
-    if (t && t.classList && t.classList.contains('card-copy') && (e.key === 'Enter' || e.key === ' ')) {
+  document.getElementById('search')?.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && e.currentTarget.value) {
       e.preventDefault();
-      if (typeof copyBtn === 'function') copyBtn(t, t.getAttribute('data-path'));
+      e.currentTarget.value = '';
+      e.currentTarget.dispatchEvent(new Event('input'));
+      var url = new URL(location.href);
+      url.searchParams.delete('q');
+      history.replaceState(null, '', url);
     }
   });
   // tabs: one screen instead of a long ribbon (deep-linkable via hash)
@@ -1081,7 +1094,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     document.querySelectorAll('.tab-btn').forEach(function(b) {
       var on = b.getAttribute('data-tab') === name;
       b.classList.toggle('active', on);
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.setAttribute('aria-pressed', String(on));
     });
     document.querySelectorAll('.tab-panel').forEach(function(p) {
       var on = p.getAttribute('data-panel') === name;
@@ -1114,11 +1127,13 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     }
     focusCatalogSearch();
   }
-  var matrixBrowse = document.getElementById('matrix-browse');
-  if (matrixBrowse) matrixBrowse.addEventListener('click', function(e) {
-    e.preventDefault();
-    showTab('catalog', true);
-    focusCatalogSearch();
+  ['#matrix-browse', '.skip-link'].forEach(function(selector) {
+    var go = document.querySelector(selector);
+    if (go) go.addEventListener('click', function(e) {
+      e.preventDefault();
+      showTab('catalog', true);
+      focusCatalogSearch();
+    });
   });
   var mobileNav = document.querySelector('.matrix-nav-menu');
   if (mobileNav) {
@@ -1278,17 +1293,17 @@ def _write_skill_page(s: dict, domain_skills: list, metrics: dict, skills_dir: P
 
     if ru_body.strip():
         lang_tabs = (
-            '<div class="lang-tabs" role="tablist" aria-label="Language">'
-            '<button class="lang-tab active" data-slang="en" role="tab" '
+            '<div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language">'
+            '<button class="lang-tab active" data-slang="en" aria-pressed="true" '
             'onclick="showSkillLang(\'en\')">EN</button>'
-            '<button class="lang-tab" data-slang="ru" role="tab" '
+            '<button class="lang-tab" data-slang="ru" aria-pressed="false" '
             'onclick="showSkillLang(\'ru\')">РУ</button></div>'
         )
-        en_open = '<div class="skill-page-body" data-slang-body="en">'
-        ru_body_div = f'<div class="skill-page-body" data-slang-body="ru" hidden>{render_skill_body(ru_body)}</div>'
+        en_open = '<div class="skill-page-body" data-slang-body="en" lang="en">'
+        ru_body_div = f'<div class="skill-page-body" data-slang-body="ru" lang="ru" hidden>{render_skill_body(ru_body)}</div>'
     else:
         lang_tabs = ""
-        en_open = '<div class="skill-page-body">'
+        en_open = '<div class="skill-page-body" lang="en">'
         ru_body_div = ""
 
     tags_html = "".join(f'<span class="tag">{esc(t)}</span>' for t in s.get("tags", []))
@@ -1330,7 +1345,7 @@ def _write_skill_page(s: dict, domain_skills: list, metrics: dict, skills_dir: P
         <h1 class="skill-page-title">{esc(name)}</h1>
         <p class="skill-page-desc">{esc(s["description"])}</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>{m["score"]}%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>{m["score"]}%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>{m["blocks"]}</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>{m["sections"]}</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>{m["lines"]}</strong></span>
@@ -1390,61 +1405,73 @@ def build_skill_pages(catalog_path: Path, output_dir: Path, jobs: int | None = N
 
 
 def render_skill_body(body: str) -> str:
-    """A small, safe renderer for the markdown used inside SKILL.md files."""
+    """Render readable lessons while keeping markup and snippets inert by default."""
     out: list[str] = []
-    in_fence = False
+    fence: str | None = None
     fence_lines: list[str] = []
-    in_list = False
+    list_mode: str | None = None
 
     def close_list() -> None:
-        nonlocal in_list
-        if in_list:
-            out.append("</ul>")
-            in_list = False
+        nonlocal list_mode
+        if list_mode is not None:
+            out.append(f"</{list_mode}>")
+            list_mode = None
+
+    def emit_code() -> None:
+        code = esc("\n".join(fence_lines))
+        out.append(
+            f'<div class="codeblock"><pre class="code"><code>{code}</code></pre>'
+            f'<button class="copy-btn code-copy" type="button" data-i18n="copy" '
+            f'onclick="copyText(this.parentNode.querySelector(\'code\').textContent)">copy</button></div>'
+        )
 
     for line in body.splitlines():
-        if line.strip().startswith("```"):
-            if not in_fence:
-                in_fence = True
-                fence_lines = []
-            else:
-                in_fence = False
-                close_list()
-                code = esc("\n".join(fence_lines))
-                out.append(f'<div class="codeblock"><pre class="code"><code>{code}</code></pre>'
-                           f'<button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector(\'code\').textContent)">copy</button></div>')
-            continue
-        if in_fence:
-            fence_lines.append(line)
-            continue
         stripped = line.strip()
+        matched_fence = re.match(r"^(`{3,}|~{3,})(.*)$", stripped)
+        if fence is not None:
+            if matched_fence and matched_fence[1][0] == fence[0] and len(matched_fence[1]) >= len(fence) and not matched_fence[2].strip():
+                emit_code()
+                fence = None
+            else:
+                fence_lines.append(line)
+            continue
+        if matched_fence:
+            close_list()
+            fence = matched_fence[1]
+            fence_lines = []
+            continue
         if not stripped:
             close_list()
             continue
-        if stripped.startswith("### "):
+
+        heading = re.match(r"^(#{1,6}) (.+)$", stripped)
+        ordered = re.match(r"^([0-9]{1,9})\. (.+)$", stripped)
+        if heading:
             close_list()
-            out.append(f"<h3>{esc(stripped[4:])}</h3>")
-        elif stripped.startswith("## "):
-            close_list()
-            out.append(f"<h2>{esc(stripped[3:])}</h2>")
-        elif stripped.startswith("# "):
-            close_list()
-            out.append(f"<h1>{esc(stripped[2:])}</h1>")
+            level = len(heading[1])
+            out.append(f"<h{level}>{md_inline(heading[2])}</h{level}>")
         elif stripped.startswith("- "):
-            if not in_list:
+            if list_mode != "ul":
+                close_list()
                 out.append("<ul>")
-                in_list = True
-            out.append(f"<li>{esc(stripped[2:])}</li>")
-        elif re.match(r"^\d+\. ", stripped):
-            close_list()
-            out.append(f"<p class='ordered'>{esc(stripped)}</p>")
+                list_mode = "ul"
+            out.append(f"<li>{md_inline(stripped[2:])}</li>")
+        elif ordered:
+            if list_mode != "ol":
+                close_list()
+                ordinal = int(ordered[1])
+                out.append("<ol>" if ordinal == 1 else f'<ol start="{ordinal}">')
+                list_mode = "ol"
+            out.append(f"<li>{md_inline(ordered[2])}</li>")
         elif stripped.startswith(">"):
             close_list()
-            out.append(f'<blockquote>{esc(stripped.lstrip("> "))}</blockquote>')
+            out.append(f'<blockquote>{md_inline(stripped.lstrip("> "))}</blockquote>')
         else:
             close_list()
-            out.append(f"<p>{esc(stripped)}</p>")
+            out.append(f"<p>{md_inline(stripped)}</p>")
     close_list()
+    if fence is not None:
+        emit_code()
     return "\n".join(out)
 
 
@@ -1590,6 +1617,17 @@ html:has(.catalog-system-fonts){scroll-behavior:auto}
 .card-copy{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:4px;width:24px;height:24px;font-size:.7rem;cursor:pointer;line-height:1;transition:all .15s;display:inline-flex;align-items:center;justify-content:center}
 .card-copy:hover{color:var(--accent);border-color:var(--accent);transform:scale(1.1)}
 .card-copy.copied{color:var(--accent);border-color:var(--accent)}
+
+.card-link{color:inherit;text-decoration:none}
+.card-link::after{content:"";position:absolute;inset:0}
+.card-link:focus-visible::after{outline:2px solid var(--accent);outline-offset:-2px}
+.card-copy{position:relative;z-index:1;min-width:28px;min-height:28px}
+.install-prereq{margin-bottom:.6rem}
+.install-prereq a{color:var(--accent);text-underline-offset:.14em}
+.copy-manual{max-width:calc(100vw - 2rem);width:32rem;margin:auto;padding:1rem;background:var(--card);color:var(--text);border:1px solid var(--accent);border-radius:var(--radius)}
+.copy-manual::backdrop{background:rgba(0,0,0,.56)}
+.copy-manual textarea{display:block;width:100%;margin:.6rem 0;padding:.45rem;background:var(--bg);color:var(--text);font-family:var(--mono)}
+
 .skip-link{position:absolute;left:1rem;top:-3rem;z-index:100;background:var(--accent);color:var(--on-accent);font-family:var(--mono);font-size:.78rem;font-weight:700;padding:.5rem 1rem;border-radius:var(--radius);text-decoration:none;transition:top .15s}
 .skip-link:focus{top:.6rem}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -1807,7 +1845,10 @@ footer a:hover{text-decoration:underline}
 .skill-page-body h2{font-size:1.15rem;margin:1.3rem 0 .5rem;letter-spacing:.01em}
 .skill-page-body h3{font-size:1rem;margin:1.1rem 0 .5rem}
 .skill-page-body p{margin:.55rem 0;color:var(--text);font-size:1rem}
-.skill-page-body ul{margin:.5rem 0 .5rem 1.2rem}
+.skill-page-body ul,.skill-page-body ol{margin:.5rem 0 .5rem 1.5rem}
+.skill-page-body a{color:var(--accent);text-underline-offset:.18em}
+#main-content{scroll-margin-top:75px}
+@media(max-width:760px){#main-content{scroll-margin-top:160px}}
 .skill-page-body li{margin:.25rem 0;font-size:1rem}
 .skill-page-body blockquote{border-left:2px solid var(--accent);padding-left:.9rem;color:var(--muted);margin:.8rem 0}
 .skill-page-body .ordered{margin:.3rem 0;color:var(--text);font-size:1rem}
@@ -2132,8 +2173,8 @@ def rm_pair(en: str, ru: str | None) -> str:
     if not ru:
         return esc(en)
     return (
-        f'<span data-slang-body="en">{esc(en)}</span>'
-        f'<span data-slang-body="ru" hidden>{esc(ru)}</span>'
+        f'<span lang="en" data-slang-body="en">{esc(en)}</span>'
+        f'<span lang="ru" data-slang-body="ru" hidden>{esc(ru)}</span>'
     )
 
 
@@ -2389,7 +2430,6 @@ def build_guides(output_dir: Path, source_dir: Path | None = None) -> int:
         BASE + "guides.html",
         css_path="style.css",
         nav_index="index.html",
-        lang_attr="ru",
     ) + f"""
     <div class="rm-page">
       <header class="rm-hero reveal in">
@@ -2615,7 +2655,6 @@ def build_hire(output_dir: Path, source_dir: Path | None = None) -> int:
         extra=f'<script type="application/ld+json">{ld}</script>',
         css_path="style.css",
         nav_index="index.html",
-        lang_attr="ru",
     ) + f"""
     <div class="rm-page">
       <header class="rm-hero reveal in">
@@ -2700,7 +2739,6 @@ def build_conveyors(output_dir: Path, source_dir: Path | None = None) -> int:
         BASE + "conveyors.html",
         css_path="style.css",
         nav_index="index.html",
-        lang_attr="ru",
     ) + f"""
     <div class="rm-page">
       <header class="rm-hero reveal in">
@@ -2750,8 +2788,8 @@ def build_conveyors(output_dir: Path, source_dir: Path | None = None) -> int:
                 prompts_html += (
                     f'<div class="prompt-block"><div class="prompt-head">{duo_text("Prompt", "Промпт")}: <code>{esc(slug)}</code>'
                     f'<span class="guide-words" data-i18n="words_n" data-n="{len(en_md.split())}">~{len(en_md.split())} words</span></div>'
-                    f'<div class="skill-page-body" data-slang-body="en">{render_guide_markdown(en_md)}</div>'
-                    f'<div class="skill-page-body" data-slang-body="ru" hidden>{render_guide_markdown(ru_md)}</div></div>'
+                    f'<div class="skill-page-body" data-slang-body="en" lang="en">{render_guide_markdown(en_md)}</div>'
+                    f'<div class="skill-page-body" data-slang-body="ru" lang="ru" hidden>{render_guide_markdown(ru_md)}</div></div>'
                 )
 
             artifacts_en = stage.get("artifacts", [])
@@ -2784,8 +2822,7 @@ def build_conveyors(output_dir: Path, source_dir: Path | None = None) -> int:
             c.get("tagline", ""),
             BASE + f'conveyors/{c["slug"]}.html',
             css_path="../style.css",
-            lang_attr="ru",
-        ) + f"""
+            ) + f"""
     <div class="rm-page">
       <p class="back-link"><a href="../conveyors.html" data-i18n="back_conveyors">← All conveyors</a></p>
       <header class="rm-hero">

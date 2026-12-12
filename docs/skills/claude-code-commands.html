@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">claude-code-commands</h1>
         <p class="skill-page-desc">Use Claude Code effectively: slash commands, context management, hooks, MCP, permissions, and workflows. Use for agentic coding with Claude Code.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>115</strong></span>
@@ -72,8 +72,8 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="ai-testing.html">← ai-testing</a><a class="page-nav-link" href="clean-architecture.html">clean-architecture →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Claude Code Commands</h1>
 <blockquote>Getting the most out of Claude Code with commands, hooks, and skills.</blockquote>
 <h2>Quick Start</h2>
@@ -81,7 +81,7 @@
 npm install -g @anthropic-ai/claude-code
 cd your-project
 claude
-# then in the REPL: /help, /clear, /add &lt;file&gt;, /model sonnet</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# then in the REPL: /help, /clear, /add &lt;file&gt;, /model sonnet</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Everyday agentic coding in the terminal</li>
@@ -92,17 +92,17 @@ claude
 <h2>Best Practices</h2>
 <h3>Slash Commands</h3>
 <ul>
-<li>Use `/init` to create an AGENTS.md at project start</li>
-<li>Use `/add` and `/drop` to manage context files</li>
-<li>Use `/compact` to summarize long conversations</li>
-<li>Use `/status` to review pending edits and costs</li>
+<li>Use <code>/init</code> to create an AGENTS.md at project start</li>
+<li>Use <code>/add</code> and <code>/drop</code> to manage context files</li>
+<li>Use <code>/compact</code> to summarize long conversations</li>
+<li>Use <code>/status</code> to review pending edits and costs</li>
 </ul>
 <h3>Context Management</h3>
 <ul>
-<li>Keep an `AGENTS.md` with project conventions</li>
+<li>Keep an <code>AGENTS.md</code> with project conventions</li>
 <li>Load only relevant files; drop noise</li>
-<li>Use `@path/to/file` to reference specific files</li>
-<li>`/clear` between unrelated tasks</li>
+<li>Use <code>@path/to/file</code> to reference specific files</li>
+<li><code>/clear</code> between unrelated tasks</li>
 </ul>
 <h3>Hooks &amp; Permissions</h3>
 <ul>
@@ -113,28 +113,28 @@ claude
 </ul>
 <h3>Skills &amp; MCP</h3>
 <ul>
-<li>Install skills into `.claude/skills/`</li>
+<li>Install skills into <code>.claude/skills/</code></li>
 <li>Connect MCP servers for external tools</li>
 <li>Keep skill files short and focused</li>
 <li>Test skills with a representative task</li>
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code>npm install -g @anthropic-ai/claude-code
-claude --version</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+claude --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code># Project setup
 claude
 &gt; /init            # create AGENTS.md
 &gt; /model sonnet    # pick the model
-&gt; /permissions     # configure permission rules</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+&gt; /permissions     # configure permission rules</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Working with files
 &gt; /add src/core.py tests/test_core.py
 &gt; /status
 &gt; /compact
-&gt; /clear</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+&gt; /clear</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># One-shot non-interactive
 claude -p &quot;Run the tests and fix failures&quot;
-claude -p &quot;Explain the architecture of this repo&quot; --output-format json</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+claude -p &quot;Explain the architecture of this repo&quot; --output-format json</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Hooks example (pre-edit formatting)
 # .claude/settings.json
 {
@@ -143,37 +143,41 @@ claude -p &quot;Explain the architecture of this repo&quot; --output-format json
       { &quot;matcher&quot;: &quot;Edit|Write&quot;, &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;ruff format .&quot; }] }
     ]
   }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Install Claude Code and start a session in your project.</p>
-<p class='ordered'>2. Run `/init` to establish project context and conventions.</p>
-<p class='ordered'>3. Load relevant files with `/add`; drop noise.</p>
-<p class='ordered'>4. Work iteratively; review with `/status`.</p>
-<p class='ordered'>5. Compact long sessions; clear between tasks.</p>
-<p class='ordered'>6. Add hooks for linting and formatting.</p>
-<p class='ordered'>7. Install skills and MCP servers for your stack.</p>
-<p class='ordered'>8. Configure permissions to keep the flow fast and safe.</p>
+<ol>
+<li>Install Claude Code and start a session in your project.</li>
+<li>Run <code>/init</code> to establish project context and conventions.</li>
+<li>Load relevant files with <code>/add</code>; drop noise.</li>
+<li>Work iteratively; review with <code>/status</code>.</li>
+<li>Compact long sessions; clear between tasks.</li>
+<li>Add hooks for linting and formatting.</li>
+<li>Install skills and MCP servers for your stack.</li>
+<li>Configure permissions to keep the flow fast and safe.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. AGENTS.md captures project conventions</p>
-<p class='ordered'>2. Context is focused (no stale files loaded)</p>
-<p class='ordered'>3. Hooks run and keep code formatted</p>
-<p class='ordered'>4. Destructive actions require approval</p>
-<p class='ordered'>5. Skills/MCP work on a representative task</p>
+<ol>
+<li>AGENTS.md captures project conventions</li>
+<li>Context is focused (no stale files loaded)</li>
+<li>Hooks run and keep code formatted</li>
+<li>Destructive actions require approval</li>
+<li>Skills/MCP work on a representative task</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Wrong context: `/add` the right files, `/clear` stale state.</li>
+<li>Wrong context: <code>/add</code> the right files, <code>/clear</code> stale state.</li>
 <li>Too many prompts: tighten permission rules.</li>
 <li>Slow agent: reduce context size and file count.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Claude Code Commands (Команды Клод-Код)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Claude Code Commands (Команды Клод-Код)</h1>
 <blockquote>Максимальная польза от Claude Code: команды, хуки и скиллы.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code># Установка и запуск
 npm install -g @anthropic-ai/claude-code
 cd your-project
 claude
-# в REPL: /help, /clear, /add &lt;file&gt;, /model sonnet</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# в REPL: /help, /clear, /add &lt;file&gt;, /model sonnet</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Повседневное agentic-кодирование в терминале</li>
@@ -184,17 +188,17 @@ claude
 <h2>Лучшие практики</h2>
 <h3>Slash-команды</h3>
 <ul>
-<li>`/init` — создание AGENTS.md в начале проекта</li>
-<li>`/add` и `/drop` — управление контекстными файлами</li>
-<li>`/compact` — сжатие длинных диалогов</li>
-<li>`/status` — обзор правок и стоимости</li>
+<li><code>/init</code> — создание AGENTS.md в начале проекта</li>
+<li><code>/add</code> и <code>/drop</code> — управление контекстными файлами</li>
+<li><code>/compact</code> — сжатие длинных диалогов</li>
+<li><code>/status</code> — обзор правок и стоимости</li>
 </ul>
 <h3>Управление контекстом</h3>
 <ul>
-<li>Держите `AGENTS.md` с конвенциями проекта</li>
+<li>Держите <code>AGENTS.md</code> с конвенциями проекта</li>
 <li>Загружайте только нужные файлы; выкидывайте шум</li>
-<li>Ссылайтесь на файлы через `@path/to/file`</li>
-<li>`/clear` между несвязанными задачами</li>
+<li>Ссылайтесь на файлы через <code>@path/to/file</code></li>
+<li><code>/clear</code> между несвязанными задачами</li>
 </ul>
 <h3>Хуки и права</h3>
 <ul>
@@ -205,28 +209,28 @@ claude
 </ul>
 <h3>Скиллы и MCP</h3>
 <ul>
-<li>Ставьте скиллы в `.claude/skills/`</li>
+<li>Ставьте скиллы в <code>.claude/skills/</code></li>
 <li>Подключайте MCP-серверы для внешних инструментов</li>
 <li>Держите скиллы короткими и сфокусированными</li>
 <li>Тестируйте скилл на репрезентативной задаче</li>
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code>npm install -g @anthropic-ai/claude-code
-claude --version</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+claude --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code># Настройка проекта
 claude
 &gt; /init            # создание AGENTS.md
 &gt; /model sonnet    # выбор модели
-&gt; /permissions     # настройка правил</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+&gt; /permissions     # настройка правил</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Работа с файлами
 &gt; /add src/core.py tests/test_core.py
 &gt; /status
 &gt; /compact
-&gt; /clear</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+&gt; /clear</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Одноразовый неинтерактивный режим
 claude -p &quot;Run the tests and fix failures&quot;
-claude -p &quot;Explain the architecture of this repo&quot; --output-format json</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+claude -p &quot;Explain the architecture of this repo&quot; --output-format json</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Пример хука (форматирование до правки)
 # .claude/settings.json
 {
@@ -235,25 +239,29 @@ claude -p &quot;Explain the architecture of this repo&quot; --output-format json
       { &quot;matcher&quot;: &quot;Edit|Write&quot;, &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;ruff format .&quot; }] }
     ]
   }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Установите Claude Code и запустите сессию в проекте.</p>
-<p class='ordered'>2. Выполните `/init` для контекста и конвенций.</p>
-<p class='ordered'>3. Загрузите нужные файлы через `/add`; уберите шум.</p>
-<p class='ordered'>4. Работайте итеративно; смотрите `/status`.</p>
-<p class='ordered'>5. Компактизируйте длинные сессии; чистите между задачами.</p>
-<p class='ordered'>6. Добавьте хуки на линтинг и форматирование.</p>
-<p class='ordered'>7. Установите скиллы и MCP-серверы под ваш стек.</p>
-<p class='ordered'>8. Настройте permissions для скорости и безопасности.</p>
+<ol>
+<li>Установите Claude Code и запустите сессию в проекте.</li>
+<li>Выполните <code>/init</code> для контекста и конвенций.</li>
+<li>Загрузите нужные файлы через <code>/add</code>; уберите шум.</li>
+<li>Работайте итеративно; смотрите <code>/status</code>.</li>
+<li>Компактизируйте длинные сессии; чистите между задачами.</li>
+<li>Добавьте хуки на линтинг и форматирование.</li>
+<li>Установите скиллы и MCP-серверы под ваш стек.</li>
+<li>Настройте permissions для скорости и безопасности.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. AGENTS.md фиксирует конвенции проекта</p>
-<p class='ordered'>2. Контекст сфокусирован (нет устаревших файлов)</p>
-<p class='ordered'>3. Хуки работают и держат код отформатированным</p>
-<p class='ordered'>4. Разрушительные действия требуют апрува</p>
-<p class='ordered'>5. Скиллы/MCP работают на репрезентативной задаче</p>
+<ol>
+<li>AGENTS.md фиксирует конвенции проекта</li>
+<li>Контекст сфокусирован (нет устаревших файлов)</li>
+<li>Хуки работают и держат код отформатированным</li>
+<li>Разрушительные действия требуют апрува</li>
+<li>Скиллы/MCP работают на репрезентативной задаче</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
-<li>Неверный контекст: `/add` нужные файлы, `/clear` устаревшее.</li>
+<li>Неверный контекст: <code>/add</code> нужные файлы, <code>/clear</code> устаревшее.</li>
 <li>Слишком много промптов: ужесточите правила permissions.</li>
 <li>Медленный агент: уменьшите размер контекста и число файлов.</li>
 </ul></div>
@@ -261,7 +269,7 @@ claude -p &quot;Explain the architecture of this repo&quot; --output-format json
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

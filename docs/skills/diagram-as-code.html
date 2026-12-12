@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">diagram-as-code</h1>
         <p class="skill-page-desc">Visualize workflows, architecture and business processes as Mermaid/C4/PlantUML with validation. Use for any diagram.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>8</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>155</strong></span>
@@ -72,8 +72,8 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="design-taste-direction.html">← design-taste-direction</a><a class="page-nav-link" href="landing-page-pro.html">landing-page-pro →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Diagram as Code</h1>
 <blockquote>Workflows, architecture and business processes as validated code, not pixels.</blockquote>
 <h2>Quick Start</h2>
@@ -82,11 +82,11 @@
   B --&gt;|yes| C[Pick type: flowchart/sequence/C4]
   B --&gt;|no| D[Skip]
   C --&gt; E[Write Mermaid]
-  E --&gt; F[Validate + render]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  E --&gt; F[Validate + render]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># render locally or paste into Mermaid Live
 npx @mermaid-js/mermaid-cli -i docs/arch.mmd -o docs/arch.svg
 # optional: wire the render into your own validator,
-# e.g.: python scripts/validate_mermaid.py docs/arch.mmd</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# e.g.: python scripts/validate_mermaid.py docs/arch.mmd</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>System architecture and service maps</li>
@@ -123,12 +123,12 @@ npx @mermaid-js/mermaid-cli -i docs/arch.mmd -o docs/arch.svg
 <li>Prefer Mermaid for Markdown-native docs</li>
 <li>C4-PlantUML for enterprise architecture</li>
 <li>SVG output for docs site, dark + light tested</li>
-<li>Keep source `.mmd` in git, render on CI</li>
+<li>Keep source <code>.mmd</code> in git, render on CI</li>
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code>npm i -g @mermaid-js/mermaid-cli
 # optional: java + plantuml for C4
-java -version</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+java -version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>sequenceDiagram
   participant U as User
@@ -138,13 +138,13 @@ java -version</code></pre><button class="copy-btn code-copy" onclick="copyText(t
   A-&gt;&gt;A: Read design-spec-md
   A-&gt;&gt;T: search styles + tokens
   T--&gt;&gt;A: design system
-  A-&gt;&gt;U: Code + checklist</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  A-&gt;&gt;U: Code + checklist</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>stateDiagram-v2
   [*] --&gt; Draft
   Draft --&gt; Review: submit
   Review --&gt; Approved: accept
   Review --&gt; Draft: request changes
-  Approved --&gt; [*]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  Approved --&gt; [*]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>@startsalt
 salt
 {
@@ -154,7 +154,7 @@ salt
    + #1235 | pending | $12
   }
 }
-@endsalt</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+@endsalt</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>erDiagram
   USER ||--o{ ORDER : places
   ORDER ||--|{ LINE_ITEM : contains
@@ -165,38 +165,42 @@ salt
   ORDER {
     string id PK
     string status
-  }</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>## Decision cheat-sheet
 - Process with branches -&gt; flowchart TD/LR
 - Two+ actors over time -&gt; sequenceDiagram
 - Data tables and keys -&gt; erDiagram
 - Lifecycle with transitions -&gt; stateDiagram-v2
-- Enterprise landscape -&gt; C4 Context/Container</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+- Enterprise landscape -&gt; C4 Context/Container</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. State the single question the diagram answers.</p>
-<p class='ordered'>2. Pick the minimal type (flowchart, sequence, ER, state, C4).</p>
-<p class='ordered'>3. Draft nodes with stable ids and short labels.</p>
-<p class='ordered'>4. Label every edge and condition.</p>
-<p class='ordered'>5. Validate syntax with the CLI script.</p>
-<p class='ordered'>6. Render SVG and check dark/light readability.</p>
-<p class='ordered'>7. Split if more than 12 nodes or 3 swimlanes.</p>
-<p class='ordered'>8. Commit `.mmd` source next to docs, link from README.</p>
+<ol>
+<li>State the single question the diagram answers.</li>
+<li>Pick the minimal type (flowchart, sequence, ER, state, C4).</li>
+<li>Draft nodes with stable ids and short labels.</li>
+<li>Label every edge and condition.</li>
+<li>Validate syntax with the CLI script.</li>
+<li>Render SVG and check dark/light readability.</li>
+<li>Split if more than 12 nodes or 3 swimlanes.</li>
+<li>Commit <code>.mmd</code> source next to docs, link from README.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. Mermaid/PlantUML parses with zero errors</p>
-<p class='ordered'>2. One question answered, no second story hidden inside</p>
-<p class='ordered'>3. All branches labeled, no orphan nodes</p>
-<p class='ordered'>4. Names match code and docs terminology</p>
-<p class='ordered'>5. Renders cleanly in GitHub, docs site, and print</p>
+<ol>
+<li>Mermaid/PlantUML parses with zero errors</li>
+<li>One question answered, no second story hidden inside</li>
+<li>All branches labeled, no orphan nodes</li>
+<li>Names match code and docs terminology</li>
+<li>Renders cleanly in GitHub, docs site, and print</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Render fails: check unescaped brackets, quotes, and `#` in labels.</li>
+<li>Render fails: check unescaped brackets, quotes, and <code>#</code> in labels.</li>
 <li>Spaghetti arrows: switch direction TD/LR or split into subgraphs.</li>
 <li>Too dense: extract a subgraph per actor or per phase.</li>
-<li>GitHub shows code not diagram: fence must be `mermaid` language tag exactly.</li>
+<li>GitHub shows code not diagram: fence must be <code>mermaid</code> language tag exactly.</li>
 <li>C4 too abstract: drop one level (Context -&gt; Container -&gt; Component).</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Диаграммы как код (Diagram as Code)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Диаграммы как код (Diagram as Code)</h1>
 <blockquote>Воркфлоу, архитектура и бизнес-процессы как проверяемый код, а не пиксели.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>flowchart TD
@@ -204,10 +208,10 @@ salt
   B --&gt;|да| C[Тип: flowchart/sequence/C4]
   B --&gt;|нет| D[Пропустить]
   C --&gt; E[Пишем Mermaid]
-  E --&gt; F[Валидация + рендер]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  E --&gt; F[Валидация + рендер]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># рендер локально или вставьте в Mermaid Live
 npx @mermaid-js/mermaid-cli -i docs/arch.mmd -o docs/arch.svg
-python scripts/validate_mermaid.py docs/arch.mmd</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+python scripts/validate_mermaid.py docs/arch.mmd</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Архитектура систем и карта сервисов</li>
@@ -244,12 +248,12 @@ python scripts/validate_mermaid.py docs/arch.mmd</code></pre><button class="copy
 <li>Mermaid для Markdown-доков</li>
 <li>C4-PlantUML для enterprise-архитектуры</li>
 <li>SVG для сайта доков, проверяйте dark + light</li>
-<li>Исходник `.mmd` в git, рендер на CI</li>
+<li>Исходник <code>.mmd</code> в git, рендер на CI</li>
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code>npm i -g @mermaid-js/mermaid-cli
 # опционально: java + plantuml для C4
-java -version</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+java -version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>sequenceDiagram
   participant U as Пользователь
@@ -259,13 +263,13 @@ java -version</code></pre><button class="copy-btn code-copy" onclick="copyText(t
   A-&gt;&gt;A: Читаю design-spec-md
   A-&gt;&gt;T: поиск стилей + токенов
   T--&gt;&gt;A: дизайн-система
-  A-&gt;&gt;U: Код + чек-лист</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  A-&gt;&gt;U: Код + чек-лист</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>stateDiagram-v2
   [*] --&gt; Draft
   Draft --&gt; Review: submit
   Review --&gt; Approved: accept
   Review --&gt; Draft: правки
-  Approved --&gt; [*]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  Approved --&gt; [*]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>@startsalt
 salt
 {
@@ -275,7 +279,7 @@ salt
    + #1235 | ждет | $12
   }
 }
-@endsalt</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+@endsalt</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>erDiagram
   USER ||--o{ ORDER : places
   ORDER ||--|{ LINE_ITEM : contains
@@ -286,41 +290,45 @@ salt
   ORDER {
     string id PK
     string status
-  }</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>## Шпаргалка выбора
 - Процесс с ветками -&gt; flowchart TD/LR
 - Два+ актора во времени -&gt; sequenceDiagram
 - Таблицы и ключи -&gt; erDiagram
 - Жизненный цикл -&gt; stateDiagram-v2
-- Enterprise-ландшафт -&gt; C4 Context/Container</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+- Enterprise-ландшафт -&gt; C4 Context/Container</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Сформулируйте один вопрос, на который отвечает диаграмма.</p>
-<p class='ordered'>2. Выберите минимальный тип (flowchart, sequence, ER, state, C4).</p>
-<p class='ordered'>3. Набросайте узлы со стабильными id и короткими подписями.</p>
-<p class='ordered'>4. Подпишите каждое ребро и условие.</p>
-<p class='ordered'>5. Проверьте синтаксис CLI-скриптом.</p>
-<p class='ordered'>6. Отрендерьте SVG и проверьте читаемость в dark/light.</p>
-<p class='ordered'>7. Разбейте, если больше 12 узлов или 3 дорожек.</p>
-<p class='ordered'>8. Закоммитьте `.mmd` рядом с доками, ссылку в README.</p>
+<ol>
+<li>Сформулируйте один вопрос, на который отвечает диаграмма.</li>
+<li>Выберите минимальный тип (flowchart, sequence, ER, state, C4).</li>
+<li>Набросайте узлы со стабильными id и короткими подписями.</li>
+<li>Подпишите каждое ребро и условие.</li>
+<li>Проверьте синтаксис CLI-скриптом.</li>
+<li>Отрендерьте SVG и проверьте читаемость в dark/light.</li>
+<li>Разбейте, если больше 12 узлов или 3 дорожек.</li>
+<li>Закоммитьте <code>.mmd</code> рядом с доками, ссылку в README.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Mermaid/PlantUML парсится без ошибок</p>
-<p class='ordered'>2. Отвечен один вопрос, второй истории внутри нет</p>
-<p class='ordered'>3. Все ветки подписаны, висячих узлов нет</p>
-<p class='ordered'>4. Имена совпадают с кодом и терминологией</p>
-<p class='ordered'>5. Чистый рендер в GitHub, на сайте и в печати</p>
+<ol>
+<li>Mermaid/PlantUML парсится без ошибок</li>
+<li>Отвечен один вопрос, второй истории внутри нет</li>
+<li>Все ветки подписаны, висячих узлов нет</li>
+<li>Имена совпадают с кодом и терминологией</li>
+<li>Чистый рендер в GitHub, на сайте и в печати</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
-<li>Рендер падает: проверьте скобки, кавычки и `#` в подписях.</li>
+<li>Рендер падает: проверьте скобки, кавычки и <code>#</code> в подписях.</li>
 <li>Спагетти-стрелки: смените направление TD/LR или режьте на подграфы.</li>
 <li>Слишком плотно: вынесите подграф на актора или фазу.</li>
-<li>GitHub показывает код: у забора должен быть языковой тег `mermaid`.</li>
+<li>GitHub показывает код: у забора должен быть языковой тег <code>mermaid</code>.</li>
 <li>C4 слишком абстрактна: спуститесь на уровень (Context -&gt; Container -&gt; Component).</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="design-taste-direction.html">← design-taste-direction</a><a class="page-nav-link" href="landing-page-pro.html">landing-page-pro →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

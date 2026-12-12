@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">structured-output</h1>
         <p class="skill-page-desc">Force LLMs to emit valid, schema-constrained structured output: JSON modes, function calling, JSON Schema validation, and error recovery. Use for reliable data extraction.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>162</strong></span>
@@ -72,13 +72,13 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="rag-pipeline.html">← rag-pipeline</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Structured Output</h1>
 <blockquote>Getting LLMs to reliably emit valid, schema-constrained output.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>pip install openai pydantic jsonschema
-# combine response_format with a JSON Schema for a schema-constrained response; handle refusals separately</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# combine response_format with a JSON Schema for a schema-constrained response; handle refusals separately</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Data extraction into typed records</li>
@@ -90,13 +90,13 @@
 <h3>Schema Design</h3>
 <ul>
 <li>Define a strict JSON Schema per output shape</li>
-<li>Use `additionalProperties: false` to reject surprises</li>
+<li>Use <code>additionalProperties: false</code> to reject surprises</li>
 <li>Keep schemas flat and primitive where possible</li>
 <li>Version schemas alongside your code</li>
 </ul>
 <h3>Mode Selection</h3>
 <ul>
-<li>Prefer the provider&#x27;s `response_format` (json_object / json_schema)</li>
+<li>Prefer the provider&#x27;s <code>response_format</code> (json_object / json_schema)</li>
 <li>Use function/tool calling when the output feeds a tool</li>
 <li>Fall back to few-shot + validation for models without structured mode</li>
 <li>Never trust unvalidated text</li>
@@ -109,7 +109,7 @@
 <li>Log error categories instead of raw response contents</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai pydantic jsonschema</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>pip install openai pydantic jsonschema</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>import json
 import os
@@ -158,7 +158,7 @@ def extract(text: str) -&gt; dict:
         messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Extract from: {text}&quot;}],
         response_format={&quot;type&quot;: &quot;json_schema&quot;, &quot;json_schema&quot;: {&quot;name&quot;: &quot;person&quot;, &quot;strict&quot;: True, &quot;schema&quot;: SCHEMA}},
     )
-    return read_json_object(resp)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return read_json_object(resp)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <p>A refusal or content filter is not a JSON error. Do not retry it automatically. For a truncated response, check the output limit separately and do not pass partial data downstream. Do not fabricate a record on failure.</p>
 <div class="codeblock"><pre class="code"><code># Pydantic-based extraction
 from pydantic import BaseModel, Field
@@ -179,7 +179,7 @@ if choice.message.refusal:
 parsed = choice.message.parsed
 if choice.finish_reason != &quot;stop&quot; or parsed is None:
     raise ValueError(&quot;No structured response returned&quot;)
-print(parsed.model_dump())</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(parsed.model_dump())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># JSON mode fallback for providers without json_schema
 def extract_json_mode(text: str) -&gt; dict:
     resp = client.chat.completions.create(
@@ -190,34 +190,38 @@ def extract_json_mode(text: str) -&gt; dict:
         ],
         response_format={&quot;type&quot;: &quot;json_object&quot;},
     )
-    return read_json_object(resp)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return read_json_object(resp)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Define the exact output shape as a JSON Schema.</p>
-<p class='ordered'>2. Pick the strictest mode the provider supports (schema &gt; json_object &gt; few-shot).</p>
-<p class='ordered'>3. Implement extraction with the schema attached.</p>
-<p class='ordered'>4. Check completion state and refusal before parsing, then validate the parsed object.</p>
-<p class='ordered'>5. Limit retries for transient failures and report invalid output explicitly.</p>
-<p class='ordered'>6. Log failure categories without collecting sensitive prompts or results.</p>
-<p class='ordered'>7. Add tests with realistic inputs including edge cases.</p>
-<p class='ordered'>8. Version schemas and monitor drift.</p>
+<ol>
+<li>Define the exact output shape as a JSON Schema.</li>
+<li>Pick the strictest mode the provider supports (schema &gt; json_object &gt; few-shot).</li>
+<li>Implement extraction with the schema attached.</li>
+<li>Check completion state and refusal before parsing, then validate the parsed object.</li>
+<li>Limit retries for transient failures and report invalid output explicitly.</li>
+<li>Log failure categories without collecting sensitive prompts or results.</li>
+<li>Add tests with realistic inputs including edge cases.</li>
+<li>Version schemas and monitor drift.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. All outputs parse as valid JSON</p>
-<p class='ordered'>2. Every output satisfies the schema (validated programmatically)</p>
-<p class='ordered'>3. Invalid inputs report an error instead of fabricating records</p>
-<p class='ordered'>4. Retry recovery works without infinite loops</p>
-<p class='ordered'>5. Contract changes are versioned</p>
+<ol>
+<li>All outputs parse as valid JSON</li>
+<li>Every output satisfies the schema (validated programmatically)</li>
+<li>Invalid inputs report an error instead of fabricating records</li>
+<li>Retry recovery works without infinite loops</li>
+<li>Contract changes are versioned</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>Output fails schema: tighten the prompt, add examples, or narrow the schema.</li>
-<li>`additionalProperties` errors: expected extra fields — adjust the schema.</li>
+<li><code>additionalProperties</code> errors: expected extra fields — adjust the schema.</li>
 <li>Model ignores format: switch to function calling or guided generation.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Structured Output (Структурированный вывод)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Structured Output (Структурированный вывод)</h1>
 <blockquote>Получение от LLM валидного, ограниченного схемой вывода.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>pip install openai pydantic jsonschema
-# объединяйте response_format с JSON Schema для гарантированной формы</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# объединяйте response_format с JSON Schema для гарантированной формы</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Извлечение данных в типизированные записи</li>
@@ -229,13 +233,13 @@ def extract_json_mode(text: str) -&gt; dict:
 <h3>Дизайн схемы</h3>
 <ul>
 <li>Строгая JSON Schema под форму вывода</li>
-<li>`additionalProperties: false` — отбрасывать лишнее</li>
+<li><code>additionalProperties: false</code> — отбрасывать лишнее</li>
 <li>Держите схемы плоскими и примитивными, где можно</li>
 <li>Версионируйте схемы вместе с кодом</li>
 </ul>
 <h3>Выбор режима</h3>
 <ul>
-<li>Предпочитайте `response_format` провайдера (json_object / json_schema)</li>
+<li>Предпочитайте <code>response_format</code> провайдера (json_object / json_schema)</li>
 <li>Если вывод идёт в tool — function calling</li>
 <li>Без structured mode — few-shot + валидация</li>
 <li>Никогда не доверяйте невалидированному тексту</li>
@@ -248,7 +252,7 @@ def extract_json_mode(text: str) -&gt; dict:
 <li>Записывайте категорию ошибки, а не исходный ответ</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai pydantic jsonschema</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>pip install openai pydantic jsonschema</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>import json
 import os
@@ -297,7 +301,7 @@ def extract(text: str) -&gt; dict:
         messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Extract from: {text}&quot;}],
         response_format={&quot;type&quot;: &quot;json_schema&quot;, &quot;json_schema&quot;: {&quot;name&quot;: &quot;person&quot;, &quot;strict&quot;: True, &quot;schema&quot;: SCHEMA}},
     )
-    return read_json_object(resp)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return read_json_object(resp)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <p>Отказ и фильтрация не являются ошибкой JSON. Не повторяйте их автоматически. При обрезанном ответе отдельно проверьте лимит вывода и не передавайте частичные данные дальше. Не подставляйте выдуманную запись вместо ошибки.</p>
 <div class="codeblock"><pre class="code"><code># Извлечение через Pydantic
 from pydantic import BaseModel, Field
@@ -318,7 +322,7 @@ if choice.message.refusal:
 parsed = choice.message.parsed
 if choice.finish_reason != &quot;stop&quot; or parsed is None:
     raise ValueError(&quot;No structured response returned&quot;)
-print(parsed.model_dump())</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(parsed.model_dump())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># JSON mode фолбэк для провайдеров без json_schema
 def extract_json_mode(text: str) -&gt; dict:
     resp = client.chat.completions.create(
@@ -329,33 +333,37 @@ def extract_json_mode(text: str) -&gt; dict:
         ],
         response_format={&quot;type&quot;: &quot;json_object&quot;},
     )
-    return read_json_object(resp)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return read_json_object(resp)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Определите точную форму вывода как JSON Schema.</p>
-<p class='ordered'>2. Выберите строжайший режим провайдера (schema &gt; json_object &gt; few-shot).</p>
-<p class='ordered'>3. Реализуйте извлечение со схемой.</p>
-<p class='ordered'>4. Проверьте, завершён ли ответ и нет ли отказа. Затем разберите JSON и проверьте схему.</p>
-<p class='ordered'>5. Ограничьте повторы временных сбоев, а невалидные ответы отклоняйте.</p>
-<p class='ordered'>6. Логируйте категории ошибок без содержимого запросов и ответов.</p>
-<p class='ordered'>7. Добавьте тесты на реалистичные вводы, включая edge cases.</p>
-<p class='ordered'>8. Версионируйте схемы и мониторьте дрейф.</p>
+<ol>
+<li>Определите точную форму вывода как JSON Schema.</li>
+<li>Выберите строжайший режим провайдера (schema &gt; json_object &gt; few-shot).</li>
+<li>Реализуйте извлечение со схемой.</li>
+<li>Проверьте, завершён ли ответ и нет ли отказа. Затем разберите JSON и проверьте схему.</li>
+<li>Ограничьте повторы временных сбоев, а невалидные ответы отклоняйте.</li>
+<li>Логируйте категории ошибок без содержимого запросов и ответов.</li>
+<li>Добавьте тесты на реалистичные вводы, включая edge cases.</li>
+<li>Версионируйте схемы и мониторьте дрейф.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Весь вывод парсится как валидный JSON</p>
-<p class='ordered'>2. Каждый вывод удовлетворяет схеме (программная проверка)</p>
-<p class='ordered'>3. Невалидный ввод даёт явную ошибку, а не выдуманную запись</p>
-<p class='ordered'>4. Восстановление через retry работает без бесконечных циклов</p>
-<p class='ordered'>5. Изменения контракта версионируются</p>
+<ol>
+<li>Весь вывод парсится как валидный JSON</li>
+<li>Каждый вывод удовлетворяет схеме (программная проверка)</li>
+<li>Невалидный ввод даёт явную ошибку, а не выдуманную запись</li>
+<li>Восстановление через retry работает без бесконечных циклов</li>
+<li>Изменения контракта версионируются</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Вывод не проходит схему: ужесточите промпт, добавьте примеры или сузьте схему.</li>
-<li>Ошибки `additionalProperties`: есть лишние поля — поправьте схему.</li>
+<li>Ошибки <code>additionalProperties</code>: есть лишние поля — поправьте схему.</li>
 <li>Модель игнорирует формат: переключитесь на function calling или guided generation.</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="rag-pipeline.html">← rag-pipeline</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">sre-slos</h1>
         <p class="skill-page-desc">Define reliability with SRE practices: SLIs, SLOs, error budgets, and data-driven deploy decisions. Use for balancing features with reliability.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>151</strong></span>
@@ -72,8 +72,8 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="serverless-ai.html">← serverless-ai</a><a class="page-nav-link" href="terraform.html">terraform →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>SRE SLOs</h1>
 <blockquote>Implement Service Level Indicators, Objectives, and Agreements following SRE best practices.</blockquote>
 <h2>Quick Start</h2>
@@ -115,7 +115,7 @@ spec:
     # Stop deployments when error budget is depleted
     deployFreeze:
       enabled: true
-      remainingBudgetPercent: 20</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      remainingBudgetPercent: 20</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># SLO Monitoring with Prometheus
 from prometheus_client import Histogram, Counter
 import time
@@ -147,7 +147,7 @@ def track_request(method: str, endpoint: str):
             finally:
                 REQUEST_LATENCY.labels(method=method, endpoint=endpoint).observe(time.time() - start)
         return wrapper
-    return decorator</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return decorator</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Key Concepts</h2>
 <p>SLIs measure service reliability (latency, availability, durability). SLOs set targets (e.g., 99.9% availability over 28 days). Error budget = (1 - SLO) × total events. Use burn rate alerts for early detection.</p>
 <h2>When to Use</h2>
@@ -157,12 +157,14 @@ def track_request(method: str, endpoint: str):
 <li>Balancing feature development with reliability investment</li>
 </ul>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Pick service boundaries: define the user-visible promise (e.g., &quot;API replies within 300ms p50, 99.9% available&quot;).</p>
-<p class='ordered'>2. Define SLIs as ratios: good events / valid events, per endpoint, aggregated over a rolling window.</p>
-<p class='ordered'>3. Set SLO targets with error budgets: availability = 99.9% over 28 days → budget = 43 min of downtime.</p>
-<p class='ordered'>4. Wire monitoring: export latency histograms and counters from Prometheus; compute SLIs with recording rules.</p>
-<p class='ordered'>5. Add burn-rate alerts: page on 2h lookback at 14.4x budget consumption, ticket on 6h/1d windows.</p>
-<p class='ordered'>6. Gate change velocity: pause deployments when remaining budget crosses the policy threshold (e.g., 20%).</p>
+<ol>
+<li>Pick service boundaries: define the user-visible promise (e.g., &quot;API replies within 300ms p50, 99.9% available&quot;).</li>
+<li>Define SLIs as ratios: good events / valid events, per endpoint, aggregated over a rolling window.</li>
+<li>Set SLO targets with error budgets: availability = 99.9% over 28 days → budget = 43 min of downtime.</li>
+<li>Wire monitoring: export latency histograms and counters from Prometheus; compute SLIs with recording rules.</li>
+<li>Add burn-rate alerts: page on 2h lookback at 14.4x budget consumption, ticket on 6h/1d windows.</li>
+<li>Gate change velocity: pause deployments when remaining budget crosses the policy threshold (e.g., 20%).</li>
+</ol>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code># Multi-window burn-rate alert (two tiers)
 groups:
@@ -174,13 +176,13 @@ groups:
           / sum(rate(http_requests_total[2h])) &gt; 0.02
         # 2h window, ~14.4x budget consumption at 99.9% SLO
         annotations:
-          summary: &quot;API availability error budget burning fast&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+          summary: &quot;API availability error budget burning fast&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Compute SLO compliance from a Prometheus Query API response
 from prometheus_api_client import PrometheusConnect
 p = PrometheusConnect(url=&quot;http://prometheus:9090&quot;)
 sli_good = p.custom_query(&#x27;sum(rate(http_requests_total{status&lt;&quot;500&quot;}[28d]))&#x27;)
 sli_valid = p.custom_query(&#x27;sum(rate(http_requests_total[28d]))&#x27;)
-print(&quot;availability:&quot;, float(sli_good[0][&quot;value&quot;][1]) / float(sli_valid[0][&quot;value&quot;][1]))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(&quot;availability:&quot;, float(sli_good[0][&quot;value&quot;][1]) / float(sli_valid[0][&quot;value&quot;][1]))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Best Practices</h2>
 <ul>
 <li>Define SLIs that measure real user experience, not internals.</li>
@@ -198,12 +200,14 @@ print(&quot;availability:&quot;, float(sli_good[0][&quot;value&quot;][1]) / floa
 <li>Unreachable SLO: renegotiate with stakeholders and improve.</li>
 </ul>
 <h2>Validation</h2>
-<p class='ordered'>1. SLIs are accurately measured and reported</p>
-<p class='ordered'>2. SLO compliance dashboard shows current and historical status</p>
-<p class='ordered'>3. Error budget alerts fire correctly during degradation</p>
-<p class='ordered'>4. Deployment gates respect error budget policy</p>
+<ol>
+<li>SLIs are accurately measured and reported</li>
+<li>SLO compliance dashboard shows current and historical status</li>
+<li>Error budget alerts fire correctly during degradation</li>
+<li>Deployment gates respect error budget policy</li>
+</ol>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>SRE SLOs</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>SRE SLOs</h1>
 <blockquote>Внедряйте Service Level Indicators, Objectives и Agreements по SRE-практикам.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code># slo-config.yaml — конфигурация уровня сервиса
@@ -243,7 +247,7 @@ spec:
   policy:
     deployFreeze:
       enabled: true
-      remainingBudgetPercent: 20</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      remainingBudgetPercent: 20</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Мониторинг SLO с Prometheus
 from prometheus_client import Histogram, Counter
 import time
@@ -275,7 +279,7 @@ def track_request(method: str, endpoint: str):
             finally:
                 REQUEST_LATENCY.labels(method=method, endpoint=endpoint).observe(time.time() - start)
         return wrapper
-    return decorator</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return decorator</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Ключевые концепции</h2>
 <p>SLI измеряют надёжность сервиса (задержка, доступность, долговечность). SLO задают цели (например, 99.9% доступность за 28 дней). Error budget = (1 - SLO) × всего событий. Burn-rate алармы дают раннее обнаружение.</p>
 <h2>Когда использовать</h2>
@@ -285,12 +289,14 @@ def track_request(method: str, endpoint: str):
 <li>Баланс разработки фич и инвестиций в надёжность</li>
 </ul>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Определите границы сервиса: обещание для пользователя (например, «API отвечает за 300мс p50, доступность 99.9%»).</p>
-<p class='ordered'>2. SLI как отношения: good events / valid events, по endpoint, агрегация в скользящем окне.</p>
-<p class='ordered'>3. SLO с error budget: доступность 99.9% за 28 дней → бюджет = 43 минуты даунтайма.</p>
-<p class='ordered'>4. Подключите мониторинг: экспортируйте гистограммы задержек и счётчики в Prometheus; SLI через recording rules.</p>
-<p class='ordered'>5. Burn-rate алармы: page на 2h окне при 14.4x расходе бюджета, ticket на 6h/1d окнах.</p>
-<p class='ordered'>6. Гейты изменений: ставьте деплой на паузу, когда остаток бюджета падает ниже порога политики (например, 20%).</p>
+<ol>
+<li>Определите границы сервиса: обещание для пользователя (например, «API отвечает за 300мс p50, доступность 99.9%»).</li>
+<li>SLI как отношения: good events / valid events, по endpoint, агрегация в скользящем окне.</li>
+<li>SLO с error budget: доступность 99.9% за 28 дней → бюджет = 43 минуты даунтайма.</li>
+<li>Подключите мониторинг: экспортируйте гистограммы задержек и счётчики в Prometheus; SLI через recording rules.</li>
+<li>Burn-rate алармы: page на 2h окне при 14.4x расходе бюджета, ticket на 6h/1d окнах.</li>
+<li>Гейты изменений: ставьте деплой на паузу, когда остаток бюджета падает ниже порога политики (например, 20%).</li>
+</ol>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code># Burn-rate аларма с двумя окнами
 groups:
@@ -302,13 +308,13 @@ groups:
           / sum(rate(http_requests_total[2h])) &gt; 0.02
         # 2h окно, ~14.4x расход бюджета при SLO 99.9%
         annotations:
-          summary: &quot;burning through API availability budget fast&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+          summary: &quot;burning through API availability budget fast&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Расчёт SLO compliance из ответа Prometheus Query API
 from prometheus_api_client import PrometheusConnect
 p = PrometheusConnect(url=&quot;http://prometheus:9090&quot;)
 sli_good = p.custom_query(&#x27;sum(rate(http_requests_total{status&lt;&quot;500&quot;}[28d]))&#x27;)
 sli_valid = p.custom_query(&#x27;sum(rate(http_requests_total[28d]))&#x27;)
-print(&quot;availability:&quot;, float(sli_good[0][&quot;value&quot;][1]) / float(sli_valid[0][&quot;value&quot;][1]))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(&quot;availability:&quot;, float(sli_good[0][&quot;value&quot;][1]) / float(sli_valid[0][&quot;value&quot;][1]))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Лучшие практики</h2>
 <ul>
 <li>SLI на реальный пользовательский опыт, не внутренности.</li>
@@ -326,15 +332,17 @@ print(&quot;availability:&quot;, float(sli_good[0][&quot;value&quot;][1]) / floa
 <li>Недостижимый SLO: пересогласуйте со стейкхолдерами и улучшайте.</li>
 </ul>
 <h2>Валидация</h2>
-<p class='ordered'>1. SLI точно измеряются и отчёты строятся</p>
-<p class='ordered'>2. Дашборд SLO compliance показывает текущий и исторический статус</p>
-<p class='ordered'>3. Error budget алармы срабатывают при деградации</p>
-<p class='ordered'>4. Деплой-гейты учитывают политику error budget</p></div>
+<ol>
+<li>SLI точно измеряются и отчёты строятся</li>
+<li>Дашборд SLO compliance показывает текущий и исторический статус</li>
+<li>Error budget алармы срабатывают при деградации</li>
+<li>Деплой-гейты учитывают политику error budget</li>
+</ol></div>
       <div class="page-nav"><a class="page-nav-link" href="serverless-ai.html">← serverless-ai</a><a class="page-nav-link" href="terraform.html">terraform →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

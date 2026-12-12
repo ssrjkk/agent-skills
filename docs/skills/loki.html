@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">loki</h1>
         <p class="skill-page-desc">Operate log aggregation with Grafana Loki: agents, labels, queries (LogQL), retention, and dashboards. Use for log observability.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>107</strong></span>
@@ -72,13 +72,13 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="linux-ebpf-troubleshooting.html">← linux-ebpf-troubleshooting</a><a class="page-nav-link" href="nginx.html">nginx →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Grafana Loki</h1>
 <blockquote>Log aggregation and querying with Loki.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code># single binary or docker compose with promtail + loki
-docker run -p 3100:3100 -d grafana/loki:latest -config.file=/etc/loki/local-config.yaml</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+docker run -p 3100:3100 -d grafana/loki:latest -config.file=/etc/loki/local-config.yaml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Centralized log storage and querying</li>
@@ -103,9 +103,9 @@ docker run -p 3100:3100 -d grafana/loki:latest -config.file=/etc/loki/local-conf
 </ul>
 <h3>Querying (LogQL)</h3>
 <ul>
-<li>Filter with `|=`, `|~`, `|json`, `|logfmt`</li>
-<li>Aggregate with range functions (`rate`, `count_over_time`)</li>
-<li>Use `{app=&quot;api&quot;} |= &quot;error&quot; | json`</li>
+<li>Filter with <code>|=</code>, <code>|~</code>, <code>|json</code>, <code>|logfmt</code></li>
+<li>Aggregate with range functions (<code>rate</code>, <code>count_over_time</code>)</li>
+<li>Use <code>{app=&quot;api&quot;} |= &quot;error&quot; | json</code></li>
 <li>Combine with PromQL metrics for correlation</li>
 </ul>
 <h3>Operations</h3>
@@ -117,7 +117,7 @@ docker run -p 3100:3100 -d grafana/loki:latest -config.file=/etc/loki/local-conf
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code>docker run -p 3100:3100 -d grafana/loki:latest -config.file=/etc/loki/local-config.yaml
-# agent: promtail / alloy</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# agent: promtail / alloy</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code># Promtail config
 scrape_configs:
@@ -126,31 +126,35 @@ scrape_configs:
       - targets: [localhost]
         labels:
           job: app
-          __path__: /var/log/app/*.log</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+          __path__: /var/log/app/*.log</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Filter and count errors per minute
-sum(rate({job=&quot;app&quot;} |= &quot;error&quot; [1m])) by (level)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+sum(rate({job=&quot;app&quot;} |= &quot;error&quot; [1m])) by (level)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Parse JSON and filter by field
-{job=&quot;api&quot;} | json | level=&quot;error&quot; | message=~&quot;timeout.*&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+{job=&quot;api&quot;} | json | level=&quot;error&quot; | message=~&quot;timeout.*&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Loki limits
 limits_config:
   retention_period: 720h
   max_query_lookback: 720h
-  ingestion_rate_mb: 8</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  ingestion_rate_mb: 8</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Deploy Loki (single binary or HA).</p>
-<p class='ordered'>2. Configure Promtail/Alloy to ship logs.</p>
-<p class='ordered'>3. Set low-cardinality labels.</p>
-<p class='ordered'>4. Add structured parsing pipelines.</p>
-<p class='ordered'>5. Write LogQL queries for debugging and dashboards.</p>
-<p class='ordered'>6. Add log-based alerts.</p>
-<p class='ordered'>7. Set retention and limits.</p>
-<p class='ordered'>8. Correlate logs with metrics in Grafana.</p>
+<ol>
+<li>Deploy Loki (single binary or HA).</li>
+<li>Configure Promtail/Alloy to ship logs.</li>
+<li>Set low-cardinality labels.</li>
+<li>Add structured parsing pipelines.</li>
+<li>Write LogQL queries for debugging and dashboards.</li>
+<li>Add log-based alerts.</li>
+<li>Set retention and limits.</li>
+<li>Correlate logs with metrics in Grafana.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. Logs appear in Loki within expected latency</p>
-<p class='ordered'>2. LogQL returns correct filtered results</p>
-<p class='ordered'>3. Label cardinality stays low</p>
-<p class='ordered'>4. Retention enforces the policy</p>
-<p class='ordered'>5. Dashboards render logs with metrics</p>
+<ol>
+<li>Logs appear in Loki within expected latency</li>
+<li>LogQL returns correct filtered results</li>
+<li>Label cardinality stays low</li>
+<li>Retention enforces the policy</li>
+<li>Dashboards render logs with metrics</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>No logs: check Promtail targets and paths.</li>
@@ -158,11 +162,11 @@ limits_config:
 <li>Slow queries: narrow label sets and time ranges.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Grafana Loki (Локи)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Grafana Loki (Локи)</h1>
 <blockquote>Агрегация и запросы логов через Loki.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code># одиночный бинарь или docker compose с promtail + loki
-docker run -p 3100:3100 -d grafana/loki:latest -config.file=/etc/loki/local-config.yaml</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+docker run -p 3100:3100 -d grafana/loki:latest -config.file=/etc/loki/local-config.yaml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Централизованное хранение и запрос логов</li>
@@ -187,9 +191,9 @@ docker run -p 3100:3100 -d grafana/loki:latest -config.file=/etc/loki/local-conf
 </ul>
 <h3>Запросы (LogQL)</h3>
 <ul>
-<li>Фильтры `|=`, `|~`, `|json`, `|logfmt`</li>
-<li>Агрегации range-функциями (`rate`, `count_over_time`)</li>
-<li>`{app=&quot;api&quot;} |= &quot;error&quot; | json`</li>
+<li>Фильтры <code>|=</code>, <code>|~</code>, <code>|json</code>, <code>|logfmt</code></li>
+<li>Агрегации range-функциями (<code>rate</code>, <code>count_over_time</code>)</li>
+<li><code>{app=&quot;api&quot;} |= &quot;error&quot; | json</code></li>
 <li>Корреляция с PromQL-метриками</li>
 </ul>
 <h3>Операции</h3>
@@ -201,7 +205,7 @@ docker run -p 3100:3100 -d grafana/loki:latest -config.file=/etc/loki/local-conf
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code>docker run -p 3100:3100 -d grafana/loki:latest -config.file=/etc/loki/local-config.yaml
-# агент: promtail / alloy</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# агент: promtail / alloy</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code># Promtail конфиг
 scrape_configs:
@@ -210,31 +214,35 @@ scrape_configs:
       - targets: [localhost]
         labels:
           job: app
-          __path__: /var/log/app/*.log</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+          __path__: /var/log/app/*.log</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Подсчёт ошибок в минуту
-sum(rate({job=&quot;app&quot;} |= &quot;error&quot; [1m])) by (level)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+sum(rate({job=&quot;app&quot;} |= &quot;error&quot; [1m])) by (level)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Парсинг JSON и фильтр по полю
-{job=&quot;api&quot;} | json | level=&quot;error&quot; | message=~&quot;timeout.*&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+{job=&quot;api&quot;} | json | level=&quot;error&quot; | message=~&quot;timeout.*&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Loki лимиты
 limits_config:
   retention_period: 720h
   max_query_lookback: 720h
-  ingestion_rate_mb: 8</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  ingestion_rate_mb: 8</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Задеплойте Loki (single binary или HA).</p>
-<p class='ordered'>2. Настройте Promtail/Alloy для доставки логов.</p>
-<p class='ordered'>3. Задайте low-cardinality labels.</p>
-<p class='ordered'>4. Добавьте pipelines структурированного парсинга.</p>
-<p class='ordered'>5. Пишите LogQL-запросы для отладки и дашбордов.</p>
-<p class='ordered'>6. Добавьте алерты на основе логов.</p>
-<p class='ordered'>7. Задайте retention и лимиты.</p>
-<p class='ordered'>8. Коррелируйте логи с метриками в Grafana.</p>
+<ol>
+<li>Задеплойте Loki (single binary или HA).</li>
+<li>Настройте Promtail/Alloy для доставки логов.</li>
+<li>Задайте low-cardinality labels.</li>
+<li>Добавьте pipelines структурированного парсинга.</li>
+<li>Пишите LogQL-запросы для отладки и дашбордов.</li>
+<li>Добавьте алерты на основе логов.</li>
+<li>Задайте retention и лимиты.</li>
+<li>Коррелируйте логи с метриками в Grafana.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Логи появляются в Loki с ожидаемой задержкой</p>
-<p class='ordered'>2. LogQL возвращает корректные отфильтрованные результаты</p>
-<p class='ordered'>3. Кардинальность labels низкая</p>
-<p class='ordered'>4. Retention соблюдается</p>
-<p class='ordered'>5. Дашборды показывают логи с метриками</p>
+<ol>
+<li>Логи появляются в Loki с ожидаемой задержкой</li>
+<li>LogQL возвращает корректные отфильтрованные результаты</li>
+<li>Кардинальность labels низкая</li>
+<li>Retention соблюдается</li>
+<li>Дашборды показывают логи с метриками</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Нет логов: проверьте targets и пути Promtail.</li>
@@ -245,7 +253,7 @@ limits_config:
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

@@ -377,7 +377,7 @@ class TestSiteGenerator:
         out.mkdir()
         mod.build_roadmaps(out, source_dir=tmp_path)
         page = (out / "roadmaps" / "qa.html").read_text(encoding="utf-8")
-        assert '<span data-slang-body="en">QA</span><span data-slang-body="ru" hidden>QA / SDET</span>' in page
+        assert '<span lang="en" data-slang-body="en">QA</span><span lang="ru" data-slang-body="ru" hidden>QA / SDET</span>' in page
         assert '<span data-slang-body="ru" hidden>Этап 0. Основы</span>' in page
         assert '<ul data-slang-body="ru" hidden>' in page
         assert "классы эквивалентности" in page
@@ -481,7 +481,8 @@ class TestSiteGenerator:
         assert 'id="back-top"' in index
         assert "copyBtn" in index
         assert "card-copy" in index
-        assert "<kbd>/</kbd>" in index
+        assert "<kbd>/</kbd>" not in index
+        assert "<kbd>Esc</kbd>" in index
         skill = (docs / "skills" / "alpha.html").read_text(encoding="utf-8")
         assert 'src="../site.js"' in skill  # shared script, no inline copy
         assert 'data-i18n="quality"' in skill
@@ -719,7 +720,9 @@ class TestPortalTabs:
         docs = _build_site(tmp_path)
         index = (docs / "index.html").read_text(encoding="utf-8")
         assert "TAB_NAMES = ['catalog', 'roadmaps', 'guides', 'stats', 'how', 'install']" in index
-        assert "<kbd>1–6</kbd>" in index
+        assert 'aria-pressed="true"' in index
+        assert "<kbd>1–6</kbd>" not in index
+        assert "<kbd>Esc</kbd>" in index
 
     def test_roadmaps_explorer_embedded_in_index(self, tmp_path: Path):
         docs = _build_site(tmp_path)
@@ -793,3 +796,38 @@ class TestHirePage:
         hire = (docs / "hire.html").read_text(encoding="utf-8")
         assert 'data-i18n="nav_hire"' in hire
         assert 'data-i18n="full_resume"' in hire
+
+
+def test_skill_renderer_keeps_examples_literal_and_formats_reading_aids() -> None:
+    mod = _load_mod()
+    markdown = (
+        "### Read `test_checkout.py`\n**Seven tests** and [pytest](https://docs.pytest.org/).\n"
+        "3. Open the file\n4. Run it\n"
+        "````text\n```\n<b>code</b>\n````\n"
+        "`**not bold** [text](https://example.org)`\n[local](guide.md)"
+    )
+    rendered = mod.render_skill_body(markdown)
+    assert "<h3>Read <code>test_checkout.py</code></h3>" in rendered
+    assert "<strong>Seven tests</strong>" in rendered
+    assert '<a href="https://docs.pytest.org/"' in rendered
+    assert '<ol start="3">\n<li>Open the file</li>\n<li>Run it</li>\n</ol>' in rendered
+    assert "```\n&lt;b&gt;code&lt;/b&gt;</code>" in rendered
+    assert "<code>**not bold** [text](https://example.org)</code>" in rendered
+    assert '[local](guide.md)' in rendered and 'href="guide.md"' not in rendered
+
+
+def test_catalog_copy_is_a_button_outside_the_link(tmp_path: Path) -> None:
+    index = (_build_site(tmp_path) / "index.html").read_text(encoding="utf-8")
+    assert 'class="card-name card-link"' in index
+    assert '</a><span class="card-top-right">' in index
+    assert '<button class="card-copy" type="button"' in index
+    assert 'role="status" aria-live="polite"' in index
+    assert 'set up the SDK from a reviewed revision' in index
+
+
+def test_secondary_skip_link_targets_the_current_page(tmp_path: Path) -> None:
+    docs = _build_site(tmp_path)
+    for route in ("guides.html", "conveyors.html", "roadmaps.html", "hire.html"):
+        page = (docs / route).read_text(encoding="utf-8")
+        assert 'class="skip-link" href="#main-content"' in page
+        assert 'id="main-content" role="main" tabindex="-1"' in page

@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">unity-ecs</h1>
         <p class="skill-page-desc">Build scalable Unity games with Entity Component System (ECS): systems, queries, jobs, burst compilation, and DOTS patterns. Use for high-performance Unity.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>9</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>250</strong></span>
@@ -72,8 +72,8 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="game-physics.html">← game-physics</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Unity ECS</h1>
 <blockquote>Building high-performance Unity games with Entity Component System and DOTS.</blockquote>
 <h2>Quick Start</h2>
@@ -108,7 +108,7 @@ public partial class DamageSystem : SystemBase
             );
         }
     }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Building games with thousands of similar entities (bullets, particles, NPCs)</li>
@@ -121,7 +121,7 @@ public partial class DamageSystem : SystemBase
 <p>Keep components small and focused:</p>
 <div class="codeblock"><pre class="code"><code>public struct MovementSpeed : IComponentData { public float Value; }
 public struct TargetPosition : IComponentData { public float3 Value; }
-public struct DamageOnContact : IComponentData { public float Amount; }</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+public struct DamageOnContact : IComponentData { public float Amount; }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>2. Create Systems (Logic)</h3>
 <p>Systems operate on entities with specific component combinations:</p>
 <div class="codeblock"><pre class="code"><code>public partial class MovementSystem : SystemBase
@@ -138,7 +138,7 @@ public struct DamageOnContact : IComponentData { public float Amount; }</code></
             transform.ValueRW.Position = pos;
         }
     }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>3. Use Jobs for Parallelism</h3>
 <div class="codeblock"><pre class="code"><code>[BurstCompile]
 public partial struct CalculateDamageJob : IJobEntity
@@ -162,7 +162,7 @@ public partial class DamageOverTimeSystem : SystemBase
         };
         job.ScheduleParallel();
     }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>4. Entity Queries</h3>
 <div class="codeblock"><pre class="code"><code>partial class TargetingSystem : SystemBase
 {
@@ -181,7 +181,7 @@ public partial class DamageOverTimeSystem : SystemBase
         var enemies = _enemyQuery.ToEntityArray(Allocator.Temp);
         // Process enemies...
     }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>5. Shared Components (Rendering)</h3>
 <div class="codeblock"><pre class="code"><code>public struct SpriteRenderer : ISharedComponentData
 {
@@ -189,19 +189,19 @@ public partial class DamageOverTimeSystem : SystemBase
     public Material Material;
 }
 
-// Entities with same shared component are grouped together</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+// Entities with same shared component are grouped together</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Best Practices</h2>
 <ul>
-<li>**Keep components small** — single responsibility</li>
-<li>**Avoid managed references** in components (use Entity references)</li>
-<li>**Use Burst** for math-heavy jobs</li>
-<li>**Batch entities** by shared components for rendering</li>
-<li>**Profile with Unity Profiler** — measure before optimizing</li>
+<li><strong>Keep components small</strong> — single responsibility</li>
+<li><strong>Avoid managed references</strong> in components (use Entity references)</li>
+<li><strong>Use Burst</strong> for math-heavy jobs</li>
+<li><strong>Batch entities</strong> by shared components for rendering</li>
+<li><strong>Profile with Unity Profiler</strong> — measure before optimizing</li>
 </ul>
 <h2>Common Pitfalls</h2>
 <ul>
-<li>Forgetting to mark jobs with `[BurstCompile]`</li>
-<li>Using `foreach` instead of `IJobEntity` for large datasets</li>
+<li>Forgetting to mark jobs with <code>[BurstCompile]</code></li>
+<li>Using <code>foreach</code> instead of <code>IJobEntity</code> for large datasets</li>
 <li>Creating too many systems — group related logic</li>
 <li>Not disposing NativeArrays and other native containers</li>
 </ul>
@@ -229,7 +229,7 @@ public partial class DamageOverTimeSystem : SystemBase
         ecb.Playback(SystemAPI.GetSingleton&lt;EntityManager&gt;());
         ecb.Dispose();
     }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>Health and Death</h3>
 <div class="codeblock"><pre class="code"><code>public partial class DeathSystem : SystemBase
 {
@@ -250,7 +250,7 @@ public partial class DamageOverTimeSystem : SystemBase
         ecb.Playback(SystemAPI.GetSingleton&lt;EntityManager&gt;());
         ecb.Dispose();
     }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Validation</h2>
 <div class="codeblock"><pre class="code"><code>[Test]
 public void MovementSystem_UpdatesPosition()
@@ -269,9 +269,9 @@ public void MovementSystem_UpdatesPosition()
 
     var transform = world.EntityManager.GetComponentData&lt;LocalTransform&gt;(entity);
     Assert.Greater(transform.Position.z, 0);
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Unity ECS</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Unity ECS</h1>
 <blockquote>Создание высокопроизводительных игр на Unity с Entity Component System и DOTS.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>using Unity.Entities;
@@ -305,7 +305,7 @@ public partial class DamageSystem : SystemBase
             );
         }
     }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Создание игр с тысячами однотипных сущностей (пули, частицы, NPC)</li>
@@ -318,7 +318,7 @@ public partial class DamageSystem : SystemBase
 <p>Держите компоненты маленькими и сфокусированными:</p>
 <div class="codeblock"><pre class="code"><code>public struct MovementSpeed : IComponentData { public float Value; }
 public struct TargetPosition : IComponentData { public float3 Value; }
-public struct DamageOnContact : IComponentData { public float Amount; }</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+public struct DamageOnContact : IComponentData { public float Amount; }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>2. Создание систем (логика)</h3>
 <p>Системы работают с сущностями, имеющими определённые комбинации компонентов:</p>
 <div class="codeblock"><pre class="code"><code>public partial class MovementSystem : SystemBase
@@ -335,7 +335,7 @@ public struct DamageOnContact : IComponentData { public float Amount; }</code></
             transform.ValueRW.Position = pos;
         }
     }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>3. Использование Jobs для параллелизма</h3>
 <div class="codeblock"><pre class="code"><code>[BurstCompile]
 public partial struct CalculateDamageJob : IJobEntity
@@ -359,7 +359,7 @@ public partial class DamageOverTimeSystem : SystemBase
         };
         job.ScheduleParallel();
     }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>4. Запросы сущностей</h3>
 <div class="codeblock"><pre class="code"><code>partial class TargetingSystem : SystemBase
 {
@@ -378,7 +378,7 @@ public partial class DamageOverTimeSystem : SystemBase
         var enemies = _enemyQuery.ToEntityArray(Allocator.Temp);
         // Обработка врагов...
     }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>5. Общие компоненты (рендеринг)</h3>
 <div class="codeblock"><pre class="code"><code>public struct SpriteRenderer : ISharedComponentData
 {
@@ -386,19 +386,19 @@ public partial class DamageOverTimeSystem : SystemBase
     public Material Material;
 }
 
-// Сущности с одинаковыми общими компонентами группируются вместе</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+// Сущности с одинаковыми общими компонентами группируются вместе</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Лучшие практики</h2>
 <ul>
-<li>**Держите компоненты маленькими** — единственная ответственность</li>
-<li>**Избегайте управляемых ссылок** в компонентах (используйте ссылки Entity)</li>
-<li>**Используйте Burst** для математически тяжёлых jobs</li>
-<li>**Группируйте сущности** по общим компонентам для рендеринга</li>
-<li>**Профилируйте с Unity Profiler** — измеряйте перед оптимизацией</li>
+<li><strong>Держите компоненты маленькими</strong> — единственная ответственность</li>
+<li><strong>Избегайте управляемых ссылок</strong> в компонентах (используйте ссылки Entity)</li>
+<li><strong>Используйте Burst</strong> для математически тяжёлых jobs</li>
+<li><strong>Группируйте сущности</strong> по общим компонентам для рендеринга</li>
+<li><strong>Профилируйте с Unity Profiler</strong> — измеряйте перед оптимизацией</li>
 </ul>
 <h2>Типичные ошибки</h2>
 <ul>
-<li>Забыли пометить job атрибутом `[BurstCompile]`</li>
-<li>Использование `foreach` вместо `IJobEntity` для больших наборов данных</li>
+<li>Забыли пометить job атрибутом <code>[BurstCompile]</code></li>
+<li>Использование <code>foreach</code> вместо <code>IJobEntity</code> для больших наборов данных</li>
 <li>Создание слишком большого количества систем — группируйте связанную логику</li>
 <li>Не освобождают NativeArrays и другие нативные контейнеры</li>
 </ul>
@@ -426,7 +426,7 @@ public partial class DamageOverTimeSystem : SystemBase
         ecb.Playback(SystemAPI.GetSingleton&lt;EntityManager&gt;());
         ecb.Dispose();
     }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h3>Здоровье и смерть</h3>
 <div class="codeblock"><pre class="code"><code>public partial class DeathSystem : SystemBase
 {
@@ -447,7 +447,7 @@ public partial class DamageOverTimeSystem : SystemBase
         ecb.Playback(SystemAPI.GetSingleton&lt;EntityManager&gt;());
         ecb.Dispose();
     }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Валидация</h2>
 <div class="codeblock"><pre class="code"><code>[Test]
 public void MovementSystem_UpdatesPosition()
@@ -466,12 +466,12 @@ public void MovementSystem_UpdatesPosition()
 
     var transform = world.EntityManager.GetComponentData&lt;LocalTransform&gt;(entity);
     Assert.Greater(transform.Position.z, 0);
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div></div>
       <div class="page-nav"><a class="page-nav-link" href="game-physics.html">← game-physics</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

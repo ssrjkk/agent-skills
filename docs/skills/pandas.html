@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">pandas</h1>
         <p class="skill-page-desc">Analyze and transform tabular data with pandas: dataframes, cleaning, aggregation, joins, and time series. Use for any data analysis or ETL task.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>105</strong></span>
@@ -72,13 +72,13 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="elasticsearch.html">← elasticsearch</a><a class="page-nav-link" href="sql-querying.html">sql-querying →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Pandas</h1>
 <blockquote>Analyzing and transforming tabular data with pandas.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>pip install pandas
-python -c &quot;import pandas as pd; print(pd.read_csv(&#x27;data.csv&#x27;).head())&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+python -c &quot;import pandas as pd; print(pd.read_csv(&#x27;data.csv&#x27;).head())&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Cleaning and reshaping tabular datasets</li>
@@ -89,77 +89,81 @@ python -c &quot;import pandas as pd; print(pd.read_csv(&#x27;data.csv&#x27;).hea
 <h2>Best Practices</h2>
 <h3>Data Loading</h3>
 <ul>
-<li>Specify `dtype`, `parse_dates`, and `usecols` to avoid surprises</li>
-<li>Use `read_parquet`/`read_csv` with explicit schema</li>
-<li>Chunk large files with `chunksize` or use Dask/Polars for scale</li>
+<li>Specify <code>dtype</code>, <code>parse_dates</code>, and <code>usecols</code> to avoid surprises</li>
+<li>Use <code>read_parquet</code>/<code>read_csv</code> with explicit schema</li>
+<li>Chunk large files with <code>chunksize</code> or use Dask/Polars for scale</li>
 <li>Validate shape and nulls right after loading</li>
 </ul>
 <h3>Cleaning</h3>
 <ul>
 <li>Use vectorized ops; avoid row-wise loops</li>
-<li>Handle missing data deliberately (`fillna` vs `dropna`)</li>
+<li>Handle missing data deliberately (<code>fillna</code> vs <code>dropna</code>)</li>
 <li>Normalize types: datetime, categorical, numeric</li>
 <li>Keep an audit trail of transformations</li>
 </ul>
 <h3>Performance</h3>
 <ul>
-<li>Prefer vectorized operations over `.apply`/`.iterrows`</li>
-<li>Use `groupby` aggregations instead of loops</li>
+<li>Prefer vectorized operations over <code>.apply</code>/<code>.iterrows</code></li>
+<li>Use <code>groupby</code> aggregations instead of loops</li>
 <li>Convert object columns to categorical for speed</li>
 <li>Set indexes for joins; avoid merge on object columns</li>
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code>pip install pandas numpy
-# scale: polars, dask, pyarrow</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# scale: polars, dask, pyarrow</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>import pandas as pd
 
 df = pd.read_csv(&quot;sales.csv&quot;, parse_dates=[&quot;date&quot;], dtype={&quot;qty&quot;: &quot;int32&quot;})
 df.info()
-print(df.isna().sum())</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(df.isna().sum())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Cleaning
 df[&quot;price&quot;] = df[&quot;price&quot;].str.replace(&quot;$&quot;, &quot;&quot;).astype(float)
 df = df.dropna(subset=[&quot;order_id&quot;])
 df[&quot;date&quot;] = pd.to_datetime(df[&quot;date&quot;], errors=&quot;coerce&quot;)
-df = df[df[&quot;qty&quot;] &gt; 0]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+df = df[df[&quot;qty&quot;] &gt; 0]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Aggregation
 by_region = (
     df.groupby(&quot;region&quot;, as_index=False)
       .agg(total=(&quot;amount&quot;, &quot;sum&quot;), orders=(&quot;order_id&quot;, &quot;nunique&quot;))
       .sort_values(&quot;total&quot;, ascending=False)
 )
-print(by_region.head())</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(by_region.head())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Time series resampling
 daily = df.set_index(&quot;date&quot;)[&quot;amount&quot;].resample(&quot;D&quot;).sum()
 monthly = daily.resample(&quot;ME&quot;).mean()
-print(monthly.head())</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(monthly.head())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Load data with explicit dtypes and date parsing.</p>
-<p class='ordered'>2. Profile: shape, columns, nulls, and unique counts.</p>
-<p class='ordered'>3. Clean types and missing values deliberately.</p>
-<p class='ordered'>4. Filter and transform with vectorized operations.</p>
-<p class='ordered'>5. Aggregate with `groupby`; reshape with pivot/merge.</p>
-<p class='ordered'>6. For time series, resample and window correctly.</p>
-<p class='ordered'>7. Export with explicit schema (parquet preferred).</p>
-<p class='ordered'>8. Verify outputs against the source invariants.</p>
+<ol>
+<li>Load data with explicit dtypes and date parsing.</li>
+<li>Profile: shape, columns, nulls, and unique counts.</li>
+<li>Clean types and missing values deliberately.</li>
+<li>Filter and transform with vectorized operations.</li>
+<li>Aggregate with <code>groupby</code>; reshape with pivot/merge.</li>
+<li>For time series, resample and window correctly.</li>
+<li>Export with explicit schema (parquet preferred).</li>
+<li>Verify outputs against the source invariants.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. No unexpected nulls or type errors after cleaning</p>
-<p class='ordered'>2. Aggregations match manually computed totals</p>
-<p class='ordered'>3. Joins don&#x27;t multiply rows unexpectedly</p>
-<p class='ordered'>4. Date ranges and resampling are correct</p>
-<p class='ordered'>5. Results reproducible with a fixed seed (if sampling)</p>
+<ol>
+<li>No unexpected nulls or type errors after cleaning</li>
+<li>Aggregations match manually computed totals</li>
+<li>Joins don&#x27;t multiply rows unexpectedly</li>
+<li>Date ranges and resampling are correct</li>
+<li>Results reproducible with a fixed seed (if sampling)</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>MemoryError: use dtypes, chunking, or Polars.</li>
 <li>Wrong joins: check key types and duplicates before merge.</li>
-<li>Slow loops: convert to vectorized or `groupby` operations.</li>
+<li>Slow loops: convert to vectorized or <code>groupby</code> operations.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Pandas (Пандас)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Pandas (Пандас)</h1>
 <blockquote>Анализ и трансформация табличных данных через pandas.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>pip install pandas
-python -c &quot;import pandas as pd; print(pd.read_csv(&#x27;data.csv&#x27;).head())&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+python -c &quot;import pandas as pd; print(pd.read_csv(&#x27;data.csv&#x27;).head())&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Очистка и изменение формы табличных датасетов</li>
@@ -170,76 +174,80 @@ python -c &quot;import pandas as pd; print(pd.read_csv(&#x27;data.csv&#x27;).hea
 <h2>Лучшие практики</h2>
 <h3>Загрузка данных</h3>
 <ul>
-<li>Указывайте `dtype`, `parse_dates` и `usecols`, чтобы избежать сюрпризов</li>
-<li>Используйте `read_parquet`/`read_csv` с явной схемой</li>
-<li>Большие файлы читайте по частям (`chunksize`) или используйте Dask/Polars</li>
+<li>Указывайте <code>dtype</code>, <code>parse_dates</code> и <code>usecols</code>, чтобы избежать сюрпризов</li>
+<li>Используйте <code>read_parquet</code>/<code>read_csv</code> с явной схемой</li>
+<li>Большие файлы читайте по частям (<code>chunksize</code>) или используйте Dask/Polars</li>
 <li>Сразу после загрузки проверяйте форму и nulls</li>
 </ul>
 <h3>Очистка</h3>
 <ul>
 <li>Используйте векторизованные операции; избегайте циклов по строкам</li>
-<li>Работайте с пропусками осознанно (`fillna` против `dropna`)</li>
+<li>Работайте с пропусками осознанно (<code>fillna</code> против <code>dropna</code>)</li>
 <li>Нормализуйте типы: datetime, categorical, numeric</li>
 <li>Держите трейс трансформаций</li>
 </ul>
 <h3>Производительность</h3>
 <ul>
-<li>Предпочитайте векторизацию вместо `.apply`/`.iterrows`</li>
-<li>Агрегируйте через `groupby`, а не циклы</li>
+<li>Предпочитайте векторизацию вместо <code>.apply</code>/<code>.iterrows</code></li>
+<li>Агрегируйте через <code>groupby</code>, а не циклы</li>
 <li>Конвертируйте object-колонки в categorical для скорости</li>
 <li>Ставьте индексы для joins; избегайте merge по object-колонкам</li>
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code>pip install pandas numpy
-# масштаб: polars, dask, pyarrow</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# масштаб: polars, dask, pyarrow</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>import pandas as pd
 
 df = pd.read_csv(&quot;sales.csv&quot;, parse_dates=[&quot;date&quot;], dtype={&quot;qty&quot;: &quot;int32&quot;})
 df.info()
-print(df.isna().sum())</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(df.isna().sum())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Очистка
 df[&quot;price&quot;] = df[&quot;price&quot;].str.replace(&quot;$&quot;, &quot;&quot;).astype(float)
 df = df.dropna(subset=[&quot;order_id&quot;])
 df[&quot;date&quot;] = pd.to_datetime(df[&quot;date&quot;], errors=&quot;coerce&quot;)
-df = df[df[&quot;qty&quot;] &gt; 0]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+df = df[df[&quot;qty&quot;] &gt; 0]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Агрегация
 by_region = (
     df.groupby(&quot;region&quot;, as_index=False)
       .agg(total=(&quot;amount&quot;, &quot;sum&quot;), orders=(&quot;order_id&quot;, &quot;nunique&quot;))
       .sort_values(&quot;total&quot;, ascending=False)
 )
-print(by_region.head())</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(by_region.head())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Ресемплинг временных рядов
 daily = df.set_index(&quot;date&quot;)[&quot;amount&quot;].resample(&quot;D&quot;).sum()
 monthly = daily.resample(&quot;ME&quot;).mean()
-print(monthly.head())</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(monthly.head())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Загрузите данные с явными dtypes и парсингом дат.</p>
-<p class='ordered'>2. Профилируйте: форма, колонки, nulls, уникальные значения.</p>
-<p class='ordered'>3. Очистите типы и пропуски осознанно.</p>
-<p class='ordered'>4. Фильтруйте и трансформируйте векторизованно.</p>
-<p class='ordered'>5. Агрегируйте через `groupby`; изменяйте форму через pivot/merge.</p>
-<p class='ordered'>6. Для временных рядов корректно ресемплируйте и сдвигайте окна.</p>
-<p class='ordered'>7. Экспортируйте с явной схемой (лучше parquet).</p>
-<p class='ordered'>8. Сверяйте выводы с инвариантами источника.</p>
+<ol>
+<li>Загрузите данные с явными dtypes и парсингом дат.</li>
+<li>Профилируйте: форма, колонки, nulls, уникальные значения.</li>
+<li>Очистите типы и пропуски осознанно.</li>
+<li>Фильтруйте и трансформируйте векторизованно.</li>
+<li>Агрегируйте через <code>groupby</code>; изменяйте форму через pivot/merge.</li>
+<li>Для временных рядов корректно ресемплируйте и сдвигайте окна.</li>
+<li>Экспортируйте с явной схемой (лучше parquet).</li>
+<li>Сверяйте выводы с инвариантами источника.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Нет неожиданных nulls или ошибок типов после очистки</p>
-<p class='ordered'>2. Агрегации совпадают с ручным подсчётом</p>
-<p class='ordered'>3. Joins не умножают строки неожиданно</p>
-<p class='ordered'>4. Диапазоны дат и ресемплинг корректны</p>
-<p class='ordered'>5. Результаты воспроизводимы с фиксированным seed (при сэмплинге)</p>
+<ol>
+<li>Нет неожиданных nulls или ошибок типов после очистки</li>
+<li>Агрегации совпадают с ручным подсчётом</li>
+<li>Joins не умножают строки неожиданно</li>
+<li>Диапазоны дат и ресемплинг корректны</li>
+<li>Результаты воспроизводимы с фиксированным seed (при сэмплинге)</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>MemoryError: используйте dtypes, чанки или Polars.</li>
 <li>Неверные joins: проверяйте типы ключей и дубликаты до merge.</li>
-<li>Медленные циклы: переводите в векторизованные или `groupby` операции.</li>
+<li>Медленные циклы: переводите в векторизованные или <code>groupby</code> операции.</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="elasticsearch.html">← elasticsearch</a><a class="page-nav-link" href="sql-querying.html">sql-querying →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

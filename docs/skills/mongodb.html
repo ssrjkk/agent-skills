@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">mongodb</h1>
         <p class="skill-page-desc">Design and operate MongoDB: document modeling, queries, indexes, aggregation, replication, and sharding. Use for flexible NoSQL data.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>116</strong></span>
@@ -72,15 +72,15 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="clickhouse.html">← clickhouse</a><a class="page-nav-link" href="mysql.html">mysql →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>MongoDB</h1>
 <blockquote>Designing and operating flexible document databases with MongoDB.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>docker run --name mongo -p 27017:27017 -d mongo:8
 mongosh
 use app
-db.users.insertOne({ name: &quot;Alice&quot;, role: &quot;admin&quot; })</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+db.users.insertOne({ name: &quot;Alice&quot;, role: &quot;admin&quot; })</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Flexible or evolving document schemas</li>
@@ -94,33 +94,33 @@ db.users.insertOne({ name: &quot;Alice&quot;, role: &quot;admin&quot; })</code><
 <li>Embed data read together; reference rarely-changed data</li>
 <li>Avoid unbounded arrays (prefer separate collections)</li>
 <li>Design for access patterns, not normalization</li>
-<li>Use `_id` or a unique index as the primary key</li>
+<li>Use <code>_id</code> or a unique index as the primary key</li>
 </ul>
 <h3>Queries &amp; Indexes</h3>
 <ul>
 <li>Create indexes matching filter/sort patterns</li>
 <li>Use compound indexes with correct field order</li>
 <li>Prefer equality filters before range filters</li>
-<li>Monitor with `explain(&quot;executionStats&quot;)`</li>
+<li>Monitor with <code>explain(&quot;executionStats&quot;)</code></li>
 </ul>
 <h3>Aggregation</h3>
 <ul>
 <li>Use the aggregation pipeline for complex transforms</li>
 <li>Match/filter early, then group/project</li>
-<li>`$lookup` sparingly; prefer embedded data</li>
+<li><code>$lookup</code> sparingly; prefer embedded data</li>
 <li>Cap stages and memory per pipeline</li>
 </ul>
 <h3>Operations</h3>
 <ul>
 <li>Use replica sets for HA; shard for scale</li>
-<li>Set `writeConcern` and `readPreference` deliberately</li>
+<li>Set <code>writeConcern</code> and <code>readPreference</code> deliberately</li>
 <li>Enable auth and TLS; never expose without auth</li>
 <li>Back up with mongodump or Atlas cloud backup</li>
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code>docker run --name mongo -p 27017:27017 -d mongo:8
 # Python driver
-pip install pymongo</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+pip install pymongo</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>from pymongo import MongoClient
 
@@ -130,11 +130,11 @@ users = db.users
 
 # Create with unique index
 users.create_index(&quot;email&quot;, unique=True)
-users.insert_one({&quot;name&quot;: &quot;Alice&quot;, &quot;email&quot;: &quot;alice@example.com&quot;, &quot;role&quot;: &quot;admin&quot;})</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+users.insert_one({&quot;name&quot;: &quot;Alice&quot;, &quot;email&quot;: &quot;alice@example.com&quot;, &quot;role&quot;: &quot;admin&quot;})</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Query with filter and sort
 result = users.find({&quot;role&quot;: &quot;admin&quot;}).sort(&quot;created_at&quot;, -1).limit(10)
 for user in result:
-    print(user[&quot;name&quot;])</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    print(user[&quot;name&quot;])</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Aggregation pipeline
 pipeline = [
     {&quot;$match&quot;: {&quot;status&quot;: &quot;paid&quot;}},
@@ -142,24 +142,28 @@ pipeline = [
     {&quot;$sort&quot;: {&quot;total&quot;: -1}},
 ]
 for row in db.orders.aggregate(pipeline):
-    print(row)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    print(row)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>// mongosh: explain to verify index use
-db.users.find({ email: &quot;alice@example.com&quot; }).explain(&quot;executionStats&quot;);</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+db.users.find({ email: &quot;alice@example.com&quot; }).explain(&quot;executionStats&quot;);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Model documents around your read access patterns.</p>
-<p class='ordered'>2. Decide embed vs reference for each relation.</p>
-<p class='ordered'>3. Create indexes for the hot queries.</p>
-<p class='ordered'>4. Write queries and aggregation pipelines.</p>
-<p class='ordered'>5. Verify with `explain()` that indexes are used.</p>
-<p class='ordered'>6. Set up a replica set for production.</p>
-<p class='ordered'>7. Enable auth and TLS; restrict network exposure.</p>
-<p class='ordered'>8. Configure backups and monitor metrics.</p>
+<ol>
+<li>Model documents around your read access patterns.</li>
+<li>Decide embed vs reference for each relation.</li>
+<li>Create indexes for the hot queries.</li>
+<li>Write queries and aggregation pipelines.</li>
+<li>Verify with <code>explain()</code> that indexes are used.</li>
+<li>Set up a replica set for production.</li>
+<li>Enable auth and TLS; restrict network exposure.</li>
+<li>Configure backups and monitor metrics.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. Hot queries use indexes (explain shows IXSCAN)</p>
-<p class='ordered'>2. Document model matches the access patterns</p>
-<p class='ordered'>3. Aggregation results are correct</p>
-<p class='ordered'>4. Replica set has a healthy primary</p>
-<p class='ordered'>5. Backup/restore tested in staging</p>
+<ol>
+<li>Hot queries use indexes (explain shows IXSCAN)</li>
+<li>Document model matches the access patterns</li>
+<li>Aggregation results are correct</li>
+<li>Replica set has a healthy primary</li>
+<li>Backup/restore tested in staging</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>Slow queries: add/compound indexes; check sort order.</li>
@@ -167,13 +171,13 @@ db.users.find({ email: &quot;alice@example.com&quot; }).explain(&quot;executionS
 <li>Connection drops: use connection pooling and retry writes.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>MongoDB (МонгоДБ)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>MongoDB (МонгоДБ)</h1>
 <blockquote>Проектирование и эксплуатация гибких документных баз на MongoDB.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>docker run --name mongo -p 27017:27017 -d mongo:8
 mongosh
 use app
-db.users.insertOne({ name: &quot;Alice&quot;, role: &quot;admin&quot; })</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+db.users.insertOne({ name: &quot;Alice&quot;, role: &quot;admin&quot; })</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Гибкие или эволюционирующие схемы документов</li>
@@ -187,33 +191,33 @@ db.users.insertOne({ name: &quot;Alice&quot;, role: &quot;admin&quot; })</code><
 <li>Встраивайте данные, читаемые вместе; ссылки — на редко меняющиеся</li>
 <li>Избегайте неограниченных массивов (лучше отдельные коллекции)</li>
 <li>Проектируйте под паттерны доступа, а не нормализацию</li>
-<li>`_id` или уникальный индекс — как первичный ключ</li>
+<li><code>_id</code> или уникальный индекс — как первичный ключ</li>
 </ul>
 <h3>Запросы и индексы</h3>
 <ul>
 <li>Индексы под паттерны фильтрации/сортировки</li>
 <li>Составные индексы с корректным порядком полей</li>
 <li>Сначала фильтры равенства, затем диапазоны</li>
-<li>Мониторьте через `explain(&quot;executionStats&quot;)`</li>
+<li>Мониторьте через <code>explain(&quot;executionStats&quot;)</code></li>
 </ul>
 <h3>Агрегация</h3>
 <ul>
 <li>Сложные трансформации — через aggregation pipeline</li>
 <li>Match/filter рано, затем group/project</li>
-<li>`$lookup` экономно; предпочитайте встроенные данные</li>
+<li><code>$lookup</code> экономно; предпочитайте встроенные данные</li>
 <li>Лимитируйте стадии и память на пайплайн</li>
 </ul>
 <h3>Операции</h3>
 <ul>
 <li>Для HA — replica sets; для масштаба — шардинг</li>
-<li>Осознанно задавайте `writeConcern` и `readPreference`</li>
+<li>Осознанно задавайте <code>writeConcern</code> и <code>readPreference</code></li>
 <li>Включайте auth и TLS; не выставляйте без auth</li>
 <li>Бэкапы через mongodump или Atlas cloud backup</li>
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code>docker run --name mongo -p 27017:27017 -d mongo:8
 # Python драйвер
-pip install pymongo</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+pip install pymongo</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>from pymongo import MongoClient
 
@@ -223,11 +227,11 @@ users = db.users
 
 # Создание с уникальным индексом
 users.create_index(&quot;email&quot;, unique=True)
-users.insert_one({&quot;name&quot;: &quot;Alice&quot;, &quot;email&quot;: &quot;alice@example.com&quot;, &quot;role&quot;: &quot;admin&quot;})</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+users.insert_one({&quot;name&quot;: &quot;Alice&quot;, &quot;email&quot;: &quot;alice@example.com&quot;, &quot;role&quot;: &quot;admin&quot;})</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Запрос с фильтром и сортировкой
 result = users.find({&quot;role&quot;: &quot;admin&quot;}).sort(&quot;created_at&quot;, -1).limit(10)
 for user in result:
-    print(user[&quot;name&quot;])</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    print(user[&quot;name&quot;])</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Aggregation pipeline
 pipeline = [
     {&quot;$match&quot;: {&quot;status&quot;: &quot;paid&quot;}},
@@ -235,24 +239,28 @@ pipeline = [
     {&quot;$sort&quot;: {&quot;total&quot;: -1}},
 ]
 for row in db.orders.aggregate(pipeline):
-    print(row)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    print(row)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>// mongosh: explain для проверки использования индекса
-db.users.find({ email: &quot;alice@example.com&quot; }).explain(&quot;executionStats&quot;);</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+db.users.find({ email: &quot;alice@example.com&quot; }).explain(&quot;executionStats&quot;);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Смоделируйте документы под паттерны чтения.</p>
-<p class='ordered'>2. Решите embed vs reference для каждой связи.</p>
-<p class='ordered'>3. Создайте индексы под горячие запросы.</p>
-<p class='ordered'>4. Напишите запросы и aggregation pipelines.</p>
-<p class='ordered'>5. Проверьте `explain()`, что индексы используются.</p>
-<p class='ordered'>6. Для прода — replica set.</p>
-<p class='ordered'>7. Включите auth и TLS; ограничьте сетевой доступ.</p>
-<p class='ordered'>8. Настройте бэкапы и мониторинг метрик.</p>
+<ol>
+<li>Смоделируйте документы под паттерны чтения.</li>
+<li>Решите embed vs reference для каждой связи.</li>
+<li>Создайте индексы под горячие запросы.</li>
+<li>Напишите запросы и aggregation pipelines.</li>
+<li>Проверьте <code>explain()</code>, что индексы используются.</li>
+<li>Для прода — replica set.</li>
+<li>Включите auth и TLS; ограничьте сетевой доступ.</li>
+<li>Настройте бэкапы и мониторинг метрик.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Горячие запросы используют индексы (explain показывает IXSCAN)</p>
-<p class='ordered'>2. Модель документов соответствует паттернам доступа</p>
-<p class='ordered'>3. Результаты агрегаций корректны</p>
-<p class='ordered'>4. В replica set здоровый primary</p>
-<p class='ordered'>5. Бэкап/восстановление протестированы на стейджинге</p>
+<ol>
+<li>Горячие запросы используют индексы (explain показывает IXSCAN)</li>
+<li>Модель документов соответствует паттернам доступа</li>
+<li>Результаты агрегаций корректны</li>
+<li>В replica set здоровый primary</li>
+<li>Бэкап/восстановление протестированы на стейджинге</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Медленные запросы: добавьте/составьте индексы; проверьте сортировку.</li>
@@ -263,7 +271,7 @@ db.users.find({ email: &quot;alice@example.com&quot; }).explain(&quot;executionS
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">bun-runtime</h1>
         <p class="skill-page-desc">Run JavaScript/TypeScript with Bun: fast installs and builds, hot reload, built-in SQLite, fetch, and WebSocket. Use for all-in-one JS tooling.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>145</strong></span>
@@ -72,8 +72,8 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="astro.html">← astro</a><a class="page-nav-link" href="catalog-photo-mapper.html">catalog-photo-mapper →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Bun Runtime</h1>
 <blockquote>Build and run JavaScript/TypeScript applications with Bun — the all-in-one toolkit.</blockquote>
 <h2>Quick Start</h2>
@@ -99,7 +99,7 @@ bun run build
 bun test
 
 # Bun&#x27;s built-in bundler
-bun build ./src/index.ts --outdir=./dist</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+bun build ./src/index.ts --outdir=./dist</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>// bun自带 features
 
 // Fetch API (built-in, no polyfill needed)
@@ -132,7 +132,7 @@ Bun.serve({
       ws.send(`Echo: ${message}`);
     }
   }
-});</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Key Concepts</h2>
 <p>Bun is a JavaScript runtime, bundler, test runner, and package manager in one. Uses JavaScriptCore (not V8), starts faster than Node.js, and is fully compatible with Node.js APIs.</p>
 <h2>When to Use</h2>
@@ -143,12 +143,14 @@ Bun.serve({
 <li>Projects wanting built-in SQLite, fetch, and WebSocket support</li>
 </ul>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Install: run the one-line installer (`irm bun.sh/install.ps1 | iex` on Windows) and verify `bun --version`.</p>
-<p class='ordered'>2. Scaffold: `bun init` creates `package.json`, `tsconfig.json`, and entry `index.ts`.</p>
-<p class='ordered'>3. Write code natively: use built-in `fetch`, `Bun.file`, `bun:sqlite`, and `Bun.serve` — no polyfills, no framework.</p>
-<p class='ordered'>4. Manage deps fast: `bun install`; install exact versions with `bun add &lt;pkg&gt;@&lt;version&gt;`.</p>
-<p class='ordered'>5. Run and test: `bun run dev` (watch mode), `bun test` (Jest-compatible API), debug with `bun --inspect`.</p>
-<p class='ordered'>6. Bundle and ship: `bun build ./src/index.ts --outdir=./dist --minify --target=bun` for a deployment artifact.</p>
+<ol>
+<li>Install: run the one-line installer (<code>irm bun.sh/install.ps1 | iex</code> on Windows) and verify <code>bun --version</code>.</li>
+<li>Scaffold: <code>bun init</code> creates <code>package.json</code>, <code>tsconfig.json</code>, and entry <code>index.ts</code>.</li>
+<li>Write code natively: use built-in <code>fetch</code>, <code>Bun.file</code>, <code>bun:sqlite</code>, and <code>Bun.serve</code> — no polyfills, no framework.</li>
+<li>Manage deps fast: <code>bun install</code>; install exact versions with <code>bun add &lt;pkg&gt;@&lt;version&gt;</code>.</li>
+<li>Run and test: <code>bun run dev</code> (watch mode), <code>bun test</code> (Jest-compatible API), debug with <code>bun --inspect</code>.</li>
+<li>Bundle and ship: <code>bun build ./src/index.ts --outdir=./dist --minify --target=bun</code> for a deployment artifact.</li>
+</ol>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>// REST API with built-in SQLite and typed routes
 import { Database } from &quot;bun:sqlite&quot;;
@@ -170,17 +172,17 @@ Bun.serve({
     }
     return Response.json({ error: &quot;not found&quot; }, { status: 404 });
   },
-});</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Serve the built SPA/SSR artifact and run tests
 bun run --watch src/index.ts
 bun test
-bun build src/index.ts --outdir=dist --minify --target=bun &amp;&amp; bun dist/index.js</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+bun build src/index.ts --outdir=dist --minify --target=bun &amp;&amp; bun dist/index.js</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Best Practices</h2>
 <ul>
 <li>Use Bun for fast JS/TS runtimes, bundling, and tests.</li>
-<li>Prefer `bun install` for lockfile speed and compatibility.</li>
-<li>Use `bun test` for built-in test runner with coverage.</li>
-<li>Leverage `Bun.serve` for high-throughput HTTP.</li>
+<li>Prefer <code>bun install</code> for lockfile speed and compatibility.</li>
+<li>Use <code>bun test</code> for built-in test runner with coverage.</li>
+<li>Leverage <code>Bun.serve</code> for high-throughput HTTP.</li>
 <li>Keep dependencies minimal; Bun has many built-ins.</li>
 <li>Pin the Bun version in CI for reproducibility.</li>
 </ul>
@@ -189,15 +191,17 @@ bun build src/index.ts --outdir=dist --minify --target=bun &amp;&amp; bun dist/i
 <li>Install conflicts: clear node_modules and regenerate lockfile.</li>
 <li>Native bindings: match Bun version with the package.</li>
 <li>Runtime differences: check the Bun version in CI vs local.</li>
-<li>Slow cold start: use `--smol` or tweak the runtime flags.</li>
+<li>Slow cold start: use <code>--smol</code> or tweak the runtime flags.</li>
 </ul>
 <h2>Validation</h2>
-<p class='ordered'>1. `bun --version` shows installed version</p>
-<p class='ordered'>2. `bun run` executes TypeScript without compilation step</p>
-<p class='ordered'>3. `bun install` is faster than npm/pnpm on the same project</p>
-<p class='ordered'>4. `bun test` runs existing Jest/Vitest test suites</p>
+<ol>
+<li><code>bun --version</code> shows installed version</li>
+<li><code>bun run</code> executes TypeScript without compilation step</li>
+<li><code>bun install</code> is faster than npm/pnpm on the same project</li>
+<li><code>bun test</code> runs existing Jest/Vitest test suites</li>
+</ol>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Bun Runtime</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Bun Runtime</h1>
 <blockquote>Создавайте и запускайте JavaScript/TypeScript-приложения на Bun — универсальном тулките.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code># Установка Bun
@@ -222,7 +226,7 @@ bun run build
 bun test
 
 # Встроенный бандлер
-bun build ./src/index.ts --outdir=./dist</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+bun build ./src/index.ts --outdir=./dist</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>// Встроенные возможности Bun
 
 // Fetch API (встроенный, полифилл не нужен)
@@ -255,7 +259,7 @@ Bun.serve({
       ws.send(`Echo: ${message}`);
     }
   }
-});</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Ключевые концепции</h2>
 <p>Bun — это runtime, бандлер, тест-раннер и пакетный менеджер в одном. Использует JavaScriptCore (не V8), стартует быстрее Node.js и полностью совместим с Node.js API.</p>
 <h2>Когда использовать</h2>
@@ -266,12 +270,14 @@ Bun.serve({
 <li>Проекты, которым нужны встроенные SQLite, fetch и WebSocket</li>
 </ul>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Установите: однострочный инсталлятор (`irm bun.sh/install.ps1 | iex` на Windows) и проверьте `bun --version`.</p>
-<p class='ordered'>2. Скаффолд: `bun init` создаёт `package.json`, `tsconfig.json` и entry `index.ts`.</p>
-<p class='ordered'>3. Пишите код нативно: встроенные `fetch`, `Bun.file`, `bun:sqlite` и `Bun.serve` — без полифиллов и фреймворков.</p>
-<p class='ordered'>4. Быстрое управление зависимостями: `bun install`; точные версии через `bun add &lt;pkg&gt;@&lt;version&gt;`.</p>
-<p class='ordered'>5. Запуск и тесты: `bun run dev` (watch mode), `bun test` (Jest-совместимый API), отладка через `bun --inspect`.</p>
-<p class='ordered'>6. Сборка и релиз: `bun build ./src/index.ts --outdir=./dist --minify --target=bun` для деплой-артефакта.</p>
+<ol>
+<li>Установите: однострочный инсталлятор (<code>irm bun.sh/install.ps1 | iex</code> на Windows) и проверьте <code>bun --version</code>.</li>
+<li>Скаффолд: <code>bun init</code> создаёт <code>package.json</code>, <code>tsconfig.json</code> и entry <code>index.ts</code>.</li>
+<li>Пишите код нативно: встроенные <code>fetch</code>, <code>Bun.file</code>, <code>bun:sqlite</code> и <code>Bun.serve</code> — без полифиллов и фреймворков.</li>
+<li>Быстрое управление зависимостями: <code>bun install</code>; точные версии через <code>bun add &lt;pkg&gt;@&lt;version&gt;</code>.</li>
+<li>Запуск и тесты: <code>bun run dev</code> (watch mode), <code>bun test</code> (Jest-совместимый API), отладка через <code>bun --inspect</code>.</li>
+<li>Сборка и релиз: <code>bun build ./src/index.ts --outdir=./dist --minify --target=bun</code> для деплой-артефакта.</li>
+</ol>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>// REST API со встроенным SQLite и типизированными маршрутами
 import { Database } from &quot;bun:sqlite&quot;;
@@ -293,17 +299,17 @@ Bun.serve({
     }
     return Response.json({ error: &quot;not found&quot; }, { status: 404 });
   },
-});</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Запуск собранного артефакта и тесты
 bun run --watch src/index.ts
 bun test
-bun build src/index.ts --outdir=dist --minify --target=bun &amp;&amp; bun dist/index.js</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+bun build src/index.ts --outdir=dist --minify --target=bun &amp;&amp; bun dist/index.js</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Лучшие практики</h2>
 <ul>
 <li>Bun для быстрых JS/TS рантаймов, бандлинга и тестов.</li>
-<li>`bun install` для скорости локфайла и совместимости.</li>
-<li>`bun test` — встроенный тест-раннер с покрытием.</li>
-<li>`Bun.serve` для высокопропускного HTTP.</li>
+<li><code>bun install</code> для скорости локфайла и совместимости.</li>
+<li><code>bun test</code> — встроенный тест-раннер с покрытием.</li>
+<li><code>Bun.serve</code> для высокопропускного HTTP.</li>
 <li>Минимум зависимостей; у Bun много встроенного.</li>
 <li>Фиксируйте версию Bun в CI для воспроизводимости.</li>
 </ul>
@@ -312,18 +318,20 @@ bun build src/index.ts --outdir=dist --minify --target=bun &amp;&amp; bun dist/i
 <li>Конфликты установки: очистите node_modules и перегенерируйте локфайл.</li>
 <li>Нативные биндинги: сведите версию Bun с пакетом.</li>
 <li>Различия рантайма: версия Bun в CI против локальной.</li>
-<li>Медленный cold start: `--smol` или твик флагов рантайма.</li>
+<li>Медленный cold start: <code>--smol</code> или твик флагов рантайма.</li>
 </ul>
 <h2>Валидация</h2>
-<p class='ordered'>1. `bun --version` показывает установленную версию</p>
-<p class='ordered'>2. `bun run` выполняет TypeScript без шага компиляции</p>
-<p class='ordered'>3. `bun install` быстрее npm/pnpm на том же проекте</p>
-<p class='ordered'>4. `bun test` прогоняет существующие Jest/Vitest наборы</p></div>
+<ol>
+<li><code>bun --version</code> показывает установленную версию</li>
+<li><code>bun run</code> выполняет TypeScript без шага компиляции</li>
+<li><code>bun install</code> быстрее npm/pnpm на том же проекте</li>
+<li><code>bun test</code> прогоняет существующие Jest/Vitest наборы</li>
+</ol></div>
       <div class="page-nav"><a class="page-nav-link" href="astro.html">← astro</a><a class="page-nav-link" href="catalog-photo-mapper.html">catalog-photo-mapper →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

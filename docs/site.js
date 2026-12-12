@@ -2,8 +2,8 @@
    Hand-edited in assets/site.js; build_docs.py copies it to docs/site.js.
    Page-specific code (search, tabs, roadmaps data) stays inline per page. */
   var I18N = {
-    en: {matrix_menu:"Menu",matrix_kicker:"Field manual for coding agents",matrix_console:"Skill terminal",matrix_find:"Find a skill",matrix_placeholder:"e.g. pytest, docker, RAG",matrix_go:"Search",matrix_first:"Try a tested lesson",matrix_models:"Model compatibility",matrix_sdk:"SDK install",learn_start:"Start learning →",learn_library:"Learning library",learn_explore:"Explore",skip:"Skip to catalog",nav_catalog:"Catalog",nav_roadmaps:"Roadmaps",nav_guides:"Guides",nav_conveyors:"Conveyors",nav_hire:"Hire me",docs_results:"Docs & maps",nav_stats:"Stats",nav_how:"How it works",soon:"soon",back_top:"Back to top",copied:"Copied: ",copy:"copy",copy_path:"copy path",view_source:"view source",models:"Model families (metadata):",provider_models:"Selected provider models:",model_guide:"Compatibility notes ↗",quality:"Quality",blocks:"Code blocks",sections:"Sections",lines:"Lines",ru_tr:"RU translation",back_catalog:"← Back to catalog",back_roadmaps:"← All roadmaps",back_guides:"← All guides",open_map:"Open full map →",rel_skills:"Related skills →",src:"Source:",words_n:"~{n} words",full_resume:"Full resume →",hire_cta:"Hire me →",copied_btn:"✓ copied",hero_sub:"Give your coding agent a playbook. Find bilingual instructions you can read, reuse or practice in the Academy.",how_t:"How it works",how_s:"— 3 steps, 30 seconds",f1t:"Find",f1d:"Search by task, domain or tag. Every card shows quality, blocks and RU badge.",f2t:"Copy",f2d:"One click copies the skill path or install command for your agent.",f3t:"Ship",f3d:"Paste SKILL.md into context. Validate with agent-skills validate.",inst_t:"Install in one line",inst_s:"— pick your agent",cat_t:"Catalog",cat_s:"— {total} skills, {ru} with RU",search_ph:"Search skills by name, domain, or tag…",guides_search_ph:"Search maps by title or track…",search_aria:"Search skills",sort_domain:"Sort: domain",sort_name:"Sort: name",sort_score:"Sort: quality (high→low)",sort_aria:"Sort skills",empty_t:"No skills match your search.",count_t:"{v} matches · {t} skills",rm_t:"IT Roadmaps",rm_s:"{live} live · {total} soon",rm_d:"Step-by-step maps for every IT direction — frontend to AI. Statuses are live, content drops next.",rm_b:"Open roadmaps →",foot_t:"{n} skills · {d} domains",cat_pages:"Catalog pages",prev_page:"Previous",next_page:"Next",keys:"<kbd>/</kbd> search · <kbd>1–6</kbd> tabs · <kbd>t</kbd> theme · <kbd>Esc</kbd> clear",browse:"Browse skills ↓",st_skills:"Skills",st_ru:"Russian",st_dom:"Domains",st_q:"Quality",stat_t:"Distribution by domain",stat_s:"— click a pill to filter ↓",tab_install:"Install",rm_hd:"One tab per IT direction. Each map lives on its own page and in its own source file (<code>roadmaps/&lt;slug&gt;.json</code>) — drop your maps there and they plug straight in."},
-    ru: {matrix_menu:"Меню",matrix_kicker:"Полевое руководство для ИИ-агентов",matrix_console:"Терминал навыков",matrix_find:"Найти навык",matrix_placeholder:"Например, pytest, docker, RAG",matrix_go:"Поиск",matrix_first:"Проверенный урок",matrix_models:"Совместимость моделей",matrix_sdk:"Установка SDK",learn_start:"Начать обучение →",learn_library:"Учебная библиотека",learn_explore:"Ещё",skip:"К каталогу",nav_catalog:"Каталог",nav_roadmaps:"Роадмапы",nav_guides:"Гайды",nav_conveyors:"Конвейеры",nav_hire:"Найм",docs_results:"Доки и мапы",nav_stats:"Статистика",nav_how:"Как это работает",soon:"скоро",back_top:"Наверх",copied:"Скопировано: ",copy:"копировать",copy_path:"скопировать путь",view_source:"исходник",models:"Семейства моделей (метаданные):",provider_models:"Избранные модели:",model_guide:"О совместимости ↗",quality:"Качество",blocks:"Блоки кода",sections:"Разделы",lines:"Строк",ru_tr:"Перевод RU",back_catalog:"← Назад в каталог",back_roadmaps:"← Все роадмапы",back_guides:"← Все гайды",open_map:"Открыть мапу →",rel_skills:"Смежные скиллы →",src:"Источник:",words_n:"~{n} слов",full_resume:"Полное резюме →",hire_cta:"Найм →",copied_btn:"✓ готово",hero_sub:"Дайте своему агенту инструкцию, а не расплывчатый запрос. Выберите навык на русском или английском и закрепите его на практике в Академии.",how_t:"Как это работает",how_s:"— 3 шага, 30 секунд",f1t:"Найди",f1d:"Ищи по задаче, домену или тегу. На каждой карточке — качество, блоки и бейдж RU.",f2t:"Скопируй",f2d:"Один клик копирует путь к скиллу или команду установки для твоего агента.",f3t:"Зашипь",f3d:"Вставь SKILL.md в контекст. Проверь через agent-skills validate.",inst_t:"Установка в одну строку",inst_s:"— выбери свой агент",cat_t:"Каталог",cat_s:"— {total} скиллов, {ru} с RU",search_ph:"Ищи скиллы по имени, домену или тегу…",guides_search_ph:"Ищи мапы по названию или треку…",search_aria:"Поиск скиллов",sort_domain:"Сорт: домен",sort_name:"Сорт: имя",sort_score:"Сорт: качество (сначала лучшие)",sort_aria:"Сортировка скиллов",empty_t:"Ничего не найдено.",count_t:"Найдено: {v} · Всего навыков: {t}",rm_t:"IT-роадмапы",rm_s:"{live} live · {total} скоро",rm_d:"Пошаговые мапы по каждому IT-направлению — от фронтенда до AI. Статусы живые, контент скоро.",rm_b:"Открыть роадмапы →",foot_t:"{n} скиллов · {d} доменов",cat_pages:"Страницы каталога",prev_page:"Назад",next_page:"Дальше",keys:"<kbd>/</kbd> поиск · <kbd>1–6</kbd> вкладки · <kbd>t</kbd> тема · <kbd>Esc</kbd> очистить",browse:"Смотреть скиллы ↓",st_skills:"Скиллы",st_ru:"На русском",st_dom:"Домены",st_q:"Качество",stat_t:"По доменам",stat_s:"— клик по пилюле фильтрует ↓",tab_install:"Установка",rm_hd:"Одна вкладка — одно направление. Каждая мапа живёт на своей странице и в своём файле (<code>roadmaps/&lt;slug&gt;.json</code>) — клади свои мапы туда, и они подхватятся сами."}
+    en: {section_nav:"Site sections",target_agent:"Target agent",lesson_language:"Lesson language",install_prereq:"First,",install_sdk:"set up the SDK from a reviewed revision",not_copied:"Not copied. Copy the text manually.",copy_manual:"Copy manually",close_dialog:"Close",skip_content:"Skip to content",matrix_menu:"Menu",matrix_kicker:"Field manual for coding agents",matrix_console:"Skill terminal",matrix_find:"Find a skill",matrix_placeholder:"e.g. pytest, docker, RAG",matrix_go:"Search",matrix_first:"Try a tested lesson",matrix_models:"Model compatibility",matrix_sdk:"SDK install",learn_start:"Start learning →",learn_library:"Learning library",learn_explore:"Explore",skip:"Skip to catalog",nav_catalog:"Catalog",nav_roadmaps:"Roadmaps",nav_guides:"Guides",nav_conveyors:"Conveyors",nav_hire:"Hire me",docs_results:"Docs & maps",nav_stats:"Stats",nav_how:"How it works",soon:"soon",back_top:"Back to top",copied:"Copied: ",copy:"copy",copy_path:"copy path",view_source:"view source",models:"Model families (metadata):",provider_models:"Selected provider models:",model_guide:"Compatibility notes ↗",quality:"Structure",blocks:"Code blocks",sections:"Sections",lines:"Lines",ru_tr:"RU translation",back_catalog:"← Back to catalog",back_roadmaps:"← All roadmaps",back_guides:"← All guides",open_map:"Open full map →",rel_skills:"Related skills →",src:"Source:",words_n:"~{n} words",full_resume:"Full resume →",hire_cta:"Hire me →",copied_btn:"✓ copied",hero_sub:"Give your coding agent a playbook. Find bilingual instructions you can read, reuse or practice in the Academy.",how_t:"How it works",how_s:"— 3 steps, 30 seconds",f1t:"Find",f1d:"Search by task, domain or tag. Every card shows an automated structure score, code blocks and language coverage.",f2t:"Copy",f2d:"One click copies the skill path or install command for your agent.",f3t:"Ship",f3d:"Paste SKILL.md into context. Validate with agent-skills validate.",inst_t:"Install a skill",inst_s:"— pick your agent",cat_t:"Catalog",cat_s:"— {total} skills, {ru} with RU",search_ph:"Search skills by name, domain, or tag…",guides_search_ph:"Search maps by title or track…",search_aria:"Search skills",sort_domain:"Sort: domain",sort_name:"Sort: name",sort_score:"Sort: structure (high→low)",sort_aria:"Sort skills",empty_t:"No skills match your search.",count_t:"{v} matches · {t} skills",rm_t:"IT Roadmaps",rm_s:"{live} live · {total} soon",rm_d:"Step-by-step maps for every IT direction — frontend to AI. Statuses are live, content drops next.",rm_b:"Open roadmaps →",foot_t:"{n} skills · {d} domains",cat_pages:"Catalog pages",prev_page:"Previous",next_page:"Next",keys:"In search: <kbd>Esc</kbd> clears the query.",browse:"Browse skills ↓",st_skills:"Skills",st_ru:"Russian",st_dom:"Domains",st_q:"Quality",stat_t:"Distribution by domain",stat_s:"— click a pill to filter ↓",tab_install:"Install",rm_hd:"One tab per IT direction. Each map lives on its own page and in its own source file (<code>roadmaps/&lt;slug&gt;.json</code>) — drop your maps there and they plug straight in."},
+    ru: {section_nav:"Разделы сайта",target_agent:"Выбор агента",lesson_language:"Язык урока",install_prereq:"Сначала",install_sdk:"установите SDK из проверенной версии",not_copied:"Не скопировано. Скопируйте текст вручную.",copy_manual:"Скопировать вручную",close_dialog:"Закрыть",skip_content:"К содержимому",matrix_menu:"Меню",matrix_kicker:"Полевое руководство для ИИ-агентов",matrix_console:"Терминал навыков",matrix_find:"Найти навык",matrix_placeholder:"Например, pytest, docker, RAG",matrix_go:"Поиск",matrix_first:"Проверенный урок",matrix_models:"Совместимость моделей",matrix_sdk:"Установка SDK",learn_start:"Начать обучение →",learn_library:"Учебная библиотека",learn_explore:"Ещё",skip:"К каталогу",nav_catalog:"Каталог",nav_roadmaps:"Роадмапы",nav_guides:"Гайды",nav_conveyors:"Конвейеры",nav_hire:"Найм",docs_results:"Доки и мапы",nav_stats:"Статистика",nav_how:"Как это работает",soon:"скоро",back_top:"Наверх",copied:"Скопировано: ",copy:"копировать",copy_path:"скопировать путь",view_source:"исходник",models:"Семейства моделей (метаданные):",provider_models:"Избранные модели:",model_guide:"О совместимости ↗",quality:"Структура",blocks:"Блоки кода",sections:"Разделы",lines:"Строк",ru_tr:"Перевод RU",back_catalog:"← Назад в каталог",back_roadmaps:"← Все роадмапы",back_guides:"← Все гайды",open_map:"Открыть мапу →",rel_skills:"Смежные скиллы →",src:"Источник:",words_n:"~{n} слов",full_resume:"Полное резюме →",hire_cta:"Найм →",copied_btn:"✓ готово",hero_sub:"Дайте своему агенту инструкцию, а не расплывчатый запрос. Выберите навык на русском или английском и закрепите его на практике в Академии.",how_t:"Как это работает",how_s:"— 3 шага, 30 секунд",f1t:"Найди",f1d:"Ищи по задаче, домену или тегу. На карточке есть автоматическая оценка структуры, блоки кода и язык.",f2t:"Скопируй",f2d:"Один клик копирует путь к скиллу или команду установки для твоего агента.",f3t:"Зашипь",f3d:"Вставь SKILL.md в контекст. Проверь через agent-skills validate.",inst_t:"Установка навыка",inst_s:"— выбери свой агент",cat_t:"Каталог",cat_s:"— {total} скиллов, {ru} с RU",search_ph:"Ищи скиллы по имени, домену или тегу…",guides_search_ph:"Ищи мапы по названию или треку…",search_aria:"Поиск скиллов",sort_domain:"Сорт: домен",sort_name:"Сорт: имя",sort_score:"Сорт: оценка структуры",sort_aria:"Сортировка скиллов",empty_t:"Ничего не найдено.",count_t:"Найдено: {v} · Всего навыков: {t}",rm_t:"IT-роадмапы",rm_s:"{live} live · {total} скоро",rm_d:"Пошаговые мапы по каждому IT-направлению — от фронтенда до AI. Статусы живые, контент скоро.",rm_b:"Открыть роадмапы →",foot_t:"{n} скиллов · {d} доменов",cat_pages:"Страницы каталога",prev_page:"Назад",next_page:"Дальше",keys:"В поиске <kbd>Esc</kbd> очищает запрос.",browse:"Смотреть скиллы ↓",st_skills:"Скиллы",st_ru:"На русском",st_dom:"Домены",st_q:"Качество",stat_t:"По доменам",stat_s:"— клик по пилюле фильтрует ↓",tab_install:"Установка",rm_hd:"Одна вкладка — одно направление. Каждая мапа живёт на своей странице и в своём файле (<code>roadmaps/&lt;slug&gt;.json</code>) — клади свои мапы туда, и они подхватятся сами."}
   };
   // Legacy metadata is only a family hint, not a tested endpoint or a default.
   document.querySelectorAll('.skill-page-models .model-badge').forEach(function(badge) {
@@ -38,6 +38,9 @@
       var v = D[el.getAttribute('data-i18n-aria')];
       if (v) el.setAttribute('aria-label', v);
     });
+    document.querySelectorAll('[data-readme-ru]').forEach(function(a) {
+      a.href = l === 'ru' ? a.dataset.readmeRu : a.dataset.readmeEn;
+    });
     document.querySelectorAll('.lang-toggle').forEach(function(b) {
       b.textContent = l === 'ru' ? 'EN' : 'РУ';
       b.setAttribute('aria-label', l === 'ru' ? 'EN · Переключить на английский' : 'РУ · Switch to Russian');
@@ -49,37 +52,74 @@
     }
   }
   function toggleLang() { setLang(lang() === 'ru' ? 'en' : 'ru'); }
-  function copyText(text) {
-    function legacyCopy() {
-      try {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        var ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        return ok;
-      } catch (e) { return false; }
-    }
-    function done(ok) {
-      // on failure show the raw path so the user can copy it manually
-      showToast(ok ? (I18N[lang()] || I18N.en).copied + text : text);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function() { done(true); }, function() { done(legacyCopy()); });
-    } else {
-      done(legacyCopy());
-    }
+  function offerManualCopy(text, D) {
+    var dialog = document.createElement('dialog');
+    if (typeof dialog.showModal !== 'function') return;
+    dialog.className = 'copy-manual';
+    dialog.setAttribute('aria-label', D.copy_manual);
+    var label = document.createElement('label');
+    var field = document.createElement('textarea');
+    var close = document.createElement('button');
+    label.textContent = D.copy_manual;
+    field.value = text;
+    field.readOnly = true;
+    field.rows = 4;
+    field.setAttribute('aria-label', D.copy_manual);
+    label.appendChild(field);
+    close.type = 'button';
+    close.className = 'btn-ghost';
+    close.textContent = D.close_dialog;
+    close.addEventListener('click', function() { dialog.close(); });
+    dialog.addEventListener('close', function() { dialog.remove(); });
+    dialog.append(label, close);
+    document.body.appendChild(dialog);
+    try {
+      dialog.showModal();
+      field.focus();
+      field.select();
+    } catch (_) { dialog.remove(); }
   }
-  function copyBtn(btn, text) {
-    copyText(text);
+  async function copyText(text) {
+    var ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (_) {}
+    if (!ok) {
+      var field;
+      var previous = document.activeElement;
+      try {
+        field = document.createElement('textarea');
+        field.value = text;
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        ok = document.execCommand('copy') === true;
+      } catch (_) {
+        ok = false;
+      } finally {
+        if (field) field.remove();
+        if (previous && typeof previous.focus === 'function') previous.focus({preventScroll: true});
+      }
+    }
+    var D = I18N[lang()] || I18N.en;
+    showToast(ok ? D.copied + text : D.not_copied);
+    if (!ok) offerManualCopy(text, D);
+    return ok;
+  }
+  async function copyBtn(btn, text) {
     if (btn.dataset.busy) return;
     btn.dataset.busy = '1';
+    if (!await copyText(text)) {
+      delete btn.dataset.busy;
+      return;
+    }
     var old = btn.textContent;
     btn.classList.add('copied');
-    btn.textContent = (I18N[lang()] || I18N.en).copied_btn;
+    btn.textContent = btn.classList.contains('card-copy') ? '✓' : (I18N[lang()] || I18N.en).copied_btn;
     setTimeout(function() { btn.classList.remove('copied'); btn.textContent = old; delete btn.dataset.busy; }, 1400);
   }
   function showSkillLang(l) {
@@ -88,7 +128,9 @@
       d.hidden = d.getAttribute('data-slang-body') !== l;
     });
     document.querySelectorAll('.lang-tab').forEach(function(b) {
-      b.classList.toggle('active', b.getAttribute('data-slang') === l);
+      var active = b.getAttribute('data-slang') === l;
+      b.classList.toggle('active', active);
+      if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', String(active));
     });
   }
   function showToast(msg) {

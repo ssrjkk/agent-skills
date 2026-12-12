@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">rag-pipeline</h1>
         <p class="skill-page-desc">Build retrieval-augmented generation pipelines: chunking, embeddings, vector search, hybrid retrieval, and citation. Use for grounded LLM answers over your data.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>120</strong></span>
@@ -72,13 +72,13 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="prompt-engineering.html">← prompt-engineering</a><a class="page-nav-link" href="structured-output.html">structured-output →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>RAG Pipeline</h1>
 <blockquote>Grounding LLM answers with retrieval over your own data.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>pip install openai chromadb sentence-transformers
-# index documents, then query with retrieved context</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# index documents, then query with retrieved context</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Answering questions over private or large document sets</li>
@@ -116,7 +116,7 @@
 <li>Track which chunks generated the answer</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai chromadb sentence-transformers rank_bm25</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>pip install openai chromadb sentence-transformers rank_bm25</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>from chromadb import PersistentClient
 from sentence_transformers import SentenceTransformer
@@ -129,7 +129,7 @@ def index(text: str, meta: dict, cid: str):
     col.add(ids=[cid], embeddings=[model.encode(text).tolist()], metadatas=[meta], documents=[text])
 
 def search(query: str, k: int = 4):
-    return col.query(query_embeddings=[model.encode(query).tolist()], n_results=k)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return col.query(query_embeddings=[model.encode(query).tolist()], n_results=k)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Hybrid retrieval: vector + BM25 merged with RRF
 from rank_bm25 import BM25Okapi
 
@@ -138,32 +138,36 @@ def hybrid(query: str, k: int = 5):
     bm25 = BM25Okapi([doc.split() for doc in all_docs])
     scores = bm25.get_scores(query.split())
     top_bm25 = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:k]
-    # merge with reciprocal rank fusion...</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    # merge with reciprocal rank fusion...</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Generation with citations
 def answer(question: str) -&gt; str:
     chunks = search(question)
     context = &quot;\n\n&quot;.join(f&quot;[{i}] {c}&quot; for i, c in enumerate(chunks))
     prompt = f&quot;Answer using only the context. Cite [i].\n\nContext:\n{context}\n\nQuestion: {question}&quot;
-    return run_llm(prompt)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return run_llm(prompt)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Chunking helper
 def chunk_doc(text: str, size: int = 600, overlap: int = 100) -&gt; list[str]:
     words = text.split()
-    return [&quot; &quot;.join(words[i:i+size]) for i in range(0, len(words), size - overlap)]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return [&quot; &quot;.join(words[i:i+size]) for i in range(0, len(words), size - overlap)]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Collect and normalize source documents with metadata.</p>
-<p class='ordered'>2. Chunk into coherent, self-contained units with overlap.</p>
-<p class='ordered'>3. Embed chunks and store in a vector DB with filters.</p>
-<p class='ordered'>4. Implement hybrid retrieval (vector + keyword) with RRF.</p>
-<p class='ordered'>5. Build the prompt that injects context and demands citations.</p>
-<p class='ordered'>6. Add a low-confidence fallback (&quot;I don&#x27;t know&quot;).</p>
-<p class='ordered'>7. Evaluate on a Q&amp;A set: answer accuracy + citation correctness.</p>
-<p class='ordered'>8. Monitor retrieval quality and re-index on document changes.</p>
+<ol>
+<li>Collect and normalize source documents with metadata.</li>
+<li>Chunk into coherent, self-contained units with overlap.</li>
+<li>Embed chunks and store in a vector DB with filters.</li>
+<li>Implement hybrid retrieval (vector + keyword) with RRF.</li>
+<li>Build the prompt that injects context and demands citations.</li>
+<li>Add a low-confidence fallback (&quot;I don&#x27;t know&quot;).</li>
+<li>Evaluate on a Q&amp;A set: answer accuracy + citation correctness.</li>
+<li>Monitor retrieval quality and re-index on document changes.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. Retrieval finds relevant chunks for test questions (recall@k)</p>
-<p class='ordered'>2. Generated answers are grounded in retrieved context</p>
-<p class='ordered'>3. Citations map to real chunks</p>
-<p class='ordered'>4. Low-confidence queries trigger the fallback</p>
-<p class='ordered'>5. Latency meets the target at expected load</p>
+<ol>
+<li>Retrieval finds relevant chunks for test questions (recall@k)</li>
+<li>Generated answers are grounded in retrieved context</li>
+<li>Citations map to real chunks</li>
+<li>Low-confidence queries trigger the fallback</li>
+<li>Latency meets the target at expected load</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>Poor recall: tune chunking, switch embedding model, add hybrid search.</li>
@@ -171,11 +175,11 @@ def chunk_doc(text: str, size: int = 600, overlap: int = 100) -&gt; list[str]:
 <li>Slow queries: use ANN indexes and cache frequent queries.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>RAG Pipeline (РЭГ-пайплайн)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>RAG Pipeline (РЭГ-пайплайн)</h1>
 <blockquote>Grounding ответов LLM через поиск по вашим данным.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>pip install openai chromadb sentence-transformers
-# индексируйте документы, затем задавайте вопросы с извлечённым контекстом</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# индексируйте документы, затем задавайте вопросы с извлечённым контекстом</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Ответы на вопросы по частным или большим наборам документов</li>
@@ -213,7 +217,7 @@ def chunk_doc(text: str, size: int = 600, overlap: int = 100) -&gt; list[str]:
 <li>Отслеживайте, какие чанки породили ответ</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai chromadb sentence-transformers rank_bm25</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>pip install openai chromadb sentence-transformers rank_bm25</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>from chromadb import PersistentClient
 from sentence_transformers import SentenceTransformer
@@ -226,7 +230,7 @@ def index(text: str, meta: dict, cid: str):
     col.add(ids=[cid], embeddings=[model.encode(text).tolist()], metadatas=[meta], documents=[text])
 
 def search(query: str, k: int = 4):
-    return col.query(query_embeddings=[model.encode(query).tolist()], n_results=k)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return col.query(query_embeddings=[model.encode(query).tolist()], n_results=k)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Гибрид: vector + BM25, слияние через RRF
 from rank_bm25 import BM25Okapi
 
@@ -235,32 +239,36 @@ def hybrid(query: str, k: int = 5):
     bm25 = BM25Okapi([doc.split() for doc in all_docs])
     scores = bm25.get_scores(query.split())
     top_bm25 = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:k]
-    # merge через reciprocal rank fusion...</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    # merge через reciprocal rank fusion...</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Генерация с цитатами
 def answer(question: str) -&gt; str:
     chunks = search(question)
     context = &quot;\n\n&quot;.join(f&quot;[{i}] {c}&quot; for i, c in enumerate(chunks))
     prompt = f&quot;Answer using only the context. Cite [i].\n\nContext:\n{context}\n\nQuestion: {question}&quot;
-    return run_llm(prompt)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return run_llm(prompt)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Хелпер чанкинга
 def chunk_doc(text: str, size: int = 600, overlap: int = 100) -&gt; list[str]:
     words = text.split()
-    return [&quot; &quot;.join(words[i:i+size]) for i in range(0, len(words), size - overlap)]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return [&quot; &quot;.join(words[i:i+size]) for i in range(0, len(words), size - overlap)]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Соберите и нормализуйте исходные документы с метаданными.</p>
-<p class='ordered'>2. Нарежьте на связные самодостаточные чанки с перекрытием.</p>
-<p class='ordered'>3. Эмбеддьте чанки и храните в vector DB с фильтрами.</p>
-<p class='ordered'>4. Реализуйте гибридный поиск (vector + keyword) через RRF.</p>
-<p class='ordered'>5. Соберите промпт с контекстом и требованием цитат.</p>
-<p class='ordered'>6. Добавьте фолбэк при низкой уверенности (&quot;не знаю&quot;).</p>
-<p class='ordered'>7. Оцените на Q&amp;A-наборе: точность ответов + корректность цитат.</p>
-<p class='ordered'>8. Мониторьте качество поиска и переиндексируйте при изменениях.</p>
+<ol>
+<li>Соберите и нормализуйте исходные документы с метаданными.</li>
+<li>Нарежьте на связные самодостаточные чанки с перекрытием.</li>
+<li>Эмбеддьте чанки и храните в vector DB с фильтрами.</li>
+<li>Реализуйте гибридный поиск (vector + keyword) через RRF.</li>
+<li>Соберите промпт с контекстом и требованием цитат.</li>
+<li>Добавьте фолбэк при низкой уверенности (&quot;не знаю&quot;).</li>
+<li>Оцените на Q&amp;A-наборе: точность ответов + корректность цитат.</li>
+<li>Мониторьте качество поиска и переиндексируйте при изменениях.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Поиск находит релевантные чанки для тестовых вопросов (recall@k)</p>
-<p class='ordered'>2. Ответы grounded в извлечённом контексте</p>
-<p class='ordered'>3. Цитаты указывают на реальные чанки</p>
-<p class='ordered'>4. Низкоуверенные запросы уходят в фолбэк</p>
-<p class='ordered'>5. Задержка в рамках цели при ожидаемой нагрузке</p>
+<ol>
+<li>Поиск находит релевантные чанки для тестовых вопросов (recall@k)</li>
+<li>Ответы grounded в извлечённом контексте</li>
+<li>Цитаты указывают на реальные чанки</li>
+<li>Низкоуверенные запросы уходят в фолбэк</li>
+<li>Задержка в рамках цели при ожидаемой нагрузке</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Низкий recall: настройте чанкинг, смените модель эмбеддингов, добавьте гибрид.</li>
@@ -271,7 +279,7 @@ def chunk_doc(text: str, size: int = 600, overlap: int = 100) -&gt; list[str]:
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

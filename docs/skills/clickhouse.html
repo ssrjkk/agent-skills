@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">clickhouse</h1>
         <p class="skill-page-desc">Design and operate ClickHouse for OLAP analytics: columnar tables, engines, aggregations, partitioning, and performance. Use for analytics workloads.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>119</strong></span>
@@ -72,13 +72,13 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><span></span><a class="page-nav-link" href="mongodb.html">mongodb →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>ClickHouse</h1>
 <blockquote>Columnar OLAP analytics with ClickHouse.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>docker run -p 8123:8123 -d clickhouse/clickhouse-server
-clickhouse-client</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+clickhouse-client</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>High-volume analytics and reporting</li>
@@ -106,18 +106,18 @@ clickhouse-client</code></pre><button class="copy-btn code-copy" onclick="copyTe
 <li>Aggregate with GROUP BY; use materialized views</li>
 <li>Filter early; avoid SELECT * on wide tables</li>
 <li>Use sampling for very large results</li>
-<li>Leverage `argMax`, `uniq`, and `quantile` functions</li>
+<li>Leverage <code>argMax</code>, <code>uniq</code>, and <code>quantile</code> functions</li>
 </ul>
 <h3>Operations</h3>
 <ul>
 <li>Monitor disk, CPU, and query performance</li>
-<li>Use `system.query_log` for diagnostics</li>
+<li>Use <code>system.query_log</code> for diagnostics</li>
 <li>Back up parts and metadata</li>
 <li>Distribute with Distributed tables when needed</li>
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code>docker run -p 8123:8123 -d clickhouse/clickhouse-server
-# Python: pip install clickhouse-connect</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# Python: pip install clickhouse-connect</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>-- Columnar table with TTL and partition
 CREATE TABLE events (
@@ -128,7 +128,7 @@ CREATE TABLE events (
 ) ENGINE = MergeTree
 PARTITION BY toYYYYMM(ts)
 ORDER BY (user_id, ts)
-TTL toDateTime(ts) + INTERVAL 90 DAY;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+TTL toDateTime(ts) + INTERVAL 90 DAY;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>-- Aggregation query
 SELECT
   toDate(ts) AS day,
@@ -137,32 +137,36 @@ SELECT
 FROM events
 WHERE ts &gt;= now() - INTERVAL 7 DAY
 GROUP BY day
-ORDER BY day;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+ORDER BY day;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>-- Quantiles and argMax
 SELECT
   quantile(0.95)(value) AS p95,
   argMax(action, ts) AS last_action
-FROM events;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+FROM events;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>import clickhouse_connect
 
 client = clickhouse_connect.get_client(host=&quot;localhost&quot;, port=8123)
 rows = client.query(&quot;SELECT count() FROM events&quot;).result_rows
-print(rows)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(rows)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Choose the MergeTree engine and table layout.</p>
-<p class='ordered'>2. Set partitioning and ORDER BY for access patterns.</p>
-<p class='ordered'>3. Add TTL for retention.</p>
-<p class='ordered'>4. Write aggregations with the right functions.</p>
-<p class='ordered'>5. Add materialized views for hot aggregations.</p>
-<p class='ordered'>6. Monitor query_log and disk.</p>
-<p class='ordered'>7. Tune max_threads and memory.</p>
-<p class='ordered'>8. Back up and plan scaling.</p>
+<ol>
+<li>Choose the MergeTree engine and table layout.</li>
+<li>Set partitioning and ORDER BY for access patterns.</li>
+<li>Add TTL for retention.</li>
+<li>Write aggregations with the right functions.</li>
+<li>Add materialized views for hot aggregations.</li>
+<li>Monitor query_log and disk.</li>
+<li>Tune max_threads and memory.</li>
+<li>Back up and plan scaling.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. Aggregations return correct results</p>
-<p class='ordered'>2. Queries scan minimal partitions</p>
-<p class='ordered'>3. TTL removes expired data</p>
-<p class='ordered'>4. Query latency within budget at scale</p>
-<p class='ordered'>5. Backups restore correctly</p>
+<ol>
+<li>Aggregations return correct results</li>
+<li>Queries scan minimal partitions</li>
+<li>TTL removes expired data</li>
+<li>Query latency within budget at scale</li>
+<li>Backups restore correctly</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>Slow queries: check partitions scanned and ORDER BY.</li>
@@ -170,11 +174,11 @@ print(rows)</code></pre><button class="copy-btn code-copy" onclick="copyText(thi
 <li>Memory errors: lower max_memory_usage or optimize queries.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>ClickHouse (КликХаус)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>ClickHouse (КликХаус)</h1>
 <blockquote>Колоночная OLAP-аналитика на ClickHouse.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>docker run -p 8123:8123 -d clickhouse/clickhouse-server
-clickhouse-client</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+clickhouse-client</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Аналитика и отчёты больших объёмов</li>
@@ -202,18 +206,18 @@ clickhouse-client</code></pre><button class="copy-btn code-copy" onclick="copyTe
 <li>Агрегация GROUP BY; materialized views</li>
 <li>Фильтруйте рано; без SELECT * на широких таблицах</li>
 <li>Сэмплинг для очень больших результатов</li>
-<li>`argMax`, `uniq`, `quantile` функции</li>
+<li><code>argMax</code>, <code>uniq</code>, <code>quantile</code> функции</li>
 </ul>
 <h3>Операции</h3>
 <ul>
 <li>Мониторьте диск, CPU и производительность запросов</li>
-<li>`system.query_log` для диагностики</li>
+<li><code>system.query_log</code> для диагностики</li>
 <li>Бэкапы партов и метаданных</li>
 <li>Распределение через Distributed tables</li>
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code>docker run -p 8123:8123 -d clickhouse/clickhouse-server
-# Python: pip install clickhouse-connect</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# Python: pip install clickhouse-connect</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>-- Колоночная таблица с TTL и партициями
 CREATE TABLE events (
@@ -224,7 +228,7 @@ CREATE TABLE events (
 ) ENGINE = MergeTree
 PARTITION BY toYYYYMM(ts)
 ORDER BY (user_id, ts)
-TTL toDateTime(ts) + INTERVAL 90 DAY;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+TTL toDateTime(ts) + INTERVAL 90 DAY;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>-- Агрегационный запрос
 SELECT
   toDate(ts) AS day,
@@ -233,32 +237,36 @@ SELECT
 FROM events
 WHERE ts &gt;= now() - INTERVAL 7 DAY
 GROUP BY day
-ORDER BY day;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+ORDER BY day;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>-- Квантили и argMax
 SELECT
   quantile(0.95)(value) AS p95,
   argMax(action, ts) AS last_action
-FROM events;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+FROM events;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>import clickhouse_connect
 
 client = clickhouse_connect.get_client(host=&quot;localhost&quot;, port=8123)
 rows = client.query(&quot;SELECT count() FROM events&quot;).result_rows
-print(rows)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(rows)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Выберите MergeTree-движок и layout таблицы.</p>
-<p class='ordered'>2. Задайте партиционирование и ORDER BY под паттерны доступа.</p>
-<p class='ordered'>3. Добавьте TTL для retention.</p>
-<p class='ordered'>4. Пишите агрегации с правильными функциями.</p>
-<p class='ordered'>5. Добавьте materialized views для горячих агрегаций.</p>
-<p class='ordered'>6. Мониторьте query_log и диск.</p>
-<p class='ordered'>7. Настройте max_threads и память.</p>
-<p class='ordered'>8. Бэкапы и план масштабирования.</p>
+<ol>
+<li>Выберите MergeTree-движок и layout таблицы.</li>
+<li>Задайте партиционирование и ORDER BY под паттерны доступа.</li>
+<li>Добавьте TTL для retention.</li>
+<li>Пишите агрегации с правильными функциями.</li>
+<li>Добавьте materialized views для горячих агрегаций.</li>
+<li>Мониторьте query_log и диск.</li>
+<li>Настройте max_threads и память.</li>
+<li>Бэкапы и план масштабирования.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Агрегации возвращают корректные результаты</p>
-<p class='ordered'>2. Запросы сканируют минимум партиций</p>
-<p class='ordered'>3. TTL удаляет устаревшие данные</p>
-<p class='ordered'>4. Задержка запросов в рамках бюджета в масштабе</p>
-<p class='ordered'>5. Бэкапы восстанавливаются корректно</p>
+<ol>
+<li>Агрегации возвращают корректные результаты</li>
+<li>Запросы сканируют минимум партиций</li>
+<li>TTL удаляет устаревшие данные</li>
+<li>Задержка запросов в рамках бюджета в масштабе</li>
+<li>Бэкапы восстанавливаются корректно</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Медленные запросы: проверьте сканируемые партиции и ORDER BY.</li>
@@ -269,7 +277,7 @@ print(rows)</code></pre><button class="copy-btn code-copy" onclick="copyText(thi
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

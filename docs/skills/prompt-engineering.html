@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">prompt-engineering</h1>
         <p class="skill-page-desc">Design effective prompts for LLMs: role framing, structured output, chain-of-thought, few-shot, and evaluation. Use to get reliable model behavior.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>119</strong></span>
@@ -72,14 +72,14 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="prompt-caching.html">← prompt-caching</a><a class="page-nav-link" href="rag-pipeline.html">rag-pipeline →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Prompt Engineering</h1>
 <blockquote>Designing prompts that reliably steer LLM behavior.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>You are a senior Python code reviewer.
 Review the code below for bugs, security issues, and style.
-Output a markdown report with sections: Issues, Severity, Fix.</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+Output a markdown report with sections: Issues, Severity, Fix.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Getting consistent structured output from LLMs</li>
@@ -100,7 +100,7 @@ Output a markdown report with sections: Issues, Severity, Fix.</code></pre><butt
 <li>Ask for JSON/YAML with a schema</li>
 <li>Use few-shot examples of the desired format</li>
 <li>Request self-checking: &quot;validate your JSON before responding&quot;</li>
-<li>Prefer `response_format`/tools when the API supports them</li>
+<li>Prefer <code>response_format</code>/tools when the API supports them</li>
 </ul>
 <h3>Reasoning</h3>
 <ul>
@@ -110,19 +110,19 @@ Output a markdown report with sections: Issues, Severity, Fix.</code></pre><butt
 <li>Avoid leaking internal reasoning into user-facing output</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai   # or anthropic, google-generativeai</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>pip install openai   # or anthropic, google-generativeai</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code># Structured JSON extraction
 Extract entities from the text below as JSON.
 Schema: {&quot;name&quot;: string, &quot;org&quot;: string|null, &quot;confidence&quot;: float 0-1}
 Return only valid JSON, no commentary.
 
-Text: &quot;Alice works at Acme and handles billing.&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+Text: &quot;Alice works at Acme and handles billing.&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Chain-of-thought
 Solve the math problem step by step, then give the final answer.
 Show each calculation. End with: &quot;Answer: &lt;number&gt;&quot;.
 
-Problem: A train travels 240 km in 3 hours. What is the average speed?</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+Problem: A train travels 240 km in 3 hours. What is the average speed?</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>import os
 import openai
 
@@ -135,7 +135,7 @@ resp = client.chat.completions.create(
     ],
     response_format={&quot;type&quot;: &quot;json_object&quot;},
 )
-print(resp.choices[0].message.content)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(resp.choices[0].message.content)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Evaluate prompt quality on a test set
 def score_prompt(prompt: str, cases: list[tuple[str, str]]) -&gt; float:
     correct = 0
@@ -143,22 +143,26 @@ def score_prompt(prompt: str, cases: list[tuple[str, str]]) -&gt; float:
         out = run_model(prompt, inp)
         if normalize(out) == normalize(expected):
             correct += 1
-    return correct / len(cases)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return correct / len(cases)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Define the task, expected output, and failure modes.</p>
-<p class='ordered'>2. Write a role + constraints prompt; include an output schema.</p>
-<p class='ordered'>3. Add 2-3 few-shot examples of the exact format.</p>
-<p class='ordered'>4. For reasoning tasks, request step-by-step with separated final answer.</p>
-<p class='ordered'>5. Test against a held-out set; measure accuracy and format compliance.</p>
-<p class='ordered'>6. Iterate: add failing cases, tighten constraints, trim noise.</p>
-<p class='ordered'>7. Version prompts; pin model and temperature.</p>
-<p class='ordered'>8. Monitor drift and re-evaluate on schedule.</p>
+<ol>
+<li>Define the task, expected output, and failure modes.</li>
+<li>Write a role + constraints prompt; include an output schema.</li>
+<li>Add 2-3 few-shot examples of the exact format.</li>
+<li>For reasoning tasks, request step-by-step with separated final answer.</li>
+<li>Test against a held-out set; measure accuracy and format compliance.</li>
+<li>Iterate: add failing cases, tighten constraints, trim noise.</li>
+<li>Version prompts; pin model and temperature.</li>
+<li>Monitor drift and re-evaluate on schedule.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. Output parses as valid JSON/YAML when structured</p>
-<p class='ordered'>2. Accuracy on the eval set meets the target</p>
-<p class='ordered'>3. Prompt works across the target models</p>
-<p class='ordered'>4. No prompt injection from user content (sandbox untrusted input)</p>
-<p class='ordered'>5. Latency and cost within budget</p>
+<ol>
+<li>Output parses as valid JSON/YAML when structured</li>
+<li>Accuracy on the eval set meets the target</li>
+<li>Prompt works across the target models</li>
+<li>No prompt injection from user content (sandbox untrusted input)</li>
+<li>Latency and cost within budget</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>Output not JSON: tighten schema, add few-shot, use response_format.</li>
@@ -166,12 +170,12 @@ def score_prompt(prompt: str, cases: list[tuple[str, str]]) -&gt; float:
 <li>Verbose answers: constrain length and format in the prompt.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Prompt Engineering (Промпт-Инжиниринг)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Prompt Engineering (Промпт-Инжиниринг)</h1>
 <blockquote>Проектирование промптов, которые надёжно направляют поведение LLM.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>You are a senior Python code reviewer.
 Review the code below for bugs, security issues, and style.
-Output a markdown report with sections: Issues, Severity, Fix.</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+Output a markdown report with sections: Issues, Severity, Fix.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Получение консистентного структурированного вывода от LLM</li>
@@ -192,7 +196,7 @@ Output a markdown report with sections: Issues, Severity, Fix.</code></pre><butt
 <li>Просите JSON/YAML со схемой</li>
 <li>Используйте few-shot примеры нужного формата</li>
 <li>Просите самопроверку: &quot;validate your JSON before responding&quot;</li>
-<li>Предпочитайте `response_format`/tools, если API поддерживает</li>
+<li>Предпочитайте <code>response_format</code>/tools, если API поддерживает</li>
 </ul>
 <h3>Рассуждение</h3>
 <ul>
@@ -202,19 +206,19 @@ Output a markdown report with sections: Issues, Severity, Fix.</code></pre><butt
 <li>Не утекайте внутренние рассуждения в вывод пользователю</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai   # или anthropic, google-generativeai</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>pip install openai   # или anthropic, google-generativeai</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code># Структурированное извлечение JSON
 Extract entities from the text below as JSON.
 Schema: {&quot;name&quot;: string, &quot;org&quot;: string|null, &quot;confidence&quot;: float 0-1}
 Return only valid JSON, no commentary.
 
-Text: &quot;Alice works at Acme and handles billing.&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+Text: &quot;Alice works at Acme and handles billing.&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Chain-of-thought
 Solve the math problem step by step, then give the final answer.
 Show each calculation. End with: &quot;Answer: &lt;number&gt;&quot;.
 
-Problem: A train travels 240 km in 3 hours. What is the average speed?</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+Problem: A train travels 240 km in 3 hours. What is the average speed?</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>import os
 import openai
 
@@ -227,7 +231,7 @@ resp = client.chat.completions.create(
     ],
     response_format={&quot;type&quot;: &quot;json_object&quot;},
 )
-print(resp.choices[0].message.content)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(resp.choices[0].message.content)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Оценка качества промпта на тестовом наборе
 def score_prompt(prompt: str, cases: list[tuple[str, str]]) -&gt; float:
     correct = 0
@@ -235,22 +239,26 @@ def score_prompt(prompt: str, cases: list[tuple[str, str]]) -&gt; float:
         out = run_model(prompt, inp)
         if normalize(out) == normalize(expected):
             correct += 1
-    return correct / len(cases)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return correct / len(cases)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Определите задачу, ожидаемый вывод и режимы отказа.</p>
-<p class='ordered'>2. Напишите промпт с ролью и ограничениями; включите схему вывода.</p>
-<p class='ordered'>3. Добавьте 2-3 few-shot примера точного формата.</p>
-<p class='ordered'>4. Для задач на рассуждение — шаги с раздельным финальным ответом.</p>
-<p class='ordered'>5. Тестируйте на отложенной выборке; меряйте точность и соблюдение формата.</p>
-<p class='ordered'>6. Итерируйте: добавляйте неудачные кейсы, ужесточайте ограничения, убирайте шум.</p>
-<p class='ordered'>7. Версионируйте промпты; фиксируйте модель и temperature.</p>
-<p class='ordered'>8. Мониторьте дрейф и переоценивайте по расписанию.</p>
+<ol>
+<li>Определите задачу, ожидаемый вывод и режимы отказа.</li>
+<li>Напишите промпт с ролью и ограничениями; включите схему вывода.</li>
+<li>Добавьте 2-3 few-shot примера точного формата.</li>
+<li>Для задач на рассуждение — шаги с раздельным финальным ответом.</li>
+<li>Тестируйте на отложенной выборке; меряйте точность и соблюдение формата.</li>
+<li>Итерируйте: добавляйте неудачные кейсы, ужесточайте ограничения, убирайте шум.</li>
+<li>Версионируйте промпты; фиксируйте модель и temperature.</li>
+<li>Мониторьте дрейф и переоценивайте по расписанию.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Вывод парсится как валидный JSON/YAML при структурированном формате</p>
-<p class='ordered'>2. Точность на eval-наборе соответствует цели</p>
-<p class='ordered'>3. Промпт работает на целевых моделях</p>
-<p class='ordered'>4. Нет prompt injection от пользовательского контента (песочница для недоверенного ввода)</p>
-<p class='ordered'>5. Задержка и стоимость в рамках бюджета</p>
+<ol>
+<li>Вывод парсится как валидный JSON/YAML при структурированном формате</li>
+<li>Точность на eval-наборе соответствует цели</li>
+<li>Промпт работает на целевых моделях</li>
+<li>Нет prompt injection от пользовательского контента (песочница для недоверенного ввода)</li>
+<li>Задержка и стоимость в рамках бюджета</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Вывод не JSON: ужесточите схему, добавьте few-shot, используйте response_format.</li>
@@ -261,7 +269,7 @@ def score_prompt(prompt: str, cases: list[tuple[str, str]]) -&gt; float:
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

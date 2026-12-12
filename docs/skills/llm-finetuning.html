@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">llm-finetuning</h1>
         <p class="skill-page-desc">Fine-tunes open-source LLMs (Llama, Mistral, Qwen) using LoRA/QLoRA with HuggingFace and Unsloth. Use for domain-specific model adaptation.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>126</strong></span>
@@ -72,8 +72,8 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="llm-evals.html">← llm-evals</a><a class="page-nav-link" href="llm-guardrails.html">llm-guardrails →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>LLM Fine-Tuning</h1>
 <blockquote>Fine-tune open-source LLMs with LoRA/QLoRA for domain-specific tasks.</blockquote>
 <h2>Quick Start</h2>
@@ -105,7 +105,7 @@ trainer = SFTTrainer(
     dataset_text_field=&quot;text&quot;,
     max_seq_length=2048,
 )
-trainer.train()</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+trainer.train()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Domain-specific model adaptation</li>
@@ -122,14 +122,16 @@ trainer.train()</code></pre><button class="copy-btn code-copy" onclick="copyText
 <li>Version datasets, base model, and adapter together.</li>
 </ul>
 <h2>Step-by-Step Instructions</h2>
-<p class='ordered'>1. Choose base model (Llama 3, Mistral, Qwen)</p>
-<p class='ordered'>2. Prepare training dataset in chat format</p>
-<p class='ordered'>3. Configure LoRA/QLoRA parameters</p>
-<p class='ordered'>4. Train and save adapter</p>
-<p class='ordered'>5. Evaluate on a held-out set</p>
-<p class='ordered'>6. Merge or serve the adapter</p>
+<ol>
+<li>Choose base model (Llama 3, Mistral, Qwen)</li>
+<li>Prepare training dataset in chat format</li>
+<li>Configure LoRA/QLoRA parameters</li>
+<li>Train and save adapter</li>
+<li>Evaluate on a held-out set</li>
+<li>Merge or serve the adapter</li>
+</ol>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install unsloth transformers datasets trl accelerate</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>pip install unsloth transformers datasets trl accelerate</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <p>Input: Training dataset of 1000 examples → Output: Fine-tuned LoRA adapter (50MB)</p>
 <div class="codeblock"><pre class="code"><code># Inference with a fine-tuned adapter
@@ -146,7 +148,7 @@ output = model.generate(
     tokenizer([&quot;Explain the domain rule:&quot;], return_tensors=&quot;pt&quot;)[&quot;input_ids&quot;],
     max_new_tokens=128,
 )
-print(tokenizer.batch_decode(output))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(tokenizer.batch_decode(output))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Dataset formatting for chat fine-tuning
 def format_example(example):
     return {
@@ -155,36 +157,38 @@ def format_example(example):
         )
     }
 
-dataset = dataset.map(format_example)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+dataset = dataset.map(format_example)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Resources</h2>
 <ul>
-<li>[Unsloth](https://github.com/unslothai/unsloth)</li>
-<li>[HuggingFace SFT](https://huggingface.co/docs/trl/sft_trainer)</li>
+<li><a href="https://github.com/unslothai/unsloth" rel="noopener">Unsloth</a></li>
+<li><a href="https://huggingface.co/docs/trl/sft_trainer" rel="noopener">HuggingFace SFT</a></li>
 <li>[Examples](./examples/)</li>
 </ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>**Loss plateaus early** — the learning rate is too high. Cut it by 10×</li>
+<li><strong>Loss plateaus early</strong> — the learning rate is too high. Cut it by 10×</li>
 </ul>
 <p>and lower batch size so validation loss keeps dropping.</p>
 <ul>
-<li>**Catastrophic forgetting** — mix 5–10% of the original dataset into</li>
+<li><strong>Catastrophic forgetting</strong> — mix 5–10% of the original dataset into</li>
 </ul>
 <p>each epoch, or freeze the first third of the network with LoRA.</p>
 <ul>
-<li>**OOM during training** — use gradient accumulation, `gradient_checkpointing`</li>
+<li><strong>OOM during training</strong> — use gradient accumulation, <code>gradient_checkpointing</code></li>
 </ul>
 <p>(training-time), and 4-bit QLoRA quantization for consumer GPUs.</p>
 <ul>
-<li>**Model regurgitates training data** — you overfit. Raise dropout,</li>
+<li><strong>Model regurgitates training data</strong> — you overfit. Raise dropout,</li>
 </ul>
 <p>shrink epochs, and add a validation split with early stopping.</p>
 <h2>Validation</h2>
-<p class='ordered'>1. Training loss decreases consistently</p>
-<p class='ordered'>2. Model generates coherent responses post-training</p>
-<p class='ordered'>3. Adapter merges successfully (if needed)</p>
+<ol>
+<li>Training loss decreases consistently</li>
+<li>Model generates coherent responses post-training</li>
+<li>Adapter merges successfully (if needed)</li>
+</ol>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>LLM Fine-Tuning (Тонкая настройка LLM)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>LLM Fine-Tuning (Тонкая настройка LLM)</h1>
 <blockquote>Дообучивайте open-source LLM через LoRA/QLoRA под доменные задачи.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>from unsloth import FastLanguageModel
@@ -215,7 +219,7 @@ trainer = SFTTrainer(
     dataset_text_field=&quot;text&quot;,
     max_seq_length=2048,
 )
-trainer.train()</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+trainer.train()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Доменная адаптация моделей</li>
@@ -232,14 +236,16 @@ trainer.train()</code></pre><button class="copy-btn code-copy" onclick="copyText
 <li>Версионируйте датасет, базовую модель и адаптер вместе.</li>
 </ul>
 <h2>Пошаговые инструкции</h2>
-<p class='ordered'>1. Выберите базовую модель (Llama 3, Mistral, Qwen)</p>
-<p class='ordered'>2. Подготовьте обучающий датасет в chat-формате</p>
-<p class='ordered'>3. Настройте параметры LoRA/QLoRA</p>
-<p class='ordered'>4. Обучите и сохраните адаптер</p>
-<p class='ordered'>5. Оцените на отложенной выборке</p>
-<p class='ordered'>6. Мёрджите или сервите адаптер</p>
+<ol>
+<li>Выберите базовую модель (Llama 3, Mistral, Qwen)</li>
+<li>Подготовьте обучающий датасет в chat-формате</li>
+<li>Настройте параметры LoRA/QLoRA</li>
+<li>Обучите и сохраните адаптер</li>
+<li>Оцените на отложенной выборке</li>
+<li>Мёрджите или сервите адаптер</li>
+</ol>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install unsloth transformers datasets trl accelerate</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>pip install unsloth transformers datasets trl accelerate</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <p>Вход: обучающий датасет из 1000 примеров → Выход: дообученный LoRA-адаптер (50MB)</p>
 <div class="codeblock"><pre class="code"><code># Инференс с дообученным адаптером
@@ -256,7 +262,7 @@ output = model.generate(
     tokenizer([&quot;Explain the domain rule:&quot;], return_tensors=&quot;pt&quot;)[&quot;input_ids&quot;],
     max_new_tokens=128,
 )
-print(tokenizer.batch_decode(output))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(tokenizer.batch_decode(output))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Форматирование датасета для chat-дообучения
 def format_example(example):
     return {
@@ -265,39 +271,41 @@ def format_example(example):
         )
     }
 
-dataset = dataset.map(format_example)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+dataset = dataset.map(format_example)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Ресурсы</h2>
 <ul>
-<li>[Unsloth](https://github.com/unslothai/unsloth)</li>
-<li>[HuggingFace SFT](https://huggingface.co/docs/trl/sft_trainer)</li>
+<li><a href="https://github.com/unslothai/unsloth" rel="noopener">Unsloth</a></li>
+<li><a href="https://huggingface.co/docs/trl/sft_trainer" rel="noopener">HuggingFace SFT</a></li>
 <li>[Examples](./examples/)</li>
 </ul>
 <h2>Устранение неполадок</h2>
 <ul>
-<li>**Потери рано выходят на плато** — слишком высокий learning rate.</li>
+<li><strong>Потери рано выходят на плато</strong> — слишком высокий learning rate.</li>
 </ul>
 <p>Уменьшите его в 10 раз и снизьте batch size, пока валидация не падает.</p>
 <ul>
-<li>**Катастрофическое забывание** — подмешивайте 5–10% исходного датасета</li>
+<li><strong>Катастрофическое забывание</strong> — подмешивайте 5–10% исходного датасета</li>
 </ul>
 <p>в каждую эпоху или заморозьте первую треть модели через LoRA.</p>
 <ul>
-<li>**OOM при обучении** — используйте накопление градиентов,</li>
+<li><strong>OOM при обучении</strong> — используйте накопление градиентов,</li>
 </ul>
-<p>`gradient_checkpointing` (при обучении) и 4-битную QLoRA для GPU.</p>
+<p><code>gradient_checkpointing</code> (при обучении) и 4-битную QLoRA для GPU.</p>
 <ul>
-<li>**Модель повторяет обучающие данные** — переобучение. Увеличьте dropout,</li>
+<li><strong>Модель повторяет обучающие данные</strong> — переобучение. Увеличьте dropout,</li>
 </ul>
 <p>сократите число эпох и добавьте валидационный сплит с early stopping.</p>
 <h2>Валидация</h2>
-<p class='ordered'>1. Loss стабильно снижается</p>
-<p class='ordered'>2. Модель генерирует связные ответы после обучения</p>
-<p class='ordered'>3. Адаптер успешно мёрджится (при необходимости)</p></div>
+<ol>
+<li>Loss стабильно снижается</li>
+<li>Модель генерирует связные ответы после обучения</li>
+<li>Адаптер успешно мёрджится (при необходимости)</li>
+</ol></div>
       <div class="page-nav"><a class="page-nav-link" href="llm-evals.html">← llm-evals</a><a class="page-nav-link" href="llm-guardrails.html">llm-guardrails →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

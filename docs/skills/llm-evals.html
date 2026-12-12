@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">llm-evals</h1>
         <p class="skill-page-desc">Build evaluation suites for LLM applications: golden datasets, metrics, LLM-as-judge, regression gates, and CI integration. Use for trustworthy model behavior.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>146</strong></span>
@@ -72,13 +72,13 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="function-calling.html">← function-calling</a><a class="page-nav-link" href="llm-finetuning.html">llm-finetuning →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>LLM Evals</h1>
 <blockquote>Measuring and guarding LLM application quality with evaluation suites.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>pip install pytest openai
-# collect a golden set, score answers, gate releases in CI</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# collect a golden set, score answers, gate releases in CI</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Tracking prompt and model quality over time</li>
@@ -117,7 +117,7 @@
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code>pip install pytest openai numpy
-# optional: ragas, promptfoo, deepeval</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# optional: ragas, promptfoo, deepeval</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>import json
 import os
@@ -133,7 +133,7 @@ def run_case(prompt: str, user_input: str) -&gt; str:
             {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_input},
         ],
     )
-    return resp.choices[0].message.content</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return resp.choices[0].message.content</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Golden set with expected structured output
 GOLDEN = [
     {
@@ -150,7 +150,7 @@ def exact_match(out: str, expected: dict) -&gt; bool:
     try:
         return json.loads(out) == expected
     except json.JSONDecodeError:
-        return False</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        return False</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># LLM-as-judge with rubric
 JUDGE_PROMPT = &quot;&quot;&quot;Rate the answer 1-5 using this rubric:
 5 = correct, complete, well-grounded. 1 = wrong or off-topic.
@@ -164,7 +164,7 @@ def judge(answer: str) -&gt; int:
             {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: answer},
         ],
     )
-    return int(resp.choices[0].message.content)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return int(resp.choices[0].message.content)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Regression gate
 def run_suite() -&gt; float:
     scores = []
@@ -174,22 +174,26 @@ def run_suite() -&gt; float:
     return sum(scores) / len(scores)
 
 def test_no_regression():
-    assert run_suite() &gt;= 0.9, &quot;Eval score dropped below threshold&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    assert run_suite() &gt;= 0.9, &quot;Eval score dropped below threshold&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Define what &quot;good&quot; means: correct format, factuality, helpfulness.</p>
-<p class='ordered'>2. Build a golden dataset with rubrics or expected answers.</p>
-<p class='ordered'>3. Choose metrics: exact-match, similarity, or LLM-as-judge.</p>
-<p class='ordered'>4. Implement the scoring harness and aggregate results.</p>
-<p class='ordered'>5. Establish a baseline score on the current prompt/model.</p>
-<p class='ordered'>6. Add a regression gate in CI with a threshold.</p>
-<p class='ordered'>7. Review judge quality against human labels.</p>
-<p class='ordered'>8. Extend the set as you find failure modes in production.</p>
+<ol>
+<li>Define what &quot;good&quot; means: correct format, factuality, helpfulness.</li>
+<li>Build a golden dataset with rubrics or expected answers.</li>
+<li>Choose metrics: exact-match, similarity, or LLM-as-judge.</li>
+<li>Implement the scoring harness and aggregate results.</li>
+<li>Establish a baseline score on the current prompt/model.</li>
+<li>Add a regression gate in CI with a threshold.</li>
+<li>Review judge quality against human labels.</li>
+<li>Extend the set as you find failure modes in production.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. Evals run deterministically on the same inputs</p>
-<p class='ordered'>2. Threshold gate blocks clear regressions</p>
-<p class='ordered'>3. Judge scores correlate with human judgment</p>
-<p class='ordered'>4. Golden set covers the main failure modes</p>
-<p class='ordered'>5. Run time is practical for every PR</p>
+<ol>
+<li>Evals run deterministically on the same inputs</li>
+<li>Threshold gate blocks clear regressions</li>
+<li>Judge scores correlate with human judgment</li>
+<li>Golden set covers the main failure modes</li>
+<li>Run time is practical for every PR</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>Judge drift: recalibrate rubric and spot-check labels.</li>
@@ -197,11 +201,11 @@ def test_no_regression():
 <li>Too many cases: prioritize high-signal inputs and trim duplicates.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>LLM Evals (Оценка LLM)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>LLM Evals (Оценка LLM)</h1>
 <blockquote>Измерение и защита качества LLM-приложений через evaluation-сьюты.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>pip install pytest openai
-# соберите golden-набор, оцените ответы, гейтите релизы в CI</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# соберите golden-набор, оцените ответы, гейтите релизы в CI</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Отслеживание качества промптов и моделей со временем</li>
@@ -240,7 +244,7 @@ def test_no_regression():
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code>pip install pytest openai numpy
-# опционально: ragas, promptfoo, deepeval</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# опционально: ragas, promptfoo, deepeval</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>import json
 import os
@@ -256,7 +260,7 @@ def run_case(prompt: str, user_input: str) -&gt; str:
             {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_input},
         ],
     )
-    return resp.choices[0].message.content</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return resp.choices[0].message.content</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Golden-набор с ожидаемым структурированным выводом
 GOLDEN = [
     {
@@ -273,7 +277,7 @@ def exact_match(out: str, expected: dict) -&gt; bool:
     try:
         return json.loads(out) == expected
     except json.JSONDecodeError:
-        return False</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        return False</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># LLM-as-judge с рубрикой
 JUDGE_PROMPT = &quot;&quot;&quot;Rate the answer 1-5 using this rubric:
 5 = correct, complete, well-grounded. 1 = wrong or off-topic.
@@ -287,7 +291,7 @@ def judge(answer: str) -&gt; int:
             {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: answer},
         ],
     )
-    return int(resp.choices[0].message.content)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return int(resp.choices[0].message.content)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Регрессионный гейт
 def run_suite() -&gt; float:
     scores = []
@@ -297,22 +301,26 @@ def run_suite() -&gt; float:
     return sum(scores) / len(scores)
 
 def test_no_regression():
-    assert run_suite() &gt;= 0.9, &quot;Eval score dropped below threshold&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    assert run_suite() &gt;= 0.9, &quot;Eval score dropped below threshold&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Определите, что значит &quot;хорошо&quot;: формат, фактологичность, полезность.</p>
-<p class='ordered'>2. Соберите golden-набор с рубриками или ожидаемыми ответами.</p>
-<p class='ordered'>3. Выберите метрики: exact-match, similarity или LLM-as-judge.</p>
-<p class='ordered'>4. Реализуйте харнесс оценки и агрегацию результатов.</p>
-<p class='ordered'>5. Зафиксируйте базовый скоре на текущем промпте/модели.</p>
-<p class='ordered'>6. Добавьте регрессионный гейт в CI с порогом.</p>
-<p class='ordered'>7. Проверяйте качество судьи против человеческих меток.</p>
-<p class='ordered'>8. Расширяйте набор по мере нахождения фейлов в проде.</p>
+<ol>
+<li>Определите, что значит &quot;хорошо&quot;: формат, фактологичность, полезность.</li>
+<li>Соберите golden-набор с рубриками или ожидаемыми ответами.</li>
+<li>Выберите метрики: exact-match, similarity или LLM-as-judge.</li>
+<li>Реализуйте харнесс оценки и агрегацию результатов.</li>
+<li>Зафиксируйте базовый скоре на текущем промпте/модели.</li>
+<li>Добавьте регрессионный гейт в CI с порогом.</li>
+<li>Проверяйте качество судьи против человеческих меток.</li>
+<li>Расширяйте набор по мере нахождения фейлов в проде.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Evals детерминированы на одинаковых входах</p>
-<p class='ordered'>2. Пороговый гейт блокирует явные регрессии</p>
-<p class='ordered'>3. Скоре судьи коррелирует с человеческой оценкой</p>
-<p class='ordered'>4. Golden-набор покрывает основные фейлы</p>
-<p class='ordered'>5. Время прогона практично для каждого PR</p>
+<ol>
+<li>Evals детерминированы на одинаковых входах</li>
+<li>Пороговый гейт блокирует явные регрессии</li>
+<li>Скоре судьи коррелирует с человеческой оценкой</li>
+<li>Golden-набор покрывает основные фейлы</li>
+<li>Время прогона практично для каждого PR</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Дрейф судьи: перекалибруйте рубрику и сверяйте метки.</li>
@@ -323,7 +331,7 @@ def test_no_regression():
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

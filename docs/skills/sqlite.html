@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">sqlite</h1>
         <p class="skill-page-desc">Use SQLite for embedded relational storage: schema, WAL mode, transactions, indexing, and performance. Use for local and mobile data layers.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>117</strong></span>
@@ -72,14 +72,14 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="redis.html">← redis</a><a class="page-nav-link" href="vector-databases.html">vector-databases →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>SQLite</h1>
 <blockquote>Embedded relational storage with SQLite.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>sqlite3 app.db
 CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT UNIQUE);
-INSERT INTO users (email) VALUES (&#x27;a@b.com&#x27;);</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+INSERT INTO users (email) VALUES (&#x27;a@b.com&#x27;);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Local/desktop/mobile storage</li>
@@ -93,36 +93,36 @@ INSERT INTO users (email) VALUES (&#x27;a@b.com&#x27;);</code></pre><button clas
 <li>Use INTEGER PRIMARY KEY or explicit rowid</li>
 <li>Prefer TEXT for dates (ISO) or REAL for timestamps</li>
 <li>Add UNIQUE and CHECK constraints</li>
-<li>Use `STRICT` tables (SQLite 3.37+) for typed data</li>
+<li>Use <code>STRICT</code> tables (SQLite 3.37+) for typed data</li>
 </ul>
 <h3>Concurrency</h3>
 <ul>
 <li>Enable WAL mode for concurrent readers</li>
 <li>Use short write transactions</li>
-<li>Set `busy_timeout` to avoid SQLITE_BUSY</li>
+<li>Set <code>busy_timeout</code> to avoid SQLITE_BUSY</li>
 <li>Avoid long-running read transactions</li>
 </ul>
 <h3>Performance</h3>
 <ul>
 <li>Index columns used in WHERE/JOIN</li>
-<li>Use `PRAGMA` to tune (cache_size, mmap)</li>
+<li>Use <code>PRAGMA</code> to tune (cache_size, mmap)</li>
 <li>Batch writes in transactions</li>
-<li>`VACUUM` periodically to reclaim space</li>
+<li><code>VACUUM</code> periodically to reclaim space</li>
 </ul>
 <h3>Durability</h3>
 <ul>
 <li>Choose journal mode by need (WAL vs DELETE)</li>
-<li>Set `synchronous=NORMAL` in WAL for speed</li>
-<li>Back up via `.backup` or VACUUM INTO</li>
+<li>Set <code>synchronous=NORMAL</code> in WAL for speed</li>
+<li>Back up via <code>.backup</code> or VACUUM INTO</li>
 <li>Test on the target filesystem</li>
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code>sqlite3  # CLI
-# Python: sqlite3 stdlib</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# Python: sqlite3 stdlib</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>-- WAL and busy timeout
 PRAGMA journal_mode=WAL;
-PRAGMA busy_timeout=5000;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+PRAGMA busy_timeout=5000;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>-- Schema with constraints
 CREATE TABLE users (
   id INTEGER PRIMARY KEY,
@@ -130,7 +130,7 @@ CREATE TABLE users (
   role TEXT NOT NULL DEFAULT &#x27;member&#x27;
   CHECK (role IN (&#x27;member&#x27;,&#x27;admin&#x27;))
 );
-CREATE INDEX idx_users_role ON users(role);</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+CREATE INDEX idx_users_role ON users(role);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Python usage with transactions
 import sqlite3
 
@@ -139,41 +139,45 @@ conn.execute(&quot;PRAGMA journal_mode=WAL&quot;)
 with conn:
     conn.execute(&quot;INSERT INTO users (email, role) VALUES (?, ?)&quot;, (&quot;a@b.com&quot;, &quot;admin&quot;))
 for row in conn.execute(&quot;SELECT * FROM users&quot;):
-    print(row)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    print(row)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Batch writes in one transaction
 with conn:
     conn.executemany(
         &quot;INSERT INTO logs (ts, msg) VALUES (?, ?)&quot;,
         [(1, &quot;a&quot;), (2, &quot;b&quot;), (3, &quot;c&quot;)],
-    )</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    )</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Choose file location and open with pragmas (WAL).</p>
-<p class='ordered'>2. Create schema with constraints and indexes.</p>
-<p class='ordered'>3. Write with short transactions and `busy_timeout`.</p>
-<p class='ordered'>4. Query with parameters to avoid injection.</p>
-<p class='ordered'>5. Tune cache and synchronous for the workload.</p>
-<p class='ordered'>6. Back up with `.backup`/`VACUUM INTO`.</p>
-<p class='ordered'>7. Vacuum and re-analyze periodically.</p>
-<p class='ordered'>8. Test concurrency on the target platform.</p>
+<ol>
+<li>Choose file location and open with pragmas (WAL).</li>
+<li>Create schema with constraints and indexes.</li>
+<li>Write with short transactions and <code>busy_timeout</code>.</li>
+<li>Query with parameters to avoid injection.</li>
+<li>Tune cache and synchronous for the workload.</li>
+<li>Back up with <code>.backup</code>/<code>VACUUM INTO</code>.</li>
+<li>Vacuum and re-analyze periodically.</li>
+<li>Test concurrency on the target platform.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. Writes and reads are consistent</p>
-<p class='ordered'>2. Concurrent reads work in WAL mode</p>
-<p class='ordered'>3. No SQLITE_BUSY under expected load</p>
-<p class='ordered'>4. Queries use indexes (EXPLAIN QUERY PLAN)</p>
-<p class='ordered'>5. Backup restores correctly</p>
+<ol>
+<li>Writes and reads are consistent</li>
+<li>Concurrent reads work in WAL mode</li>
+<li>No SQLITE_BUSY under expected load</li>
+<li>Queries use indexes (EXPLAIN QUERY PLAN)</li>
+<li>Backup restores correctly</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>SQLITE_BUSY: raise busy_timeout, shorten transactions.</li>
 <li>Database locked: check for open long transactions.</li>
-<li>Slow queries: add indexes; check `EXPLAIN QUERY PLAN`.</li>
+<li>Slow queries: add indexes; check <code>EXPLAIN QUERY PLAN</code>.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>SQLite (СэсКьюЭлЛайт)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>SQLite (СэсКьюЭлЛайт)</h1>
 <blockquote>Встраиваемое реляционное хранилище на SQLite.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>sqlite3 app.db
 CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT UNIQUE);
-INSERT INTO users (email) VALUES (&#x27;a@b.com&#x27;);</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+INSERT INTO users (email) VALUES (&#x27;a@b.com&#x27;);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Локальное/десктопное/мобильное хранилище</li>
@@ -187,13 +191,13 @@ INSERT INTO users (email) VALUES (&#x27;a@b.com&#x27;);</code></pre><button clas
 <li>INTEGER PRIMARY KEY или явный rowid</li>
 <li>TEXT для дат (ISO) или REAL для timestamp</li>
 <li>UNIQUE и CHECK ограничения</li>
-<li>`STRICT` таблицы (SQLite 3.37+) для типизации</li>
+<li><code>STRICT</code> таблицы (SQLite 3.37+) для типизации</li>
 </ul>
 <h3>Конкурентность</h3>
 <ul>
 <li>WAL режим для конкурентных читателей</li>
 <li>Короткие транзакции записи</li>
-<li>`busy_timeout` против SQLITE_BUSY</li>
+<li><code>busy_timeout</code> против SQLITE_BUSY</li>
 <li>Без длинных read-транзакций</li>
 </ul>
 <h3>Производительность</h3>
@@ -201,22 +205,22 @@ INSERT INTO users (email) VALUES (&#x27;a@b.com&#x27;);</code></pre><button clas
 <li>Индексы под WHERE/JOIN</li>
 <li>PRAGMA-тюнинг (cache_size, mmap)</li>
 <li>Батч-записи в транзакциях</li>
-<li>`VACUUM` периодически</li>
+<li><code>VACUUM</code> периодически</li>
 </ul>
 <h3>Надёжность</h3>
 <ul>
 <li>Journal mode по потребности (WAL vs DELETE)</li>
-<li>`synchronous=NORMAL` в WAL для скорости</li>
-<li>Бэкап через `.backup` или VACUUM INTO</li>
+<li><code>synchronous=NORMAL</code> в WAL для скорости</li>
+<li>Бэкап через <code>.backup</code> или VACUUM INTO</li>
 <li>Тестируйте на целевой ФС</li>
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code>sqlite3  # CLI
-# Python: sqlite3 stdlib</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# Python: sqlite3 stdlib</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>-- WAL и busy timeout
 PRAGMA journal_mode=WAL;
-PRAGMA busy_timeout=5000;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+PRAGMA busy_timeout=5000;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>-- Схема с ограничениями
 CREATE TABLE users (
   id INTEGER PRIMARY KEY,
@@ -224,7 +228,7 @@ CREATE TABLE users (
   role TEXT NOT NULL DEFAULT &#x27;member&#x27;
   CHECK (role IN (&#x27;member&#x27;,&#x27;admin&#x27;))
 );
-CREATE INDEX idx_users_role ON users(role);</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+CREATE INDEX idx_users_role ON users(role);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Python с транзакциями
 import sqlite3
 
@@ -233,39 +237,43 @@ conn.execute(&quot;PRAGMA journal_mode=WAL&quot;)
 with conn:
     conn.execute(&quot;INSERT INTO users (email, role) VALUES (?, ?)&quot;, (&quot;a@b.com&quot;, &quot;admin&quot;))
 for row in conn.execute(&quot;SELECT * FROM users&quot;):
-    print(row)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    print(row)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Батч-записи в одной транзакции
 with conn:
     conn.executemany(
         &quot;INSERT INTO logs (ts, msg) VALUES (?, ?)&quot;,
         [(1, &quot;a&quot;), (2, &quot;b&quot;), (3, &quot;c&quot;)],
-    )</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    )</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Выберите путь файла и откройте с pragma (WAL).</p>
-<p class='ordered'>2. Создайте схему с ограничениями и индексами.</p>
-<p class='ordered'>3. Пишите короткими транзакциями и `busy_timeout`.</p>
-<p class='ordered'>4. Запросы с параметрами против инъекций.</p>
-<p class='ordered'>5. Настройте cache и synchronous под нагрузку.</p>
-<p class='ordered'>6. Бэкап через `.backup`/`VACUUM INTO`.</p>
-<p class='ordered'>7. Периодически vacuum и re-analyze.</p>
-<p class='ordered'>8. Тестируйте конкурентность на целевой платформе.</p>
+<ol>
+<li>Выберите путь файла и откройте с pragma (WAL).</li>
+<li>Создайте схему с ограничениями и индексами.</li>
+<li>Пишите короткими транзакциями и <code>busy_timeout</code>.</li>
+<li>Запросы с параметрами против инъекций.</li>
+<li>Настройте cache и synchronous под нагрузку.</li>
+<li>Бэкап через <code>.backup</code>/<code>VACUUM INTO</code>.</li>
+<li>Периодически vacuum и re-analyze.</li>
+<li>Тестируйте конкурентность на целевой платформе.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Записи и чтения консистентны</p>
-<p class='ordered'>2. Конкурентные чтения работают в WAL</p>
-<p class='ordered'>3. Нет SQLITE_BUSY при ожидаемой нагрузке</p>
-<p class='ordered'>4. Запросы используют индексы (EXPLAIN QUERY PLAN)</p>
-<p class='ordered'>5. Бэкап восстанавливается корректно</p>
+<ol>
+<li>Записи и чтения консистентны</li>
+<li>Конкурентные чтения работают в WAL</li>
+<li>Нет SQLITE_BUSY при ожидаемой нагрузке</li>
+<li>Запросы используют индексы (EXPLAIN QUERY PLAN)</li>
+<li>Бэкап восстанавливается корректно</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>SQLITE_BUSY: поднимите busy_timeout, укоротите транзакции.</li>
 <li>База заблокирована: проверьте открытые длинные транзакции.</li>
-<li>Медленные запросы: добавьте индексы; проверьте `EXPLAIN QUERY PLAN`.</li>
+<li>Медленные запросы: добавьте индексы; проверьте <code>EXPLAIN QUERY PLAN</code>.</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="redis.html">← redis</a><a class="page-nav-link" href="vector-databases.html">vector-databases →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

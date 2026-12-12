@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">api-security</h1>
         <p class="skill-page-desc">Secure web APIs: authentication, authorization, rate limiting, input validation, and abuse protection. Use for hardening any API.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>124</strong></span>
@@ -72,15 +72,15 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><span></span><a class="page-nav-link" href="oauth2-jwt.html">oauth2-jwt →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>API Security</h1>
 <blockquote>Hardening APIs against common threats.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>1. Authenticate every request
 2. Authorize every action
 3. Validate all input
-4. Rate-limit abuse</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+4. Rate-limit abuse</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Public and internal APIs</li>
@@ -118,7 +118,7 @@
 <li>Return consistent error responses</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code># language-agnostic; use the framework&#x27;s security middleware</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code># language-agnostic; use the framework&#x27;s security middleware</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code># Rate limiting (pseudo)
 def rate_limit(key: str, limit: int, window: int) -&gt; bool:
@@ -131,7 +131,7 @@ def rate_limit(key: str, limit: int, window: int) -&gt; bool:
 def login():
     if not rate_limit(request.remote_addr, limit=10, window=60):
         return jsonify({&quot;error&quot;: &quot;rate_limited&quot;}), 429
-    ...</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    ...</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Input validation
 from pydantic import BaseModel, EmailStr
 
@@ -143,31 +143,35 @@ class SignupRequest(BaseModel):
     def _strong(cls, v):
         if not re.search(r&quot;[A-Za-z]&quot;, v) or not re.search(r&quot;\d&quot;, v):
             raise ValueError(&quot;password needs letters and digits&quot;)
-        return v</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        return v</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Ownership check
 def get_order(user_id: int, order_id: int):
     order = db.get_order(order_id)
     if order is None or order.user_id != user_id:
         raise NotFound(&quot;order&quot;)  # no info leak
-    return order</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return order</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Consistent errors
 def error(code: str, status: int):
-    return jsonify({&quot;error&quot;: {&quot;code&quot;: code, &quot;status&quot;: status}}), status</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return jsonify({&quot;error&quot;: {&quot;code&quot;: code, &quot;status&quot;: status}}), status</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Authenticate all endpoints (except public health).</p>
-<p class='ordered'>2. Enforce authorization per resource and action.</p>
-<p class='ordered'>3. Validate every input with schemas.</p>
-<p class='ordered'>4. Parameterize queries; reject extra fields.</p>
-<p class='ordered'>5. Rate-limit per user/IP and endpoint.</p>
-<p class='ordered'>6. Set payload and response limits.</p>
-<p class='ordered'>7. Return consistent, minimal error responses.</p>
-<p class='ordered'>8. Run a security review before release.</p>
+<ol>
+<li>Authenticate all endpoints (except public health).</li>
+<li>Enforce authorization per resource and action.</li>
+<li>Validate every input with schemas.</li>
+<li>Parameterize queries; reject extra fields.</li>
+<li>Rate-limit per user/IP and endpoint.</li>
+<li>Set payload and response limits.</li>
+<li>Return consistent, minimal error responses.</li>
+<li>Run a security review before release.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. Unauthenticated requests are rejected</p>
-<p class='ordered'>2. Unauthorized actions are denied</p>
-<p class='ordered'>3. Invalid input returns 400/422</p>
-<p class='ordered'>4. Rate limits trigger under abuse</p>
-<p class='ordered'>5. Errors don&#x27;t leak internals</p>
+<ol>
+<li>Unauthenticated requests are rejected</li>
+<li>Unauthorized actions are denied</li>
+<li>Invalid input returns 400/422</li>
+<li>Rate limits trigger under abuse</li>
+<li>Errors don&#x27;t leak internals</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>Auth bypass: verify checks run on every endpoint.</li>
@@ -175,13 +179,13 @@ def error(code: str, status: int):
 <li>Abuse: tune rate limits and add anomaly detection.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>API Security (Безопасность API)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>API Security (Безопасность API)</h1>
 <blockquote>Укрепление API против типовых угроз.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>1. Аутентифицируйте каждый запрос
 2. Авторизуйте каждое действие
 3. Валидируйте весь ввод
-4. Rate-limit злоупотребления</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+4. Rate-limit злоупотребления</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Публичные и внутренние API</li>
@@ -219,7 +223,7 @@ def error(code: str, status: int):
 <li>Консистентные ошибки</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code># язык-агностик; используйте security middleware фреймворка</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code># язык-агностик; используйте security middleware фреймворка</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code># Rate limiting (псевдо)
 def rate_limit(key: str, limit: int, window: int) -&gt; bool:
@@ -232,7 +236,7 @@ def rate_limit(key: str, limit: int, window: int) -&gt; bool:
 def login():
     if not rate_limit(request.remote_addr, limit=10, window=60):
         return jsonify({&quot;error&quot;: &quot;rate_limited&quot;}), 429
-    ...</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    ...</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Валидация ввода
 from pydantic import BaseModel, EmailStr
 
@@ -244,31 +248,35 @@ class SignupRequest(BaseModel):
     def _strong(cls, v):
         if not re.search(r&quot;[A-Za-z]&quot;, v) or not re.search(r&quot;\d&quot;, v):
             raise ValueError(&quot;password needs letters and digits&quot;)
-        return v</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        return v</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Проверка владения
 def get_order(user_id: int, order_id: int):
     order = db.get_order(order_id)
     if order is None or order.user_id != user_id:
         raise NotFound(&quot;order&quot;)  # без утечки информации
-    return order</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return order</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Консистентные ошибки
 def error(code: str, status: int):
-    return jsonify({&quot;error&quot;: {&quot;code&quot;: code, &quot;status&quot;: status}}), status</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return jsonify({&quot;error&quot;: {&quot;code&quot;: code, &quot;status&quot;: status}}), status</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Аутентифицируйте все эндпоинты (кроме public health).</p>
-<p class='ordered'>2. Авторизация на каждый ресурс и действие.</p>
-<p class='ordered'>3. Валидируйте каждый ввод схемами.</p>
-<p class='ordered'>4. Параметризуйте запросы; отклоняйте лишние поля.</p>
-<p class='ordered'>5. Rate-limit на пользователя/IP и эндпоинт.</p>
-<p class='ordered'>6. Лимиты пейлоадов и ответов.</p>
-<p class='ordered'>7. Консистентные минимальные ошибки.</p>
-<p class='ordered'>8. Ревью безопасности перед релизом.</p>
+<ol>
+<li>Аутентифицируйте все эндпоинты (кроме public health).</li>
+<li>Авторизация на каждый ресурс и действие.</li>
+<li>Валидируйте каждый ввод схемами.</li>
+<li>Параметризуйте запросы; отклоняйте лишние поля.</li>
+<li>Rate-limit на пользователя/IP и эндпоинт.</li>
+<li>Лимиты пейлоадов и ответов.</li>
+<li>Консистентные минимальные ошибки.</li>
+<li>Ревью безопасности перед релизом.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Неаутентифицированные запросы отклоняются</p>
-<p class='ordered'>2. Неавторизованные действия запрещены</p>
-<p class='ordered'>3. Невалидный ввод возвращает 400/422</p>
-<p class='ordered'>4. Rate limits срабатывают при злоупотреблении</p>
-<p class='ordered'>5. Ошибки не утекают внутренности</p>
+<ol>
+<li>Неаутентифицированные запросы отклоняются</li>
+<li>Неавторизованные действия запрещены</li>
+<li>Невалидный ввод возвращает 400/422</li>
+<li>Rate limits срабатывают при злоупотреблении</li>
+<li>Ошибки не утекают внутренности</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Обход auth: убедитесь, что проверки на каждом эндпоинте.</li>
@@ -279,7 +287,7 @@ def error(code: str, status: int):
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

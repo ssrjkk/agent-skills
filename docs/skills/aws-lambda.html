@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">aws-lambda</h1>
         <p class="skill-page-desc">Builds and deploys serverless functions with AWS Lambda, API Gateway, and SAM/CDK. Use for event-driven architectures.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>130</strong></span>
@@ -72,8 +72,8 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="argocd.html">← argocd</a><a class="page-nav-link" href="ci-cd-gitops-iac.html">ci-cd-gitops-iac →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>AWS Lambda</h1>
 <blockquote>Serverless functions with AWS Lambda, API Gateway, and event triggers.</blockquote>
 <h2>Quick Start</h2>
@@ -89,7 +89,7 @@ export const handler: Handler = async (event: APIGatewayProxyEvent): Promise&lt;
       method: event.httpMethod,
     }),
   };
-};</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+};</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># template.yaml (SAM)
 AWSTemplateFormatVersion: &#x27;2010-09-09&#x27;
 Resources:
@@ -104,7 +104,7 @@ Resources:
           Type: Api
           Properties:
             Path: /hello
-            Method: GET</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+            Method: GET</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Event-driven serverless APIs</li>
@@ -121,17 +121,19 @@ Resources:
 <li>Handle errors and dead-letter queues for async invocations.</li>
 </ul>
 <h2>Step-by-Step Instructions</h2>
-<p class='ordered'>1. Install AWS SAM CLI</p>
-<p class='ordered'>2. Create SAM template with Lambda functions</p>
-<p class='ordered'>3. Write handler code</p>
-<p class='ordered'>4. Deploy: `sam deploy --guided`</p>
-<p class='ordered'>5. Add observability and alerts</p>
+<ol>
+<li>Install AWS SAM CLI</li>
+<li>Create SAM template with Lambda functions</li>
+<li>Write handler code</li>
+<li>Deploy: <code>sam deploy --guided</code></li>
+<li>Add observability and alerts</li>
+</ol>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code># Install AWS SAM CLI
 # https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html
-npm install aws-lambda @types/aws-lambda</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+npm install aws-lambda @types/aws-lambda</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<p>Input: GET /hello → Output: `{ &quot;message&quot;: &quot;Hello from Lambda!&quot; }`</p>
+<p>Input: GET /hello → Output: <code>{ &quot;message&quot;: &quot;Hello from Lambda!&quot; }</code></p>
 <div class="codeblock"><pre class="code"><code>// Idempotent handler with error handling
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from &quot;aws-lambda&quot;;
 
@@ -144,7 +146,7 @@ export async function handler(event: APIGatewayProxyEvent): Promise&lt;APIGatewa
     console.error(err);
     return { statusCode: 500, body: JSON.stringify({ error: &quot;internal&quot; }) };
   }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># SAM template with env config
 Resources:
   ApiFunction:
@@ -158,35 +160,37 @@ Resources:
           TABLE_NAME: !Ref ItemsTable
       Policies:
         - DynamoDBCrudPolicy:
-            TableName: !Ref ItemsTable</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+            TableName: !Ref ItemsTable</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Resources</h2>
 <ul>
-<li>[AWS Lambda Docs](https://docs.aws.amazon.com/lambda/)</li>
+<li><a href="https://docs.aws.amazon.com/lambda/" rel="noopener">AWS Lambda Docs</a></li>
 <li>[Examples](./examples/)</li>
 </ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>**Cold start spikes** — keep dependencies lean, enable provisioned</li>
+<li><strong>Cold start spikes</strong> — keep dependencies lean, enable provisioned</li>
 </ul>
 <p>concurrency for hot paths, and prefer lighter runtimes (Node/Go).</p>
 <ul>
-<li>**Timeouts at 6s in VPC** — the default Lambda timeout is too low.</li>
+<li><strong>Timeouts at 6s in VPC</strong> — the default Lambda timeout is too low.</li>
 </ul>
 <p>Raise the timeout and check NAT gateway routes to private subnets.</p>
 <ul>
-<li>**Permission denied on SDK calls** — the execution role lacks policy.</li>
+<li><strong>Permission denied on SDK calls</strong> — the execution role lacks policy.</li>
 </ul>
-<p>Attach the least-privilege IAM policy and re-test with `--no-sign-request`.</p>
+<p>Attach the least-privilege IAM policy and re-test with <code>--no-sign-request</code>.</p>
 <ul>
-<li>**`/tmp` fills up** — the 512MB scratch space is shared between invokes.</li>
+<li><strong>`/tmp` fills up</strong> — the 512MB scratch space is shared between invokes.</li>
 </ul>
-<p>Clean it in a finally block or use `/tmp` only for small artifacts.</p>
+<p>Clean it in a finally block or use <code>/tmp</code> only for small artifacts.</p>
 <h2>Validation</h2>
-<p class='ordered'>1. Function deploys successfully</p>
-<p class='ordered'>2. API Gateway endpoint responds</p>
-<p class='ordered'>3. CloudWatch logs show execution</p>
+<ol>
+<li>Function deploys successfully</li>
+<li>API Gateway endpoint responds</li>
+<li>CloudWatch logs show execution</li>
+</ol>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>AWS Lambda</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>AWS Lambda</h1>
 <blockquote>Серверные функции на AWS Lambda, API Gateway и событийные триггеры.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>import { Handler, APIGatewayProxyEvent, APIGatewayProxyResult } from &#x27;aws-lambda&#x27;;
@@ -201,7 +205,7 @@ export const handler: Handler = async (event: APIGatewayProxyEvent): Promise&lt;
       method: event.httpMethod,
     }),
   };
-};</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+};</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># template.yaml (SAM)
 AWSTemplateFormatVersion: &#x27;2010-09-09&#x27;
 Resources:
@@ -216,7 +220,7 @@ Resources:
           Type: Api
           Properties:
             Path: /hello
-            Method: GET</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+            Method: GET</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Событийно-ориентированные serverless API</li>
@@ -233,15 +237,17 @@ Resources:
 <li>Ошибки и dead-letter queues для async-инвокаций.</li>
 </ul>
 <h2>Пошаговые инструкции</h2>
-<p class='ordered'>1. Установите AWS SAM CLI</p>
-<p class='ordered'>2. Создайте SAM-шаблон с Lambda-функциями</p>
-<p class='ordered'>3. Напишите Handler-код</p>
-<p class='ordered'>4. Деплой: `sam deploy --guided`</p>
-<p class='ordered'>5. Добавьте наблюдаемость и алерты</p>
+<ol>
+<li>Установите AWS SAM CLI</li>
+<li>Создайте SAM-шаблон с Lambda-функциями</li>
+<li>Напишите Handler-код</li>
+<li>Деплой: <code>sam deploy --guided</code></li>
+<li>Добавьте наблюдаемость и алерты</li>
+</ol>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code># Установка AWS SAM CLI
 # https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html
-npm install aws-lambda @types/aws-lambda</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+npm install aws-lambda @types/aws-lambda</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>// Идемпотентный handler с обработкой ошибок
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from &quot;aws-lambda&quot;;
@@ -255,7 +261,7 @@ export async function handler(event: APIGatewayProxyEvent): Promise&lt;APIGatewa
     console.error(err);
     return { statusCode: 500, body: JSON.stringify({ error: &quot;internal&quot; }) };
   }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># SAM-шаблон с env-конфигом
 Resources:
   ApiFunction:
@@ -269,39 +275,41 @@ Resources:
           TABLE_NAME: !Ref ItemsTable
       Policies:
         - DynamoDBCrudPolicy:
-            TableName: !Ref ItemsTable</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<p>Вход: GET /hello → Выход: `{ &quot;message&quot;: &quot;Hello from Lambda!&quot; }`</p>
+            TableName: !Ref ItemsTable</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Вход: GET /hello → Выход: <code>{ &quot;message&quot;: &quot;Hello from Lambda!&quot; }</code></p>
 <h2>Ресурсы</h2>
 <ul>
-<li>[AWS Lambda Docs](https://docs.aws.amazon.com/lambda/)</li>
+<li><a href="https://docs.aws.amazon.com/lambda/" rel="noopener">AWS Lambda Docs</a></li>
 <li>[Examples](./examples/)</li>
 </ul>
 <h2>Устранение неполадок</h2>
 <ul>
-<li>**Всплески cold start** — не раздувайте зависимости, включите provisioned</li>
+<li><strong>Всплески cold start</strong> — не раздувайте зависимости, включите provisioned</li>
 </ul>
 <p>concurrency для горячих путей и выбирайте лёгкие рантаймы (Node/Go).</p>
 <ul>
-<li>**Таймауты на 6s в VPC** — дефолтное время Lambda слишком мало.</li>
+<li><strong>Таймауты на 6s в VPC</strong> — дефолтное время Lambda слишком мало.</li>
 </ul>
 <p>Увеличьте таймаут и проверьте маршруты NAT-шлюза в приватные подсети.</p>
 <ul>
-<li>**SDK отвечает Permission denied** — у execution role нет политик.</li>
+<li><strong>SDK отвечает Permission denied</strong> — у execution role нет политик.</li>
 </ul>
 <p>Выдайте least-privilege IAM-политику и повторите запрос без них.</p>
 <ul>
-<li>**`/tmp` переполняется** — 512MB общего хранилища между вызовами.</li>
+<li><strong>`/tmp` переполняется</strong> — 512MB общего хранилища между вызовами.</li>
 </ul>
 <p>Очищайте его в finally-блоке или храните там только мелкие файлы.</p>
 <h2>Валидация</h2>
-<p class='ordered'>1. Функция успешно деплоится</p>
-<p class='ordered'>2. Endpoint API Gateway отвечает</p>
-<p class='ordered'>3. CloudWatch логи показывают выполнение</p></div>
+<ol>
+<li>Функция успешно деплоится</li>
+<li>Endpoint API Gateway отвечает</li>
+<li>CloudWatch логи показывают выполнение</li>
+</ol></div>
       <div class="page-nav"><a class="page-nav-link" href="argocd.html">← argocd</a><a class="page-nav-link" href="ci-cd-gitops-iac.html">ci-cd-gitops-iac →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

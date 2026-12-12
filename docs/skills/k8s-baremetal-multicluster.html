@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">k8s-baremetal-multicluster</h1>
         <p class="skill-page-desc">Architects bare-metal and multi-cluster Kubernetes platforms using immutable Talos Linux, Cilium eBPF and BGP Control Plane, Rook-Ceph vs TopoLVM storage, Kubebuilder Go Operators, Backstage IDP, Cluster API, and vCluster. Use for platform engineering at scale.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>105</strong></span>
@@ -72,14 +72,14 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="jenkins.html">← jenkins</a><a class="page-nav-link" href="kafka.html">kafka →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Bare-Metal Kubernetes, Go Operators &amp; Multi-Cluster</h1>
 <blockquote>Immutable API-driven Talos Linux nodes, kube-proxy-free Cilium eBPF/BGP networking, custom Go controllers, and ephemeral vClusters.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code># Apply kube-proxy-free Talos control-plane patch and configure Cilium BGP peering
 talosctl apply-config --nodes 10.10.0.11 --file labs/baremetal_and_ha_db_pack/talos-controlplane-patch.yaml
-kubectl apply -f labs/baremetal_and_ha_db_pack/cilium-bgp-peering.yaml</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+kubectl apply -f labs/baremetal_and_ha_db_pack/cilium-bgp-peering.yaml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># CiliumLoadBalancerIPPool + BGP announcement for bare-metal Service: LoadBalancer
 apiVersion: cilium.io/v2alpha1
 kind: CiliumLoadBalancerIPPool
@@ -87,7 +87,7 @@ metadata:
   name: baremetal-vip-pool
 spec:
   blocks:
-    - cidr: &quot;198.51.100.64/27&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    - cidr: &quot;198.51.100.64/27&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Building bare-metal Kubernetes clusters on immutable Talos Linux without SSH, systemd, or package managers</li>
@@ -106,7 +106,7 @@ spec:
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code># Install Talos CLI, Cilium CLI, Kubebuilder, and vCluster CLI
-brew install siderolabs/tap/talosctl cilium-cli kubebuilder vcluster</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+brew install siderolabs/tap/talosctl cilium-cli kubebuilder vcluster</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code># Check non-overlapping PodCIDR allocations before enabling Cilium Cluster Mesh
 import ipaddress
@@ -119,7 +119,7 @@ def verify_non_overlapping_cidrs(cidrs: list[str]) -&gt; bool:
                 return False
     return True
 
-assert verify_non_overlapping_cidrs([&quot;10.244.0.0/16&quot;, &quot;10.245.0.0/16&quot;])</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+assert verify_non_overlapping_cidrs([&quot;10.244.0.0/16&quot;, &quot;10.245.0.0/16&quot;])</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Talos Linux Control Plane patch disabling kube-proxy and enabling host DNS
 machine:
   features:
@@ -131,20 +131,24 @@ machine:
       forwardKubeDNSToHost: true
 cluster:
   proxy:
-    disabled: true</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    disabled: true</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Generate and apply Talos Linux machine configurations via talosctl gen config and talosctl apply-config.</p>
-<p class='ordered'>2. Install Cilium with kubeProxyReplacement=true, k8sServiceHost=127.0.0.1, k8sServicePort=7445, and bgpControlPlane.enabled=true.</p>
-<p class='ordered'>3. Configure CiliumBGPPeeringPolicy and CiliumLoadBalancerIPPool to announce LoadBalancer VIPs to Top-of-Rack BGP neighbors.</p>
-<p class='ordered'>4. Deploy Rook-Ceph for shared RWO/RWX/S3 storage and TopoLVM for low-latency local NVMe database volumes.</p>
-<p class='ordered'>5. Scaffold custom Kubernetes controllers with kubebuilder init and implement idempotent Reconcile logic in Go.</p>
-<p class='ordered'>6. Register Golden Path software templates in Backstage IDP backed by Crossplane CompositeResourceDefinitions (XRDs).</p>
-<p class='ordered'>7. Automate ephemeral PR environments with vcluster create pr-&lt;ID&gt; inside GitHub Actions / GitLab CI.</p>
+<ol>
+<li>Generate and apply Talos Linux machine configurations via talosctl gen config and talosctl apply-config.</li>
+<li>Install Cilium with kubeProxyReplacement=true, k8sServiceHost=127.0.0.1, k8sServicePort=7445, and bgpControlPlane.enabled=true.</li>
+<li>Configure CiliumBGPPeeringPolicy and CiliumLoadBalancerIPPool to announce LoadBalancer VIPs to Top-of-Rack BGP neighbors.</li>
+<li>Deploy Rook-Ceph for shared RWO/RWX/S3 storage and TopoLVM for low-latency local NVMe database volumes.</li>
+<li>Scaffold custom Kubernetes controllers with kubebuilder init and implement idempotent Reconcile logic in Go.</li>
+<li>Register Golden Path software templates in Backstage IDP backed by Crossplane CompositeResourceDefinitions (XRDs).</li>
+<li>Automate ephemeral PR environments with vcluster create pr-&lt;ID&gt; inside GitHub Actions / GitLab CI.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. talosctl health and cilium status report all nodes Ready and KubeProxyReplacement: True</p>
-<p class='ordered'>2. cilium bgp peers shows Established session state with Top-of-Rack routers and advertised /32 VIP prefixes</p>
-<p class='ordered'>3. Custom Go Operator passes envtest reconciliation suites and cleans up child Deployments via OwnerReferences</p>
-<p class='ordered'>4. vcluster create spins up an isolated control plane in under 10 seconds and tears down cleanly on PR merge</p>
+<ol>
+<li>talosctl health and cilium status report all nodes Ready and KubeProxyReplacement: True</li>
+<li>cilium bgp peers shows Established session state with Top-of-Rack routers and advertised /32 VIP prefixes</li>
+<li>Custom Go Operator passes envtest reconciliation suites and cleans up child Deployments via OwnerReferences</li>
+<li>vcluster create spins up an isolated control plane in under 10 seconds and tears down cleanly on PR merge</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>Cilium pods fail to reach API server when kube-proxy is disabled — point k8sServiceHost to Talos KubePrism (127.0.0.1:7445).</li>
@@ -153,12 +157,12 @@ cluster:
 <li>High storage write latency on PostgreSQL inside Ceph — migrate database PVCs from network-replicated Ceph RBD to local NVMe TopoLVM.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Bare-Metal Kubernetes, Go Operators &amp; Multi-Cluster (Talos, Cilium BGP и Операторы)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Bare-Metal Kubernetes, Go Operators &amp; Multi-Cluster (Talos, Cilium BGP и Операторы)</h1>
 <blockquote>Неизменяемая ОС Talos Linux, сетевой стек Cilium eBPF с BGP-анонсами на голом железе, разработка операторов на Go и мульти-кластерные платформы.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code># Apply kube-proxy-free Talos control-plane patch and configure Cilium BGP peering
 talosctl apply-config --nodes 10.10.0.11 --file labs/baremetal_and_ha_db_pack/talos-controlplane-patch.yaml
-kubectl apply -f labs/baremetal_and_ha_db_pack/cilium-bgp-peering.yaml</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+kubectl apply -f labs/baremetal_and_ha_db_pack/cilium-bgp-peering.yaml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># CiliumLoadBalancerIPPool + BGP announcement for bare-metal Service: LoadBalancer
 apiVersion: cilium.io/v2alpha1
 kind: CiliumLoadBalancerIPPool
@@ -166,7 +170,7 @@ metadata:
   name: baremetal-vip-pool
 spec:
   blocks:
-    - cidr: &quot;198.51.100.64/27&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    - cidr: &quot;198.51.100.64/27&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Построение bare-metal кластеров Kubernetes на неизменяемой ОС Talos Linux без SSH, bash и пакетных менеджеров</li>
@@ -185,7 +189,7 @@ spec:
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code># Install Talos CLI, Cilium CLI, Kubebuilder, and vCluster CLI
-brew install siderolabs/tap/talosctl cilium-cli kubebuilder vcluster</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+brew install siderolabs/tap/talosctl cilium-cli kubebuilder vcluster</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code># Check non-overlapping PodCIDR allocations before enabling Cilium Cluster Mesh
 import ipaddress
@@ -198,7 +202,7 @@ def verify_non_overlapping_cidrs(cidrs: list[str]) -&gt; bool:
                 return False
     return True
 
-assert verify_non_overlapping_cidrs([&quot;10.244.0.0/16&quot;, &quot;10.245.0.0/16&quot;])</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+assert verify_non_overlapping_cidrs([&quot;10.244.0.0/16&quot;, &quot;10.245.0.0/16&quot;])</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Talos Linux Control Plane patch disabling kube-proxy and enabling host DNS
 machine:
   features:
@@ -210,20 +214,24 @@ machine:
       forwardKubeDNSToHost: true
 cluster:
   proxy:
-    disabled: true</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    disabled: true</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Сгенерируйте и примените декларативную конфигурацию узлов Talos Linux через talosctl gen config и talosctl apply-config.</p>
-<p class='ordered'>2. Установите Cilium с параметрами kubeProxyReplacement=true, k8sServiceHost=127.0.0.1, k8sServicePort=7445 и bgpControlPlane.enabled=true.</p>
-<p class='ordered'>3. Опишите CiliumBGPPeeringPolicy и CiliumLoadBalancerIPPool для анонса внешних VIP-адресов на BGP-маршрутизаторы стойки.</p>
-<p class='ordered'>4. Разверните Rook-Ceph для общих томов и S3-бакетов, а TopoLVM — для быстрых локальных NVMe-дисков под базы данных.</p>
-<p class='ordered'>5. Инициализируйте каркас оператора через kubebuilder init и реализуйте идемпотентный контроллер Reconcile на Go.</p>
-<p class='ordered'>6. Подключите шаблоны Golden Path в портале Backstage IDP и инфраструктурные композиции Crossplane XRD.</p>
-<p class='ordered'>7. Настройте автоматическое создание изолированных PR-кластеров через vcluster create pr-&lt;ID&gt; в пайплайне CI.</p>
+<ol>
+<li>Сгенерируйте и примените декларативную конфигурацию узлов Talos Linux через talosctl gen config и talosctl apply-config.</li>
+<li>Установите Cilium с параметрами kubeProxyReplacement=true, k8sServiceHost=127.0.0.1, k8sServicePort=7445 и bgpControlPlane.enabled=true.</li>
+<li>Опишите CiliumBGPPeeringPolicy и CiliumLoadBalancerIPPool для анонса внешних VIP-адресов на BGP-маршрутизаторы стойки.</li>
+<li>Разверните Rook-Ceph для общих томов и S3-бакетов, а TopoLVM — для быстрых локальных NVMe-дисков под базы данных.</li>
+<li>Инициализируйте каркас оператора через kubebuilder init и реализуйте идемпотентный контроллер Reconcile на Go.</li>
+<li>Подключите шаблоны Golden Path в портале Backstage IDP и инфраструктурные композиции Crossplane XRD.</li>
+<li>Настройте автоматическое создание изолированных PR-кластеров через vcluster create pr-&lt;ID&gt; в пайплайне CI.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Команды talosctl health и cilium status подтверждают готовность всех узлов и активный режим KubeProxyReplacement: True</p>
-<p class='ordered'>2. В выводе cilium bgp peers сессии с маршрутизаторами находятся в статусе Established и анонсируют /32 префиксы</p>
-<p class='ordered'>3. Оператор на Go проходит интеграционные тесты envtest и каскадно удаляет дочерние ресурсы через OwnerReferences</p>
-<p class='ordered'>4. Временный кластер vCluster поднимается менее чем за 10 секунд и полностью очищается при закрытии Pull Request</p>
+<ol>
+<li>Команды talosctl health и cilium status подтверждают готовность всех узлов и активный режим KubeProxyReplacement: True</li>
+<li>В выводе cilium bgp peers сессии с маршрутизаторами находятся в статусе Established и анонсируют /32 префиксы</li>
+<li>Оператор на Go проходит интеграционные тесты envtest и каскадно удаляет дочерние ресурсы через OwnerReferences</li>
+<li>Временный кластер vCluster поднимается менее чем за 10 секунд и полностью очищается при закрытии Pull Request</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Поды Cilium не видят API-сервер после отключения kube-proxy — укажите адрес локального балансировщика KubePrism (127.0.0.1:7445).</li>
@@ -235,7 +243,7 @@ cluster:
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

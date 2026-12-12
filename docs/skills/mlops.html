@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">mlops</h1>
         <p class="skill-page-desc">Operate machine learning in production: experiment tracking, pipelines, model registry, serving, monitoring, and CI/CD for ML. Use for ML lifecycle.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>135</strong></span>
@@ -72,13 +72,13 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="mcp-servers.html">← mcp-servers</a><a class="page-nav-link" href="multi-agent-orchestration.html">multi-agent-orchestration →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>MLOps</h1>
 <blockquote>Running machine learning reliably in production.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>pip install mlflow
-mlflow ui  # experiment tracking UI</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+mlflow ui  # experiment tracking UI</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Models that need reproducible training</li>
@@ -118,7 +118,7 @@ mlflow ui  # experiment tracking UI</code></pre><button class="copy-btn code-cop
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code>pip install mlflow scikit-learn
 # orchestrators: airflow / prefect
-# serving: bentoml / triton / fastapi</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# serving: bentoml / triton / fastapi</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>import mlflow
 from sklearn.ensemble import RandomForestClassifier
@@ -135,7 +135,7 @@ with mlflow.start_run():
     acc = accuracy_score(y_test, model.predict(X_test))
 
     mlflow.log_metric(&quot;accuracy&quot;, acc)
-    mlflow.sklearn.log_model(model, &quot;model&quot;)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    mlflow.sklearn.log_model(model, &quot;model&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Load a registered model for serving
 import mlflow.sklearn
 
@@ -144,7 +144,7 @@ model = mlflow.sklearn.load_model(&quot;models:/churn/Production&quot;)
 def predict(features: dict) -&gt; dict:
     pred = model.predict([list(features.values())])[0]
     proba = model.predict_proba([list(features.values())])[0].tolist()
-    return {&quot;prediction&quot;: int(pred), &quot;probabilities&quot;: proba}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return {&quot;prediction&quot;: int(pred), &quot;probabilities&quot;: proba}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># CI/CD for ML (pseudo)
 stages:
   - train:
@@ -155,7 +155,7 @@ stages:
       command: mlflow register -m run/model
   - deploy:
       when: stage == register
-      command: deploy_to_prod model</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      command: deploy_to_prod model</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Drift monitoring
 import numpy as np
 
@@ -163,22 +163,26 @@ def drift_score(train_mean: float, live_mean: float, train_std: float) -&gt; flo
     return abs(live_mean - train_mean) / max(train_std, 1e-9)
 
 def alert_if_drift(score: float, threshold: float = 2.0) -&gt; str:
-    return &quot;ALERT&quot; if score &gt; threshold else &quot;ok&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return &quot;ALERT&quot; if score &gt; threshold else &quot;ok&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Set up experiment tracking for all training runs.</p>
-<p class='ordered'>2. Version code, data, and model together.</p>
-<p class='ordered'>3. Build reproducible training pipelines.</p>
-<p class='ordered'>4. Evaluate with a fixed holdout and thresholds.</p>
-<p class='ordered'>5. Register models with metadata and stage promotion.</p>
-<p class='ordered'>6. Serve with a consistent interface and signature.</p>
-<p class='ordered'>7. Monitor drift, latency, and errors.</p>
-<p class='ordered'>8. Define rollback and retraining triggers.</p>
+<ol>
+<li>Set up experiment tracking for all training runs.</li>
+<li>Version code, data, and model together.</li>
+<li>Build reproducible training pipelines.</li>
+<li>Evaluate with a fixed holdout and thresholds.</li>
+<li>Register models with metadata and stage promotion.</li>
+<li>Serve with a consistent interface and signature.</li>
+<li>Monitor drift, latency, and errors.</li>
+<li>Define rollback and retraining triggers.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. Every run is reproducible (seed, data, code versions)</p>
-<p class='ordered'>2. Metrics are tracked and comparable</p>
-<p class='ordered'>3. Registered models have a clear stage lifecycle</p>
-<p class='ordered'>4. Serving matches training preprocessing</p>
-<p class='ordered'>5. Drift alerts fire before quality degrades</p>
+<ol>
+<li>Every run is reproducible (seed, data, code versions)</li>
+<li>Metrics are tracked and comparable</li>
+<li>Registered models have a clear stage lifecycle</li>
+<li>Serving matches training preprocessing</li>
+<li>Drift alerts fire before quality degrades</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>Train/serve skew: share preprocessing code between both.</li>
@@ -186,11 +190,11 @@ def alert_if_drift(score: float, threshold: float = 2.0) -&gt; str:
 <li>Slow serving: batch requests and scale the endpoint.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>MLOps (ЭмЭлОпс)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>MLOps (ЭмЭлОпс)</h1>
 <blockquote>Надёжный продакшн машинного обучения.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>pip install mlflow
-mlflow ui  # UI трекинга экспериментов</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+mlflow ui  # UI трекинга экспериментов</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Модели, которым нужен воспроизводимый тренинг</li>
@@ -230,7 +234,7 @@ mlflow ui  # UI трекинга экспериментов</code></pre><button 
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code>pip install mlflow scikit-learn
 # оркестраторы: airflow / prefect
-# сервинг: bentoml / triton / fastapi</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# сервинг: bentoml / triton / fastapi</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>import mlflow
 from sklearn.ensemble import RandomForestClassifier
@@ -247,7 +251,7 @@ with mlflow.start_run():
     acc = accuracy_score(y_test, model.predict(X_test))
 
     mlflow.log_metric(&quot;accuracy&quot;, acc)
-    mlflow.sklearn.log_model(model, &quot;model&quot;)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    mlflow.sklearn.log_model(model, &quot;model&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Загрузка зарегистрированной модели для сервинга
 import mlflow.sklearn
 
@@ -256,7 +260,7 @@ model = mlflow.sklearn.load_model(&quot;models:/churn/Production&quot;)
 def predict(features: dict) -&gt; dict:
     pred = model.predict([list(features.values())])[0]
     proba = model.predict_proba([list(features.values())])[0].tolist()
-    return {&quot;prediction&quot;: int(pred), &quot;probabilities&quot;: proba}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return {&quot;prediction&quot;: int(pred), &quot;probabilities&quot;: proba}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># CI/CD для ML (псевдо)
 stages:
   - train:
@@ -267,7 +271,7 @@ stages:
       command: mlflow register -m run/model
   - deploy:
       when: stage == register
-      command: deploy_to_prod model</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      command: deploy_to_prod model</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Мониторинг дрейфа
 import numpy as np
 
@@ -275,22 +279,26 @@ def drift_score(train_mean: float, live_mean: float, train_std: float) -&gt; flo
     return abs(live_mean - train_mean) / max(train_std, 1e-9)
 
 def alert_if_drift(score: float, threshold: float = 2.0) -&gt; str:
-    return &quot;ALERT&quot; if score &gt; threshold else &quot;ok&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return &quot;ALERT&quot; if score &gt; threshold else &quot;ok&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Настройте трекинг экспериментов для всех запусков.</p>
-<p class='ordered'>2. Версионируйте код, данные и модель вместе.</p>
-<p class='ordered'>3. Соберите воспроизводимые тренировочные пайплайны.</p>
-<p class='ordered'>4. Оценивайте на фиксированном holdout с порогами.</p>
-<p class='ordered'>5. Регистрируйте модели с метаданными и продвижением по стейджам.</p>
-<p class='ordered'>6. Сервите с единым интерфейсом и сигнатурой.</p>
-<p class='ordered'>7. Мониторьте дрейф, задержку и ошибки.</p>
-<p class='ordered'>8. Определите триггеры отката и переобучения.</p>
+<ol>
+<li>Настройте трекинг экспериментов для всех запусков.</li>
+<li>Версионируйте код, данные и модель вместе.</li>
+<li>Соберите воспроизводимые тренировочные пайплайны.</li>
+<li>Оценивайте на фиксированном holdout с порогами.</li>
+<li>Регистрируйте модели с метаданными и продвижением по стейджам.</li>
+<li>Сервите с единым интерфейсом и сигнатурой.</li>
+<li>Мониторьте дрейф, задержку и ошибки.</li>
+<li>Определите триггеры отката и переобучения.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Каждый запуск воспроизводим (seed, данные, версии кода)</p>
-<p class='ordered'>2. Метрики трекаются и сравнимы</p>
-<p class='ordered'>3. Зарегистрированные модели имеют ясный жизненный цикл стейджей</p>
-<p class='ordered'>4. Сервинг совпадает с препроцессингом тренинга</p>
-<p class='ordered'>5. Дрейф-алерты срабатывают до деградации качества</p>
+<ol>
+<li>Каждый запуск воспроизводим (seed, данные, версии кода)</li>
+<li>Метрики трекаются и сравнимы</li>
+<li>Зарегистрированные модели имеют ясный жизненный цикл стейджей</li>
+<li>Сервинг совпадает с препроцессингом тренинга</li>
+<li>Дрейф-алерты срабатывают до деградации качества</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Train/serve skew: делите код препроцессинга между обоими.</li>
@@ -301,7 +309,7 @@ def alert_if_drift(score: float, threshold: float = 2.0) -&gt; str:
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

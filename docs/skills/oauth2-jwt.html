@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">oauth2-jwt</h1>
         <p class="skill-page-desc">Implements OAuth 2.0 authentication and JWT-based authorization with refresh tokens. Use for secure API access.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>127</strong></span>
@@ -72,8 +72,8 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="api-security.html">← api-security</a><a class="page-nav-link" href="owasp-web-security.html">owasp-web-security →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>OAuth2 &amp; JWT</h1>
 <blockquote>Secure API authentication with OAuth 2.0 and JSON Web Tokens.</blockquote>
 <h2>Quick Start</h2>
@@ -107,7 +107,7 @@ function authMiddleware(req, res, next) {
   } catch {
     res.status(401).json({ error: &#x27;Invalid token&#x27; });
   }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>API authentication and authorization</li>
@@ -124,17 +124,19 @@ function authMiddleware(req, res, next) {
 <li>Rotate signing keys and support JWKS with caching.</li>
 </ul>
 <h2>Step-by-Step Instructions</h2>
-<p class='ordered'>1. Install packages: `npm install jsonwebtoken bcrypt`</p>
-<p class='ordered'>2. Set up user model with hashed passwords</p>
-<p class='ordered'>3. Create login endpoint returning access + refresh tokens</p>
-<p class='ordered'>4. Add auth middleware to protected routes</p>
-<p class='ordered'>5. Implement token refresh with rotation</p>
-<p class='ordered'>6. Add scopes and audience checks</p>
+<ol>
+<li>Install packages: <code>npm install jsonwebtoken bcrypt</code></li>
+<li>Set up user model with hashed passwords</li>
+<li>Create login endpoint returning access + refresh tokens</li>
+<li>Add auth middleware to protected routes</li>
+<li>Implement token refresh with rotation</li>
+<li>Add scopes and audience checks</li>
+</ol>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code>npm install jsonwebtoken bcrypt
-# For OAuth providers: passport, passport-google-oauth20, etc.</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# For OAuth providers: passport, passport-google-oauth20, etc.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<p>Input: Login with email/password → Output: `{ accessToken, refreshToken, expiresIn }`</p>
+<p>Input: Login with email/password → Output: <code>{ accessToken, refreshToken, expiresIn }</code></p>
 <div class="codeblock"><pre class="code"><code>// Refresh with rotation
 router.post(&quot;/refresh&quot;, async (req, res) =&gt; {
   const old = req.body.refreshToken;
@@ -148,7 +150,7 @@ router.post(&quot;/refresh&quot;, async (req, res) =&gt; {
   );
   const refreshToken = jwt.sign({ userId: decoded.userId }, process.env.JWT_REFRESH_SECRET!, { expiresIn: &quot;7d&quot; });
   res.json({ accessToken, refreshToken });
-});</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>// Authorization check with scopes
 function requireScope(scope: string) {
   return (req, res, next) =&gt; {
@@ -157,36 +159,38 @@ function requireScope(scope: string) {
     }
     next();
   };
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Resources</h2>
 <ul>
-<li>[JWT.io](https://jwt.io/)</li>
-<li>[OAuth 2.0 Spec](https://oauth.net/2/)</li>
+<li><a href="https://jwt.io/" rel="noopener">JWT.io</a></li>
+<li><a href="https://oauth.net/2/" rel="noopener">OAuth 2.0 Spec</a></li>
 <li>[Examples](./examples/)</li>
 </ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>**JWT `kid` mismatch** — the signing key rotated but the client cached</li>
+<li><strong>JWT `kid` mismatch</strong> — the signing key rotated but the client cached</li>
 </ul>
-<p>the old JWKS. Refresh the key set and honor `cache-control` on the JWKS.</p>
+<p>the old JWKS. Refresh the key set and honor <code>cache-control</code> on the JWKS.</p>
 <ul>
-<li>**`exp` claims rejected after a clock skew** — allow leeway (~30s) on</li>
+<li><strong>`exp` claims rejected after a clock skew</strong> — allow leeway (~30s) on</li>
 </ul>
-<p>verification and compare with the issuer&#x27;s `nbf`/`iat`, not wall time.</p>
+<p>verification and compare with the issuer&#x27;s <code>nbf</code>/<code>iat</code>, not wall time.</p>
 <ul>
-<li>**Audience leaks cross-app** — tokens minted for one audience validate</li>
+<li><strong>Audience leaks cross-app</strong> — tokens minted for one audience validate</li>
 </ul>
-<p>elsewhere. Pin `aud` per client and reject tokens without an `aud` claim.</p>
+<p>elsewhere. Pin <code>aud</code> per client and reject tokens without an <code>aud</code> claim.</p>
 <ul>
-<li>**Refresh tokens stolen in localStorage** — never store them in the</li>
+<li><strong>Refresh tokens stolen in localStorage</strong> — never store them in the</li>
 </ul>
 <p>browser. Use httpOnly, SameSite cookies or a backend session.</p>
 <h2>Validation</h2>
-<p class='ordered'>1. Tokens sign and verify correctly</p>
-<p class='ordered'>2. Expired tokens are rejected</p>
-<p class='ordered'>3. Refresh tokens issue new access tokens</p>
+<ol>
+<li>Tokens sign and verify correctly</li>
+<li>Expired tokens are rejected</li>
+<li>Refresh tokens issue new access tokens</li>
+</ol>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>OAuth2 &amp; JWT</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>OAuth2 &amp; JWT</h1>
 <blockquote>Безопасная аутентификация API с OAuth 2.0 и JSON Web Tokens.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>import jwt from &#x27;jsonwebtoken&#x27;;
@@ -219,7 +223,7 @@ function authMiddleware(req, res, next) {
   } catch {
     res.status(401).json({ error: &#x27;Invalid token&#x27; });
   }
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Аутентификация и авторизация API</li>
@@ -236,17 +240,19 @@ function authMiddleware(req, res, next) {
 <li>Ротация подписывающих ключей с JWKS и кэшированием.</li>
 </ul>
 <h2>Пошаговые инструкции</h2>
-<p class='ordered'>1. Установите пакеты: `npm install jsonwebtoken bcrypt`</p>
-<p class='ordered'>2. Настройте модель пользователя с хэшированными паролями</p>
-<p class='ordered'>3. Создайте login-эндпоинт с access + refresh токенами</p>
-<p class='ordered'>4. Добавьте auth middleware на защищённые маршруты</p>
-<p class='ordered'>5. Реализуйте refresh с ротацией</p>
-<p class='ordered'>6. Добавьте scopes и проверку audience</p>
+<ol>
+<li>Установите пакеты: <code>npm install jsonwebtoken bcrypt</code></li>
+<li>Настройте модель пользователя с хэшированными паролями</li>
+<li>Создайте login-эндпоинт с access + refresh токенами</li>
+<li>Добавьте auth middleware на защищённые маршруты</li>
+<li>Реализуйте refresh с ротацией</li>
+<li>Добавьте scopes и проверку audience</li>
+</ol>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code>npm install jsonwebtoken bcrypt
-# Для OAuth-провайдеров: passport, passport-google-oauth20 и др.</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# Для OAuth-провайдеров: passport, passport-google-oauth20 и др.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<p>Вход: логин email/password → Выход: `{ accessToken, refreshToken, expiresIn }`</p>
+<p>Вход: логин email/password → Выход: <code>{ accessToken, refreshToken, expiresIn }</code></p>
 <div class="codeblock"><pre class="code"><code>// Refresh с ротацией
 router.post(&quot;/refresh&quot;, async (req, res) =&gt; {
   const old = req.body.refreshToken;
@@ -260,7 +266,7 @@ router.post(&quot;/refresh&quot;, async (req, res) =&gt; {
   );
   const refreshToken = jwt.sign({ userId: decoded.userId }, process.env.JWT_REFRESH_SECRET!, { expiresIn: &quot;7d&quot; });
   res.json({ accessToken, refreshToken });
-});</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>// Проверка авторизации со scopes
 function requireScope(scope: string) {
   return (req, res, next) =&gt; {
@@ -269,39 +275,41 @@ function requireScope(scope: string) {
     }
     next();
   };
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Ресурсы</h2>
 <ul>
-<li>[JWT.io](https://jwt.io/)</li>
-<li>[OAuth 2.0 Spec](https://oauth.net/2/)</li>
+<li><a href="https://jwt.io/" rel="noopener">JWT.io</a></li>
+<li><a href="https://oauth.net/2/" rel="noopener">OAuth 2.0 Spec</a></li>
 <li>[Examples](./examples/)</li>
 </ul>
 <h2>Устранение неполадок</h2>
 <ul>
-<li>**Не совпадает `kid` в JWT** — ротация ключей подписи, а клиент кэшировал</li>
+<li><strong>Не совпадает `kid` в JWT</strong> — ротация ключей подписи, а клиент кэшировал</li>
 </ul>
-<p>старый JWKS. Обновите набор ключей и уважайте `cache-control` на JWKS.</p>
+<p>старый JWKS. Обновите набор ключей и уважайте <code>cache-control</code> на JWKS.</p>
 <ul>
-<li>**Ревью `exp` после рассинхрона часов** — дайте допуск (~30s) при</li>
+<li><strong>Ревью `exp` после рассинхрона часов</strong> — дайте допуск (~30s) при</li>
 </ul>
-<p>верификации и сравнивайте с `nbf`/`iat` эмитента, а не с локальным временем.</p>
+<p>верификации и сравнивайте с <code>nbf</code>/<code>iat</code> эмитента, а не с локальным временем.</p>
 <ul>
-<li>**Audience утекает между приложениями** — токены одного клиента</li>
+<li><strong>Audience утекает между приложениями</strong> — токены одного клиента</li>
 </ul>
-<p>валидируются в другом. Привяжите `aud` на клиента и отклоняйте без него.</p>
+<p>валидируются в другом. Привяжите <code>aud</code> на клиента и отклоняйте без него.</p>
 <ul>
-<li>**Refresh-токен украден из localStorage** — не храните его в браузере.</li>
+<li><strong>Refresh-токен украден из localStorage</strong> — не храните его в браузере.</li>
 </ul>
 <p>Используйте httpOnly/SameSite-cookie или серверную сессию.</p>
 <h2>Валидация</h2>
-<p class='ordered'>1. Токены подписываются и верифицируются корректно</p>
-<p class='ordered'>2. Истёкшие токены отклоняются</p>
-<p class='ordered'>3. Refresh-токены выдают новые access-токены</p></div>
+<ol>
+<li>Токены подписываются и верифицируются корректно</li>
+<li>Истёкшие токены отклоняются</li>
+<li>Refresh-токены выдают новые access-токены</li>
+</ol></div>
       <div class="page-nav"><a class="page-nav-link" href="api-security.html">← api-security</a><a class="page-nav-link" href="owasp-web-security.html">owasp-web-security →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

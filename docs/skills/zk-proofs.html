@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">zk-proofs</h1>
         <p class="skill-page-desc">Develop zero-knowledge proofs: private voting and identity, zk-rollups, verifiable computation, and compliance without exposing data. Use for privacy-preserving apps.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>131</strong></span>
@@ -72,8 +72,8 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Zero-Knowledge Proofs</h1>
 <blockquote>Build zero-knowledge proof circuits with Circom and integrate them into dApps.</blockquote>
 <h2>Quick Start</h2>
@@ -93,7 +93,7 @@ template AgeCheck(maxAgeBits) {
     isAdult &lt;== gt.out;
 }
 
-component main { public [threshold] } = AgeCheck(8);</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+component main { public [threshold] } = AgeCheck(8);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>// Generate proof with snarkjs
 import { buildPoseidon } from &quot;circomlibjs&quot;;
 
@@ -121,7 +121,7 @@ async function generateProof() {
     
     console.log(&quot;Proven age &gt;= 18:&quot;, verified);
     return { proof, publicSignals };
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Key Concepts</h2>
 <p>ZK proofs let you prove statements without revealing inputs. Circom defines arithmetic circuits. Groth16 produces small, fast-to-verify proofs. Common uses: private transactions, identity verification, and scalability (zk-rollups).</p>
 <h2>When to Use</h2>
@@ -132,12 +132,14 @@ async function generateProof() {
 <li>Compliance (prove age, KYC, credit score without exposing data)</li>
 </ul>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Author the circuit in Citcom: `circom age-check.circom --r1cs --wasm --sym` compiles to constraints, wasm, and symbols.</p>
-<p class='ordered'>2. Generate the powers-of-tau ceremony artifact: `snarkjs powersoftau new bn128 12 pot12_0000.ptau` then `snarkjs powersoftau prepare phase2`.</p>
-<p class='ordered'>3. Build proving + verification keys: `snarkjs groth16 setup circuit.r1cs pot12_final.ptau circuit.zkey`.</p>
-<p class='ordered'>4. Export the verification key and solidity verifier: `snarkjs zkey export verificationkey` and `snarkjs zkey export solidityverifier`.</p>
-<p class='ordered'>5. Compute a witness offline with `snarkjs wtns calculate` then generate the proof with `groth16 prove` (timed for tester&#x27;s threshold).</p>
-<p class='ordered'>6. Verify in the dApp: call the on-chain verifier (or `snarkjs groth16 verify`) with public inputs + proof.</p>
+<ol>
+<li>Author the circuit in Citcom: <code>circom age-check.circom --r1cs --wasm --sym</code> compiles to constraints, wasm, and symbols.</li>
+<li>Generate the powers-of-tau ceremony artifact: <code>snarkjs powersoftau new bn128 12 pot12_0000.ptau</code> then <code>snarkjs powersoftau prepare phase2</code>.</li>
+<li>Build proving + verification keys: <code>snarkjs groth16 setup circuit.r1cs pot12_final.ptau circuit.zkey</code>.</li>
+<li>Export the verification key and solidity verifier: <code>snarkjs zkey export verificationkey</code> and <code>snarkjs zkey export solidityverifier</code>.</li>
+<li>Compute a witness offline with <code>snarkjs wtns calculate</code> then generate the proof with <code>groth16 prove</code> (timed for tester&#x27;s threshold).</li>
+<li>Verify in the dApp: call the on-chain verifier (or <code>snarkjs groth16 verify</code>) with public inputs + proof.</li>
+</ol>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>// Client-side proof generation for private age check
 import { buildPoseidon } from &quot;circomlibjs&quot;;
@@ -156,11 +158,11 @@ const { proof, publicSignals } = await snarkjs.groth16.prove(
 
 const vkey = JSON.parse(fs.readFileSync(&quot;verification_key.json&quot;, &quot;utf8&quot;));
 const ok = await snarkjs.groth16.verify(vkey, publicSignals, proof);
-console.log(&quot;age &gt;= 18 proven:&quot;, ok, &quot;public threshold:&quot;, publicSignals[0]);</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+console.log(&quot;age &gt;= 18 proven:&quot;, ok, &quot;public threshold:&quot;, publicSignals[0]);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># On-chain: deploy Verifier.sol, then verify with the packed call data
 snarkjs zkey export solidityverifier circuit_final.zkey Verifier.sol
 snarkjs generatecall
-# paste the returned inputs into `verifier.verifyProof(...)`</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# paste the returned inputs into `verifier.verifyProof(...)`</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Best Practices</h2>
 <ul>
 <li>Keep the circuit logic minimal and auditable; reuse audited templates.</li>
@@ -178,12 +180,14 @@ snarkjs generatecall
 <li>Verification fails on-chain: check gas and public input encoding.</li>
 </ul>
 <h2>Validation</h2>
-<p class='ordered'>1. Circuit compiles with `circom` without errors</p>
-<p class='ordered'>2. Proof generation completes within acceptable time</p>
-<p class='ordered'>3. Verification passes for valid proofs, fails for invalid</p>
-<p class='ordered'>4. Public inputs are correctly revealed, private inputs are hidden</p>
+<ol>
+<li>Circuit compiles with <code>circom</code> without errors</li>
+<li>Proof generation completes within acceptable time</li>
+<li>Verification passes for valid proofs, fails for invalid</li>
+<li>Public inputs are correctly revealed, private inputs are hidden</li>
+</ol>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Zero-Knowledge Proofs (ZK-Proofs)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Zero-Knowledge Proofs (ZK-Proofs)</h1>
 <blockquote>Создавайте zero-knowledge-схемы на Circom и интегрируйте их в dApp.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>// age-check.circom — доказать возраст &gt;= 18, не раскрывая сам возраст
@@ -202,7 +206,7 @@ template AgeCheck(maxAgeBits) {
     isAdult &lt;== gt.out;
 }
 
-component main { public [threshold] } = AgeCheck(8);</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+component main { public [threshold] } = AgeCheck(8);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>// Генерация доказательства через snarkjs
 import { buildPoseidon } from &quot;circomlibjs&quot;;
 
@@ -230,7 +234,7 @@ async function generateProof() {
 
     console.log(&quot;Proven age &gt;= 18:&quot;, verified);
     return { proof, publicSignals };
-}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Ключевые концепции</h2>
 <p>ZK-доказательства позволяют доказать утверждение, не раскрывая входные данные. Circom описывает арифметические схемы. Groth16 даёт маленькие быстро проверяемые доказательства. Типичные применения: приватные транзакции, проверка личности и масштабирование (zk-rollups).</p>
 <h2>Когда использовать</h2>
@@ -241,12 +245,14 @@ async function generateProof() {
 <li>Комплаенс (доказать возраст, KYC, кредитный рейтинг без раскрытия данных)</li>
 </ul>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Напишите схему на Circom: `circom age-check.circom --r1cs --wasm --sym` компилирует в ограничения, wasm и символы.</p>
-<p class='ordered'>2. Сгенерируйте powers-of-tau: `snarkjs powersoftau new bn128 12 pot12_0000.ptau`, затем `snarkjs powersoftau prepare phase2`.</p>
-<p class='ordered'>3. Постройте ключи proving + verification: `snarkjs groth16 setup circuit.r1cs pot12_final.ptau circuit.zkey`.</p>
-<p class='ordered'>4. Экспортируйте verification key и Solidity-верификатор: `snarkjs zkey export verificationkey` и `snarkjs zkey export solidityverifier`.</p>
-<p class='ordered'>5. Вычислите witness офлайн через `snarkjs wtns calculate`, затем сгенерируйте доказательство через `groth16 prove`.</p>
-<p class='ordered'>6. Верифицируйте в dApp: вызовите on-chain верификатор (или `snarkjs groth16 verify`) с public inputs и proof.</p>
+<ol>
+<li>Напишите схему на Circom: <code>circom age-check.circom --r1cs --wasm --sym</code> компилирует в ограничения, wasm и символы.</li>
+<li>Сгенерируйте powers-of-tau: <code>snarkjs powersoftau new bn128 12 pot12_0000.ptau</code>, затем <code>snarkjs powersoftau prepare phase2</code>.</li>
+<li>Постройте ключи proving + verification: <code>snarkjs groth16 setup circuit.r1cs pot12_final.ptau circuit.zkey</code>.</li>
+<li>Экспортируйте verification key и Solidity-верификатор: <code>snarkjs zkey export verificationkey</code> и <code>snarkjs zkey export solidityverifier</code>.</li>
+<li>Вычислите witness офлайн через <code>snarkjs wtns calculate</code>, затем сгенерируйте доказательство через <code>groth16 prove</code>.</li>
+<li>Верифицируйте в dApp: вызовите on-chain верификатор (или <code>snarkjs groth16 verify</code>) с public inputs и proof.</li>
+</ol>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>// Клиентская генерация доказательства для приватной проверки возраста
 import { buildPoseidon } from &quot;circomlibjs&quot;;
@@ -265,11 +271,11 @@ const { proof, publicSignals } = await snarkjs.groth16.prove(
 
 const vkey = JSON.parse(fs.readFileSync(&quot;verification_key.json&quot;, &quot;utf8&quot;));
 const ok = await snarkjs.groth16.verify(vkey, publicSignals, proof);
-console.log(&quot;age &gt;= 18 proven:&quot;, ok, &quot;public threshold:&quot;, publicSignals[0]);</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+console.log(&quot;age &gt;= 18 proven:&quot;, ok, &quot;public threshold:&quot;, publicSignals[0]);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># On-chain: разверните Verifier.sol и верифицируйте по packed call data
 snarkjs zkey export solidityverifier circuit_final.zkey Verifier.sol
 snarkjs generatecall
-# вставьте возвращённые входные данные в `verifier.verifyProof(...)`</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# вставьте возвращённые входные данные в `verifier.verifyProof(...)`</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Лучшие практики</h2>
 <ul>
 <li>Логика схемы минимальна и аудируема; используйте проверенные шаблоны.</li>
@@ -287,15 +293,17 @@ snarkjs generatecall
 <li>Верификация on-chain падает: проверьте gas и кодирование входов.</li>
 </ul>
 <h2>Валидация</h2>
-<p class='ordered'>1. Схема компилируется через `circom` без ошибок</p>
-<p class='ordered'>2. Генерация доказательства укладывается в приемлемое время</p>
-<p class='ordered'>3. Верификация проходит для валидных доказательств и падает для невалидных</p>
-<p class='ordered'>4. Публичные входы раскрываются корректно, приватные — остаются скрытыми</p></div>
+<ol>
+<li>Схема компилируется через <code>circom</code> без ошибок</li>
+<li>Генерация доказательства укладывается в приемлемое время</li>
+<li>Верификация проходит для валидных доказательств и падает для невалидных</li>
+<li>Публичные входы раскрываются корректно, приватные — остаются скрытыми</li>
+</ol></div>
       
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

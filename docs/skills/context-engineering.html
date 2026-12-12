@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">context-engineering</h1>
         <p class="skill-page-desc">Curate LLM context windows for quality and cost: system prompts, compaction, just-in-time retrieval, progressive disclosure, and token budgets. Use for effective agent context.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>119</strong></span>
@@ -72,14 +72,14 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="agent-development.html">← agent-development</a><a class="page-nav-link" href="embeddings.html">embeddings →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Context Engineering</h1>
 <blockquote>Curating the context window for better answers and lower cost.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code># Keep a small stable system prompt, fetch only what the task needs
 SYSTEM = &quot;You are a concise senior engineer.&quot;
-TASK = &quot;Fix the bug in src/auth.py&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+TASK = &quot;Fix the bug in src/auth.py&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Long agent sessions that grow beyond the window</li>
@@ -118,7 +118,7 @@ TASK = &quot;Fix the bug in src/auth.py&quot;</code></pre><button class="copy-bt
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code>pip install tiktoken openai
-# tokenizer for budgeting</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# tokenizer for budgeting</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>import tiktoken
 
@@ -128,12 +128,12 @@ def count_tokens(text: str) -&gt; int:
     return len(enc.encode(text))
 
 BUDGET = {&quot;system&quot;: 500, &quot;task&quot;: 1000, &quot;memory&quot;: 1500, &quot;retrieval&quot;: 2000}
-print(count_tokens(&quot;hello world&quot;))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(count_tokens(&quot;hello world&quot;))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Compaction with structured summary
 def compact(history: list[dict], summary: str, keep_last: int = 6) -&gt; list[dict]:
     return [
         {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: f&quot;Conversation summary so far:\n{summary}&quot;}
-    ] + history[-keep_last:]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    ] + history[-keep_last:]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Lazy retrieval: only fetch when needed
 def build_context(question: str, memory: dict) -&gt; str:
     chunks = []
@@ -141,28 +141,32 @@ def build_context(question: str, memory: dict) -&gt; str:
         chunks += retrieve(&quot;code&quot;, question, k=4)
     if &quot;api&quot; in question.lower():
         chunks += retrieve(&quot;api_docs&quot;, question, k=2)
-    return &quot;\n\n&quot;.join(chunks)[:BUDGET[&quot;retrieval&quot;]]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return &quot;\n\n&quot;.join(chunks)[:BUDGET[&quot;retrieval&quot;]]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Token-aware trimming
 def trim_to_budget(text: str, budget: int) -&gt; str:
     tokens = enc.encode(text)
     if len(tokens) &lt;= budget:
         return text
-    return enc.decode(tokens[:budget]) + &quot;\n...[trimmed]&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return enc.decode(tokens[:budget]) + &quot;\n...[trimmed]&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Define a per-section token budget for your task.</p>
-<p class='ordered'>2. Write a tight system prompt with role and constraints.</p>
-<p class='ordered'>3. Retrieve only what the current turn needs (lazy).</p>
-<p class='ordered'>4. Inject top-k, deduplicated, cited chunks.</p>
-<p class='ordered'>5. Summarize older turns into structured memory.</p>
-<p class='ordered'>6. Trim long content to the budget.</p>
-<p class='ordered'>7. Measure token usage and cost per call.</p>
-<p class='ordered'>8. Iterate on budgets based on answer quality.</p>
+<ol>
+<li>Define a per-section token budget for your task.</li>
+<li>Write a tight system prompt with role and constraints.</li>
+<li>Retrieve only what the current turn needs (lazy).</li>
+<li>Inject top-k, deduplicated, cited chunks.</li>
+<li>Summarize older turns into structured memory.</li>
+<li>Trim long content to the budget.</li>
+<li>Measure token usage and cost per call.</li>
+<li>Iterate on budgets based on answer quality.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. Answers stay correct as the session grows</p>
-<p class='ordered'>2. Token cost per call is within budget</p>
-<p class='ordered'>3. Retrieved context is relevant (recall@k)</p>
-<p class='ordered'>4. Compaction preserves decisions and facts</p>
-<p class='ordered'>5. No budget overflow errors in production</p>
+<ol>
+<li>Answers stay correct as the session grows</li>
+<li>Token cost per call is within budget</li>
+<li>Retrieved context is relevant (recall@k)</li>
+<li>Compaction preserves decisions and facts</li>
+<li>No budget overflow errors in production</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>Context overflow: compact earlier and trim harder.</li>
@@ -170,12 +174,12 @@ def trim_to_budget(text: str, budget: int) -&gt; str:
 <li>Low quality with much context: reduce injected chunks, keep only relevant.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Context Engineering (Контекст-инжиниринг)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Context Engineering (Контекст-инжиниринг)</h1>
 <blockquote>Курирование контекстного окна LLM для качества и цены.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code># Держите маленький стабильный system prompt, берите только нужное
 SYSTEM = &quot;You are a concise senior engineer.&quot;
-TASK = &quot;Fix the bug in src/auth.py&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+TASK = &quot;Fix the bug in src/auth.py&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Длинные агентные сессии, выходящие за окно</li>
@@ -214,7 +218,7 @@ TASK = &quot;Fix the bug in src/auth.py&quot;</code></pre><button class="copy-bt
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code>pip install tiktoken openai
-# токенизатор для бюджета</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# токенизатор для бюджета</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>import tiktoken
 
@@ -224,12 +228,12 @@ def count_tokens(text: str) -&gt; int:
     return len(enc.encode(text))
 
 BUDGET = {&quot;system&quot;: 500, &quot;task&quot;: 1000, &quot;memory&quot;: 1500, &quot;retrieval&quot;: 2000}
-print(count_tokens(&quot;hello world&quot;))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(count_tokens(&quot;hello world&quot;))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Компакция со структурированным суммари
 def compact(history: list[dict], summary: str, keep_last: int = 6) -&gt; list[dict]:
     return [
         {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: f&quot;Conversation summary so far:\n{summary}&quot;}
-    ] + history[-keep_last:]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    ] + history[-keep_last:]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Lazy retrieval: только по необходимости
 def build_context(question: str, memory: dict) -&gt; str:
     chunks = []
@@ -237,28 +241,32 @@ def build_context(question: str, memory: dict) -&gt; str:
         chunks += retrieve(&quot;code&quot;, question, k=4)
     if &quot;api&quot; in question.lower():
         chunks += retrieve(&quot;api_docs&quot;, question, k=2)
-    return &quot;\n\n&quot;.join(chunks)[:BUDGET[&quot;retrieval&quot;]]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return &quot;\n\n&quot;.join(chunks)[:BUDGET[&quot;retrieval&quot;]]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Обрезка под бюджет токенов
 def trim_to_budget(text: str, budget: int) -&gt; str:
     tokens = enc.encode(text)
     if len(tokens) &lt;= budget:
         return text
-    return enc.decode(tokens[:budget]) + &quot;\n...[trimmed]&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return enc.decode(tokens[:budget]) + &quot;\n...[trimmed]&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Определите токен-бюджет на секцию для задачи.</p>
-<p class='ordered'>2. Напишите плотный system prompt с ролью и ограничениями.</p>
-<p class='ordered'>3. Извлекайте только нужное текущему ходу (lazy).</p>
-<p class='ordered'>4. Вставляйте top-k, дедуплицированные, цитируемые чанки.</p>
-<p class='ordered'>5. Суммаризируйте старые ходы в структурированную память.</p>
-<p class='ordered'>6. Обрезайте длинный контент до бюджета.</p>
-<p class='ordered'>7. Меряйте использование токенов и стоимость на вызов.</p>
-<p class='ordered'>8. Итерируйте бюджеты по качеству ответов.</p>
+<ol>
+<li>Определите токен-бюджет на секцию для задачи.</li>
+<li>Напишите плотный system prompt с ролью и ограничениями.</li>
+<li>Извлекайте только нужное текущему ходу (lazy).</li>
+<li>Вставляйте top-k, дедуплицированные, цитируемые чанки.</li>
+<li>Суммаризируйте старые ходы в структурированную память.</li>
+<li>Обрезайте длинный контент до бюджета.</li>
+<li>Меряйте использование токенов и стоимость на вызов.</li>
+<li>Итерируйте бюджеты по качеству ответов.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Ответы остаются корректными при росте сессии</p>
-<p class='ordered'>2. Стоимость токенов на вызов в рамках бюджета</p>
-<p class='ordered'>3. Извлечённый контекст релевантен (recall@k)</p>
-<p class='ordered'>4. Компакция сохраняет решения и факты</p>
-<p class='ordered'>5. Нет overflow-ошибок в проде</p>
+<ol>
+<li>Ответы остаются корректными при росте сессии</li>
+<li>Стоимость токенов на вызов в рамках бюджета</li>
+<li>Извлечённый контекст релевантен (recall@k)</li>
+<li>Компакция сохраняет решения и факты</li>
+<li>Нет overflow-ошибок в проде</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Переполнение контекста: компактируйте раньше и обрезайте сильнее.</li>
@@ -269,7 +277,7 @@ def trim_to_budget(text: str, budget: int) -&gt; str:
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">vector-databases</h1>
         <p class="skill-page-desc">Design and operate vector databases for semantic search and RAG: embeddings, indexes (HNSW), filtering, hybrid search, and scaling. Use for AI retrieval.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>130</strong></span>
@@ -72,15 +72,15 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="sqlite.html">← sqlite</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Vector Databases</h1>
 <blockquote>Storing and searching embeddings for semantic retrieval and RAG.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code># pgvector on Postgres
 docker run -e POSTGRES_PASSWORD=secret -p 5432:5432 -d pgvector/pgvector:pg17
 # or Chroma:
-pip install chromadb</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+pip install chromadb</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Semantic search over unstructured data</li>
@@ -99,7 +99,7 @@ pip install chromadb</code></pre><button class="copy-btn code-copy" onclick="cop
 <h3>Indexes</h3>
 <ul>
 <li>Prefer HNSW for balanced speed/recall</li>
-<li>Set `m` (connections) and `ef_construction` for build quality</li>
+<li>Set <code>m</code> (connections) and <code>ef_construction</code> for build quality</li>
 <li>Use IVF for very large collections with disk budget</li>
 <li>Match the index to the metric (cosine/euclidean)</li>
 </ul>
@@ -121,7 +121,7 @@ pip install chromadb</code></pre><button class="copy-btn code-copy" onclick="cop
 <div class="codeblock"><pre class="code"><code># pgvector
 docker run -e POSTGRES_PASSWORD=secret -p 5432:5432 -d pgvector/pgvector:pg17
 # or Python-native
-pip install chromadb qdrant-client</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+pip install chromadb qdrant-client</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>-- pgvector setup and query
 CREATE EXTENSION IF NOT EXISTS vector;
@@ -132,13 +132,13 @@ CREATE TABLE documents (
   embedding vector(384)
 );
 
-CREATE INDEX ON documents USING hnsw (embedding vector_cosine_ops);</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+CREATE INDEX ON documents USING hnsw (embedding vector_cosine_ops);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>-- Similarity search with filter
 SELECT id, content, 1 - (embedding &lt;=&gt; $1) AS similarity
 FROM documents
 WHERE category = &#x27;docs&#x27;
 ORDER BY embedding &lt;=&gt; $1
-LIMIT 5;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+LIMIT 5;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>import chromadb
 
 client = chromadb.PersistentClient(path=&quot;./db&quot;)
@@ -152,28 +152,32 @@ col.add(
 )
 
 res = col.query(query_embeddings=[[0.1] * 384], n_results=2, where={&quot;cat&quot;: &quot;guide&quot;})
-print(res[&quot;documents&quot;])</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(res[&quot;documents&quot;])</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Embed + store with sentence-transformers
 from sentence_transformers import SentenceTransformer
 
 model = SentenceTransformer(&quot;all-MiniLM-L6-v2&quot;)
 vec = model.encode(&quot;query text&quot;).tolist()
-col.add(ids=[id], embeddings=[vec], documents=[text])</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+col.add(ids=[id], embeddings=[vec], documents=[text])</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Choose a store: pgvector, Chroma, Qdrant, or managed services.</p>
-<p class='ordered'>2. Pick an embedding model and vector dimension.</p>
-<p class='ordered'>3. Index your corpus in batches with metadata.</p>
-<p class='ordered'>4. Create an HNSW index tuned to your recall/latency goals.</p>
-<p class='ordered'>5. Query with filters and hybrid options.</p>
-<p class='ordered'>6. Re-rank results for quality where it matters.</p>
-<p class='ordered'>7. Set backups, replication, and monitoring.</p>
-<p class='ordered'>8. Re-index when you upgrade the embedding model.</p>
+<ol>
+<li>Choose a store: pgvector, Chroma, Qdrant, or managed services.</li>
+<li>Pick an embedding model and vector dimension.</li>
+<li>Index your corpus in batches with metadata.</li>
+<li>Create an HNSW index tuned to your recall/latency goals.</li>
+<li>Query with filters and hybrid options.</li>
+<li>Re-rank results for quality where it matters.</li>
+<li>Set backups, replication, and monitoring.</li>
+<li>Re-index when you upgrade the embedding model.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. Recall@k meets the target on a labeled set</p>
-<p class='ordered'>2. Query latency is within budget at scale</p>
-<p class='ordered'>3. Metadata filters return correct subsets</p>
-<p class='ordered'>4. Scores are meaningful and thresholdable</p>
-<p class='ordered'>5. Backups restore successfully</p>
+<ol>
+<li>Recall@k meets the target on a labeled set</li>
+<li>Query latency is within budget at scale</li>
+<li>Metadata filters return correct subsets</li>
+<li>Scores are meaningful and thresholdable</li>
+<li>Backups restore successfully</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>Low recall: tune HNSW params or switch index type.</li>
@@ -181,13 +185,13 @@ col.add(ids=[id], embeddings=[vec], documents=[text])</code></pre><button class=
 <li>Stale results: re-index after embedding model changes.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Vector Databases (Векторные БД)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Vector Databases (Векторные БД)</h1>
 <blockquote>Хранение и поиск эмбеддингов для семантического поиска и RAG.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code># pgvector на Postgres
 docker run -e POSTGRES_PASSWORD=secret -p 5432:5432 -d pgvector/pgvector:pg17
 # или Chroma:
-pip install chromadb</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+pip install chromadb</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Семантический поиск по неструктурированным данным</li>
@@ -206,7 +210,7 @@ pip install chromadb</code></pre><button class="copy-btn code-copy" onclick="cop
 <h3>Индексы</h3>
 <ul>
 <li>Предпочитайте HNSW для баланса скорость/recall</li>
-<li>`m` (connections) и `ef_construction` — для качества построения</li>
+<li><code>m</code> (connections) и <code>ef_construction</code> — для качества построения</li>
 <li>Для очень больших коллекций с дисковым бюджетом — IVF</li>
 <li>Согласуйте индекс с метрикой (cosine/euclidean)</li>
 </ul>
@@ -228,7 +232,7 @@ pip install chromadb</code></pre><button class="copy-btn code-copy" onclick="cop
 <div class="codeblock"><pre class="code"><code># pgvector
 docker run -e POSTGRES_PASSWORD=secret -p 5432:5432 -d pgvector/pgvector:pg17
 # или Python-native
-pip install chromadb qdrant-client</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+pip install chromadb qdrant-client</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>-- pgvector setup и запрос
 CREATE EXTENSION IF NOT EXISTS vector;
@@ -239,13 +243,13 @@ CREATE TABLE documents (
   embedding vector(384)
 );
 
-CREATE INDEX ON documents USING hnsw (embedding vector_cosine_ops);</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+CREATE INDEX ON documents USING hnsw (embedding vector_cosine_ops);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>-- Поиск по похожести с фильтром
 SELECT id, content, 1 - (embedding &lt;=&gt; $1) AS similarity
 FROM documents
 WHERE category = &#x27;docs&#x27;
 ORDER BY embedding &lt;=&gt; $1
-LIMIT 5;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+LIMIT 5;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>import chromadb
 
 client = chromadb.PersistentClient(path=&quot;./db&quot;)
@@ -259,28 +263,32 @@ col.add(
 )
 
 res = col.query(query_embeddings=[[0.1] * 384], n_results=2, where={&quot;cat&quot;: &quot;guide&quot;})
-print(res[&quot;documents&quot;])</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+print(res[&quot;documents&quot;])</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Эмбеддинг + хранение через sentence-transformers
 from sentence_transformers import SentenceTransformer
 
 model = SentenceTransformer(&quot;all-MiniLM-L6-v2&quot;)
 vec = model.encode(&quot;query text&quot;).tolist()
-col.add(ids=[id], embeddings=[vec], documents=[text])</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+col.add(ids=[id], embeddings=[vec], documents=[text])</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Выберите хранилище: pgvector, Chroma, Qdrant или managed.</p>
-<p class='ordered'>2. Выберите модель эмбеддингов и размерность вектора.</p>
-<p class='ordered'>3. Индексируйте корпус батчами с метаданными.</p>
-<p class='ordered'>4. Создайте HNSW-индекс под ваши цели recall/задержки.</p>
-<p class='ordered'>5. Запрашивайте с фильтрами и гибридными опциями.</p>
-<p class='ordered'>6. Реранките результаты там, где важно качество.</p>
-<p class='ordered'>7. Настройте бэкапы, репликацию и мониторинг.</p>
-<p class='ordered'>8. Переиндексируйте при апгрейде модели эмбеддингов.</p>
+<ol>
+<li>Выберите хранилище: pgvector, Chroma, Qdrant или managed.</li>
+<li>Выберите модель эмбеддингов и размерность вектора.</li>
+<li>Индексируйте корпус батчами с метаданными.</li>
+<li>Создайте HNSW-индекс под ваши цели recall/задержки.</li>
+<li>Запрашивайте с фильтрами и гибридными опциями.</li>
+<li>Реранките результаты там, где важно качество.</li>
+<li>Настройте бэкапы, репликацию и мониторинг.</li>
+<li>Переиндексируйте при апгрейде модели эмбеддингов.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. recall@k соответствует цели на размеченном наборе</p>
-<p class='ordered'>2. Задержка запросов в рамках бюджета в масштабе</p>
-<p class='ordered'>3. Фильтры по метаданным возвращают корректные подмножества</p>
-<p class='ordered'>4. Скоре осмысленны и допускают пороги</p>
-<p class='ordered'>5. Бэкапы восстанавливаются успешно</p>
+<ol>
+<li>recall@k соответствует цели на размеченном наборе</li>
+<li>Задержка запросов в рамках бюджета в масштабе</li>
+<li>Фильтры по метаданным возвращают корректные подмножества</li>
+<li>Скоре осмысленны и допускают пороги</li>
+<li>Бэкапы восстанавливаются успешно</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Низкий recall: настройте параметры HNSW или смените тип индекса.</li>
@@ -291,7 +299,7 @@ col.add(ids=[id], embeddings=[vec], documents=[text])</code></pre><button class=
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

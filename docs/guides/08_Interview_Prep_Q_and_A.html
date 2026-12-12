@@ -29,7 +29,7 @@
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,13 +48,13 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="guide-page">
       <p class="back-link"><a href="../guides.html" data-i18n="back_guides">← All guides</a></p>
       <header class="rm-hero">
         <div class="skill-page-badges">
-          <span class="domain-chip"><span data-slang-body="en">Cloud-Native &amp; SRE · Maps 04–13</span><span data-slang-body="ru" hidden>Cloud-Native и SRE · мапы 04–13</span></span>
+          <span class="domain-chip"><span lang="en" data-slang-body="en">Cloud-Native &amp; SRE · Maps 04–13</span><span lang="ru" data-slang-body="ru" hidden>Cloud-Native и SRE · мапы 04–13</span></span>
           <a class="rm-chip" href="../roadmaps/devops.html">devops track →</a>
         </div>
         <h1 class="skill-page-title">Карта 08: Вопросы и ответы с технических собеседований (DevOps / SRE)</h1>
@@ -87,7 +87,7 @@
 </ul>
 <h3>3. В чем разница между Load Average 10 на 4-ядерном сервере и CPU usage 100%?</h3>
 <ul>
-<li>В Linux в расчет <strong>Load Average</strong> входят не только процессы, которые прямо сейчас выполняются или ждут очереди на CPU (состояние <code>R</code>), но и процессы в состоянии <strong>Uninterruptible Sleep (<code>D</code>)</strong>, которые ждут ответа от диска или сетевой шары (NFS).</li>
+<li>В Linux в расчет <strong>Load Average</strong> входят не только процессы, которые прямо сейчас выполняются или ждут очереди на CPU (состояние <code>R</code>), но и процессы в состоянии <strong>Uninterruptible Sleep (`D`)</strong>, которые ждут ответа от диска или сетевой шары (NFS).</li>
 <li>Поэтому при поломке диска или зависании NFS Load Average может взлететь до 100+, при том что процессор будет простаивать (<code>id</code> ~ 95%, <code>wa</code> высокий).</li>
 </ul>
 <h3>4. Почему процесс в Docker-контейнере не завершается быстро по <code>docker stop</code> и убивается только через 10 секунд?</h3>
@@ -103,19 +103,19 @@
 <h2>Блок 2: Kubernetes</h2>
 <h3>5. Что происходит в кластере шаг за шагом, когда ты выполняешь <code>kubectl apply -f deployment.yaml</code>?</h3>
 <ol>
-<li><code>kubectl</code> валидирует манифест на клиенте и отправляет HTTP POST/PATCH запрос в <strong><code>kube-apiserver</code></strong>.</li>
-<li><strong><code>kube-apiserver</code></strong> проводит аутентификацию, авторизацию (RBAC), прогоняет объект через <strong>Mutating Admission Webhooks</strong> (например, инжект сайдкара) и <strong>Validating Admission Webhooks</strong> (например, политики Kyverno), после чего сохраняет запись <code>Deployment</code> в <strong><code>etcd</code></strong>.</li>
-<li><strong>Deployment Controller</strong> (внутри <code>kube-controller-manager</code>), подписанный на изменения через Watch API, видит новый Deployment и создает объект <strong><code>ReplicaSet</code></strong> в <code>etcd</code>.</li>
-<li><strong>ReplicaSet Controller</strong> видит, что текущее число подов = 0, а желаемое = 3, и создает 3 объекта <strong><code>Pod</code></strong> в <code>etcd</code> (со статусом <code>Pending</code>, поле <code>nodeName</code> пустое).</li>
-<li><strong><code>kube-scheduler</code></strong> видит неподвязанные поды, прогоняет алгоритмы фильтрации (Filtering: хватает ли <code>requests</code>, подходят ли <code>taints/affinity</code>) и оценки (Scoring), выбирает лучшую ноду и прописывает <code>nodeName</code> в спецификацию пода в <code>etcd</code>.</li>
-<li><strong><code>kubelet</code></strong> на выбранной воркер-ноде видит, что на него назначен под, обращается через <strong>CRI</strong> к <code>containerd</code>: скачивает образ, вызывает <strong>CNI-плагин</strong> (Cilium/Calico) для создания сетевого namespace, <code>veth</code>-пары и выдачи IP-адреса, монтирует тома и запускает контейнеры через <code>runc</code>.</li>
+<li><code>kubectl</code> валидирует манифест на клиенте и отправляет HTTP POST/PATCH запрос в <strong>`kube-apiserver`</strong>.</li>
+<li><strong>`kube-apiserver`</strong> проводит аутентификацию, авторизацию (RBAC), прогоняет объект через <strong>Mutating Admission Webhooks</strong> (например, инжект сайдкара) и <strong>Validating Admission Webhooks</strong> (например, политики Kyverno), после чего сохраняет запись <code>Deployment</code> в <strong>`etcd`</strong>.</li>
+<li><strong>Deployment Controller</strong> (внутри <code>kube-controller-manager</code>), подписанный на изменения через Watch API, видит новый Deployment и создает объект <strong>`ReplicaSet`</strong> в <code>etcd</code>.</li>
+<li><strong>ReplicaSet Controller</strong> видит, что текущее число подов = 0, а желаемое = 3, и создает 3 объекта <strong>`Pod`</strong> в <code>etcd</code> (со статусом <code>Pending</code>, поле <code>nodeName</code> пустое).</li>
+<li><strong>`kube-scheduler`</strong> видит неподвязанные поды, прогоняет алгоритмы фильтрации (Filtering: хватает ли <code>requests</code>, подходят ли <code>taints/affinity</code>) и оценки (Scoring), выбирает лучшую ноду и прописывает <code>nodeName</code> в спецификацию пода в <code>etcd</code>.</li>
+<li><strong>`kubelet`</strong> на выбранной воркер-ноде видит, что на него назначен под, обращается через <strong>CRI</strong> к <code>containerd</code>: скачивает образ, вызывает <strong>CNI-плагин</strong> (Cilium/Calico) для создания сетевого namespace, <code>veth</code>-пары и выдачи IP-адреса, монтирует тома и запускает контейнеры через <code>runc</code>.</li>
 <li>После успешного прохождения <code>readinessProbe</code> контроллер EndpointSlices добавляет IP пода в список активных бэкендов <code>Service</code>.</li>
 </ol>
 <h3>6. В чем разница между <code>livenessProbe</code> и <code>readinessProbe</code>? Почему опасно проверять внешнюю БД в <code>livenessProbe</code>?</h3>
 <ul>
-<li><strong><code>readinessProbe</code></strong> проверяет, готов ли под принимать входящий трафик. Если она падает — под <strong>не перезапускается</strong>, но его IP временно убирается из балансировки <code>Service</code> (Endpoints).</li>
-<li><strong><code>livenessProbe</code></strong> проверяет, не зависло ли приложение намертво (deadlock). Если она падает — <code>kubelet</code> убивает контейнер и запускает его заново.</li>
-<li><strong>Почему нельзя пинговать БД в <code>livenessProbe</code>:</strong> Если база данных кратковременно моргнет или замедлится под нагрузкой, у всех 50 реплик бэкенда одновременно упадет <code>livenessProbe</code>. Kubelet убьет все 50 подов одновременно, и при одновременном старте они положат базу лавиной новых подключений (Cascading Failure).</li>
+<li><strong>`readinessProbe`</strong> проверяет, готов ли под принимать входящий трафик. Если она падает — под <strong>не перезапускается</strong>, но его IP временно убирается из балансировки <code>Service</code> (Endpoints).</li>
+<li><strong>`livenessProbe`</strong> проверяет, не зависло ли приложение намертво (deadlock). Если она падает — <code>kubelet</code> убивает контейнер и запускает его заново.</li>
+<li><strong>Почему нельзя пинговать БД в `livenessProbe`:</strong> Если база данных кратковременно моргнет или замедлится под нагрузкой, у всех 50 реплик бэкенда одновременно упадет <code>livenessProbe</code>. Kubelet убьет все 50 подов одновременно, и при одновременном старте они положат базу лавиной новых подключений (Cascading Failure).</li>
 </ul>
 <h3>7. Что произойдет с подом при превышении <code>requests</code> и <code>limits</code> по CPU и Memory?</h3>
 <ul>
@@ -145,7 +145,7 @@
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

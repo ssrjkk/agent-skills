@@ -29,7 +29,7 @@
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">margins</h1>
         <p class="skill-page-desc">Integrate and evaluate caller-side agent optimization without rewriting native cache prefixes; use for context budgets, recoverable logs, tool loops and paired usage measurement.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>104</strong></span>
@@ -72,8 +72,8 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="llm-guardrails.html">← llm-guardrails</a><a class="page-nav-link" href="mcp-servers.html">mcp-servers →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>In the Margins</h1>
 <blockquote>Optimize the orchestration, not the language. No proxy, credentials or telemetry.</blockquote>
 <h2>Quick Start</h2>
@@ -87,7 +87,7 @@ result = plan(
     workload=&quot;support&quot;,
 )
 assert result.blocks[0].text == &quot;Stable instruction&quot;
-assert not result.gate.enabled</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+assert not result.gate.enabled</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>A tool agent produces measured, repetitive output.</li>
@@ -97,14 +97,16 @@ assert not result.gate.enabled</code></pre><button class="copy-btn code-copy" on
 <li>Do not use it to weaken approval, security, or verification.</li>
 </ul>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Declare model and client capabilities rather than guessing from the brand.</p>
-<p class='ordered'>2. Keep the cacheable prefix and tool definitions exactly as they were.</p>
-<p class='ordered'>3. During opt-in calibration, mark known successful log streams as foldable.</p>
-<p class='ordered'>4. Keep raw outputs available separately and never fold ambiguous diagnostics.</p>
-<p class='ordered'>5. Record paired runs under the same model, client, mode, and workload.</p>
-<p class='ordered'>6. Resume from reviewed checkpoints only when starting a new session.</p>
+<ol>
+<li>Declare model and client capabilities rather than guessing from the brand.</li>
+<li>Keep the cacheable prefix and tool definitions exactly as they were.</li>
+<li>During opt-in calibration, mark known successful log streams as foldable.</li>
+<li>Keep raw outputs available separately and never fold ambiguous diagnostics.</li>
+<li>Record paired runs under the same model, client, mode, and workload.</li>
+<li>Resume from reviewed checkpoints only when starting a new session.</li>
+</ol>
 <div class="codeblock"><pre class="code"><code>agent-skills margins plan request.json
-agent-skills margins record .private/margins pair.json</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+agent-skills margins record .private/margins pair.json</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <p>Reserve headroom for the next user message, native tool framing, and output.</p>
 <p>Do not truncate source code, errors, tool results used as evidence, or test details.</p>
 <p>Do not re-run a mutating call just because its result was ambiguous.</p>
@@ -115,13 +117,13 @@ agent-skills margins record .private/margins pair.json</code></pre><button class
 history = ToolHistory()
 call = ToolCall(&quot;read_file&quot;, {&quot;path&quot;: &quot;README.md&quot;}, &quot;checkout:abc&quot;, True, True)
 history.record(call, succeeded=True, result_reference=&quot;result:1&quot;)
-assert history.advise(call).previous_result == &quot;result:1&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+assert history.advise(call).previous_result == &quot;result:1&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <p>The host resolves the reference and rechecks authorization. No tool runs here.</p>
 <p>A materially changed workspace must have a new state key.</p>
 <p>Load only approved local skills within the remaining context budget.</p>
 <h2>Validation</h2>
 <div class="codeblock"><pre class="code"><code>python -m pytest tests/test_margins.py
-agent-skills margins --help</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+agent-skills margins --help</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <p>Compare test outcomes, quality, cache hits, costs, and latency before enabling.</p>
 <p>Count transport, orchestration, and optimizer overhead in paired totals.</p>
 <p>If usage data is missing, do not claim savings or substitute invented tokens.</p>
@@ -141,7 +143,7 @@ agent-skills margins --help</code></pre><button class="copy-btn code-copy" oncli
 <p>Compare against both the unchanged host and a concise-instruction baseline.</p>
 <p>Open the library documentation for the pinned upstream comparator protocol.</p>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>На полях</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>На полях</h1>
 <blockquote>Оптимизирует работу агента, а не обедняет язык. Без прокси, ключей и телеметрии.</blockquote>
 <h2>Быстрый старт</h2>
 <p>Подключите SDK там, где клиент управляет запросом и контекстом модели.</p>
@@ -154,7 +156,7 @@ result = plan(
     workload=&quot;support&quot;,
 )
 assert result.blocks[0].text == &quot;Стабильная инструкция&quot;
-assert not result.gate.enabled</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+assert not result.gate.enabled</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Инструменты выдают измеримый повторяющийся вывод.</li>
@@ -164,14 +166,16 @@ assert not result.gate.enabled</code></pre><button class="copy-btn code-copy" on
 <li>Не используйте для ослабления проверок, разрешений и безопасности.</li>
 </ul>
 <h2>Пошагово</h2>
-<p class='ordered'>1. Явно объявите возможности модели и клиента.</p>
-<p class='ordered'>2. Оставьте кешируемый префикс и определения инструментов неизменными.</p>
-<p class='ordered'>3. При явной калибровке отмечайте только известные успешные журналы.</p>
-<p class='ordered'>4. Храните оригиналы отдельно; не сокращайте неоднозначную диагностику.</p>
-<p class='ordered'>5. Записывайте парные прогоны для одинаковых условий.</p>
-<p class='ordered'>6. Возобновляйте работу в новой сессии из проверенной контрольной точки.</p>
+<ol>
+<li>Явно объявите возможности модели и клиента.</li>
+<li>Оставьте кешируемый префикс и определения инструментов неизменными.</li>
+<li>При явной калибровке отмечайте только известные успешные журналы.</li>
+<li>Храните оригиналы отдельно; не сокращайте неоднозначную диагностику.</li>
+<li>Записывайте парные прогоны для одинаковых условий.</li>
+<li>Возобновляйте работу в новой сессии из проверенной контрольной точки.</li>
+</ol>
 <div class="codeblock"><pre class="code"><code>agent-skills margins plan request.json
-agent-skills margins record .private/margins pair.json</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+agent-skills margins record .private/margins pair.json</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <p>Зарезервируйте место для сообщения пользователя, инструментов и ответа.</p>
 <p>Не режьте код, ошибки, доказательства и подробности тестов.</p>
 <p>Не повторяйте изменяющий инструмент после неоднозначного результата.</p>
@@ -182,13 +186,13 @@ agent-skills margins record .private/margins pair.json</code></pre><button class
 history = ToolHistory()
 call = ToolCall(&quot;read_file&quot;, {&quot;path&quot;: &quot;README.md&quot;}, &quot;checkout:abc&quot;, True, True)
 history.record(call, succeeded=True, result_reference=&quot;result:1&quot;)
-assert history.advise(call).previous_result == &quot;result:1&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+assert history.advise(call).previous_result == &quot;result:1&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <p>Клиент сам проверяет разрешения и получает оригинальный результат.</p>
 <p>При изменении рабочего дерева используйте новый ключ состояния.</p>
 <p>Загружайте только разрешённые локальные skills, которые вмещаются в контекст.</p>
 <h2>Проверка</h2>
 <div class="codeblock"><pre class="code"><code>python -m pytest tests/test_margins.py
-agent-skills margins --help</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+agent-skills margins --help</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <p>Перед включением проверьте тесты, качество, кеш, расход и задержку.</p>
 <p>Включайте накладные расходы транспорта, оркестрации и оптимизации.</p>
 <p>Без фактического учёта токенов не заявляйте экономию.</p>
@@ -211,7 +215,7 @@ agent-skills margins --help</code></pre><button class="copy-btn code-copy" oncli
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

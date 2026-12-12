@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">cloud-native-ai</h1>
         <p class="skill-page-desc">Run production AI on cloud-native stacks: HA serving, multi-model infrastructure, ML canary deploys, and GPU scheduling. Use for ML platforms.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>161</strong></span>
@@ -72,8 +72,8 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="ci-cd-gitops-iac.html">← ci-cd-gitops-iac</a><a class="page-nav-link" href="devops-sre-portal-architect.html">devops-sre-portal-architect →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Cloud-Native AI</h1>
 <blockquote>Deploy and scale AI workloads using cloud-native patterns with Kubernetes and containerization.</blockquote>
 <h2>Quick Start</h2>
@@ -136,7 +136,7 @@ spec:
         averageValue: 80
   behavior:
     scaleDown:
-      stabilizationWindowSeconds: 300</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      stabilizationWindowSeconds: 300</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Model inference with batching
 curl -X POST http://localhost:8000/v1/chat/completions \
   -H &quot;Content-Type: application/json&quot; \
@@ -144,7 +144,7 @@ curl -X POST http://localhost:8000/v1/chat/completions \
     &quot;model&quot;: &quot;mistralai/Mistral-7B-v0.1&quot;,
     &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hello&quot;}],
     &quot;max_tokens&quot;: 100
-  }&#x27;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  }&#x27;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Key Concepts</h2>
 <p>Cloud-native AI uses containers, orchestration, service mesh, and GitOps for ML deployment. Key patterns: model serving with vLLM/TGI, batch inference with Kueue/Volcano, model registries, and A/B testing with traffic splitting.</p>
 <h2>When to Use</h2>
@@ -155,12 +155,14 @@ curl -X POST http://localhost:8000/v1/chat/completions \
 <li>GPU cluster management and scheduling</li>
 </ul>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Containerize the model server: build an image with the inference engine (vLLM/TGI) and pinned model weights.</p>
-<p class='ordered'>2. Deploy with Kubernetes: define a `Deployment` with GPU resource limits, env secrets, and `/health` readiness probe.</p>
-<p class='ordered'>3. Expose the API: create a `Service` (ClusterIP) plus an `Ingress`/Gateway with TLS and routing to `/v1`.</p>
-<p class='ordered'>4. Scale horizontally: attach an HPA on the GPU-cache metric (`vllm:gpu_cache_usage_perc`) with a stabilization window.</p>
-<p class='ordered'>5. Roll out safely: use a rolling update with readiness checks for new model versions; route canary traffic by weight.</p>
-<p class='ordered'>6. Run batch jobs: use Kueue/Volcano `Queue` + `Job` for offline inference, with PVC-based output artifacts.</p>
+<ol>
+<li>Containerize the model server: build an image with the inference engine (vLLM/TGI) and pinned model weights.</li>
+<li>Deploy with Kubernetes: define a <code>Deployment</code> with GPU resource limits, env secrets, and <code>/health</code> readiness probe.</li>
+<li>Expose the API: create a <code>Service</code> (ClusterIP) plus an <code>Ingress</code>/Gateway with TLS and routing to <code>/v1</code>.</li>
+<li>Scale horizontally: attach an HPA on the GPU-cache metric (<code>vllm:gpu_cache_usage_perc</code>) with a stabilization window.</li>
+<li>Roll out safely: use a rolling update with readiness checks for new model versions; route canary traffic by weight.</li>
+<li>Run batch jobs: use Kueue/Volcano <code>Queue</code> + <code>Job</code> for offline inference, with PVC-based output artifacts.</li>
+</ol>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code># Gateway + Service exposing the model API
 apiVersion: v1
@@ -186,11 +188,11 @@ spec:
           - path: /v1
             pathType: Prefix
             backend:
-              service: { name: vllm-server, port: { number: 8000 } }</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+              service: { name: vllm-server, port: { number: 8000 } }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>kubectl apply -f model-serving.yaml -f hpa.yaml -f svc-ingress.yaml
 kubectl rollout status deployment/vllm-server
 kubectl get hpa vllm-hpa
-curl https://models.example.com/v1/chat/completions -d &#x27;{&quot;model&quot;:&quot;mistralai/Mistral-7B-v0.1&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;hi&quot;}],&quot;max_tokens&quot;:50}&#x27;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+curl https://models.example.com/v1/chat/completions -d &#x27;{&quot;model&quot;:&quot;mistralai/Mistral-7B-v0.1&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;hi&quot;}],&quot;max_tokens&quot;:50}&#x27;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Best Practices</h2>
 <ul>
 <li>Run AI workloads in containers with pinned base images.</li>
@@ -208,12 +210,14 @@ curl https://models.example.com/v1/chat/completions -d &#x27;{&quot;model&quot;:
 <li>Latency spikes: scale replicas and warm the model cache.</li>
 </ul>
 <h2>Validation</h2>
-<p class='ordered'>1. Model deployment completes with health check passing</p>
-<p class='ordered'>2. HPA scales based on GPU utilization</p>
-<p class='ordered'>3. Rolling update deploys new model version without downtime</p>
-<p class='ordered'>4. Batch inference jobs complete with correct results</p>
+<ol>
+<li>Model deployment completes with health check passing</li>
+<li>HPA scales based on GPU utilization</li>
+<li>Rolling update deploys new model version without downtime</li>
+<li>Batch inference jobs complete with correct results</li>
+</ol>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Cloud-Native AI</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Cloud-Native AI</h1>
 <blockquote>Разворачивайте и масштабируйте AI-нагрузки по cloud-native паттернам: Kubernetes и контейнеризация.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code># model-serving.yaml — inference-сервер на vLLM
@@ -266,11 +270,11 @@ spec:
       target: { type: AverageValue, averageValue: 80 }
   behavior:
     scaleDown:
-      stabilizationWindowSeconds: 300</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      stabilizationWindowSeconds: 300</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Инференс с батчингом
 curl -X POST http://localhost:8000/v1/chat/completions \
   -H &quot;Content-Type: application/json&quot; \
-  -d &#x27;{&quot;model&quot;:&quot;mistralai/Mistral-7B-v0.1&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Hello&quot;}],&quot;max_tokens&quot;:100}&#x27;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  -d &#x27;{&quot;model&quot;:&quot;mistralai/Mistral-7B-v0.1&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Hello&quot;}],&quot;max_tokens&quot;:100}&#x27;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Ключевые концепции</h2>
 <p>Cloud-native AI использует контейнеры, оркестрацию, service mesh и GitOps для ML-деплоя. Ключевые паттерны: serving моделей на vLLM/TGI, batch-инференс на Kueue/Volcano, модельные реестры и A/B-тестирование с разделением трафика.</p>
 <h2>Когда использовать</h2>
@@ -281,12 +285,14 @@ curl -X POST http://localhost:8000/v1/chat/completions \
 <li>Управление и планирование GPU-кластеров</li>
 </ul>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Контейнеризуйте модель: соберите образ с inference-движком (vLLM/TGI) и зафиксированными весами.</p>
-<p class='ordered'>2. Разверните в Kubernetes: `Deployment` с GPU-лимитами, секретами и readiness-probe на `/health`.</p>
-<p class='ordered'>3. Откройте API: `Service` (ClusterIP) плюс `Ingress`/Gateway с TLS и роутингом на `/v1`.</p>
-<p class='ordered'>4. Масштабируйте горизонтально: HPA по метрике GPU-кэша (`vllm:gpu_cache_usage_perc`) с окном стабилизации.</p>
-<p class='ordered'>5. Откатывайте безопасно: rolling update с readiness для новых версий; canary-трафик по весу.</p>
-<p class='ordered'>6. Запускайте batch-задачи: `Queue` + `Job` в Kueue/Volcano для оффлайн-инференса с PVC-артефактами.</p>
+<ol>
+<li>Контейнеризуйте модель: соберите образ с inference-движком (vLLM/TGI) и зафиксированными весами.</li>
+<li>Разверните в Kubernetes: <code>Deployment</code> с GPU-лимитами, секретами и readiness-probe на <code>/health</code>.</li>
+<li>Откройте API: <code>Service</code> (ClusterIP) плюс <code>Ingress</code>/Gateway с TLS и роутингом на <code>/v1</code>.</li>
+<li>Масштабируйте горизонтально: HPA по метрике GPU-кэша (<code>vllm:gpu_cache_usage_perc</code>) с окном стабилизации.</li>
+<li>Откатывайте безопасно: rolling update с readiness для новых версий; canary-трафик по весу.</li>
+<li>Запускайте batch-задачи: <code>Queue</code> + <code>Job</code> в Kueue/Volcano для оффлайн-инференса с PVC-артефактами.</li>
+</ol>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code># Gateway + Service, открывающие API модели
 apiVersion: v1
@@ -311,11 +317,11 @@ spec:
           - path: /v1
             pathType: Prefix
             backend:
-              service: { name: vllm-server, port: { number: 8000 } }</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+              service: { name: vllm-server, port: { number: 8000 } }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>kubectl apply -f model-serving.yaml -f hpa.yaml -f svc-ingress.yaml
 kubectl rollout status deployment/vllm-server
 kubectl get hpa vllm-hpa
-curl https://models.example.com/v1/chat/completions -d &#x27;{&quot;model&quot;:&quot;mistralai/Mistral-7B-v0.1&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;hi&quot;}],&quot;max_tokens&quot;:50}&#x27;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+curl https://models.example.com/v1/chat/completions -d &#x27;{&quot;model&quot;:&quot;mistralai/Mistral-7B-v0.1&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;hi&quot;}],&quot;max_tokens&quot;:50}&#x27;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Лучшие практики</h2>
 <ul>
 <li>AI-нагрузки в контейнерах с закреплёнными базовыми образами.</li>
@@ -333,15 +339,17 @@ curl https://models.example.com/v1/chat/completions -d &#x27;{&quot;model&quot;:
 <li>Спайки задержки: масштабируйте реплики и грейте кэш моделей.</li>
 </ul>
 <h2>Валидация</h2>
-<p class='ordered'>1. Деплой модели завершается, health check проходит</p>
-<p class='ordered'>2. HPA масштабируется по загрузке GPU</p>
-<p class='ordered'>3. Rolling update разворачивает новую версию без даунтайма</p>
-<p class='ordered'>4. Batch-задачи инференса завершаются с корректными результатами</p></div>
+<ol>
+<li>Деплой модели завершается, health check проходит</li>
+<li>HPA масштабируется по загрузке GPU</li>
+<li>Rolling update разворачивает новую версию без даунтайма</li>
+<li>Batch-задачи инференса завершаются с корректными результатами</li>
+</ol></div>
       <div class="page-nav"><a class="page-nav-link" href="ci-cd-gitops-iac.html">← ci-cd-gitops-iac</a><a class="page-nav-link" href="devops-sre-portal-architect.html">devops-sre-portal-architect →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">code-review</h1>
         <p class="skill-page-desc">Conduct effective code reviews: correctness, security, performance, style, and actionable feedback. Use for reviewing any pull request or diff.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>109</strong></span>
@@ -72,14 +72,14 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="clean-architecture.html">← clean-architecture</a><a class="page-nav-link" href="git-workflow.html">git-workflow →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Code Review</h1>
 <blockquote>Conducting thorough, actionable code reviews.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code># Review a diff systematically
 git diff main...HEAD
-# check correctness, security, performance, and readability</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# check correctness, security, performance, and readability</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Every pull request before merge</li>
@@ -118,41 +118,45 @@ git diff main...HEAD
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code># Tools that help: ruff, mypy, eslint, golangci-lint
-# Static security scanning: bandit, semgrep, gitleaks</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# Static security scanning: bandit, semgrep, gitleaks</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code># Risk: user-supplied value in SQL query
 query = f&quot;SELECT * FROM users WHERE id = {request.user_id}&quot;  # SQL injection
 # Fix: parameterize
-cursor.execute(&quot;SELECT * FROM users WHERE id = %s&quot;, (request.user_id,))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+cursor.execute(&quot;SELECT * FROM users WHERE id = %s&quot;, (request.user_id,))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Risk: N+1 queries in a loop
 for order in user.orders:           # 1 query per order
     items += order.items.all()
 # Fix: eager load
 from django.db.models import Prefetch
-user.orders.prefetch_related(Prefetch(&quot;items&quot;))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+user.orders.prefetch_related(Prefetch(&quot;items&quot;))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Risk: missing authorization check
 @app.route(&quot;/admin/users/&lt;uid&gt;&quot;)
 def delete_user(uid):
     User.objects.get(id=uid).delete()   # no authz check
-# Fix: verify the caller is an admin first</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# Fix: verify the caller is an admin first</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Risk: secrets in code
 API_KEY = &quot;sk-live-abc123...&quot;   # leaked secret
-# Fix: use environment variables / secret manager</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# Fix: use environment variables / secret manager</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Read the PR description and understand the intent.</p>
-<p class='ordered'>2. Scan the diff for obvious correctness and security issues.</p>
-<p class='ordered'>3. Read tests; check they assert real behavior.</p>
-<p class='ordered'>4. Review each file in order of risk (backend, auth, data).</p>
-<p class='ordered'>5. Run static analysis if not already in CI.</p>
-<p class='ordered'>6. Write feedback: blocking issues, questions, nits.</p>
-<p class='ordered'>7. Approve only when blockers are resolved.</p>
-<p class='ordered'>8. Follow up on deferred suggestions as issues.</p>
+<ol>
+<li>Read the PR description and understand the intent.</li>
+<li>Scan the diff for obvious correctness and security issues.</li>
+<li>Read tests; check they assert real behavior.</li>
+<li>Review each file in order of risk (backend, auth, data).</li>
+<li>Run static analysis if not already in CI.</li>
+<li>Write feedback: blocking issues, questions, nits.</li>
+<li>Approve only when blockers are resolved.</li>
+<li>Follow up on deferred suggestions as issues.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. No injection, broken authz, or leaked secrets</p>
-<p class='ordered'>2. Tests cover the new behavior including edge cases</p>
-<p class='ordered'>3. No N+1 queries or obvious performance regressions</p>
-<p class='ordered'>4. Code matches project style and conventions</p>
-<p class='ordered'>5. Every blocking comment addressed or justified</p>
+<ol>
+<li>No injection, broken authz, or leaked secrets</li>
+<li>Tests cover the new behavior including edge cases</li>
+<li>No N+1 queries or obvious performance regressions</li>
+<li>Code matches project style and conventions</li>
+<li>Every blocking comment addressed or justified</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>Large PR: request splitting or review by commits.</li>
@@ -160,12 +164,12 @@ API_KEY = &quot;sk-live-abc123...&quot;   # leaked secret
 <li>Style bikeshedding: defer to the project linter/config.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Code Review (Ревью кода)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Code Review (Ревью кода)</h1>
 <blockquote>Проведение тщательных, практичных ревью кода.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code># Систематически просмотрите diff
 git diff main...HEAD
-# проверьте корректность, безопасность, производительность и читаемость</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# проверьте корректность, безопасность, производительность и читаемость</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Каждый pull request до мержа</li>
@@ -204,41 +208,45 @@ git diff main...HEAD
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code># Инструменты: ruff, mypy, eslint, golangci-lint
-# Сканеры безопасности: bandit, semgrep, gitleaks</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# Сканеры безопасности: bandit, semgrep, gitleaks</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code># Риск: пользовательский ввод в SQL-запросе
 query = f&quot;SELECT * FROM users WHERE id = {request.user_id}&quot;  # SQL injection
 # Фикс: параметризация
-cursor.execute(&quot;SELECT * FROM users WHERE id = %s&quot;, (request.user_id,))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+cursor.execute(&quot;SELECT * FROM users WHERE id = %s&quot;, (request.user_id,))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Риск: N+1 запросы в цикле
 for order in user.orders:           # 1 запрос на заказ
     items += order.items.all()
 # Фикс: eager load
 from django.db.models import Prefetch
-user.orders.prefetch_related(Prefetch(&quot;items&quot;))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+user.orders.prefetch_related(Prefetch(&quot;items&quot;))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Риск: отсутствие проверки авторизации
 @app.route(&quot;/admin/users/&lt;uid&gt;&quot;)
 def delete_user(uid):
     User.objects.get(id=uid).delete()   # нет проверки authz
-# Фикс: сначала убедитесь, что вызывающий — админ</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# Фикс: сначала убедитесь, что вызывающий — админ</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Риск: секреты в коде
 API_KEY = &quot;sk-live-abc123...&quot;   # утёкший секрет
-# Фикс: используйте переменные окружения / secret manager</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# Фикс: используйте переменные окружения / secret manager</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Прочитайте описание PR и поймите намерение.</p>
-<p class='ordered'>2. Просмотрите diff на явные проблемы корректности и безопасности.</p>
-<p class='ordered'>3. Читайте тесты; проверяйте, что они проверяют реальное поведение.</p>
-<p class='ordered'>4. Ревьюйте файлы по порядку риска (backend, auth, данные).</p>
-<p class='ordered'>5. Запустите статический анализ, если его нет в CI.</p>
-<p class='ordered'>6. Напишите фидбек: блокирующие проблемы, вопросы, мелочи.</p>
-<p class='ordered'>7. Аппрувьте только после решения блокеров.</p>
-<p class='ordered'>8. Отложенные предложения выносите в issues.</p>
+<ol>
+<li>Прочитайте описание PR и поймите намерение.</li>
+<li>Просмотрите diff на явные проблемы корректности и безопасности.</li>
+<li>Читайте тесты; проверяйте, что они проверяют реальное поведение.</li>
+<li>Ревьюйте файлы по порядку риска (backend, auth, данные).</li>
+<li>Запустите статический анализ, если его нет в CI.</li>
+<li>Напишите фидбек: блокирующие проблемы, вопросы, мелочи.</li>
+<li>Аппрувьте только после решения блокеров.</li>
+<li>Отложенные предложения выносите в issues.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Нет injection, сломанной authz или утёкших секретов</p>
-<p class='ordered'>2. Тесты покрывают новое поведение, включая edge cases</p>
-<p class='ordered'>3. Нет N+1 запросов или явных регрессий производительности</p>
-<p class='ordered'>4. Код соответствует стилю и конвенциям проекта</p>
-<p class='ordered'>5. Каждый блокирующий комментарий решён или обоснован</p>
+<ol>
+<li>Нет injection, сломанной authz или утёкших секретов</li>
+<li>Тесты покрывают новое поведение, включая edge cases</li>
+<li>Нет N+1 запросов или явных регрессий производительности</li>
+<li>Код соответствует стилю и конвенциям проекта</li>
+<li>Каждый блокирующий комментарий решён или обоснован</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Большой PR: просите разбить или ревьюить по коммитам.</li>
@@ -249,7 +257,7 @@ API_KEY = &quot;sk-live-abc123...&quot;   # утёкший секрет
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

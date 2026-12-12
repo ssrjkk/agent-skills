@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">observability-llm</h1>
         <p class="skill-page-desc">LLM observability with Langfuse/LangSmith</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>130</strong></span>
@@ -72,8 +72,8 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="nginx.html">← nginx</a><a class="page-nav-link" href="observability-sre-highload.html">observability-sre-highload →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>LLM Observability</h1>
 <blockquote>Monitor, trace, and debug LLM applications with Langfuse and LangSmith.</blockquote>
 <h2>Quick Start</h2>
@@ -104,7 +104,7 @@ span.end()
 trace.update(
     input={&quot;query&quot;: &quot;user question&quot;},
     output={&quot;answer&quot;: &quot;AI response&quot;}
-)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># LangSmith — LangChain observability
 from langsmith import Client
 from langchain.callbacks.tracers import LangSmithTracer
@@ -117,7 +117,7 @@ os.environ[&quot;LANGCHAIN_PROJECT&quot;] = &quot;my-llm-app&quot;
 
 # Automatic tracing with callback
 tracer = LangSmithTracer()
-llm.invoke(&quot;Hello&quot;, config={&quot;callbacks&quot;: [tracer]})</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+llm.invoke(&quot;Hello&quot;, config={&quot;callbacks&quot;: [tracer]})</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Key Concepts</h2>
 <p>Trace every LLM call with latency, tokens, cost, and metadata. Track prompt versions, model parameters, and retrieval context. Debug with full trace visualization. Set up monitoring for cost alerts and quality metrics.</p>
 <h2>When to Use</h2>
@@ -128,12 +128,14 @@ llm.invoke(&quot;Hello&quot;, config={&quot;callbacks&quot;: [tracer]})</code></
 <li>Monitoring response quality and latency regressions</li>
 </ul>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Install: `pip install langfuse` and set env keys `LANGFUSE_PUBLIC_KEY`/`LANGFUSE_SECRET_KEY`.</p>
-<p class='ordered'>2. Add decorators: wrap your generation/RAG functions with `@observe` so the SDK traces latency, tokens, and metadata.</p>
-<p class='ordered'>3. Add context: capture input/output, usage dict, and retrieval metadata (doc ids, model name, versions).</p>
-<p class='ordered'>4. Build dashboards: use Langfuse/LangSmith views to group by session, project, or prompt version.</p>
-<p class='ordered'>5. Set monitoring: alerts for cost spikes, latency regressions, and error rates per prompt/model.</p>
-<p class='ordered'>6. Iterate on prompts: use trace comparison and prompt playground to A/B versions and pin winners.</p>
+<ol>
+<li>Install: <code>pip install langfuse</code> and set env keys <code>LANGFUSE_PUBLIC_KEY</code>/<code>LANGFUSE_SECRET_KEY</code>.</li>
+<li>Add decorators: wrap your generation/RAG functions with <code>@observe</code> so the SDK traces latency, tokens, and metadata.</li>
+<li>Add context: capture input/output, usage dict, and retrieval metadata (doc ids, model name, versions).</li>
+<li>Build dashboards: use Langfuse/LangSmith views to group by session, project, or prompt version.</li>
+<li>Set monitoring: alerts for cost spikes, latency regressions, and error rates per prompt/model.</li>
+<li>Iterate on prompts: use trace comparison and prompt playground to A/B versions and pin winners.</li>
+</ol>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code># Trace a full RAG pipeline as nested spans
 from langfuse.decorators import observe, langfuse_context
@@ -155,11 +157,11 @@ def generate(query: str, docs: list[str]) -&gt; str:
 @observe(name=&quot;rag&quot;)
 def rag(question: str) -&gt; str:
     docs = retrieve(question)
-    return generate(question, docs)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return generate(question, docs)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Export traces for offline analysis
 python -m langfuse export-json --project your-project --output ./traces.json
 # or use the CLI dashboard
-langfuse-compose up    # self-hosted Langfuse stack</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+langfuse-compose up    # self-hosted Langfuse stack</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Best Practices</h2>
 <ul>
 <li>Trace every LLM call with prompt, model, tokens, and latency.</li>
@@ -177,12 +179,14 @@ langfuse-compose up    # self-hosted Langfuse stack</code></pre><button class="c
 <li>Privacy: redact PII in logged prompts and responses.</li>
 </ul>
 <h2>Validation</h2>
-<p class='ordered'>1. Traces appear in Langfuse/LangSmith dashboard</p>
-<p class='ordered'>2. Token usage and costs are accurately tracked</p>
-<p class='ordered'>3. Latency breakdown shows where time is spent</p>
-<p class='ordered'>4. Search and filter by metadata/tags works correctly</p>
+<ol>
+<li>Traces appear in Langfuse/LangSmith dashboard</li>
+<li>Token usage and costs are accurately tracked</li>
+<li>Latency breakdown shows where time is spent</li>
+<li>Search and filter by metadata/tags works correctly</li>
+</ol>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>LLM Observability (Наблюдаемость LLM)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>LLM Observability (Наблюдаемость LLM)</h1>
 <blockquote>Мониторьте, трейсите и отлаживайте LLM-приложения с Langfuse и LangSmith.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code># Langfuse — платформа наблюдаемости LLM
@@ -212,7 +216,7 @@ span.end()
 trace.update(
     input={&quot;query&quot;: &quot;user question&quot;},
     output={&quot;answer&quot;: &quot;AI response&quot;}
-)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># LangSmith — наблюдаемость LangChain
 from langsmith import Client
 from langchain.callbacks.tracers import LangSmithTracer
@@ -223,7 +227,7 @@ os.environ[&quot;LANGCHAIN_API_KEY&quot;] = &quot;ls-...&quot;
 os.environ[&quot;LANGCHAIN_PROJECT&quot;] = &quot;my-llm-app&quot;
 
 tracer = LangSmithTracer()
-llm.invoke(&quot;Hello&quot;, config={&quot;callbacks&quot;: [tracer]})</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+llm.invoke(&quot;Hello&quot;, config={&quot;callbacks&quot;: [tracer]})</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Ключевые концепции</h2>
 <p>Трейсите каждый LLM-вызов: задержка, токены, стоимость, метаданные. Отслеживайте версии промптов, параметры моделей и retrieval-контекст. Отлаживайте по полному трейс-визуализатору. Настройте мониторинг стоимости и качества.</p>
 <h2>Когда использовать</h2>
@@ -234,12 +238,14 @@ llm.invoke(&quot;Hello&quot;, config={&quot;callbacks&quot;: [tracer]})</code></
 <li>Мониторинг регрессий качества и задержки</li>
 </ul>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Установите: `pip install langfuse` и задайте env-ключи `LANGFUSE_PUBLIC_KEY`/`LANGFUSE_SECRET_KEY`.</p>
-<p class='ordered'>2. Декораторы: оберните функции генерации/RAG в `@observe` — SDK сам трейсит задержку, токены и метаданные.</p>
-<p class='ordered'>3. Контекст: передавайте input/output, usage dict и retrieval-метаданные (id документов, модель, версии).</p>
-<p class='ordered'>4. Дашборды: используйте представления Langfuse/LangSmith для группировки по сессии, проекту или версии промпта.</p>
-<p class='ordered'>5. Мониторинг: алерты на всплеск затрат, регрессии задержки и доли ошибок по промпту/модели.</p>
-<p class='ordered'>6. Итерации по промптам: сравнение трейсов и prompt-playground для A/B и закрепления победителя.</p>
+<ol>
+<li>Установите: <code>pip install langfuse</code> и задайте env-ключи <code>LANGFUSE_PUBLIC_KEY</code>/<code>LANGFUSE_SECRET_KEY</code>.</li>
+<li>Декораторы: оберните функции генерации/RAG в <code>@observe</code> — SDK сам трейсит задержку, токены и метаданные.</li>
+<li>Контекст: передавайте input/output, usage dict и retrieval-метаданные (id документов, модель, версии).</li>
+<li>Дашборды: используйте представления Langfuse/LangSmith для группировки по сессии, проекту или версии промпта.</li>
+<li>Мониторинг: алерты на всплеск затрат, регрессии задержки и доли ошибок по промпту/модели.</li>
+<li>Итерации по промптам: сравнение трейсов и prompt-playground для A/B и закрепления победителя.</li>
+</ol>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code># Полный RAG-пайплайн как вложенные спаны
 from langfuse.decorators import observe, langfuse_context
@@ -261,11 +267,11 @@ def generate(query: str, docs: list[str]) -&gt; str:
 @observe(name=&quot;rag&quot;)
 def rag(question: str) -&gt; str:
     docs = retrieve(question)
-    return generate(question, docs)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return generate(question, docs)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Экспорт трейсов для офлайн-анализа
 python -m langfuse export-json --project your-project --output ./traces.json
 # или self-hosted стек
-langfuse-compose up</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+langfuse-compose up</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Лучшие практики</h2>
 <ul>
 <li>Трейсьте каждый LLM-вызов: промпт, модель, токены, задержку.</li>
@@ -283,15 +289,17 @@ langfuse-compose up</code></pre><button class="copy-btn code-copy" onclick="copy
 <li>Приватность: редактируйте PII в логируемых промптах и ответах.</li>
 </ul>
 <h2>Валидация</h2>
-<p class='ordered'>1. Трейсы появляются в дашборде Langfuse/LangSmith</p>
-<p class='ordered'>2. Токены и стоимость трекаются точно</p>
-<p class='ordered'>3. Разбивка задержки показывает, где тратится время</p>
-<p class='ordered'>4. Поиск и фильтрация по метаданным/тегам работают</p></div>
+<ol>
+<li>Трейсы появляются в дашборде Langfuse/LangSmith</li>
+<li>Токены и стоимость трекаются точно</li>
+<li>Разбивка задержки показывает, где тратится время</li>
+<li>Поиск и фильтрация по метаданным/тегам работают</li>
+</ol></div>
       <div class="page-nav"><a class="page-nav-link" href="nginx.html">← nginx</a><a class="page-nav-link" href="observability-sre-highload.html">observability-sre-highload →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

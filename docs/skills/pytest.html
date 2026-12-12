@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">pytest</h1>
         <p class="skill-page-desc">Test observable Python behavior with pytest: boundary cases, isolated fixtures, async results, and mocked dependencies. Start with examples that run without a service.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>149</strong></span>
@@ -72,15 +72,15 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="jest.html">← jest</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>pytest</h1>
 <blockquote>Test a behavior that could break, not just a line that could run.</blockquote>
 <h2>Quick Start</h2>
-<p>In an activated virtual environment, install pytest. Save all four Python blocks from **Examples**, in order, into one file named `test_checkout.py`. Run this command from the directory containing the file.</p>
+<p>In an activated virtual environment, install pytest. Save all four Python blocks from <strong>Examples</strong>, in order, into one file named <code>test_checkout.py</code>. Run this command from the directory containing the file.</p>
 <div class="codeblock"><pre class="code"><code>python -m pip install pytest
-python -m pytest -q test_checkout.py</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<p>Expect **7 passed**. Change `&gt;= 3000` to `&gt; 3000` in `shipping_fee` and rerun: exactly `test_shipping_fee[at-threshold]` should fail. Revert the change. That failure shows the suite detects the bug at the free-shipping boundary.</p>
+python -m pytest -q test_checkout.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Expect <strong>7 passed</strong>. Change <code>&gt;= 3000</code> to <code>&gt; 3000</code> in <code>shipping_fee</code> and rerun: exactly <code>test_shipping_fee[at-threshold]</code> should fail. Revert the change. That failure shows the suite detects the bug at the free-shipping boundary.</p>
 <h2>When to Use</h2>
 <ul>
 <li>Unit tests for decisions and edge cases.</li>
@@ -93,13 +93,13 @@ python -m pytest -q test_checkout.py</code></pre><button class="copy-btn code-co
 <li>Use names that describe the behavior; arrange inputs, call it, then assert the visible result.</li>
 <li>Parametrize boundaries and error cases with readable IDs.</li>
 <li>Use function-scoped fixtures by default. Share resources only when cleanup and isolation are clear.</li>
-<li>Keep pure unit tests independent of networks and ambient state. Use `tmp_path` for deliberate file-backed integration tests.</li>
+<li>Keep pure unit tests independent of networks and ambient state. Use <code>tmp_path</code> for deliberate file-backed integration tests.</li>
 <li>Replace the dependency at its boundary; call real application logic and check what it returns or sends.</li>
 </ul>
 <h2>Dependencies</h2>
-<p>The examples need only pytest and the Python standard library. In a project that already configures pytest-cov, measure the actual import package (replace `your_package`):</p>
+<p>The examples need only pytest and the Python standard library. In a project that already configures pytest-cov, measure the actual import package (replace <code>your_package</code>):</p>
 <div class="codeblock"><pre class="code"><code>python -m pip install pytest-cov
-python -m pytest tests/ --cov=your_package --cov-report=term-missing</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+python -m pytest tests/ --cov=your_package --cov-report=term-missing</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <p>Coverage identifies code that wasn&#x27;t run, not assertions that detect wrong results.</p>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>import pytest
@@ -122,7 +122,7 @@ def test_shipping_fee(subtotal, expected):
 
 def test_negative_subtotal_is_rejected():
     with pytest.raises(ValueError, match=&quot;negative subtotal&quot;):
-        shipping_fee(-1)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        shipping_fee(-1)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>import sqlite3
 from contextlib import closing
 
@@ -140,7 +140,7 @@ def test_order_is_stored(orders_db):
     with conn:
         conn.execute(&quot;INSERT INTO orders VALUES (?)&quot;, (3000,))
     with closing(sqlite3.connect(database)) as reopened:
-        assert reopened.execute(&quot;SELECT total FROM orders&quot;).fetchall() == [(3000,)]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        assert reopened.execute(&quot;SELECT total FROM orders&quot;).fetchall() == [(3000,)]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>import asyncio
 
 
@@ -150,7 +150,7 @@ async def checkout_summary():
 
 
 def test_checkout_summary():
-    assert asyncio.run(checkout_summary()) == {&quot;shipping&quot;: 0}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    assert asyncio.run(checkout_summary()) == {&quot;shipping&quot;: 0}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>from unittest.mock import Mock
 
 
@@ -163,13 +163,15 @@ def show_shipping(subtotal, send):
 def test_show_shipping_sends_calculated_fee():
     send = Mock()
     assert show_shipping(2999, send) == 299
-    send.assert_called_once_with({&quot;shipping&quot;: 299})</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    send.assert_called_once_with({&quot;shipping&quot;: 299})</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Write down the expected behavior in terms the user would notice.</p>
-<p class='ordered'>2. Add the smallest test that fails for the defect. Check that the failure is for the expected reason.</p>
-<p class='ordered'>3. Fix the behavior, then run the same test and its neighboring edge cases.</p>
-<p class='ordered'>4. Move resource setup into fixtures if multiple tests need it.</p>
-<p class='ordered'>5. Run the full suite in CI; keep live service tests separate from the offline suite.</p>
+<ol>
+<li>Write down the expected behavior in terms the user would notice.</li>
+<li>Add the smallest test that fails for the defect. Check that the failure is for the expected reason.</li>
+<li>Fix the behavior, then run the same test and its neighboring edge cases.</li>
+<li>Move resource setup into fixtures if multiple tests need it.</li>
+<li>Run the full suite in CI; keep live service tests separate from the offline suite.</li>
+</ol>
 <h2>Validation</h2>
 <ul>
 <li>In the demo, the full suite passes and changing the boundary fails exactly one case.</li>
@@ -178,19 +180,19 @@ def test_show_shipping_sends_calculated_fee():
 </ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Use `-x` to stop at the first failure; it is not a full run.</li>
-<li>Use `--ff` to run known failures first. It depends on pytest&#x27;s cache. Use `--lf` to rerun only last failures, then rerun the whole suite.</li>
-<li>If async tests in a larger project manage an event loop through pytest-asyncio, use its `@pytest.mark.asyncio` support instead of calling `asyncio.run()` inside an async test.</li>
-<li>See [pytest parametrization](https://docs.pytest.org/en/stable/how-to/parametrize.html), [fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html), and [cache options](https://docs.pytest.org/en/stable/how-to/cache.html).</li>
+<li>Use <code>-x</code> to stop at the first failure; it is not a full run.</li>
+<li>Use <code>--ff</code> to run known failures first. It depends on pytest&#x27;s cache. Use <code>--lf</code> to rerun only last failures, then rerun the whole suite.</li>
+<li>If async tests in a larger project manage an event loop through pytest-asyncio, use its <code>@pytest.mark.asyncio</code> support instead of calling <code>asyncio.run()</code> inside an async test.</li>
+<li>See <a href="https://docs.pytest.org/en/stable/how-to/parametrize.html" rel="noopener">pytest parametrization</a>, <a href="https://docs.pytest.org/en/stable/how-to/fixtures.html" rel="noopener">fixtures</a>, and <a href="https://docs.pytest.org/en/stable/how-to/cache.html" rel="noopener">cache options</a>.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>pytest</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>pytest</h1>
 <blockquote>Тестируйте поведение, которое может сломаться, а не просто строку, которую можно выполнить.</blockquote>
 <h2>Быстрый старт</h2>
-<p>В активированном виртуальном окружении установите pytest. Скопируйте все четыре Python-блока из раздела «Примеры» по порядку в один файл `test_checkout.py`. Запустите команды из папки с этим файлом.</p>
+<p>В активированном виртуальном окружении установите pytest. Скопируйте все четыре Python-блока из раздела «Примеры» по порядку в один файл <code>test_checkout.py</code>. Запустите команды из папки с этим файлом.</p>
 <div class="codeblock"><pre class="code"><code>python -m pip install pytest
-python -m pytest -q test_checkout.py</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<p>Ожидаемый результат: **7 passed**. В `shipping_fee` замените `&gt;= 3000` на `&gt; 3000` и повторите запуск. Должен упасть только `test_shipping_fee[at-threshold]`. Верните исходное условие. Падение показывает, что тест находит ошибку ровно на пороге бесплатной доставки.</p>
+python -m pytest -q test_checkout.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Ожидаемый результат: <strong>7 passed</strong>. В <code>shipping_fee</code> замените <code>&gt;= 3000</code> на <code>&gt; 3000</code> и повторите запуск. Должен упасть только <code>test_shipping_fee[at-threshold]</code>. Верните исходное условие. Падение показывает, что тест находит ошибку ровно на пороге бесплатной доставки.</p>
 <h2>Когда использовать</h2>
 <ul>
 <li>Модульные тесты для правил и граничных случаев.</li>
@@ -203,13 +205,13 @@ python -m pytest -q test_checkout.py</code></pre><button class="copy-btn code-co
 <li>Назовите ожидаемое поведение, подготовьте входные данные, вызовите код и проверьте наблюдаемый результат.</li>
 <li>Параметризуйте границы и ошибки; задавайте понятные имена сценариев.</li>
 <li>По умолчанию создавайте фикстуру на каждый тест. Делите ресурс между тестами, только если понятно, как очищать и изолировать состояние.</li>
-<li>Не привязывайте модульные тесты к сети и окружению. Если тест специально проверяет запись в файл, используйте `tmp_path`.</li>
+<li>Не привязывайте модульные тесты к сети и окружению. Если тест специально проверяет запись в файл, используйте <code>tmp_path</code>.</li>
 <li>Подменяйте зависимость на границе, а вызывайте настоящий код приложения. Проверяйте, что он возвращает или отправляет.</li>
 </ul>
 <h2>Зависимости</h2>
-<p>Для примеров нужны только pytest и стандартная библиотека Python. Если проект использует pytest-cov, измеряйте покрытие реального пакета: замените `your_package` на его имя при импорте.</p>
+<p>Для примеров нужны только pytest и стандартная библиотека Python. Если проект использует pytest-cov, измеряйте покрытие реального пакета: замените <code>your_package</code> на его имя при импорте.</p>
 <div class="codeblock"><pre class="code"><code>python -m pip install pytest-cov
-python -m pytest tests/ --cov=your_package --cov-report=term-missing</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+python -m pytest tests/ --cov=your_package --cov-report=term-missing</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <p>Покрытие показывает, какой код не выполнялся, но не доказывает, что тест заметит неверный результат.</p>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>import pytest
@@ -232,7 +234,7 @@ def test_shipping_fee(subtotal, expected):
 
 def test_negative_subtotal_is_rejected():
     with pytest.raises(ValueError, match=&quot;negative subtotal&quot;):
-        shipping_fee(-1)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        shipping_fee(-1)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>import sqlite3
 from contextlib import closing
 
@@ -250,7 +252,7 @@ def test_order_is_stored(orders_db):
     with conn:
         conn.execute(&quot;INSERT INTO orders VALUES (?)&quot;, (3000,))
     with closing(sqlite3.connect(database)) as reopened:
-        assert reopened.execute(&quot;SELECT total FROM orders&quot;).fetchall() == [(3000,)]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        assert reopened.execute(&quot;SELECT total FROM orders&quot;).fetchall() == [(3000,)]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>import asyncio
 
 
@@ -260,7 +262,7 @@ async def checkout_summary():
 
 
 def test_checkout_summary():
-    assert asyncio.run(checkout_summary()) == {&quot;shipping&quot;: 0}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    assert asyncio.run(checkout_summary()) == {&quot;shipping&quot;: 0}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>from unittest.mock import Mock
 
 
@@ -273,13 +275,15 @@ def show_shipping(subtotal, send):
 def test_show_shipping_sends_calculated_fee():
     send = Mock()
     assert show_shipping(2999, send) == 299
-    send.assert_called_once_with({&quot;shipping&quot;: 299})</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    send.assert_called_once_with({&quot;shipping&quot;: 299})</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Опишите ожидаемое поведение, которое заметит пользователь.</p>
-<p class='ordered'>2. Напишите минимальный тест, воспроизводящий ошибку. Убедитесь, что он упал по ожидаемой причине.</p>
-<p class='ordered'>3. Исправьте поведение и повторите тест вместе с соседними граничными случаями.</p>
-<p class='ordered'>4. Вынесите подготовку ресурса в фикстуру, если она нужна нескольким тестам.</p>
-<p class='ordered'>5. Запускайте полный набор в CI. Проверки реальных сервисов держите отдельно от автономных тестов.</p>
+<ol>
+<li>Опишите ожидаемое поведение, которое заметит пользователь.</li>
+<li>Напишите минимальный тест, воспроизводящий ошибку. Убедитесь, что он упал по ожидаемой причине.</li>
+<li>Исправьте поведение и повторите тест вместе с соседними граничными случаями.</li>
+<li>Вынесите подготовку ресурса в фикстуру, если она нужна нескольким тестам.</li>
+<li>Запускайте полный набор в CI. Проверки реальных сервисов держите отдельно от автономных тестов.</li>
+</ol>
 <h2>Валидация</h2>
 <ul>
 <li>В демо проходит весь набор, а смена условия на границе ломает ровно один тест.</li>
@@ -288,16 +292,16 @@ def test_show_shipping_sends_calculated_fee():
 </ul>
 <h2>Устранение неполадок</h2>
 <ul>
-<li>`-x` останавливает запуск на первой ошибке. Это не полный прогон.</li>
-<li>`--ff` запускает прошлые падения первыми и использует кеш pytest. `--lf` оставляет только прошлые падения; после отладки прогоните весь набор.</li>
-<li>Если в проекте асинхронными тестами управляет pytest-asyncio, используйте его `@pytest.mark.asyncio`, а не `asyncio.run()` внутри асинхронного теста.</li>
-<li>Первоисточники: [параметризация](https://docs.pytest.org/en/stable/how-to/parametrize.html), [фикстуры](https://docs.pytest.org/en/stable/how-to/fixtures.html), [кеш](https://docs.pytest.org/en/stable/how-to/cache.html).</li>
+<li><code>-x</code> останавливает запуск на первой ошибке. Это не полный прогон.</li>
+<li><code>--ff</code> запускает прошлые падения первыми и использует кеш pytest. <code>--lf</code> оставляет только прошлые падения; после отладки прогоните весь набор.</li>
+<li>Если в проекте асинхронными тестами управляет pytest-asyncio, используйте его <code>@pytest.mark.asyncio</code>, а не <code>asyncio.run()</code> внутри асинхронного теста.</li>
+<li>Первоисточники: <a href="https://docs.pytest.org/en/stable/how-to/parametrize.html" rel="noopener">параметризация</a>, <a href="https://docs.pytest.org/en/stable/how-to/fixtures.html" rel="noopener">фикстуры</a>, <a href="https://docs.pytest.org/en/stable/how-to/cache.html" rel="noopener">кеш</a>.</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="jest.html">← jest</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

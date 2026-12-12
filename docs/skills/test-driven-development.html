@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">test-driven-development</h1>
         <p class="skill-page-desc">Practice test-driven development: red-green-refactor, test design, refactoring safely, and coverage discipline. Use for reliable code evolution.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>121</strong></span>
@@ -72,14 +72,14 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="system-design.html">← system-design</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Test-Driven Development</h1>
 <blockquote>Writing tests first to drive clean, reliable code.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>1. RED: write a failing test
 2. GREEN: make it pass minimally
-3. REFACTOR: clean up safely</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+3. REFACTOR: clean up safely</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>New features and bug fixes</li>
@@ -118,7 +118,7 @@
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code># pick a framework for your language
-# Python: pytest, JS: jest, Go: testing</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# Python: pytest, JS: jest, Go: testing</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code># 1. Write the failing test first
 import pytest
@@ -126,7 +126,7 @@ import pytest
 def test_cart_total_includes_tax():
     cart = Cart()
     cart.add(&quot;book&quot;, 10.0)
-    assert cart.total() == pytest.approx(10.9)  # 9% tax</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    assert cart.total() == pytest.approx(10.9)  # 9% tax</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># 2. Minimal implementation to pass
 class Cart:
     def __init__(self):
@@ -136,35 +136,39 @@ class Cart:
         self._items.append(price)
 
     def total(self) -&gt; float:
-        return sum(self._items) * 1.09</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        return sum(self._items) * 1.09</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># 3. Refactor: extract tax into a constant
 TAX_RATE = 0.09
 
 class Cart:
     def total(self) -&gt; float:
-        return sum(self._items) * (1 + TAX_RATE)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        return sum(self._items) * (1 + TAX_RATE)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Add edge case tests
 def test_cart_empty_total_is_zero():
     assert Cart().total() == 0.0
 
 def test_cart_negative_price_rejected():
     with pytest.raises(ValueError):
-        Cart().add(&quot;x&quot;, -1.0)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        Cart().add(&quot;x&quot;, -1.0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Pick a small behavior to implement.</p>
-<p class='ordered'>2. Write a failing test that expresses it (RED).</p>
-<p class='ordered'>3. Run it and confirm it fails for the right reason.</p>
-<p class='ordered'>4. Write the minimal code to pass (GREEN).</p>
-<p class='ordered'>5. Run the suite; then refactor safely.</p>
-<p class='ordered'>6. Repeat for the next behavior.</p>
-<p class='ordered'>7. Add edge case and error tests.</p>
-<p class='ordered'>8. Commit small, green increments.</p>
+<ol>
+<li>Pick a small behavior to implement.</li>
+<li>Write a failing test that expresses it (RED).</li>
+<li>Run it and confirm it fails for the right reason.</li>
+<li>Write the minimal code to pass (GREEN).</li>
+<li>Run the suite; then refactor safely.</li>
+<li>Repeat for the next behavior.</li>
+<li>Add edge case and error tests.</li>
+<li>Commit small, green increments.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. Every behavior is covered by a test that failed first</p>
-<p class='ordered'>2. Refactors keep all tests green</p>
-<p class='ordered'>3. Tests are fast and deterministic</p>
-<p class='ordered'>4. Boundaries and errors are covered</p>
-<p class='ordered'>5. The suite gates CI</p>
+<ol>
+<li>Every behavior is covered by a test that failed first</li>
+<li>Refactors keep all tests green</li>
+<li>Tests are fast and deterministic</li>
+<li>Boundaries and errors are covered</li>
+<li>The suite gates CI</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>Test too big: split into smaller behaviors.</li>
@@ -172,12 +176,12 @@ def test_cart_negative_price_rejected():
 <li>Temptation to skip: remember tests prevent regressions.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Test-Driven Development (Разработка через тесты)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Test-Driven Development (Разработка через тесты)</h1>
 <blockquote>Тесты первыми — для чистого и надёжного кода.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>1. RED: напишите падающий тест
 2. GREEN: минимально его пройдите
-3. REFACTOR: уберите дубли безопасно</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+3. REFACTOR: уберите дубли безопасно</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Новые фичи и фиксы багов</li>
@@ -216,7 +220,7 @@ def test_cart_negative_price_rejected():
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code># выберите фреймворк под ваш язык
-# Python: pytest, JS: jest, Go: testing</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# Python: pytest, JS: jest, Go: testing</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code># 1. Сначала пишем падающий тест
 import pytest
@@ -224,7 +228,7 @@ import pytest
 def test_cart_total_includes_tax():
     cart = Cart()
     cart.add(&quot;book&quot;, 10.0)
-    assert cart.total() == pytest.approx(10.9)  # 9% налог</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    assert cart.total() == pytest.approx(10.9)  # 9% налог</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># 2. Минимальная реализация для прохода
 class Cart:
     def __init__(self):
@@ -234,35 +238,39 @@ class Cart:
         self._items.append(price)
 
     def total(self) -&gt; float:
-        return sum(self._items) * 1.09</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        return sum(self._items) * 1.09</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># 3. Рефакторинг: налог в константу
 TAX_RATE = 0.09
 
 class Cart:
     def total(self) -&gt; float:
-        return sum(self._items) * (1 + TAX_RATE)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        return sum(self._items) * (1 + TAX_RATE)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Edge case тесты
 def test_cart_empty_total_is_zero():
     assert Cart().total() == 0.0
 
 def test_cart_negative_price_rejected():
     with pytest.raises(ValueError):
-        Cart().add(&quot;x&quot;, -1.0)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        Cart().add(&quot;x&quot;, -1.0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Выберите маленькое поведение для реализации.</p>
-<p class='ordered'>2. Напишите падающий тест, выражающий его (RED).</p>
-<p class='ordered'>3. Запустите и убедитесь, что падает по правильной причине.</p>
-<p class='ordered'>4. Напишите минимальный код для прохода (GREEN).</p>
-<p class='ordered'>5. Прогоните сьют; затем рефакторите безопасно.</p>
-<p class='ordered'>6. Повторите для следующего поведения.</p>
-<p class='ordered'>7. Добавьте edge case и error тесты.</p>
-<p class='ordered'>8. Коммитьте маленькими зелёными инкрементами.</p>
+<ol>
+<li>Выберите маленькое поведение для реализации.</li>
+<li>Напишите падающий тест, выражающий его (RED).</li>
+<li>Запустите и убедитесь, что падает по правильной причине.</li>
+<li>Напишите минимальный код для прохода (GREEN).</li>
+<li>Прогоните сьют; затем рефакторите безопасно.</li>
+<li>Повторите для следующего поведения.</li>
+<li>Добавьте edge case и error тесты.</li>
+<li>Коммитьте маленькими зелёными инкрементами.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Каждое поведение покрыто тестом, падавшим сначала</p>
-<p class='ordered'>2. Рефакторинги держат все тесты зелёными</p>
-<p class='ordered'>3. Тесты быстрые и детерминированные</p>
-<p class='ordered'>4. Границы и ошибки покрыты</p>
-<p class='ordered'>5. Сьют гейтит CI</p>
+<ol>
+<li>Каждое поведение покрыто тестом, падавшим сначала</li>
+<li>Рефакторинги держат все тесты зелёными</li>
+<li>Тесты быстрые и детерминированные</li>
+<li>Границы и ошибки покрыты</li>
+<li>Сьют гейтит CI</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Слишком большой тест: разбейте на мелкие поведения.</li>
@@ -273,7 +281,7 @@ def test_cart_negative_price_rejected():
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

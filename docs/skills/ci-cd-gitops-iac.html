@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">ci-cd-gitops-iac</h1>
         <p class="skill-page-desc">Builds secure CI/CD pipelines (GitHub Actions, GitLab CI, Dagger Go SDK, rootless BuildKit/Kaniko), OIDC tokenless cloud auth, OpenTofu/Terraform with Terragrunt, Supply Chain security (SBOM, Cosign, Kyverno), and ArgoCD GitOps with Canary rollouts. Use for end-to-end delivery automation.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>110</strong></span>
@@ -72,14 +72,14 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="aws-lambda.html">← aws-lambda</a><a class="page-nav-link" href="cloud-native-ai.html">cloud-native-ai →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>CI/CD, GitOps &amp; Infrastructure as Code</h1>
 <blockquote>Zero static secrets, rootless container builds, programmable Dagger pipelines, OpenTofu state isolation, and progressive Argo Rollouts.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code># Format, validate, and security-scan OpenTofu/Terraform modules before commit
 tofu fmt -check &amp;&amp; tofu validate
-trivy config . --severity HIGH,CRITICAL</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+trivy config . --severity HIGH,CRITICAL</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># GitHub Actions OIDC tokenless role assumption (no static AWS keys in secrets)
 permissions:
   id-token: write
@@ -88,7 +88,7 @@ steps:
   - uses: aws-actions/configure-aws-credentials@v4
     with:
       role-to-assume: arn:aws:iam::123456789012:role/github-ci-oidc
-      aws-region: eu-central-1</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      aws-region: eu-central-1</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Replacing insecure Docker-in-Docker (DinD) and static cloud keys with rootless BuildKit/Kaniko and short-lived OIDC tokens</li>
@@ -107,7 +107,7 @@ steps:
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code># Install OpenTofu, Trivy, Cosign, and Gitleaks CLI tools
-brew install opentofu trivy cosign gitleaks</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+brew install opentofu trivy cosign gitleaks</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code># Verify that all container images in a Kubernetes manifest pin an immutable @sha256 digest or semantic tag
 import re
@@ -117,7 +117,7 @@ def audit_k8s_images(manifest_path: str) -&gt; list[str]:
     text = Path(manifest_path).read_text(encoding=&quot;utf-8&quot;)
     images = re.findall(r&quot;image:\s*([^\s#]+)&quot;, text)
     bad = [img for img in images if img.endswith(&quot;:latest&quot;) or (&quot;:&quot; not in img and &quot;@sha256:&quot; not in img)]
-    return bad</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return bad</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Kyverno ClusterPolicy blocking :latest tags and requiring runAsNonRoot
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
@@ -136,20 +136,24 @@ spec:
         pattern:
           spec:
             containers:
-              - image: &quot;!*:latest&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+              - image: &quot;!*:latest&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Create a multi-stage Dockerfile that compiles the binary in stage 1 and copies only the static artifact and CA certs into a nonroot distroless image.</p>
-<p class='ordered'>2. Configure OIDC trust between GitHub Actions / GitLab CI and your cloud IAM provider (AssumeRoleWithWebIdentity).</p>
-<p class='ordered'>3. Add CI stages for linting, unit tests, Gitleaks secret detection, rootless BuildKit image build, and Trivy vulnerability gating.</p>
-<p class='ordered'>4. Generate a CycloneDX or SPDX SBOM using syft and sign the pushed image digest with cosign sign --yes.</p>
-<p class='ordered'>5. Provision cloud infrastructure via modular OpenTofu and Terragrunt with remote S3 state and encryption.</p>
-<p class='ordered'>6. Deploy ArgoCD using the App-of-Apps or ApplicationSet pattern with automated selfHeal and prune policies.</p>
-<p class='ordered'>7. Configure an Argo Rollouts Canary resource with an AnalysisTemplate querying Prometheus 5xx error rates during traffic shifting.</p>
+<ol>
+<li>Create a multi-stage Dockerfile that compiles the binary in stage 1 and copies only the static artifact and CA certs into a nonroot distroless image.</li>
+<li>Configure OIDC trust between GitHub Actions / GitLab CI and your cloud IAM provider (AssumeRoleWithWebIdentity).</li>
+<li>Add CI stages for linting, unit tests, Gitleaks secret detection, rootless BuildKit image build, and Trivy vulnerability gating.</li>
+<li>Generate a CycloneDX or SPDX SBOM using syft and sign the pushed image digest with cosign sign --yes.</li>
+<li>Provision cloud infrastructure via modular OpenTofu and Terragrunt with remote S3 state and encryption.</li>
+<li>Deploy ArgoCD using the App-of-Apps or ApplicationSet pattern with automated selfHeal and prune policies.</li>
+<li>Configure an Argo Rollouts Canary resource with an AnalysisTemplate querying Prometheus 5xx error rates during traffic shifting.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. CI pipeline authenticates via OIDC JWT with zero static cloud credentials stored in repository secrets</p>
-<p class='ordered'>2. trivy image --severity HIGH,CRITICAL --exit-code 1 passes on the final distroless image</p>
-<p class='ordered'>3. cosign verify confirms valid keyless signature on the container image digest</p>
-<p class='ordered'>4. Argo Rollouts automatically aborts and rolls back the Canary release if synthetic 5xx errors exceed 1%</p>
+<ol>
+<li>CI pipeline authenticates via OIDC JWT with zero static cloud credentials stored in repository secrets</li>
+<li>trivy image --severity HIGH,CRITICAL --exit-code 1 passes on the final distroless image</li>
+<li>cosign verify confirms valid keyless signature on the container image digest</li>
+<li>Argo Rollouts automatically aborts and rolls back the Canary release if synthetic 5xx errors exceed 1%</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>OIDC AssumeRoleWithWebIdentity AccessDenied — verify the IAM role trust policy sub claim matches repo:&lt;org&gt;/&lt;repo&gt;:ref:refs/heads/main.</li>
@@ -158,12 +162,12 @@ spec:
 <li>Distroless container fails with exec format error — compile Go binaries with CGO_ENABLED=0 GOOS=linux GOARCH=amd64.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>CI/CD, GitOps &amp; Infrastructure as Code (Пайплайны, IaC и GitOps)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>CI/CD, GitOps &amp; Infrastructure as Code (Пайплайны, IaC и GitOps)</h1>
 <blockquote>Конвейеры доставки без статических ключей (OIDC), rootless-сборка образов, пайплайны как код на Dagger, модули OpenTofu и канарки Argo Rollouts.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code># Format, validate, and security-scan OpenTofu/Terraform modules before commit
 tofu fmt -check &amp;&amp; tofu validate
-trivy config . --severity HIGH,CRITICAL</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+trivy config . --severity HIGH,CRITICAL</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># GitHub Actions OIDC tokenless role assumption (no static AWS keys in secrets)
 permissions:
   id-token: write
@@ -172,7 +176,7 @@ steps:
   - uses: aws-actions/configure-aws-credentials@v4
     with:
       role-to-assume: arn:aws:iam::123456789012:role/github-ci-oidc
-      aws-region: eu-central-1</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      aws-region: eu-central-1</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Переход от небезопасного Docker-in-Docker (DinD) и вечных облачных ключей к rootless BuildKit/Kaniko и временным OIDC-токенам</li>
@@ -191,7 +195,7 @@ steps:
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code># Install OpenTofu, Trivy, Cosign, and Gitleaks CLI tools
-brew install opentofu trivy cosign gitleaks</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+brew install opentofu trivy cosign gitleaks</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code># Verify that all container images in a Kubernetes manifest pin an immutable @sha256 digest or semantic tag
 import re
@@ -201,7 +205,7 @@ def audit_k8s_images(manifest_path: str) -&gt; list[str]:
     text = Path(manifest_path).read_text(encoding=&quot;utf-8&quot;)
     images = re.findall(r&quot;image:\s*([^\s#]+)&quot;, text)
     bad = [img for img in images if img.endswith(&quot;:latest&quot;) or (&quot;:&quot; not in img and &quot;@sha256:&quot; not in img)]
-    return bad</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return bad</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Kyverno ClusterPolicy blocking :latest tags and requiring runAsNonRoot
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
@@ -220,20 +224,24 @@ spec:
         pattern:
           spec:
             containers:
-              - image: &quot;!*:latest&quot;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+              - image: &quot;!*:latest&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Напишите multi-stage Dockerfile со сборкой в первом слое и копированием статики в минимальный образ distroless:nonroot.</p>
-<p class='ordered'>2. Настройте доверие OIDC между GitHub Actions / GitLab CI и облачным IAM-провайдером (без сохранения статических ключей).</p>
-<p class='ordered'>3. Соберите конвейер CI: линтеры, юнит-тесты, поиск секретов Gitleaks, сборка образа через BuildKit rootless и гейт уязвимостей Trivy.</p>
-<p class='ordered'>4. Сгенерируйте SBOM-паспорт через syft и подпишите дайджест образа в реестре через cosign sign --yes.</p>
-<p class='ordered'>5. Опишите облачную инфраструктуру в модулях OpenTofu с обертками Terragrunt и удаленным стейтом в S3.</p>
-<p class='ordered'>6. Разверните ArgoCD по паттерну App-of-Apps или ApplicationSet с включенными политиками selfHeal и prune.</p>
-<p class='ordered'>7. Настройте канареечный выкат Argo Rollouts с автоматической проверкой метрик Prometheus (AnalysisTemplate) на каждом шаге трафика.</p>
+<ol>
+<li>Напишите multi-stage Dockerfile со сборкой в первом слое и копированием статики в минимальный образ distroless:nonroot.</li>
+<li>Настройте доверие OIDC между GitHub Actions / GitLab CI и облачным IAM-провайдером (без сохранения статических ключей).</li>
+<li>Соберите конвейер CI: линтеры, юнит-тесты, поиск секретов Gitleaks, сборка образа через BuildKit rootless и гейт уязвимостей Trivy.</li>
+<li>Сгенерируйте SBOM-паспорт через syft и подпишите дайджест образа в реестре через cosign sign --yes.</li>
+<li>Опишите облачную инфраструктуру в модулях OpenTofu с обертками Terragrunt и удаленным стейтом в S3.</li>
+<li>Разверните ArgoCD по паттерну App-of-Apps или ApplicationSet с включенными политиками selfHeal и prune.</li>
+<li>Настройте канареечный выкат Argo Rollouts с автоматической проверкой метрик Prometheus (AnalysisTemplate) на каждом шаге трафика.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Пайплайн CI авторизуется в облаке по OIDC без единого статического ключа в секретах репозитория</p>
-<p class='ordered'>2. Сканирование trivy image --severity HIGH,CRITICAL --exit-code 1 проходит без критических уязвимостей</p>
-<p class='ordered'>3. Проверка cosign verify подтверждает валидность криптографической подписи дайджеста образа</p>
-<p class='ordered'>4. Argo Rollouts автоматически прерывает релиз и откатывает трафик при превышении порога 5xx ошибок в Prometheus</p>
+<ol>
+<li>Пайплайн CI авторизуется в облаке по OIDC без единого статического ключа в секретах репозитория</li>
+<li>Сканирование trivy image --severity HIGH,CRITICAL --exit-code 1 проходит без критических уязвимостей</li>
+<li>Проверка cosign verify подтверждает валидность криптографической подписи дайджеста образа</li>
+<li>Argo Rollouts автоматически прерывает релиз и откатывает трафик при превышении порога 5xx ошибок в Prometheus</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Ошибка AccessDenied при OIDC-авторизации — проверьте совпадение поля sub (repo:&lt;org&gt;/&lt;repo&gt;:ref:refs/heads/main) в Trust Policy IAM-роли.</li>
@@ -245,7 +253,7 @@ spec:
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

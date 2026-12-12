@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">fastapi</h1>
         <p class="skill-page-desc">Build high-performance Python APIs with FastAPI: routing, Pydantic validation, async, dependency injection, OpenAPI, and testing. Use for any Python backend.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>137</strong></span>
@@ -72,14 +72,14 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="express.html">← express</a><a class="page-nav-link" href="go-rest-api.html">go-rest-api →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>FastAPI</h1>
 <blockquote>High-performance Python API framework with automatic OpenAPI docs.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>pip install fastapi uvicorn
 uvicorn main:app --reload
-# http://localhost:8000/docs  (Swagger UI)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# http://localhost:8000/docs  (Swagger UI)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>REST or async APIs in Python</li>
@@ -90,7 +90,7 @@ uvicorn main:app --reload
 <h2>Best Practices</h2>
 <h3>Structure</h3>
 <ul>
-<li>Organize by feature: `routers/`, `schemas/`, `services/`, `models/`</li>
+<li>Organize by feature: <code>routers/</code>, <code>schemas/</code>, <code>services/</code>, <code>models/</code></li>
 <li>Use APIRouter per resource; include them in the app</li>
 <li>Keep business logic in services, not in route handlers</li>
 <li>Put Pydantic schemas in a dedicated module</li>
@@ -98,20 +98,20 @@ uvicorn main:app --reload
 <h3>Validation &amp; Types</h3>
 <ul>
 <li>Define request/response models with Pydantic</li>
-<li>Use `Depends` for shared logic (auth, DB sessions)</li>
-<li>Set `response_model` on every endpoint</li>
-<li>Prefer `Annotated` dependencies for clarity</li>
+<li>Use <code>Depends</code> for shared logic (auth, DB sessions)</li>
+<li>Set <code>response_model</code> on every endpoint</li>
+<li>Prefer <code>Annotated</code> dependencies for clarity</li>
 </ul>
 <h3>Async</h3>
 <ul>
-<li>Use `async def` for I/O-bound endpoints</li>
+<li>Use <code>async def</code> for I/O-bound endpoints</li>
 <li>Prefer async SQLAlchemy/asyncpg for DB access</li>
-<li>Offload CPU-bound work to a threadpool (`run_in_executor`)</li>
+<li>Offload CPU-bound work to a threadpool (<code>run_in_executor</code>)</li>
 <li>Avoid blocking calls in the event loop</li>
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code>pip install fastapi uvicorn[standard] pydantic
-pip install -D pytest httpx pytest-asyncio</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+pip install -D pytest httpx pytest-asyncio</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>from fastapi import FastAPI, Depends, HTTPException
 from pydantic import BaseModel
@@ -134,7 +134,7 @@ def get_session():
 
 @app.post(&quot;/items&quot;, response_model=ItemOut, status_code=201)
 async def create_item(item: Item, session: Annotated[dict, Depends(get_session)]):
-    return ItemOut(id=1, **item.model_dump())</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return ItemOut(id=1, **item.model_dump())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Router pattern
 from fastapi import APIRouter
 
@@ -144,7 +144,7 @@ router = APIRouter(prefix=&quot;/users&quot;, tags=[&quot;users&quot;])
 async def get_user(user_id: int):
     if user_id &lt; 0:
         raise HTTPException(status_code=400, detail=&quot;Invalid id&quot;)
-    return {&quot;id&quot;: user_id}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return {&quot;id&quot;: user_id}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Async DB with asyncpg
 import asyncpg
 from fastapi import Depends
@@ -154,7 +154,7 @@ async def get_pool():
     try:
         yield pool
     finally:
-        await pool.close()</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        await pool.close()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Background task
 from fastapi import BackgroundTasks
 
@@ -164,35 +164,39 @@ async def send_email(email: str):
 @app.post(&quot;/notify&quot;)
 async def notify(email: str, bg: BackgroundTasks):
     bg.add_task(send_email, email)
-    return {&quot;ok&quot;: True}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return {&quot;ok&quot;: True}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Scaffold: create `main.py` with the FastAPI app and import routers.</p>
-<p class='ordered'>2. Define Pydantic schemas for every request and response model.</p>
-<p class='ordered'>3. Write route handlers with `response_model` and correct status codes.</p>
-<p class='ordered'>4. Add dependencies (`Depends`) for auth, DB sessions, and settings.</p>
-<p class='ordered'>5. Use async handlers and async DB drivers for concurrency.</p>
-<p class='ordered'>6. Add exception handlers for consistent error responses.</p>
-<p class='ordered'>7. Write tests with `httpx` + `pytest`; override dependencies for isolation.</p>
-<p class='ordered'>8. Validate the generated OpenAPI schema in CI; lock your dependencies.</p>
+<ol>
+<li>Scaffold: create <code>main.py</code> with the FastAPI app and import routers.</li>
+<li>Define Pydantic schemas for every request and response model.</li>
+<li>Write route handlers with <code>response_model</code> and correct status codes.</li>
+<li>Add dependencies (<code>Depends</code>) for auth, DB sessions, and settings.</li>
+<li>Use async handlers and async DB drivers for concurrency.</li>
+<li>Add exception handlers for consistent error responses.</li>
+<li>Write tests with <code>httpx</code> + <code>pytest</code>; override dependencies for isolation.</li>
+<li>Validate the generated OpenAPI schema in CI; lock your dependencies.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. `uvicorn main:app` starts cleanly</p>
-<p class='ordered'>2. `/docs` renders schemas with correct types</p>
-<p class='ordered'>3. `pytest` passes (unit + integration with TestClient)</p>
-<p class='ordered'>4. Invalid input returns 422 with Pydantic details</p>
-<p class='ordered'>5. Response models match declared schemas</p>
+<ol>
+<li><code>uvicorn main:app</code> starts cleanly</li>
+<li><code>/docs</code> renders schemas with correct types</li>
+<li><code>pytest</code> passes (unit + integration with TestClient)</li>
+<li>Invalid input returns 422 with Pydantic details</li>
+<li>Response models match declared schemas</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>422 on valid input: check Pydantic field types vs JSON types.</li>
-<li>Slow async endpoints: look for blocking sync calls in `async def`.</li>
+<li>Slow async endpoints: look for blocking sync calls in <code>async def</code>.</li>
 <li>Circular imports: move schemas to a shared module.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>FastAPI (ФастАПИ)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>FastAPI (ФастАПИ)</h1>
 <blockquote>Высокопроизводительный Python-фреймворк для API с автоматической OpenAPI-документацией.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>pip install fastapi uvicorn
 uvicorn main:app --reload
-# http://localhost:8000/docs  (Swagger UI)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# http://localhost:8000/docs  (Swagger UI)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>REST или async API на Python</li>
@@ -203,7 +207,7 @@ uvicorn main:app --reload
 <h2>Лучшие практики</h2>
 <h3>Структура</h3>
 <ul>
-<li>Организуйте по фичам: `routers/`, `schemas/`, `services/`, `models/`</li>
+<li>Организуйте по фичам: <code>routers/</code>, <code>schemas/</code>, <code>services/</code>, <code>models/</code></li>
 <li>Используйте APIRouter на ресурс; подключайте их в приложение</li>
 <li>Держите бизнес-логику в сервисах, а не в обработчиках маршрутов</li>
 <li>Выносите Pydantic-схемы в отдельный модуль</li>
@@ -211,20 +215,20 @@ uvicorn main:app --reload
 <h3>Валидация и типы</h3>
 <ul>
 <li>Определяйте модели запросов/ответов через Pydantic</li>
-<li>Используйте `Depends` для общей логики (auth, сессии БД)</li>
-<li>Задавайте `response_model` на каждом эндпоинте</li>
-<li>Предпочитайте `Annotated`-зависимости для читаемости</li>
+<li>Используйте <code>Depends</code> для общей логики (auth, сессии БД)</li>
+<li>Задавайте <code>response_model</code> на каждом эндпоинте</li>
+<li>Предпочитайте <code>Annotated</code>-зависимости для читаемости</li>
 </ul>
 <h3>Async</h3>
 <ul>
-<li>Используйте `async def` для I/O-bound эндпоинтов</li>
+<li>Используйте <code>async def</code> для I/O-bound эндпоинтов</li>
 <li>Для БД предпочитайте async SQLAlchemy/asyncpg</li>
-<li>Выносите CPU-bound работу в threadpool (`run_in_executor`)</li>
+<li>Выносите CPU-bound работу в threadpool (<code>run_in_executor</code>)</li>
 <li>Избегайте блокирующих вызовов в event loop</li>
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code>pip install fastapi uvicorn[standard] pydantic
-pip install -D pytest httpx pytest-asyncio</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+pip install -D pytest httpx pytest-asyncio</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>from fastapi import FastAPI, Depends, HTTPException
 from pydantic import BaseModel
@@ -247,7 +251,7 @@ def get_session():
 
 @app.post(&quot;/items&quot;, response_model=ItemOut, status_code=201)
 async def create_item(item: Item, session: Annotated[dict, Depends(get_session)]):
-    return ItemOut(id=1, **item.model_dump())</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return ItemOut(id=1, **item.model_dump())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Паттерн роутера
 from fastapi import APIRouter
 
@@ -257,7 +261,7 @@ router = APIRouter(prefix=&quot;/users&quot;, tags=[&quot;users&quot;])
 async def get_user(user_id: int):
     if user_id &lt; 0:
         raise HTTPException(status_code=400, detail=&quot;Invalid id&quot;)
-    return {&quot;id&quot;: user_id}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return {&quot;id&quot;: user_id}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Async БД через asyncpg
 import asyncpg
 from fastapi import Depends
@@ -267,7 +271,7 @@ async def get_pool():
     try:
         yield pool
     finally:
-        await pool.close()</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        await pool.close()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Фоновая задача
 from fastapi import BackgroundTasks
 
@@ -277,33 +281,37 @@ async def send_email(email: str):
 @app.post(&quot;/notify&quot;)
 async def notify(email: str, bg: BackgroundTasks):
     bg.add_task(send_email, email)
-    return {&quot;ok&quot;: True}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    return {&quot;ok&quot;: True}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Скаффолд: создайте `main.py` с FastAPI-приложением и импортируйте роутеры.</p>
-<p class='ordered'>2. Определите Pydantic-схемы для каждой модели запроса и ответа.</p>
-<p class='ordered'>3. Пишите обработчики с `response_model` и корректными статус-кодами.</p>
-<p class='ordered'>4. Добавьте зависимости (`Depends`) для auth, сессий БД и настроек.</p>
-<p class='ordered'>5. Используйте async-обработчики и async-драйверы БД для конкурентности.</p>
-<p class='ordered'>6. Добавьте exception handlers для единообразных ошибок.</p>
-<p class='ordered'>7. Пишите тесты на `httpx` + `pytest`; переопределяйте зависимости для изоляции.</p>
-<p class='ordered'>8. Валидируйте OpenAPI-схему в CI; фиксируйте зависимости.</p>
+<ol>
+<li>Скаффолд: создайте <code>main.py</code> с FastAPI-приложением и импортируйте роутеры.</li>
+<li>Определите Pydantic-схемы для каждой модели запроса и ответа.</li>
+<li>Пишите обработчики с <code>response_model</code> и корректными статус-кодами.</li>
+<li>Добавьте зависимости (<code>Depends</code>) для auth, сессий БД и настроек.</li>
+<li>Используйте async-обработчики и async-драйверы БД для конкурентности.</li>
+<li>Добавьте exception handlers для единообразных ошибок.</li>
+<li>Пишите тесты на <code>httpx</code> + <code>pytest</code>; переопределяйте зависимости для изоляции.</li>
+<li>Валидируйте OpenAPI-схему в CI; фиксируйте зависимости.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. `uvicorn main:app` стартует чисто</p>
-<p class='ordered'>2. `/docs` отображает схемы с корректными типами</p>
-<p class='ordered'>3. `pytest` проходит (юнит + интеграция с TestClient)</p>
-<p class='ordered'>4. Невалидный ввод возвращает 422 с деталями Pydantic</p>
-<p class='ordered'>5. Модели ответов совпадают с объявленными схемами</p>
+<ol>
+<li><code>uvicorn main:app</code> стартует чисто</li>
+<li><code>/docs</code> отображает схемы с корректными типами</li>
+<li><code>pytest</code> проходит (юнит + интеграция с TestClient)</li>
+<li>Невалидный ввод возвращает 422 с деталями Pydantic</li>
+<li>Модели ответов совпадают с объявленными схемами</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>422 на валидном вводе: проверьте типы полей Pydantic против JSON.</li>
-<li>Медленные async-эндпоинты: ищите блокирующие sync-вызовы в `async def`.</li>
+<li>Медленные async-эндпоинты: ищите блокирующие sync-вызовы в <code>async def</code>.</li>
 <li>Циклические импорты: выносите схемы в общий модуль.</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="express.html">← express</a><a class="page-nav-link" href="go-rest-api.html">go-rest-api →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

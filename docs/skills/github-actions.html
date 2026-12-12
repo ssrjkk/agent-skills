@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">github-actions</h1>
         <p class="skill-page-desc">Automate CI/CD with GitHub Actions: workflows, jobs, matrices, caching, artifacts, and reusable workflows. Use for build, test, and deploy pipelines.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>156</strong></span>
@@ -72,13 +72,13 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="docker.html">← docker</a><a class="page-nav-link" href="gitlab-ci.html">gitlab-ci →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>GitHub Actions</h1>
 <blockquote>Automating build, test, and deploy pipelines with GitHub Actions.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code># Add .github/workflows/ci.yml and push
-# Workflow runs on push/PR automatically</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# Workflow runs on push/PR automatically</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Running tests and linting on every PR</li>
@@ -90,28 +90,28 @@
 <h3>Workflow Design</h3>
 <ul>
 <li>Split CI/CD into separate workflows or jobs</li>
-<li>Use job `needs` for ordering; `matrix` for version combos</li>
-<li>Cache dependencies (`actions/cache`) for speed</li>
+<li>Use job <code>needs</code> for ordering; <code>matrix</code> for version combos</li>
+<li>Cache dependencies (<code>actions/cache</code>) for speed</li>
 <li>Keep secrets in repo/org secrets; never in YAML</li>
 </ul>
 <h3>Security</h3>
 <ul>
-<li>Pin action versions (`@v4`) or commit SHAs</li>
-<li>Use `permissions:` minimal scope per job</li>
+<li>Pin action versions (<code>@v4</code>) or commit SHAs</li>
+<li>Use <code>permissions:</code> minimal scope per job</li>
 <li>Sanitize untrusted inputs (PRs from forks)</li>
-<li>Avoid `pull_request_target` unless you handle secrets carefully</li>
+<li>Avoid <code>pull_request_target</code> unless you handle secrets carefully</li>
 </ul>
 <h3>Efficiency</h3>
 <ul>
-<li>Trigger only on relevant paths (`on: push: paths:`)</li>
+<li>Trigger only on relevant paths (<code>on: push: paths:</code>)</li>
 <li>Use concurrency to cancel stale runs</li>
-<li>Reuse workflows via `workflow_call`</li>
+<li>Reuse workflows via <code>workflow_call</code></li>
 <li>Upload artifacts only when needed</li>
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code># None required — GitHub-hosted runners have common tools.
 # Pin versions:
-#   actions/checkout@v4, actions/setup-python@v5, actions/cache@v4</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+#   actions/checkout@v4, actions/setup-python@v5, actions/cache@v4</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code>name: CI
 
@@ -137,7 +137,7 @@ jobs:
           cache: pip
       - run: pip install -e &quot;.[dev]&quot;
       - run: ruff check .
-      - run: pytest tests/ -q</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      - run: pytest tests/ -q</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Deploy on tag with permissions
 name: Deploy
 
@@ -155,7 +155,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: echo &quot;deploying ${{ github.ref_name }}&quot;
         env:
-          TOKEN: ${{ secrets.DEPLOY_TOKEN }}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+          TOKEN: ${{ secrets.DEPLOY_TOKEN }}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Reusable workflow
 name: Quality
 on:
@@ -166,7 +166,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: npm ci &amp;&amp; npm run lint</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      - run: npm ci &amp;&amp; npm run lint</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Scheduled + caching
 name: Nightly
 
@@ -183,34 +183,38 @@ jobs:
         with:
           path: ~/.cache/pip
           key: pip-${{ hashFiles(&#x27;requirements.txt&#x27;) }}
-      - run: pip install -r requirements.txt</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      - run: pip install -r requirements.txt</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Define the trigger (`on`) and job breakdown.</p>
-<p class='ordered'>2. Checkout code and set up the language runtime.</p>
-<p class='ordered'>3. Cache dependencies for speed.</p>
-<p class='ordered'>4. Run lint, typecheck, and tests in parallel jobs where possible.</p>
-<p class='ordered'>5. Add a build/publish step gated on success.</p>
-<p class='ordered'>6. Add deployment job with `needs` and environment protection.</p>
-<p class='ordered'>7. Set `permissions` minimal; store secrets in repo settings.</p>
-<p class='ordered'>8. Review Actions logs; add status badges to the README.</p>
+<ol>
+<li>Define the trigger (<code>on</code>) and job breakdown.</li>
+<li>Checkout code and set up the language runtime.</li>
+<li>Cache dependencies for speed.</li>
+<li>Run lint, typecheck, and tests in parallel jobs where possible.</li>
+<li>Add a build/publish step gated on success.</li>
+<li>Add deployment job with <code>needs</code> and environment protection.</li>
+<li>Set <code>permissions</code> minimal; store secrets in repo settings.</li>
+<li>Review Actions logs; add status badges to the README.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. Workflow runs green on push and PR</p>
-<p class='ordered'>2. Matrix covers the supported versions</p>
-<p class='ordered'>3. Artifacts/secrets used correctly (no leaks in logs)</p>
-<p class='ordered'>4. Caching measurably speeds up runs</p>
-<p class='ordered'>5. Cancelled stale runs via concurrency</p>
+<ol>
+<li>Workflow runs green on push and PR</li>
+<li>Matrix covers the supported versions</li>
+<li>Artifacts/secrets used correctly (no leaks in logs)</li>
+<li>Caching measurably speeds up runs</li>
+<li>Cancelled stale runs via concurrency</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
-<li>&quot;Permission denied&quot; on push/deploy: check `permissions` and token scope.</li>
+<li>&quot;Permission denied&quot; on push/deploy: check <code>permissions</code> and token scope.</li>
 <li>Secrets missing: define them in repo/org settings.</li>
 <li>Flaky runs: pin action versions and runner images.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>GitHub Actions (ГитХаб Экшенс)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>GitHub Actions (ГитХаб Экшенс)</h1>
 <blockquote>Автоматизация build, test и deploy пайплайнов через GitHub Actions.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code># Добавьте .github/workflows/ci.yml и запушьте
-# Workflow запускается автоматически при push/PR</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# Workflow запускается автоматически при push/PR</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Запуск тестов и линтеров на каждом PR</li>
@@ -222,28 +226,28 @@ jobs:
 <h3>Дизайн workflow</h3>
 <ul>
 <li>Разделяйте CI/CD на отдельные workflow или jobs</li>
-<li>Для порядка используйте `needs`; для комбо версий — `matrix`</li>
-<li>Кэшируйте зависимости (`actions/cache`) для скорости</li>
+<li>Для порядка используйте <code>needs</code>; для комбо версий — <code>matrix</code></li>
+<li>Кэшируйте зависимости (<code>actions/cache</code>) для скорости</li>
 <li>Секреты храните в repo/org secrets; никогда не в YAML</li>
 </ul>
 <h3>Безопасность</h3>
 <ul>
-<li>Пиньте версии действий (`@v4`) или SHA коммитов</li>
-<li>Используйте `permissions:` минимальный скоуп на job</li>
+<li>Пиньте версии действий (<code>@v4</code>) или SHA коммитов</li>
+<li>Используйте <code>permissions:</code> минимальный скоуп на job</li>
 <li>Санизируйте недоверенный ввод (PR из форков)</li>
-<li>Избегайте `pull_request_target`, если не работаете с секретами аккуратно</li>
+<li>Избегайте <code>pull_request_target</code>, если не работаете с секретами аккуратно</li>
 </ul>
 <h3>Эффективность</h3>
 <ul>
-<li>Триггерите только по релевантным путям (`on: push: paths:`)</li>
+<li>Триггерите только по релевантным путям (<code>on: push: paths:</code>)</li>
 <li>Используйте concurrency для отмены устаревших запусков</li>
-<li>Переиспользуйте workflow через `workflow_call`</li>
+<li>Переиспользуйте workflow через <code>workflow_call</code></li>
 <li>Загружайте артефакты только когда нужно</li>
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code># Ничего не нужно — на GitHub-hosted раннерах есть общие инструменты.
 # Пиньте версии:
-#   actions/checkout@v4, actions/setup-python@v5, actions/cache@v4</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+#   actions/checkout@v4, actions/setup-python@v5, actions/cache@v4</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code>name: CI
 
@@ -269,7 +273,7 @@ jobs:
           cache: pip
       - run: pip install -e &quot;.[dev]&quot;
       - run: ruff check .
-      - run: pytest tests/ -q</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      - run: pytest tests/ -q</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Деплой по тегу с permissions
 name: Deploy
 
@@ -287,7 +291,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: echo &quot;deploying ${{ github.ref_name }}&quot;
         env:
-          TOKEN: ${{ secrets.DEPLOY_TOKEN }}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+          TOKEN: ${{ secrets.DEPLOY_TOKEN }}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Переиспользуемый workflow
 name: Quality
 on:
@@ -298,7 +302,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: npm ci &amp;&amp; npm run lint</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      - run: npm ci &amp;&amp; npm run lint</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Scheduled + кэш
 name: Nightly
 
@@ -315,25 +319,29 @@ jobs:
         with:
           path: ~/.cache/pip
           key: pip-${{ hashFiles(&#x27;requirements.txt&#x27;) }}
-      - run: pip install -r requirements.txt</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      - run: pip install -r requirements.txt</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Определите триггер (`on`) и разбивку на jobs.</p>
-<p class='ordered'>2. Сделайте checkout кода и настройте рантайм языка.</p>
-<p class='ordered'>3. Кэшируйте зависимости для скорости.</p>
-<p class='ordered'>4. Запускайте lint, typecheck и тесты параллельно, где возможно.</p>
-<p class='ordered'>5. Добавьте шаг сборки/публикации после успеха.</p>
-<p class='ordered'>6. Добавьте job деплоя с `needs` и защитой environment.</p>
-<p class='ordered'>7. Выставьте `permissions` минимально; секреты — в настройках репо.</p>
-<p class='ordered'>8. Смотрите логи Actions; добавляйте status badges в README.</p>
+<ol>
+<li>Определите триггер (<code>on</code>) и разбивку на jobs.</li>
+<li>Сделайте checkout кода и настройте рантайм языка.</li>
+<li>Кэшируйте зависимости для скорости.</li>
+<li>Запускайте lint, typecheck и тесты параллельно, где возможно.</li>
+<li>Добавьте шаг сборки/публикации после успеха.</li>
+<li>Добавьте job деплоя с <code>needs</code> и защитой environment.</li>
+<li>Выставьте <code>permissions</code> минимально; секреты — в настройках репо.</li>
+<li>Смотрите логи Actions; добавляйте status badges в README.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. Workflow зелёный на push и PR</p>
-<p class='ordered'>2. Matrix покрывает поддерживаемые версии</p>
-<p class='ordered'>3. Артефакты/секреты используются корректно (без утечек в логи)</p>
-<p class='ordered'>4. Кэш измеримо ускоряет запуски</p>
-<p class='ordered'>5. Устаревшие запуски отменяются через concurrency</p>
+<ol>
+<li>Workflow зелёный на push и PR</li>
+<li>Matrix покрывает поддерживаемые версии</li>
+<li>Артефакты/секреты используются корректно (без утечек в логи)</li>
+<li>Кэш измеримо ускоряет запуски</li>
+<li>Устаревшие запуски отменяются через concurrency</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
-<li>&quot;Permission denied&quot; на push/deploy: проверьте `permissions` и скоуп токена.</li>
+<li>&quot;Permission denied&quot; на push/deploy: проверьте <code>permissions</code> и скоуп токена.</li>
 <li>Секреты не найдены: определите их в настройках repo/org.</li>
 <li>Flaky запуски: пиньте версии действий и образы раннеров.</li>
 </ul></div>
@@ -341,7 +349,7 @@ jobs:
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

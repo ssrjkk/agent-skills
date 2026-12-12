@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">prometheus-grafana</h1>
         <p class="skill-page-desc">Set up monitoring with Prometheus and Grafana: metrics, exporters, alerting rules, dashboards, and SLO tracking. Use for observability.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>125</strong></span>
@@ -72,14 +72,14 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="platform-engineering.html">← platform-engineering</a><a class="page-nav-link" href="serverless-ai.html">serverless-ai →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Prometheus &amp; Grafana</h1>
 <blockquote>Monitoring systems with Prometheus metrics and Grafana dashboards.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>docker run -p 9090:9090 -v prometheus.yml:/etc/prometheus/prometheus.yml -d prom/prometheus
 docker run -p 3000:3000 -d grafana/grafana
-# Grafana: localhost:3000 admin/admin</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# Grafana: localhost:3000 admin/admin</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Collecting time-series metrics from services</li>
@@ -90,7 +90,7 @@ docker run -p 3000:3000 -d grafana/grafana
 <h2>Best Practices</h2>
 <h3>Instrumentation</h3>
 <ul>
-<li>Expose `/metrics` in Prometheus format</li>
+<li>Expose <code>/metrics</code> in Prometheus format</li>
 <li>Use counters (increasing), gauges, histograms</li>
 <li>Label metrics moderately (avoid cardinality explosion)</li>
 <li>Use client libraries for the language</li>
@@ -98,7 +98,7 @@ docker run -p 3000:3000 -d grafana/grafana
 <h3>Scraping &amp; Storage</h3>
 <ul>
 <li>Set sane scrape intervals (15-60s)</li>
-<li>Use `service_discovery` or static targets</li>
+<li>Use <code>service_discovery</code> or static targets</li>
 <li>Limit retention and use TSDB best practices</li>
 <li>Configure recording rules for hot queries</li>
 </ul>
@@ -107,7 +107,7 @@ docker run -p 3000:3000 -d grafana/grafana
 <li>Define alerts with PromQL thresholds</li>
 <li>Use Alertmanager for routing and dedup</li>
 <li>Alert on symptoms (SLOs), not just metrics</li>
-<li>Set for, `pending`, and proper severity</li>
+<li>Set for, <code>pending</code>, and proper severity</li>
 </ul>
 <h3>Dashboards</h3>
 <ul>
@@ -120,7 +120,7 @@ docker run -p 3000:3000 -d grafana/grafana
 <div class="codeblock"><pre class="code"><code># Python client
 pip install prometheus-client
 # or Node:
-npm i prom-client</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+npm i prom-client</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code># prometheus.yml
 global:
@@ -130,7 +130,7 @@ scrape_configs:
     static_configs:
       - targets: [&quot;app:8080&quot;]
 rule_files:
-  - alerts.yml</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  - alerts.yml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># alerts.yml
 groups:
   - name: app
@@ -139,7 +139,7 @@ groups:
         expr: rate(http_requests_total{status=~&quot;5..&quot;}[5m]) / rate(http_requests_total[5m]) &gt; 0.05
         for: 10m
         labels: { severity: critical }
-        annotations: { summary: &quot;Error rate above 5%&quot; }</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        annotations: { summary: &quot;Error rate above 5%&quot; }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>from prometheus_client import Counter, Histogram, start_http_server
 import random, time
 
@@ -150,25 +150,29 @@ start_http_server(8080)
 while True:
     REQUESTS.labels(status=&quot;200&quot;).inc()
     with LATENCY.time():
-        time.sleep(random.uniform(0.01, 0.2))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        time.sleep(random.uniform(0.01, 0.2))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># PromQL: error ratio per service
 sum(rate(http_requests_total{status=~&quot;5..&quot;}[5m]))
-  / sum(rate(http_requests_total[5m]))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  / sum(rate(http_requests_total[5m]))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Instrument services to expose `/metrics`.</p>
-<p class='ordered'>2. Configure Prometheus scraping and storage.</p>
-<p class='ordered'>3. Add alerting rules and Alertmanager.</p>
-<p class='ordered'>4. Connect Grafana as the data source.</p>
-<p class='ordered'>5. Build dashboards with RED/USE patterns.</p>
-<p class='ordered'>6. Track SLOs with burn-rate alerts.</p>
-<p class='ordered'>7. Secure with auth and TLS.</p>
-<p class='ordered'>8. Monitor the monitor: alert on Prometheus itself.</p>
+<ol>
+<li>Instrument services to expose <code>/metrics</code>.</li>
+<li>Configure Prometheus scraping and storage.</li>
+<li>Add alerting rules and Alertmanager.</li>
+<li>Connect Grafana as the data source.</li>
+<li>Build dashboards with RED/USE patterns.</li>
+<li>Track SLOs with burn-rate alerts.</li>
+<li>Secure with auth and TLS.</li>
+<li>Monitor the monitor: alert on Prometheus itself.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. `/metrics` exposed and scraped successfully</p>
-<p class='ordered'>2. Dashboards show correct metrics and units</p>
-<p class='ordered'>3. Alerts fire and route correctly</p>
-<p class='ordered'>4. Cardinality stays within limits</p>
-<p class='ordered'>5. Retention matches your needs</p>
+<ol>
+<li><code>/metrics</code> exposed and scraped successfully</li>
+<li>Dashboards show correct metrics and units</li>
+<li>Alerts fire and route correctly</li>
+<li>Cardinality stays within limits</li>
+<li>Retention matches your needs</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>Missing metrics: check the scrape target and path.</li>
@@ -176,12 +180,12 @@ sum(rate(http_requests_total{status=~&quot;5..&quot;}[5m]))
 <li>No data in Grafana: verify the data source and time range.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Prometheus &amp; Grafana (Прометей и Графана)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Prometheus &amp; Grafana (Прометей и Графана)</h1>
 <blockquote>Мониторинг систем через метрики Prometheus и дашборды Grafana.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>docker run -p 9090:9090 -v prometheus.yml:/etc/prometheus/prometheus.yml -d prom/prometheus
 docker run -p 3000:3000 -d grafana/grafana
-# Grafana: localhost:3000 admin/admin</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# Grafana: localhost:3000 admin/admin</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Сбор time-series метрик с сервисов</li>
@@ -192,7 +196,7 @@ docker run -p 3000:3000 -d grafana/grafana
 <h2>Лучшие практики</h2>
 <h3>Инструментация</h3>
 <ul>
-<li>Отдавайте `/metrics` в формате Prometheus</li>
+<li>Отдавайте <code>/metrics</code> в формате Prometheus</li>
 <li>Counters (растущие), gauges, histograms</li>
 <li>Метки умеренно (без cardinality explosion)</li>
 <li>Клиентские библиотеки под язык</li>
@@ -200,7 +204,7 @@ docker run -p 3000:3000 -d grafana/grafana
 <h3>Scrape и хранение</h3>
 <ul>
 <li>Разумные интервалы (15-60s)</li>
-<li>`service_discovery` или статические targets</li>
+<li><code>service_discovery</code> или статические targets</li>
 <li>Ограничьте retention; используйте best practices TSDB</li>
 <li>Recording rules для горячих запросов</li>
 </ul>
@@ -209,7 +213,7 @@ docker run -p 3000:3000 -d grafana/grafana
 <li>Правила с порогами PromQL</li>
 <li>Alertmanager для маршрутизации и дедупликации</li>
 <li>Алертьте на симптомы (SLO), а не только метрики</li>
-<li>`for`, pending и корректная серьёзность</li>
+<li><code>for</code>, pending и корректная серьёзность</li>
 </ul>
 <h3>Дашборды</h3>
 <ul>
@@ -222,7 +226,7 @@ docker run -p 3000:3000 -d grafana/grafana
 <div class="codeblock"><pre class="code"><code># Python клиент
 pip install prometheus-client
 # или Node:
-npm i prom-client</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+npm i prom-client</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code># prometheus.yml
 global:
@@ -232,7 +236,7 @@ scrape_configs:
     static_configs:
       - targets: [&quot;app:8080&quot;]
 rule_files:
-  - alerts.yml</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  - alerts.yml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># alerts.yml
 groups:
   - name: app
@@ -241,7 +245,7 @@ groups:
         expr: rate(http_requests_total{status=~&quot;5..&quot;}[5m]) / rate(http_requests_total[5m]) &gt; 0.05
         for: 10m
         labels: { severity: critical }
-        annotations: { summary: &quot;Error rate above 5%&quot; }</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        annotations: { summary: &quot;Error rate above 5%&quot; }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>from prometheus_client import Counter, Histogram, start_http_server
 import random, time
 
@@ -252,25 +256,29 @@ start_http_server(8080)
 while True:
     REQUESTS.labels(status=&quot;200&quot;).inc()
     with LATENCY.time():
-        time.sleep(random.uniform(0.01, 0.2))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        time.sleep(random.uniform(0.01, 0.2))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># PromQL: доля ошибок по сервису
 sum(rate(http_requests_total{status=~&quot;5..&quot;}[5m]))
-  / sum(rate(http_requests_total[5m]))</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  / sum(rate(http_requests_total[5m]))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Инструментируйте сервисы: отдавайте `/metrics`.</p>
-<p class='ordered'>2. Настройте scrape и хранение Prometheus.</p>
-<p class='ordered'>3. Добавьте правила алертов и Alertmanager.</p>
-<p class='ordered'>4. Подключите Grafana как источник данных.</p>
-<p class='ordered'>5. Соберите дашборды по RED/USE паттернам.</p>
-<p class='ordered'>6. Трекайте SLO через burn-rate алерты.</p>
-<p class='ordered'>7. Обеспечьте auth и TLS.</p>
-<p class='ordered'>8. Мониторьте сам монитор: алерты на сам Prometheus.</p>
+<ol>
+<li>Инструментируйте сервисы: отдавайте <code>/metrics</code>.</li>
+<li>Настройте scrape и хранение Prometheus.</li>
+<li>Добавьте правила алертов и Alertmanager.</li>
+<li>Подключите Grafana как источник данных.</li>
+<li>Соберите дашборды по RED/USE паттернам.</li>
+<li>Трекайте SLO через burn-rate алерты.</li>
+<li>Обеспечьте auth и TLS.</li>
+<li>Мониторьте сам монитор: алерты на сам Prometheus.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. `/metrics` отдаётся и скрейпится успешно</p>
-<p class='ordered'>2. Дашборды показывают корректные метрики и единицы</p>
-<p class='ordered'>3. Алерты срабатывают и маршрутизируются корректно</p>
-<p class='ordered'>4. Кардинальность в пределах лимитов</p>
-<p class='ordered'>5. Retention соответствует потребностям</p>
+<ol>
+<li><code>/metrics</code> отдаётся и скрейпится успешно</li>
+<li>Дашборды показывают корректные метрики и единицы</li>
+<li>Алерты срабатывают и маршрутизируются корректно</li>
+<li>Кардинальность в пределах лимитов</li>
+<li>Retention соответствует потребностям</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>Метрик нет: проверьте scrape target и путь.</li>
@@ -281,7 +289,7 @@ sum(rate(http_requests_total{status=~&quot;5..&quot;}[5m]))
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

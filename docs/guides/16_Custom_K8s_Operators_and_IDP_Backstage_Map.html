@@ -29,7 +29,7 @@
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,13 +48,13 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="guide-page">
       <p class="back-link"><a href="../guides.html" data-i18n="back_guides">← All guides</a></p>
       <header class="rm-hero">
         <div class="skill-page-badges">
-          <span class="domain-chip"><span data-slang-body="en">Principal &amp; AI-Infra · Maps 14–20</span><span data-slang-body="ru" hidden>Principal и AI-Infra · мапы 14–20</span></span>
+          <span class="domain-chip"><span lang="en" data-slang-body="en">Principal &amp; AI-Infra · Maps 14–20</span><span lang="ru" data-slang-body="ru" hidden>Principal и AI-Infra · мапы 14–20</span></span>
           <a class="rm-chip" href="../roadmaps/devops.html">devops track →</a>
         </div>
         <h1 class="skill-page-title">Карта 16: Разработка Kubernetes-операторов на Go (Kubebuilder) и Портал Backstage</h1>
@@ -78,7 +78,7 @@
 <ul>
 <li><strong>Идемпотентность:</strong> функция <code>Reconcile</code> может вызываться десятки раз подряд для одного и того же объекта. Код обязан безопасно проверять: *«Существует ли уже дочерний Deployment? Если нет — создать, если его Spec отличается — обновить через Patch»*.</li>
 <li><strong>OwnerReferences (Сборка мусора):</strong> при создании дочерних ресурсов (<code>Deployment</code>, <code>Service</code>) контроллер прописывает им в <code>metadata.ownerReferences</code> UID родительского CRD. Когда пользователь удалит CRD — Kubernetes сам каскадно удалит все дочерние объекты.</li>
-<li><strong>Finalizers (<code>metadata.finalizers</code>):</strong> если при удалении CRD нужно сначала удалить внешний ресурс (например, бакет в S3 или БД в облаке), контроллер вешает на объект строчку-финализатор. Пока контроллер не удалит внешний ресурс и не снимет финализатор, объект в K8s не исчезнет из <code>etcd</code>.</li>
+<li><strong>Finalizers (`metadata.finalizers`):</strong> если при удалении CRD нужно сначала удалить внешний ресурс (например, бакет в S3 или БД в облаке), контроллер вешает на объект строчку-финализатор. Пока контроллер не удалит внешний ресурс и не снимет финализатор, объект в K8s не исчезнет из <code>etcd</code>.</li>
 <li><strong>Обработка ошибок и Requeue:</strong> если произошла временная ошибка сети, <code>Reconcile</code> возвращает <code>ctrl.Result{}, err</code> — <code>controller-runtime</code> автоматически повторит попытку с экспоненциальной задержкой (Exponential Backoff).</li>
 </ul>
 <hr>
@@ -86,7 +86,7 @@
 <p><strong>Backstage</strong> (создан в Spotify, проект CNCF Incubation) решает главную боль больших команд: разработчик хочет выкатить новый сервис, но не хочет неделю ждать тикета от DevOps.</p>
 <h3>Три главных модуля Backstage:</h3>
 <ol>
-<li><strong>Software Catalog (<code>catalog-info.yaml</code>):</strong> единый реестр всех микросервисов, библиотек, баз данных и пайплайнов компании. Видно, какая команда владеет сервисом, ссылки на его дашборды в Grafana, статус в ArgoCD и алерты PagerDuty.</li>
+<li><strong>Software Catalog (`catalog-info.yaml`):</strong> единый реестр всех микросервисов, библиотек, баз данных и пайплайнов компании. Видно, какая команда владеет сервисом, ссылки на его дашборды в Grafana, статус в ArgoCD и алерты PagerDuty.</li>
 <li><strong>Software Templates (Scaffolder):</strong> мастер создания проектов («Golden Paths»). Разработчик вводит имя сервиса, выбирает язык (Go/Python) и галочку «Нужна БД PostgreSQL». Backstage сам:</li>
 </ol>
 <ul>
@@ -102,7 +102,7 @@
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

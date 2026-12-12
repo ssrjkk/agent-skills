@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">docker</h1>
         <p class="skill-page-desc">Containerize applications with Docker: Dockerfiles, images, networking, volumes, compose, and production hardening. Use for any deployable service.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>132</strong></span>
@@ -72,14 +72,14 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="devops-sre-portal-architect.html">← devops-sre-portal-architect</a><a class="page-nav-link" href="github-actions.html">github-actions →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Docker</h1>
 <blockquote>Containerizing applications with Docker for consistent deployment.</blockquote>
 <h2>Quick Start</h2>
 <div class="codeblock"><pre class="code"><code>docker build -t myapp .
 docker run -p 8080:8080 myapp
-docker compose up -d</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+docker compose up -d</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
 <li>Consistent environments across dev, test, and prod</li>
@@ -91,28 +91,28 @@ docker compose up -d</code></pre><button class="copy-btn code-copy" onclick="cop
 <h3>Dockerfiles</h3>
 <ul>
 <li>Use multi-stage builds to slim images</li>
-<li>Prefer official and pinned base images (`alpine:3.20`)</li>
+<li>Prefer official and pinned base images (<code>alpine:3.20</code>)</li>
 <li>Run as non-root; copy only what is needed</li>
 <li>Layer ordering: dependencies first, code last (better caching)</li>
 </ul>
 <h3>Images</h3>
 <ul>
 <li>Keep images small: distroless or alpine when possible</li>
-<li>Tag with commit SHA and semver; avoid `latest` for prod</li>
-<li>Scan images with `docker scout` or Trivy</li>
-<li>Use `--platform` for multi-arch builds</li>
+<li>Tag with commit SHA and semver; avoid <code>latest</code> for prod</li>
+<li>Scan images with <code>docker scout</code> or Trivy</li>
+<li>Use <code>--platform</code> for multi-arch builds</li>
 </ul>
 <h3>Runtime</h3>
 <ul>
-<li>Set resource limits (`--memory`, `--cpus`)</li>
+<li>Set resource limits (<code>--memory</code>, <code>--cpus</code>)</li>
 <li>Use volumes for persistent data; anonymous volumes are ephemeral</li>
-<li>Prefer `init: true` or `tini` to reap zombies</li>
+<li>Prefer <code>init: true</code> or <code>tini</code> to reap zombies</li>
 <li>Add healthchecks so orchestrators can manage lifecycle</li>
 </ul>
 <h2>Dependencies</h2>
 <div class="codeblock"><pre class="code"><code># Docker Desktop or docker engine + compose plugin
 docker --version
-docker compose version</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+docker compose version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code># Multi-stage Node build
 FROM node:22-alpine AS build
@@ -129,7 +129,7 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/node_modules ./node_modules
 USER node
 EXPOSE 3000
-CMD [&quot;node&quot;, &quot;dist/server.js&quot;]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+CMD [&quot;node&quot;, &quot;dist/server.js&quot;]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># docker-compose.yml
 services:
   web:
@@ -152,29 +152,33 @@ services:
     healthcheck:
       test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U postgres&quot;]
 volumes:
-  pgdata:</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  pgdata:</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Build and push with metadata
 docker build -t ghcr.io/org/myapp:${GITHUB_SHA} .
-docker push ghcr.io/org/myapp:${GITHUB_SHA}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+docker push ghcr.io/org/myapp:${GITHUB_SHA}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Inspect and debug
 docker exec -it myapp sh
 docker logs --follow myapp
-docker image prune -f</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+docker image prune -f</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Write a multi-stage Dockerfile with pinned base images.</p>
-<p class='ordered'>2. Order layers for cache efficiency (deps before code).</p>
-<p class='ordered'>3. Run as non-root; add a healthcheck.</p>
-<p class='ordered'>4. Build and test locally with `docker build` and `docker run`.</p>
-<p class='ordered'>5. Compose services for local integration (app + db + cache).</p>
-<p class='ordered'>6. Tag images with the commit SHA; push to a registry.</p>
-<p class='ordered'>7. Scan for vulnerabilities before deploy.</p>
-<p class='ordered'>8. Pin resource limits and set up log rotation.</p>
+<ol>
+<li>Write a multi-stage Dockerfile with pinned base images.</li>
+<li>Order layers for cache efficiency (deps before code).</li>
+<li>Run as non-root; add a healthcheck.</li>
+<li>Build and test locally with <code>docker build</code> and <code>docker run</code>.</li>
+<li>Compose services for local integration (app + db + cache).</li>
+<li>Tag images with the commit SHA; push to a registry.</li>
+<li>Scan for vulnerabilities before deploy.</li>
+<li>Pin resource limits and set up log rotation.</li>
+</ol>
 <h2>Validation</h2>
-<p class='ordered'>1. `docker build` succeeds with no warnings</p>
-<p class='ordered'>2. `docker run` starts and responds to healthcheck</p>
-<p class='ordered'>3. Image scan reports no critical vulnerabilities</p>
-<p class='ordered'>4. Compose stack starts cleanly with `docker compose up`</p>
-<p class='ordered'>5. Non-root container cannot write to protected paths</p>
+<ol>
+<li><code>docker build</code> succeeds with no warnings</li>
+<li><code>docker run</code> starts and responds to healthcheck</li>
+<li>Image scan reports no critical vulnerabilities</li>
+<li>Compose stack starts cleanly with <code>docker compose up</code></li>
+<li>Non-root container cannot write to protected paths</li>
+</ol>
 <h2>Troubleshooting</h2>
 <ul>
 <li>&quot;Cannot connect to the Docker daemon&quot;: start Docker Desktop/engine.</li>
@@ -182,12 +186,12 @@ docker image prune -f</code></pre><button class="copy-btn code-copy" onclick="co
 <li>&quot;Address already in use&quot;: change host port mapping or stop the conflicting container.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Docker (Докер)</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Docker (Докер)</h1>
 <blockquote>Контейнеризация приложений через Docker для консистентного деплоя.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code>docker build -t myapp .
 docker run -p 8080:8080 myapp
-docker compose up -d</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+docker compose up -d</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
 <li>Консистентные окружения между dev, test и prod</li>
@@ -199,28 +203,28 @@ docker compose up -d</code></pre><button class="copy-btn code-copy" onclick="cop
 <h3>Dockerfile</h3>
 <ul>
 <li>Используйте multi-stage сборки для лёгких образов</li>
-<li>Предпочитайте официальные и закреплённые базовые образы (`alpine:3.20`)</li>
+<li>Предпочитайте официальные и закреплённые базовые образы (<code>alpine:3.20</code>)</li>
 <li>Запускайте от non-root; копируйте только нужное</li>
 <li>Порядок слоёв: зависимости сначала, код последним (лучше кэш)</li>
 </ul>
 <h3>Образы</h3>
 <ul>
 <li>Держите образы маленькими: distroless или alpine, если можно</li>
-<li>Тегируйте по SHA коммита и semver; избегайте `latest` в проде</li>
-<li>Сканируйте образы через `docker scout` или Trivy</li>
-<li>Используйте `--platform` для multi-arch сборок</li>
+<li>Тегируйте по SHA коммита и semver; избегайте <code>latest</code> в проде</li>
+<li>Сканируйте образы через <code>docker scout</code> или Trivy</li>
+<li>Используйте <code>--platform</code> для multi-arch сборок</li>
 </ul>
 <h3>Рантайм</h3>
 <ul>
-<li>Задавайте лимиты ресурсов (`--memory`, `--cpus`)</li>
+<li>Задавайте лимиты ресурсов (<code>--memory</code>, <code>--cpus</code>)</li>
 <li>Для персистентных данных используйте volumes</li>
-<li>Предпочитайте `init: true` или `tini` для переработки зомби</li>
+<li>Предпочитайте <code>init: true</code> или <code>tini</code> для переработки зомби</li>
 <li>Добавляйте healthcheck, чтобы оркестраторы управляли жизненным циклом</li>
 </ul>
 <h2>Зависимости</h2>
 <div class="codeblock"><pre class="code"><code># Docker Desktop или docker engine + compose plugin
 docker --version
-docker compose version</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+docker compose version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code># Multi-stage Node сборка
 FROM node:22-alpine AS build
@@ -237,7 +241,7 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/node_modules ./node_modules
 USER node
 EXPOSE 3000
-CMD [&quot;node&quot;, &quot;dist/server.js&quot;]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+CMD [&quot;node&quot;, &quot;dist/server.js&quot;]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># docker-compose.yml
 services:
   web:
@@ -260,29 +264,33 @@ services:
     healthcheck:
       test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U postgres&quot;]
 volumes:
-  pgdata:</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  pgdata:</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Сборка и пуш с метаданными
 docker build -t ghcr.io/org/myapp:${GITHUB_SHA} .
-docker push ghcr.io/org/myapp:${GITHUB_SHA}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+docker push ghcr.io/org/myapp:${GITHUB_SHA}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Инспекция и отладка
 docker exec -it myapp sh
 docker logs --follow myapp
-docker image prune -f</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+docker image prune -f</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Напишите multi-stage Dockerfile с закреплёнными базовыми образами.</p>
-<p class='ordered'>2. Упорядочьте слои для эффективного кэша (зависимости до кода).</p>
-<p class='ordered'>3. Запускайте от non-root; добавьте healthcheck.</p>
-<p class='ordered'>4. Собирайте и тестируйте локально через `docker build` и `docker run`.</p>
-<p class='ordered'>5. Соберите сервисы через Compose для локальной интеграции (app + db + cache).</p>
-<p class='ordered'>6. Тегируйте образы по SHA коммита; пушите в registry.</p>
-<p class='ordered'>7. Сканируйте на уязвимости перед деплоем.</p>
-<p class='ordered'>8. Задайте лимиты ресурсов и настройте ротацию логов.</p>
+<ol>
+<li>Напишите multi-stage Dockerfile с закреплёнными базовыми образами.</li>
+<li>Упорядочьте слои для эффективного кэша (зависимости до кода).</li>
+<li>Запускайте от non-root; добавьте healthcheck.</li>
+<li>Собирайте и тестируйте локально через <code>docker build</code> и <code>docker run</code>.</li>
+<li>Соберите сервисы через Compose для локальной интеграции (app + db + cache).</li>
+<li>Тегируйте образы по SHA коммита; пушите в registry.</li>
+<li>Сканируйте на уязвимости перед деплоем.</li>
+<li>Задайте лимиты ресурсов и настройте ротацию логов.</li>
+</ol>
 <h2>Валидация</h2>
-<p class='ordered'>1. `docker build` проходит без предупреждений</p>
-<p class='ordered'>2. `docker run` стартует и отвечает на healthcheck</p>
-<p class='ordered'>3. Скан образа не показывает критических уязвимостей</p>
-<p class='ordered'>4. Compose-стек стартует чисто через `docker compose up`</p>
-<p class='ordered'>5. Non-root контейнер не может писать в защищённые пути</p>
+<ol>
+<li><code>docker build</code> проходит без предупреждений</li>
+<li><code>docker run</code> стартует и отвечает на healthcheck</li>
+<li>Скан образа не показывает критических уязвимостей</li>
+<li>Compose-стек стартует чисто через <code>docker compose up</code></li>
+<li>Non-root контейнер не может писать в защищённые пути</li>
+</ol>
 <h2>Устранение неполадок</h2>
 <ul>
 <li>&quot;Cannot connect to the Docker daemon&quot;: запустите Docker Desktop/engine.</li>
@@ -293,7 +301,7 @@ docker image prune -f</code></pre><button class="copy-btn code-copy" onclick="co
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>

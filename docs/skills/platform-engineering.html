@@ -25,11 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  
+
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
-  <a class="skip-link" href="../index.html#catalog" data-i18n="skip">Skip to catalog</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
   <nav class="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
@@ -48,7 +48,7 @@
       </div>
     </div>
   </nav>
-  <div class="container">
+  <div class="container" id="main-content" role="main" tabindex="-1">
 
     <article class="skill-page">
       <div class="skill-page-head">
@@ -59,7 +59,7 @@
         <h1 class="skill-page-title">platform-engineering</h1>
         <p class="skill-page-desc">Platform engineering with Backstage/Port</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality">Quality</span> <strong>100%</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
           <span><span data-i18n="lines">Lines</span> <strong>145</strong></span>
@@ -72,8 +72,8 @@
       </div>
       <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
       <div class="page-nav"><a class="page-nav-link" href="observability-sre-highload.html">← observability-sre-highload</a><a class="page-nav-link" href="prometheus-grafana.html">prometheus-grafana →</a></div>
-      <div class="lang-tabs" role="tablist" aria-label="Language"><button class="lang-tab active" data-slang="en" role="tab" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" role="tab" onclick="showSkillLang('ru')">РУ</button></div>
-      <div class="skill-page-body" data-slang-body="en">
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Platform Engineering</h1>
 <blockquote>Build internal developer platforms with Backstage and Port for streamlined developer workflows.</blockquote>
 <h2>Quick Start</h2>
@@ -107,7 +107,7 @@ catalog:
     - type: url
       target: https://github.com/org/service-catalog/blob/main/catalog-info.yaml
       rules:
-        - allow: [Component, API]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        - allow: [Component, API]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># catalog-info.yaml — Service entity definition
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -129,7 +129,7 @@ spec:
   providesApis:
     - payment-api
   consumedApis:
-    - fraud-detection-api</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    - fraud-detection-api</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Key Concepts</h2>
 <p>Platform engineering treats the developer platform as a product. Backstage/Port provide service catalogs, software templates, tech docs, and scorecards. Golden paths reduce cognitive load on developers.</p>
 <h2>When to Use</h2>
@@ -140,12 +140,14 @@ spec:
 <li>Improving developer experience and reducing onboarding time</li>
 </ul>
 <h2>Step-by-Step</h2>
-<p class='ordered'>1. Bootstrap a developer portal: scaffold Backstage (`npx @backstage/create-app`) or create a Port blueprint with service metadata fields.</p>
-<p class='ordered'>2. Model the golden path: define service templates for standard components (API, service, worker) using software templates / Port self-service actions.</p>
-<p class='ordered'>3. Register the catalog: commit `catalog-info.yaml` for each service with owner, system, dependencies, and API boundaries.</p>
-<p class='ordered'>4. Wire CI/CD: connect the SCM integration, add repository-backend events so new repos auto-register.</p>
-<p class='ordered'>5. Publish docs: enable TechDocs from repo markdown with cookstyle/plugins to render living documentation.</p>
-<p class='ordered'>6. Add governance: create scorecards with maturity checks (SLO covered, dependency updates, cost tags) and report in the portal.</p>
+<ol>
+<li>Bootstrap a developer portal: scaffold Backstage (<code>npx @backstage/create-app</code>) or create a Port blueprint with service metadata fields.</li>
+<li>Model the golden path: define service templates for standard components (API, service, worker) using software templates / Port self-service actions.</li>
+<li>Register the catalog: commit <code>catalog-info.yaml</code> for each service with owner, system, dependencies, and API boundaries.</li>
+<li>Wire CI/CD: connect the SCM integration, add repository-backend events so new repos auto-register.</li>
+<li>Publish docs: enable TechDocs from repo markdown with cookstyle/plugins to render living documentation.</li>
+<li>Add governance: create scorecards with maturity checks (SLO covered, dependency updates, cost tags) and report in the portal.</li>
+</ol>
 <h2>Examples</h2>
 <div class="codeblock"><pre class="code"><code># catalog-info.yaml — full entity with relations
 apiVersion: backstage.io/v1alpha1
@@ -171,10 +173,10 @@ spec:
   dependsOn:
     - resource:default/postgres-main
   providesApis: [payment-api]
-  consumedApis: [fraud-detection-api]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  consumedApis: [fraud-detection-api]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Add the entity to catalog locations, then push to trigger sync
 kubectl port-forward svc/backstage-backend 7007:7007
-curl http://localhost:7007/api/catalog/entities?filter=kind=component</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+curl http://localhost:7007/api/catalog/entities?filter=kind=component</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Best Practices</h2>
 <ul>
 <li>Define golden paths with self-service templates and guardrails.</li>
@@ -192,12 +194,14 @@ curl http://localhost:7007/api/catalog/entities?filter=kind=component</code></pr
 <li>Slow onboarding: automate scaffolding end to end.</li>
 </ul>
 <h2>Validation</h2>
-<p class='ordered'>1. Backstage/Port starts and renders the service catalog</p>
-<p class='ordered'>2. Software templates create repositories with correct scaffolding</p>
-<p class='ordered'>3. TechDocs renders documentation from code repositories</p>
-<p class='ordered'>4. Scorecards track service maturity metrics</p>
+<ol>
+<li>Backstage/Port starts and renders the service catalog</li>
+<li>Software templates create repositories with correct scaffolding</li>
+<li>TechDocs renders documentation from code repositories</li>
+<li>Scorecards track service maturity metrics</li>
+</ol>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" hidden><h1>Platform Engineering</h1>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Platform Engineering</h1>
 <blockquote>Стройте внутренние developer-платформы на Backstage и Port для удобных процессов разработки.</blockquote>
 <h2>Быстрый старт</h2>
 <div class="codeblock"><pre class="code"><code># app-config.yaml — конфигурация Backstage
@@ -229,7 +233,7 @@ catalog:
     - type: url
       target: https://github.com/org/service-catalog/blob/main/catalog-info.yaml
       rules:
-        - allow: [Component, API]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        - allow: [Component, API]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># catalog-info.yaml — определение сущности сервиса
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -249,7 +253,7 @@ spec:
     - resource:default/postgres-main
     - api:default/payment-api
   providesApis: [payment-api]
-  consumedApis: [fraud-detection-api]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  consumedApis: [fraud-detection-api]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Ключевые концепции</h2>
 <p>Platform engineering рассматривает платформу как продукт. Backstage/Port дают service catalog, software templates, tech docs и scorecards. Golden paths снижают когнитивную нагрузку на разработчиков.</p>
 <h2>Когда использовать</h2>
@@ -260,12 +264,14 @@ spec:
 <li>Улучшение developer experience и сокращение onboarding</li>
 </ul>
 <h2>Пошаговое руководство</h2>
-<p class='ordered'>1. Запустите developer-портал: скаффолд Backstage (`npx @backstage/create-app`) или blueprint в Port с полями метаданных сервиса.</p>
-<p class='ordered'>2. Смоделируйте golden path: определите шаблоны сервисов (API, service, worker) через software templates / self-service actions Port.</p>
-<p class='ordered'>3. Зарегистрируйте каталог: закоммитьте `catalog-info.yaml` для каждого сервиса с owner, system, зависимостями и API-границами.</p>
-<p class='ordered'>4. Подключите CI/CD: настройте SCM-интеграцию и repository-backend события для авторегистрации новых репозиториев.</p>
-<p class='ordered'>5. Опубликуйте документацию: включите TechDocs из markdown репозитория — живая документация из кода.</p>
-<p class='ordered'>6. Добавьте governance: scorecards с проверками зрелости (покрытие SLO, обновление зависимостей, cost tags) и отчёты в портале.</p>
+<ol>
+<li>Запустите developer-портал: скаффолд Backstage (<code>npx @backstage/create-app</code>) или blueprint в Port с полями метаданных сервиса.</li>
+<li>Смоделируйте golden path: определите шаблоны сервисов (API, service, worker) через software templates / self-service actions Port.</li>
+<li>Зарегистрируйте каталог: закоммитьте <code>catalog-info.yaml</code> для каждого сервиса с owner, system, зависимостями и API-границами.</li>
+<li>Подключите CI/CD: настройте SCM-интеграцию и repository-backend события для авторегистрации новых репозиториев.</li>
+<li>Опубликуйте документацию: включите TechDocs из markdown репозитория — живая документация из кода.</li>
+<li>Добавьте governance: scorecards с проверками зрелости (покрытие SLO, обновление зависимостей, cost tags) и отчёты в портале.</li>
+</ol>
 <h2>Примеры</h2>
 <div class="codeblock"><pre class="code"><code># catalog-info.yaml — полная сущность со связями
 apiVersion: backstage.io/v1alpha1
@@ -291,10 +297,10 @@ spec:
   dependsOn:
     - resource:default/postgres-main
   providesApis: [payment-api]
-  consumedApis: [fraud-detection-api]</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  consumedApis: [fraud-detection-api]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code># Добавьте сущность в catalog locations, затем запушьте для синхронизации
 kubectl port-forward svc/backstage-backend 7007:7007
-curl http://localhost:7007/api/catalog/entities?filter=kind=component</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+curl http://localhost:7007/api/catalog/entities?filter=kind=component</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Лучшие практики</h2>
 <ul>
 <li>Golden paths с self-service шаблонами и guardrails.</li>
@@ -312,15 +318,17 @@ curl http://localhost:7007/api/catalog/entities?filter=kind=component</code></pr
 <li>Медленный онбординг: автоматизируйте скаффолдинг end to end.</li>
 </ul>
 <h2>Валидация</h2>
-<p class='ordered'>1. Backstage/Port стартует и рендерит service catalog</p>
-<p class='ordered'>2. Software templates создают репозитории с корректным скаффолдом</p>
-<p class='ordered'>3. TechDocs рендерит документацию из репозиториев кода</p>
-<p class='ordered'>4. Scorecards отслеживают метрики зрелости сервисов</p></div>
+<ol>
+<li>Backstage/Port стартует и рендерит service catalog</li>
+<li>Software templates создают репозитории с корректным скаффолдом</li>
+<li>TechDocs рендерит документацию из репозиториев кода</li>
+<li>Scorecards отслеживают метрики зрелости сервисов</li>
+</ol></div>
       <div class="page-nav"><a class="page-nav-link" href="observability-sre-highload.html">← observability-sre-highload</a><a class="page-nav-link" href="prometheus-grafana.html">prometheus-grafana →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="../site.js"></script>
 </body>
 </html>
