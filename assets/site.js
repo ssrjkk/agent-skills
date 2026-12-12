@@ -2,8 +2,8 @@
    Hand-edited in assets/site.js; build_docs.py copies it to docs/site.js.
    Page-specific code (search, tabs, roadmaps data) stays inline per page. */
   var I18N = {
-    en: {skip:"Skip to catalog",nav_catalog:"Catalog",nav_roadmaps:"Roadmaps",nav_guides:"Guides",nav_conveyors:"Conveyors",nav_hire:"Hire me",docs_results:"Docs & maps",nav_stats:"Stats",nav_how:"How it works",soon:"soon",back_top:"Back to top",copied:"Copied: ",copy:"copy",copy_path:"copy path",view_source:"view source",models:"Model families (metadata):",provider_models:"Provider models:",model_guide:"Compatibility notes ↗",quality:"Quality",blocks:"Code blocks",sections:"Sections",lines:"Lines",ru_tr:"RU translation",back_catalog:"← Back to catalog",back_roadmaps:"← All roadmaps",back_guides:"← All guides",open_map:"Open full map →",rel_skills:"Related skills →",src:"Source:",words_n:"~{n} words",full_resume:"Full resume →",hire_cta:"Hire me →",copied_btn:"✓ copied",hero_sub:"Find reusable instructions for <strong>Claude Code, OpenCode, Cursor, Windsurf</strong> and other tools that support the Agent Skills format. Open a skill to read its instructions or copy its path.",how_t:"How it works",how_s:"— 3 steps, 30 seconds",f1t:"Find",f1d:"Search by task, domain or tag. Every card shows quality, blocks and RU badge.",f2t:"Copy",f2d:"One click copies the skill path or install command for your agent.",f3t:"Ship",f3d:"Paste SKILL.md into context. Validate with agent-skills validate.",inst_t:"Install in one line",inst_s:"— pick your agent",cat_t:"Catalog",cat_s:"— {total} skills, {ru} with RU",search_ph:"Search skills by name, domain, or tag…",guides_search_ph:"Search maps by title or track…",search_aria:"Search skills",sort_domain:"Sort: domain",sort_name:"Sort: name",sort_score:"Sort: quality (high→low)",sort_aria:"Sort skills",empty_t:"No skills match your search.",count_t:"{v} of {t} shown",rm_t:"IT Roadmaps",rm_s:"{live} live · {total} soon",rm_d:"Step-by-step maps for every IT direction — frontend to AI. Statuses are live, content drops next.",rm_b:"Open roadmaps →",foot_t:"Created by ssrjkk · {n} skills · {d} domains",keys:"<kbd>/</kbd> search · <kbd>1–6</kbd> tabs · <kbd>t</kbd> theme · <kbd>Esc</kbd> clear",browse:"Browse skills ↓",st_skills:"Skills",st_ru:"Russian",st_dom:"Domains",st_q:"Quality",stat_t:"Distribution by domain",stat_s:"— click a pill to filter ↓",tab_install:"Install",rm_hd:"One tab per IT direction. Each map lives on its own page and in its own source file (<code>roadmaps/&lt;slug&gt;.json</code>) — drop your maps there and they plug straight in."},
-    ru: {skip:"К каталогу",nav_catalog:"Каталог",nav_roadmaps:"Роадмапы",nav_guides:"Гайды",nav_conveyors:"Конвейеры",nav_hire:"Найм",docs_results:"Доки и мапы",nav_stats:"Статистика",nav_how:"Как это работает",soon:"скоро",back_top:"Наверх",copied:"Скопировано: ",copy:"копировать",copy_path:"скопировать путь",view_source:"исходник",models:"Семейства моделей (метаданные):",provider_models:"Модели провайдеров:",model_guide:"О совместимости ↗",quality:"Качество",blocks:"Блоки кода",sections:"Разделы",lines:"Строк",ru_tr:"Перевод RU",back_catalog:"← Назад в каталог",back_roadmaps:"← Все роадмапы",back_guides:"← Все гайды",open_map:"Открыть мапу →",rel_skills:"Смежные скиллы →",src:"Источник:",words_n:"~{n} слов",full_resume:"Полное резюме →",hire_cta:"Найм →",copied_btn:"✓ готово",hero_sub:"Готовые инструкции для <strong>Claude Code, OpenCode, Cursor, Windsurf</strong> и других инструментов, поддерживающих формат Agent Skills. Откройте навык, чтобы прочитать инструкцию или скопировать путь к файлу.",how_t:"Как это работает",how_s:"— 3 шага, 30 секунд",f1t:"Найди",f1d:"Ищи по задаче, домену или тегу. На каждой карточке — качество, блоки и бейдж RU.",f2t:"Скопируй",f2d:"Один клик копирует путь к скиллу или команду установки для твоего агента.",f3t:"Зашипь",f3d:"Вставь SKILL.md в контекст. Проверь через agent-skills validate.",inst_t:"Установка в одну строку",inst_s:"— выбери свой агент",cat_t:"Каталог",cat_s:"— {total} скиллов, {ru} с RU",search_ph:"Ищи скиллы по имени, домену или тегу…",guides_search_ph:"Ищи мапы по названию или треку…",search_aria:"Поиск скиллов",sort_domain:"Сорт: домен",sort_name:"Сорт: имя",sort_score:"Сорт: качество (сначала лучшие)",sort_aria:"Сортировка скиллов",empty_t:"Ничего не найдено.",count_t:"Показано {v} из {t}",rm_t:"IT-роадмапы",rm_s:"{live} live · {total} скоро",rm_d:"Пошаговые мапы по каждому IT-направлению — от фронтенда до AI. Статусы живые, контент скоро.",rm_b:"Открыть роадмапы →",foot_t:"Автор ssrjkk · {n} скиллов · {d} доменов",keys:"<kbd>/</kbd> поиск · <kbd>1–6</kbd> вкладки · <kbd>t</kbd> тема · <kbd>Esc</kbd> очистить",browse:"Смотреть скиллы ↓",st_skills:"Скиллы",st_ru:"На русском",st_dom:"Домены",st_q:"Качество",stat_t:"По доменам",stat_s:"— клик по пилюле фильтрует ↓",tab_install:"Установка",rm_hd:"Одна вкладка — одно направление. Каждая мапа живёт на своей странице и в своём файле (<code>roadmaps/&lt;slug&gt;.json</code>) — клади свои мапы туда, и они подхватятся сами."}
+    en: {learn_start:"Start learning →",learn_library:"Learning library",learn_explore:"Explore",skip:"Skip to catalog",nav_catalog:"Catalog",nav_roadmaps:"Roadmaps",nav_guides:"Guides",nav_conveyors:"Conveyors",nav_hire:"Hire me",docs_results:"Docs & maps",nav_stats:"Stats",nav_how:"How it works",soon:"soon",back_top:"Back to top",copied:"Copied: ",copy:"copy",copy_path:"copy path",view_source:"view source",models:"Model families (metadata):",provider_models:"Provider models:",model_guide:"Compatibility notes ↗",quality:"Quality",blocks:"Code blocks",sections:"Sections",lines:"Lines",ru_tr:"RU translation",back_catalog:"← Back to catalog",back_roadmaps:"← All roadmaps",back_guides:"← All guides",open_map:"Open full map →",rel_skills:"Related skills →",src:"Source:",words_n:"~{n} words",full_resume:"Full resume →",hire_cta:"Hire me →",copied_btn:"✓ copied",hero_sub:"Find reusable instructions for <strong>Claude Code, OpenCode, Cursor, Windsurf</strong> and other tools that support the Agent Skills format. Open a skill to read its instructions or copy its path.",how_t:"How it works",how_s:"— 3 steps, 30 seconds",f1t:"Find",f1d:"Search by task, domain or tag. Every card shows quality, blocks and RU badge.",f2t:"Copy",f2d:"One click copies the skill path or install command for your agent.",f3t:"Ship",f3d:"Paste SKILL.md into context. Validate with agent-skills validate.",inst_t:"Install in one line",inst_s:"— pick your agent",cat_t:"Catalog",cat_s:"— {total} skills, {ru} with RU",search_ph:"Search skills by name, domain, or tag…",guides_search_ph:"Search maps by title or track…",search_aria:"Search skills",sort_domain:"Sort: domain",sort_name:"Sort: name",sort_score:"Sort: quality (high→low)",sort_aria:"Sort skills",empty_t:"No skills match your search.",count_t:"{v} of {t} shown",rm_t:"IT Roadmaps",rm_s:"{live} live · {total} soon",rm_d:"Step-by-step maps for every IT direction — frontend to AI. Statuses are live, content drops next.",rm_b:"Open roadmaps →",foot_t:"Created by ssrjkk · {n} skills · {d} domains",keys:"<kbd>/</kbd> search · <kbd>1–6</kbd> tabs · <kbd>t</kbd> theme · <kbd>Esc</kbd> clear",browse:"Browse skills ↓",st_skills:"Skills",st_ru:"Russian",st_dom:"Domains",st_q:"Quality",stat_t:"Distribution by domain",stat_s:"— click a pill to filter ↓",tab_install:"Install",rm_hd:"One tab per IT direction. Each map lives on its own page and in its own source file (<code>roadmaps/&lt;slug&gt;.json</code>) — drop your maps there and they plug straight in."},
+    ru: {learn_start:"Начать обучение →",learn_library:"Учебная библиотека",learn_explore:"Ещё",skip:"К каталогу",nav_catalog:"Каталог",nav_roadmaps:"Роадмапы",nav_guides:"Гайды",nav_conveyors:"Конвейеры",nav_hire:"Найм",docs_results:"Доки и мапы",nav_stats:"Статистика",nav_how:"Как это работает",soon:"скоро",back_top:"Наверх",copied:"Скопировано: ",copy:"копировать",copy_path:"скопировать путь",view_source:"исходник",models:"Семейства моделей (метаданные):",provider_models:"Модели провайдеров:",model_guide:"О совместимости ↗",quality:"Качество",blocks:"Блоки кода",sections:"Разделы",lines:"Строк",ru_tr:"Перевод RU",back_catalog:"← Назад в каталог",back_roadmaps:"← Все роадмапы",back_guides:"← Все гайды",open_map:"Открыть мапу →",rel_skills:"Смежные скиллы →",src:"Источник:",words_n:"~{n} слов",full_resume:"Полное резюме →",hire_cta:"Найм →",copied_btn:"✓ готово",hero_sub:"Готовые инструкции для <strong>Claude Code, OpenCode, Cursor, Windsurf</strong> и других инструментов, поддерживающих формат Agent Skills. Откройте навык, чтобы прочитать инструкцию или скопировать путь к файлу.",how_t:"Как это работает",how_s:"— 3 шага, 30 секунд",f1t:"Найди",f1d:"Ищи по задаче, домену или тегу. На каждой карточке — качество, блоки и бейдж RU.",f2t:"Скопируй",f2d:"Один клик копирует путь к скиллу или команду установки для твоего агента.",f3t:"Зашипь",f3d:"Вставь SKILL.md в контекст. Проверь через agent-skills validate.",inst_t:"Установка в одну строку",inst_s:"— выбери свой агент",cat_t:"Каталог",cat_s:"— {total} скиллов, {ru} с RU",search_ph:"Ищи скиллы по имени, домену или тегу…",guides_search_ph:"Ищи мапы по названию или треку…",search_aria:"Поиск скиллов",sort_domain:"Сорт: домен",sort_name:"Сорт: имя",sort_score:"Сорт: качество (сначала лучшие)",sort_aria:"Сортировка скиллов",empty_t:"Ничего не найдено.",count_t:"Показано {v} из {t}",rm_t:"IT-роадмапы",rm_s:"{live} live · {total} скоро",rm_d:"Пошаговые мапы по каждому IT-направлению — от фронтенда до AI. Статусы живые, контент скоро.",rm_b:"Открыть роадмапы →",foot_t:"Автор ssrjkk · {n} скиллов · {d} доменов",keys:"<kbd>/</kbd> поиск · <kbd>1–6</kbd> вкладки · <kbd>t</kbd> тема · <kbd>Esc</kbd> очистить",browse:"Смотреть скиллы ↓",st_skills:"Скиллы",st_ru:"На русском",st_dom:"Домены",st_q:"Качество",stat_t:"По доменам",stat_s:"— клик по пилюле фильтрует ↓",tab_install:"Установка",rm_hd:"Одна вкладка — одно направление. Каждая мапа живёт на своей странице и в своём файле (<code>roadmaps/&lt;slug&gt;.json</code>) — клади свои мапы туда, и они подхватятся сами."}
   };
   // Legacy metadata is only a family hint, not a tested endpoint or a default.
   document.querySelectorAll('.skill-page-models .model-badge').forEach(function(badge) {
@@ -42,6 +42,7 @@
       b.textContent = l === 'ru' ? 'EN' : 'РУ';
       b.setAttribute('aria-label', l === 'ru' ? 'EN · Переключить на английский' : 'РУ · Switch to Russian');
     });
+    if (document.documentElement.dataset.siteTheme) applyTheme(document.documentElement.dataset.siteTheme);
     if (!(initial && document.body.classList.contains('catalog-system-fonts'))) {
       if (typeof refreshTrack === 'function') { try { refreshTrack(); } catch (e) {} }
       if (typeof applyFilter === 'function') { try { applyFilter(); } catch (e) {} }
@@ -98,57 +99,46 @@
     clearTimeout(t._timer);
     t._timer = setTimeout(function() { t.classList.remove('show'); }, 1800);
   }
+  function applyTheme(next) {
+    document.documentElement.dataset.siteTheme = next;
+    document.body.setAttribute('data-theme', next);
+    var light = next === 'light';
+    var ru = document.documentElement.lang === 'ru';
+    var label = ru ? (light ? 'Включить тёмную тему' : 'Включить светлую тему')
+      : (light ? 'Switch to dark theme' : 'Switch to light theme');
+    document.querySelectorAll('.theme-toggle').forEach(function(btn) {
+      btn.textContent = light ? '☀' : '☾';
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+    });
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = light ? '#f2f5ee' : (document.body.classList.contains('ac-body') ? '#080b10' : '#0b0f0a');
+  }
   function toggleTheme() {
-    var b = document.body;
-    var next = b.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    b.setAttribute('data-theme', next);
-    try { localStorage.setItem('theme', next); sessionStorage.removeItem('theme'); } catch (e) {}
-    var btn = document.querySelector('.theme-toggle');
-    if (btn) btn.textContent = next === 'dark' ? '🌙' : '☀️';
+    var next = document.documentElement.dataset.siteTheme === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    try { localStorage.setItem('theme', next); sessionStorage.removeItem('theme'); } catch (e) {
+      try { sessionStorage.setItem('theme', next); } catch (_) {}
+    }
   }
   (function() {
-    var saved = null;
-    try { saved = localStorage.getItem('theme') || sessionStorage.getItem('theme'); } catch (e) {}
-    if (!document.documentElement.hasAttribute('data-fixed-lang')) setLang(lang(), true);
-    if (saved === 'light') {
-      document.body.setAttribute('data-theme', 'light');
-      var btn = document.querySelector('.theme-toggle');
-      if (btn) btn.textContent = '☀️';
+    var saved = document.documentElement.dataset.siteTheme;
+    if (!saved) {
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      if (!saved) { try { saved = sessionStorage.getItem('theme'); } catch (e) {} }
     }
+    if (!document.documentElement.hasAttribute('data-fixed-lang')) setLang(lang(), true);
+    applyTheme(saved === 'light' ? 'light' : 'dark');
     var bt = document.getElementById('back-top');
     if (bt) window.addEventListener('scroll', function() { bt.hidden = window.scrollY < 600; }, {passive: true});
     var sl = null;
     try { sl = localStorage.getItem('skill-lang') || localStorage.getItem('lang'); } catch (e) {}
     if ((sl === 'ru' || sl === 'en') && document.querySelector('[data-slang-body="ru"]')) showSkillLang(sl);
   })();
-  // animated counters — start only when actually visible, otherwise rAF
-  // throttles for hidden panels and the numbers freeze mid-animation
-  document.querySelectorAll('.stat-num[data-count]').forEach(function(el) {
-    var target = parseInt(el.getAttribute('data-count'), 10);
-    var started = false;
-    function run() {
-      var start = null;
-      function step(ts) {
-        if (!start) start = ts;
-        var p = Math.min((ts - start) / 900, 1);
-        el.textContent = Math.round(target * p);
-        if (p < 1) requestAnimationFrame(step);
-        else el.textContent = target;
-      }
-      requestAnimationFrame(step);
-    }
-    if (typeof IntersectionObserver === 'undefined') { run(); return; }
-    var io = new IntersectionObserver(function(entries) {
-      entries.forEach(function(e) {
-        if (e.isIntersecting && !started) { started = true; run(); io.disconnect(); }
-      });
-    }, {threshold: 0.1});
-    io.observe(el);
-  });
   // terminal typing animation
   (function() {
     var el = document.getElementById('term-body');
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || document.documentElement.dataset.siteTheme === "light" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var lines = [
       '<span class="ln">~$</span> <span class="cmd">python -m pip install .</span>',
       '<span class="ok">&#10003; library ready · EN+RU</span>',

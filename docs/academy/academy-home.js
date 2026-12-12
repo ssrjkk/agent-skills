@@ -27,36 +27,71 @@
   const start = document.querySelector("[data-atlas-start]");
   if (!section || !start) return;
   const milestones = document.querySelector("[data-milestones]");
+  const journey = document.querySelector("[data-atlas-journey]");
+  const steps = journey ? [...journey.querySelectorAll("[data-atlas-step]")] : [];
   const prefix = "agent-skills:academy:";
+  const badgeList = milestones ? [...milestones.querySelectorAll("[data-milestone]")] : [];
+  const badgeKeys = badge => badge.dataset.keys.trim().split(/\s+/);
+  const known = new Set([...steps.map(step => step.dataset.atlasStep), ...badgeList.flatMap(badgeKeys)]);
+
   function updateProgress() {
+    let checked;
     try {
-      const has = key => window.localStorage.getItem(prefix + key) === "verified";
-      const completed = [section.dataset.caseOne, section.dataset.caseTwo, section.dataset.caseThree].map(has);
-      const count = completed.filter(Boolean).length;
-      section.querySelector("[data-progress-count]").textContent = count + " / " + completed.length;
-      section.querySelector("progress").value = count;
-      const next = completed.indexOf(false);
-      start.href = !count ? start.dataset.path : next < 0 ? start.dataset.third
-        : [start.dataset.first, start.dataset.next, start.dataset.third][next];
-      start.textContent = (!count ? start.dataset.start : next < 0 ? start.dataset.revisit : start.dataset.continue) + " →";
-      if (!milestones) return;
-      const units = new Set();
-      for (const badge of milestones.querySelectorAll("[data-milestone]")) {
-        const keys = badge.dataset.keys.trim().split(/\s+/);
-        keys.forEach(key => units.add(key));
-        const earned = keys.length > 0 && keys.every(has);
-        badge.dataset.earned = String(earned);
-        badge.querySelector("[data-badge-status]").textContent = earned ? milestones.dataset.earned : milestones.dataset.unearned;
+      checked = new Set([...known].filter(key => window.localStorage.getItem(prefix + key) === "verified"));
+    } catch (_) {
+      if (milestones) milestones.hidden = true;
+      section.hidden = true;
+      for (const step of steps) {
+        delete step.dataset.stepState;
+        step.querySelector("[data-step-link]").removeAttribute("aria-current");
+        step.querySelector("[data-step-state-label]").hidden = true;
       }
-      milestones.querySelector("[data-total-count]").textContent = Array.from(units).filter(has).length + " / " + units.size;
-      milestones.hidden = false;
-    } catch (_) { if (milestones) milestones.hidden = true; }
+      start.href = start.dataset.path;
+      start.textContent = start.dataset.start + " →";
+      return;
+    }
+
+    section.hidden = false;
+    section.querySelector("[data-progress-count]").textContent = checked.size + " / " + known.size;
+    section.querySelector("progress").max = known.size;
+    section.querySelector("progress").value = checked.size;
+
+    const next = steps.find(step => !checked.has(step.dataset.atlasStep));
+    for (const step of steps) {
+      const state = checked.has(step.dataset.atlasStep) ? "done" : step === next ? "next" : "open";
+      const link = step.querySelector("[data-step-link]");
+      const label = step.querySelector("[data-step-state-label]");
+      step.dataset.stepState = state;
+      if (state === "next") link.setAttribute("aria-current", "step");
+      else link.removeAttribute("aria-current");
+      label.textContent = journey.dataset[state];
+      label.hidden = false;
+    }
+
+    if (!steps.length) {
+      start.href = start.dataset.path;
+      start.textContent = start.dataset.start + " →";
+    } else if (!next) {
+      start.href = start.dataset.finish;
+      start.textContent = start.dataset.finishLabel + " →";
+    } else {
+      const target = next.querySelector("[data-step-link]");
+      start.href = target.href;
+      start.textContent = (checked.size ? start.dataset.continue : start.dataset.flowStart) + ": " + target.textContent.trim() + " →";
+    }
+    if (!milestones) return;
+    for (const badge of badgeList) {
+      const keys = badgeKeys(badge);
+      const earned = keys.length > 0 && keys.every(key => checked.has(key));
+      badge.dataset.earned = String(earned);
+      badge.querySelector("[data-badge-status]").textContent = earned ? milestones.dataset.earned : milestones.dataset.unearned;
+    }
+    milestones.querySelector("[data-total-count]").textContent = checked.size + " / " + known.size;
+    milestones.hidden = false;
   }
   function setupBackup() {
     const backup = document.querySelector("[data-progress-backup]");
     if (!backup || !milestones) return;
-    const known = new Set(Array.from(milestones.querySelectorAll("[data-milestone]"))
-      .flatMap(badge => badge.dataset.keys.trim().split(/\s+/)));
     const format = "agent-skills-academy-progress";
     const version = 1;
     const status = backup.querySelector("[data-backup-status]");

@@ -55,7 +55,9 @@ def shell_header(atlas: dict, lang: str, slug: str) -> str:
     current = ' aria-current="page"' if slug == "index" else ""
     in_qa = ' aria-current="location"' if slug in {"qa", "qa-api", "qa-design", "qa-path", "qa-lab", "qa-capstone", "qualix-contract-lab"} else ""
     in_library = ' aria-current="page"' if slug == "library" else ""
-    return f"""<header class="ac-mast">
+    theme_label = "Включить светлую тему" if lang == "ru" else "Switch to light theme"
+    prepaint = """<script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(!t){try{t=sessionStorage.getItem('theme')}catch(e){}}if(t==='light'||t==='dark')document.documentElement.dataset.siteTheme=t})();</script>"""
+    return f"""{prepaint}<header class="ac-mast">
     <a class="ac-brand" href="index{tail}.html"{current}>
       <svg aria-hidden="true" viewBox="0 0 32 32" width="30" height="30" fill="none">
         <path d="M6 10l10 4 10-4M6 16l10 4 10-4M6 22l10 4 10-4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -65,6 +67,7 @@ def shell_header(atlas: dict, lang: str, slug: str) -> str:
       <a href="library{tail}.html"{in_library}>{escape(d['library'])}</a>
       <a href="index{tail}.html#atlas">{escape(d['map'])}</a>
       <a href="qa-path{tail}.html"{in_qa}>{escape(d['practice_nav'])}</a>
+      <button type="button" class="theme-toggle ac-theme-toggle" onclick="toggleTheme()" aria-label="{theme_label}">☾</button>
       <a href="{slug}{other}.html" hreflang="{alt}" lang="{alt}" aria-label="{alt.upper()} · {escape(d['switch'])}">{alt.upper()}</a>
     </nav>
   </header>"""
@@ -77,6 +80,30 @@ def atlas_html(atlas: dict, lang: str, case_id: str, version: int, api_id: str, 
     other = suffix(alt)
     def tr(key: str) -> str:
         return escape(d[key])
+    qa_keys = (f"{case_id}-v{version}", f"{api_id}-v{api_version}", third_key)
+    training = (
+        (qa_keys[0], f"qa{tail}.html", "QA · Shipping rule", "QA · Правило доставки"),
+        (qa_keys[1], f"qa-api{tail}.html", "QA · API contract", "QA · Контракт API"),
+        (qa_keys[2], f"qa-design{tail}.html", "QA · Test design", "QA · Тест-дизайн"),
+        ("ml-mae-01-v1", f"ml-eval{tail}.html", "ML · Compare errors", "ML · Сравнение ошибок"),
+        ("web3-receipts-01-v1", f"web3-receipts{tail}.html", "Web3 · Read a receipt", "Web3 · Чтение квитанции"),
+    )
+    ru = lang == "ru"
+    journey_title = "Твой маршрут" if ru else "Your learning route"
+    journey_intro = (
+        "Выполняй онлайн-практики в любом порядке. Отметки хранятся в этом браузере."
+        if ru else "Try browser exercises in any order. Progress is stored in this browser."
+    )
+    next_label, done_label, open_label = ("Дальше", "Отмечено", "Доступно") if ru else ("Next", "Checked", "Open")
+    portfolio_label = "Собрать портфолио" if ru else "Build your portfolio"
+    route_start = "Начать" if ru else "Start"
+    route_progress = "Твой прогресс" if ru else "Your progress"
+    journey_steps = "".join(
+        f'<li class="atlas-journey-step" data-atlas-step="{escape(key)}">'
+        f'<a href="{escape(href)}" data-step-link>{escape(title_ru if ru else title_en)}</a>'
+        f'<small data-step-state-label hidden>{escape(open_label)}</small></li>'
+        for key, href, title_en, title_ru in training
+    )
     nodes = []
     panels = []
     for row in atlas["tracks"]:
@@ -117,18 +144,25 @@ def atlas_html(atlas: dict, lang: str, case_id: str, version: int, api_id: str, 
         <h1 id="atlas-title">{tr('title_line')}<br><span>{tr('title_accent')}</span></h1>
         <p class="atlas-lede">{tr('intro')}</p>
         <div class="atlas-actions">
-          <a class="ac-button" href="qa-path{tail}.html" data-atlas-start data-first="qa{tail}.html" data-next="qa-api{tail}.html" data-third="qa-design{tail}.html"
-             data-path="qa-path{tail}.html" data-start="{tr('start')}" data-continue="{tr('continue')}" data-revisit="{tr('revisit')}">{tr('start')} →</a>
+          <a class="ac-button" href="qa-path{tail}.html" data-atlas-start
+             data-path="qa-path{tail}.html" data-start="{tr('start')}" data-flow-start="{escape(route_start)}" data-continue="{tr('continue')}"
+             data-finish="portfolio{tail}.html" data-finish-label="{escape(portfolio_label)}">{tr('start')} →</a>
           <a href="#atlas">{tr('browse')} ↓</a>
         </div>
       </div>
       <section class="atlas-progress" aria-labelledby="atlas-progress-title"
                data-case-one="{escape(case_id)}-v{version}" data-case-two="{escape(api_id)}-v{api_version}" data-case-three="{escape(third_key)}">
-        <h2 id="atlas-progress-title" class="ac-kicker">{tr('progress')}</h2>
-        <p><strong data-progress-count>0 / 3</strong> <span>{tr('checked')}</span></p>
-        <progress value="0" max="3" aria-labelledby="atlas-progress-title"></progress>
+        <h2 id="atlas-progress-title" class="ac-kicker">{escape(route_progress)}</h2>
+        <p><strong data-progress-count>0 / {len(training)}</strong> <span>{tr('checked')}</span></p>
+        <progress value="0" max="{len(training)}" aria-labelledby="atlas-progress-title"></progress>
         <small>{tr('local')}</small>
       </section>
+    </section>
+    <section class="atlas-journey" data-atlas-journey aria-labelledby="atlas-journey-title"
+             data-next="{escape(next_label)}" data-done="{escape(done_label)}" data-open="{escape(open_label)}">
+      <h2 id="atlas-journey-title">{escape(journey_title)}</h2>
+      <p>{escape(journey_intro)}</p>
+      <ol>{journey_steps}</ol>
     </section>
     <section class="atlas-milestones" data-milestones hidden aria-labelledby="milestones-title"
              data-earned="{tr('saved_badge')}" data-unearned="{tr('locked_badge')}">

@@ -134,6 +134,52 @@ def verify_career(page, base_url: str, lang: str) -> None:
     assert all(url.startswith("blob:") for url in outgoing), outgoing
 
 
+
+def verify_theme_system(browser, base_url: str) -> None:
+    page = browser.new_page(viewport={"width": 390, "height": 900})
+    try:
+        page.goto(f"{base_url}/", wait_until="load")
+        page.locator(".theme-toggle").click()
+        expect(page.locator("body")).to_have_attribute("data-theme", "light")
+        expect(page.locator(".nav")).to_have_css("background-color", "rgb(233, 239, 229)")
+        expect(page.locator(".bg-glow")).to_be_hidden()
+        expect(page.locator(".btn-primary").first).to_have_css("box-shadow", "none")
+        assert page.evaluate("getComputedStyle(document.documentElement).colorScheme") == "light"
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        assert page.locator(".stat-num[data-count]").first.text_content() == page.locator(
+            ".stat-num[data-count]").first.get_attribute("data-count")
+
+        for route in ("academy/index.ru.html", "academy/library.ru.html", "academy/qa-design.ru.html",
+                      "academy/web3-receipts.ru.html", "academy/career-evidence.ru.html",
+                      "academy/portfolio.ru.html", "skills/margins.html", "roadmaps.html", "guides.html"):
+            assert page.goto(f"{base_url}/{route}", wait_until="load").ok
+            expect(page.locator("body")).to_have_attribute("data-theme", "light")
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth"), route
+            assert page.evaluate(r"""() => {
+              const parse = color => color.match(/\d+(?:\.\d+)?/g).slice(0,3).map(Number);
+              const brightness = color => parse(color).reduce((v, c, i) => v +
+                [0.2126,0.7152,0.0722][i] * (c/255 <= .04045 ? c/255/12.92 : ((c/255+.055)/1.055)**2.4), 0);
+              const style = getComputedStyle(document.body);
+              return (brightness(style.backgroundColor)+.05)/(brightness(style.color)+.05) >= 4.5;
+            }"""), route
+        page.goto(f"{base_url}/academy/library.ru.html", wait_until="load")
+        expect(page.locator("#lib-controls input").first).to_have_css("background-color", "rgb(251, 252, 250)")
+        page.locator(".theme-toggle").click()
+        expect(page.locator("body")).to_have_attribute("data-theme", "dark")
+        page.goto(f"{base_url}/", wait_until="load")
+        expect(page.locator("body")).to_have_attribute("data-theme", "dark")
+
+        # No flash on the key catalog and Academy surfaces even when shared JS is late.
+        page.route("**/site.js", lambda route: route.abort())
+        page.evaluate("localStorage.setItem('theme', 'light')")
+        for route in ("index.html", "academy/index.ru.html"):
+            assert page.goto(f"{base_url}/{route}", wait_until="load").ok
+            expect(page.locator("html")).to_have_attribute("data-site-theme", "light")
+            expect(page.locator("body")).to_have_css("background-color", "rgb(242, 245, 238)")
+    finally:
+        page.close()
+
+
 def main() -> None:
     sys.path.insert(0, str(ROOT))
     from tests.browser_cases import verify_academy_milestones, verify_ml_practice, verify_progress_backup, verify_web3_practice
@@ -158,6 +204,7 @@ def main() -> None:
                 finally:
                     milestone_page.close()
                 verify_catalog_progressive_loading(browser, f"http://127.0.0.1:{server.server_port}/")
+                verify_theme_system(browser, f"http://127.0.0.1:{server.server_port}")
                 for lang in ("en", "ru"):
                     portfolio = browser.new_page(viewport={"width": 390, "height": 900})
                     try:

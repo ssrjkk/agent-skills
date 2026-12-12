@@ -61,6 +61,9 @@ def verify_academy_milestones(page: Page, base: str) -> None:
     """Exercise both newly tracked tracks in a fresh browser context."""
     page.goto(f"{base}/academy/index.ru.html")
     expect(page.locator("[data-total-count]")).to_have_text("0 / 5")
+    expect(page.locator("[data-atlas-step]")).to_have_count(5)
+    expect(page.locator("[data-atlas-start]")).to_have_attribute("href", f"{base}/academy/qa.ru.html")
+    expect(page.locator('[aria-current="step"]')).to_have_text("QA · Правило доставки")
     page.goto(f"{base}/academy/ml-eval.ru.html")
     verify_ml_practice(page)
     page.goto(f"{base}/academy/index.ru.html")
@@ -70,7 +73,35 @@ def verify_academy_milestones(page: Page, base: str) -> None:
     page.goto(f"{base}/academy/index.html")
     expect(page.locator("[data-total-count]")).to_have_text("2 / 5")
     expect(page.locator("[data-earned=true]")).to_have_count(2)
-    expect(page.locator("[data-progress-count]")).to_have_text("0 / 3")
+    expect(page.locator("[data-progress-count]")).to_have_text("2 / 5")
+    expect(page.locator('[data-step-state="done"]')).to_have_count(2)
+    expect(page.locator("[data-atlas-start]")).to_have_attribute("href", f"{base}/academy/qa.html")
+
+    def mark(index: int) -> None:
+        page.evaluate("""index => {
+          const step = document.querySelectorAll("[data-atlas-step]")[index];
+          localStorage.setItem("agent-skills:academy:" + step.dataset.atlasStep, "verified");
+          window.dispatchEvent(new Event("pageshow"));
+        }""", index)
+
+    # Browser state simulates existing completion records from earlier sessions;
+    # out-of-order completion skips only the exact checked exercise.
+    mark(1)
+    expect(page.locator("[data-atlas-start]")).to_have_attribute("href", f"{base}/academy/qa.html")
+    mark(0)
+    expect(page.locator("[data-atlas-start]")).to_have_attribute("href", f"{base}/academy/qa-design.html")
+    mark(2)
+    expect(page.locator("[data-atlas-start]")).to_have_attribute("href", "portfolio.html")
+    expect(page.locator('[aria-current="step"]')).to_have_count(0)
+
+    # Leave the context in its prior state for the backup check that follows.
+    page.evaluate("""() => {
+      for (const step of [...document.querySelectorAll("[data-atlas-step]")].slice(0, 3)) {
+        localStorage.removeItem("agent-skills:academy:" + step.dataset.atlasStep);
+      }
+      window.dispatchEvent(new Event("pageshow"));
+    }""")
+    expect(page.locator("[data-total-count]")).to_have_text("2 / 5")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
