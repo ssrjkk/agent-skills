@@ -583,7 +583,7 @@ def rm_statuses(tracks: list[dict]) -> tuple[int, int]:
 def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = None) -> str:
     meta, skills, metrics = load_all(catalog_path, jobs=jobs)
     academy_cta = (
-        '<a class="btn-ghost" href="academy/qa.html">Academy · QA →</a>'
+        '<a class="btn-ghost" href="academy/index.html" data-academy-entry="academy/index.ru.html">Academy →</a>'
         if (catalog_path.parent / "academy" / "qa.json").is_file() else ""
     )
 
@@ -2034,6 +2034,11 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
                 + rm_pair("Full maps", "Полные мапы")
                 + '</h3><div class="rm-chips">' + chips + "</div></div>"
             )
+        academy_link = (
+            '\n        <p><a class="btn-ghost" href="../academy/index.html#atlas-qa" '
+            'data-academy-entry="../academy/index.ru.html#atlas-qa">Academy · QA →</a></p>'
+            if t["slug"] == "qa" and (output_dir / "academy" / "index.html").is_file() else ""
+        )
         color = DOMAIN_COLORS.get(t["slug"], "#64748b")
         page = page_head(
             f'{t["name"]} roadmap — Agent Skills Library',
@@ -2045,7 +2050,7 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
       <header class="rm-hero">
         <span class="domain-chip" style="background:{color}1a;color:{color};border-color:{color}44">{esc(t["slug"])}</span>
         <h1>{rm_heading(t)}</h1>
-        <p>{rm_tagline_html(t)}</p>
+        <p>{rm_tagline_html(t)}</p>{academy_link}
       </header>
       {nav}
       <div class="rm-timeline">{"".join(rm_stage_html(s) for s in t["stages"])}</div>
@@ -2582,7 +2587,7 @@ def build_seo_files(output_dir: Path, catalog_path: Path) -> None:
     lines.append(f"  <url><loc>{BASE}guides.html</loc><priority>0.8</priority></url>")
     for g in load_guides():
         lines.append(f"  <url><loc>{BASE}guides/{esc(g['slug'])}.html</loc></url>")
-    for name in ("qa.html", "qa.ru.html", "qa-api.html", "qa-api.ru.html"):
+    for name in ("index.html", "index.ru.html", "qa.html", "qa.ru.html", "qa-api.html", "qa-api.ru.html"):
         if (output_dir / "academy" / name).is_file():
             lines.append(f"  <url><loc>{BASE}academy/{name}</loc></url>")
     lines.append("</urlset>")
@@ -2604,7 +2609,8 @@ def main() -> int:
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    from build_academy import build_academy
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from scripts.build_academy import build_academy
 
     build_academy(output_dir, Path(args.catalog).parent)
     build_index_html(Path(args.catalog), output_dir, jobs=args.jobs)

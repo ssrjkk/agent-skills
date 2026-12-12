@@ -77,3 +77,30 @@ def test_api_regression_fixtures_are_tied_to_the_first_lesson(tmp_path):
     assert [row["shipping_rub"] for row in corrected["cases"]] == expectation
     assert 'data-fixed-lang="ru"' in (base / "qa-api.ru.html").read_text()
     assert 'href="qa-api.html"' in (base / "qa.html").read_text()
+
+
+def test_atlas_routes_keep_roadmaps_distinct_from_interactive_practice(tmp_path):
+    module = load_script("build_academy.py")
+    assert module.build_academy(tmp_path, ROOT)
+    dest = tmp_path / "academy"
+    html = (dest / "index.ru.html").read_text(encoding="utf-8")
+    assert '<html lang="ru" data-fixed-lang="ru">' in html
+    assert 'data-case-one="qa-checkout-01-v1"' in html
+    assert 'data-case-two="qa-shipping-api-02-v1"' in html
+    assert html.count("data-atlas-node=") == 4
+    assert html.count("Интерактивный пилот") == 2
+    assert html.count("Только роадмап") == 6
+    assert 'href="../roadmaps/blockchain.html"' in html
+    assert 'href="qa.ru.html" data-atlas-start' in html
+    assert 'href="index.ru.html#atlas"' in (dest / "qa-api.ru.html").read_text(encoding="utf-8")
+
+
+def test_atlas_rejects_an_unreviewed_route(tmp_path):
+    atlas = load_script("academy_atlas.py")
+    data = json.loads((ROOT / "academy" / "atlas.json").read_text(encoding="utf-8"))
+    data["tracks"][0]["href"] = "https://example.org"
+    root = tmp_path / "academy"
+    root.mkdir()
+    (root / "atlas.json").write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="unsupported Academy track"):
+        atlas.read_atlas(tmp_path)

@@ -9,6 +9,10 @@
   function setLang(l) {
     try { localStorage.setItem('lang', l); } catch (e) {}
     document.documentElement.setAttribute('lang', l);
+    document.querySelectorAll('[data-academy-entry]').forEach(function(link) {
+      if (!link.dataset.academyOriginal) link.dataset.academyOriginal = link.getAttribute('href');
+      link.setAttribute('href', l === 'ru' ? link.dataset.academyEntry : link.dataset.academyOriginal);
+    });
     var D = I18N[l] || I18N.en;
     document.querySelectorAll('[data-i18n]').forEach(function(el) {
       var k = el.getAttribute('data-i18n');

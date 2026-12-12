@@ -6,6 +6,8 @@ import shutil
 from html import escape
 from pathlib import Path
 
+from scripts.academy_atlas import atlas_html, read_atlas, shell_header
+
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://ssrjkk.github.io/agent-skills/"
 LANGUAGES = ("en", "ru")
@@ -35,7 +37,7 @@ def read_course(root: Path) -> dict:
     return course
 
 
-def render(course: dict, lang: str) -> str:
+def render(course: dict, lang: str, atlas: dict) -> str:
     d = course[lang]
     alt = "ru" if lang == "en" else "en"
     link = "qa.html" if lang == "en" else "qa.ru.html"
@@ -82,12 +84,7 @@ def render(course: dict, lang: str) -> str:
 </head>
 <body class="ac-body">
   <a class="skip-link" href="#practice">{text('start')}</a>
-  <header class="ac-mast"><a href="../index.html">Agent Skills</a>
-    <nav aria-label="Agent Skills">
-      <a href="../index.html#catalog">{text('back')}</a>
-      <a href="{alt_link}" hreflang="{alt}" lang="{alt}">{alt.upper()}</a>
-    </nav>
-  </header>
+  {shell_header(atlas, lang, "qa")}
   <main class="ac-shell">
     <section class="ac-hero" aria-labelledby="page-title">
       <p class="ac-kicker">{text('label')}</p>
@@ -128,9 +125,11 @@ def render(course: dict, lang: str) -> str:
 """
 
 
-def build_api_practice(destination: Path, source: Path, course: dict) -> None:
+def build_api_practice(destination: Path, source: Path, course: dict, atlas: dict) -> tuple[str, int]:
     lesson = json.loads((source / "academy" / "qa-api.json").read_text(encoding="utf-8"))
-    if lesson.get("schema") != 1 or lesson["en"].keys() != lesson["ru"].keys():
+    if lesson.get("schema") != 1 or lesson.get("id") != "qa-shipping-api-02" or type(lesson.get("version")) is not int:
+        raise ValueError("unsupported API practice version")
+    if lesson["en"].keys() != lesson["ru"].keys():
         raise ValueError("invalid API practice schema or localization")
     if any(not isinstance(v, str) or not v.strip() for lang in LANGUAGES for v in lesson[lang].values()):
         raise ValueError("API practice strings must not be empty")
@@ -166,12 +165,7 @@ def build_api_practice(destination: Path, source: Path, course: dict) -> None:
 </head>
 <body class="ac-body">
   <a class="skip-link" href="#practice">{d['submit']}</a>
-  <header class="ac-mast"><a href="../index.html">Agent Skills</a>
-    <nav aria-label="Agent Skills">
-      <a href="qa{suffix}.html">{d['lab']}</a>
-      <a href="qa-api{alt_suffix}.html" hreflang="{alt}" lang="{alt}">{alt.upper()}</a>
-    </nav>
-  </header>
+  {shell_header(atlas, lang, "qa-api")}
   <main class="ac-shell ac-api">
     <section class="ac-hero">
       <p class="ac-kicker">{d['label']}</p>
@@ -185,7 +179,8 @@ def build_api_practice(destination: Path, source: Path, course: dict) -> None:
         <a href="qa-api-corrected.json">{d['corrected']} ↗</a>
       </aside>
       <div class="ac-case">
-        <form hidden data-api-practice data-messages="{messages}">
+        <p><a href="qa{suffix}.html">← {d['lab']}</a></p>
+        <form hidden data-api-practice="{lesson['id']}-v{lesson['version']}" data-messages="{messages}">
           <label for="api-expected">{d['expected']}</label>
           <input id="api-expected" type="number" min="0" max="99999" step="1" inputmode="numeric" required>
           <button class="ac-button" type="submit">{d['submit']}</button>
@@ -202,18 +197,24 @@ def build_api_practice(destination: Path, source: Path, course: dict) -> None:
 """
         (destination / f"qa-api{suffix}.html").write_text(body, encoding="utf-8")
     shutil.copyfile(source / "assets" / "academy-api.js", destination / "academy-api.js")
+    return lesson["id"], lesson["version"]
 
 
 def build_academy(output: Path, source: Path = ROOT) -> bool:
     if not (source / "academy" / "qa.json").exists():
         return False
     course = read_course(source)
+    atlas = read_atlas(source)
     dest = output / "academy"
     dest.mkdir(parents=True, exist_ok=True)
     for lang in LANGUAGES:
         filename = "qa.html" if lang == "en" else "qa.ru.html"
-        (dest / filename).write_text(render(course, lang), encoding="utf-8")
-    for asset in ("academy.css", "academy.js"):
+        (dest / filename).write_text(render(course, lang, atlas), encoding="utf-8")
+    for asset in ("academy.css", "academy.js", "academy-home.js"):
         shutil.copyfile(source / "assets" / asset, dest / asset)
-    build_api_practice(dest, source, course)
+    api_id, api_version = build_api_practice(dest, source, course, atlas)
+    for lang in LANGUAGES:
+        filename = "index.html" if lang == "en" else "index.ru.html"
+        content = atlas_html(atlas, lang, course["id"], course["version"], api_id, api_version)
+        (dest / filename).write_text(content, encoding="utf-8")
     return True

@@ -55,6 +55,18 @@ def main() -> None:
                             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (path, width, "ru")
                             page.locator('button[data-slang="en"]').click()
                             assert page.locator('[data-slang-body="en"]').is_visible()
+                        if path == "academy/index.ru.html":
+                            assert page.locator("html").get_attribute("lang") == "ru"
+                            assert page.locator("[data-atlas-node]").count() == 4
+                            page.locator('[data-atlas-node="ai"]').focus()
+                            page.keyboard.press("Enter")
+                            page.locator('[data-atlas-panel="ai"]').wait_for(state="visible")
+                            page.locator('[data-atlas-panel="qa"]').wait_for(state="hidden")
+                            assert page.locator('[data-atlas-panel="ai"] a').get_attribute("href") == "../roadmaps/ai.html"
+                            page.locator('[data-atlas-node="qa"]').click()
+                            page.locator('[data-atlas-panel="qa"]').wait_for(state="visible")
+                            assert page.locator('[data-atlas-panel="qa"] a').get_attribute("href") == "qa.ru.html"
+                            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                         if path == "academy/qa.ru.html":
                             assert page.locator("html").get_attribute("lang") == "ru"
                             page.locator('input[value="below"]').check()

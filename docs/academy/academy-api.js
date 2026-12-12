@@ -76,8 +76,12 @@
       addRows(text.observed, observed);
       addRows(text.corrected, corrected);
       const correctedPasses = corrected.every(row => row.ok);
-      status.textContent = expected !== 0 ? text.wrong : !correctedPasses ? text.error :
-        observed[0].ok && !observed[1].ok && observed[2].ok ? text.ok : text.error;
+      const verified = expected === 0 && correctedPasses && observed[0].ok && !observed[1].ok && observed[2].ok;
+      status.textContent = expected !== 0 ? text.wrong : verified ? text.ok : text.error;
+      if (verified) {
+        try { window.localStorage.setItem("agent-skills:academy:" + form.dataset.apiPractice, "verified"); }
+        catch (_) { /* The test works without persistent progress. */ }
+      }
     } catch (_) {
       results.replaceChildren();
       status.textContent = text.error;
