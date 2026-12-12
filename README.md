@@ -1,42 +1,32 @@
-  <img src="assets/logo.svg" width="88" alt="Agent Skills logo">
+<img src="assets/logo.svg" width="72" alt="Agent Skills logo">
 
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
+# Agent Skills Library
 
-<h1 align="center">Skills Library</h1>
+**Give your coding agent a playbook, not another vague prompt.** Browse reusable
+`SKILL.md` instructions in English and Russian, or learn the same workflow in a
+hands-on exercise. Built by [ssrjkk](https://github.com/ssrjkk).
 
-> **Languages:** [English](README.md) · [Русский](README.ru.md)
+[Catalog](https://ssrjkk.github.io/agent-skills/) · [Academy](https://ssrjkk.github.io/agent-skills/academy/) · [Русский](README.ru.md) · [Contribute](CONTRIBUTING.md)
 
-Current [model references and compatibility notes](.claude/MODELS.md).
+## Try it in five minutes
 
-<strong>Curated bilingual (EN + RU) skills in the Agent Skills SKILL.md format</strong>
-<p align="center">Works with Claude Code, OpenCode, Cursor, Windsurf and every Agent Skills-compatible tool</p>
+| I want to… | Start here |
+| --- | --- |
+| See what a skill helps me do | [Find a checkout bug in the browser](https://ssrjkk.github.io/agent-skills/academy/qa.html), then open the [pytest skill](.claude/skills/qa/pytest/SKILL.md). No account or installation. |
+| Run something locally | Run `python examples/first-skill/run.py` from a reviewed checkout. The [self-contained demo](examples/first-skill/README.md) uses only the standard library and shows one failing boundary case becoming three passing checks. |
+| Add a skill without changing my agent setup | With the SDK installed from this checkout, run `agent-skills search pytest` and `agent-skills install pytest --target .demo-skills`. Inspect the EN and RU files before putting them in your agent's skills directory. |
 
-  <a href="https://ssrjkk.github.io/agent-skills/">Live Catalog Site</a> ·
-  <a href="https://ssrjkk.github.io/agent-skills/academy/">Academy</a> ·
-  <a href="https://github.com/ssrjkk/agent-skills/releases">Releases</a> ·
-  <a href="https://github.com/ssrjkk/agent-skills/issues">Issues</a> ·
-  <a href="https://github.com/ssrjkk/agent-skills/discussions">Discussions</a> ·
-  <a href="https://t.me/ssrjkk_bot">Telegram</a>
+<details>
+<summary>Catalog preview</summary>
 
-  <a href="https://ssrjkk.github.io/agent-skills/">
-    <img src="https://raw.githubusercontent.com/ssrjkk/agent-skills/main/.github/site-preview.png" alt="Agent Skills Library — live catalog site" width="800">
-  </a>
+[<img src=".github/site-preview.png" width="800" alt="Agent Skills catalog preview">](https://ssrjkk.github.io/agent-skills/)
 
-<p align="center"><em>Live catalog: <a href="https://ssrjkk.github.io/agent-skills/">ssrjkk.github.io/agent-skills</a></em></p>
+</details>
 
----
+A skill is an instruction file, not an installed model or integration. Start
+with the [client and model compatibility notes](.claude/MODELS.md) if you need
+to check support. If a playbook saves you time, a star helps others find it.
+Fork when you want to change or contribute a workflow.
 
 ## Install from a reviewed Git revision
 
@@ -49,6 +39,20 @@ Clone the repository into a normal working directory, not over an agent's existi
 
 The example SHA is a verified snapshot that includes In the Margins. Bash creates an isolated SDK environment, verifies the requested Git commit and refuses to replace an existing environment. It never installs from a different source on failure. For Windows or for an already checked out commit, create and activate a Python virtual environment, then run `python -m pip install .`.
 
+<details>
+<summary>Windows: try the SDK without changing PATH</summary>
+
+From the repository root in PowerShell, run:
+
+```powershell
+py -3 -m venv .venv-demo
+.\.venv-demo\Scripts\python.exe -m pip install .
+.\.venv-demo\Scripts\agent-skills.exe search pytest
+.\.venv-demo\Scripts\agent-skills.exe install pytest --target .demo-skills
+```
+
+</details>
+
 **Registry status:** the published PyPI 4.1.1 wheel does not bundle this catalog or In the Margins. The
 unscoped npm name `agent-skills-library` currently points to an unrelated package. Use the reviewed
 checkout above, or run `node ./npm/bin/agent-skills.js list` from it. Do not substitute a bare npm/npx
@@ -58,10 +62,9 @@ registry command.
 
 Curated bilingual (English + Russian) skills following the
 **Agent Skills format** — the `SKILL.md` convention shared by Claude
-Code, OpenCode, Cursor, Windsurf and other agents. Each skill is a folder with
-a `SKILL.md` (primary, English) and an optional `SKILL.ru.md` (parallel
-Russian translation). Any agent that implements the Agent Skills spec can
-consume them directly.
+Code, OpenCode, Cursor, Windsurf and other agents. Each skill in this catalog ships with an English `SKILL.md` and its
+Russian companion `SKILL.ru.md`. Check your client’s installation and
+metadata requirements before copying the files.
 
 The library ships with a Python SDK + CLI for validation, quality scoring,
 cataloging and search, all enforced in CI.

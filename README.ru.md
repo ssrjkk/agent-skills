@@ -14,6 +14,18 @@
 **Сайт:** https://ssrjkk.github.io/agent-skills/  
 **Исходники:** https://github.com/ssrjkk/agent-skills
 
+## Попробуй за пять минут
+
+| Задача | С чего начать |
+| --- | --- |
+| Понять пользу навыка | [Найди ошибку оплаты доставки](https://ssrjkk.github.io/agent-skills/academy/qa.ru.html), затем открой [навык pytest](.claude/skills/qa/pytest/SKILL.ru.md). Установка и аккаунт не нужны. |
+| Запустить пример у себя | Из проверенной копии репозитория выполни `python examples/first-skill/run.py`. [Пример](examples/first-skill/README.md) без зависимостей показывает ошибку на пороге и три успешные проверки после исправления. |
+| Примерить навык, не меняя настройки агента | После установки SDK из этой копии: `agent-skills search pytest`, затем `agent-skills install pytest --target .demo-skills`. Просмотри файлы, прежде чем переносить их в каталог агента. |
+
+Навык — это инструкция, а не отдельная модель или готовая интеграция. Если
+инструкция пригодилась, звезда поможет другим найти проект. Если хочешь
+улучшить её, [начни с небольшого вклада](CONTRIBUTING.md).
+
 ## Возможности
 
 - 121 навык в 20 предметных областях.
@@ -34,6 +46,20 @@ agent-skills validate
 agent-skills quality
 agent-skills catalog
 ```
+
+<details>
+<summary>Windows: проверить SDK без изменения PATH</summary>
+
+В PowerShell из корня репозитория:
+
+```powershell
+py -3 -m venv .venv-demo
+.\.venv-demo\Scripts\python.exe -m pip install .
+.\.venv-demo\Scripts\agent-skills.exe search pytest
+.\.venv-demo\Scripts\agent-skills.exe install pytest --target .demo-skills
+```
+
+</details>
 
 **Пакеты в реестрах:** опубликованный PyPI 4.1.1 не включает каталог и «На полях». Имя
 `agent-skills-library` в npm занято другим пакетом. Для npm CLI используй команду
