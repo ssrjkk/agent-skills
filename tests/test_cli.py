@@ -462,6 +462,76 @@ class TestCommandInstall:
         assert result.exit_code == 0
         assert "already exists" in _strip_ansi(result.output)
 
+    def test_install_updates_packaged_files_but_keeps_user_files(self, tmp_path: Path):
+        source = _make_skill(tmp_path, "keep-notes", "qa", description="new version")
+        target = tmp_path / "target"
+        dest = target / "qa" / "keep-notes"
+        notes = dest / "notes"
+        notes.mkdir(parents=True)
+        (dest / "SKILL.md").write_text("old version", encoding="utf-8")
+        (notes / "my-notes.md").write_bytes(b"private notes")
+        (dest / ".local-preferences").write_bytes(b"keep these settings")
+        source_notes = source / notes.name
+        source_notes.mkdir()
+        (source_notes / "reference.md").write_bytes(b"new documentation")
+
+        result = CliRunner().invoke(cli, ["install", "keep-notes", "--target", str(target), "--dir", str(source.parents[1])])
+
+        assert result.exit_code == 0, result.output
+        assert "new version" in (dest / "SKILL.md").read_text(encoding="utf-8")
+        assert (dest / "SKILL.ru.md").is_file()
+        assert (notes / "my-notes.md").read_bytes() == b"private notes"
+        assert (notes / "reference.md").read_bytes() == b"new documentation"
+        assert (dest / ".local-preferences").read_bytes() == b"keep these settings"
+        assert list(dest.parent.iterdir()) == [dest]
+
+    @pytest.mark.parametrize("existing_is_directory", [True, False])
+    def test_install_refuses_file_directory_conflicts_without_changing_previous(
+        self, tmp_path: Path, existing_is_directory: bool,
+    ):
+        source = _make_skill(tmp_path, "conflict", "qa")
+        target = tmp_path / "target"
+        dest = target / "qa" / "conflict"
+        dest.mkdir(parents=True)
+        (dest / "SKILL.md").write_text("old version", encoding="utf-8")
+        as_directory, as_file = (dest, source) if existing_is_directory else (source, dest)
+        (as_directory / "notes").mkdir()
+        (as_directory / "notes" / "saved.txt").write_bytes(b"don't change")
+        (as_file / "notes").write_bytes(b"don't overwrite")
+
+        result = CliRunner().invoke(cli, ["install", "conflict", "--target", str(target), "--dir", str(source.parents[1])])
+
+        assert result.exit_code != 0
+        assert "File and directory collide" in _strip_ansi(result.output)
+        assert (dest / "SKILL.md").read_text(encoding="utf-8") == "old version"
+        assert (as_directory / "notes" / "saved.txt").read_bytes() == b"don't change"
+        assert (as_file / "notes").read_bytes() == b"don't overwrite"
+        assert list(dest.parent.iterdir()) == [dest]
+
+    @pytest.mark.parametrize("link_in_existing", [True, False])
+    def test_install_rejects_symbolic_links_without_changing_old_skill(self, tmp_path: Path, link_in_existing: bool):
+        source = _make_skill(tmp_path, "real", "qa")
+        target = tmp_path / "target"
+        dest = target / "qa" / "real"
+        dest.mkdir(parents=True)
+        (dest / "SKILL.md").write_text("old version", encoding="utf-8")
+        original = tmp_path / "plain.txt"
+        original.write_bytes(b"not part of a skill")
+        link = (dest if link_in_existing else source) / "link.txt"
+        try:
+            link.symlink_to(original)
+        except (OSError, NotImplementedError):
+            pytest.skip("Needs filesystem symlink support")
+
+        result = CliRunner().invoke(cli, ["install", "real", "--target", str(target), "--dir", str(source.parents[1])])
+
+        assert result.exit_code != 0
+        assert "symbolic link" in _strip_ansi(result.output)
+        assert link.is_symlink()
+        assert original.read_bytes() == b"not part of a skill"
+        assert (dest / "SKILL.md").read_text(encoding="utf-8") == "old version"
+        assert list(dest.parent.iterdir()) == [dest]
+
     def test_install_restores_previous_skill_on_failed_swap(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         source = _make_skill(tmp_path, "try-again", "qa", description="new")
         target = tmp_path / "target"

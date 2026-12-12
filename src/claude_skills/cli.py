@@ -10,6 +10,7 @@ from __future__ import annotations
 import json as json_lib
 import re
 import shutil
+import stat
 import tempfile
 import time
 from pathlib import Path
@@ -320,6 +321,31 @@ def search(query: str, dir: str | None, domain: str | None, limit: int, remote: 
 _INSTALL_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.ASCII)
 
 
+def _overlay_skill_tree(source: Path, staged: Path) -> None:
+    """Copy a real tree into private staging without following filesystem links."""
+    if staged.exists() and not staged.is_dir():
+        raise click.ClickException(f"File and directory collide at {source.name}; the old skill was not changed")
+    staged.mkdir(mode=0o700, exist_ok=True)
+    for entry in source.iterdir():
+        target = staged / entry.name
+        mode = entry.lstat().st_mode
+        if stat.S_ISLNK(mode) or entry.resolve() != entry:
+            raise click.ClickException(f"Refusing a symbolic link in skill files: {entry}")
+        if stat.S_ISDIR(mode):
+            _overlay_skill_tree(entry, target)
+        elif stat.S_ISREG(mode):
+            if target.is_dir():
+                raise click.ClickException(f"File and directory collide at {entry.name}; the old skill was not changed")
+            if target.exists():
+                # This is a private staged copy, never the installed original.
+                target.unlink()
+            shutil.copy2(entry, target, follow_symlinks=False)
+            if target.is_symlink():
+                raise click.ClickException("Source changed during staging; the old skill was not changed")
+        else:
+            raise click.ClickException(f"Unsupported file type in skill files: {entry}")
+
+
 def _replace_skill(source: Path, dest: Path) -> bool:
     """Stage a complete copy and preserve the previous skill until the swap succeeds."""
     if dest.parent.is_symlink() or dest.parent.resolve() != dest.parent:
@@ -340,16 +366,17 @@ def _replace_skill(source: Path, dest: Path) -> bool:
     staging: Path | None = None
     preserve_backup = False
     try:
-        if dest.is_symlink() or (dest.exists() and not dest.is_dir()):
+        if dest.is_symlink() or dest.resolve() != dest or (dest.exists() and not dest.is_dir()):
             raise click.ClickException(f"Refusing to replace a symbolic link or non-directory: {dest}")
-        if any(entry.is_symlink() for entry in source.rglob("*")):
-            raise click.ClickException(f"Refusing a skill containing symbolic links: {source}")
-
+        replaced = dest.exists()
         staging = Path(tempfile.mkdtemp(prefix=f".{dest.name}.install-", dir=dest.parent))
         updated = staging / "new"
         previous = staging / "previous"
-        shutil.copytree(source, updated)
-        replaced = dest.exists()
+        if replaced:
+            _overlay_skill_tree(dest, updated)
+        _overlay_skill_tree(source, updated)
+        if not (updated / "SKILL.md").is_file():
+            raise click.ClickException("No regular SKILL.md was staged; the old skill was not changed")
         try:
             if replaced:
                 dest.rename(previous)

@@ -395,6 +395,11 @@ def load_guides(source_dir: Path | None = None) -> list[dict]:
     ]
 
 
+def searchable_guides(source_dir: Path | None = None) -> list[dict]:
+    """Keep direct portfolio documents out of downloadable learning search data."""
+    return [guide for guide in load_guides(source_dir) if not guide["slug"].casefold().startswith("resume")]
+
+
 def esc(s: str) -> str:
     return html_lib.escape(s, quote=True)
 
@@ -597,7 +602,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     tracks = load_roadmap_tracks(source_dir)
     rm_live, rm_soon = rm_statuses(tracks)
     _remember_rm_state(tracks)
-    guides = load_guides(source_dir)
+    guides = searchable_guides(source_dir)
     guides_n = len(guides)
     conveyors = load_conveyors(source_dir)
     prompt_owner: dict[str, str] = {}
@@ -1841,7 +1846,7 @@ def build_search_index(catalog_path: Path, output_dir: Path, source_dir: Path | 
         for stage in c["stages"]:
             for slug in stage.get("prompts", []):
                 prompt_owner.setdefault(slug, c["slug"])
-    for g in load_guides(source_dir):
+    for g in searchable_guides(root):
         index.append({
             "kind": "doc", "name": g["slug"], "category": "guide",
             "title": "🗺️ " + g["title"],
@@ -2269,9 +2274,6 @@ HIRE = {
     "location_ru": "Санкт-Петербург · Полная занятость / Гибрид / Удалённо · Релокация: Москва, Кипр, Сербия, Беларусь, Латвия",
     "employment_en": "Employment: TF RF (staff) or B2B contract (registered sole proprietor, IP, since Oct 2026)",
     "employment_ru": "Оформление: ТК РФ или B2B (действующее ИП с октября 2026)",
-    "phone": "8 (900) 313-24-87",
-    "phone_href": "tel:+79003132487",
-    "email": "ray013lefe@gmail.com",
     "telegram": "https://t.me/ssrjkk",
     "github": "https://github.com/ssrjkk",
     "portfolio": "https://ssrjkk.github.io/agent-skills/",
@@ -2362,8 +2364,6 @@ def build_hire(output_dir: Path, source_dir: Path | None = None) -> int:
     contacts = "".join(
         f'<a class="glass-chip" href="{esc(href)}">{esc(label)}</a>'
         for label, href in [
-            ("📞 " + d["phone"], d["phone_href"]),
-            ("✉️ " + d["email"], "mailto:" + d["email"]),
             ("💬 Telegram @ssrjkk", d["telegram"]),
             ("🐙 github.com/ssrjkk", d["github"]),
         ]
@@ -2391,8 +2391,6 @@ def build_hire(output_dir: Path, source_dir: Path | None = None) -> int:
         "name": "Sergey Sitnikov",
         "alternateName": d["name"],
         "jobTitle": d["title_en"],
-        "email": "mailto:" + d["email"],
-        "telephone": d["phone"],
         "address": {"@type": "PostalAddress", "addressLocality": "Saint Petersburg", "addressCountry": "RU"},
         "url": BASE + "hire.html",
         "sameAs": [d["github"], d["telegram"], d["portfolio"]],

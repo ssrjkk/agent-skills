@@ -301,7 +301,10 @@ class TestSiteGenerator:
         idx = json.loads((docs / "search-index.json").read_text(encoding="utf-8"))
         doc_entries = [e for e in idx if e.get("kind") == "doc"]
         doc_names = {e["name"] for e in doc_entries}
-        assert {"00_README", "Resume_Sergey_Sitnikov_DevOps_2026", "prototype-to-production", "01-idea-to-spec"} <= doc_names
+        assert {"00_README", "prototype-to-production", "01-idea-to-spec"} <= doc_names
+        assert not any(name.casefold().startswith("resume") for name in doc_names)
+        assert "guides/Resume_Sergey_Sitnikov_DevOps_2026.html" not in (docs / "index.html").read_text(encoding="utf-8")
+        assert (docs / "guides" / "Resume_Sergey_Sitnikov_DevOps_2026.html").is_file()
         for e in doc_entries:
             assert (docs / e["path"]).exists(), e["path"]
             assert e["content"], e["name"]
@@ -686,7 +689,7 @@ class TestGuidesPortal:
         index = (docs / "index.html").read_text(encoding="utf-8")
         assert 'class="soon-dot"' in index
         assert 'class="live-dot"' not in index
-        assert '<span data-i18n="nav_guides">Guides</span> · 4 maps →' in index
+        assert '<span data-i18n="nav_guides">Guides</span> · 3 maps →' in index
         mod.RM_STATE = {"live": 2, "total": 2}
         assert "live-dot" in mod.rm_nav_dot()
         assert "all 2 live" in mod.rm_cta_pill()
@@ -745,18 +748,19 @@ class TestPortalTabs:
         docs = _build_site(tmp_path)
         index = (docs / "index.html").read_text(encoding="utf-8")
         assert 'class="glass-chip"' in index
-        assert "<strong>4</strong> maps" in index
+        assert "<strong>3</strong> maps" in index
         assert "<strong>0/2</strong> live" in index
 
 
 class TestHirePage:
     """Career mode: open-to-work landing with evidence grid."""
 
-    def test_hire_page_generated_with_contacts_and_tracks(self, tmp_path: Path):
+    def test_hire_page_generated_with_public_channels_and_tracks(self, tmp_path: Path):
         docs = _build_site(tmp_path)
         page = (docs / "hire.html").read_text(encoding="utf-8")
-        assert re.search(r'href="mailto:[^"@]+@[^"@]+\.[^"]+"', page)
-        assert re.search(r'href="tel:\+?[0-9]{7,15}"', page)
+        assert 'href="https://t.me/ssrjkk"' in page
+        assert "mailto:" not in page
+        assert "tel:" not in page
         assert "Senior Fullstack &amp; Systems Engineer" in page
         assert "amoCRM" in page
         assert page.count("how-card") >= 3
