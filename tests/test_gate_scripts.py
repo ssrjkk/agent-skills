@@ -45,10 +45,26 @@ class TestPythonFences:
         errors = mod.check_block("```python\ndef broken(:\n```\n", tmp_path / "a.md")
         assert len(errors) == 1 and "python block #1" in errors[0]
 
-    def test_skip_markers_ignored(self, tmp_path: Path):
+    def test_ellipsis_cannot_suppress_syntax_error(self, tmp_path: Path):
         mod = load_script("check_python_fences.py")
         src = "```python\n... rest of implementation\n```\n```python\npass  # placeholder\n```\n"
-        assert mod.check_block(src, tmp_path / "a.md") == []
+        assert len(mod.check_block(src, tmp_path / "a.md")) == 1
+
+    def test_compile_detects_control_flow_and_unclosed_fence(self, tmp_path: Path):
+        mod = load_script("check_python_fences.py")
+        src = "```python\nreturn 2\n```\n~~~py\nprint(1)\n"
+        errors = mod.check_block(src, tmp_path / "fake.md")
+        assert len(errors) == 2 and "outside function" in errors[0] and "unclosed" in errors[1]
+
+    def test_tree_checks_both_languages_and_keeps_other_fences_opaque(self, tmp_path: Path):
+        mod = load_script("check_python_fences.py")
+        (tmp_path / "SKILL.md").write_text(
+            "````text\n```python\ndef broken(:\n```\n````\n ~~~python extra\n print(1)\n ~~~~\n", encoding="utf-8",
+        )
+        (tmp_path / "SKILL.ru.md").write_text("```python\ndef broken(:\n```\n", encoding="utf-8")
+        counts, errors = mod.check_tree(tmp_path)
+        assert counts == {"en": 1, "ru": 1}
+        assert len(errors) == 1 and "SKILL.ru.md:1" in errors[0]
 
     def test_main_passes_on_real_repo(self):
         mod = load_script("check_python_fences.py")
