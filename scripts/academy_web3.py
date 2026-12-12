@@ -70,6 +70,7 @@ def render(atlas: dict, fixture: dict, lang: str) -> str:
         <p>{d['caution']}</p>
         <p><a href="index{tail}.html#atlas-web3">← {d['back']}</a></p>
         <p><a href="../roadmaps/blockchain.html">{d['roadmap']} →</a></p>
+        <p><a href="web3-finality-lab{tail}.html">{'Локальная практика: квитанция и финальность' if lang == 'ru' else 'Offline lab: receipts and finality'} →</a></p>
         <a href="https://ethereum.org/developers/docs/apis/json-rpc/#eth_gettransactionreceipt"><code>eth_getTransactionReceipt</code> ↗</a>
       </aside>
       <div class="ac-case">

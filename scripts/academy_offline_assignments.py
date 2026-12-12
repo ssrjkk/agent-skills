@@ -1,4 +1,4 @@
-"""Build the QA capstone page and its reproducible learner download."""
+"""Build bilingual offline assignments with reproducible learner downloads."""
 from __future__ import annotations
 
 import json
@@ -32,6 +32,7 @@ def build_offline_assignment(
             item.compress_type = ZIP_DEFLATED
             item.external_attr = 0o100644 << 16
             archive.writestr(item, (lab / name).read_bytes())
+    command_text = escape("\n".join(commands))
     for lang in LANGUAGES:
         d = {key: escape(value) for key, value in lesson[lang].items()}
         tail = suffix(lang)
@@ -70,7 +71,7 @@ def build_offline_assignment(
         <li>{d['step2']}</li>
         <li>{d['step3']}</li>
       </ol>
-      <pre><code>{escape(chr(10).join(commands))}</code></pre>
+      <pre><code>{command_text}</code></pre>
       <p>{d['evidence']}</p>
       <p><a href="{back_slug}{tail}.html">← {d['back']}</a></p>
     </section>
@@ -79,7 +80,6 @@ def build_offline_assignment(
 </html>
 """
         (dest / file).write_text(page, encoding="utf-8")
-
 
 
 def build_qa_capstone(dest: Path, source: Path, atlas: dict) -> None:
@@ -100,5 +100,18 @@ def build_ml_evaluation_lab(dest: Path, source: Path, atlas: dict) -> None:
         commands=(
             "python run_lab.py --seed 7 --evidence evidence-seed-7.json",
             "python run_lab.py --seed 23 --evidence evidence-seed-23.json",
+        ),
+    )
+
+
+
+def build_web3_finality_lab(dest: Path, source: Path, atlas: dict) -> None:
+    build_offline_assignment(
+        dest, source, atlas, slug="web3-finality-lab", folder="web3-finality", archive_name="web3-finality-v1.zip",
+        learner_files=("README.md", "README.ru.md", "run_lab.py", "snapshots.json", "answers-template.json"),
+        back_slug="web3-receipts",
+        commands=(
+            "python run_lab.py",
+            "python run_lab.py --answers my-answers.json --evidence evidence.json",
         ),
     )

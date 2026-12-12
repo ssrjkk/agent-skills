@@ -139,6 +139,12 @@ def collect(root: Path, output: Path, skills: list[dict], tracks: list[dict],
                      _text(*(web3[lang]["intro"] for lang in LANGS)),
                      {"en": "web3-receipts.html", "ru": "web3-receipts.ru.html"}, level="beginner",
                      tags=["Ethereum", "receipt", "status", "квитанция", "транзакция"]))
+    offline_web3 = json.loads((root / "academy/web3-finality-lab.json").read_text(encoding="utf-8"))
+    rows.append(_row("practice", "web3-finality-lab", "blockchain",
+                     _text(*(offline_web3[lang]["title"] for lang in LANGS)),
+                     _text(*(offline_web3[lang]["intro"] for lang in LANGS)),
+                     {"en": "web3-finality-lab.html", "ru": "web3-finality-lab.ru.html"},
+                     level="beginner", tags=["finality", "receipt", "reorg", "квитанции", "финальность"]))
     rows.extend(_editorial(root))
     order = ["practice", "course", "video", "roadmap", "guide", "reference", "conveyor", "skill"]
     rows.sort(key=lambda r: (order.index(r["kind"]), r["id"]))

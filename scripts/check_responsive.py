@@ -183,6 +183,7 @@ def main() -> None:
                         archive = {
                             "academy/qa-capstone.ru.html": "qa-capstone-v1.zip",
                             "academy/ml-evaluation-lab.ru.html": "ml-evaluation-v1.zip",
+                            "academy/web3-finality-lab.ru.html": "web3-finality-v1.zip",
                         }.get(path)
                         if archive and width == 390:
                             expect(page.locator("html")).to_have_attribute("lang", "ru")
