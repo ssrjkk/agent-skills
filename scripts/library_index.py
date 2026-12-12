@@ -124,6 +124,10 @@ def collect(root: Path, output: Path, skills: list[dict], tracks: list[dict],
     rows.append(_row("course", "qa-path", "qa", _text(*(path[lang]["title"] for lang in LANGS)),
                      _text(*(path[lang]["intro"] for lang in LANGS)), {"en": "qa-path.html", "ru": "qa-path.ru.html"},
                      level="beginner", tags=["qa", "test design", "regression", "тест-дизайн"]))
+    ml = json.loads((root / "academy/ml-eval.json").read_text(encoding="utf-8"))
+    rows.append(_row("practice", "ml-eval", "ai", _text(*(ml[lang]["title"] for lang in LANGS)),
+                     _text(*(ml[lang]["intro"] for lang in LANGS)), {"en": "ml-eval.html", "ru": "ml-eval.ru.html"},
+                     level="beginner", tags=["MAE", "evaluation", "regression", "ошибка", "оценка моделей"]))
     rows.extend(_editorial(root))
     order = ["practice", "course", "video", "roadmap", "guide", "reference", "conveyor", "skill"]
     rows.sort(key=lambda r: (order.index(r["kind"]), r["id"]))

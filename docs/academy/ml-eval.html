@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-fixed-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare two models on the same held-out orders. Compute their mean absolute error before making a recommendation.">
+  <meta name="theme-color" content="#080b10">
+  <title>Which forecast would you ship? · Agent Skills Academy</title>
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/academy/ml-eval.html">
+  <link rel="alternate" hreflang="en" href="https://ssrjkk.github.io/agent-skills/academy/ml-eval.html">
+  <link rel="alternate" hreflang="ru" href="https://ssrjkk.github.io/agent-skills/academy/ml-eval.ru.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="academy.css">
+  <script src="../site.js" defer></script>
+  <script src="ml-eval.js" defer></script>
+</head>
+<body class="ac-body">
+  <a class="skip-link" href="#qa-main">Which forecast would you ship?</a>
+  <header class="ac-mast">
+    <a class="ac-brand" href="index.html">
+      <svg aria-hidden="true" viewBox="0 0 32 32" width="30" height="30" fill="none">
+        <path d="M6 10l10 4 10-4M6 16l10 4 10-4M6 22l10 4 10-4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span>Agent Skills <strong>Academy</strong></span>
+    </a>
+    <nav aria-label="Academy navigation">
+      <a href="library.html">Library</a>
+      <a href="index.html#atlas">Skill map</a>
+      <a href="qa-path.html">QA practice</a>
+      <a href="ml-eval.ru.html" hreflang="ru" lang="ru" aria-label="Open Russian version">RU</a>
+    </nav>
+  </header>
+  <main class="ac-shell" id="qa-main">
+    <header class="ac-hero">
+      <p class="ac-kicker">AI / ML · PRACTICE 01</p>
+      <h1>Which forecast would you ship?</h1>
+      <p class="ac-lede">Compare two models on the same held-out orders. Compute their mean absolute error before making a recommendation.</p>
+    </header>
+    <section class="ac-workbench" aria-labelledby="ml-data">
+      <aside class="ac-sidebar">
+        <p>Subtract the actual count from the prediction, take the absolute value, then average over the three days. Lower MAE is better on this set.</p>
+        <p>These three days are an example, not proof that the winner generalizes. Check on more unseen data before shipping.</p>
+        <p><a href="index.html#atlas-ai">← Back to the skill map</a></p>
+        <p><a href="../roadmaps/ai.html">AI / ML roadmap →</a></p>
+        <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/loss?hl=en">Read about loss and MAE ↗</a>
+      </aside>
+      <div class="ac-case">
+        <table class="ml-data"><caption id="ml-data">Synthetic data · orders per day · no model runs or uploads</caption>
+          <thead><tr><th scope="col">Day</th><th scope="col">Actual</th><th scope="col">Model A</th><th scope="col">Model B</th></tr></thead><tbody><tr><th scope="row">1</th><td>10</td><td>9</td><td>12</td></tr><tr><th scope="row">2</th><td>20</td><td>22</td><td>17</td></tr><tr><th scope="row">3</th><td>30</td><td>30</td><td>34</td></tr></tbody>
+        </table>
+        <form hidden class="ml-form" data-ml-exercise data-a="1" data-b="3" data-winner="a" data-messages="{&quot;missing&quot;: &quot;Enter both MAEs as whole numbers and choose a model.&quot;, &quot;calculation&quot;: &quot;Recheck the MAE calculations. Negative and positive errors don&#x27;t cancel: take the absolute value first.&quot;, &quot;selection&quot;: &quot;Both MAEs are right. Choose the model with the smaller error.&quot;, &quot;correct&quot;: &quot;Correct. On these three days the chosen model has the lower error.&quot;}">
+          <p id="ml-format">Enter both answers as whole numbers, in orders per day.</p>
+          <div class="ml-inputs">
+            <label>MAE for model A<input name="mae-a" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="ml-format"></label>
+            <label>MAE for model B<input name="mae-b" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="ml-format"></label>
+          </div>
+          <fieldset><legend>Which model has the lower MAE?</legend>
+            <label class="ac-choice"><input type="radio" name="model" value="a"> Model A</label>
+            <label class="ac-choice"><input type="radio" name="model" value="b"> Model B</label>
+          </fieldset>
+          <button type="submit" class="ac-button">Check my answer</button>
+          <p data-ml-result role="status"></p>
+        </form>
+        <details data-ml-solution>
+          <summary>Worked solution</summary>
+          <ul><li>MAE for model A: (1 + 2 + 0) ÷ 3 = 1</li><li>MAE for model B: (2 + 3 + 4) ÷ 3 = 3</li></ul>
+          <p>These three days are an example, not proof that the winner generalizes. Check on more unseen data before shipping.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

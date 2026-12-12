@@ -7,6 +7,7 @@ from html import escape
 from pathlib import Path
 
 from scripts.academy_atlas import atlas_html, read_atlas, shell_header
+from scripts.academy_ml import build_ml_practice
 from scripts.academy_qa_path import build_qa_path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -220,4 +221,5 @@ def build_academy(output: Path, source: Path = ROOT) -> bool:
         filename = "index.html" if lang == "en" else "index.ru.html"
         content = atlas_html(atlas, lang, course["id"], course["version"], api_id, api_version, third_key)
         (dest / filename).write_text(content, encoding="utf-8")
+    build_ml_practice(dest, source, atlas)
     return True

@@ -9,7 +9,7 @@ BASE = "https://ssrjkk.github.io/agent-skills/academy/"
 LANGUAGES = ("en", "ru")
 TRACKS = {
     "qa": ("practice", "qa-path{suffix}.html"),
-    "ai": ("roadmap", "../roadmaps/ai.html"),
+    "ai": ("practice", "ml-eval{suffix}.html"),
     "web3": ("roadmap", "../roadmaps/blockchain.html"),
     "devops": ("roadmap", "../roadmaps/devops.html"),
 }

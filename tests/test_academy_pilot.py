@@ -88,8 +88,8 @@ def test_atlas_routes_keep_roadmaps_distinct_from_interactive_practice(tmp_path)
     assert 'data-case-one="qa-checkout-01-v1"' in html
     assert 'data-case-two="qa-shipping-api-02-v1"' in html
     assert html.count("data-atlas-node=") == 4
-    assert html.count("Интерактивный пилот") == 2
-    assert html.count("Только роадмап") == 6
+    assert html.count("Интерактивный пилот") == 4
+    assert html.count("Только роадмап") == 4
     assert 'href="../roadmaps/blockchain.html"' in html
     assert 'href="qa-path.ru.html" data-atlas-start' in html
     assert 'href="index.ru.html#atlas"' in (dest / "qa-api.ru.html").read_text(encoding="utf-8")

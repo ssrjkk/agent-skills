@@ -24,6 +24,35 @@ def verify_academy_download(page, lang: str) -> None:
     assert f"| 3{separator}001 ₽ | 0 ₽ | 0 ₽ |" in report
 
 
+def verify_ml_practice(page) -> None:
+    form = page.locator("[data-ml-exercise]")
+    submit = form.locator('button[type="submit"]')
+    status = form.locator("[data-ml-result]")
+    solution = page.locator("[data-ml-solution]")
+    submit.click()
+    expect(status).to_have_attribute("data-state", "missing")
+    form.locator('input[value="b"]').check()
+    form.locator('input[name="mae-a"]').fill("1e0")
+    form.locator('input[name="mae-b"]').fill("3")
+    submit.click()
+    expect(status).to_have_attribute("data-state", "missing")
+    form.locator('input[name="mae-a"]').fill("2")
+    submit.click()
+    expect(status).to_have_attribute("data-state", "calculation")
+    form.locator('input[name="mae-a"]').fill("1")
+    submit.click()
+    expect(status).to_have_attribute("data-state", "selection")
+    expect(solution).to_be_hidden()
+    form.locator('input[value="a"]').check()
+    submit.click()
+    expect(status).to_have_attribute("data-state", "correct")
+    expect(solution).to_contain_text("(2 + 3 + 4) ÷ 3 = 3")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    form.locator('input[name="mae-b"]').fill("4")
+    expect(status).to_be_empty()
+    expect(solution).to_be_hidden()
+
+
 def main() -> None:
     docs = ROOT / "docs"
     pages = [str(page.relative_to(docs)).replace("\\", "/") for page in sorted(docs.rglob("*.html"))]
@@ -76,11 +105,13 @@ def main() -> None:
                             page.keyboard.press("Enter")
                             page.locator('[data-atlas-panel="ai"]').wait_for(state="visible")
                             page.locator('[data-atlas-panel="qa"]').wait_for(state="hidden")
-                            assert page.locator('[data-atlas-panel="ai"] a').get_attribute("href") == "../roadmaps/ai.html"
+                            assert page.locator('[data-atlas-panel="ai"] a').get_attribute("href") == "ml-eval.ru.html"
                             page.locator('[data-atlas-node="qa"]').click()
                             page.locator('[data-atlas-panel="qa"]').wait_for(state="visible")
                             assert page.locator('[data-atlas-panel="qa"] a').get_attribute("href") == "qa-path.ru.html"
                             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                        if path in ("academy/ml-eval.html", "academy/ml-eval.ru.html"):
+                            verify_ml_practice(page)
                         if path == "academy/qa-design.ru.html":
                             page.locator("button[type=submit]").click()
                             expect(page.locator("#design-status")).to_contain_text("ровно шесть")

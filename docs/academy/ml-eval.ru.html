@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru" data-fixed-lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Сравни две модели на одних и тех же данных, которых они не видели при обучении. Посчитай среднюю абсолютную ошибку и выбери модель.">
+  <meta name="theme-color" content="#080b10">
+  <title>Какой прогноз выбрать? · Agent Skills Academy</title>
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/academy/ml-eval.ru.html">
+  <link rel="alternate" hreflang="ru" href="https://ssrjkk.github.io/agent-skills/academy/ml-eval.ru.html">
+  <link rel="alternate" hreflang="en" href="https://ssrjkk.github.io/agent-skills/academy/ml-eval.html">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="academy.css">
+  <script src="../site.js" defer></script>
+  <script src="ml-eval.js" defer></script>
+</head>
+<body class="ac-body">
+  <a class="skip-link" href="#qa-main">Какой прогноз выбрать?</a>
+  <header class="ac-mast">
+    <a class="ac-brand" href="index.ru.html">
+      <svg aria-hidden="true" viewBox="0 0 32 32" width="30" height="30" fill="none">
+        <path d="M6 10l10 4 10-4M6 16l10 4 10-4M6 22l10 4 10-4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg><span>Agent Skills <strong>Academy</strong></span>
+    </a>
+    <nav aria-label="Навигация Academy">
+      <a href="library.ru.html">Библиотека</a>
+      <a href="index.ru.html#atlas">Карта навыков</a>
+      <a href="qa-path.ru.html">Практика QA</a>
+      <a href="ml-eval.html" hreflang="en" lang="en" aria-label="Открыть английскую версию">EN</a>
+    </nav>
+  </header>
+  <main class="ac-shell" id="qa-main">
+    <header class="ac-hero">
+      <p class="ac-kicker">AI / ML · ПРАКТИКА 01</p>
+      <h1>Какой прогноз выбрать?</h1>
+      <p class="ac-lede">Сравни две модели на одних и тех же данных, которых они не видели при обучении. Посчитай среднюю абсолютную ошибку и выбери модель.</p>
+    </header>
+    <section class="ac-workbench" aria-labelledby="ml-data">
+      <aside class="ac-sidebar">
+        <p>Из прогноза вычти фактическое число заказов, возьми модуль разницы и посчитай среднее за три дня. Чем меньше MAE, тем лучше прогноз на этой выборке.</p>
+        <p>Три дня показывают, как считать ошибку, но не доказывают, что модель лучше на других данных. Перед запуском проверь её на большей выборке, не использованной при обучении.</p>
+        <p><a href="index.ru.html#atlas-ai">← Вернуться к карте навыков</a></p>
+        <p><a href="../roadmaps/ai.html">Роадмап AI / ML →</a></p>
+        <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/loss?hl=ru">Что такое функция потерь и MAE ↗</a>
+      </aside>
+      <div class="ac-case">
+        <table class="ml-data"><caption id="ml-data">Вымышленные данные · заказов в день · без запуска моделей и загрузки данных</caption>
+          <thead><tr><th scope="col">День</th><th scope="col">Факт</th><th scope="col">Модель A</th><th scope="col">Модель B</th></tr></thead><tbody><tr><th scope="row">1</th><td>10</td><td>9</td><td>12</td></tr><tr><th scope="row">2</th><td>20</td><td>22</td><td>17</td></tr><tr><th scope="row">3</th><td>30</td><td>30</td><td>34</td></tr></tbody>
+        </table>
+        <form hidden class="ml-form" data-ml-exercise data-a="1" data-b="3" data-winner="a" data-messages="{&quot;missing&quot;: &quot;Введи оба значения MAE целыми числами и выбери модель.&quot;, &quot;calculation&quot;: &quot;Пересчитай MAE. Ошибки со знаком плюс и минус не взаимоуничтожаются: сначала возьми модуль каждой ошибки.&quot;, &quot;selection&quot;: &quot;Оба значения MAE верны. Теперь выбери модель с меньшей ошибкой.&quot;, &quot;correct&quot;: &quot;Верно. На этих трёх днях у выбранной модели ошибка меньше.&quot;}">
+          <p id="ml-format">Введи оба значения целыми числами, в заказах за день.</p>
+          <div class="ml-inputs">
+            <label>MAE модели A<input name="mae-a" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="ml-format"></label>
+            <label>MAE модели B<input name="mae-b" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="ml-format"></label>
+          </div>
+          <fieldset><legend>У какой модели MAE меньше?</legend>
+            <label class="ac-choice"><input type="radio" name="model" value="a"> Модель A</label>
+            <label class="ac-choice"><input type="radio" name="model" value="b"> Модель B</label>
+          </fieldset>
+          <button type="submit" class="ac-button">Проверить ответ</button>
+          <p data-ml-result role="status"></p>
+        </form>
+        <details data-ml-solution>
+          <summary>Разбор решения</summary>
+          <ul><li>MAE модели A: (1 + 2 + 0) ÷ 3 = 1</li><li>MAE модели B: (2 + 3 + 4) ÷ 3 = 3</li></ul>
+          <p>Три дня показывают, как считать ошибку, но не доказывают, что модель лучше на других данных. Перед запуском проверь её на большей выборке, не использованной при обучении.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
