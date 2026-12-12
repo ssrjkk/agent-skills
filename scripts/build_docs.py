@@ -2588,9 +2588,10 @@ def build_seo_files(output_dir: Path, catalog_path: Path) -> None:
     lines.append(f"  <url><loc>{BASE}guides.html</loc><priority>0.8</priority></url>")
     for g in load_guides():
         lines.append(f"  <url><loc>{BASE}guides/{esc(g['slug'])}.html</loc></url>")
-    for name in ("index.html", "index.ru.html", "qa.html", "qa.ru.html", "qa-api.html", "qa-api.ru.html", "library.html", "library.ru.html"):
-        if (output_dir / "academy" / name).is_file():
-            lines.append(f"  <url><loc>{BASE}academy/{name}</loc></url>")
+    for slug in ("index", "qa", "qa-api", "qa-design", "qa-path", "library"):
+        for name in (f"{slug}.html", f"{slug}.ru.html"):
+            if (output_dir / "academy" / name).is_file():
+                lines.append(f"  <url><loc>{BASE}academy/{name}</loc></url>")
     lines.append("</urlset>")
     (output_dir / "sitemap.xml").write_text("\n".join(lines), encoding="utf-8")
     print(f"robots.txt and sitemap.xml written to {output_dir}")

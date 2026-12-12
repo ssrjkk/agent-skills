@@ -8,7 +8,7 @@ from pathlib import Path
 BASE = "https://ssrjkk.github.io/agent-skills/academy/"
 LANGUAGES = ("en", "ru")
 TRACKS = {
-    "qa": ("practice", "qa{suffix}.html"),
+    "qa": ("practice", "qa-path{suffix}.html"),
     "ai": ("roadmap", "../roadmaps/ai.html"),
     "web3": ("roadmap", "../roadmaps/blockchain.html"),
     "devops": ("roadmap", "../roadmaps/devops.html"),
@@ -50,7 +50,7 @@ def shell_header(atlas: dict, lang: str, slug: str) -> str:
     alt = "en" if lang == "ru" else "ru"
     other = suffix(alt)
     current = ' aria-current="page"' if slug == "index" else ""
-    in_qa = ' aria-current="location"' if slug in {"qa", "qa-api"} else ""
+    in_qa = ' aria-current="location"' if slug in {"qa", "qa-api", "qa-design", "qa-path"} else ""
     in_library = ' aria-current="page"' if slug == "library" else ""
     return f"""<header class="ac-mast">
     <a class="ac-brand" href="index{tail}.html"{current}>
@@ -61,13 +61,13 @@ def shell_header(atlas: dict, lang: str, slug: str) -> str:
     <nav aria-label="{escape(d['nav_label'])}">
       <a href="library{tail}.html"{in_library}>{escape(d['library'])}</a>
       <a href="index{tail}.html#atlas">{escape(d['map'])}</a>
-      <a href="qa{tail}.html"{in_qa}>{escape(d['practice_nav'])}</a>
+      <a href="qa-path{tail}.html"{in_qa}>{escape(d['practice_nav'])}</a>
       <a href="{slug}{other}.html" hreflang="{alt}" lang="{alt}" aria-label="{escape(d['switch'])}">{alt.upper()}</a>
     </nav>
   </header>"""
 
 
-def atlas_html(atlas: dict, lang: str, case_id: str, version: int, api_id: str, api_version: int) -> str:
+def atlas_html(atlas: dict, lang: str, case_id: str, version: int, api_id: str, api_version: int, third_key: str) -> str:
     d = atlas[lang]
     tail = suffix(lang)
     alt = "en" if lang == "ru" else "ru"
@@ -113,16 +113,16 @@ def atlas_html(atlas: dict, lang: str, case_id: str, version: int, api_id: str, 
         <h1 id="atlas-title">{tr('title_line')}<br><span>{tr('title_accent')}</span></h1>
         <p class="atlas-lede">{tr('intro')}</p>
         <div class="atlas-actions">
-          <a class="ac-button" href="qa{tail}.html" data-atlas-start data-next="qa-api{tail}.html"
+          <a class="ac-button" href="qa-path{tail}.html" data-atlas-start data-first="qa{tail}.html" data-next="qa-api{tail}.html" data-third="qa-design{tail}.html"
              data-continue="{tr('continue')}" data-revisit="{tr('revisit')}">{tr('start')} →</a>
           <a href="#atlas">{tr('browse')} ↓</a>
         </div>
       </div>
       <section class="atlas-progress" aria-labelledby="atlas-progress-title"
-               data-case-one="{escape(case_id)}-v{version}" data-case-two="{escape(api_id)}-v{api_version}">
+               data-case-one="{escape(case_id)}-v{version}" data-case-two="{escape(api_id)}-v{api_version}" data-case-three="{escape(third_key)}">
         <h2 id="atlas-progress-title" class="ac-kicker">{tr('progress')}</h2>
-        <p><strong data-progress-count>0 / 2</strong> <span>{tr('checked')}</span></p>
-        <progress value="0" max="2" aria-labelledby="atlas-progress-title"></progress>
+        <p><strong data-progress-count>0 / 3</strong> <span>{tr('checked')}</span></p>
+        <progress value="0" max="3" aria-labelledby="atlas-progress-title"></progress>
         <small>{tr('local')}</small>
       </section>
     </section>

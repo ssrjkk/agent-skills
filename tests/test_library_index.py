@@ -44,7 +44,7 @@ def test_legacy_sources_keep_their_type_and_provenance(index_rows, tmp_path):
 def test_ui_shows_all_localized_filters_and_noscript_routes(index_rows):
     atlas = atlas_module.read_atlas(ROOT)
     tracks = docs_module.load_roadmap_tracks(ROOT)
-    for lang, link in (("en", "qa.html"), ("ru", "qa.ru.html")):
+    for lang, link in (("en", "qa-path.html"), ("ru", "qa-path.ru.html")):
         page = page_module.render(atlas, lang, tracks, index_rows)
         assert f'<html lang="{lang}" data-fixed-lang="{lang}">' in page
         assert 'id="lib-controls" hidden' in page

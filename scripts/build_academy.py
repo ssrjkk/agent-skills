@@ -7,6 +7,7 @@ from html import escape
 from pathlib import Path
 
 from scripts.academy_atlas import atlas_html, read_atlas, shell_header
+from scripts.academy_qa_path import build_qa_path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://ssrjkk.github.io/agent-skills/"
@@ -188,6 +189,7 @@ def build_api_practice(destination: Path, source: Path, course: dict, atlas: dic
         <p id="api-status" role="status" aria-live="polite">{d['idle']}</p>
         <div id="api-results" class="ac-api-results"></div>
         <pre><code>assert response["shipping_rub"] == expected_rub</code></pre>
+        <p><a href="qa-design{suffix}.html">{'Следующая практика: тест-дизайн' if lang == 'ru' else 'Next practice: test design'} →</a></p>
         <a href="https://github.com/ssrjkk/qualix/blob/main/tests/conftest.py">{d['resource']} ↗</a>
       </div>
     </section>
@@ -213,8 +215,9 @@ def build_academy(output: Path, source: Path = ROOT) -> bool:
     for asset in ("academy.css", "academy.js", "academy-home.js"):
         shutil.copyfile(source / "assets" / asset, dest / asset)
     api_id, api_version = build_api_practice(dest, source, course, atlas)
+    third_key = build_qa_path(dest, source, atlas, f"{course['id']}-v{course['version']}", f"{api_id}-v{api_version}")
     for lang in LANGUAGES:
         filename = "index.html" if lang == "en" else "index.ru.html"
-        content = atlas_html(atlas, lang, course["id"], course["version"], api_id, api_version)
+        content = atlas_html(atlas, lang, course["id"], course["version"], api_id, api_version, third_key)
         (dest / filename).write_text(content, encoding="utf-8")
     return True

@@ -113,13 +113,17 @@ def collect(root: Path, output: Path, skills: list[dict], tracks: list[dict],
         rows.append(_row("conveyor", slug, "general", _text(c["name"], c.get("name_ru", "")),
                          _text(c["tagline"], c.get("tagline_ru", "")),
                          dict.fromkeys(langs, f"../conveyors/{slug}.html"), level="multi"))
-    for slug, file in (("qa", "qa.json"), ("qa-api", "qa-api.json")):
+    for slug, file in (("qa", "qa.json"), ("qa-api", "qa-api.json"), ("qa-design", "qa-design.json")):
         data = json.loads((root / "academy" / file).read_text(encoding="utf-8"))
         rows.append(_row("practice", slug, "qa",
                          _text(*(data[lang]["title"] for lang in LANGS)),
                          _text(*(data[lang]["intro"] for lang in LANGS)),
                          {"en": f"{slug}.html", "ru": f"{slug}.ru.html"},
                          level="beginner", tags=["testing", "checkout", "api", "доставка", "тестирование"]))
+    path = json.loads((root / "academy/qa-path.json").read_text(encoding="utf-8"))
+    rows.append(_row("course", "qa-path", "qa", _text(*(path[lang]["title"] for lang in LANGS)),
+                     _text(*(path[lang]["intro"] for lang in LANGS)), {"en": "qa-path.html", "ru": "qa-path.ru.html"},
+                     level="beginner", tags=["qa", "test design", "regression", "тест-дизайн"]))
     rows.extend(_editorial(root))
     order = ["practice", "course", "video", "roadmap", "guide", "reference", "conveyor", "skill"]
     rows.sort(key=lambda r: (order.index(r["kind"]), r["id"]))

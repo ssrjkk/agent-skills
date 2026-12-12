@@ -28,14 +28,15 @@
   if (!section || !start) return;
   try {
     const prefix = "agent-skills:academy:";
-    const first = window.localStorage.getItem(prefix + section.dataset.caseOne) === "verified";
-    const second = window.localStorage.getItem(prefix + section.dataset.caseTwo) === "verified";
-    const count = Number(first) + Number(second);
-    section.querySelector("[data-progress-count]").textContent = count + " / 2";
+    const completed = [section.dataset.caseOne, section.dataset.caseTwo, section.dataset.caseThree]
+      .map(key => window.localStorage.getItem(prefix + key) === "verified");
+    const count = completed.filter(Boolean).length;
+    section.querySelector("[data-progress-count]").textContent = count + " / " + completed.length;
     section.querySelector("progress").value = count;
-    if (first) {
-      start.href = start.dataset.next;
-      start.textContent = (second ? start.dataset.revisit : start.dataset.continue) + " →";
+    if (count) {
+      const next = completed.indexOf(false);
+      start.href = next < 0 ? start.dataset.third : [start.dataset.first, start.dataset.next, start.dataset.third][next];
+      start.textContent = (next < 0 ? start.dataset.revisit : start.dataset.continue) + " →";
     }
   } catch (_) { /* The start link and the map still work without storage. */ }
 }());

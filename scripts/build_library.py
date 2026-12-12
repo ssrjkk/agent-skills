@@ -88,7 +88,7 @@ def render(atlas: dict, lang: str, tracks: list[dict], rows: list[dict]) -> str:
         ("skills", "../index.html#catalog"),
         ("maps", "../roadmaps.html"),
         ("guides", "../guides.html"),
-        ("practice", f"qa{tail}.html"),
+        ("practice", f"qa-path{tail}.html"),
     ]
     fallback = "".join(f'<li><a href="{href}">{escape(d["categories"][key])} →</a></li>' for key, href in known_links)
     return f"""<!doctype html>

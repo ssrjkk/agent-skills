@@ -91,7 +91,7 @@ def test_atlas_routes_keep_roadmaps_distinct_from_interactive_practice(tmp_path)
     assert html.count("Интерактивный пилот") == 2
     assert html.count("Только роадмап") == 6
     assert 'href="../roadmaps/blockchain.html"' in html
-    assert 'href="qa.ru.html" data-atlas-start' in html
+    assert 'href="qa-path.ru.html" data-atlas-start' in html
     assert 'href="index.ru.html#atlas"' in (dest / "qa-api.ru.html").read_text(encoding="utf-8")
 
 
@@ -104,3 +104,40 @@ def test_atlas_rejects_an_unreviewed_route(tmp_path):
     (root / "atlas.json").write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(ValueError, match="unsupported Academy track"):
         atlas.read_atlas(tmp_path)
+
+
+def test_qa_route_links_all_three_versioned_practices(tmp_path):
+    module = load_script("build_academy.py")
+    assert module.build_academy(tmp_path, ROOT)
+    base = tmp_path / "academy"
+    for lang, extension in (("en", ""), ("ru", ".ru")):
+        route = (base / f"qa-path{extension}.html").read_text(encoding="utf-8")
+        assert f'<html lang="{lang}"' in route
+        for slug, key in (("qa", "qa-checkout-01-v1"), ("qa-api", "qa-shipping-api-02-v1"),
+                          ("qa-design", "qa-quantity-boundaries-03-v1")):
+            assert f'data-qa-unit="{key}"' in route
+            assert f'href="{slug}{extension}.html"' in route
+        exercise = (base / f"qa-design{extension}.html").read_text(encoding="utf-8")
+        assert 'data-minimum="1" data-discount-from="5" data-maximum="10"' in exercise
+        assert exercise.count("data-quantity=") == 9
+
+
+@pytest.mark.parametrize("problem", ["schema", "boundaries", "candidates", "translation"])
+def test_qa_design_refuses_invalid_fixtures(tmp_path, problem):
+    from tests.load_scripts import load_script as load
+
+    module = load("academy_qa_path.py")
+    raw = json.loads((ROOT / "academy" / "qa-design.json").read_text(encoding="utf-8"))
+    if problem == "schema":
+        raw["schema"] = 4
+    elif problem == "boundaries":
+        raw["rule"]["discount_from"] = 1
+    elif problem == "candidates":
+        raw["candidates"].remove(4)
+    else:
+        raw["ru"].pop("regular")
+    dest = tmp_path / "academy"
+    dest.mkdir()
+    (dest / "qa-design.json").write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(ValueError):
+        module.read_design(tmp_path)
