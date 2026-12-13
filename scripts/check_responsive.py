@@ -27,6 +27,100 @@ def verify_academy_download(page, lang: str) -> None:
     assert f"| 3{separator}001 ₽ | 0 ₽ | 0 ₽ |" in report
 
 
+def verify_qa_course(browser, base_url: str, lang: str) -> None:
+    tail = ".ru" if lang == "ru" else ""
+    context = browser.new_context(viewport={"width": 320 if lang == "ru" else 1440, "height": 900})
+    route = context.new_page()
+    practice = context.new_page()
+    address = f"{base_url}/academy/qa-path{tail}.html"
+    path = f"qa-path{tail}.html"
+    try:
+        assert route.goto(address).ok
+        if lang == "ru":
+            route.locator(".ac-theme-toggle").click()
+            expect(route.locator("html")).to_have_attribute("data-site-theme", "light")
+        errors = []
+        for page in (route, practice):
+            page.on("pageerror", lambda error: errors.append(str(error)))
+        meter = route.locator("progress")
+        count = route.locator("[data-qa-count]")
+        cta = route.locator("[data-qa-resume]")
+        expect(count).to_have_text("0 / 3")
+        expect(cta).to_have_attribute("href", f"qa{tail}.html")
+        assert route.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert practice.goto(address).ok
+        cta_on_practice = practice.locator("[data-qa-resume]")
+        cta_on_practice.focus()
+        practice.keyboard.press("Enter")
+        practice.locator('input[value="below"]').check()
+        practice.locator("button[type=submit]").click()
+        expect(practice.locator(".ac-download")).to_be_hidden()
+        expect(count).to_have_text("0 / 3")
+        practice.locator('input[value="boundary"]').check()
+        practice.locator("button[type=submit]").click()
+        verify_academy_download(practice, lang)
+        # No manual reload: the original tab receives the completion.
+        expect(count).to_have_text("1 / 3")
+        expect(cta).to_have_attribute("href", f"qa-api{tail}.html")
+        practice.locator(f'.ac-mast a[href="{path}"]').click()
+        practice.locator("[data-qa-resume]").click()
+        api_input = practice.locator("#api-expected")
+        api_input.fill("299")
+        practice.locator("button[type=submit]").click()
+        expect(practice.locator("#api-results section")).to_have_count(2)
+        expect(count).to_have_text("1 / 3")
+        api_input.fill("0")
+        practice.locator("button[type=submit]").click()
+        expect(count).to_have_text("2 / 3")
+        assert practice.locator('#api-results section').nth(0).locator('tr[data-passed="false"]').count() == 1
+        assert practice.locator('#api-results section').nth(1).locator('tr[data-passed="false"]').count() == 0
+        expect(cta).to_have_attribute("href", f"qa-design{tail}.html")
+        practice.locator(f'.ac-mast a[href="{path}"]').click()
+        practice.locator("[data-qa-resume]").click()
+        design = {0: "rejected", 1: "regular", 4: "regular", 5: "discount", 10: "discount", 11: "rejected"}
+        for quantity, outcome in design.items():
+            practice.locator(f'select[data-quantity="{quantity}"]').select_option(outcome)
+        practice.locator('select[data-quantity="4"]').select_option("discount")
+        practice.locator("button[type=submit]").click()
+        expect(practice.locator("[data-design-download]")).to_be_hidden()
+        expect(count).to_have_text("2 / 3")
+        practice.locator('select[data-quantity="4"]').select_option("regular")
+        practice.locator("button[type=submit]").click()
+        with practice.expect_download() as download:
+            practice.locator("[data-design-download]").click()
+        assert download.value.suggested_filename == "qa-quantity-boundaries-03-v1.md"
+        text = download.value.path().read_text(encoding="utf-8")
+        assert re.findall(r"(?m)^\| (\d+) \|", text) == list(map(str, design))
+        assert ("Заказ отклонён" if lang == "ru" else "Rejected") in text
+        expect(count).to_have_text("3 / 3")
+        assert meter.evaluate("el => el.value") == 3
+        expect(cta).to_have_attribute("href", f"qa-capstone{tail}.html")
+        language = "en" if lang == "ru" else "ru"
+        route.locator(f'a[hreflang="{language}"]').click()
+        expect(count).to_have_text("3 / 3")
+        assert route.locator("[data-unit-state].is-verified").count() == 3
+        # Leaving or restoring the page must not make the count depend on browser history.
+        practice.locator(f'.ac-mast a[href="{path}"]').click()
+        practice.evaluate("localStorage.removeItem('agent-skills:academy:qa-checkout-01-v1')")
+        expect(count).to_have_text("2 / 3")
+        expect(cta).to_have_attribute("href", "qa.html" if lang == "ru" else "qa.ru.html")
+        assert not errors, errors
+    finally:
+        context.close()
+
+    for javascript in (True, False):
+        limited = browser.new_page(java_script_enabled=javascript)
+        try:
+            if javascript:
+                limited.add_init_script("Object.defineProperty(window, 'localStorage', {get() {throw new Error('denied')}})")
+            assert limited.goto(address).ok
+            expect(limited.locator("[data-qa-meter]")).to_be_hidden()
+            expect(limited.locator("[data-qa-resume]")).to_have_attribute("href", f"qa{tail}.html")
+            expect(limited.locator("[data-qa-unavailable]" if javascript else "main noscript p")).to_be_visible()
+        finally:
+            limited.close()
+
+
 def verify_catalog_progressive_loading(browser, base_url: str) -> None:
     page = browser.new_page(locale="en-US", viewport={"width": 390, "height": 900})
     requests: list[str] = []
@@ -407,6 +501,7 @@ def main() -> None:
                 finally:
                     blocked.close()
                 for lang in ("en", "ru"):
+                    verify_qa_course(browser, f"http://127.0.0.1:{server.server_port}", lang)
                     portfolio = browser.new_page(viewport={"width": 390, "height": 900})
                     try:
                         verify_portfolio(portfolio, f"http://127.0.0.1:{server.server_port}", lang)

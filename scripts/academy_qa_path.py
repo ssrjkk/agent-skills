@@ -74,14 +74,20 @@ def render_path(atlas: dict, lang: str, route: dict, keys: tuple[str, ...]) -> s
         rows.append(f"""<li data-qa-unit="{escape(key)}">
           <span class="qa-unit-number">{number:02d}</span>
           <div><h2>{escape(values[0])}</h2><p>{escape(values[1])}</p>
-          <p class="qa-unit-state" data-unit-state>{d['baseline']}</p>
-          <a href="{lesson}{tail}.html">{d['open']} →</a></div></li>""")
+          <p class="qa-unit-state" data-unit-state hidden></p>
+          <a href="{lesson}{tail}.html" aria-label="{d['open']} {number}: {escape(values[0])}">{d['open']} {number} →</a></div></li>""")
     fragment = f"""
-    <section class="qa-route" data-qa-path data-verified="{d['verified']}" data-next="{d['next']}" data-repeat="{d['repeat']}">
+    <section class="qa-route" data-qa-path data-verified="{d['verified']}"
+             data-baseline="{d['baseline']}" data-next="{d['next']}" data-start="{d['start']}"
+             data-completed="{d['completed']}" data-capstone="qa-capstone{tail}.html">
       <div class="qa-route-overview">
         <h2 id="qa-route-progress">{d['progress']}</h2>
-        <p class="qa-count" data-qa-count>0 / 3</p>
-        <progress value="0" max="3" aria-labelledby="qa-route-progress"></progress>
+        <div data-qa-meter hidden>
+          <p class="qa-count" data-qa-count role="status"></p>
+          <progress value="0" max="{len(rows)}" aria-labelledby="qa-route-progress"></progress>
+        </div>
+        <p data-qa-unavailable hidden>{d['progress_unavailable']}</p>
+        <noscript><p>{d['noscript']}</p></noscript>
         <a class="ac-button" data-qa-resume href="qa{tail}.html">{d['start']} →</a>
       </div>
       <ol class="qa-units">{''.join(rows)}</ol>
@@ -133,7 +139,8 @@ def render_design(atlas: dict, lang: str, design: dict, key: str) -> str:
 def build_qa_path(destination: Path, source: Path, atlas: dict, first_key: str, second_key: str) -> str:
     path = json.loads((source / "academy/qa-path.json").read_text(encoding="utf-8"))
     if path["schema"] != 1 or path["en"].keys() != path["ru"].keys() or any(
-        len(path[lang]["units"]) != 3 or any(
+        any(not isinstance(value, str) or not value.strip() for key, value in path[lang].items() if key != "units")
+        or len(path[lang]["units"]) != 3 or any(
             not isinstance(row, list) or len(row) != 2 or not all(isinstance(x, str) and x.strip() for x in row)
             for row in path[lang]["units"]
         ) for lang in LANGUAGES

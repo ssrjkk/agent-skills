@@ -4,24 +4,51 @@
   if (!route) return;
   const steps = Array.from(route.querySelectorAll("[data-qa-unit]"));
   const keys = steps.map(step => "agent-skills:academy:" + step.dataset.qaUnit);
-  let checked;
-  try { checked = keys.map(key => window.localStorage.getItem(key) === "verified"); }
-  catch (_) { checked = keys.map(() => false); }
-
-  const count = checked.filter(Boolean).length;
-  route.querySelector("progress").value = count;
-  route.querySelector("[data-qa-count]").textContent = count + " / " + steps.length;
-  steps.forEach((step, index) => {
-    if (checked[index]) {
-      const badge = step.querySelector("[data-unit-state]");
-      badge.textContent = route.dataset.verified;
-      badge.classList.add("is-verified");
-    }
-  });
+  const badges = steps.map(step => step.querySelector("[data-unit-state]"));
+  const counter = route.querySelector("[data-qa-count]");
+  const meter = route.querySelector("[data-qa-meter]");
+  const progress = meter.querySelector("progress");
+  const unavailable = route.querySelector("[data-qa-unavailable]");
   const resume = route.querySelector("[data-qa-resume]");
-  if (count) {
-    const next = checked.indexOf(false);
-    resume.href = steps[next < 0 ? steps.length - 1 : next].querySelector("a").href;
-    resume.textContent = (next < 0 ? route.dataset.repeat : route.dataset.next) + " →";
+
+  function render() {
+    let checked;
+    try { checked = keys.map(key => window.localStorage.getItem(key) === "verified"); }
+    catch (_) { checked = null; }
+
+    meter.hidden = !checked;
+    unavailable.hidden = Boolean(checked);
+    badges.forEach((badge, index) => {
+      const verified = Boolean(checked && checked[index]);
+      badge.hidden = !checked;
+      badge.textContent = verified ? route.dataset.verified : route.dataset.baseline;
+      badge.classList.toggle("is-verified", verified);
+    });
+
+    let nextHref = steps[0].querySelector("a").getAttribute("href");
+    let nextLabel = route.dataset.start;
+    if (checked) {
+      const count = checked.filter(Boolean).length;
+      const label = count + " / " + steps.length;
+      if (counter.textContent !== label) counter.textContent = label;
+      progress.value = count;
+      if (count && count < steps.length) {
+        const next = checked.indexOf(false);
+        nextHref = steps[next].querySelector("a").getAttribute("href");
+        nextLabel = route.dataset.next + " " + (next + 1);
+      } else if (count === steps.length) {
+        nextHref = route.dataset.capstone;
+        nextLabel = route.dataset.completed;
+      }
+    }
+    resume.setAttribute("href", nextHref);
+    resume.textContent = nextLabel + " →";
   }
+
+  render();
+  window.addEventListener("pageshow", event => { if (event.persisted) render(); });
+  window.addEventListener("storage", event => {
+    if (event.key === null || keys.includes(event.key)) render();
+  });
+  window.addEventListener("academy:verified", render);
 }());

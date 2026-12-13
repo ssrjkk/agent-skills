@@ -19,6 +19,14 @@ SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 # Review inputs exclude generated pages and ZIPs. The assignment builders and
 # download tests independently verify that those artifacts match these sources.
+COURSE_SOURCES = {
+    "course:qa-path": (
+        "academy/qa-path.json", "scripts/academy_qa_path.py", "assets/qa-path.js",
+        "academy/qa.json", "academy/qa-api.json", "academy/qa-design.json", "scripts/build_academy.py",
+        "assets/academy.js", "assets/academy-api.js", "assets/qa-design.js",
+    ),
+}
+
 PRACTICE_SOURCES = {
     "practice:career-evidence": ("academy/career-evidence.json", "scripts/academy_career.py", "assets/academy-career.mjs"),
     "practice:web3-receipts": ("academy/web3-receipts.json", "scripts/academy_web3.py", "assets/web3-receipts.js"),
@@ -91,6 +99,8 @@ def _review_sources(key: str, row: dict) -> dict[str, Path]:
             if SLUG.fullmatch(category) and SLUG.fullmatch(slug):
                 base = Path(".claude/skills") / category / slug
                 return {lang: base / ("SKILL.md" if lang == "en" else "SKILL.ru.md") for lang in row["languages"]}
+        if row["kind"] == "course" and key in COURSE_SOURCES:
+            return {name: Path(name) for name in COURSE_SOURCES[key]}
         if row["kind"] == "practice" and key in PRACTICE_SOURCES:
             return {name: Path(name) for name in PRACTICE_SOURCES[key]}
     raise ValueError(f"Unsupported review target: {key}")

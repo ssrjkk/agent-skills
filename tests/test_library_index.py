@@ -214,3 +214,26 @@ def test_publisher_review_binds_catalog_claims_without_execution(index_rows, tmp
         assert entry["content"] == ("reviewed" if change == "same" else "stale")
         assert entry["run"] == "none"
         assert entry["effectiveness"] == "unmeasured"
+
+
+@pytest.mark.parametrize("edit_lesson", [False, True])
+def test_course_evidence_expires_if_a_linked_lesson_changes(index_rows, tmp_path, edit_lesson):
+    key = "course:qa-path"
+    row = next(item for item in index_rows if item["id"] == key)
+    record = json.loads((ROOT / "academy/reviews.json").read_text(encoding="utf-8"))["reviews"][key]
+    (tmp_path / "academy").mkdir()
+    (tmp_path / "academy/reviews.json").write_text(
+        json.dumps({"schema": 1, "reviews": {key: record}}), encoding="utf-8"
+    )
+    report = tmp_path / "docs/audit" / record["report"]
+    report.parent.mkdir(parents=True)
+    report.write_text("Evidence", encoding="utf-8")
+    for name in record["sha256"]:
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((ROOT / name).read_bytes() + (
+            b"\n// changed behavior\n" if edit_lesson and name == "assets/academy-api.js" else b""
+        ))
+    entry = page_module.compile_reviews(tmp_path, [row])["by_id"][key]
+    assert entry["content"] == ("stale" if edit_lesson else "reviewed")
+    assert entry["run"] == ("none" if edit_lesson else "fixtures")
