@@ -59,24 +59,24 @@
         </div>
         <h1 class="skill-page-title" lang="ru">Карта 06 (Расширенная): SRE, Highload и Platform Engineering</h1>
         <div class="skill-page-meta">
-          <span><span class="guide-words" data-i18n="words_n" data-n="401">~401 words</span></span>
+          <span><span class="guide-words" data-i18n="words_n" data-n="679">~679 words</span></span>
           <span><span data-i18n="src">Source:</span> <code>roadmaps/guides/06_SRE_and_Platform_Engineering_Map.md</code></span>
           <a href="https://github.com/ssrjkk/agent-skills/tree/main/roadmaps/guides/06_SRE_and_Platform_Engineering_Map.md" data-i18n="view_source">view source</a>
         </div>
       </header>
-      <div class="page-nav"><a class="page-nav-link" href="05_Observability_and_DevSecOps_Map.html" lang="ru" hreflang="ru">← Карта 05 (Расширенная): Observability и </a><a class="page-nav-link" href="07_Pet_Project_Blueprint.html" lang="ru" hreflang="ru">Практический план: Сквозной DevOps Пет-П →</a></div>
+      <div class="page-nav guide-page-nav"><a class="page-nav-link" href="05_Observability_and_DevSecOps_Map.html" lang="ru" hreflang="ru">← Карта 05 (Расширенная): Observability и DevSecOps</a><a class="page-nav-link" href="07_Pet_Project_Blueprint.html" lang="ru" hreflang="ru">Карта 07: DevOps-пет-проект с проверяемой поставкой →</a></div>
       <div class="skill-page-body guide-body" lang="ru">
         <h2>1. Практики Site Reliability Engineering (SRE)</h2>
 <ul class="task-list">
 <li class="task"><input type="checkbox" disabled> <strong>Управление надежностью:</strong></li>
 </ul>
 <ul>
-<li>Разделение понятий <strong>SLI</strong> (метрика качества: например, доля успешных запросов быстрее 200мс), <strong>SLO</strong> (целевой показатель: 99.9% за скользящий месяц) и <strong>SLA</strong> (бизнес-контракт с финансовыми штрафами за нарушение).</li>
-<li><strong>Error Budget (Бюджет ошибок):</strong> концепция баланса между скоростью выпуска новых фич и стабильностью системы. Настройка Multi-window, Multi-burn-rate алертов по скорости сжигания бюджета.</li>
+<li>Разделение понятий <strong>SLI</strong> (метрика качества: например, доля успешных запросов быстрее 200мс), <strong>SLO</strong> (целевой показатель: 99.9% за скользящий месяц) и <strong>SLA</strong> (соглашение с описанными последствиями нарушения; финансовые последствия не обязательны).</li>
+<li><strong>Error Budget (Бюджет ошибок):</strong> концепция баланса между скоростью выпуска новых фич и стабильностью системы. Выбор окон и порогов по допустимой скорости расходования бюджета; пороги зависят от цели и характера трафика.</li>
 <li class="task"><input type="checkbox" disabled> <strong>Культура инцидентов и устойчивость:</strong></li>
 <li>Организация дежурств (On-call rotations), написание исчерпывающих Runbooks и Playbooks.</li>
-<li>Проведение <strong>Blameless Postmortems</strong> (разбор полетов без поиска виновных, выявление корневых причин методом «5 почему» и постановка Action Items для предотвращения рецидивов).</li>
-<li><strong>Chaos Engineering:</strong> внедрение сбоев в тестовые и продакшн-окружения (Chaos Mesh, LitmusChaos) для проверки реакции системы на падение нод или сетевые задержки.</li>
+<li>Проведение <strong>Blameless Postmortems</strong> (разбор полетов без поиска виновных, анализ факторов по хронологии и проверяемые действия с владельцами и сроками. Не сводите сложный сбой к одной причине).</li>
+<li><strong>Chaos Engineering:</strong> для этой карты только локальные синтетические сценарии с гипотезой, критерием остановки и планом восстановления.</li>
 </ul>
 <h2>2. Platform Engineering и Self-Service IDP</h2>
 <ul class="task-list">
@@ -90,22 +90,61 @@
 </ul>
 <ul>
 <li>Высокая доступность и автомастер-фейловер: <strong>Patroni</strong> или оператор <strong>CloudNativePG</strong>.</li>
-<li>Пулинг соединений: <strong>PgBouncer</strong> (режимы session, transaction, statement pooling) для защиты базы от исчерпания памяти при скачках трафика.</li>
+<li>Пулинг соединений: <strong>PgBouncer</strong> (режимы session, transaction, statement pooling) для ограничения соединений с БД; задайте пределы очереди и проверьте совместимость с режимом.</li>
 <li>Резервное копирование и PITR (Point-in-Time Recovery) с помощью <strong>WAL-G</strong> или <code>pgBackRest</code> с обязательным регулярным тестированием восстановления.</li>
-<li>Тюнинг и диагностика: анализ медленных запросов (<code>pg_stat_statements</code>, <code>EXPLAIN (ANALYZE, BUFFERS)</code>), настройка параметров памяти (<code>shared_buffers</code>, <code>work_mem</code>, <code>effective_cache_size</code>) и параметров <code>autovacuum</code>.</li>
+<li>Тюнинг и диагностика: анализ медленных запросов (<code>pg_stat_statements</code>, <code>EXPLAIN (ANALYZE, BUFFERS)</code> на изолированных данных: ANALYZE выполняет запрос), настройка параметров памяти (<code>shared_buffers</code>, <code>work_mem</code>, <code>effective_cache_size</code>) и параметров <code>autovacuum</code>.</li>
 <li class="task"><input type="checkbox" disabled> <strong>Кэширование и Очереди сообщений:</strong></li>
 <li><strong>Redis / Valkey:</strong> стратегия репликации, персистентность (RDB vs AOF), обеспечение высокой доступности через Redis Sentinel и масштабирование через Redis Cluster.</li>
-<li><strong>Apache Kafka:</strong> устройство топиков, партиций, факторов репликации (ISR), управление consumer groups, мониторинг Consumer Lag, эксплуатация в Kubernetes через оператор <strong>Strimzi</strong>.</li>
-<li><strong>RabbitMQ:</strong> типы обмена (Exchanges), кворумные очереди (Quorum Queues), настройка Dead Letter Exchanges (DLX) для обработки упавших сообщений.</li>
+<li><strong>Apache Kafka:</strong> устройство топиков, партиций, фактора репликации и изменяемого множества реплик в синхронизации (ISR), управление consumer groups, мониторинг Consumer Lag, эксплуатация в Kubernetes через оператор <strong>Strimzi</strong>.</li>
+<li><strong>RabbitMQ:</strong> типы обмена (Exchanges), кворумные очереди (Quorum Queues), настройка Dead Letter Exchanges (DLX) для перенаправления сообщений при определённых событиях; DLX не гарантирует доставку или повторы сам по себе.</li>
 </ul>
 <h2>4. FinOps (Оптимизация затрат)</h2>
 <ul class="task-list">
 <li class="task"><input type="checkbox" disabled> Мониторинг утилизации ресурсов в Kubernetes через <strong>Kubecost</strong> или <strong>OpenCost</strong>.</li>
-<li class="task"><input type="checkbox" disabled> Использование Spot / Preemptible инстансов для снижения стоимости вычислений.</li>
+<li class="task"><input type="checkbox" disabled> Использование Spot / Preemptible инстансов для допускающих прерывание задач; сравните цену с затратами на перезапуск.</li>
 <li class="task"><input type="checkbox" disabled> Right-sizing процессорных и оперативных ресурсов подов на основе исторических данных (VPA в режиме рекомендаций).</li>
 </ul>
+<h2>Локальная приёмка: бюджет ошибок по двум окнам</h2>
+<p>Сохраните блок как <code>burn.py</code> и выполните <code>python burn.py</code> в пустой папке. SLO примера: 99,9% успешных учитываемых запросов. Входные значения вымышлены; порог 6 здесь только для упражнения. Короткое окно вложено в длинное: не складывайте их счётчики.</p>
+<p>&lt;!-- map06-burn --&gt;</p>
+<div class="codeblock"><pre class="code"><code>from fractions import Fraction
+
+BUDGET = Fraction(1, 1000)
+THRESHOLD = 6
+
+
+def burn(errors: int, total: int) -&gt; Fraction | None:
+    if not 0 &lt;= errors &lt;= total:
+        raise ValueError(&quot;invalid counts&quot;)
+    return Fraction(errors, total) / BUDGET if total else None
+
+
+def decision(short: tuple[int, int], long: tuple[int, int]) -&gt; str:
+    short_rate, long_rate = burn(*short), burn(*long)
+    if short_rate is None or long_rate is None:
+        return &quot;no data&quot;
+    if short_rate &gt;= THRESHOLD and long_rate &gt;= THRESHOLD:
+        return &quot;page&quot;
+    return &quot;watch&quot;
+
+
+assert burn(30, 5_000) == 6
+assert decision((30, 5_000), (600, 100_000)) == &quot;page&quot;
+assert decision((30, 5_000), (300, 100_000)) == &quot;watch&quot;
+assert decision((0, 0), (600, 100_000)) == &quot;no data&quot;
+print(&quot;Two-window decision OK&quot;)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Критерий: оба окна на пороге дают <code>page</code>, краткий всплеск не даёт <code>page</code>, отсутствие трафика не считается успешным SLI. В реальной системе отдельно выберите окно SLO и пороги, классифицируйте учитываемые запросы и тестируйте частоту алертов и доставку. Пример этого не измеряет и ничего не отправляет.</p>
+<h3>Источники</h3>
+<ul>
+<li><a href="https://sre.google/sre-book/service-level-objectives/" rel="noopener">Google SRE: SLI, SLO и SLA</a></li>
+<li><a href="https://sre.google/workbook/alerting-on-slos/" rel="noopener">Google SRE Workbook: alerting on SLOs</a></li>
+<li><a href="https://sre.google/sre-book/postmortem-culture/" rel="noopener">Google SRE: культура postmortem</a></li>
+<li><a href="https://www.pgbouncer.org/features.html" rel="noopener">PgBouncer: матрица режимов и совместимости</a></li>
+<li><a href="https://www.postgresql.org/docs/current/using-explain.html" rel="noopener">PostgreSQL: Using EXPLAIN</a></li>
+<li><a href="https://www.rabbitmq.com/docs/dlx" rel="noopener">RabbitMQ: Dead Letter Exchanges</a></li>
+</ul>
       </div>
-      <div class="page-nav"><a class="page-nav-link" href="05_Observability_and_DevSecOps_Map.html" lang="ru" hreflang="ru">← Карта 05 (Расширенная): Observability и </a><a class="page-nav-link" href="07_Pet_Project_Blueprint.html" lang="ru" hreflang="ru">Практический план: Сквозной DevOps Пет-П →</a></div>
+      <div class="page-nav guide-page-nav"><a class="page-nav-link" href="05_Observability_and_DevSecOps_Map.html" lang="ru" hreflang="ru">← Карта 05 (Расширенная): Observability и DevSecOps</a><a class="page-nav-link" href="07_Pet_Project_Blueprint.html" lang="ru" hreflang="ru">Карта 07: DevOps-пет-проект с проверяемой поставкой →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>

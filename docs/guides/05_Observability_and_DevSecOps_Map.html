@@ -59,12 +59,12 @@
         </div>
         <h1 class="skill-page-title" lang="ru">Карта 05 (Расширенная): Observability и DevSecOps</h1>
         <div class="skill-page-meta">
-          <span><span class="guide-words" data-i18n="words_n" data-n="445">~445 words</span></span>
+          <span><span class="guide-words" data-i18n="words_n" data-n="791">~791 words</span></span>
           <span><span data-i18n="src">Source:</span> <code>roadmaps/guides/05_Observability_and_DevSecOps_Map.md</code></span>
           <a href="https://github.com/ssrjkk/agent-skills/tree/main/roadmaps/guides/05_Observability_and_DevSecOps_Map.md" data-i18n="view_source">view source</a>
         </div>
       </header>
-      <div class="page-nav"><a class="page-nav-link" href="04_Kubernetes_and_Cloud_Map.html" lang="ru" hreflang="ru">← Карта 04 (Расширенная): Kubernetes и Обл</a><a class="page-nav-link" href="06_SRE_and_Platform_Engineering_Map.html" lang="ru" hreflang="ru">Карта 06 (Расширенная): SRE, Highload и  →</a></div>
+      <div class="page-nav guide-page-nav"><a class="page-nav-link" href="04_Kubernetes_and_Cloud_Map.html" lang="ru" hreflang="ru">← Карта 04 (Расширенная): Kubernetes и Облачная Архитектура</a><a class="page-nav-link" href="06_SRE_and_Platform_Engineering_Map.html" lang="ru" hreflang="ru">Карта 06 (Расширенная): SRE, Highload и Platform Engineering →</a></div>
       <div class="skill-page-body guide-body" lang="ru">
         <h2>1. Мониторинг и Сбор Метрик</h2>
 <ul class="task-list">
@@ -74,10 +74,10 @@
 <li><strong>Four Golden Signals</strong> (Задержка, Трафик, Ошибки, Насыщение).</li>
 <li><strong>RED</strong> (Rate, Errors, Duration — для микросервисов) и <strong>USE</strong> (Utilization, Saturation, Errors — для аппаратных ресурсов).</li>
 <li class="task"><input type="checkbox" disabled> <strong>Prometheus и VictoriaMetrics:</strong></li>
-<li>Архитектура сбора данных (Pull-модель), декларативный Service Discovery в Kubernetes через <code>ServiceMonitor</code> и <code>PodMonitor</code> (стек <code>kube-prometheus-stack</code>).</li>
+<li>Архитектура сбора данных (Pull-модель), <code>ServiceMonitor</code> и <code>PodMonitor</code> — CRD Prometheus Operator, а не встроенные ресурсы Prometheus/Kubernetes. Для VictoriaMetrics проверяйте поддержку собственных CRD или настройки совместимости.</li>
 <li>Типы метрик: <code>Counter</code> (счетчик), <code>Gauge</code> (текущее значение), <code>Histogram</code> (распределение по бакетам), <code>Summary</code>.</li>
-<li><strong>PromQL на практике:</strong> использование функций <code>rate()</code> и <code>irate()</code>, агрегации <code>sum by ()</code>, расчет перцентилей (p95, p99) через функцию <code>histogram_quantile()</code>.</li>
-<li>Масштабирование хранения метрик: <strong>VictoriaMetrics</strong> (Single/Cluster) или <strong>Thanos</strong> / <strong>Mimir</strong> для долгосрочного хранения и федерации.</li>
+<li><strong>PromQL на практике:</strong> вычисляйте <code>rate()</code> счётчиков до агрегации, чтобы видеть сбросы. Обычно используйте <code>rate</code> для алертов, <code>irate</code> для быстрых изменений на графике. Для классической гистограммы сохраняйте <code>le</code> при агрегации бакетов для <code>histogram_quantile()</code>; у native histogram другое выражение.</li>
+<li>Масштабирование хранения метрик: <strong>VictoriaMetrics</strong> (Single/Cluster) или <strong>Thanos</strong> / <strong>Mimir</strong> для долгосрочного хранения, в зависимости от схемы развёртывания; федерация и долговременное хранение не одно и то же.</li>
 <li class="task"><input type="checkbox" disabled> <strong>Визуализация и Уведомления:</strong></li>
 <li><strong>Grafana:</strong> проектирование дашбордов, использование переменных, смешанных источников данных, автоматический provisioning дашбордов через файлы конфигурации (As-Code).</li>
 <li><strong>Alertmanager:</strong> логика дедупликации, группировки, подавления алертов (<code>inhibit_rules</code>) и маршрутизации нотификаций в Telegram, Slack, PagerDuty. Борьба с Alert Fatigue.</li>
@@ -87,12 +87,12 @@
 <li class="task"><input type="checkbox" disabled> <strong>Логирование:</strong></li>
 </ul>
 <ul>
-<li>Требования к структурированным логам (формат JSON с обязательными полями <code>timestamp</code>, <code>level</code>, <code>trace_id</code>, <code>service</code>, <code>message</code>).</li>
-<li>Современный легковесный стек: <strong>Grafana Loki</strong> + агенты <strong>Vector</strong> / <strong>Fluent Bit</strong> (индексация только метаданных-лейблов, высокая скорость и низкое потребление RAM, язык запросов <strong>LogQL</strong>).</li>
+<li>Требования к структурированным логам (согласуйте версионируемую схему и стабильные имена полей. У лога вне трассы может не быть <code>trace_id</code>; не добавляйте поддельный ID. Не пишите секреты или сырые персональные данные).</li>
+<li>Современный легковесный стек: <strong>Grafana Loki</strong> + агенты <strong>Vector</strong> / <strong>Fluent Bit</strong> (индексирование меток вместо текста; не используйте <code>trace_id</code> или <code>request_id</code> как индексируемые метки. Ресурсы зависят от нагрузки, язык запросов <strong>LogQL</strong>).</li>
 <li>Полнотекстовый поиск под высокую нагрузку: стек <strong>OpenSearch</strong> / <strong>ELK</strong>.</li>
 <li class="task"><input type="checkbox" disabled> <strong>Распределенная трассировка (Distributed Tracing):</strong></li>
 <li>Стандарт <strong>OpenTelemetry (OTel):</strong> настройка OTel Collector, автоматическая и ручная инструментация кода приложений, передача контекста трассировки через HTTP-заголовки (W3C Trace Context).</li>
-<li>Бэкенды хранения и анализа трейсов: <strong>Grafana Tempo</strong> или <strong>Jaeger</strong>. Связывание метрик, логов и трейсов через сквозной <code>trace_id</code>.</li>
+<li>Бэкенды хранения и анализа трейсов: <strong>Grafana Tempo</strong> или <strong>Jaeger</strong>. Связывайте логи и трейсы по <code>trace_id</code>, а от метрики к отдельной трассе переходите через exemplar, если его поддерживает стек. Не добавляйте ID трассы как метку метрики.</li>
 </ul>
 <h2>3. DevSecOps и Управление Секретами</h2>
 <ul class="task-list">
@@ -104,16 +104,80 @@
 <li>Синхронизация секретов в Kubernetes: <strong>External Secrets Operator (ESO)</strong> или инструменты шифрования манифестов в репозитории (<strong>SOPS</strong> / <strong>Sealed Secrets</strong>).</li>
 <li class="task"><input type="checkbox" disabled> <strong>Безопасность цепочки поставок (Supply Chain Security):</strong></li>
 <li>Сканирование репозиториев на утечки паролей и ключей с помощью <strong>Gitleaks</strong> и <code>trufflehog</code>.</li>
-<li>Анализ контейнеров, файловой системы и IaC на уязвимости с помощью <strong>Trivy</strong> или <code>Grype</code>.</li>
-<li>Статический анализ кода (SAST) через <strong>SonarQube</strong>, управление зависимостями (Dependabot / Renovate), генерация <strong>SBOM</strong> (Software Bill of Materials) и цифровая подпись образов через <strong>Cosign</strong>.</li>
+<li>Анализ контейнеров, файловой системы и IaC на уязвимости с помощью <strong>Trivy</strong> (в том числе конфигурация IaC) или <strong>Grype</strong> для известных уязвимостей пакетов в образах, файловых системах и SBOM; это не равнозначные IaC-анализаторы.</li>
+<li>Статический анализ кода (SAST) через <strong>SonarQube</strong>, управление зависимостями (Dependabot / Renovate), генерация <strong>SBOM</strong> (Software Bill of Materials) и подпись образов через <strong>Cosign</strong> и проверка по нужной идентичности и digest; подпись сама по себе не гарантирует отсутствие уязвимостей.</li>
 <li class="task"><input type="checkbox" disabled> <strong>Безопасность кластера Kubernetes:</strong></li>
 <li>Настройка <strong>RBAC</strong> (Principle of Least Privilege: избегание использования <code>cluster-admin</code> для приложений).</li>
 <li>Применение <strong>Pod Security Standards</strong> (профили <code>Privileged</code>, <code>Baseline</code>, <code>Restricted</code>).</li>
 <li>Policy as Code: использование <strong>Kyverno</strong> или <strong>OPA Gatekeeper</strong> для автоматического отклонения манифестов (например, запрет образов с тегом <code>:latest</code>, проверка наличия лимитов ресурсов, запрет запуска от root).</li>
 <li>Runtime-безопасность: <strong>Falco</strong> или <strong>Tetragon</strong> для детекции подозрительной активности на основе eBPF.</li>
 </ul>
+<h2>Локальная приёмка: правило Prometheus без сервера</h2>
+<p>Сохраните фрагменты как <code>alerts.yml</code> и <code>alerts.test.yml</code> в пустой папке. Выполните <code>promtool check rules alerts.yml</code>, затем <code>promtool test rules alerts.test.yml</code>. Только вымышленные временные ряды, без сборщика, токенов или отправки уведомлений.</p>
+<p>&lt;!-- map05-rules --&gt;</p>
+<div class="codeblock"><pre class="code"><code>groups:
+  - name: synthetic-fixture
+    rules:
+      - alert: SyntheticErrorRatioHigh
+        expr: |
+          (
+            sum(rate(fixture_errors_total[3m]))
+            /
+            sum(rate(fixture_requests_total[3m]))
+          ) &gt; 0.1
+          and
+          sum(rate(fixture_requests_total[3m])) &gt; 0
+        for: 1m</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>&lt;!-- map05-tests --&gt;</p>
+<div class="codeblock"><pre class="code"><code>rule_files:
+  - alerts.yml
+evaluation_interval: 1m
+tests:
+  - name: errors above threshold fire
+    interval: 1m
+    input_series:
+      - series: fixture_requests_total
+        values: &quot;0+100x8&quot;
+      - series: fixture_errors_total
+        values: &quot;0+20x8&quot;
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: SyntheticErrorRatioHigh
+        exp_alerts: [{}]
+  - name: errors below threshold do not fire
+    interval: 1m
+    input_series:
+      - series: fixture_requests_total
+        values: &quot;0+100x8&quot;
+      - series: fixture_errors_total
+        values: &quot;0+5x8&quot;
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: SyntheticErrorRatioHigh
+        exp_alerts: []
+  - name: zero traffic does not fire threshold alert
+    interval: 1m
+    input_series:
+      - series: fixture_requests_total
+        values: &quot;0+0x8&quot;
+      - series: fixture_errors_total
+        values: &quot;0+0x8&quot;
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: SyntheticErrorRatioHigh
+        exp_alerts: []</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Критерий: всплеск ошибок активирует правило, низкая доля и нулевой трафик не активируют его. Нулевой или отсутствующий трафик не означает здоровье сервиса: наличие данных и доступность целей требуют отдельных сигналов. Этот прогон не проверяет Alertmanager, маршрутизацию и продуктивный pipeline.</p>
+<h3>Источники</h3>
+<ul>
+<li><a href="https://prometheus.io/docs/prometheus/latest/querying/functions/" rel="noopener">Prometheus: функции запросов, rate и irate</a></li>
+<li><a href="https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/" rel="noopener">Prometheus: unit-тестирование правил</a></li>
+<li><a href="https://prometheus-operator.dev/docs/developer/getting-started/" rel="noopener">Prometheus Operator: ServiceMonitor и PodMonitor</a></li>
+<li><a href="https://grafana.com/docs/loki/latest/get-started/labels/cardinality/" rel="noopener">Grafana Loki: кардинальность меток</a></li>
+<li><a href="https://opentelemetry.io/docs/specs/otel/logs/data-model/" rel="noopener">OpenTelemetry: модель данных логов</a></li>
+<li><a href="https://docs.sigstore.dev/cosign/verifying/verify/" rel="noopener">Sigstore: проверка подписей</a></li>
+</ul>
       </div>
-      <div class="page-nav"><a class="page-nav-link" href="04_Kubernetes_and_Cloud_Map.html" lang="ru" hreflang="ru">← Карта 04 (Расширенная): Kubernetes и Обл</a><a class="page-nav-link" href="06_SRE_and_Platform_Engineering_Map.html" lang="ru" hreflang="ru">Карта 06 (Расширенная): SRE, Highload и  →</a></div>
+      <div class="page-nav guide-page-nav"><a class="page-nav-link" href="04_Kubernetes_and_Cloud_Map.html" lang="ru" hreflang="ru">← Карта 04 (Расширенная): Kubernetes и Облачная Архитектура</a><a class="page-nav-link" href="06_SRE_and_Platform_Engineering_Map.html" lang="ru" hreflang="ru">Карта 06 (Расширенная): SRE, Highload и Platform Engineering →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>

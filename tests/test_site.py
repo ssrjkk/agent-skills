@@ -839,3 +839,17 @@ def test_secondary_skip_link_targets_the_current_page(tmp_path: Path) -> None:
         page = (docs / route).read_text(encoding="utf-8")
         assert 'class="skip-link" href="#main-content"' in page
         assert 'id="main-content" role="main" tabindex="-1"' in page
+
+
+def test_guide_navigation_shows_complete_descriptive_titles() -> None:
+    mod = _load_mod()
+    guides = mod.load_guides(ROOT)
+    for i, guide in enumerate(guides[:-1]):
+        following = guides[i + 1]
+        if len(following["title"]) > 40 and not following["slug"].casefold().startswith("resume"):
+            page = (ROOT / "docs/guides" / f"{guide['slug']}.html").read_text(encoding="utf-8")
+            full_title = mod.esc(following["title"])
+            assert f">{full_title} →</a>" in page
+            assert 'class="page-nav guide-page-nav"' in page
+            return
+    pytest.fail("Expected at least one neighboring guide title longer than 40 characters")

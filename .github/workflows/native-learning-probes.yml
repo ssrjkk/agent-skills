@@ -44,12 +44,14 @@ jobs:
       - run: bash .github/native-probes/mongo-loopback.sh "$GITHUB_WORKSPACE"
 
   swiftui-sdk:
-    name: SwiftUI iOS Simulator SDK compile (not a UI run)
+    name: SwiftUI compile and iOS Simulator interaction
     if: github.repository == 'ssrjkk/agent-skills'
     runs-on: macos-15
-    timeout-minutes: 8
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - run: bash .github/native-probes/swiftui-simulator-compile.sh "$GITHUB_WORKSPACE"
+      - name: Tap the exact bilingual counter examples in a disposable simulator
+        run: bash .github/native-probes/swiftui-counter-ui.sh "$GITHUB_WORKSPACE"

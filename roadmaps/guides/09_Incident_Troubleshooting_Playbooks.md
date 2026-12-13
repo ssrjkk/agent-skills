@@ -1,79 +1,62 @@
-# Карта 09: Боевые Плейбуки Разбора Инцидентов (Troubleshooting Runbooks)
+# Карта 09: Диагностика инцидентов без догадок
 
-Пошаговые инструкции: куда смотреть и что вводить в первые 5 минут аварии на продакшене.
+Сначала зафиксируйте время и масштаб, затронутую версию, один обезличенный ID запроса и изменение, совпавшее с началом сбоя. Не принимайте совпадение за причину. В действующей системе любые изменения, доступ к логам и дальнейший сбор выполняются только по правилам команды. Пример ниже полностью локальный и учебный.
 
----
+## 1. CrashLoopBackOff
 
-## Сценарий 1: Под в Kubernetes в статусе `CrashLoopBackOff`
-`CrashLoopBackOff` — это не сама ошибка, а цикл ожидания перед перезапуском падающего контейнера.
+Это повторные сбои с задержкой перед запуском контейнера, а не первопричина. Сопоставьте прежнее состояние контейнера, причину завершения и последние события. Если доступны, смотрите логи предыдущего контейнера, учитывая имя контейнера и возможное отсутствие сохранённых логов. Код 137 совместим с SIGKILL, но сам по себе не доказывает OOM; сверяйте `reason`, метрики памяти и события kubelet. Для кодов 126/127 сверяйте способ запуска, права и образ, а не угадывайте исправление.
 
-### Алгоритм диагностики:
-1. **Проверить код завершения (Exit Code) и причину остановки:**
-   ```bash
-   kubectl describe pod <pod-name> -n <namespace>
-   ```
-   Смотрим секцию `Last State: Terminated`:
-   - **`Exit Code: 1` / `2`** — ошибка внутри приложения (паника, невалидный конфиг, нет коннекта к БД при старте).
-   - **`Exit Code: 137`** — процесс убит по `SIGKILL` (`128 + 9`). Либо это `OOMKilled` (нехватило памяти), либо не прошла `livenessProbe`.
-   - **`Exit Code: 143`** — процесс штатно завершился по `SIGTERM` (`128 + 15`).
-   - **`Exit Code: 127` / `126`** — не найден бинарник в `ENTRYPOINT` или у него нет прав на исполнение (`chmod +x`).
-2. **Посмотреть логи предыдущего (упавшего) инстанса контейнера:**
-   ```bash
-   kubectl logs <pod-name> -n <namespace> --previous
-   ```
-3. **Если в логах пусто, а контейнер падает мгновенно:**
-   Запустить под с переопределением команды на `sleep 3600` или подключиться через `kubectl debug` и запустить бинарник руками внутри окружения.
+## 2. 502/504 на шлюзе
 
----
+По HTTP 502 означает некорректный ответ от upstream, 504 — что gateway вовремя не получил необходимого ответа. Привяжите код к журналу именно того шлюза, который его выдал, и определите фазу: DNS, connect/TLS, ожидание заголовков или ответ. Сверьте EndpointSlice, селекторы, порт назначения и состояние endpoints, если это Kubernetes.
 
-## Сценарий 2: Ошибки `502 Bad Gateway` / `504 Gateway Timeout` на Ingress / Nginx
-- **`502 Bad Gateway`** — балансировщик не смог установить соединение с бэкендом или соединение было грубо оборвано (`Connection reset by peer`).
-- **`504 Gateway Timeout`** — соединение установлено, но бэкенд не ответил за отведенный `proxy_read_timeout`.
+Если сигнал только во время выката, исследуйте таймлайн readiness, обновление endpoints и завершение запросов. Универсального `sleep 5` нет: план дренирования и время grace period зависят от приложения и контроллера. Не повышайте тайм-ауты до выяснения узкого места.
 
-### Алгоритм диагностики:
-1. **Проверить живы ли поды и есть ли они в Endpoints сервиса:**
-   ```bash
-   kubectl get endpoints <service-name> -n <namespace>
-   ```
-   Если список пустой — ни один под не прошел `readinessProbe` или не совпали лейблы в `selector` сервиса.
-2. **Проверить причину 502 во время раскатки релиза (Zero-Downtime проблема):**
-   Когда под удаляется, `kube-proxy` / Ingress Controller обновляет правила маршрутизации асинхронно (с задержкой 1–2 секунды). Если приложение завершается мгновенно при получении `SIGTERM`, летящие на него запросы получат 502.
-   - **Фикс:** добавить в манифест пода `lifecycle.preStop.exec.command: ["/bin/sh", "-c", "sleep 5"]`, чтобы под продолжал обслуживать трафик еще 5 секунд, пока балансировщики выводят его из ротации.
-3. **Для 504 ошибки:** проверить метрики БД (блокировки таблиц, долгие запросы в `pg_stat_activity`) или внешние API, от которых синхронно зависит эндпоинт.
+## 3. Подозрение на исчерпание conntrack
 
----
+Сверьте сообщение ядра и метрики `nf_conntrack_count` / `nf_conntrack_max` с моментом потери новых соединений. Рост счётчика без ошибок не доказывает исчерпания. Найдите, относится ли сигнал к тому же узлу или network namespace. Не меняйте системные лимиты и тайм-ауты по универсальному рецепту: сначала оцените память, типы соединений и обратимость изменения.
 
-## Сценарий 3: Потеря пакетов и таймауты на нагруженном Linux-узле (`nf_conntrack: table full`)
-При резком всплеске соединений (DDoS или тысячи короткоживущих коннектов без Keep-Alive) сервер перестает открывать новые соединения.
+## 4. ImagePullBackOff и Pending
 
-### Алгоритм диагностики:
-1. **Проверить системный лог ядра:**
-   ```bash
-   dmesg -T | tail -n 50
-   # Видим: nf_conntrack: table full, dropping packet
-   ```
-2. **Сравнить текущее число записей с лимитом:**
-   ```bash
-   sysctl net.netfilter.nf_conntrack_count
-   sysctl net.netfilter.nf_conntrack_max
-   ```
-3. **Экстренное решение (на лету):**
-   Увеличить размер таблицы и уменьшить таймаут хранения закрытых соединений:
-   ```bash
-   sysctl -w net.netfilter.nf_conntrack_max=524288
-   sysctl -w net.netfilter.nf_conntrack_tcp_timeout_time_wait=30
-   ```
-4. **Долгосрочное решение:** включить `HTTP Keep-Alive` между балансировщиком и апстримами, использовать пулы соединений, перевести кластер на CNI Cilium в режиме eBPF host-routing.
+ImagePullBackOff означает повторяющийся сбой загрузки образа. Проверьте конкретное событие: название, digest или тег, доступ, registry и лимиты. Не выводите учётные данные. Pending не обязательно проблема scheduler: проверьте событие на недостаток ресурсов, несовместимые taints, PVC или другие зависимости. Не добавляйте узлы и не меняйте политику размещения без подтверждения причины.
 
----
+## Практика: безопасная маршрутизация по вымышленным наблюдениям
 
-## Сценарий 4: Зависание деплоя на статусе `ImagePullBackOff` или `Pending`
-1. **Если под висит в `Pending`:**
-   ```bash
-   kubectl describe pod <pod-name>
-   ```
-   Смотрим `Events` от `default-scheduler`:
-   - `0/5 nodes are available: 3 Insufficient cpu, 2 node(s) had untolerated taint` — не хватает ресурсов на воркерах или не настроен автоскейлер узлов (Karpenter).
-   - `pod has unbound immediate PersistentVolumeClaims` — не создался диск (ошибка в CSI-драйвере или в указанной зоне доступности нет свободных томов).
-2. **Если под висит в `ImagePullBackOff`:**
-   - Опечатка в теге образа, отсутствует `imagePullSecrets` для приватного регистри, либо сработал Rate Limit на Docker Hub (нужно настроить Pull Through Cache в своем регистри).
+Сохраните `triage.py` и запустите `python3 triage.py`. Здесь нет команд к кластеру или узлу. Функция выбирает, что проверить первым, а не ставит диагноз.
+
+```python
+def next_check(signal: str, detail: str = "") -> str:
+    if signal == "CrashLoopBackOff":
+        return "compare_previous_log_and_termination"
+    if signal in {"502", "504"}:
+        return "match_gateway_log_and_upstream_phase"
+    if signal == "conntrack" and detail == "table full":
+        return "compare_counter_limit_and_node"
+    if signal == "ImagePullBackOff":
+        return "read_image_pull_event"
+    if signal == "Pending":
+        return "read_scheduler_and_volume_events"
+    return "collect_timestamp_and_scope"
+
+
+if __name__ == "__main__":
+    fixtures = [
+        ("CrashLoopBackOff", "137", "compare_previous_log_and_termination"),
+        ("502", "", "match_gateway_log_and_upstream_phase"),
+        ("504", "", "match_gateway_log_and_upstream_phase"),
+        ("conntrack", "table full", "compare_counter_limit_and_node"),
+        ("ImagePullBackOff", "", "read_image_pull_event"),
+        ("Pending", "", "read_scheduler_and_volume_events"),
+        ("conntrack", "high count", "collect_timestamp_and_scope"),
+        ("unknown", "", "collect_timestamp_and_scope"),
+    ]
+    for signal, detail, expected in fixtures:
+        actual = next_check(signal, detail)
+        if actual != expected:
+            raise AssertionError((signal, detail, actual, expected))
+    print(f"{len(fixtures)} synthetic triage cases OK")
+```
+
+Ожидайте `8 synthetic triage cases OK`. Уберите условие `detail == "table full"` и убедитесь, что случай с одним высоким счётчиком перестаёт проходить. Это контроль гипотез на синтетических строках, не прогон Kubernetes, Nginx или conntrack.
+
+[Kubernetes: Debug Pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/) · [Kubernetes: завершение Pod](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination) · [RFC 9110: 502](https://www.rfc-editor.org/rfc/rfc9110.html#name-502-bad-gateway) · [RFC 9110: 504](https://www.rfc-editor.org/rfc/rfc9110.html#name-504-gateway-timeout) · [Linux: параметры nf_conntrack](https://docs.kernel.org/networking/nf_conntrack-sysctl.html)

@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Карта 09: Боевые Плейбуки Разбора Инцидентов (Troubleshooting Runbooks) — IT Maps</title>
-  <meta name="description" content="Пошаговые инструкции: куда смотреть и что вводить в первые 5 минут аварии на продакшене.">
+  <title>Карта 09: Диагностика инцидентов без догадок — IT Maps</title>
+  <meta name="description" content="Сначала зафиксируйте время и масштаб, затронутую версию, один обезличенный ID запроса и изменение, совпавшее с началом сбоя. Не принимайте совпадение за прич…">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/guides/09_Incident_Troubleshooting_Playbooks.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Agent Skills Library">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
-  <meta property="og:title" content="Карта 09: Боевые Плейбуки Разбора Инцидентов (Troubleshooting Runbooks) — IT Maps">
-  <meta property="og:description" content="Пошаговые инструкции: куда смотреть и что вводить в первые 5 минут аварии на продакшене.">
+  <meta property="og:title" content="Карта 09: Диагностика инцидентов без догадок — IT Maps">
+  <meta property="og:description" content="Сначала зафиксируйте время и масштаб, затронутую версию, один обезличенный ID запроса и изменение, совпавшее с началом сбоя. Не принимайте совпадение за прич…">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/guides/09_Incident_Troubleshooting_Playbooks.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Карта 09: Боевые Плейбуки Разбора Инцидентов (Troubleshooting Runbooks) — IT Maps">
-  <meta name="twitter:description" content="Пошаговые инструкции: куда смотреть и что вводить в первые 5 минут аварии на продакшене.">
+  <meta name="twitter:title" content="Карта 09: Диагностика инцидентов без догадок — IT Maps">
+  <meta name="twitter:description" content="Сначала зафиксируйте время и масштаб, затронутую версию, один обезличенный ID запроса и изменение, совпавшее с началом сбоя. Не принимайте совпадение за прич…">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Карта 09: Боевые Плейбуки Разбора Инцидентов (Troubleshooting Runbooks)", "description": "Пошаговые инструкции: куда смотреть и что вводить в первые 5 минут аварии на продакшене.", "url": "https://ssrjkk.github.io/agent-skills/guides/09_Incident_Troubleshooting_Playbooks.html", "inLanguage": "ru", "isPartOf": {"name": "Agent Skills Library — IT Maps", "url": "https://ssrjkk.github.io/agent-skills/guides.html"}, "keywords": "DevOps, SRE, Platform Engineering, Kubernetes, roadmap"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Карта 09: Диагностика инцидентов без догадок", "description": "Сначала зафиксируйте время и масштаб, затронутую версию, один обезличенный ID запроса и изменение, совпавшее с началом сбоя. Не принимайте совпадение за прич…", "url": "https://ssrjkk.github.io/agent-skills/guides/09_Incident_Troubleshooting_Playbooks.html", "inLanguage": "ru", "isPartOf": {"name": "Agent Skills Library — IT Maps", "url": "https://ssrjkk.github.io/agent-skills/guides.html"}, "keywords": "DevOps, SRE, Platform Engineering, Kubernetes, roadmap"}</script>
 </head>
 <body data-theme="dark">
   <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
@@ -57,103 +57,61 @@
           <span class="domain-chip"><span lang="en" data-slang-body="en">Cloud-Native &amp; SRE · Maps 04–13</span><span lang="ru" data-slang-body="ru" hidden>Cloud-Native и SRE · мапы 04–13</span></span>
           <a class="rm-chip" href="../roadmaps/devops.html">devops track →</a><span class="rm-chip"><span lang="en" data-slang-body="en">Guide in Russian</span><span lang="ru" data-slang-body="ru" hidden>Гайд на русском</span></span>
         </div>
-        <h1 class="skill-page-title" lang="ru">Карта 09: Боевые Плейбуки Разбора Инцидентов (Troubleshooting Runbooks)</h1>
+        <h1 class="skill-page-title" lang="ru">Карта 09: Диагностика инцидентов без догадок</h1>
         <div class="skill-page-meta">
-          <span><span class="guide-words" data-i18n="words_n" data-n="577">~577 words</span></span>
+          <span><span class="guide-words" data-i18n="words_n" data-n="504">~504 words</span></span>
           <span><span data-i18n="src">Source:</span> <code>roadmaps/guides/09_Incident_Troubleshooting_Playbooks.md</code></span>
           <a href="https://github.com/ssrjkk/agent-skills/tree/main/roadmaps/guides/09_Incident_Troubleshooting_Playbooks.md" data-i18n="view_source">view source</a>
         </div>
       </header>
-      <div class="page-nav"><a class="page-nav-link" href="08_Interview_Prep_Q_and_A.html" lang="ru" hreflang="ru">← Карта 08: Вопросы и ответы с технических</a><a class="page-nav-link" href="10_Database_and_Stateful_Runbooks.html" lang="ru" hreflang="ru">Карта 10: Диагностика и восстановление P →</a></div>
+      <div class="page-nav guide-page-nav"><a class="page-nav-link" href="08_Interview_Prep_Q_and_A.html" lang="ru" hreflang="ru">← Карта 08: Вопросы DevOps / SRE и способы проверить ответ</a><a class="page-nav-link" href="10_Database_and_Stateful_Runbooks.html" lang="ru" hreflang="ru">Карта 10: Диагностика и восстановление PostgreSQL, Redis и Kafka →</a></div>
       <div class="skill-page-body guide-body" lang="ru">
-        <p>Пошаговые инструкции: куда смотреть и что вводить в первые 5 минут аварии на продакшене.</p>
-<hr>
-<h2>Сценарий 1: Под в Kubernetes в статусе <code>CrashLoopBackOff</code></h2>
-<p><code>CrashLoopBackOff</code> — это не сама ошибка, а цикл ожидания перед перезапуском падающего контейнера.</p>
-<h3>Алгоритм диагностики:</h3>
-<ol>
-<li><strong>Проверить код завершения (Exit Code) и причину остановки:</strong></li>
-</ol>
-<div class="codeblock"><pre class="code"><code>   kubectl describe pod &lt;pod-name&gt; -n &lt;namespace&gt;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<p>Смотрим секцию <code>Last State: Terminated</code>:</p>
-<ul>
-<li><strong>`Exit Code: 1` / `2`</strong> — ошибка внутри приложения (паника, невалидный конфиг, нет коннекта к БД при старте).</li>
-<li><strong>`Exit Code: 137`</strong> — процесс убит по <code>SIGKILL</code> (<code>128 + 9</code>). Либо это <code>OOMKilled</code> (нехватило памяти), либо не прошла <code>livenessProbe</code>.</li>
-<li><strong>`Exit Code: 143`</strong> — процесс штатно завершился по <code>SIGTERM</code> (<code>128 + 15</code>).</li>
-<li><strong>`Exit Code: 127` / `126`</strong> — не найден бинарник в <code>ENTRYPOINT</code> или у него нет прав на исполнение (<code>chmod +x</code>).</li>
-</ul>
-<ol>
-<li><strong>Посмотреть логи предыдущего (упавшего) инстанса контейнера:</strong></li>
-</ol>
-<div class="codeblock"><pre class="code"><code>   kubectl logs &lt;pod-name&gt; -n &lt;namespace&gt; --previous</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<ol>
-<li><strong>Если в логах пусто, а контейнер падает мгновенно:</strong></li>
-<p>Запустить под с переопределением команды на <code>sleep 3600</code> или подключиться через <code>kubectl debug</code> и запустить бинарник руками внутри окружения.</p>
-</ol>
-<hr>
-<h2>Сценарий 2: Ошибки <code>502 Bad Gateway</code> / <code>504 Gateway Timeout</code> на Ingress / Nginx</h2>
-<ul>
-<li><strong>`502 Bad Gateway`</strong> — балансировщик не смог установить соединение с бэкендом или соединение было грубо оборвано (<code>Connection reset by peer</code>).</li>
-<li><strong>`504 Gateway Timeout`</strong> — соединение установлено, но бэкенд не ответил за отведенный <code>proxy_read_timeout</code>.</li>
-</ul>
-<h3>Алгоритм диагностики:</h3>
-<ol>
-<li><strong>Проверить живы ли поды и есть ли они в Endpoints сервиса:</strong></li>
-</ol>
-<div class="codeblock"><pre class="code"><code>   kubectl get endpoints &lt;service-name&gt; -n &lt;namespace&gt;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<p>Если список пустой — ни один под не прошел <code>readinessProbe</code> или не совпали лейблы в <code>selector</code> сервиса.</p>
-<ol>
-<li><strong>Проверить причину 502 во время раскатки релиза (Zero-Downtime проблема):</strong></li>
-<p>Когда под удаляется, <code>kube-proxy</code> / Ingress Controller обновляет правила маршрутизации асинхронно (с задержкой 1–2 секунды). Если приложение завершается мгновенно при получении <code>SIGTERM</code>, летящие на него запросы получат 502.</p>
-</ol>
-<ul>
-<li><strong>Фикс:</strong> добавить в манифест пода <code>lifecycle.preStop.exec.command: [&quot;/bin/sh&quot;, &quot;-c&quot;, &quot;sleep 5&quot;]</code>, чтобы под продолжал обслуживать трафик еще 5 секунд, пока балансировщики выводят его из ротации.</li>
-</ul>
-<ol>
-<li><strong>Для 504 ошибки:</strong> проверить метрики БД (блокировки таблиц, долгие запросы в <code>pg_stat_activity</code>) или внешние API, от которых синхронно зависит эндпоинт.</li>
-</ol>
-<hr>
-<h2>Сценарий 3: Потеря пакетов и таймауты на нагруженном Linux-узле (<code>nf_conntrack: table full</code>)</h2>
-<p>При резком всплеске соединений (DDoS или тысячи короткоживущих коннектов без Keep-Alive) сервер перестает открывать новые соединения.</p>
-<h3>Алгоритм диагностики:</h3>
-<ol>
-<li><strong>Проверить системный лог ядра:</strong></li>
-</ol>
-<div class="codeblock"><pre class="code"><code>   dmesg -T | tail -n 50
-   # Видим: nf_conntrack: table full, dropping packet</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<ol>
-<li><strong>Сравнить текущее число записей с лимитом:</strong></li>
-</ol>
-<div class="codeblock"><pre class="code"><code>   sysctl net.netfilter.nf_conntrack_count
-   sysctl net.netfilter.nf_conntrack_max</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<ol>
-<li><strong>Экстренное решение (на лету):</strong></li>
-<p>Увеличить размер таблицы и уменьшить таймаут хранения закрытых соединений:</p>
-</ol>
-<div class="codeblock"><pre class="code"><code>   sysctl -w net.netfilter.nf_conntrack_max=524288
-   sysctl -w net.netfilter.nf_conntrack_tcp_timeout_time_wait=30</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<ol>
-<li><strong>Долгосрочное решение:</strong> включить <code>HTTP Keep-Alive</code> между балансировщиком и апстримами, использовать пулы соединений, перевести кластер на CNI Cilium в режиме eBPF host-routing.</li>
-</ol>
-<hr>
-<h2>Сценарий 4: Зависание деплоя на статусе <code>ImagePullBackOff</code> или <code>Pending</code></h2>
-<ol>
-<li><strong>Если под висит в `Pending`:</strong></li>
-</ol>
-<div class="codeblock"><pre class="code"><code>   kubectl describe pod &lt;pod-name&gt;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<p>Смотрим <code>Events</code> от <code>default-scheduler</code>:</p>
-<ul>
-<li><code>0/5 nodes are available: 3 Insufficient cpu, 2 node(s) had untolerated taint</code> — не хватает ресурсов на воркерах или не настроен автоскейлер узлов (Karpenter).</li>
-<li><code>pod has unbound immediate PersistentVolumeClaims</code> — не создался диск (ошибка в CSI-драйвере или в указанной зоне доступности нет свободных томов).</li>
-</ul>
-<ol>
-<li><strong>Если под висит в `ImagePullBackOff`:</strong></li>
-</ol>
-<ul>
-<li>Опечатка в теге образа, отсутствует <code>imagePullSecrets</code> для приватного регистри, либо сработал Rate Limit на Docker Hub (нужно настроить Pull Through Cache в своем регистри).</li>
-</ul>
+        <p>Сначала зафиксируйте время и масштаб, затронутую версию, один обезличенный ID запроса и изменение, совпавшее с началом сбоя. Не принимайте совпадение за причину. В действующей системе любые изменения, доступ к логам и дальнейший сбор выполняются только по правилам команды. Пример ниже полностью локальный и учебный.</p>
+<h2>1. CrashLoopBackOff</h2>
+<p>Это повторные сбои с задержкой перед запуском контейнера, а не первопричина. Сопоставьте прежнее состояние контейнера, причину завершения и последние события. Если доступны, смотрите логи предыдущего контейнера, учитывая имя контейнера и возможное отсутствие сохранённых логов. Код 137 совместим с SIGKILL, но сам по себе не доказывает OOM; сверяйте <code>reason</code>, метрики памяти и события kubelet. Для кодов 126/127 сверяйте способ запуска, права и образ, а не угадывайте исправление.</p>
+<h2>2. 502/504 на шлюзе</h2>
+<p>По HTTP 502 означает некорректный ответ от upstream, 504 — что gateway вовремя не получил необходимого ответа. Привяжите код к журналу именно того шлюза, который его выдал, и определите фазу: DNS, connect/TLS, ожидание заголовков или ответ. Сверьте EndpointSlice, селекторы, порт назначения и состояние endpoints, если это Kubernetes.</p>
+<p>Если сигнал только во время выката, исследуйте таймлайн readiness, обновление endpoints и завершение запросов. Универсального <code>sleep 5</code> нет: план дренирования и время grace period зависят от приложения и контроллера. Не повышайте тайм-ауты до выяснения узкого места.</p>
+<h2>3. Подозрение на исчерпание conntrack</h2>
+<p>Сверьте сообщение ядра и метрики <code>nf_conntrack_count</code> / <code>nf_conntrack_max</code> с моментом потери новых соединений. Рост счётчика без ошибок не доказывает исчерпания. Найдите, относится ли сигнал к тому же узлу или network namespace. Не меняйте системные лимиты и тайм-ауты по универсальному рецепту: сначала оцените память, типы соединений и обратимость изменения.</p>
+<h2>4. ImagePullBackOff и Pending</h2>
+<p>ImagePullBackOff означает повторяющийся сбой загрузки образа. Проверьте конкретное событие: название, digest или тег, доступ, registry и лимиты. Не выводите учётные данные. Pending не обязательно проблема scheduler: проверьте событие на недостаток ресурсов, несовместимые taints, PVC или другие зависимости. Не добавляйте узлы и не меняйте политику размещения без подтверждения причины.</p>
+<h2>Практика: безопасная маршрутизация по вымышленным наблюдениям</h2>
+<p>Сохраните <code>triage.py</code> и запустите <code>python3 triage.py</code>. Здесь нет команд к кластеру или узлу. Функция выбирает, что проверить первым, а не ставит диагноз.</p>
+<div class="codeblock"><pre class="code"><code>def next_check(signal: str, detail: str = &quot;&quot;) -&gt; str:
+    if signal == &quot;CrashLoopBackOff&quot;:
+        return &quot;compare_previous_log_and_termination&quot;
+    if signal in {&quot;502&quot;, &quot;504&quot;}:
+        return &quot;match_gateway_log_and_upstream_phase&quot;
+    if signal == &quot;conntrack&quot; and detail == &quot;table full&quot;:
+        return &quot;compare_counter_limit_and_node&quot;
+    if signal == &quot;ImagePullBackOff&quot;:
+        return &quot;read_image_pull_event&quot;
+    if signal == &quot;Pending&quot;:
+        return &quot;read_scheduler_and_volume_events&quot;
+    return &quot;collect_timestamp_and_scope&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    fixtures = [
+        (&quot;CrashLoopBackOff&quot;, &quot;137&quot;, &quot;compare_previous_log_and_termination&quot;),
+        (&quot;502&quot;, &quot;&quot;, &quot;match_gateway_log_and_upstream_phase&quot;),
+        (&quot;504&quot;, &quot;&quot;, &quot;match_gateway_log_and_upstream_phase&quot;),
+        (&quot;conntrack&quot;, &quot;table full&quot;, &quot;compare_counter_limit_and_node&quot;),
+        (&quot;ImagePullBackOff&quot;, &quot;&quot;, &quot;read_image_pull_event&quot;),
+        (&quot;Pending&quot;, &quot;&quot;, &quot;read_scheduler_and_volume_events&quot;),
+        (&quot;conntrack&quot;, &quot;high count&quot;, &quot;collect_timestamp_and_scope&quot;),
+        (&quot;unknown&quot;, &quot;&quot;, &quot;collect_timestamp_and_scope&quot;),
+    ]
+    for signal, detail, expected in fixtures:
+        actual = next_check(signal, detail)
+        if actual != expected:
+            raise AssertionError((signal, detail, actual, expected))
+    print(f&quot;{len(fixtures)} synthetic triage cases OK&quot;)</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Ожидайте <code>8 synthetic triage cases OK</code>. Уберите условие <code>detail == &quot;table full&quot;</code> и убедитесь, что случай с одним высоким счётчиком перестаёт проходить. Это контроль гипотез на синтетических строках, не прогон Kubernetes, Nginx или conntrack.</p>
+<p><a href="https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/" rel="noopener">Kubernetes: Debug Pods</a> · <a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination" rel="noopener">Kubernetes: завершение Pod</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-502-bad-gateway" rel="noopener">RFC 9110: 502</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-504-gateway-timeout" rel="noopener">RFC 9110: 504</a> · <a href="https://docs.kernel.org/networking/nf_conntrack-sysctl.html" rel="noopener">Linux: параметры nf_conntrack</a></p>
       </div>
-      <div class="page-nav"><a class="page-nav-link" href="08_Interview_Prep_Q_and_A.html" lang="ru" hreflang="ru">← Карта 08: Вопросы и ответы с технических</a><a class="page-nav-link" href="10_Database_and_Stateful_Runbooks.html" lang="ru" hreflang="ru">Карта 10: Диагностика и восстановление P →</a></div>
+      <div class="page-nav guide-page-nav"><a class="page-nav-link" href="08_Interview_Prep_Q_and_A.html" lang="ru" hreflang="ru">← Карта 08: Вопросы DevOps / SRE и способы проверить ответ</a><a class="page-nav-link" href="10_Database_and_Stateful_Runbooks.html" lang="ru" hreflang="ru">Карта 10: Диагностика и восстановление PostgreSQL, Redis и Kafka →</a></div>
     </article>
   </div>
   <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>

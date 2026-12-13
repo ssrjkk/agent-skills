@@ -1953,6 +1953,8 @@ footer a:hover{text-decoration:underline}
 .page-nav{display:flex;justify-content:space-between;gap:1rem;margin:1.2rem 0}
 .page-nav-link{color:var(--accent);text-decoration:none;font-size:.82rem}
 .page-nav-link:hover{text-decoration:underline}
+.guide-page-nav .page-nav-link{min-width:0;overflow-wrap:anywhere}
+.guide-page-nav > a:last-child{text-align:right}
 .skill-page-body{font-family:var(--reading);line-height:1.65;overflow-wrap:anywhere}
 .skill-page-body code,.skill-page-body pre,.skill-page-body kbd{font-family:var(--mono)}
 .skill-page-body h1{font-size:1.4rem;margin:1.4rem 0 .6rem}
@@ -2652,12 +2654,12 @@ def build_guides(output_dir: Path, source_dir: Path | None = None) -> int:
         portfolio = g["slug"].casefold().startswith("resume")
         if not portfolio and next_g and next_g["slug"].casefold().startswith("resume"):
             next_g = None
-        nav = '<div class="page-nav">'
+        nav = '<div class="page-nav guide-page-nav">'
         for neighbor, prefix, suffix in ((prev_g, "← ", ""), (next_g, "", " →")):
             if neighbor:
                 lang_attrs = "" if portfolio else f' lang="{neighbor["language"]}" hreflang="{neighbor["language"]}"'
                 nav += (f'<a class="page-nav-link" href="{esc(neighbor["slug"])}.html"{lang_attrs}>'
-                        f'{prefix}{esc(neighbor["title"][:40])}{suffix}</a>')
+                        f'{prefix}{esc(neighbor["title"])}{suffix}</a>')
             else:
                 nav += "<span></span>"
         nav += "</div>"
