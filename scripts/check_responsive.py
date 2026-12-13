@@ -143,6 +143,49 @@ def verify_ai_roadmap(browser, base_url: str) -> None:
             page.close()
 
 
+def verify_guide_localization(browser, base_url: str) -> None:
+    guide = "10_Database_and_Stateful_Runbooks"
+    for lang, width in (("en", 1440), ("ru", 320)):
+        page = browser.new_page(locale="ru-RU" if lang == "ru" else "en-US",
+                                viewport={"width": width, "height": 850})
+        try:
+            page.add_init_script("localStorage.setItem('skill-lang', 'en')")
+            assert page.goto(f"{base_url}/guides.html").ok
+            expect(page.locator("html")).to_have_attribute("lang", lang)
+            heading = page.locator("h1")
+            expect(heading).to_have_text("Библиотека мап" if lang == "ru" else "The Maps Library", use_inner_text=True)
+            link = page.locator(f'.guide-card[href="guides/{guide}.html"]')
+            expect(link).to_have_attribute("hreflang", "ru")
+            expect(link.locator(".guide-card-title")).to_have_attribute("lang", "ru")
+            assert page.locator('.guide-card[href*="Resume_Sergey"]').count() == 0
+            link.focus()
+            page.keyboard.press("Enter")
+            expect(page).to_have_url(f"{base_url}/guides/{guide}.html")
+            for i, chosen in enumerate((lang, "en" if lang == "ru" else "ru")):
+                expect(page.locator("html")).to_have_attribute("lang", chosen)
+                expect(page.locator(".guide-page h1")).to_have_attribute("lang", "ru")
+                expect(page.locator(".guide-body")).to_have_attribute("lang", "ru")
+                expect(page.locator(".guide-page .rm-chip").filter(
+                    has_text="Гайд на русском" if chosen == "ru" else "Guide in Russian"
+                )).to_be_visible()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                if i == 0:
+                    page.locator(".lang-toggle").click()
+            assert page.evaluate("localStorage.getItem('skill-lang')") == "en"
+            page.locator(".guide-page .back-link a").click()
+            expect(page).to_have_url(f"{base_url}/guides.html")
+        finally:
+            page.close()
+
+    fallback = browser.new_page(java_script_enabled=False)
+    try:
+        assert fallback.goto(f"{base_url}/guides/{guide}.html").ok
+        expect(fallback.locator(".guide-body")).to_have_attribute("lang", "ru")
+        expect(fallback.locator(".guide-page .back-link a")).to_be_visible()
+    finally:
+        fallback.close()
+
+
 def verify_qa_course(browser, base_url: str, lang: str) -> None:
     tail = ".ru" if lang == "ru" else ""
     context = browser.new_context(viewport={"width": 320 if lang == "ru" else 1440, "height": 900})
@@ -599,6 +642,7 @@ def main() -> None:
                 verify_backend_roadmap(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_data_roadmaps(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_ai_roadmap(browser, f"http://127.0.0.1:{server.server_port}")
+                verify_guide_localization(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_catalog_progressive_loading(browser, f"http://127.0.0.1:{server.server_port}/")
                 verify_theme_system(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_matrix_entry(browser, f"http://127.0.0.1:{server.server_port}/")

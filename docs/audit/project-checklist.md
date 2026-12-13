@@ -23,3 +23,10 @@ bundled validation checked all 121 skills (0 errors or warnings); Russian
 export produced `fastapi/SKILL.md` in the requested new directory. The
 installed distribution metadata reported 4.1.1. This verifies the locally
 built wheel only, not the registry release or every platform.
+
+## December 13: guide language and keyboard entry
+
+[Guide localization replay](guide-localization-2026-12-13.md) covers English
+and Russian site preferences, labelled destinations and authored language,
+keyboard entry, return navigation, and a no-JavaScript fallback. Other
+assistive technology and the final revision still need separate checks.

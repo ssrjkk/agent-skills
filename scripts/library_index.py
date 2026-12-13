@@ -105,7 +105,7 @@ def collect(root: Path, output: Path, skills: list[dict], tracks: list[dict],
         if slug.lower().startswith("resume"):
             continue
         excerpt = g.get("excerpt", "").strip()
-        language = "ru" if re.search(r"[А-Яа-яЁё]", g["title"] + " " + excerpt) else "en"
+        language = g.get("language") or ("ru" if re.search(r"[А-Яа-яЁё]", g["title"] + " " + excerpt) else "en")
         rows.append(_row("guide", slug, g.get("track") or "general", {language: g["title"]},
                          {language: excerpt} if excerpt else {}, {language: f"../guides/{slug}.html"}))
     for c in conveyors:

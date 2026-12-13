@@ -165,18 +165,24 @@ def rm_tier_label(en: str, ru: str) -> str:
     )
 
 
+def guide_language(guide: dict) -> str:
+    """Current guides carry their source language, not the UI preference."""
+    return "ru" if re.search(r"[А-Яа-яЁё]", guide["title"] + " " + guide["excerpt"]) else "en"
+
+
 def guide_card_html(g: dict, href_prefix: str = GUIDES_SUBDIR + "/") -> str:
     """One guide card. Cards are anchors, so the track chip must be a span:
     nested <a> makes browsers split the card around the inner anchor."""
     num = f"{g['number']:02d}" if g["number"] is not None else "✦"
     track_chip = f'<span class="rm-chip">{esc(g["track"])}</span>' if g["track"] else ""
     title_attr = esc((g["title"] + " " + (g["track"] or "")).lower())
+    content_lang = guide_language(g)
     return (
-        f'<a class="guide-card" href="{href_prefix}{esc(g["slug"])}.html" data-title="{title_attr}">'
+        f'<a class="guide-card" href="{href_prefix}{esc(g["slug"])}.html" hreflang="{content_lang}" data-title="{title_attr}">'
         f'<span class="guide-num">{num}</span>'
-        f'<span class="guide-card-title">{esc(g["title"])}</span>'
-        f'<span class="guide-card-excerpt">{esc(g["excerpt"])}</span>'
-        f'<span class="guide-card-meta">{track_chip}'
+        f'<span class="guide-card-title" lang="{content_lang}">{esc(g["title"])}</span>'
+        f'<span class="guide-card-excerpt" lang="{content_lang}">{esc(g["excerpt"])}</span>'
+        f'<span class="guide-card-meta">{track_chip}<span class="rm-chip">{content_lang.upper()}</span>'
         f'<span class="guide-words" data-i18n="words_n" data-n="{g["words"]}">~{g["words"]} words</span></span>'
         "</a>"
     )
@@ -404,7 +410,8 @@ def _load_guides_cached(root: str) -> tuple[tuple[str, str, str, str, int | None
 def load_guides(source_dir: Path | None = None) -> list[dict]:
     root = source_dir or Path(__file__).resolve().parent.parent
     return [
-        {"slug": s, "title": t, "tier": tier, "track": track, "number": n, "excerpt": ex, "words": w}
+        {"slug": s, "title": t, "tier": tier, "track": track, "number": n, "excerpt": ex, "words": w,
+         "language": guide_language({"title": t, "excerpt": ex})}
         for s, t, tier, track, n, ex, w in _load_guides_cached(str(root))
     ]
 
@@ -2535,9 +2542,10 @@ def build_guides(output_dir: Path, source_dir: Path | None = None) -> int:
     guides_dir.mkdir(parents=True, exist_ok=True)
     gsrc = (source_dir or Path(__file__).resolve().parent.parent) / "roadmaps" / GUIDES_SUBDIR
 
+    learning_guides = searchable_guides(source_dir)
     sections = []
     for tier_key, tier_en, tier_ru in GUIDE_TIERS:
-        tier_guides = [g for g in guides if g["tier"] == tier_key]
+        tier_guides = [g for g in learning_guides if g["tier"] == tier_key]
         if not tier_guides:
             continue
         cards = "".join(guide_card_html(g) for g in tier_guides)
@@ -2548,18 +2556,18 @@ def build_guides(output_dir: Path, source_dir: Path | None = None) -> int:
 
     overview = page_head(
         "IT Maps Library — full-text DevOps/SRE guides",
-        f"{len(guides)} full-text maps: Linux, Kubernetes, CI/CD, SRE, AI infra and vibe-coding — the complete 2026-2027 learning library.",
+        f"{len(learning_guides)} authored guides on Linux, Kubernetes, CI/CD, SRE and AI infrastructure.",
         BASE + "guides.html",
         css_path="style.css",
         nav_index="index.html",
     ) + f"""
     <div class="rm-page">
       <header class="rm-hero reveal in">
-        <div class="hero-badge pulse">Guides · {len(guides)} full-text maps</div>
+        <div class="hero-badge pulse">{rm_tier_label(f"{len(learning_guides)} guides", f"Гайдов: {len(learning_guides)}")}</div>
         <h1>{rm_tier_label("The Maps Library", "Библиотека мап")}</h1>
         <p>{rm_tier_label(
-            "The complete text behind every roadmap track — from Linux internals to GPU inference, chaos drills and the AI-coder career portal.",
-            "Полный текст каждой дорожной карты — от ядра Linux до GPU-инференса, хаос-инженерии и карьерного портала AI-кодера.",
+            "Read focused guides on DevOps, SRE and AI infrastructure. Language badges describe the guide, not the site menu.",
+            "Гайды по DevOps, SRE и AI-инфраструктуре. Метка языка относится к тексту гайда, а не к меню сайта.",
         )}</p>
       </header>
       {"".join(sections)}
@@ -2572,10 +2580,26 @@ def build_guides(output_dir: Path, source_dir: Path | None = None) -> int:
     for i, g in enumerate(guides):
         prev_g = guides[i - 1] if i > 0 else None
         next_g = guides[i + 1] if i < len(guides) - 1 else None
+        portfolio = g["slug"].casefold().startswith("resume")
+        if not portfolio and next_g and next_g["slug"].casefold().startswith("resume"):
+            next_g = None
         nav = '<div class="page-nav">'
-        nav += f'<a class="page-nav-link" href="{esc(prev_g["slug"])}.html">← {esc(prev_g["title"][:40])}</a>' if prev_g else "<span></span>"
-        nav += f'<a class="page-nav-link" href="{esc(next_g["slug"])}.html">{esc(next_g["title"][:40])} →</a>' if next_g else "<span></span>"
+        for neighbor, prefix, suffix in ((prev_g, "← ", ""), (next_g, "", " →")):
+            if neighbor:
+                lang_attrs = "" if portfolio else f' lang="{neighbor["language"]}" hreflang="{neighbor["language"]}"'
+                nav += (f'<a class="page-nav-link" href="{esc(neighbor["slug"])}.html"{lang_attrs}>'
+                        f'{prefix}{esc(neighbor["title"][:40])}{suffix}</a>')
+            else:
+                nav += "<span></span>"
         nav += "</div>"
+        lang = g["language"]
+        authored_lang = "" if portfolio else f' lang="{lang}"'
+        language_badge = "" if portfolio else (
+            '<span class="rm-chip">' + rm_tier_label(
+                "Guide in Russian" if lang == "ru" else "Guide in English",
+                "Гайд на русском" if lang == "ru" else "Гайд на английском",
+            ) + '</span>'
+        )
         try:
             md_text = (gsrc / f'{g["slug"]}.md').read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as e:
@@ -2598,7 +2622,7 @@ def build_guides(output_dir: Path, source_dir: Path | None = None) -> int:
             "headline": g["title"],
             "description": g["excerpt"] or g["title"],
             "url": BASE + f"guides/{g['slug']}.html",
-            "inLanguage": "ru",
+            "inLanguage": "ru" if portfolio else lang,
             "isPartOf": {"name": "Agent Skills Library — IT Maps", "url": BASE + "guides.html"},
             "keywords": "DevOps, SRE, Platform Engineering, Kubernetes, roadmap",
         })
@@ -2607,16 +2631,16 @@ def build_guides(output_dir: Path, source_dir: Path | None = None) -> int:
             g["excerpt"] or g["title"],
             BASE + f'guides/{g["slug"]}.html',
             extra=f'<script type="application/ld+json">{ld}</script>',
-            lang_attr="ru",
+            lang_attr="ru" if portfolio else lang,
         ) + f"""
     <article class="guide-page">
       <p class="back-link"><a href="../guides.html" data-i18n="back_guides">← All guides</a></p>
       <header class="rm-hero">
         <div class="skill-page-badges">
           <span class="domain-chip">{rm_tier_label(tier[1], tier[2])}</span>
-          {track_link}
+          {track_link}{language_badge}
         </div>
-        <h1 class="skill-page-title">{esc(g["title"])}</h1>
+        <h1 class="skill-page-title"{authored_lang}>{esc(g["title"])}</h1>
         <div class="skill-page-meta">
           <span><span class="guide-words" data-i18n="words_n" data-n="{g["words"]}">~{g["words"]} words</span></span>
           <span><span data-i18n="src">Source:</span> <code>roadmaps/{GUIDES_SUBDIR}/{esc(g["slug"])}.md</code></span>
@@ -2624,7 +2648,7 @@ def build_guides(output_dir: Path, source_dir: Path | None = None) -> int:
         </div>
       </header>
       {nav}
-      <div class="skill-page-body guide-body">
+      <div class="skill-page-body guide-body"{authored_lang}>
         {rendered}
       </div>
       {nav}

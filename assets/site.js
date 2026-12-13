@@ -13,7 +13,10 @@
     if (Object.prototype.hasOwnProperty.call(families, raw)) badge.textContent = families[raw];
   });
   function lang() { try { return localStorage.getItem('lang') || ((navigator.language || 'en').slice(0, 2) === 'ru' ? 'ru' : 'en'); } catch (e) { return 'en'; } }
-  function isRoadmapPage() { return /\/roadmaps\/[a-z0-9-]+\.html$/.test(location.pathname); }
+  function usesSiteContentLanguage() {
+    return /\/roadmaps\/[a-z0-9-]+\.html$/.test(location.pathname) ||
+      /\/guides\.html$/.test(location.pathname) || Boolean(document.querySelector('.guide-body[lang]'));
+  }
   function setLang(l, initial) {
     try { localStorage.setItem('lang', l); } catch (e) {}
     document.documentElement.setAttribute('lang', l);
@@ -46,7 +49,7 @@
       b.textContent = l === 'ru' ? 'EN' : 'РУ';
       b.setAttribute('aria-label', l === 'ru' ? 'EN · Переключить на английский' : 'РУ · Switch to Russian');
     });
-    if (isRoadmapPage()) showSkillLang(l, false);
+    if (usesSiteContentLanguage()) showSkillLang(l, false);
     if (document.documentElement.dataset.siteTheme) applyTheme(document.documentElement.dataset.siteTheme);
     if (!(initial && document.body.classList.contains('catalog-system-fonts'))) {
       if (typeof refreshTrack === 'function') { try { refreshTrack(); } catch (e) {} }
@@ -177,7 +180,7 @@
     if (bt) window.addEventListener('scroll', function() { bt.hidden = window.scrollY < 600; }, {passive: true});
     var sl = null;
     try { sl = localStorage.getItem('skill-lang') || localStorage.getItem('lang'); } catch (e) {}
-    if (!isRoadmapPage() && (sl === 'ru' || sl === 'en') &&
+    if (!usesSiteContentLanguage() && (sl === 'ru' || sl === 'en') &&
         document.querySelector('[data-slang-body="ru"]')) showSkillLang(sl);
   })();
   // roadmaps strip preview
