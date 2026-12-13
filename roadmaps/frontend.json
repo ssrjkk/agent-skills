@@ -4,8 +4,8 @@
   "name": "Frontend & Web",
   "name_ru": "Фронтенд и Веб",
   "icon": "🖥️",
-  "tagline": "Modern React 19, Next.js, TypeScript, CSS, plus Vibe-Coding SEO, SSR/Prerendering, PageSpeed 90+ and Zero-CLS Storefronts",
-  "tagline_ru": "Современный стек React 19, Next.js, TypeScript и CSS плюс SEO-чеклист вайбкодинга, SSR, PageSpeed 90+ и витрины Zero-CLS",
+  "tagline": "Component-based frontend roadmap: accessible HTML, CSS and TypeScript, rendering and search discovery, a measured storefront, and reproducible catalog QA.",
+  "tagline_ru": "Фронтенд по этапам: доступные HTML, CSS и TypeScript, рендеринг и поисковая доступность, замеры витрины и воспроизводимые проверки каталога.",
   "status": "live",
   "eta": "2026-11",
   "catalog_domain": "frontend",
@@ -38,7 +38,27 @@
         "Современный CSS: Grid, Flexbox, Container Queries, каскадные слои (@layer), CSS-переменные и Tailwind v4",
         "Строгая типизация в TypeScript: размеченные объединения, дженерики, валидация схем через Zod и рантайм Bun"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "WCAG 2.2: Keyboard Accessible",
+          "url": "https://www.w3.org/TR/WCAG22/#keyboard-accessible",
+          "language": "en"
+        },
+        "guide": {
+          "title": "TypeScript Handbook: Narrowing",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "Build a product-list page with landmarks, CSS grid, and a discriminated union for loading, ready and error states. Add fixture data and a short keyboard test checklist.",
+          "ru": "Соберите каталог с областями страницы, CSS Grid и дискриминированным объединением состояний загрузки, готовности и ошибки. Добавьте тестовые данные и короткий чек-лист клавиатуры."
+        },
+        "acceptance": {
+          "en": "Attach the build log from tsc --noEmit, a screenshot at 320 px showing no horizontal overflow, and a checklist showing that Tab reaches the skip link and each control.",
+          "ru": "Приложите вывод tsc --noEmit, скриншот на ширине 320 px без горизонтальной прокрутки и чек-лист: Tab достигает ссылки пропуска и каждого элемента управления."
+        }
+      }
     },
     {
       "title": "Stage 2. Component Frameworks: React 19, Next.js, Astro, Vue & Svelte",
@@ -53,54 +73,132 @@
         "Гибридный рендеринг SSR/SSG/ISR на базе Next.js App Router и островной архитектуры Astro",
         "Реактивные паттерны в Vue 3 Composition API, Svelte 5 Runes и сигналах Angular"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "React: Server Components",
+          "url": "https://react.dev/reference/rsc/server-components",
+          "language": "en"
+        },
+        "guide": {
+          "title": "Next.js: Server and Client Components",
+          "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
+          "language": "en"
+        },
+        "task": {
+          "en": "Build one Next.js detail route that reads static fixture data in a Server Component and a small Client Component that toggles a favorite.",
+          "ru": "Соберите в Next.js страницу товара: серверный компонент читает тестовые данные, а небольшой клиентский переключает избранное."
+        },
+        "acceptance": {
+          "en": "Save the initial HTTP response showing the item title without JavaScript. Record one browser check that the favorite toggles and identify exactly which module declares the client boundary.",
+          "ru": "Сохраните исходный HTTP-ответ с названием товара без JavaScript. Покажите переключение избранного в браузере и укажите модуль, в котором объявлена клиентская граница."
+        }
+      }
     },
     {
-      "title": "Stage 3. Vibe-Coding SEO, SSR/Prerendering & Open Graph (Map 22)",
-      "title_ru": "Этап 3. Техническое SEO вайбкод-сайтов, SSR/пререндер и Open Graph (Карта 22)",
+      "title": "Stage 3. Rendering, Search Discovery & Social Previews (Map 22)",
+      "title_ru": "Этап 3. Рендеринг, поисковая доступность и соцпревью (Карта 22)",
       "items": [
-        "Eliminating empty client-only <div id='root'></div> shells with Next.js/Astro SSR or build-time HTML prerendering",
-        "Unique <title>, <meta name='description'>, canonical URLs, and search-intent headings per route",
-        "Rich social preview cards in Telegram and X via Open Graph (og:title, og:description, absolute HTTPS og:image)",
-        "Root indexing files (sitemap.xml and robots.txt) and verification in Google Search Console and Yandex Webmaster"
+        "Compare the delivered HTML with the rendered DOM. Choose static rendering, SSR, or client rendering by content and freshness needs.",
+        "Give each public page a meaningful title, canonical URL and contents; verify that the intended URL is reachable and indexable.",
+        "Validate absolute social-image URLs and preview metadata. Sitemaps and Search Console help diagnosis; neither guarantees indexing."
       ],
       "items_ru": [
-        "Устранение проблемы пустого <div id='root'></div> для роботов Яндекса и Google через SSR или пререндер при сборке",
-        "Уникальные теги <title>, <meta name='description'>, canonical и заголовки под реальный поисковый спрос",
-        "Разметка Open Graph (og:title, og:description, абсолютный HTTPS og:image) для карточек превью в Telegram и соцсетях",
-        "Файлы индексации sitemap.xml и robots.txt в корне сайта и регистрация в Google Search Console и Яндекс Вебмастере"
+        "Сравните HTML ответа и DOM после рендера. Выберите статическую сборку, SSR или клиентский рендер по типу контента и требованиям к свежести.",
+        "Задайте публичной странице осмысленный заголовок, канонический URL и содержимое. Проверьте доступность адреса и разрешение на индексацию.",
+        "Проверьте абсолютные URL картинок и метаданные соцпревью. Sitemap и Search Console помогают диагностировать, но не гарантируют индексацию."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Open Graph protocol: Basic Metadata",
+          "url": "https://ogp.me/",
+          "language": "en"
+        },
+        "guide": {
+          "title": "Google Search Central: JavaScript SEO basics",
+          "url": "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics",
+          "language": "en"
+        },
+        "task": {
+          "en": "Prerender two local routes with different body copy, titles and canonical targets. Add absolute Open Graph metadata and include the two canonical URLs in a sitemap.",
+          "ru": "Пререндерите два локальных маршрута с разными текстами, заголовками и canonical. Добавьте абсолютные адреса в Open Graph и внесите оба canonical в sitemap."
+        },
+        "acceptance": {
+          "en": "Save raw responses and validate that both contain their own heading, title, canonical and absolute og:image without browser JS. Match sitemap URLs to the canonical values; do not claim search indexing.",
+          "ru": "Сохраните исходные ответы: в каждом без браузерного JS должны быть свой заголовок, title, canonical и абсолютный og:image. Сверьте URL карты с canonical; не делайте вывод об индексации."
+        }
+      }
     },
     {
-      "title": "Stage 4. Core Web Vitals (PageSpeed 90+, LCP < 2.5s) & Zero-CLS Storefronts",
-      "title_ru": "Этап 4. Скорость PageSpeed 90+ (LCP < 2.5 с) и нормализация витрин Zero-CLS",
+      "title": "Stage 4. Measure Core Web Vitals & Storefront Layout Stability",
+      "title_ru": "Этап 4. Замеры Core Web Vitals и стабильности витрины",
       "items": [
-        "Compressing multi-megabyte hero PNGs into WebP (<= 200 KB) with explicit width/height and fetchpriority='high'",
-        "Zero-CLS storefront geometry: scrollbar-gutter: stable, 1:1 aspect-ratio product stages, and tabular-nums prices",
-        "Cleaning up vibe-coded DOM artifacts: stripping leaked ${...} literals, duplicate navbars, and conflicting !important rules"
+        "Record the same mobile lab profile before and after a change. Keep LCP, CLS and representative interaction checks separate from a Lighthouse score.",
+        "Reserve space for known image sizes and delayed content. Prioritize only a confirmed LCP image and check for regressions at two widths.",
+        "For field data, compare LCP, INP and CLS at the 75th percentile and record traffic coverage. Do not substitute a single lab run for field evidence."
       ],
       "items_ru": [
-        "Сжатие тяжелых баннеров из PNG в WebP (до 200 КБ) с явными размерами width/height и приоритетом fetchpriority='high'",
-        "Геометрия витрин без сдвигов макета (Zero-CLS): scrollbar-gutter: stable, квадратные карточки 1:1 и табличные цифры цен",
-        "Очистка вайбкода от артефактов: удаление утекших шаблонов ${...}, дублей шапок и конфликтующих тем"
+        "Сохраните один мобильный лабораторный профиль до и после изменения. Не подменяйте LCP, CLS и проверку взаимодействий итоговым баллом Lighthouse.",
+        "Резервируйте место для изображений и отложенного контента. Повышайте приоритет только подтверждённому LCP-изображению и проверьте две ширины.",
+        "Полевые LCP, INP и CLS сравнивайте по 75-му перцентилю с указанием охвата трафика. Один лабораторный прогон полевые данные не заменяет."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "web.dev: Largest Contentful Paint",
+          "url": "https://web.dev/articles/lcp",
+          "language": "en"
+        },
+        "guide": {
+          "title": "web.dev: Optimize Cumulative Layout Shift",
+          "url": "https://web.dev/articles/optimize-cls",
+          "language": "en"
+        },
+        "task": {
+          "en": "Create before and after versions of a local shop grid. Reserve photo space with intrinsic dimensions, and compare traces using one device preset and a controlled delayed image.",
+          "ru": "Создайте две версии локальной витрины до и после правки. Зарезервируйте место под фото его размерами и сравните трассы с одним профилем устройства и контролируемой задержкой картинки."
+        },
+        "acceptance": {
+          "en": "Attach three lab traces per version, median LCP and CLS, and the image-load shift entry or its absence. Label lab versus field evidence; do not present a Lighthouse score as a guarantee.",
+          "ru": "Приложите по три лабораторные трассы на версию, медианные LCP и CLS, запись сдвига при загрузке фото или её отсутствие. Отметьте условия замеров; оценка Lighthouse ничего не гарантирует."
+        }
+      }
     },
     {
       "title": "Stage 5. E-Commerce Catalog Photo Mapping & Automated QA",
       "title_ru": "Этап 5. Маппинг фотографий каталога без коллизий и автотесты",
       "items": [
-        "Auditing and mapping 800x800 studio product photos across brands, series, and categories with zero collisions",
+        "Check catalog image mappings against known product IDs, detect duplicate assignments and send ambiguous matches to manual review.",
         "Synchronizing image maps across static pages (public/uploads/), SQLite databases, and CMS export bundles",
         "End-to-end verification with Playwright browser automation, Jest/Node test runners, and Lighthouse CI gates"
       ],
       "items_ru": [
-        "Аудит и привязка студийных фотографий 800x800 по брендам, сериям и категориям с нулевым числом пересечений",
+        "Сверьте привязки фото с известными ID товаров. Обнаруживайте назначения-дубликаты и отправляйте спорные совпадения на ручную проверку.",
         "Синхронизация карт изображений между статикой GitHub Pages, базой SQLite и архивами выгрузки CMS",
         "Сквозное тестирование интерфейса через Playwright, встроенный раннер Node.js и контроль метрик в Lighthouse CI"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Python: hashlib and file_digest",
+          "url": "https://docs.python.org/3/library/hashlib.html#file-hashing",
+          "language": "en"
+        },
+        "guide": {
+          "title": "Playwright: Test assertions",
+          "url": "https://playwright.dev/docs/test-assertions",
+          "language": "en"
+        },
+        "task": {
+          "en": "Create a three-item catalog with synthetic images. Detect identical bytes under different filenames across brands, then check that a gallery thumbnail selects the intended fixture image.",
+          "ru": "Создайте каталог из трёх товаров с синтетическими фото. Найдите совпадение байтов у файлов разных брендов и проверьте, что миниатюра выбирает нужное фото."
+        },
+        "acceptance": {
+          "en": "Provide a report that accepts the clean fixture and rejects the renamed duplicate. Include a browser assertion that the main image source and alternative text match the selected thumbnail.",
+          "ru": "Приложите отчёт: чистые данные проходят, копия под новым именем отклоняется. Добавьте браузерную проверку src и alt главного фото после выбора миниатюры."
+        }
+      }
     }
   ]
 }

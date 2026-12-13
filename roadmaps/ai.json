@@ -41,7 +41,27 @@
         "Начните с Python, NumPy и одной табличной библиотеки. Храните небольшой версионированный набор данных и фиксируйте зависимости.",
         "Итог: отчёт исследования данных воспроизводится в чистом окружении; объяснён один подозрительный признак или JOIN."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "pandas: Merge API and validation",
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "Python: Virtual environments and packages",
+          "url": "https://docs.python.org/3/tutorial/venv.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "Create a small versioned tabular fixture with duplicate subjects, a missing ID and one post-outcome feature; reproduce the EDA in a clean pinned environment.",
+          "ru": "Создайте версионированные табличные данные с дублями субъектов, отсутствующим ID и признаком, появляющимся после целевого события. Повторите анализ в чистом фиксированном окружении."
+        },
+        "acceptance": {
+          "en": "Record input hash, exact rerun command, missing/duplicate counts, join row counts and the reason for excluding the late feature.",
+          "ru": "Укажите хеш входа, команду повторного запуска, число пропусков и дублей, число строк после JOIN и причину исключения позднего признака."
+        }
+      }
     },
     {
       "title": "Stage A. Math for model decisions",
@@ -56,7 +76,27 @@
         "Сравните абсолютную и квадратичную ошибки, градиенты, интервалы неопределённости и предположения о выборке. Метрика валидации не доказывает причинность.",
         "Итог: пересчитайте MAE и один шаг регрессии вручную, затем проверьте вычисления кодом."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "NumPy: Vector and matrix norms",
+          "url": "https://numpy.org/doc/stable/reference/generated/numpy.linalg.norm.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "scikit-learn: Regression metrics",
+          "url": "https://scikit-learn.org/stable/modules/model_evaluation.html#regression-metrics",
+          "language": "en"
+        },
+        "task": {
+          "en": "On three invented examples, hand-compute MAE, cosine similarity for nonzero vectors and one gradient step on mean squared error; reproduce in NumPy.",
+          "ru": "На трёх вымышленных примерах вручную вычислите MAE, косинусную близость для ненулевых векторов и один шаг градиента для MSE; повторите в NumPy."
+        },
+        "acceptance": {
+          "en": "Show all handwritten and code values agree within 1e-6 and label the zero-vector cosine case undefined.",
+          "ru": "Покажите совпадение ручных и программных значений с точностью 1e-6; отдельно обозначьте неопределённую близость для нулевого вектора."
+        }
+      }
     },
     {
       "title": "Stage B. Classical ML and honest validation",
@@ -73,7 +113,27 @@
         "Для редкого события покажите precision и recall при выбранном пороге и проверьте PR-кривую. Подберите порог на валидации с учётом цены или нагрузки, затем оцените один раз на нетронутом holdout.",
         "Итог: отчёт по табличной модели с бейзлайном, обоснованием разбиения, проверкой утечек, порогом и ограничениями контрольной выборки."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "scikit-learn: Cross-validation",
+          "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "scikit-learn: Common pitfalls and recommended practices",
+          "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "Build a tabular baseline and a classifier on synthetic grouped data. Fit transformations inside the pipeline, select a threshold on validation and leave the final holdout untouched until reporting.",
+          "ru": "Постройте бейзлайн и классификатор на синтетических группах. Обучайте преобразования внутри пайплайна, выбирайте порог на валидации и не трогайте финальную выборку до отчёта."
+        },
+        "acceptance": {
+          "en": "Record disjoint group IDs, the locked threshold, baseline and candidate precision/recall, and confusion counts on holdout.",
+          "ru": "Запишите отсутствие повторяющихся групп, зафиксированный порог, precision/recall обоих вариантов и элементы матрицы ошибок на holdout."
+        }
+      }
     },
     {
       "title": "Stage C. Deep learning with a small baseline",
@@ -90,7 +150,27 @@
         "Фиксируйте seed, версии зависимостей, устройство и веса. Seed помогает воспроизводимости, но не гарантирует одинаковый результат на разных релизах и устройствах.",
         "Итог: один запускаемый эксперимент с кривыми, сравнением с бейзлайном и описанным сбоем вместо трёх незаконченных демо."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "PyTorch: Reproducibility",
+          "url": "https://docs.pytorch.org/docs/2.15/notes/randomness.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "PyTorch: Optimizing model parameters",
+          "url": "https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "Train a tiny CPU network on synthetic data. First overfit one batch as a wiring check; then compare it with a non-neural baseline on a fixed split.",
+          "ru": "Обучите крошечную сеть на CPU и синтетике. Сначала переобучите один батч для проверки связки, затем сравните с ненейронным бейзлайном на фиксированном разбиении."
+        },
+        "acceptance": {
+          "en": "Save seed, device, environment, loss curve, held-out metric for both models, and one failure mode or limitation.",
+          "ru": "Сохраните seed, устройство, окружение, кривую потерь, итоговые метрики обеих моделей и один сбой либо ограничение."
+        }
+      }
     },
     {
       "title": "Stage D. LLM applications and evaluations",
@@ -111,7 +191,27 @@
         "Сравнивайте маршрутизацию и кеш на изолированных арендаторах по задержке, стоимости и качеству. Дообучайте только если более простой вариант не достиг измеряемой цели.",
         "Итог: версионированный отчёт оценки с ошибками по срезам и небольшой ограниченный сценарий, который безопасно отказывает."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "JSON Schema: Object validation",
+          "url": "https://json-schema.org/understanding-json-schema/reference/object",
+          "language": "en"
+        },
+        "guide": {
+          "title": "OpenAI: Evaluation best practices",
+          "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+          "language": "en"
+        },
+        "task": {
+          "en": "Use simulated model responses and a synthetic document set to test valid answers, invalid schema, refusal, inaccessible documents and an unanswerable question.",
+          "ru": "Используйте подставные ответы модели и вымышленные документы для проверки корректного ответа, неверной схемы, отказа, недоступных документов и вопроса без ответа."
+        },
+        "acceptance": {
+          "en": "Publish a report by case family: expected/actual, retrieval hit or deny result and answer checks separately; no inaccessible text enters the request.",
+          "ru": "Опубликуйте отчёт по типам примеров: ожидание/факт, попадание поиска или запрет и отдельно качество ответа; закрытый текст не попадает в запрос."
+        }
+      }
     },
     {
       "title": "Stage E. MLOps: serve, observe, recover",
@@ -128,7 +228,27 @@
         "Отделяйте дрейф распределения от подтверждённого падения качества. Используйте запаздывающую разметку, если доступна, и только потом решайте, переобучать ли модель.",
         "Итог: теневой прогон или воспроизведение на стенде с критерием приёмки, ответственным за алерт и описанным откатом."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "MLflow: Model registry workflows",
+          "url": "https://mlflow.org/docs/latest/ml/model-registry/workflow/",
+          "language": "en"
+        },
+        "guide": {
+          "title": "MLflow: Model signatures",
+          "url": "https://mlflow.org/docs/latest/ml/model/signatures/",
+          "language": "en"
+        },
+        "task": {
+          "en": "Record two local toy model versions and replay fixed rows through training and serving preprocessing. Move a local alias only if the parity gate passes, then restore it.",
+          "ru": "Зафиксируйте две локальные учебные версии и прогоните фиксированные строки через предобработку обучения и сервинга. Переключите локальный псевдоним только при совпадении и выполните откат."
+        },
+        "acceptance": {
+          "en": "Show version/checksum, accepted and rejected input cases, parity result, alias before/after/rollback and the named alert owner.",
+          "ru": "Покажите версии и хеши, принятый и отклонённый вход, результат паритета, псевдоним до и после отката и ответственного за алерт."
+        }
+      }
     },
     {
       "title": "Stage F. Choose one specialization",
@@ -145,7 +265,27 @@
         "Зрение, речь или аномалии: выберите одну задачу. Опишите срезы оценки, лицензии и требования к задержке вместо списка инструментов.",
         "Итог: один бейзлайн, один реалистичный срез ошибок и один критерий приёмки до перехода к более крупной модели."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Forecasting: Principles and Practice, Pythonic toolbox and seasonal baseline",
+          "url": "https://otexts.com/fpppy/05-toolbox.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "scikit-learn: Lagged features and time-aware forecasting evaluation",
+          "url": "https://scikit-learn.org/stable/auto_examples/applications/plot_time_series_lagged_features.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "Choose time series as one specialization: compare one seasonal naive baseline and one candidate on synthetic sequences with a documented missing-season failure slice.",
+          "ru": "Выберите временные ряды как одну специализацию: сравните сезонный наивный прогноз и один кандидат на синтетическом ряду, включая срез с отсутствующим сезоном."
+        },
+        "acceptance": {
+          "en": "Publish the ordered split dates, error metric for each rolling origin, chosen pass/fail rule, and the outcome on the failure slice.",
+          "ru": "Опубликуйте даты последовательных разбиений, ошибку в каждом окне, правило приёмки и итог на проблемном срезе."
+        }
+      }
     },
     {
       "title": "Stage G. Optional inference infrastructure",
@@ -162,7 +302,27 @@
         "Сравните тёплый и холодный запуск, время до первого токена, пропускную способность, хвостовую задержку и нехватку памяти при заданной нагрузке. Изолируйте кеш и ключи по арендаторам.",
         "Итог: замер с воспроизводимыми настройками и решение по мощности с обоснованием. Для локальных упражнений не нужны GPU и облако."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "vLLM: Metrics",
+          "url": "https://docs.vllm.ai/en/stable/design/metrics/",
+          "language": "en"
+        },
+        "guide": {
+          "title": "Hugging Face Transformers: Generation strategies",
+          "url": "https://huggingface.co/docs/transformers/en/generation_strategies",
+          "language": "en"
+        },
+        "task": {
+          "en": "Use a local tiny CPU model to compare fresh-process and warm generation at fixed input, max output and generation settings. Separate startup from generation time.",
+          "ru": "На крошечной локальной CPU-модели сравните новый и прогретый процесс при одинаковом входе, лимите вывода и параметрах генерации. Отделите запуск от генерации."
+        },
+        "acceptance": {
+          "en": "Record hardware, versions, input/output token counts, runs per setting and latency; report TTFT or peak memory only if instrumented, not inferred.",
+          "ru": "Запишите железо, версии, длины входа и выхода, число запусков и задержки. Указывайте TTFT и пик памяти только если они измерялись."
+        }
+      }
     }
   ]
 }

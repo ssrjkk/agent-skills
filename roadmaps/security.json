@@ -31,7 +31,27 @@
         "Аутентификация и авторизация: OAuth 2.1 с PKCE, короткоживущие асимметричные JWT-токены, ротация ключей JWKS и RBAC/ABAC",
         "Защита API от перегрузки и перебора: лимитирование запросов (Rate Limiting), строгая валидация схем и ключи идемпотентности"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "OWASP API Security 2023",
+          "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+          "language": "en"
+        },
+        "guide": {
+          "title": "IETF OAuth Security BCP",
+          "url": "https://www.rfc-editor.org/rfc/rfc9700.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "Write a policy for a local reports API and exercise three ordinary cases with seeded identities: reader, user without read permission, and nonexistent report.",
+          "ru": "Опишите политику локального API отчётов и проверьте три обычных случая на тестовых ролях: читатель, пользователь без права чтения и отсутствующий отчёт."
+        },
+        "acceptance": {
+          "en": "The three cases return 200, 403, and 404 respectively; the report records the chosen issuer, audience and permissions without credentials.",
+          "ru": "Три случая дают 200, 403 и 404 соответственно; в отчёте зафиксированы issuer, audience и права без учётных данных."
+        }
+      }
     },
     {
       "title": "Stage 2. Zero Static Secrets & Cloud IAM Federation (Map 13)",
@@ -44,7 +64,27 @@
         "Полный отказ от долгоживущих облачных ключей в CI/CD через временные OIDC-токены с привязкой к ветке репозитория",
         "Бесключевая авторизация подов Kubernetes в облачных сервисах (S3, KMS, SQS) через IRSA / Pod Identity"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "GitHub Actions OIDC",
+          "url": "https://docs.github.com/en/actions/concepts/security/openid-connect",
+          "language": "en"
+        },
+        "guide": {
+          "title": "GitHub guide to AWS OIDC federation",
+          "url": "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+          "language": "en"
+        },
+        "task": {
+          "en": "Draft an offline CI trust policy for one repository and one deployment environment; replace a hypothetical static key in the workflow diagram with a short-lived identity.",
+          "ru": "Спроектируйте офлайн политику доверия CI для одного репозитория и среды; замените условный статический ключ на схеме короткоживущей идентичностью."
+        },
+        "acceptance": {
+          "en": "Document exact issuer, audience, subject and role scope; review the diff for zero inline secrets and no cloud calls.",
+          "ru": "Укажите точные issuer, audience, subject и границы роли; в diff нет встроенных секретов и облачных вызовов."
+        }
+      }
     },
     {
       "title": "Stage 3. Secrets Management & Pre-Commit Hygiene (Vault / OpenBao)",
@@ -57,7 +97,27 @@
         "Централизованное хранение секретов, генерация динамических паролей к БД и авторотация в HashiCorp Vault / OpenBao",
         "Синхронизация секретов в кластер через External Secrets Operator и блокировка утечек ключей в Git через Gitleaks"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "OpenBao KV v2",
+          "url": "https://openbao.org/docs/secrets/kv/kv-v2/",
+          "language": "en"
+        },
+        "guide": {
+          "title": "OWASP Secrets Management Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "Use a local disposable store or a stub to rotate one fixture credential; create a small startup check for missing and blank settings.",
+          "ru": "В одноразовом локальном хранилище или заглушке смените один тестовый секрет; добавьте проверку отсутствующей и пустой настройки при запуске."
+        },
+        "acceptance": {
+          "en": "Record old and new version identifiers, successful use after replacement and two startup failures; no secret values appear in logs or commits.",
+          "ru": "Зафиксированы идентификаторы старой и новой версий, успешное использование после замены и два отказа запуска; значений секрета нет в логах или коммитах."
+        }
+      }
     },
     {
       "title": "Stage 4. Software Supply Chain Security (SBOM, Cosign & Kyverno)",
@@ -70,7 +130,27 @@
         "Генерация паспорта зависимостей образа (SBOM) через Syft и блокировка сборки при наличии критических уязвимостей в Trivy",
         "Криптографическая подпись образов через Sigstore Cosign и проверка подписи на входе в кластер через политики Kyverno"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "SPDX specifications",
+          "url": "https://spdx.dev/use/specifications/",
+          "language": "en"
+        },
+        "guide": {
+          "title": "Sigstore Cosign verification",
+          "url": "https://docs.sigstore.dev/cosign/verifying/verify/",
+          "language": "en"
+        },
+        "task": {
+          "en": "Make an SBOM for a tiny local artifact and verify a local signature against a dedicated throwaway key; document which admission rule would enforce verification.",
+          "ru": "Создайте SBOM для небольшого локального артефакта и проверьте подпись отдельным одноразовым ключом; опишите правило admission для проверки."
+        },
+        "acceptance": {
+          "en": "The SBOM names the fixture dependency and version; the verification transcript identifies the artifact digest and expected signer without exposing a private key.",
+          "ru": "SBOM содержит имя и версию тестовой зависимости; протокол проверки фиксирует дайджест артефакта и ожидаемого подписанта без закрытого ключа."
+        }
+      }
     },
     {
       "title": "Stage 5. Kubernetes Runtime Security (Zero-Trust & eBPF Tetragon)",
@@ -83,7 +163,27 @@
         "Харденинг контейнеров: запуск от nonroot, режим readOnlyRootFilesystem, сброс Linux capabilities (drop: ALL) и профили Seccomp",
         "Сетевая изоляция по принципу Default Deny (NetworkPolicy), шифрование mTLS и блокировка эксплойтов в ядре через eBPF Tetragon"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Kubernetes Pod Security Standards",
+          "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/",
+          "language": "en"
+        },
+        "guide": {
+          "title": "Tetragon process lifecycle guide",
+          "url": "https://tetragon.io/docs/use-cases/process-lifecycle/",
+          "language": "en"
+        },
+        "task": {
+          "en": "Write a minimal policy for a demo web workload and a mock observability event for a normal container start. Review permissions without attaching host probes.",
+          "ru": "Опишите минимальную политику для учебного веб-сервиса и синтетическое событие обычного запуска контейнера. Проверьте права без подключения системных проб."
+        },
+        "acceptance": {
+          "en": "The policy documents privileges and allowed traffic; a fixture report attributes a normal process event to the expected workload and namespace.",
+          "ru": "В политике описаны привилегии и разрешённый трафик; отчёт относит обычный запуск к ожидаемым нагрузке и namespace."
+        }
+      }
     }
   ]
 }

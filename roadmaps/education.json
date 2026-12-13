@@ -4,8 +4,8 @@
   "name": "Education & Career",
   "name_ru": "Обучение и Карьера",
   "icon": "🎓",
-  "tagline": "AI-Coder Learning-to-Career Portal (Learn -> Build -> Get Hired), Feynman Method, Interview Q&A & XYZ Resumes (Maps 08, 15, 23)",
-  "tagline_ru": "Портал AI-кодера «Обучение — Практика — Работа», метод Фейнмана, разбор собеседований и резюме по формуле XYZ (Карты 08, 15, 23)",
+  "tagline": "Rebuild a small project, collect evidence of your skills, and prepare for technical interviews and portfolio review.",
+  "tagline_ru": "Пересоберите небольшой проект, соберите доказательства навыков и подготовьтесь к техническому интервью и разбору портфолио.",
   "status": "live",
   "eta": "2026-11",
   "catalog_domain": "education",
@@ -27,7 +27,27 @@
         "4-уровневый разбор любой темы по Фейнману: исходная боль -> интуиция в 1 фразу -> ASCII-схема потока -> рабочий код в 20 строк",
         "Сборка учебных реализаций по гайдам build-your-own-x с использованием ИИ-агента как ментора и ревьюера, а не генератора копипасты"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "U.S. Institute of Education Sciences: deep explanatory questions (Recommendation 7, PDF)",
+          "url": "https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/20072004.pdf#page=40",
+          "language": "en"
+        },
+        "guide": {
+          "title": "Python standard library: bisect and the insertion-point contract",
+          "url": "https://docs.python.org/3/library/bisect.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "Explain lower-bound search in four parts: failure of match-anywhere search, intuition, one exact trace, and a standalone implementation. Predict boundary behavior before running it.",
+          "ru": "Объясните поиск нижней границы в четырёх частях: сбой поиска любого совпадения, интуиция, точная трассировка и отдельная реализация. Предскажите граничные результаты до запуска."
+        },
+        "acceptance": {
+          "en": "Submit the trace and tests for an empty list, duplicate target, and a target above all entries; compare all results against bisect_left.",
+          "ru": "Приложите трассировку и тесты пустого списка, дубликатов и цели больше всех элементов; сравните результаты с bisect_left."
+        }
+      }
     },
     {
       "title": "Stage 2. Hands-On Practice: Chaos Labs & Production Blueprints (Maps 07, 20)",
@@ -40,7 +60,27 @@
         "Отработка навыков траблшутинга в тренажере поломок Chaos Drill (break-my-cluster.yaml и скрипт автопроверки verify-fixes.sh)",
         "Сборка 1–2 глубоких продакшн-репозиториев на GitHub с контейнеризацией, автотестами, CI/CD и мониторингом вместо 20 сырых демо"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Kubernetes: troubleshooting Pods",
+          "url": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/",
+          "language": "en"
+        },
+        "guide": {
+          "title": "Docker: multi-stage builds",
+          "url": "https://docs.docker.com/build/building/multi-stage/",
+          "language": "en"
+        },
+        "task": {
+          "en": "In a disposable local cluster only, deploy a toy app built from a multi-stage Dockerfile. Point its readiness probe at a nonexistent route, diagnose the problem, then restore the correct route.",
+          "ru": "Только в одноразовом локальном кластере разверните демо из многостадийного Dockerfile. Укажите несуществующий путь в readiness probe, найдите проблему и верните правильный маршрут."
+        },
+        "acceptance": {
+          "en": "Submit the Dockerfile, both probe configurations, and before/after Pod events showing failed readiness and a successful rollout; no production cluster or service is touched.",
+          "ru": "Приложите Dockerfile, обе конфигурации пробы и события Pod до и после: отказ readiness и успешный rollout. Рабочий кластер и сервисы не затрагиваются."
+        }
+      }
     },
     {
       "title": "Stage 3. Technical Interview Mastery: Linux, K8s, DBs & CI/CD (Map 08)",
@@ -53,7 +93,27 @@
         "Разбор классических вопросов интервью: полный путь пакета при curl https://, причины высокого Load Average в статусе D и утечки lsof +L1",
         "Секции по Kubernetes и базам данных: диагностика CrashLoopBackOff, потеря кворума etcd, блокировки ALTER TABLE и архитектура Kafka KRaft"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Linux kernel documentation: control group v2",
+          "url": "https://docs.kernel.org/admin-guide/cgroup-v2.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "PostgreSQL documentation: explicit locking",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "Rehearse two interviews: explain cgroup CPU accounting in a disposable process, then use two local PostgreSQL sessions to observe a transaction waiting on a row lock.",
+          "ru": "Отрепетируйте два ответа: объясните учёт CPU через cgroup на тестовом процессе, затем в двух локальных сессиях PostgreSQL покажите ожидание блокировки строки."
+        },
+        "acceptance": {
+          "en": "Submit both command transcripts, a 90-second explanation for each, and the observation showing what changed after COMMIT or ROLLBACK.",
+          "ru": "Приложите оба протокола команд, объяснение на 90 секунд для каждого и наблюдение о том, что изменилось после COMMIT или ROLLBACK."
+        }
+      }
     },
     {
       "title": "Stage 4. Highload System Design Interview Framework (Map 11)",
@@ -66,20 +126,60 @@
         "Пошаговый тайминг 45-минутного System Design: сбор требований и расчет RPS/трафика -> схема слоев -> устранение точек отказа SPOF",
         "Аргументация инженерных компромиссов: синхронная против асинхронной репликации (RPO/RTO), защита кэша и паттерн Outbox"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Google SRE: Handling Overload",
+          "url": "https://sre.google/sre-book/handling-overload/",
+          "language": "en"
+        },
+        "guide": {
+          "title": "PostgreSQL: synchronous and asynchronous replication",
+          "url": "https://www.postgresql.org/docs/current/warm-standby.html#SYNCHRONOUS-REPLICATION",
+          "language": "en"
+        },
+        "task": {
+          "en": "Design an order-ingest service for a hypothetical 10k requests/s peak. Estimate write throughput and storage from named assumptions, and compare synchronous versus asynchronous replication and an outbox.",
+          "ru": "Спроектируйте приём заказов для условного пика 10 тыс. запросов/с. Рассчитайте скорость записи и объём хранения по явным допущениям; сравните синхронную и асинхронную репликацию и outbox."
+        },
+        "acceptance": {
+          "en": "Submit a request-flow diagram, units on all calculations, at least two failure scenarios with RPO/RTO targets, and a plan to test queue pressure and duplicate event handling.",
+          "ru": "Приложите схему запроса, единицы всех расчётов, два сценария отказа с целевыми RPO/RTO и план проверки перегрузки очереди и обработки повторных событий."
+        }
+      }
     },
     {
-      "title": "Stage 5. ATS-Proof Resume Engineering with the XYZ Formula (Maps 15, 23)",
-      "title_ru": "Этап 5. Упаковка резюме по формуле XYZ и выход на оффер (Карты 15, 23)",
+      "title": "Stage 5. Evidence-Based Résumé and Portfolio (Maps 15, 23)",
+      "title_ru": "Этап 5. Резюме и портфолио с доказательствами (Карты 15, 23)",
       "items": [
-        "Rewriting every experience bullet with the Google XYZ formula: Achieved [X], measured by [Y], by implementing [Z]",
-        "Polishing the engineer's GitHub profile: 4-6 pinned flagship repos, architecture diagrams, green CI badges, and live SEO-indexed demos"
+        "Write a result, method and supporting measurement when evidence exists. Use accurate scope and outcomes when numbers are unavailable.",
+        "Attach a focused repository and a reproducible demo to substantial claims. Do not promise passage through an ATS or a hiring outcome."
       ],
       "items_ru": [
-        "Переписывание каждого пункта опыта по формуле XYZ: «Достиг результата [X], измеряемого метрикой [Y], за счет внедрения [Z]»",
-        "Оформление витрины GitHub-профиля: закрепленные репозитории со схемами архитектуры, зелеными бейджами CI и живыми демо"
+        "Описывайте результат, способ и подтверждающий замер, если он есть. Если чисел нет, честно укажите объём работы и проверяемый итог.",
+        "Подтверждайте существенные утверждения подходящим репозиторием и воспроизводимым демо. Не обещайте прохождение ATS или оффер."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Yale Office of Career Strategy: Writing Impactful Resume Bullets",
+          "url": "https://ocs.yale.edu/resources/writing-impactful-resume-bullets/",
+          "language": "en"
+        },
+        "guide": {
+          "title": "GitHub Docs: pinning repositories to your profile",
+          "url": "https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile",
+          "language": "en"
+        },
+        "task": {
+          "en": "Rewrite three resume bullets from real evidence; if a number cannot be checked, keep the result qualitative. Draft a profile layout with two pinned projects and a runnable quick start for each.",
+          "ru": "Перепишите три пункта резюме на основе реальных подтверждений; если число нельзя проверить, оставьте качественный результат. Сделайте макет профиля с двумя закреплёнными проектами и инструкциями запуска."
+        },
+        "acceptance": {
+          "en": "Submit before/after drafts, a source or rationale for each claim, and two quick-start commands with expected outputs. Do not claim a guaranteed ATS result.",
+          "ru": "Приложите черновики до и после, подтверждение или обоснование каждого утверждения и две команды быстрого старта с ожидаемым выводом. Не обещайте прохождение ATS."
+        }
+      }
     }
   ]
 }

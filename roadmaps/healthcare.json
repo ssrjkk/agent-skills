@@ -27,7 +27,27 @@
         "Моделирование клинических ресурсов FHIR R4 (Patient, Observation, Encounter), медицинских справочников (LOINC, SNOMED) и транзакционных бандлов",
         "Разработка приложений SMART on FHIR с авторизацией OAuth2/OIDC в контексте электронной медкарты (EHR)"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "HL7 FHIR R4: Observation resource",
+          "url": "https://hl7.org/fhir/R4/observation.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "HL7 SMART App Launch: app launch and authorization guide",
+          "url": "https://hl7.org/fhir/smart-app-launch/app-launch.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "Build an offline FHIR R4 search fixture with two invented Patient resources and one invented Observation for each. Mock the SMART launch response, patient context and read scope; inspect the returned Observation Bundle without connecting to an EHR.",
+          "ru": "Соберите офлайн-фикстуру поиска FHIR R4 с двумя вымышленными Patient и одним вымышленным Observation на каждого. Подмените ответ запуска SMART, контекст пациента и разрешение на чтение; проверьте выданный Bundle без подключения к медицинской системе."
+        },
+        "acceptance": {
+          "en": "A mock request with the correct patient context and read scope returns exactly that patient's Observation. Missing scope or a different patient is denied, and no real identifiers or health records appear in the fixture or logs.",
+          "ru": "Мок-запрос с верным контекстом пациента и правом чтения возвращает ровно его Observation. Запрос без права или для другого пациента отклоняется; в фикстуре и журналах нет реальных идентификаторов и медицинских записей."
+        }
+      }
     },
     {
       "title": "Stage 2. HIPAA Security Rule, PHI Encryption & Audit Trails",
@@ -40,7 +60,27 @@
         "Шифрование защищаемой медицинской информации (ePHI) на дисках (AES-256 KMS) и в канале передачи (TLS 1.3)",
         "Ролевой доступ по принципу минимальной необходимости, фильтрация ПДн/диагнозов из логов и неизменяемый журнал аудита"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "HHS: summary of the HIPAA Security Rule",
+          "url": "https://www.hhs.gov/hipaa/for-professionals/security/laws-regulations/index.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "NIST SP 800-66 Rev. 2: implementing the HIPAA Security Rule",
+          "url": "https://csrc.nist.gov/pubs/sp/800/66/r2/final",
+          "language": "en"
+        },
+        "task": {
+          "en": "Use a local mock service with two roles and a synthetic sensitive marker. Allow only the authorized read; separate content from audit events and configure an integrity check over a synthetic event log. Document what transport and storage encryption would protect; this fixture is not a compliance assessment.",
+          "ru": "Используйте локальный мок-сервис с двумя ролями и синтетической чувствительной меткой. Разрешите чтение только нужной роли, отделите данные от аудита и настройте проверку целостности учебного журнала. Опишите, от чего защищают шифрование канала и хранения; это не оценка соответствия HIPAA."
+        },
+        "acceptance": {
+          "en": "Tests show one allow and one deny; neither audit event contains the sensitive marker. Editing a stored synthetic event triggers an integrity failure. Record limitations: no real records, no production controls, no legal conclusion.",
+          "ru": "Тесты показывают один разрешённый и один отклонённый запрос; метки нет ни в одном событии аудита. Правка сохранённого учебного события нарушает проверку целостности. Отметьте ограничения: нет реальных записей, производственной защиты и юридического вывода."
+        }
+      }
     }
   ]
 }

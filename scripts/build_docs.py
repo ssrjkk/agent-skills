@@ -884,7 +884,7 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     <section class="roadmaps-teaser reveal tab-panel" id="roadmaps" data-panel="roadmaps">
       <div class="rm-head">
         <h2><span data-i18n="rm_t">IT Roadmaps</span> <span class="soon-pill big" data-i18n="rm_s" data-live="{rm_live}" data-total="{rm_soon}">{rm_soon_hero(rm_live, rm_soon)}</span></h2>
-        <p data-i18n="rm_d">Step-by-step maps for every IT direction — frontend to AI. Statuses are live, content drops next.</p>
+        <p data-i18n="rm_d">Choose a direction. Open its full roadmap for readings, exercises and evidence for each stage.</p>
       </div>
       <div class="rm-tabs" role="group" aria-label="Roadmap tracks">{rm_tabs_html}</div>
       <p id="catalog-roadmap-status" role="status" hidden></p>
@@ -894,8 +894,8 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
           {rm_status_pill(tracks[0].get("status", "soon"), big=True)}
         </div>
         <p class="rm-tagline" id="rm-tagline" style="color:var(--muted);font-size:.85rem;margin-top:.4rem">{rm_pair(tracks[0]["tagline"], tracks[0].get("tagline_ru"))}</p>
-        <div class="rm-timeline" id="rm-stages">{stages0}</div>
         <div class="rm-detail-actions" id="rm-actions">{_index_rm_links(tracks[0])}</div>
+        <div class="rm-timeline" id="rm-stages">{stages0}</div>
       </div>
       <a class="btn-primary shine" href="roadmaps.html" data-i18n="rm_b">Open roadmaps →</a>
     </section>
@@ -2094,6 +2094,18 @@ footer a:hover{text-decoration:underline}
 .rm-detail-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
 .rm-stage ul{margin:.45rem 0 .1rem 1.1rem;color:var(--muted);font-size:.78rem}
 .rm-stage li{margin:.2rem 0;font:400 .875rem/1.55 var(--reading)}
+.rm-stage[id]{scroll-margin-top:5rem}
+.rm-detail-actions + .rm-timeline{margin-top:.8rem}
+.rm-learning{margin-top:.75rem;padding-top:.7rem;border-top:1px solid var(--border);overflow-wrap:anywhere}
+.rm-learning h4{font-size:.875rem;color:var(--text);margin:0 0 .35rem}
+.rm-learning li,.rm-learning dl{color:var(--text)}
+.rm-learning a{color:inherit;text-decoration:underline;text-underline-offset:.15em}
+.rm-reading-lang{border:1px solid var(--border);border-radius:.25rem;padding:.03rem .3rem;font-size:.72rem}
+.rm-learning dl{display:grid;gap:.45rem;margin:.6rem 0 0;font:400 .875rem/1.55 var(--reading)}
+.rm-learning dt{font-weight:700}
+.rm-learning dd{margin:0}
+@media(min-width:760px){.rm-learning dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem 1.2rem}}
+
 .rm-related{margin-top:1.2rem}
 .rm-related h3{font-size:.85rem;margin-bottom:.5rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .rm-chips{display:flex;flex-wrap:wrap;gap:.45rem}
@@ -2300,7 +2312,35 @@ def rm_tagline_html(t: dict) -> str:
     return rm_pair(t["tagline"], t.get("tagline_ru"))
 
 
-def rm_stage_html(stage: dict) -> str:
+def rm_stage_learning_html(learning: object) -> str:
+    """Readable without scripts. The preview stays short; the full map includes evidence."""
+    if not isinstance(learning, dict):
+        return ""
+    readings = []
+    for key, en, ru in (("source", "Primary source", "Первоисточник"), ("guide", "Guide", "Гайд")):
+        item = learning.get(key)
+        if not isinstance(item, dict):
+            return ""
+        url, title, language = item.get("url"), item.get("title"), item.get("language")
+        if (not isinstance(url, str) or not url.startswith("https://")
+                or not isinstance(title, str) or language not in ("en", "ru")):
+            return ""
+        readings.append(
+            f'<li>{rm_pair(en, ru)}: <a href="{esc(url)}" hreflang="{language}" rel="noopener">'
+            f'<span lang="{language}">{esc(title)}</span></a> <span class="rm-reading-lang">{language.upper()}</span></li>'
+        )
+
+    steps = []
+    for key, en, ru in (("task", "Practice", "Практика"), ("acceptance", "Evidence", "Как проверить")):
+        pair = learning.get(key)
+        if not isinstance(pair, dict) or not all(isinstance(pair.get(lang), str) for lang in ("en", "ru")):
+            return ""
+        steps.append(f'<div><dt>{rm_pair(en, ru)}</dt><dd>{rm_pair(pair["en"], pair["ru"])}</dd></div>')
+    return ('<section class="rm-learning"><h4>' + rm_pair("Read, practice, verify", "Изучить, сделать, проверить")
+            + '</h4><ul>' + "".join(readings) + '</ul><dl>' + "".join(steps) + '</dl></section>')
+
+
+def rm_stage_html(stage: dict, *, stage_number: int | None = None) -> str:
     """Bilingual stage block: EN always; the *_ru mirror is hidden until
     site.js showSkillLang() flips it (auto-applied per reader language)."""
     title = esc(stage.get("title", ""))
@@ -2310,7 +2350,8 @@ def rm_stage_html(stage: dict) -> str:
             f'<span data-slang-body="en">{title}</span>'
             f'<span data-slang-body="ru" hidden>{esc(title_ru)}</span>'
         )
-    parts = ['<div class="rm-stage"><h3>▸ ', title, " ", rm_status_pill(stage.get("status", "soon")), "</h3>"]
+    anchor = f' id="stage-{stage_number}"' if stage_number is not None else ""
+    parts = [f'<div class="rm-stage"{anchor}><h3>▸ ', title, " ", rm_status_pill(stage.get("status", "soon")), "</h3>"]
     items = "".join(f"<li>{esc(i)}</li>" for i in stage.get("items", []))
     if stage.get("items_ru"):
         parts.append(f'<ul data-slang-body="en">{items}</ul>')
@@ -2318,6 +2359,8 @@ def rm_stage_html(stage: dict) -> str:
         parts.append(f'<ul data-slang-body="ru" hidden>{ru_items}</ul>')
     else:
         parts.append(f"<ul>{items}</ul>")
+    if stage_number is not None:
+        parts.append(rm_stage_learning_html(stage.get("learning")))
     parts.append("</div>")
     return "".join(parts)
 
@@ -2354,7 +2397,7 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
         return "".join(links)
     html_doc = page_head(
         "IT Roadmaps — backend, QA, AI/ML and more",
-        f"Step-by-step IT roadmaps for frontend, backend, mobile, DevOps, data, AI and more. {live_n} maps live, more landing soon.",
+        f"{live_n} IT roadmaps with primary sources, exercises and observable stage outcomes.",
         BASE + "roadmaps.html",
         css_path="style.css",
         nav_index="index.html",
@@ -2363,7 +2406,7 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
       <header class="rm-hero reveal in">
         <div class="hero-badge pulse">Roadmaps · {len(tracks)} tracks · {live_n} live</div>
         <h1><span data-i18n="rm_t">IT Roadmaps</span> <span class="gradient" data-i18n="rm_s" data-live="{live_n}" data-total="{soon_n}">{rm_soon_hero(live_n, soon_n)}</span></h1>
-        <p data-i18n="rm_hd" data-i18n-html>One tab per IT direction. Each map lives on its own page and in its own source file (<code>roadmaps/&lt;slug&gt;.json</code>) — drop your maps there and they plug straight in.</p>
+        <p data-i18n="rm_hd">Preview a direction, then open the full map for its reading and practice. Resource labels show the language of the linked material.</p>
       </header>
       <div class="rm-tabs" role="group" aria-label="Roadmap tracks">{"".join(tabs)}</div>
       <div class="rm-detail" id="rm-detail">
@@ -2372,13 +2415,17 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
           {rm_status_pill(first.get("status", "soon"), big=True)}
         </div>
         <p class="rm-tagline" id="rm-tagline" style="color:var(--muted);font-size:.85rem;margin-top:.4rem">{rm_pair(first["tagline"], first.get("tagline_ru"))}</p>
-        <div class="rm-timeline" id="rm-stages">{stages0}</div>
         <div class="rm-detail-actions" id="rm-actions">{rm_links_html(first)}</div>
+        <div class="rm-timeline" id="rm-stages">{stages0}</div>
         <p class="rm-note">{'Every track is live — sources in <code>roadmaps/&lt;slug&gt;.json</code>.' if soon_n == 0 else 'Want this map first? <a href="' + REPO + '/discussions">Vote in Discussions</a> · <a href="' + REPO + '/issues">Request a track</a>'}</p>
       </div>
     </div>
   <script>
-  var RM_DATA = """ + json_for_script([{k: v for k, v in t.items() if not k.startswith("$")} for t in tracks]) + """;
+  var RM_DATA = """ + json_for_script([
+      {**{k: v for k, v in t.items() if not k.startswith("$")},
+       "stages": [{k: v for k, v in s.items() if k != "learning"} for s in t["stages"]]}
+      for t in tracks
+  ]) + """;
   function escH(s) {
     // numeric refs for quotes (not named entities): equivalent HTML,
     // and keeps the no-leaked-entities invariant for inline scripts
@@ -2540,7 +2587,7 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
         <p>{rm_tagline_html(t)}</p>{academy_link}
       </header>
       {nav}
-      <div class="rm-timeline">{"".join(rm_stage_html(s) for s in t["stages"])}</div>
+      <div class="rm-timeline">{"".join(rm_stage_html(s, stage_number=i) for i, s in enumerate(t["stages"], 1))}</div>
       {maps_html}
       {rel}
       {nav}

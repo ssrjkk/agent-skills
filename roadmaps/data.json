@@ -34,7 +34,27 @@
         "Сначала выберите один табличный движок. Parquet хранит колоночные данные; Arrow также задаёт формат в памяти и IPC.",
         "Итог: одинаковые суммы в SQL и датафрейме; отдельно проверены NULL-ключи и JOIN один-ко-многим, раздувающий суммы."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "DuckDB: Parquet overview",
+          "url": "https://duckdb.org/docs/2.0/data/parquet/overview.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "pandas: Merge, join, concatenate and compare",
+          "url": "https://pandas.pydata.org/docs/user_guide/merging.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "Write five synthetic sales and a customer dimension to Parquet. Compare DuckDB SQL and pandas totals by day after checking dimension key uniqueness and the handling of missing keys.",
+          "ru": "Запишите пять вымышленных продаж и справочник покупателей в Parquet. Сравните итоги по дням в DuckDB и pandas, проверив уникальность ключей справочника и обработку пропусков."
+        },
+        "acceptance": {
+          "en": "Save both result tables and a fixture where a duplicate dimension key fails validation instead of inflating the total.",
+          "ru": "Сохраните обе таблицы результатов и пример, в котором дубликат ключа приводит к ошибке проверки, а не завышает итог."
+        }
+      }
     },
     {
       "title": "Stage 2. Event Streaming with Apache Kafka KRaft & Strimzi (Map 19)",
@@ -49,7 +69,27 @@
         "Свяжите подтверждения и минимальное число синхронных реплик с доступностью. Идемпотентность продюсера не гарантирует ровно один эффект во внешнем хранилище.",
         "Для многоуровневого хранения нужны совместимая реализация удалённого хранилища и явные сроки хранения. Итог: повторное чтение локальной партиции со сверкой смещений, ID событий и дублей."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Strimzi: Supported Kafka versions",
+          "url": "https://strimzi.io/downloads/",
+          "language": "en"
+        },
+        "guide": {
+          "title": "Apache Kafka: Quickstart",
+          "url": "https://kafka.apache.org/quickstart/",
+          "language": "en"
+        },
+        "task": {
+          "en": "Start a disposable local KRaft broker; write five synthetic events with stable IDs to one partition, including one duplicate ID. Read the partition twice and reconcile the deduplicated records.",
+          "ru": "Запустите одноразовый локальный брокер KRaft. Запишите пять вымышленных событий с устойчивыми ID в одну партицию, включая один дубль. Прочитайте её дважды и сверьте записи после дедупликации."
+        },
+        "acceptance": {
+          "en": "Record broker version, offsets from both reads and four unique IDs. If using Strimzi, record the compatible operator version separately.",
+          "ru": "Запишите версию брокера, смещения обоих прогонов и четыре уникальных ID. При использовании Strimzi отдельно укажите совместимую версию оператора."
+        }
+      }
     },
     {
       "title": "Stage 3. Orchestration & Analytics Engineering (Airflow & dbt)",
@@ -64,7 +104,27 @@
         "В dbt проверяйте уникальность и отсутствие NULL в ключах; опишите обработку опоздавших данных и условие полного пересчёта.",
         "Итог: дважды пересчитайте одну партицию и сравните ключи и суммы с небольшим эталоном."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Apache Airflow: Dag runs and data intervals",
+          "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "dbt: Configure incremental models",
+          "url": "https://docs.getdbt.com/docs/build/incremental-models",
+          "language": "en"
+        },
+        "task": {
+          "en": "Build one local daily partition from a synthetic fixture. Run the same interval twice, then add a late row and rerun only the affected interval.",
+          "ru": "Соберите одну суточную партицию локально на синтетике. Дважды прогоните один интервал, добавьте запоздалую строку и пересчитайте только затронутую партицию."
+        },
+        "acceptance": {
+          "en": "Show unchanged count and total on the first two runs, the expected delta after the late row, and passing unique/not-null key checks.",
+          "ru": "Покажите совпадение количества строк и суммы в первых двух запусках, ожидаемое изменение после поздней записи и успешные проверки уникальности и NOT NULL."
+        }
+      }
     },
     {
       "title": "Stage 4. Distributed Batch/Stream Processing (Spark & Elasticsearch)",
@@ -79,7 +139,27 @@
         "Используйте Elasticsearch под конкретную задачу поиска. Проверьте маппинги и анализаторы на примерах; шардирование и хранение зависят от замеров.",
         "Итог: выбранный план, условия замера и одинаковый результат обоих вариантов."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Apache Spark: SQL performance tuning",
+          "url": "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "Elastic: Text analysis",
+          "url": "https://www.elastic.co/docs/manage-data/data-store/text-analysis",
+          "language": "en"
+        },
+        "task": {
+          "en": "Compare broadcast and shuffle joins on the same synthetic keys in local Spark. For one text fixture, record which Elasticsearch analyzer tokens explain two expected query matches.",
+          "ru": "Сравните broadcast и shuffle JOIN на одинаковых вымышленных ключах в локальном Spark. На текстовом примере укажите токены анализатора Elasticsearch, объясняющие два ожидаемых совпадения."
+        },
+        "acceptance": {
+          "en": "Save both Spark plans and identical sorted outputs; add two example queries with expected matched document IDs and the analyzer reasoning.",
+          "ru": "Сохраните оба плана Spark и одинаковые отсортированные результаты; добавьте два запроса с ожидаемыми ID документов и объяснением токенизации."
+        }
+      }
     },
     {
       "title": "Stage 5. Real-Time OLAP & S3 Lakehouse Architecture (ClickHouse)",
@@ -94,7 +174,27 @@
         "Отделяйте объектное хранилище от формата таблиц (Iceberg или Delta Lake) и движка запросов; перед удалением истории опишите правила снимков и хранения.",
         "Итог: сверьте сумму в дашборде с источником с учётом поздних, неверных и повторных событий. Укажите свежесть вместо абстрактного обещания real-time."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Apache Iceberg: Specification",
+          "url": "https://iceberg.apache.org/spec/",
+          "language": "en"
+        },
+        "guide": {
+          "title": "ClickHouse: Kafka table engine",
+          "url": "https://clickhouse.com/docs/engines/table-engines/integrations/kafka",
+          "language": "en"
+        },
+        "task": {
+          "en": "Replay a synthetic batch with one duplicate, one late event and one invalid record into a disposable analytics fixture. Document where event IDs, rejects and Iceberg snapshots belong.",
+          "ru": "Воспроизведите синтетический пакет с дублем, запоздавшим событием и неверной записью на одноразовом аналитическом стенде. Опишите, где хранятся ID, отклонённые строки и снимки Iceberg."
+        },
+        "acceptance": {
+          "en": "Attach source and dashboard totals, the three special-case outcomes, and an observed freshness timestamp or explicitly mark it unmeasured.",
+          "ru": "Приложите итоги источника и витрины, исходы трёх особых случаев и время свежести либо явно отметьте, что оно не измерено."
+        }
+      }
     }
   ]
 }

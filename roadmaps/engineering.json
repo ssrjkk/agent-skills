@@ -32,7 +32,27 @@
         "Разработка от мастер-ветки (Trunk-Based), интерактивный ребейз, поиск регрессий через git bisect и хуки pre-commit",
         "Проведение глубокого код-ревью: проверка инвариантов конкурентности, безопасности, обработки ошибок и полноты тестов"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Git: git bisect",
+          "url": "https://git-scm.com/docs/git-bisect",
+          "language": "en"
+        },
+        "guide": {
+          "title": "Pro Git: Rewriting History",
+          "url": "https://git-scm.com/book/en/v2/Git-Tools-Rewriting-History",
+          "language": "en"
+        },
+        "task": {
+          "en": "Create a disposable local repo with one known regression among small commits; reproduce via a test and locate it with bisect. Review the patch with one high-impact comment.",
+          "ru": "Создайте одноразовый локальный репозиторий с одной известной регрессией среди малых коммитов; воспроизведите её тестом и найдите через bisect. Оставьте одно содержательное замечание к патчу."
+        },
+        "acceptance": {
+          "en": "Save the exact bad commit, a failing test there and a passing predecessor, plus the review comment with impact and expected evidence.",
+          "ru": "Сохраните точный виновный коммит, падающий тест на нём и успешный на предке, а также замечание с последствиями и условием проверки."
+        }
+      }
     },
     {
       "title": "Stage 2. Clean Architecture, Domain Boundaries & TDD",
@@ -45,7 +65,27 @@
         "Отделение бизнес-логики от фреймворков и баз данных по принципам Чистой и Гексагональной архитектуры (Ports & Adapters)",
         "Цикл разработки через тестирование (TDD Red-Green-Refactor), контрактные тесты и генеративное тестирование (Hypothesis)"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Alistair Cockburn: Hexagonal Architecture",
+          "url": "https://alistair.cockburn.us/hexagonal-architecture/",
+          "language": "en"
+        },
+        "guide": {
+          "title": "Hypothesis: Quickstart",
+          "url": "https://hypothesis.readthedocs.io/en/latest/quickstart.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "Separate a toy order invariant and application port from storage. Add a fake adapter, make an invalid order test fail first, then pass it and add a property for exact integer totals.",
+          "ru": "Отделите инвариант заказа и прикладной порт от хранения. Добавьте адаптер-заглушку, сначала получите отказ теста неверного заказа, исправьте его и добавьте свойство точной целочисленной суммы."
+        },
+        "acceptance": {
+          "en": "Save the red/green evidence, a passing property test and proof the domain imports no database or adapter module. Invalid orders must not be saved.",
+          "ru": "Сохраните результат красного и зелёного прогонов, тест свойства и проверку отсутствия импорта БД или адаптера в домене. Неверный заказ не записывается."
+        }
+      }
     },
     {
       "title": "Stage 3. Vibe-Coding GitHub Ecosystem, MCP & Editor Rules (Map 21)",
@@ -62,35 +102,95 @@
         "Подключение ИИ-агентов к базам данных, почте, таблицам и браузеру по стандарту MCP (punkpeye/awesome-mcp-servers)",
         "Фиксация архитектурных правил проекта для ИИ-редакторов через файлы .cursor/rules, CLAUDE.md и AGENTS.md"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Model Context Protocol: Architecture",
+          "url": "https://modelcontextprotocol.io/docs/learn/architecture",
+          "language": "en"
+        },
+        "guide": {
+          "title": "Model Context Protocol: Build an MCP server",
+          "url": "https://modelcontextprotocol.io/docs/develop/build-server",
+          "language": "en"
+        },
+        "task": {
+          "en": "In a disposable Git checkout, define a read-only local MCP tool for synthetic catalog data. Add project instructions describing allowed files, tool scope and review expectations.",
+          "ru": "В одноразовой копии Git опишите локальный MCP-инструмент чтения вымышленного каталога. Добавьте правила проекта: разрешённые файлы, область инструмента и порядок ревью."
+        },
+        "acceptance": {
+          "en": "Show one authorized synthetic result, one request denied by scope, and a reviewable diff; no external endpoints, credentials or shared repo writes.",
+          "ru": "Покажите один разрешённый результат, один отказ по области доступа и проверяемый diff; без внешних endpoint, ключей и записей в общий репозиторий."
+        }
+      }
     },
     {
       "title": "Stage 4. Highload System Design (10,000+ RPS & Multi-AZ) (Map 11)",
       "title_ru": "Этап 4. Проектирование высоконагруженных систем 10 000+ RPS (Карта 11)",
       "items": [
         "Back-of-the-envelope capacity planning: estimating read/write RPS, network bandwidth, RAM cache sizing, and disk IOPS",
-        "Eliminating Single Points of Failure (SPOF) across CDN/WAF, L4/L7 balancers, 3-AZ Kubernetes, Redis, Kafka, and HA Postgres",
+        "List single points of failure and shared dependencies. Estimate one zone outage on the proposed topology and document residual risk.",
         "Distributed reliability patterns: idempotency keys, circuit breakers, exponential backoff with jitter, and transactional Outbox"
       ],
       "items_ru": [
         "Инженерный расчет нагрузки на салфетке: оценка RPS чтения/записи, полосы сети, объема RAM под кэш и IOPS дисков",
-        "Проектирование без единых точек отказа (Zero SPOF): мульти-зональный K8s, кэш Redis, буферизация пиков в Kafka и кворумная БД",
+        "Перечислите единые точки отказа и общие зависимости. Смоделируйте потерю зоны в предложенной топологии и опишите остаточный риск.",
         "Паттерны надежности распределенных систем: ключи идемпотентности, Circuit Breaker, ретраи с jitter и паттерн Outbox"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Google SRE: Addressing cascading failures",
+          "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+          "language": "en"
+        },
+        "guide": {
+          "title": "AWS Builders’ Library: Timeouts, retries and backoff with jitter",
+          "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+          "language": "en"
+        },
+        "task": {
+          "en": "Model a 10,000 requests/s peak on paper with an explicit read/write split, average payload and one-zone loss. In a local fixture, simulate timeout then duplicate delivery of the same write.",
+          "ru": "На бумаге рассчитайте пик 10 000 запросов/с, явно задав доли чтения и записи, средний размер и потерю зоны. В локальном примере воспроизведите тайм-аут и повторную доставку одной записи."
+        },
+        "acceptance": {
+          "en": "Submit units and calculations, remaining capacity after zone loss and a fixture trace with one durable effect and bounded retries. Do not call these load-test results.",
+          "ru": "Сдайте единицы и формулы, оставшуюся ёмкость после потери зоны и трассу с одним эффектом и ограниченными повторами. Не называйте расчёт нагрузочным тестом."
+        }
+      }
     },
     {
       "title": "Stage 5. Production Pet-Project & Open-Source Packaging (Maps 07, 23)",
       "title_ru": "Этап 5. Сборка эталонного продакшн пет-проекта и упаковка Open Source (Карты 07, 23)",
       "items": [
-        "End-to-end repository engineering: bilingual docs, architecture diagrams, 100% test coverage, and zero-warning linters",
+        "Publish bilingual onboarding, an architecture decision and regression tests covering the critical public behaviors.",
         "Shipping complete operational artifacts: hardened Dockerfiles, docker-compose, CI/CD workflows, and SEO-ready GitHub Pages"
       ],
       "items_ru": [
-        "Оформление репозитория уровня Elite Open Source: двуязычная документация, схемы архитектуры и 100% покрытие тестами",
+        "Опубликуйте двуязычный старт, архитектурное решение и регрессионные тесты ключевого публичного поведения.",
         "Поставка полного комплекта эксплуатации: защищенные Dockerfile, docker-compose, пайплайн CI/CD и сайт документации"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "GitHub: About README files",
+          "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes",
+          "language": "en"
+        },
+        "guide": {
+          "title": "Python Packaging Authority: Packaging Python projects",
+          "url": "https://packaging.python.org/en/latest/tutorials/packaging-projects/",
+          "language": "en"
+        },
+        "task": {
+          "en": "Prepare a small local package with an explicit license, bilingual onboarding and one documented smoke scenario. Build and install from the artifact in a fresh environment without publishing.",
+          "ru": "Подготовьте локальный пакет с явной лицензией, двуязычным стартом и одним smoke-сценарием. Соберите и установите артефакт в чистом окружении без публикации."
+        },
+        "acceptance": {
+          "en": "Provide artifact name and hash, fresh-environment install commands, passing smoke output and one documented limitation; distinguish coverage from correctness.",
+          "ru": "Укажите имя и хеш артефакта, команды чистой установки, успешный smoke-тест и одно ограничение; не путайте покрытие с корректностью."
+        }
+      }
     }
   ]
 }

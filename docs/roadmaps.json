@@ -43,7 +43,27 @@
             "Начните с Python, NumPy и одной табличной библиотеки. Храните небольшой версионированный набор данных и фиксируйте зависимости.",
             "Итог: отчёт исследования данных воспроизводится в чистом окружении; объяснён один подозрительный признак или JOIN."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "pandas: Merge API and validation",
+              "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Python: Virtual environments and packages",
+              "url": "https://docs.python.org/3/tutorial/venv.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Create a small versioned tabular fixture with duplicate subjects, a missing ID and one post-outcome feature; reproduce the EDA in a clean pinned environment.",
+              "ru": "Создайте версионированные табличные данные с дублями субъектов, отсутствующим ID и признаком, появляющимся после целевого события. Повторите анализ в чистом фиксированном окружении."
+            },
+            "acceptance": {
+              "en": "Record input hash, exact rerun command, missing/duplicate counts, join row counts and the reason for excluding the late feature.",
+              "ru": "Укажите хеш входа, команду повторного запуска, число пропусков и дублей, число строк после JOIN и причину исключения позднего признака."
+            }
+          }
         },
         {
           "title": "Stage A. Math for model decisions",
@@ -58,7 +78,27 @@
             "Сравните абсолютную и квадратичную ошибки, градиенты, интервалы неопределённости и предположения о выборке. Метрика валидации не доказывает причинность.",
             "Итог: пересчитайте MAE и один шаг регрессии вручную, затем проверьте вычисления кодом."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "NumPy: Vector and matrix norms",
+              "url": "https://numpy.org/doc/stable/reference/generated/numpy.linalg.norm.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "scikit-learn: Regression metrics",
+              "url": "https://scikit-learn.org/stable/modules/model_evaluation.html#regression-metrics",
+              "language": "en"
+            },
+            "task": {
+              "en": "On three invented examples, hand-compute MAE, cosine similarity for nonzero vectors and one gradient step on mean squared error; reproduce in NumPy.",
+              "ru": "На трёх вымышленных примерах вручную вычислите MAE, косинусную близость для ненулевых векторов и один шаг градиента для MSE; повторите в NumPy."
+            },
+            "acceptance": {
+              "en": "Show all handwritten and code values agree within 1e-6 and label the zero-vector cosine case undefined.",
+              "ru": "Покажите совпадение ручных и программных значений с точностью 1e-6; отдельно обозначьте неопределённую близость для нулевого вектора."
+            }
+          }
         },
         {
           "title": "Stage B. Classical ML and honest validation",
@@ -75,7 +115,27 @@
             "Для редкого события покажите precision и recall при выбранном пороге и проверьте PR-кривую. Подберите порог на валидации с учётом цены или нагрузки, затем оцените один раз на нетронутом holdout.",
             "Итог: отчёт по табличной модели с бейзлайном, обоснованием разбиения, проверкой утечек, порогом и ограничениями контрольной выборки."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "scikit-learn: Cross-validation",
+              "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "scikit-learn: Common pitfalls and recommended practices",
+              "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Build a tabular baseline and a classifier on synthetic grouped data. Fit transformations inside the pipeline, select a threshold on validation and leave the final holdout untouched until reporting.",
+              "ru": "Постройте бейзлайн и классификатор на синтетических группах. Обучайте преобразования внутри пайплайна, выбирайте порог на валидации и не трогайте финальную выборку до отчёта."
+            },
+            "acceptance": {
+              "en": "Record disjoint group IDs, the locked threshold, baseline and candidate precision/recall, and confusion counts on holdout.",
+              "ru": "Запишите отсутствие повторяющихся групп, зафиксированный порог, precision/recall обоих вариантов и элементы матрицы ошибок на holdout."
+            }
+          }
         },
         {
           "title": "Stage C. Deep learning with a small baseline",
@@ -92,7 +152,27 @@
             "Фиксируйте seed, версии зависимостей, устройство и веса. Seed помогает воспроизводимости, но не гарантирует одинаковый результат на разных релизах и устройствах.",
             "Итог: один запускаемый эксперимент с кривыми, сравнением с бейзлайном и описанным сбоем вместо трёх незаконченных демо."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "PyTorch: Reproducibility",
+              "url": "https://docs.pytorch.org/docs/2.15/notes/randomness.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "PyTorch: Optimizing model parameters",
+              "url": "https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Train a tiny CPU network on synthetic data. First overfit one batch as a wiring check; then compare it with a non-neural baseline on a fixed split.",
+              "ru": "Обучите крошечную сеть на CPU и синтетике. Сначала переобучите один батч для проверки связки, затем сравните с ненейронным бейзлайном на фиксированном разбиении."
+            },
+            "acceptance": {
+              "en": "Save seed, device, environment, loss curve, held-out metric for both models, and one failure mode or limitation.",
+              "ru": "Сохраните seed, устройство, окружение, кривую потерь, итоговые метрики обеих моделей и один сбой либо ограничение."
+            }
+          }
         },
         {
           "title": "Stage D. LLM applications and evaluations",
@@ -113,7 +193,27 @@
             "Сравнивайте маршрутизацию и кеш на изолированных арендаторах по задержке, стоимости и качеству. Дообучайте только если более простой вариант не достиг измеряемой цели.",
             "Итог: версионированный отчёт оценки с ошибками по срезам и небольшой ограниченный сценарий, который безопасно отказывает."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "JSON Schema: Object validation",
+              "url": "https://json-schema.org/understanding-json-schema/reference/object",
+              "language": "en"
+            },
+            "guide": {
+              "title": "OpenAI: Evaluation best practices",
+              "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+              "language": "en"
+            },
+            "task": {
+              "en": "Use simulated model responses and a synthetic document set to test valid answers, invalid schema, refusal, inaccessible documents and an unanswerable question.",
+              "ru": "Используйте подставные ответы модели и вымышленные документы для проверки корректного ответа, неверной схемы, отказа, недоступных документов и вопроса без ответа."
+            },
+            "acceptance": {
+              "en": "Publish a report by case family: expected/actual, retrieval hit or deny result and answer checks separately; no inaccessible text enters the request.",
+              "ru": "Опубликуйте отчёт по типам примеров: ожидание/факт, попадание поиска или запрет и отдельно качество ответа; закрытый текст не попадает в запрос."
+            }
+          }
         },
         {
           "title": "Stage E. MLOps: serve, observe, recover",
@@ -130,7 +230,27 @@
             "Отделяйте дрейф распределения от подтверждённого падения качества. Используйте запаздывающую разметку, если доступна, и только потом решайте, переобучать ли модель.",
             "Итог: теневой прогон или воспроизведение на стенде с критерием приёмки, ответственным за алерт и описанным откатом."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "MLflow: Model registry workflows",
+              "url": "https://mlflow.org/docs/latest/ml/model-registry/workflow/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "MLflow: Model signatures",
+              "url": "https://mlflow.org/docs/latest/ml/model/signatures/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Record two local toy model versions and replay fixed rows through training and serving preprocessing. Move a local alias only if the parity gate passes, then restore it.",
+              "ru": "Зафиксируйте две локальные учебные версии и прогоните фиксированные строки через предобработку обучения и сервинга. Переключите локальный псевдоним только при совпадении и выполните откат."
+            },
+            "acceptance": {
+              "en": "Show version/checksum, accepted and rejected input cases, parity result, alias before/after/rollback and the named alert owner.",
+              "ru": "Покажите версии и хеши, принятый и отклонённый вход, результат паритета, псевдоним до и после отката и ответственного за алерт."
+            }
+          }
         },
         {
           "title": "Stage F. Choose one specialization",
@@ -147,7 +267,27 @@
             "Зрение, речь или аномалии: выберите одну задачу. Опишите срезы оценки, лицензии и требования к задержке вместо списка инструментов.",
             "Итог: один бейзлайн, один реалистичный срез ошибок и один критерий приёмки до перехода к более крупной модели."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Forecasting: Principles and Practice, Pythonic toolbox and seasonal baseline",
+              "url": "https://otexts.com/fpppy/05-toolbox.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "scikit-learn: Lagged features and time-aware forecasting evaluation",
+              "url": "https://scikit-learn.org/stable/auto_examples/applications/plot_time_series_lagged_features.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Choose time series as one specialization: compare one seasonal naive baseline and one candidate on synthetic sequences with a documented missing-season failure slice.",
+              "ru": "Выберите временные ряды как одну специализацию: сравните сезонный наивный прогноз и один кандидат на синтетическом ряду, включая срез с отсутствующим сезоном."
+            },
+            "acceptance": {
+              "en": "Publish the ordered split dates, error metric for each rolling origin, chosen pass/fail rule, and the outcome on the failure slice.",
+              "ru": "Опубликуйте даты последовательных разбиений, ошибку в каждом окне, правило приёмки и итог на проблемном срезе."
+            }
+          }
         },
         {
           "title": "Stage G. Optional inference infrastructure",
@@ -164,7 +304,27 @@
             "Сравните тёплый и холодный запуск, время до первого токена, пропускную способность, хвостовую задержку и нехватку памяти при заданной нагрузке. Изолируйте кеш и ключи по арендаторам.",
             "Итог: замер с воспроизводимыми настройками и решение по мощности с обоснованием. Для локальных упражнений не нужны GPU и облако."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "vLLM: Metrics",
+              "url": "https://docs.vllm.ai/en/stable/design/metrics/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Hugging Face Transformers: Generation strategies",
+              "url": "https://huggingface.co/docs/transformers/en/generation_strategies",
+              "language": "en"
+            },
+            "task": {
+              "en": "Use a local tiny CPU model to compare fresh-process and warm generation at fixed input, max output and generation settings. Separate startup from generation time.",
+              "ru": "На крошечной локальной CPU-модели сравните новый и прогретый процесс при одинаковом входе, лимите вывода и параметрах генерации. Отделите запуск от генерации."
+            },
+            "acceptance": {
+              "en": "Record hardware, versions, input/output token counts, runs per setting and latency; report TTFT or peak memory only if instrumented, not inferred.",
+              "ru": "Запишите железо, версии, длины входа и выхода, число запусков и задержки. Указывайте TTFT и пик памяти только если они измерялись."
+            }
+          }
         }
       ]
     },
@@ -216,7 +376,27 @@
             "Сравните затраты времени и памяти при переборе и поиске по ключу; перед оптимизацией замерьте на характерном наборе данных.",
             "Итог: новый пользователь запускает CLI по README; есть один успешный сценарий, один с некорректным вводом и тесты в CI."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Руководство Python: ошибки и исключения",
+              "url": "https://docs.python.org/ru/3.14/tutorial/errors.html",
+              "language": "ru"
+            },
+            "guide": {
+              "title": "pytest: Parametrizing tests",
+              "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Build a Python CLI that validates a small JSON inventory and produces a deterministic summary. Create a disposable environment and document one exact run command.",
+              "ru": "Сделайте Python CLI, который проверяет небольшой JSON-каталог и выдаёт воспроизводимую сводку. Создайте временное окружение и запишите точную команду запуска."
+            },
+            "acceptance": {
+              "en": "Deliver documented success and malformed-input cases, with exit codes 0 and nonzero respectively. Add parametrized tests covering both and one boundary case.",
+              "ru": "Покажите документированные успешный и ошибочный сценарии с кодами 0 и не 0. Добавьте параметризованные тесты этих случаев и одной границы."
+            }
+          }
         },
         {
           "title": "Part II. Build and ship an HTTP API",
@@ -235,7 +415,27 @@
             "Сделайте воспроизводимый локальный запуск перед деплоем. Разделите проверки жизни и готовности; опишите порядок старта и миграций.",
             "Итог: REST API на PostgreSQL с OpenAPI, тестами некорректного ввода и прав доступа, инструкцией локального запуска. Публичный деплой необязателен."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "PostgreSQL: Constraints",
+              "url": "https://www.postgresql.org/docs/current/ddl-constraints.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "FastAPI: Testing",
+              "url": "https://fastapi.tiangolo.com/tutorial/testing/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Build a local FastAPI service backed by disposable PostgreSQL with one create endpoint and one permission-protected read. Use a database uniqueness constraint and publish the generated OpenAPI file.",
+              "ru": "Соберите локальный FastAPI-сервис с временной PostgreSQL: создание записи и чтение с проверкой прав. Добавьте уникальность в БД и сохраните сгенерированный OpenAPI."
+            },
+            "acceptance": {
+              "en": "Provide the OpenAPI file and response examples. Test valid create, duplicate create, invalid input and read without permission; check the observed status codes against the contract.",
+              "ru": "Приложите OpenAPI и примеры ответов. Проверьте создание, дубль, неверный ввод и чтение без прав; сравните коды ответа с контрактом."
+            }
+          }
         },
         {
           "title": "Part III. Engineering reliable services",
@@ -258,7 +458,27 @@
             "Проверьте границы доверия, права, хранение секретов и лимиты по документированным требованиям и на локальных фикстурах.",
             "Итог: сервис с таблицей сценариев сбоя, проходящими контрактными тестами и репетицией восстановления. Опишите поведение при медленной или недоступной зависимости."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "SQLAlchemy: Is the Session thread-safe?",
+              "url": "https://docs.sqlalchemy.org/en/20/orm/session_basics.html#is-the-session-thread-safe-is-asyncsession-safe-to-share-in-concurrent-tasks",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Python: Running asyncio tasks with timeouts",
+              "url": "https://docs.python.org/3/library/asyncio-task.html#timeouts",
+              "language": "en"
+            },
+            "task": {
+              "en": "Take the API from Part II. Simulate a slow dependency with a local fake and define how the API responds before and after its deadline. If using SQLAlchemy, keep a session per async task.",
+              "ru": "Добавьте к API второй части локальную имитацию медленной зависимости. Опишите поведение до и после дедлайна. Если используете SQLAlchemy, создавайте отдельную сессию для каждой асинхронной задачи."
+            },
+            "acceptance": {
+              "en": "Save a test showing fast success and controlled timeout, with a request ID in the diagnostic output. Submit a failure table recording status, retry policy and how to reproduce the drill.",
+              "ru": "Сохраните тест быстрого успеха и контролируемого тайм-аута с ID запроса в диагностике. Приложите таблицу отказов с кодом ответа, правилами повторов и инструкцией прогона."
+            }
+          }
         },
         {
           "title": "Part IV. Portfolio and professional growth",
@@ -273,7 +493,27 @@
             "Просите конкретную обратную связь по корректности, читаемости и эксплуатации, а не ориентируйтесь на срок или должность.",
             "Итог: короткое описание проекта с точной версией, примером запроса и известными ограничениями; следующую тему выбирайте по обратной связи."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "GitHub Docs: About READMEs",
+              "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes",
+              "language": "en"
+            },
+            "guide": {
+              "title": "GitHub Docs: Getting permanent links to files",
+              "url": "https://docs.github.com/en/repositories/working-with-files/using-files/getting-permanent-links-to-files",
+              "language": "en"
+            },
+            "task": {
+              "en": "Write one portfolio case study using the API and CLI. Describe a design tradeoff and a bug the tests caught, with a minimal reproduction and a known limit.",
+              "ru": "Оформите один кейс портфолио про API и CLI. Опишите компромисс в проектировании и ошибку, пойманную тестами. Добавьте минимальное воспроизведение и известное ограничение."
+            },
+            "acceptance": {
+              "en": "Deliver a short README with a pinned revision, sample request and test command. Have a second reader follow only that page and record one concrete improvement from their feedback.",
+              "ru": "Приложите короткий README с закреплённой ревизией, примером запроса и командой тестов. Пусть второй читатель повторит шаги по этой странице; запишите одно конкретное улучшение по отзыву."
+            }
+          }
         },
         {
           "title": "Part V. Advanced capacity, outbox and recovery",
@@ -294,7 +534,27 @@
             "Выберите RTO и RPO по требованиям продукта; на учениях измерьте простой и потерю записей. lock_timeout ограничивает ожидание блокировки, но не доказывает безопасность миграции.",
             "Итог: на локальных фикстурах покажите откат outbox, повтор после остановки отправителя и идемпотентного потребителя, затем запишите измеренные пределы восстановления своего окружения."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "PostgreSQL 18: Continuous Archiving and Point-in-Time Recovery",
+              "url": "https://www.postgresql.org/docs/18/continuous-archiving.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "AWS Prescriptive Guidance: Transactional outbox pattern",
+              "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "In disposable PostgreSQL, write business data and an outbox event in one transaction. Interrupt the relay, replay one event twice, then restore a separate local copy and record the result.",
+              "ru": "Во временной PostgreSQL записывайте бизнес-данные и outbox-событие одной транзакцией. Остановите ретранслятор, дважды повторите событие, затем восстановите отдельную локальную копию и запишите результат."
+            },
+            "acceptance": {
+              "en": "Prove that a forced rollback leaves neither row and a duplicate event has one effect. Include a restore log with observed recovery time and lost writes, stated as local results rather than an SLA.",
+              "ru": "Докажите, что откат не оставляет ни одной строки, а дубль даёт ровно один эффект. Приложите журнал восстановления с фактическим временем и числом потерянных записей, без обещания SLA."
+            }
+          }
         }
       ]
     },
@@ -325,7 +585,27 @@
             "Конечные поля, эллиптические кривые, ZK-дружественные хэш-функции (Poseidon, Pedersen) и доказательства включения в дерево Меркла",
             "Управление ключами, аппаратные модули безопасности и типизированные криптографические подписи EIP-712"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "RFC 9162 §2.1.3: Merkle inclusion proofs",
+              "url": "https://www.rfc-editor.org/rfc/rfc9162.html#section-2.1.3",
+              "language": "en"
+            },
+            "guide": {
+              "title": "OpenZeppelin: build and verify a Merkle tree in JavaScript",
+              "url": "https://github.com/OpenZeppelin/merkle-tree",
+              "language": "en"
+            },
+            "task": {
+              "en": "Use four invented labels and a local OpenZeppelin StandardMerkleTree. Save the root and the inclusion proof for one label; verify the proof with the same leaf encoding. Contrast this tree's encoding with the RFC construction instead of mixing them.",
+              "ru": "Возьмите четыре вымышленные метки и локальное дерево OpenZeppelin StandardMerkleTree. Сохраните корень и доказательство включения одной метки, затем проверьте его с тем же кодированием листьев. Сравните кодирование с RFC, не смешивая два формата."
+            },
+            "acceptance": {
+              "en": "One local test accepts the original label against the saved root; two tests reject the same proof with a changed label or a root from another synthetic tree.",
+              "ru": "Один локальный тест принимает исходную метку для сохранённого корня, два других отклоняют то же доказательство с изменённой меткой или корнем другого синтетического дерева."
+            }
+          }
         },
         {
           "title": "Stage 2. Zero-Knowledge Circuits (Circom / Noir) & On-Chain Verifiers",
@@ -338,7 +618,27 @@
             "Проектирование арифметических схем в Circom и Noir с жесткой проверкой полноты ограничений (защита от under-constrained багов)",
             "Генерация доказательств Groth16/PLONK вне сети и их экономичная по газу проверка в смарт-контрактах верификаторах"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Circom: constraint generation and quadratic constraints",
+              "url": "https://github.com/iden3/circom/blob/master/mkdocs/docs/circom-language/constraint-generation.md",
+              "language": "en"
+            },
+            "guide": {
+              "title": "snarkjs: compile, prove and verify with Groth16",
+              "url": "https://github.com/iden3/snarkjs",
+              "language": "en"
+            },
+            "task": {
+              "en": "Create a tiny Circom puzzle: prove that a private synthetic value belongs to 8–15 using four constrained bits and public puzzle version 1. Run the witness and Groth16 checks locally with disposable demo keys; do not deploy a verifier or use a wallet.",
+              "ru": "Создайте головоломку Circom: докажите, что вымышленное приватное число лежит в диапазоне 8–15, используя четыре бита с ограничениями и публичную версию задачи 1. Проверьте witness и Groth16 локально с одноразовыми учебными ключами; не разворачивайте верификатор и не используйте кошелёк."
+            },
+            "acceptance": {
+              "en": "The local proof for 11 verifies with public version 1. A witness for 19 fails; the valid proof fails when the public version is changed. The proof log shows only the public input, not the witness.",
+              "ru": "Локальное доказательство для 11 проходит с публичной версией 1. Witness для 19 отклоняется; действительное доказательство не проходит при подмене публичной версии. В журнале есть только публичный вход, без witness."
+            }
+          }
         }
       ]
     },
@@ -371,7 +671,27 @@
             "Удаление пустых вступлений («В современном мире...»), корпоративных штампов и дублирующих заключений",
             "Вынос главного вывода в первое предложение абзаца и подтверждение каждого тезиса цифрой, командой или ссылкой"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "GOV.UK publishing standards: tone of voice",
+              "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/tone-of-voice/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Google Technical Writing One: Short sentences",
+              "url": "https://developers.google.com/tech-writing/one/short-sentences",
+              "language": "en"
+            },
+            "task": {
+              "en": "Rewrite a 250-word technical update into a decision-first note, preserving the owner, deadline, open risk, and links to underlying evidence.",
+              "ru": "Перепишите технический апдейт на 250 слов: вынесите решение вперёд, сохраните ответственного, срок, открытый риск и ссылки на доказательства."
+            },
+            "acceptance": {
+              "en": "Submit the original and a revision under 150 words; mark the first-sentence decision, the owner and next action, plus evidence or an uncertainty label for every numerical claim.",
+              "ru": "Приложите оригинал и редакцию до 150 слов. Отметьте решение в первой фразе, ответственного, следующее действие, подтверждение или метку неопределённости для каждого числа."
+            }
+          }
         },
         {
           "title": "Stage 2. Natural Bilingual Rhythm (English & Informational Russian)",
@@ -384,7 +704,27 @@
             "Управление ритмикой текста: чередование коротких ударных фраз с развернутыми причинно-следственными пояснениями",
             "Очистка русского текста от калек с английского и отглагольных существительных в пользу живых глаголов действия"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Microsoft Localization Style Guide: Russian (PDF; English explanations and Russian examples)",
+              "url": "https://download.microsoft.com/download/c/8/a/c8ab1532-a15d-4f94-96c2-9740bc230757/rus-rus-StyleGuide.pdf",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Microsoft Learn: краткое руководство по стилю",
+              "url": "https://learn.microsoft.com/ru-ru/contribute/content/style-quick-start",
+              "language": "ru"
+            },
+            "task": {
+              "en": "Write matching EN/RU notices about a planned downtime from the same facts. Replace word-for-word calques with verbs and natural word order without changing the meaning.",
+              "ru": "Напишите совпадающие по смыслу EN/RU уведомления о плановой недоступности из одних фактов. Замените кальки естественным порядком слов и глаголами, не меняя смысла."
+            },
+            "acceptance": {
+              "en": "Submit both versions and a facts table: timing and time zone, affected feature, reader action, and next update match. Annotate three language-specific edits.",
+              "ru": "Приложите обе версии и таблицу фактов: время и часовой пояс, затронутая функция, действие читателя и следующий апдейт совпадают. Отметьте три правки, специфичные для языка."
+            }
+          }
         },
         {
           "title": "Stage 3. Engineering RFCs, ADRs, Postmortems & Product Copy",
@@ -397,7 +737,27 @@
             "Написание четких архитектурных документов (RFC, ADR) с явным указанием цены решения (trade-offs) и плана отката",
             "Оформление README, релиз-ноутов и продуктовых страниц, где вместо рекламных прилагательных работают бенчмарки и примеры кода"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Michael Nygard: Documenting Architecture Decisions",
+              "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Google SRE: Postmortem Culture",
+              "url": "https://sre.google/sre-book/postmortem-culture/",
+              "language": "en"
+            },
+            "task": {
+              "en": "For a hypothetical queue migration, draft a short RFC/ADR, a blameless postmortem for a failed rollout, and a user-facing release note stating the actual change.",
+              "ru": "Для вымышленной миграции очереди напишите короткий RFC/ADR, постмортем неудачного выката без обвинений и пользовательскую заметку о фактическом изменении."
+            },
+            "acceptance": {
+              "en": "Submit three documents: decision and rejected option with rollback trigger; event timeline with a preventive action and owner; release note with one affected workflow and no unsupported benchmark.",
+              "ru": "Приложите три документа: решение и отклонённый вариант с условием отката; хронологию с профилактической мерой и ответственным; заметку с одним затронутым сценарием без неподтверждённого бенчмарка."
+            }
+          }
         }
       ]
     },
@@ -437,7 +797,27 @@
             "Сначала выберите один табличный движок. Parquet хранит колоночные данные; Arrow также задаёт формат в памяти и IPC.",
             "Итог: одинаковые суммы в SQL и датафрейме; отдельно проверены NULL-ключи и JOIN один-ко-многим, раздувающий суммы."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "DuckDB: Parquet overview",
+              "url": "https://duckdb.org/docs/2.0/data/parquet/overview.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "pandas: Merge, join, concatenate and compare",
+              "url": "https://pandas.pydata.org/docs/user_guide/merging.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Write five synthetic sales and a customer dimension to Parquet. Compare DuckDB SQL and pandas totals by day after checking dimension key uniqueness and the handling of missing keys.",
+              "ru": "Запишите пять вымышленных продаж и справочник покупателей в Parquet. Сравните итоги по дням в DuckDB и pandas, проверив уникальность ключей справочника и обработку пропусков."
+            },
+            "acceptance": {
+              "en": "Save both result tables and a fixture where a duplicate dimension key fails validation instead of inflating the total.",
+              "ru": "Сохраните обе таблицы результатов и пример, в котором дубликат ключа приводит к ошибке проверки, а не завышает итог."
+            }
+          }
         },
         {
           "title": "Stage 2. Event Streaming with Apache Kafka KRaft & Strimzi (Map 19)",
@@ -452,7 +832,27 @@
             "Свяжите подтверждения и минимальное число синхронных реплик с доступностью. Идемпотентность продюсера не гарантирует ровно один эффект во внешнем хранилище.",
             "Для многоуровневого хранения нужны совместимая реализация удалённого хранилища и явные сроки хранения. Итог: повторное чтение локальной партиции со сверкой смещений, ID событий и дублей."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Strimzi: Supported Kafka versions",
+              "url": "https://strimzi.io/downloads/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Apache Kafka: Quickstart",
+              "url": "https://kafka.apache.org/quickstart/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Start a disposable local KRaft broker; write five synthetic events with stable IDs to one partition, including one duplicate ID. Read the partition twice and reconcile the deduplicated records.",
+              "ru": "Запустите одноразовый локальный брокер KRaft. Запишите пять вымышленных событий с устойчивыми ID в одну партицию, включая один дубль. Прочитайте её дважды и сверьте записи после дедупликации."
+            },
+            "acceptance": {
+              "en": "Record broker version, offsets from both reads and four unique IDs. If using Strimzi, record the compatible operator version separately.",
+              "ru": "Запишите версию брокера, смещения обоих прогонов и четыре уникальных ID. При использовании Strimzi отдельно укажите совместимую версию оператора."
+            }
+          }
         },
         {
           "title": "Stage 3. Orchestration & Analytics Engineering (Airflow & dbt)",
@@ -467,7 +867,27 @@
             "В dbt проверяйте уникальность и отсутствие NULL в ключах; опишите обработку опоздавших данных и условие полного пересчёта.",
             "Итог: дважды пересчитайте одну партицию и сравните ключи и суммы с небольшим эталоном."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Apache Airflow: Dag runs and data intervals",
+              "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "dbt: Configure incremental models",
+              "url": "https://docs.getdbt.com/docs/build/incremental-models",
+              "language": "en"
+            },
+            "task": {
+              "en": "Build one local daily partition from a synthetic fixture. Run the same interval twice, then add a late row and rerun only the affected interval.",
+              "ru": "Соберите одну суточную партицию локально на синтетике. Дважды прогоните один интервал, добавьте запоздалую строку и пересчитайте только затронутую партицию."
+            },
+            "acceptance": {
+              "en": "Show unchanged count and total on the first two runs, the expected delta after the late row, and passing unique/not-null key checks.",
+              "ru": "Покажите совпадение количества строк и суммы в первых двух запусках, ожидаемое изменение после поздней записи и успешные проверки уникальности и NOT NULL."
+            }
+          }
         },
         {
           "title": "Stage 4. Distributed Batch/Stream Processing (Spark & Elasticsearch)",
@@ -482,7 +902,27 @@
             "Используйте Elasticsearch под конкретную задачу поиска. Проверьте маппинги и анализаторы на примерах; шардирование и хранение зависят от замеров.",
             "Итог: выбранный план, условия замера и одинаковый результат обоих вариантов."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Apache Spark: SQL performance tuning",
+              "url": "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Elastic: Text analysis",
+              "url": "https://www.elastic.co/docs/manage-data/data-store/text-analysis",
+              "language": "en"
+            },
+            "task": {
+              "en": "Compare broadcast and shuffle joins on the same synthetic keys in local Spark. For one text fixture, record which Elasticsearch analyzer tokens explain two expected query matches.",
+              "ru": "Сравните broadcast и shuffle JOIN на одинаковых вымышленных ключах в локальном Spark. На текстовом примере укажите токены анализатора Elasticsearch, объясняющие два ожидаемых совпадения."
+            },
+            "acceptance": {
+              "en": "Save both Spark plans and identical sorted outputs; add two example queries with expected matched document IDs and the analyzer reasoning.",
+              "ru": "Сохраните оба плана Spark и одинаковые отсортированные результаты; добавьте два запроса с ожидаемыми ID документов и объяснением токенизации."
+            }
+          }
         },
         {
           "title": "Stage 5. Real-Time OLAP & S3 Lakehouse Architecture (ClickHouse)",
@@ -497,7 +937,27 @@
             "Отделяйте объектное хранилище от формата таблиц (Iceberg или Delta Lake) и движка запросов; перед удалением истории опишите правила снимков и хранения.",
             "Итог: сверьте сумму в дашборде с источником с учётом поздних, неверных и повторных событий. Укажите свежесть вместо абстрактного обещания real-time."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Apache Iceberg: Specification",
+              "url": "https://iceberg.apache.org/spec/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "ClickHouse: Kafka table engine",
+              "url": "https://clickhouse.com/docs/engines/table-engines/integrations/kafka",
+              "language": "en"
+            },
+            "task": {
+              "en": "Replay a synthetic batch with one duplicate, one late event and one invalid record into a disposable analytics fixture. Document where event IDs, rejects and Iceberg snapshots belong.",
+              "ru": "Воспроизведите синтетический пакет с дублем, запоздавшим событием и неверной записью на одноразовом аналитическом стенде. Опишите, где хранятся ID, отклонённые строки и снимки Iceberg."
+            },
+            "acceptance": {
+              "en": "Attach source and dashboard totals, the three special-case outcomes, and an observed freshness timestamp or explicitly mark it unmeasured.",
+              "ru": "Приложите итоги источника и витрины, исходы трёх особых случаев и время свежести либо явно отметьте, что оно не измерено."
+            }
+          }
         }
       ]
     },
@@ -537,7 +997,27 @@
             "Сначала читайте EXPLAIN. EXPLAIN ANALYZE выполняет запрос: используйте тестовые данные и сравнивайте условия до вывода о пользе индекса.",
             "Итог: воспроизводимый план до и после одного изменения, неизменный результат запроса и репетиция миграции и отката."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "PostgreSQL: Transaction isolation",
+              "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "PostgreSQL: Using EXPLAIN",
+              "url": "https://www.postgresql.org/docs/current/using-explain.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "In a disposable PostgreSQL database, capture two-session behavior at Read Committed and Repeatable Read. Add one index to a seeded read query, then drop it.",
+              "ru": "В одноразовой PostgreSQL сравните две сессии при Read Committed и Repeatable Read. Добавьте индекс для подготовленного запроса чтения и затем удалите его."
+            },
+            "acceptance": {
+              "en": "Save the two session transcripts and the plan before indexing, after indexing and after rollback; row results must match.",
+              "ru": "Сохраните журнал обеих сессий и планы до индекса, после создания и после отката; строки результата должны совпасть."
+            }
+          }
         },
         {
           "title": "Stage 2. High-Availability PostgreSQL in Kubernetes (CloudNativePG & PgBouncer)",
@@ -552,7 +1032,27 @@
             "При транзакционном пулинге PgBouncer проверьте совместимость с состоянием сессии и prepared statements; определяйте размер по измеренной конкурентности, не по фиксированному RPS.",
             "Итог: восстановите базовую копию и архив WAL на отдельном экземпляре; отдельно отрепетируйте переключение и запишите простой и потерянные или восстановленные транзакции."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "PgBouncer: Feature matrix",
+              "url": "https://www.pgbouncer.org/features.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "CloudNativePG: Recovery",
+              "url": "https://cloudnative-pg.io/docs/current/recovery",
+              "language": "en"
+            },
+            "task": {
+              "en": "In an isolated environment, restore a synthetic PostgreSQL dataset from a base backup plus archived WAL; separately rehearse a failover. Write one transaction-pooling compatibility test around session state.",
+              "ru": "В изолированном окружении восстановите вымышленную PostgreSQL из базовой копии и архива WAL; отдельно отрепетируйте переключение. Напишите один тест совместимости состояния сессии с транзакционным пулом."
+            },
+            "acceptance": {
+              "en": "Record recovery timestamp, last recovered marker, measured interruption, missing markers (if any) and the pool test result.",
+              "ru": "Запишите время восстановления, последний восстановленный маркер, измеренный перерыв, пропущенные маркеры (если есть) и результат теста пула."
+            }
+          }
         },
         {
           "title": "Stage 3. On-Call DBA Troubleshooting Runbooks (Map 10)",
@@ -567,7 +1067,27 @@
             "lock_timeout ограничивает получение блокировки, а не время её удержания. Проверьте конкретный DDL параллельно чтению и записи; не обещайте нулевой простой.",
             "Итог: снимок дерева блокировок на стенде, решение о безопасном повторе и анализ vacuum и статистики таблиц до изменения настроек."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "PostgreSQL: Viewing locks",
+              "url": "https://www.postgresql.org/docs/current/view-pg-locks.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "PostgreSQL: Monitoring database activity",
+              "url": "https://www.postgresql.org/docs/current/monitoring-stats.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "In a disposable database only, open a transaction holding a lock, reproduce a waiting migration in another session and inspect it from a third session using pg_blocking_pids().",
+              "ru": "Только в одноразовой БД удержите блокировку одной транзакцией, создайте ожидание миграции во второй сессии и осмотрите её из третьей через pg_blocking_pids()."
+            },
+            "acceptance": {
+              "en": "Save a wait graph, lock_timeout outcome and the retry decision. Show the waiting session finishes cleanly after ending the known blocker.",
+              "ru": "Сохраните граф ожиданий, результат lock_timeout и решение о повторе. Покажите, что ожидание исчезает после завершения известного блокировщика."
+            }
+          }
         },
         {
           "title": "Stage 4. In-Memory Caching (Redis/Valkey) & Document Stores (MongoDB)",
@@ -582,7 +1102,27 @@
             "Для осмотра ключей используйте дозированный SCAN с продолжением по курсору; один вызов не обходит все ключи и возможны дубли.",
             "Итог: покажите промах кеша и чтение устаревшего значения. Для MongoDB сравните типичные чтения и записи при выбранной схеме и индексе."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Redis: SCAN command contract",
+              "url": "https://redis.io/docs/latest/commands/scan/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "MongoDB: Evaluate operation performance",
+              "url": "https://www.mongodb.com/docs/manual/tutorial/evaluate-operation-performance/",
+              "language": "en"
+            },
+            "task": {
+              "en": "With a disposable cache bound to loopback, show miss, hit and stale value before invalidation. Compare one MongoDB query before and after adding a suitable index on synthetic documents.",
+              "ru": "С одноразовым кешем на loopback покажите промах, попадание и устаревшее значение перед инвалидацией. Сравните один запрос MongoDB до и после индекса на синтетических документах."
+            },
+            "acceptance": {
+              "en": "Save a cache event timeline and both executionStats summaries; verify the same document IDs are returned and report keys and documents examined.",
+              "ru": "Сохраните таймлайн кеша и оба executionStats; подтвердите одинаковые ID документов и укажите число просмотренных ключей и документов."
+            }
+          }
         },
         {
           "title": "Stage 5. Columnar OLAP (ClickHouse) & Vector Databases for AI/RAG",
@@ -597,7 +1137,27 @@
             "Отделяйте координацию ClickHouse Keeper от хранения и бэкапов. Для приближённого векторного поиска сравнивайте полноту и задержку с точным поиском и типичными фильтрами.",
             "Итог: воспроизводимая нагрузка и сравнение до/после с проверкой корректности, задержкой и полнотой поиска, если она применима."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "ClickHouse: MergeTree",
+              "url": "https://clickhouse.com/docs/engines/table-engines/mergetree-family/mergetree",
+              "language": "en"
+            },
+            "guide": {
+              "title": "pgvector: Exact and approximate nearest-neighbor search",
+              "url": "https://github.com/pgvector/pgvector#hnsw",
+              "language": "en"
+            },
+            "task": {
+              "en": "Compare two ClickHouse ordering keys on one synthetic aggregate. On separate synthetic embeddings, compare exact and approximate top-10 under the same filter.",
+              "ru": "Сравните два ключа сортировки ClickHouse на одном синтетическом агрегате. На вымышленных векторах сравните точный и приближённый top-10 с одним фильтром."
+            },
+            "acceptance": {
+              "en": "Record matching aggregate totals, scanned granules, recall@10 against exact results, and the sample size and conditions of latency observations.",
+              "ru": "Запишите совпадающие агрегаты, число просмотренных гранул, recall@10 относительно точного поиска, объём выборки и условия замера задержки."
+            }
+          }
         }
       ]
     },
@@ -607,8 +1167,8 @@
       "name": "Design & UI/UX",
       "name_ru": "Дизайн и UI/UX",
       "icon": "🎨",
-      "tagline": "Design.md specs, diagrams as code, token systems, optical UI polish, art direction taste, and high-converting landings",
-      "tagline_ru": "Спецификации Design.md, диаграммы кодом, дизайн-системы на токенах, оптическая шлифовка UI и конверсионные лендинги",
+      "tagline": "Design briefs, diagrams, design tokens, accessibility checks, art direction and evidence-driven landing-page refinement.",
+      "tagline_ru": "Дизайн-брифы, диаграммы, дизайн-токены, проверки доступности, арт-дирекшн и улучшение лендингов по измерениям.",
       "status": "live",
       "eta": "2026-11",
       "catalog_domain": "design",
@@ -633,11 +1193,31 @@
             "Фиксация структуры экранов, пользовательских сценариев и матрицы состояний в файле DESIGN.md до начала генерации кода",
             "Проектирование архитектурных, сетевых и продуктовых схем кодом через Mermaid, D2 и PlantUML с чистыми диффами в Git"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "CommonMark specification: headings and fenced blocks",
+              "url": "https://spec.commonmark.org/0.31.2/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Mermaid: sequence diagram syntax",
+              "url": "https://mermaid.js.org/syntax/sequenceDiagram.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Create DESIGN.md and a Mermaid sequence diagram for saving notification preferences. Describe idle, saving, saved and failed states and show retry in the diagram.",
+              "ru": "Создайте DESIGN.md и диаграмму последовательности Mermaid для сохранения настроек уведомлений. Опишите ожидание, сохранение, успех и ошибку; покажите повторную попытку."
+            },
+            "acceptance": {
+              "en": "Submit DESIGN.md, the .mmd source and a rendered SVG; the four states and retry are traceable by matching scenario IDs.",
+              "ru": "Приложите DESIGN.md, исходник .mmd и SVG; четыре состояния и повторная попытка прослеживаются по совпадающим ID сценариев."
+            }
+          }
         },
         {
-          "title": "Stage 2. Token-Driven Design Systems & Accessibility (WCAG AA/AAA)",
-          "title_ru": "Этап 2. Токенизированные дизайн-системы и доступность WCAG AA/AAA",
+          "title": "Stage 2. Design Tokens & Scoped WCAG 2.2 Checks",
+          "title_ru": "Этап 2. Дизайн-токены и отдельные проверки WCAG 2.2",
           "items": [
             "Primitive vs semantic CSS tokens (--bg-canvas, --bg-surface, --text-primary), 8px spatial grids, and concentric border radii",
             "Fluid clamp() typography, Cyrillic/Latin font pairing, WCAG >= 4.5:1 contrast verification, and :focus-visible rings"
@@ -646,7 +1226,27 @@
             "Разделение примитивных и семантических CSS-токенов, модульная сетка отступов 4px/8px и формула вложенных радиусов",
             "Плавная типографика на clamp(), подбор шрифтов с кириллицей, проверка контраста WCAG >= 4.5:1 и видимый фокус с клавиатуры"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "W3C: Web Content Accessibility Guidelines (WCAG) 2.2",
+              "url": "https://www.w3.org/TR/WCAG22/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Design Tokens Community Group: Format Module 2025.10",
+              "url": "https://www.designtokens.org/tr/2025.10/format/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Make a settings card in light and dark themes. Alias primitive colors into background, text, border and focus roles; check normal-text contrast and keyboard focus.",
+              "ru": "Сделайте карточку настроек в светлой и тёмной темах. Свяжите базовые цвета с ролями фона, текста, рамки и фокуса; проверьте контраст обычного текста и клавиатурный фокус."
+            },
+            "acceptance": {
+              "en": "Submit token definitions and a results table for each theme: normal-text pairs at least 4.5:1, visible Tab focus, and no horizontal scroll at 320 CSS px. Record any AAA criterion separately.",
+              "ru": "Приложите токены и таблицу по каждой теме: контраст обычного текста не ниже 4,5:1, видимый фокус по Tab и нет горизонтальной прокрутки при 320 CSS px. Критерии AAA отмечайте отдельно."
+            }
+          }
         },
         {
           "title": "Stage 3. Intentional Art Direction & Anti-Template Taste",
@@ -659,20 +1259,60 @@
             "Отказ от шаблонных фиолетовых градиентов в пользу правила палитры 60–30–10 и предметных визуальных архетипов",
             "Построение первого экрана вокруг живого продуктового артефакта (интерактивный терминал, витрина или граф) вместо пустых картинок"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "GOV.UK Design System: functional colour roles",
+              "url": "https://design-system.service.gov.uk/styles/colour/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "U.S. Web Design System: typography for legibility and hierarchy",
+              "url": "https://designsystem.digital.gov/design-tokens/typesetting/overview/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Design two different hero directions for a field-sample catalog. Make a real specimen record the visual focus instead of decorative artwork. State what task the reader should find first.",
+              "ru": "Сделайте два варианта первого экрана каталога полевых образцов. В центр поставьте реальную карточку образца вместо декора. Опишите, какое действие читатель должен найти первым."
+            },
+            "acceptance": {
+              "en": "Submit both briefs and mockups at 320 and 1024 CSS px, with the same content, named color roles, one focal element, and two reasons for choosing the final direction.",
+              "ru": "Приложите оба брифа и макеты при 320 и 1024 CSS px: одинаковый контент, именованные роли цвета, один акцент и две причины итогового выбора."
+            }
+          }
         },
         {
-          "title": "Stage 4. Optical UI Polish, Zero-CLS & High-Converting Landings",
-          "title_ru": "Этап 4. Оптическая шлифовка UI, геометрия Zero-CLS и конверсионные лендинги",
+          "title": "Stage 4. Landing Pages: Visual Polish & Measured Stability",
+          "title_ru": "Этап 4. Лендинги: визуальная шлифовка и замеры стабильности",
           "items": [
             "Conversion-driven landing page architecture: batched intake, single primary CTA above the fold, proof strips, and objection FAQs",
-            "Optical alignment audit: equal-height grid cards, tabular-nums counters, text-wrap: balance headings, and zero layout shift"
+            "Optical alignment audit: equal-height grid cards, tabular-nums counters, text-wrap: balance headings, and layout checks with delayed media"
           ],
           "items_ru": [
             "Архитектура конверсионного лендинга: один главный CTA на первом экране, конкретные цифры выгод, блок доказательств и разбор возражений",
             "Оптическая полировка: выравнивание карточек в сетке, табличные цифры tabular-nums, сбалансированные заголовки и нулевой CLS"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Chrome web.dev: Cumulative Layout Shift metric",
+              "url": "https://web.dev/articles/cls",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Chrome web.dev: diagnosing and optimizing CLS",
+              "url": "https://web.dev/articles/optimize-cls",
+              "language": "en"
+            },
+            "task": {
+              "en": "Build a small landing page with a primary action and a clearly labeled proof section. Reserve dimensions for media and compare before/after layout shifts during a throttled load.",
+              "ru": "Соберите короткий лендинг с главным действием и явно подписанным блоком доказательств. Зарезервируйте размеры медиа и сравните сдвиги до и после на ограниченной скорости сети."
+            },
+            "acceptance": {
+              "en": "Submit two mobile and desktop performance traces showing measured CLS and their conditions; include viewport screenshots and separate layout measurements from untested conversion claims.",
+              "ru": "Приложите замеры до и после для мобильного и настольного размеров, условия и скриншоты. Отделите измеренный CLS от непроверенных заявлений о конверсии."
+            }
+          }
         }
       ]
     },
@@ -704,7 +1344,27 @@
             "Включение жесткой изоляции окна браузера: nodeIntegration: false, contextIsolation: true и песочница sandbox: true",
             "Построение узкого типизированного API между интерфейсом и ОС через contextBridge и асинхронные обработчики ipcMain.handle"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Electron: Security recommendations",
+              "url": "https://www.electronjs.org/docs/latest/tutorial/security",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Electron: Inter-process communication",
+              "url": "https://www.electronjs.org/docs/latest/tutorial/ipc",
+              "language": "en"
+            },
+            "task": {
+              "en": "Build a local Electron window with nodeIntegration disabled, context isolation and sandbox enabled. Expose one typed read-only preference method through a preload bridge and validate input in the main handler.",
+              "ru": "Сделайте локальное окно Electron с выключенным nodeIntegration, изоляцией контекста и песочницей. Откройте один типизированный метод чтения настройки через preload и проверяйте вход в main."
+            },
+            "acceptance": {
+              "en": "Attach the configuration and a smoke test proving a known key returns its fixture value and an unknown key is rejected. Confirm the renderer is not given raw IPC or Node access.",
+              "ru": "Приложите конфигурацию и тест: известный ключ возвращает значение, неизвестный отклоняется. Подтвердите, что renderer не получает сырой IPC и доступ к Node."
+            }
+          }
         },
         {
           "title": "Stage 2. Local SQLite Storage, Native OS Integration & Auto-Updates",
@@ -717,7 +1377,27 @@
             "Работа со встроенной базой SQLite в режиме WAL в основном процессе или воркер-потоке без заморозки интерфейса",
             "Криптографическая подпись сборок под macOS и Windows, интеграция с системным треем и безопасная доставка автообновлений"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "SQLite: Write-Ahead Logging",
+              "url": "https://www.sqlite.org/wal.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Electron: Updating Applications",
+              "url": "https://www.electronjs.org/docs/latest/tutorial/updates",
+              "language": "en"
+            },
+            "task": {
+              "en": "Store notes in a temporary Electron profile and query them through the main process. Test restart persistence and write an update checklist that covers signing and a synthetic test release; do not publish.",
+              "ru": "Храните заметки во временном профиле Electron и читайте их через main. Проверьте сохранение после перезапуска. Подготовьте чек-лист обновления с подписью и учебным релизом, без публикации."
+            },
+            "acceptance": {
+              "en": "Deliver a local test that records journal_mode, app restart and unchanged rows. Add a platform-specific signing and update checklist and mark every packaging or update action that was not run.",
+              "ru": "Приложите локальный тест с journal_mode, перезапуском и сохранёнными строками. Добавьте чек-лист подписи и обновления по платформам, отметив все невыполненные действия."
+            }
+          }
         }
       ]
     },
@@ -769,7 +1449,27 @@
             "Методологии USE и RED за 60 секунд: uptime, vmstat 1, iostat -xz 1, ss -tulpan и трассировка ядра eBPF",
             "Стек TCP/IP, TLS 1.3, отладка DNS (dig +trace), тюнинг таблицы nf_conntrack и боевой Nginx/Envoy"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Linux Pressure Stall Information",
+              "url": "https://docs.kernel.org/accounting/psi.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "bpftrace documentation",
+              "url": "https://bpftrace.org/docs/latest",
+              "language": "en"
+            },
+            "task": {
+              "en": "Compare two fixture intervals for app latency, CPU and I/O PSI; write a hypothesis and an approved read-only measurement that could distinguish CPU from I/O contention.",
+              "ru": "Сравните два подготовленных интервала задержки приложения и PSI для CPU и I/O; сформулируйте гипотезу и допустимое измерение без изменений системы."
+            },
+            "acceptance": {
+              "en": "Report the time window, avg10 percentages, one competing interpretation and a concrete next measurement; do not claim causation from correlation.",
+              "ru": "Отчёт содержит временное окно, проценты avg10, альтернативное объяснение и следующее конкретное измерение; корреляция не выдана за причину."
+            }
+          }
         },
         {
           "title": "Stage 2. Engineering in Python/Go & Container Internals (Map 02)",
@@ -786,7 +1486,27 @@
             "Анатомия контейнера: цепочка containerd -> shim -> runc и слоеная файловая система OverlayFS",
             "Эталонные multi-stage Dockerfile на базе distroless:nonroot (UID 65532) с режимом readOnlyRootFilesystem"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "OCI Runtime Specification",
+              "url": "https://github.com/opencontainers/runtime-spec",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Docker multi-stage builds",
+              "url": "https://docs.docker.com/build/building/multi-stage/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Package a local Python or Go HTTP health service with a two-stage build and a non-root runtime user; record the distinction between a process and an image.",
+              "ru": "Упакуйте локальный HTTP-сервис на Python или Go в двухэтапную сборку и запускайте его непривилегированным пользователем; объясните разницу процесса и образа."
+            },
+            "acceptance": {
+              "en": "Save the build output, successful local health response, effective UID and image size; the runtime does not contain the build toolchain.",
+              "ru": "Сохранены вывод сборки, ответ локальной проверки, UID и размер образа; в рантайме нет инструментов сборки."
+            }
+          }
         },
         {
           "title": "Stage 3. CI/CD Pipelines, Dagger, OIDC & OpenTofu GitOps (Map 03)",
@@ -794,7 +1514,7 @@
           "items": [
             "GitHub Actions and GitLab CI with rootless BuildKit/Kaniko instead of privileged Docker-in-Docker",
             "Zero static cloud keys in CI via short-lived OIDC JWT federation (AssumeRoleWithWebIdentity)",
-            "Programmable pipelines as code in Go using the Dagger SDK for 100% local-to-CI parity",
+            "Run one versioned Dagger pipeline locally and in CI; compare outputs and document runner differences.",
             "Modular OpenTofu/Terraform with remote S3 state locking, DRY Terragrunt wrappers, and idempotent Ansible roles",
             "Pull-based GitOps delivery with ArgoCD (App-of-Apps, ApplicationSet) and Argo Rollouts Canary with Prometheus rollback"
           ],
@@ -805,7 +1525,27 @@
             "Модульный OpenTofu/Terraform с блокировкой стейта в S3, обертками Terragrunt и идемпотентными ролями Ansible",
             "GitOps-доставка через ArgoCD (App-of-Apps, ApplicationSet) и канареечные релизы Argo Rollouts с автооткатом по метрикам"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "OpenTofu plan reference",
+              "url": "https://opentofu.org/docs/cli/commands/plan/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Dagger quickstart",
+              "url": "https://docs.dagger.io/getting-started/quickstart/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Build an offline test pipeline and run a plan using only local fixtures; describe the approval and workload identity needed before any real deployment.",
+              "ru": "Соберите офлайн-конвейер тестов и получите план только для локальных ресурсов; опишите согласование и идентичность перед реальным развёртыванием."
+            },
+            "acceptance": {
+              "en": "A reproducible test log and plan are attached; no apply step, static cloud credentials or changes to remote infrastructure.",
+              "ru": "Приложены воспроизводимый лог тестов и план; нет шага apply, статических облачных ключей или изменений удалённой инфраструктуры."
+            }
+          }
         },
         {
           "title": "Stage 4. Kubernetes Architecture, Cilium eBPF & Autoscaling (Map 04)",
@@ -822,7 +1562,27 @@
             "Сетевой стек Cilium eBPF вместо iptables, фильтрация на уровне L7 и переход с Ingress на Gateway API (HTTPRoute)",
             "Масштабирование подов по длине очереди через KEDA и быстрый заказ Spot-узлов через Karpenter"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Kubernetes Horizontal Pod Autoscaling",
+              "url": "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Kubernetes: настройка проб Liveness, Readiness и Startup",
+              "url": "https://kubernetes.io/ru/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/",
+              "language": "ru"
+            },
+            "task": {
+              "en": "Model one Deployment, readiness checks and HPA limits in local manifests; tabulate the replica decisions from three illustrative CPU load samples.",
+              "ru": "Опишите локальными манифестами Deployment, проверки готовности и границы HPA; сведите в таблицу решения по репликам для трёх учебных замеров CPU."
+            },
+            "acceptance": {
+              "en": "Selectors and port names match; table covers steady, rising and falling load with min/max bounds and states the metrics dependency.",
+              "ru": "Селекторы и имена портов совпадают; таблица покрывает стабильную, растущую и падающую нагрузку с min/max и зависимостью от источника метрик."
+            }
+          }
         },
         {
           "title": "Stage 5. Observability Stack, eBPF Profiling & Supply Chain Security (Maps 05, 13, 14)",
@@ -839,7 +1599,27 @@
             "Автоматическая eBPF-инструментация через Grafana Beyla и непрерывное профилирование FlameGraph в Pyroscope",
             "Секреты в Vault/OpenBao + ExternalSecrets, генерация SBOM (Syft), бесключевая подпись Cosign и политики Kyverno"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "OpenTelemetry signals",
+              "url": "https://opentelemetry.io/docs/concepts/signals/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Grafana Loki labels guide",
+              "url": "https://grafana.com/docs/loki/latest/get-started/labels/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Correlate three seeded requests across a structured log, trace and latency counter; document a separate bounded profiling step for staging.",
+              "ru": "Сопоставьте три тестовых запроса по структурированному логу, трассировке и счётчику задержек; отдельно опишите ограниченный шаг профилирования для staging."
+            },
+            "acceptance": {
+              "en": "All three trace identifiers are matched; request identifiers stay out of index labels; the report indicates which evidence was real and which was synthetic.",
+              "ru": "Сопоставлены все три идентификатора трасс; идентификаторы запросов не стали индексными метками; отчёт различает реальные и синтетические данные."
+            }
+          }
         },
         {
           "title": "Stage 6. SRE Practices, Error Budgets & Incident Playbooks (Maps 06, 09, 10, 12)",
@@ -856,7 +1636,27 @@
             "Шпаргалка дежурного по БД: поиск блокировок в pg_stat_activity, лаг репликации, тюнинг autovacuum и пулер PgBouncer",
             "Проверка отказоустойчивости боем через инъекцию сбоев в Chaos Mesh и нагрузочное тестирование на Grafana k6"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Google SRE Workbook: SLOs",
+              "url": "https://sre.google/workbook/implementing-slos/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Google SRE Workbook: alerting on SLOs",
+              "url": "https://sre.google/workbook/alerting-on-slos/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Choose a latency or success SLI for a demo route, calculate budget for a fixed request count and write one escalation entry.",
+              "ru": "Выберите SLI задержки или успешности для учебного маршрута, посчитайте бюджет для фиксированного числа запросов и составьте правило эскалации."
+            },
+            "acceptance": {
+              "en": "Show the numerator, denominator and budget calculation for normal and degraded periods; state who responds and when.",
+              "ru": "Покажите числитель, знаменатель и расчёт бюджета для обычного периода и деградации; указаны ответственный и время реакции."
+            }
+          }
         },
         {
           "title": "Stage 7. Bare-Metal Kubernetes: Talos Linux, Cilium BGP & Storage (Map 17)",
@@ -871,7 +1671,27 @@
             "Анонсы внешних IP для Service: LoadBalancer по протоколу BGP (ECMP) в Cilium напрямую на коммутаторы стойки (ToR)",
             "Выбор СХД на голом железе: распределенный Rook-Ceph для общих томов против локальных NVMe (TopoLVM) для кластерных БД"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Sidero: Talos Linux architecture",
+              "url": "https://docs.siderolabs.com/talos/v1.14/overview/what-is-talos",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Cilium BGP Control Plane",
+              "url": "https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Create an offline two-cluster address and storage plan; separate allocating a Service IP, advertising it and making backends ready.",
+              "ru": "Составьте офлайн план адресов и хранилищ двух кластеров; разделите выделение Service IP, анонс и готовность бэкендов."
+            },
+            "acceptance": {
+              "en": "Provide an overlap check, a table of advertised routes, and one documented restore or rollback per storage option; no router or cluster is changed.",
+              "ru": "Приложены проверка пересечений, таблица анонсов и по одному сценарию восстановления или отката для каждого хранилища; реальные устройства не менялись."
+            }
+          }
         },
         {
           "title": "Stage 8. Platform Engineering: Go Operators, Backstage IDP & Multi-Cluster (Maps 16, 18)",
@@ -886,7 +1706,27 @@
             "Внутренний портал разработчика Backstage IDP и композиции Crossplane XRD для создания сервиса с БД за 3 минуты",
             "Управление флотом кластеров через Cluster API (CAPI), временные PR-окружения за 5 секунд на vCluster и сеть Cilium Cluster Mesh"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Kubebuilder reconciliation guide",
+              "url": "https://book.kubebuilder.io/cronjob-tutorial/controller-implementation",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Backstage Software Templates",
+              "url": "https://backstage.io/docs/features/software-templates/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Define a toy resource, reconcile desired state twice with a fake client, and add a catalog template draft for onboarding the workload.",
+              "ru": "Опишите учебный ресурс, дважды согласуйте его состояние с fake-клиентом и добавьте черновик шаблона каталога для регистрации сервиса."
+            },
+            "acceptance": {
+              "en": "The second reconciliation does not create another child; the template records owner, namespace and support link without provisioning anything.",
+              "ru": "При повторном reconcile новый дочерний ресурс не создаётся; шаблон содержит владельца, namespace и ссылку на поддержку без развёртывания."
+            }
+          }
         },
         {
           "title": "Stage 9. AI/GPU Infrastructure & Highload Data Streaming (Maps 14, 19)",
@@ -901,7 +1741,27 @@
             "Кластеры Apache Kafka в режиме KRaft без ZooKeeper под управлением оператора Strimzi с выгрузкой истории в S3",
             "Аналитические кластеры ClickHouse в Kubernetes с координацией через ClickHouse Keeper и холодным уровнем хранения в S3"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "NVIDIA Kubernetes device plugin",
+              "url": "https://github.com/NVIDIA/k8s-device-plugin",
+              "language": "en"
+            },
+            "guide": {
+              "title": "vLLM performance guide",
+              "url": "https://docs.vllm.ai/en/latest/configuration/optimization/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Draft a capacity plan for serving a small model and draining a synthetic queue; measure locally if hardware is available, otherwise use labelled fixture data.",
+              "ru": "Составьте план ресурсов для небольшой модели и обработки синтетической очереди; при наличии оборудования замерьте локально, иначе явно используйте подготовленные данные."
+            },
+            "acceptance": {
+              "en": "Show hardware assumptions, queue depth, token throughput and p95 latency with units; no fixture number is presented as a benchmark.",
+              "ru": "Указаны допущения о ресурсах, глубина очереди, токены в секунду и p95 с единицами; подготовленные числа не выданы за замеры."
+            }
+          }
         },
         {
           "title": "Stage 10. Chaos Drill Lab, System Design (10k+ RPS) & Career XYZ (Maps 07, 08, 11, 15, 20)",
@@ -916,7 +1776,27 @@
             "Сквозной продакшн пет-проект для портфолио: микросервис + БД + кэш + пайплайн CI/CD + IaC + GitOps + мониторинг",
             "Защита архитектуры System Design на 10 000+ RPS и упаковка резюме по формуле измеримых достижений XYZ"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Google SRE: managing load",
+              "url": "https://sre.google/sre-book/handling-overload/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Azure Chaos Studio overview",
+              "url": "https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview",
+              "language": "en"
+            },
+            "task": {
+              "en": "Use a standalone local load model to rehearse a capacity review and tabletop incident. Add a stop criterion and assign incident roles before any test.",
+              "ru": "Используйте отдельную локальную модель нагрузки для разбора ёмкости и настольной репетиции инцидента. До проверки задайте критерий остановки и роли."
+            },
+            "acceptance": {
+              "en": "Deliver an assumption table, estimated ceiling with calculation, stop threshold, and incident timeline; do not claim a measured 10k RPS without evidence.",
+              "ru": "Приложите таблицу допущений, расчёт предела, условие остановки и хронологию; не заявляйте измеренные 10 тысяч запросов в секунду без замеров."
+            }
+          }
         }
       ]
     },
@@ -926,8 +1806,8 @@
       "name": "Education & Career",
       "name_ru": "Обучение и Карьера",
       "icon": "🎓",
-      "tagline": "AI-Coder Learning-to-Career Portal (Learn -> Build -> Get Hired), Feynman Method, Interview Q&A & XYZ Resumes (Maps 08, 15, 23)",
-      "tagline_ru": "Портал AI-кодера «Обучение — Практика — Работа», метод Фейнмана, разбор собеседований и резюме по формуле XYZ (Карты 08, 15, 23)",
+      "tagline": "Rebuild a small project, collect evidence of your skills, and prepare for technical interviews and portfolio review.",
+      "tagline_ru": "Пересоберите небольшой проект, соберите доказательства навыков и подготовьтесь к техническому интервью и разбору портфолио.",
       "status": "live",
       "eta": "2026-11",
       "catalog_domain": "education",
@@ -949,7 +1829,27 @@
             "4-уровневый разбор любой темы по Фейнману: исходная боль -> интуиция в 1 фразу -> ASCII-схема потока -> рабочий код в 20 строк",
             "Сборка учебных реализаций по гайдам build-your-own-x с использованием ИИ-агента как ментора и ревьюера, а не генератора копипасты"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "U.S. Institute of Education Sciences: deep explanatory questions (Recommendation 7, PDF)",
+              "url": "https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/20072004.pdf#page=40",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Python standard library: bisect and the insertion-point contract",
+              "url": "https://docs.python.org/3/library/bisect.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Explain lower-bound search in four parts: failure of match-anywhere search, intuition, one exact trace, and a standalone implementation. Predict boundary behavior before running it.",
+              "ru": "Объясните поиск нижней границы в четырёх частях: сбой поиска любого совпадения, интуиция, точная трассировка и отдельная реализация. Предскажите граничные результаты до запуска."
+            },
+            "acceptance": {
+              "en": "Submit the trace and tests for an empty list, duplicate target, and a target above all entries; compare all results against bisect_left.",
+              "ru": "Приложите трассировку и тесты пустого списка, дубликатов и цели больше всех элементов; сравните результаты с bisect_left."
+            }
+          }
         },
         {
           "title": "Stage 2. Hands-On Practice: Chaos Labs & Production Blueprints (Maps 07, 20)",
@@ -962,7 +1862,27 @@
             "Отработка навыков траблшутинга в тренажере поломок Chaos Drill (break-my-cluster.yaml и скрипт автопроверки verify-fixes.sh)",
             "Сборка 1–2 глубоких продакшн-репозиториев на GitHub с контейнеризацией, автотестами, CI/CD и мониторингом вместо 20 сырых демо"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Kubernetes: troubleshooting Pods",
+              "url": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Docker: multi-stage builds",
+              "url": "https://docs.docker.com/build/building/multi-stage/",
+              "language": "en"
+            },
+            "task": {
+              "en": "In a disposable local cluster only, deploy a toy app built from a multi-stage Dockerfile. Point its readiness probe at a nonexistent route, diagnose the problem, then restore the correct route.",
+              "ru": "Только в одноразовом локальном кластере разверните демо из многостадийного Dockerfile. Укажите несуществующий путь в readiness probe, найдите проблему и верните правильный маршрут."
+            },
+            "acceptance": {
+              "en": "Submit the Dockerfile, both probe configurations, and before/after Pod events showing failed readiness and a successful rollout; no production cluster or service is touched.",
+              "ru": "Приложите Dockerfile, обе конфигурации пробы и события Pod до и после: отказ readiness и успешный rollout. Рабочий кластер и сервисы не затрагиваются."
+            }
+          }
         },
         {
           "title": "Stage 3. Technical Interview Mastery: Linux, K8s, DBs & CI/CD (Map 08)",
@@ -975,7 +1895,27 @@
             "Разбор классических вопросов интервью: полный путь пакета при curl https://, причины высокого Load Average в статусе D и утечки lsof +L1",
             "Секции по Kubernetes и базам данных: диагностика CrashLoopBackOff, потеря кворума etcd, блокировки ALTER TABLE и архитектура Kafka KRaft"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Linux kernel documentation: control group v2",
+              "url": "https://docs.kernel.org/admin-guide/cgroup-v2.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "PostgreSQL documentation: explicit locking",
+              "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Rehearse two interviews: explain cgroup CPU accounting in a disposable process, then use two local PostgreSQL sessions to observe a transaction waiting on a row lock.",
+              "ru": "Отрепетируйте два ответа: объясните учёт CPU через cgroup на тестовом процессе, затем в двух локальных сессиях PostgreSQL покажите ожидание блокировки строки."
+            },
+            "acceptance": {
+              "en": "Submit both command transcripts, a 90-second explanation for each, and the observation showing what changed after COMMIT or ROLLBACK.",
+              "ru": "Приложите оба протокола команд, объяснение на 90 секунд для каждого и наблюдение о том, что изменилось после COMMIT или ROLLBACK."
+            }
+          }
         },
         {
           "title": "Stage 4. Highload System Design Interview Framework (Map 11)",
@@ -988,20 +1928,60 @@
             "Пошаговый тайминг 45-минутного System Design: сбор требований и расчет RPS/трафика -> схема слоев -> устранение точек отказа SPOF",
             "Аргументация инженерных компромиссов: синхронная против асинхронной репликации (RPO/RTO), защита кэша и паттерн Outbox"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Google SRE: Handling Overload",
+              "url": "https://sre.google/sre-book/handling-overload/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "PostgreSQL: synchronous and asynchronous replication",
+              "url": "https://www.postgresql.org/docs/current/warm-standby.html#SYNCHRONOUS-REPLICATION",
+              "language": "en"
+            },
+            "task": {
+              "en": "Design an order-ingest service for a hypothetical 10k requests/s peak. Estimate write throughput and storage from named assumptions, and compare synchronous versus asynchronous replication and an outbox.",
+              "ru": "Спроектируйте приём заказов для условного пика 10 тыс. запросов/с. Рассчитайте скорость записи и объём хранения по явным допущениям; сравните синхронную и асинхронную репликацию и outbox."
+            },
+            "acceptance": {
+              "en": "Submit a request-flow diagram, units on all calculations, at least two failure scenarios with RPO/RTO targets, and a plan to test queue pressure and duplicate event handling.",
+              "ru": "Приложите схему запроса, единицы всех расчётов, два сценария отказа с целевыми RPO/RTO и план проверки перегрузки очереди и обработки повторных событий."
+            }
+          }
         },
         {
-          "title": "Stage 5. ATS-Proof Resume Engineering with the XYZ Formula (Maps 15, 23)",
-          "title_ru": "Этап 5. Упаковка резюме по формуле XYZ и выход на оффер (Карты 15, 23)",
+          "title": "Stage 5. Evidence-Based Résumé and Portfolio (Maps 15, 23)",
+          "title_ru": "Этап 5. Резюме и портфолио с доказательствами (Карты 15, 23)",
           "items": [
-            "Rewriting every experience bullet with the Google XYZ formula: Achieved [X], measured by [Y], by implementing [Z]",
-            "Polishing the engineer's GitHub profile: 4-6 pinned flagship repos, architecture diagrams, green CI badges, and live SEO-indexed demos"
+            "Write a result, method and supporting measurement when evidence exists. Use accurate scope and outcomes when numbers are unavailable.",
+            "Attach a focused repository and a reproducible demo to substantial claims. Do not promise passage through an ATS or a hiring outcome."
           ],
           "items_ru": [
-            "Переписывание каждого пункта опыта по формуле XYZ: «Достиг результата [X], измеряемого метрикой [Y], за счет внедрения [Z]»",
-            "Оформление витрины GitHub-профиля: закрепленные репозитории со схемами архитектуры, зелеными бейджами CI и живыми демо"
+            "Описывайте результат, способ и подтверждающий замер, если он есть. Если чисел нет, честно укажите объём работы и проверяемый итог.",
+            "Подтверждайте существенные утверждения подходящим репозиторием и воспроизводимым демо. Не обещайте прохождение ATS или оффер."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Yale Office of Career Strategy: Writing Impactful Resume Bullets",
+              "url": "https://ocs.yale.edu/resources/writing-impactful-resume-bullets/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "GitHub Docs: pinning repositories to your profile",
+              "url": "https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile",
+              "language": "en"
+            },
+            "task": {
+              "en": "Rewrite three resume bullets from real evidence; if a number cannot be checked, keep the result qualitative. Draft a profile layout with two pinned projects and a runnable quick start for each.",
+              "ru": "Перепишите три пункта резюме на основе реальных подтверждений; если число нельзя проверить, оставьте качественный результат. Сделайте макет профиля с двумя закреплёнными проектами и инструкциями запуска."
+            },
+            "acceptance": {
+              "en": "Submit before/after drafts, a source or rationale for each claim, and two quick-start commands with expected outputs. Do not claim a guaranteed ATS result.",
+              "ru": "Приложите черновики до и после, подтверждение или обоснование каждого утверждения и две команды быстрого старта с ожидаемым выводом. Не обещайте прохождение ATS."
+            }
+          }
         }
       ]
     },
@@ -1032,7 +2012,27 @@
             "Скрипты линковщика (memory.x), работа без кучи на статических буферах (heapless) и проверка режимов пинов GPIO/SPI/I2C на этапе компиляции",
             "Разработка переносимых драйверов датчиков поверх трейтов embedded-hal и прямая пересылка данных через DMA без участия CPU"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Embedded Rust Book: memory-mapped registers",
+              "url": "https://docs.rust-embedded.org/book/peripherals/a-first-attempt.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "embedded-hal documentation",
+              "url": "https://docs.rs/embedded-hal/latest/embedded_hal/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Write a tiny simulated temperature-sensor driver against embedded-hal and a mock bus. Describe the device memory layout and give the DMA buffer a fixed capacity in the design.",
+              "ru": "Напишите учебный драйвер датчика температуры на embedded-hal с имитацией шины; опишите карту памяти и фиксированную ёмкость буфера DMA в проекте."
+            },
+            "acceptance": {
+              "en": "A host test covers a successful read and an ordinary bus error; document which parts still need a board and physical timing measurement.",
+              "ru": "Хост-тест покрывает успешное чтение и обычную ошибку шины; указано, что осталось проверить на плате и физическими замерами."
+            }
+          }
         },
         {
           "title": "Stage 2. Real-Time Concurrency (Embassy / RTIC), Watchdogs & Telemetry",
@@ -1045,7 +2045,27 @@
             "Асинхронные прошивки без аллокаций на фреймворке Embassy и жесткое планирование аппаратных прерываний в RTIC",
             "Аппаратные сторожевые таймеры (Watchdog), легковесное логирование defmt по шине SWD/RTT и отказоустойчивое обновление прошивки (OTA)"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Embassy Cortex-M executor documentation",
+              "url": "https://docs.embassy.dev/embassy-executor/0.10.0/cortex-m/index.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "RTIC Book",
+              "url": "https://rtic.rs/2/book/en/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Simulate a sensor heartbeat and a stalled background task with fake time; compare how Embassy tasks and RTIC priorities would model the same telemetry design.",
+              "ru": "Сымитируйте сигнал датчика и зависшую фоновую задачу с подставным временем; сравните задачи Embassy и приоритеты RTIC на одной схеме телеметрии."
+            },
+            "acceptance": {
+              "en": "The timeline shows periodic sensor output, a missed heartbeat within the defined bound and a recovery decision; physical watchdog timing is explicitly unverified.",
+              "ru": "На шкале отмечены периодический вывод, пропущенный heartbeat в заданный срок и решение о восстановлении; физическое время watchdog не проверено."
+            }
+          }
         }
       ]
     },
@@ -1083,7 +2103,27 @@
             "Разработка от мастер-ветки (Trunk-Based), интерактивный ребейз, поиск регрессий через git bisect и хуки pre-commit",
             "Проведение глубокого код-ревью: проверка инвариантов конкурентности, безопасности, обработки ошибок и полноты тестов"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Git: git bisect",
+              "url": "https://git-scm.com/docs/git-bisect",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Pro Git: Rewriting History",
+              "url": "https://git-scm.com/book/en/v2/Git-Tools-Rewriting-History",
+              "language": "en"
+            },
+            "task": {
+              "en": "Create a disposable local repo with one known regression among small commits; reproduce via a test and locate it with bisect. Review the patch with one high-impact comment.",
+              "ru": "Создайте одноразовый локальный репозиторий с одной известной регрессией среди малых коммитов; воспроизведите её тестом и найдите через bisect. Оставьте одно содержательное замечание к патчу."
+            },
+            "acceptance": {
+              "en": "Save the exact bad commit, a failing test there and a passing predecessor, plus the review comment with impact and expected evidence.",
+              "ru": "Сохраните точный виновный коммит, падающий тест на нём и успешный на предке, а также замечание с последствиями и условием проверки."
+            }
+          }
         },
         {
           "title": "Stage 2. Clean Architecture, Domain Boundaries & TDD",
@@ -1096,7 +2136,27 @@
             "Отделение бизнес-логики от фреймворков и баз данных по принципам Чистой и Гексагональной архитектуры (Ports & Adapters)",
             "Цикл разработки через тестирование (TDD Red-Green-Refactor), контрактные тесты и генеративное тестирование (Hypothesis)"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Alistair Cockburn: Hexagonal Architecture",
+              "url": "https://alistair.cockburn.us/hexagonal-architecture/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Hypothesis: Quickstart",
+              "url": "https://hypothesis.readthedocs.io/en/latest/quickstart.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Separate a toy order invariant and application port from storage. Add a fake adapter, make an invalid order test fail first, then pass it and add a property for exact integer totals.",
+              "ru": "Отделите инвариант заказа и прикладной порт от хранения. Добавьте адаптер-заглушку, сначала получите отказ теста неверного заказа, исправьте его и добавьте свойство точной целочисленной суммы."
+            },
+            "acceptance": {
+              "en": "Save the red/green evidence, a passing property test and proof the domain imports no database or adapter module. Invalid orders must not be saved.",
+              "ru": "Сохраните результат красного и зелёного прогонов, тест свойства и проверку отсутствия импорта БД или адаптера в домене. Неверный заказ не записывается."
+            }
+          }
         },
         {
           "title": "Stage 3. Vibe-Coding GitHub Ecosystem, MCP & Editor Rules (Map 21)",
@@ -1113,35 +2173,95 @@
             "Подключение ИИ-агентов к базам данных, почте, таблицам и браузеру по стандарту MCP (punkpeye/awesome-mcp-servers)",
             "Фиксация архитектурных правил проекта для ИИ-редакторов через файлы .cursor/rules, CLAUDE.md и AGENTS.md"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Model Context Protocol: Architecture",
+              "url": "https://modelcontextprotocol.io/docs/learn/architecture",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Model Context Protocol: Build an MCP server",
+              "url": "https://modelcontextprotocol.io/docs/develop/build-server",
+              "language": "en"
+            },
+            "task": {
+              "en": "In a disposable Git checkout, define a read-only local MCP tool for synthetic catalog data. Add project instructions describing allowed files, tool scope and review expectations.",
+              "ru": "В одноразовой копии Git опишите локальный MCP-инструмент чтения вымышленного каталога. Добавьте правила проекта: разрешённые файлы, область инструмента и порядок ревью."
+            },
+            "acceptance": {
+              "en": "Show one authorized synthetic result, one request denied by scope, and a reviewable diff; no external endpoints, credentials or shared repo writes.",
+              "ru": "Покажите один разрешённый результат, один отказ по области доступа и проверяемый diff; без внешних endpoint, ключей и записей в общий репозиторий."
+            }
+          }
         },
         {
           "title": "Stage 4. Highload System Design (10,000+ RPS & Multi-AZ) (Map 11)",
           "title_ru": "Этап 4. Проектирование высоконагруженных систем 10 000+ RPS (Карта 11)",
           "items": [
             "Back-of-the-envelope capacity planning: estimating read/write RPS, network bandwidth, RAM cache sizing, and disk IOPS",
-            "Eliminating Single Points of Failure (SPOF) across CDN/WAF, L4/L7 balancers, 3-AZ Kubernetes, Redis, Kafka, and HA Postgres",
+            "List single points of failure and shared dependencies. Estimate one zone outage on the proposed topology and document residual risk.",
             "Distributed reliability patterns: idempotency keys, circuit breakers, exponential backoff with jitter, and transactional Outbox"
           ],
           "items_ru": [
             "Инженерный расчет нагрузки на салфетке: оценка RPS чтения/записи, полосы сети, объема RAM под кэш и IOPS дисков",
-            "Проектирование без единых точек отказа (Zero SPOF): мульти-зональный K8s, кэш Redis, буферизация пиков в Kafka и кворумная БД",
+            "Перечислите единые точки отказа и общие зависимости. Смоделируйте потерю зоны в предложенной топологии и опишите остаточный риск.",
             "Паттерны надежности распределенных систем: ключи идемпотентности, Circuit Breaker, ретраи с jitter и паттерн Outbox"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Google SRE: Addressing cascading failures",
+              "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "AWS Builders’ Library: Timeouts, retries and backoff with jitter",
+              "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+              "language": "en"
+            },
+            "task": {
+              "en": "Model a 10,000 requests/s peak on paper with an explicit read/write split, average payload and one-zone loss. In a local fixture, simulate timeout then duplicate delivery of the same write.",
+              "ru": "На бумаге рассчитайте пик 10 000 запросов/с, явно задав доли чтения и записи, средний размер и потерю зоны. В локальном примере воспроизведите тайм-аут и повторную доставку одной записи."
+            },
+            "acceptance": {
+              "en": "Submit units and calculations, remaining capacity after zone loss and a fixture trace with one durable effect and bounded retries. Do not call these load-test results.",
+              "ru": "Сдайте единицы и формулы, оставшуюся ёмкость после потери зоны и трассу с одним эффектом и ограниченными повторами. Не называйте расчёт нагрузочным тестом."
+            }
+          }
         },
         {
           "title": "Stage 5. Production Pet-Project & Open-Source Packaging (Maps 07, 23)",
           "title_ru": "Этап 5. Сборка эталонного продакшн пет-проекта и упаковка Open Source (Карты 07, 23)",
           "items": [
-            "End-to-end repository engineering: bilingual docs, architecture diagrams, 100% test coverage, and zero-warning linters",
+            "Publish bilingual onboarding, an architecture decision and regression tests covering the critical public behaviors.",
             "Shipping complete operational artifacts: hardened Dockerfiles, docker-compose, CI/CD workflows, and SEO-ready GitHub Pages"
           ],
           "items_ru": [
-            "Оформление репозитория уровня Elite Open Source: двуязычная документация, схемы архитектуры и 100% покрытие тестами",
+            "Опубликуйте двуязычный старт, архитектурное решение и регрессионные тесты ключевого публичного поведения.",
             "Поставка полного комплекта эксплуатации: защищенные Dockerfile, docker-compose, пайплайн CI/CD и сайт документации"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "GitHub: About README files",
+              "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Python Packaging Authority: Packaging Python projects",
+              "url": "https://packaging.python.org/en/latest/tutorials/packaging-projects/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Prepare a small local package with an explicit license, bilingual onboarding and one documented smoke scenario. Build and install from the artifact in a fresh environment without publishing.",
+              "ru": "Подготовьте локальный пакет с явной лицензией, двуязычным стартом и одним smoke-сценарием. Соберите и установите артефакт в чистом окружении без публикации."
+            },
+            "acceptance": {
+              "en": "Provide artifact name and hash, fresh-environment install commands, passing smoke output and one documented limitation; distinguish coverage from correctness.",
+              "ru": "Укажите имя и хеш артефакта, команды чистой установки, успешный smoke-тест и одно ограничение; не путайте покрытие с корректностью."
+            }
+          }
         }
       ]
     },
@@ -1151,8 +2271,8 @@
       "name": "FinTech & Quant",
       "name_ru": "Финтех и Квант",
       "icon": "💹",
-      "tagline": "Algorithmic trading pipelines, bias-free backtesting, quantitative risk modeling (VaR, CVaR, Monte Carlo), and execution controls",
-      "tagline_ru": "Алгоритмическая торговля, бэктестинг без подглядывания в будущее, оценка рисков (VaR, CVaR, Монте-Карло) и защита исполнения",
+      "tagline": "Evaluate event timing and backtesting assumptions, then compute tail risk and stress scenarios on synthetic inputs. No live trading.",
+      "tagline_ru": "Проверьте время событий и допущения бэктеста, затем посчитайте хвостовой риск и стресс-сценарии на синтетических данных. Без реальной торговли.",
       "status": "live",
       "eta": "2026-11",
       "catalog_domain": "finance",
@@ -1164,17 +2284,37 @@
       ],
       "stages": [
         {
-          "title": "Stage 1. Market Data Pipelines & Bias-Free Backtesting",
-          "title_ru": "Этап 1. Потоки биржевых котировок и честный бэктестинг стратегий",
+          "title": "Stage 1. Market Data & Bias-Aware Backtesting",
+          "title_ru": "Этап 1. Рыночные данные и проверка смещений в бэктесте",
           "items": [
             "Ingesting tick and OHLCV order-book data into columnar stores (ClickHouse/Parquet) with strict UTC timestamp normalization",
-            "Eliminating look-ahead bias, survivorship bias, and unrealistic zero-slippage fills in walk-forward backtests"
+            "Test for look-ahead leakage on a known fixture; document universe membership, fees and slippage. A demo does not show a profitable strategy."
           ],
           "items_ru": [
             "Сбор тиковых данных и стакана заявок (Order Book) в колоночные хранилища (ClickHouse, Parquet) с нормализацией таймстемпов",
-            "Защита бэктестов от заглядывания в будущее (Look-Ahead Bias), ошибки выжившего и учета комиссий и проскальзывания"
+            "Проверьте на известной фикстуре утечку будущего. Укажите состав доступных инструментов, комиссии и проскальзывание. Демо не доказывает доходность."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "scikit-learn: chronological TimeSeriesSplit and gap",
+              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "pandas: write DataFrames to Parquet",
+              "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_parquet.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Generate 60 equally spaced OHLCV rows for invented symbols, including one symbol that disappears partway through. Normalize to UTC, save as local Parquet, and audit three walk-forward splits with a one-bar gap. Evaluate hypothetical next-bar fills only, comparing zero costs with a stated synthetic fee and slippage.",
+              "ru": "Сгенерируйте 60 равноотстоящих строк OHLCV для вымышленных инструментов, один из которых исчезает по ходу набора. Приведите время к UTC, сохраните локальный Parquet и проверьте три последовательных разбиения с зазором в один бар. Сравните только условное исполнение на следующем баре: без издержек и с заданными учебными комиссиями и проскальзыванием."
+            },
+            "acceptance": {
+              "en": "All folds satisfy train end < gap < test start. A decision sees no future bar; the disappearing symbol remains in earlier samples, and stated nonnegative costs do not improve net results for identical hypothetical fills.",
+              "ru": "В каждом разбиении конец обучения < пропущенный бар < начало теста. Решение не видит будущих баров; исчезнувший инструмент остаётся в ранних выборках, а неотрицательные издержки не улучшают чистый результат тех же условных исполнений."
+            }
+          }
         },
         {
           "title": "Stage 2. Quantitative Risk Modeling (VaR, CVaR & Stress Testing)",
@@ -1187,7 +2327,27 @@
             "Расчет исторического, параметрического и Монте-Карло показателей Value at Risk (VaR) и Expected Shortfall (CVaR)",
             "Автоматические предторговые гейты риска: стоп-краны по максимальной просадке (Drawdown), лимиты позиции и идемпотентность ордеров"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Rockafellar and Uryasev: Optimization of Conditional Value-at-Risk",
+              "url": "https://sites.math.washington.edu/~rtr/papers/rtr179-CVaR1.pdf#page=1",
+              "language": "en"
+            },
+            "guide": {
+              "title": "NumPy: empirical quantiles and the inverted_cdf method",
+              "url": "https://numpy.org/doc/stable/reference/generated/numpy.quantile.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Use ten equally likely invented losses from 1 to 10 units. Compute historical 80% VaR using the inverse empirical CDF and Expected Shortfall as the mean of the worst 20% in this fixture. Repeat after adding 10 units to each loss; no markets, positions, or orders.",
+              "ru": "Возьмите десять равновероятных вымышленных убытков от 1 до 10 единиц. Рассчитайте исторический VaR 80% по обратной эмпирической функции распределения и Expected Shortfall как среднее худших 20% в этой фикстуре. Повторите, прибавив 10 к каждому убытку; без рынков, позиций и заявок."
+            },
+            "acceptance": {
+              "en": "The notebook reports VaR 8 and Expected Shortfall 9.5, then 18 and 19.5 under stress. State the quantile convention and why this fixture's tail averaging is not a rule for arbitrary sample sizes or ties.",
+              "ru": "Ноутбук выводит VaR 8 и Expected Shortfall 9,5, затем 18 и 19,5 в стрессе. Укажите правило квантиля и объясните, почему усреднение хвоста в этой фикстуре не универсально для любых размеров выборки и совпадающих значений."
+            }
+          }
         }
       ]
     },
@@ -1197,8 +2357,8 @@
       "name": "Frontend & Web",
       "name_ru": "Фронтенд и Веб",
       "icon": "🖥️",
-      "tagline": "Modern React 19, Next.js, TypeScript, CSS, plus Vibe-Coding SEO, SSR/Prerendering, PageSpeed 90+ and Zero-CLS Storefronts",
-      "tagline_ru": "Современный стек React 19, Next.js, TypeScript и CSS плюс SEO-чеклист вайбкодинга, SSR, PageSpeed 90+ и витрины Zero-CLS",
+      "tagline": "Component-based frontend roadmap: accessible HTML, CSS and TypeScript, rendering and search discovery, a measured storefront, and reproducible catalog QA.",
+      "tagline_ru": "Фронтенд по этапам: доступные HTML, CSS и TypeScript, рендеринг и поисковая доступность, замеры витрины и воспроизводимые проверки каталога.",
       "status": "live",
       "eta": "2026-11",
       "catalog_domain": "frontend",
@@ -1231,7 +2391,27 @@
             "Современный CSS: Grid, Flexbox, Container Queries, каскадные слои (@layer), CSS-переменные и Tailwind v4",
             "Строгая типизация в TypeScript: размеченные объединения, дженерики, валидация схем через Zod и рантайм Bun"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "WCAG 2.2: Keyboard Accessible",
+              "url": "https://www.w3.org/TR/WCAG22/#keyboard-accessible",
+              "language": "en"
+            },
+            "guide": {
+              "title": "TypeScript Handbook: Narrowing",
+              "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Build a product-list page with landmarks, CSS grid, and a discriminated union for loading, ready and error states. Add fixture data and a short keyboard test checklist.",
+              "ru": "Соберите каталог с областями страницы, CSS Grid и дискриминированным объединением состояний загрузки, готовности и ошибки. Добавьте тестовые данные и короткий чек-лист клавиатуры."
+            },
+            "acceptance": {
+              "en": "Attach the build log from tsc --noEmit, a screenshot at 320 px showing no horizontal overflow, and a checklist showing that Tab reaches the skip link and each control.",
+              "ru": "Приложите вывод tsc --noEmit, скриншот на ширине 320 px без горизонтальной прокрутки и чек-лист: Tab достигает ссылки пропуска и каждого элемента управления."
+            }
+          }
         },
         {
           "title": "Stage 2. Component Frameworks: React 19, Next.js, Astro, Vue & Svelte",
@@ -1246,54 +2426,132 @@
             "Гибридный рендеринг SSR/SSG/ISR на базе Next.js App Router и островной архитектуры Astro",
             "Реактивные паттерны в Vue 3 Composition API, Svelte 5 Runes и сигналах Angular"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "React: Server Components",
+              "url": "https://react.dev/reference/rsc/server-components",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Next.js: Server and Client Components",
+              "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
+              "language": "en"
+            },
+            "task": {
+              "en": "Build one Next.js detail route that reads static fixture data in a Server Component and a small Client Component that toggles a favorite.",
+              "ru": "Соберите в Next.js страницу товара: серверный компонент читает тестовые данные, а небольшой клиентский переключает избранное."
+            },
+            "acceptance": {
+              "en": "Save the initial HTTP response showing the item title without JavaScript. Record one browser check that the favorite toggles and identify exactly which module declares the client boundary.",
+              "ru": "Сохраните исходный HTTP-ответ с названием товара без JavaScript. Покажите переключение избранного в браузере и укажите модуль, в котором объявлена клиентская граница."
+            }
+          }
         },
         {
-          "title": "Stage 3. Vibe-Coding SEO, SSR/Prerendering & Open Graph (Map 22)",
-          "title_ru": "Этап 3. Техническое SEO вайбкод-сайтов, SSR/пререндер и Open Graph (Карта 22)",
+          "title": "Stage 3. Rendering, Search Discovery & Social Previews (Map 22)",
+          "title_ru": "Этап 3. Рендеринг, поисковая доступность и соцпревью (Карта 22)",
           "items": [
-            "Eliminating empty client-only <div id='root'></div> shells with Next.js/Astro SSR or build-time HTML prerendering",
-            "Unique <title>, <meta name='description'>, canonical URLs, and search-intent headings per route",
-            "Rich social preview cards in Telegram and X via Open Graph (og:title, og:description, absolute HTTPS og:image)",
-            "Root indexing files (sitemap.xml and robots.txt) and verification in Google Search Console and Yandex Webmaster"
+            "Compare the delivered HTML with the rendered DOM. Choose static rendering, SSR, or client rendering by content and freshness needs.",
+            "Give each public page a meaningful title, canonical URL and contents; verify that the intended URL is reachable and indexable.",
+            "Validate absolute social-image URLs and preview metadata. Sitemaps and Search Console help diagnosis; neither guarantees indexing."
           ],
           "items_ru": [
-            "Устранение проблемы пустого <div id='root'></div> для роботов Яндекса и Google через SSR или пререндер при сборке",
-            "Уникальные теги <title>, <meta name='description'>, canonical и заголовки под реальный поисковый спрос",
-            "Разметка Open Graph (og:title, og:description, абсолютный HTTPS og:image) для карточек превью в Telegram и соцсетях",
-            "Файлы индексации sitemap.xml и robots.txt в корне сайта и регистрация в Google Search Console и Яндекс Вебмастере"
+            "Сравните HTML ответа и DOM после рендера. Выберите статическую сборку, SSR или клиентский рендер по типу контента и требованиям к свежести.",
+            "Задайте публичной странице осмысленный заголовок, канонический URL и содержимое. Проверьте доступность адреса и разрешение на индексацию.",
+            "Проверьте абсолютные URL картинок и метаданные соцпревью. Sitemap и Search Console помогают диагностировать, но не гарантируют индексацию."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Open Graph protocol: Basic Metadata",
+              "url": "https://ogp.me/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Google Search Central: JavaScript SEO basics",
+              "url": "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics",
+              "language": "en"
+            },
+            "task": {
+              "en": "Prerender two local routes with different body copy, titles and canonical targets. Add absolute Open Graph metadata and include the two canonical URLs in a sitemap.",
+              "ru": "Пререндерите два локальных маршрута с разными текстами, заголовками и canonical. Добавьте абсолютные адреса в Open Graph и внесите оба canonical в sitemap."
+            },
+            "acceptance": {
+              "en": "Save raw responses and validate that both contain their own heading, title, canonical and absolute og:image without browser JS. Match sitemap URLs to the canonical values; do not claim search indexing.",
+              "ru": "Сохраните исходные ответы: в каждом без браузерного JS должны быть свой заголовок, title, canonical и абсолютный og:image. Сверьте URL карты с canonical; не делайте вывод об индексации."
+            }
+          }
         },
         {
-          "title": "Stage 4. Core Web Vitals (PageSpeed 90+, LCP < 2.5s) & Zero-CLS Storefronts",
-          "title_ru": "Этап 4. Скорость PageSpeed 90+ (LCP < 2.5 с) и нормализация витрин Zero-CLS",
+          "title": "Stage 4. Measure Core Web Vitals & Storefront Layout Stability",
+          "title_ru": "Этап 4. Замеры Core Web Vitals и стабильности витрины",
           "items": [
-            "Compressing multi-megabyte hero PNGs into WebP (<= 200 KB) with explicit width/height and fetchpriority='high'",
-            "Zero-CLS storefront geometry: scrollbar-gutter: stable, 1:1 aspect-ratio product stages, and tabular-nums prices",
-            "Cleaning up vibe-coded DOM artifacts: stripping leaked ${...} literals, duplicate navbars, and conflicting !important rules"
+            "Record the same mobile lab profile before and after a change. Keep LCP, CLS and representative interaction checks separate from a Lighthouse score.",
+            "Reserve space for known image sizes and delayed content. Prioritize only a confirmed LCP image and check for regressions at two widths.",
+            "For field data, compare LCP, INP and CLS at the 75th percentile and record traffic coverage. Do not substitute a single lab run for field evidence."
           ],
           "items_ru": [
-            "Сжатие тяжелых баннеров из PNG в WebP (до 200 КБ) с явными размерами width/height и приоритетом fetchpriority='high'",
-            "Геометрия витрин без сдвигов макета (Zero-CLS): scrollbar-gutter: stable, квадратные карточки 1:1 и табличные цифры цен",
-            "Очистка вайбкода от артефактов: удаление утекших шаблонов ${...}, дублей шапок и конфликтующих тем"
+            "Сохраните один мобильный лабораторный профиль до и после изменения. Не подменяйте LCP, CLS и проверку взаимодействий итоговым баллом Lighthouse.",
+            "Резервируйте место для изображений и отложенного контента. Повышайте приоритет только подтверждённому LCP-изображению и проверьте две ширины.",
+            "Полевые LCP, INP и CLS сравнивайте по 75-му перцентилю с указанием охвата трафика. Один лабораторный прогон полевые данные не заменяет."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "web.dev: Largest Contentful Paint",
+              "url": "https://web.dev/articles/lcp",
+              "language": "en"
+            },
+            "guide": {
+              "title": "web.dev: Optimize Cumulative Layout Shift",
+              "url": "https://web.dev/articles/optimize-cls",
+              "language": "en"
+            },
+            "task": {
+              "en": "Create before and after versions of a local shop grid. Reserve photo space with intrinsic dimensions, and compare traces using one device preset and a controlled delayed image.",
+              "ru": "Создайте две версии локальной витрины до и после правки. Зарезервируйте место под фото его размерами и сравните трассы с одним профилем устройства и контролируемой задержкой картинки."
+            },
+            "acceptance": {
+              "en": "Attach three lab traces per version, median LCP and CLS, and the image-load shift entry or its absence. Label lab versus field evidence; do not present a Lighthouse score as a guarantee.",
+              "ru": "Приложите по три лабораторные трассы на версию, медианные LCP и CLS, запись сдвига при загрузке фото или её отсутствие. Отметьте условия замеров; оценка Lighthouse ничего не гарантирует."
+            }
+          }
         },
         {
           "title": "Stage 5. E-Commerce Catalog Photo Mapping & Automated QA",
           "title_ru": "Этап 5. Маппинг фотографий каталога без коллизий и автотесты",
           "items": [
-            "Auditing and mapping 800x800 studio product photos across brands, series, and categories with zero collisions",
+            "Check catalog image mappings against known product IDs, detect duplicate assignments and send ambiguous matches to manual review.",
             "Synchronizing image maps across static pages (public/uploads/), SQLite databases, and CMS export bundles",
             "End-to-end verification with Playwright browser automation, Jest/Node test runners, and Lighthouse CI gates"
           ],
           "items_ru": [
-            "Аудит и привязка студийных фотографий 800x800 по брендам, сериям и категориям с нулевым числом пересечений",
+            "Сверьте привязки фото с известными ID товаров. Обнаруживайте назначения-дубликаты и отправляйте спорные совпадения на ручную проверку.",
             "Синхронизация карт изображений между статикой GitHub Pages, базой SQLite и архивами выгрузки CMS",
             "Сквозное тестирование интерфейса через Playwright, встроенный раннер Node.js и контроль метрик в Lighthouse CI"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Python: hashlib and file_digest",
+              "url": "https://docs.python.org/3/library/hashlib.html#file-hashing",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Playwright: Test assertions",
+              "url": "https://playwright.dev/docs/test-assertions",
+              "language": "en"
+            },
+            "task": {
+              "en": "Create a three-item catalog with synthetic images. Detect identical bytes under different filenames across brands, then check that a gallery thumbnail selects the intended fixture image.",
+              "ru": "Создайте каталог из трёх товаров с синтетическими фото. Найдите совпадение байтов у файлов разных брендов и проверьте, что миниатюра выбирает нужное фото."
+            },
+            "acceptance": {
+              "en": "Provide a report that accepts the clean fixture and rejects the renamed duplicate. Include a browser assertion that the main image source and alternative text match the selected thumbnail.",
+              "ru": "Приложите отчёт: чистые данные проходят, копия под новым именем отклоняется. Добавьте браузерную проверку src и alt главного фото после выбора миниатюры."
+            }
+          }
         }
       ]
     },
@@ -1324,7 +2582,27 @@
             "Разделение фиксированного шага симуляции физики (FixedUpdate) и частоты отрисовки кадров с интерполяцией координат",
             "Обнаружение столкновений (AABB, SAT, пространственные деревья BVH), рейкастинг и защита от пролета быстрых объектов сквозь стены (CCD)"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Box2D: world steps, contacts, and simulation",
+              "url": "https://box2d.org/documentation/md_simulation.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Godot: enable and use physics interpolation",
+              "url": "https://docs.godotengine.org/en/stable/tutorials/physics/interpolation/using_physics_interpolation.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Build an offline puzzle scene with a ball and a floor. Step motion at 120 Hz, pass previous/current states to rendering, and replay the same two simulated seconds under steady and alternating render intervals.",
+              "ru": "Соберите локальную головоломку с мячом и полом. Считайте движение с частотой 120 Гц, отдавайте рендеру прошлое и текущее состояния и проиграйте те же две секунды с ровными и чередующимися интервалами кадров."
+            },
+            "acceptance": {
+              "en": "Both schedules run 240 physics ticks and produce the same final state within a stated tolerance. A test checks that contact never leaves the ball below the floor; the interpolated transform stays between its two snapshots.",
+              "ru": "Оба расписания дают 240 тиков физики и совпадающее итоговое состояние в заданном допуске. Тест проверяет, что после обработки контакта мяч не остаётся под полом, а интерполяция лежит между двумя снимками."
+            }
+          }
         },
         {
           "title": "Stage 2. Data-Oriented Design with Unity ECS, Jobs & Burst",
@@ -1337,7 +2615,27 @@
             "Укладка данных в кэш процессора по архетипам и чанкам в Unity ECS: компоненты IComponentData и системы ISystem",
             "Распараллеливание игровой логики на все ядра CPU через IJobEntity и векторизация машинного кода компилятором Burst"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Unity Entities 1.4: iterate with IJobEntity",
+              "url": "https://docs.unity3d.com/Packages/com.unity.entities@1.4/manual/iterating-data-ijobentity.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Unity Burst 1.8: user manual",
+              "url": "https://docs.unity3d.com/Packages/com.unity.burst@1.8/manual/index.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "In an Entities 1.4 project, move 1,000 synthetic garden markers with LocalTransform and an unmanaged rate component. Compare a main-thread iteration to an IJobEntity job with Burst enabled, starting both from identical state.",
+              "ru": "В проекте Entities 1.4 переместите 1000 вымышленных садовых меток через LocalTransform и unmanaged-компонент скорости. Сравните обход на главном потоке с IJobEntity при включённом Burst, начав с одинакового состояния."
+            },
+            "acceptance": {
+              "en": "Each variant updates 1,000 markers and reaches the same coordinates within 0.001 units after 120 fixed ticks. Record profiler timings under the same workload and note the editor/package versions; no speedup is required.",
+              "ru": "Оба варианта обновляют 1000 меток и после 120 фиксированных тиков дают координаты с расхождением не более 0,001 единицы. Запишите тайминги профилировщика при той же нагрузке и версии редактора и пакетов; ускорение не обязательно."
+            }
+          }
         }
       ]
     },
@@ -1370,7 +2668,27 @@
             "Моделирование клинических ресурсов FHIR R4 (Patient, Observation, Encounter), медицинских справочников (LOINC, SNOMED) и транзакционных бандлов",
             "Разработка приложений SMART on FHIR с авторизацией OAuth2/OIDC в контексте электронной медкарты (EHR)"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "HL7 FHIR R4: Observation resource",
+              "url": "https://hl7.org/fhir/R4/observation.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "HL7 SMART App Launch: app launch and authorization guide",
+              "url": "https://hl7.org/fhir/smart-app-launch/app-launch.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Build an offline FHIR R4 search fixture with two invented Patient resources and one invented Observation for each. Mock the SMART launch response, patient context and read scope; inspect the returned Observation Bundle without connecting to an EHR.",
+              "ru": "Соберите офлайн-фикстуру поиска FHIR R4 с двумя вымышленными Patient и одним вымышленным Observation на каждого. Подмените ответ запуска SMART, контекст пациента и разрешение на чтение; проверьте выданный Bundle без подключения к медицинской системе."
+            },
+            "acceptance": {
+              "en": "A mock request with the correct patient context and read scope returns exactly that patient's Observation. Missing scope or a different patient is denied, and no real identifiers or health records appear in the fixture or logs.",
+              "ru": "Мок-запрос с верным контекстом пациента и правом чтения возвращает ровно его Observation. Запрос без права или для другого пациента отклоняется; в фикстуре и журналах нет реальных идентификаторов и медицинских записей."
+            }
+          }
         },
         {
           "title": "Stage 2. HIPAA Security Rule, PHI Encryption & Audit Trails",
@@ -1383,7 +2701,27 @@
             "Шифрование защищаемой медицинской информации (ePHI) на дисках (AES-256 KMS) и в канале передачи (TLS 1.3)",
             "Ролевой доступ по принципу минимальной необходимости, фильтрация ПДн/диагнозов из логов и неизменяемый журнал аудита"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "HHS: summary of the HIPAA Security Rule",
+              "url": "https://www.hhs.gov/hipaa/for-professionals/security/laws-regulations/index.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "NIST SP 800-66 Rev. 2: implementing the HIPAA Security Rule",
+              "url": "https://csrc.nist.gov/pubs/sp/800/66/r2/final",
+              "language": "en"
+            },
+            "task": {
+              "en": "Use a local mock service with two roles and a synthetic sensitive marker. Allow only the authorized read; separate content from audit events and configure an integrity check over a synthetic event log. Document what transport and storage encryption would protect; this fixture is not a compliance assessment.",
+              "ru": "Используйте локальный мок-сервис с двумя ролями и синтетической чувствительной меткой. Разрешите чтение только нужной роли, отделите данные от аудита и настройте проверку целостности учебного журнала. Опишите, от чего защищают шифрование канала и хранения; это не оценка соответствия HIPAA."
+            },
+            "acceptance": {
+              "en": "Tests show one allow and one deny; neither audit event contains the sensitive marker. Editing a stored synthetic event triggers an integrity failure. Record limitations: no real records, no production controls, no legal conclusion.",
+              "ru": "Тесты показывают один разрешённый и один отклонённый запрос; метки нет ни в одном событии аудита. Правка сохранённого учебного события нарушает проверку целостности. Отметьте ограничения: нет реальных записей, производственной защиты и юридического вывода."
+            }
+          }
         }
       ]
     },
@@ -1415,7 +2753,27 @@
             "Формулировка тезисных заголовков с цифрой и выводом, чтобы чтение одних заголовков складывалось в законченный питч",
             "Жесткий контроль плотности слайда: ровно 1 визуальное доказательство (схема, график или код) и не более 3 коротких тезисов"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Penn State: research on the assertion-evidence structure",
+              "url": "https://www.writing.engr.psu.edu/research.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Assertion-Evidence approach: author tutorial",
+              "url": "https://www.assertion-evidence.org/tutorial.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Make a four-slide mini-talk explaining one measured engineering change. Each headline is a sentence-level claim and each slide has one chart, diagram or annotated code excerpt as evidence.",
+              "ru": "Сделайте мини-доклад из четырёх слайдов об одном измеренном инженерном изменении. Каждый заголовок — утверждение, на слайде одно доказательство: график, диаграмма или код с пометками."
+            },
+            "acceptance": {
+              "en": "Submit the deck plus a headline-only outline; the outline states the argument, each claim points to one evidence item, and each number has a source and comparison context.",
+              "ru": "Приложите презентацию и список одних заголовков: по ним понятен аргумент, каждое утверждение связано со своим доказательством, у чисел указаны источник и условия сравнения."
+            }
+          }
         },
         {
           "title": "Stage 2. Interactive 16:9 HTML/CSS/JS Slide Decks as Code",
@@ -1428,7 +2786,27 @@
             "Сборка автономных HTML-презентаций без внешних зависимостей с адаптивной типографикой clamp() и управлением с клавиатуры",
             "Встраивание интерактивных блоков кода, векторных SVG-схем и правил @media print для чистой выгрузки в PDF"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "W3C WAI: functional carousel and keyboard controls",
+              "url": "https://www.w3.org/WAI/tutorials/carousels/functionality/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "MDN: printing with media queries and @page",
+              "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Printing",
+              "language": "en"
+            },
+            "task": {
+              "en": "Build a self-contained three-slide HTML deck with labeled Previous/Next controls, one inline SVG with text alternative, and landscape print styles.",
+              "ru": "Соберите автономную HTML-презентацию из трёх слайдов с подписанными кнопками назад/вперёд, одним встроенным SVG с текстовой альтернативой и настройками альбомной печати."
+            },
+            "acceptance": {
+              "en": "Submit index.html and a three-page PDF. Record a keyboard run from slide 1 to 3 and back, a narrow-width screenshot without page overflow, and a PDF with no navigation controls.",
+              "ru": "Приложите index.html и трёхстраничный PDF. Запишите проверку клавиатурой с первого по третий слайд и обратно, скриншот узкого экрана без переполнения и PDF без кнопок навигации."
+            }
+          }
         }
       ]
     },
@@ -1461,7 +2839,27 @@
             "Однонаправленный поток данных, декларативный UI, обработка глубоких ссылок (Deep Links) и безопасные зоны экрана",
             "Офлайн-режим с локальной базой SQLite, оптимистичные обновления интерфейса, фоновая синхронизация и хранение токенов в Keychain/Keystore"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Android Developers: Build an offline-first app",
+              "url": "https://developer.android.com/topic/architecture/data-layer/offline-first",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Android Developers: Design a deep link",
+              "url": "https://developer.android.com/guide/navigation/design/deep-link",
+              "language": "en"
+            },
+            "task": {
+              "en": "Implement a notes screen whose local data is the source of truth. Edit a note offline in an emulator, restart, and open the same note again using a test deep link.",
+              "ru": "Сделайте экран заметок, где источником истины служат локальные данные. Измените заметку офлайн в эмуляторе, перезапустите приложение и откройте заметку тестовой глубокой ссылкой."
+            },
+            "acceptance": {
+              "en": "Attach an emulator recording that shows persistence after restart and the deep link opening the correct ID. Add a state test for an unknown ID and document the sync limitation.",
+              "ru": "Приложите запись эмулятора: правка сохраняется после перезапуска, ссылка открывает правильный ID. Добавьте тест состояния для неизвестного ID и запишите ограничение синхронизации."
+            }
+          }
         },
         {
           "title": "Stage 2. Cross-Platform Engineering (Flutter & Expo React Native)",
@@ -1474,7 +2872,27 @@
             "Продакшн-архитектура на Flutter: кастомные виджеты, управление состоянием (Riverpod/BLoC), изоляты и платформенные каналы",
             "Разработка на React Native и Expo SDK: файловый роутинг Expo Router, анимации 60 FPS на Reanimated и облачная сборка EAS"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Flutter: Guide to app architecture",
+              "url": "https://docs.flutter.dev/app-architecture/guide",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Expo Router: Introduction",
+              "url": "https://docs.expo.dev/router/introduction/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Implement the same two-screen read-only list in Flutter and Expo Router, with a shared fixture, item detail and explicit empty state. Keep platform choices and versions in a short comparison.",
+              "ru": "Сделайте одинаковый двухэкранный список для Flutter и Expo Router: общие тестовые данные, карточка и явное пустое состояние. Запишите версии и различия платформ."
+            },
+            "acceptance": {
+              "en": "Attach emulator or simulator captures of list, detail and back navigation for both implementations. Demonstrate that pressing back preserves the list state; do not infer build-store or frame-rate readiness.",
+              "ru": "Приложите записи списка, карточки и возврата для обеих реализаций. Покажите сохранение состояния списка при возврате; не делайте вывод о готовности публикации или частоте кадров."
+            }
+          }
         },
         {
           "title": "Stage 3. Native iOS (SwiftUI) & Android (Kotlin Jetpack Compose)",
@@ -1487,7 +2905,27 @@
             "Современный стек iOS: строгая конкурентность в Swift 6 (async/await, акторы), навигация в SwiftUI и профилирование в Instruments",
             "Современный стек Android: корутины и Flow в Kotlin, декларативный UI на Jetpack Compose, внедрение зависимостей Hilt и Baseline Profiles"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Apple Developer: NavigationStack",
+              "url": "https://developer.apple.com/documentation/swiftui/navigationstack",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Android Developers: Where to hoist state",
+              "url": "https://developer.android.com/develop/ui/compose/state-hoisting",
+              "language": "en"
+            },
+            "task": {
+              "en": "Build a native detail screen in SwiftUI and Compose. Load two synthetic entries asynchronously, keep selection outside the reusable row, and render loading and empty states.",
+              "ru": "Сделайте нативный экран деталей на SwiftUI и Compose. Асинхронно загружайте две синтетические записи, храните выбор вне строки и показывайте состояния загрузки и пустого результата."
+            },
+            "acceptance": {
+              "en": "Show one UI or state test per platform covering selection and back navigation. Record the simulator/emulator versions and provide screenshots of the loading and empty states.",
+              "ru": "Покажите по одному UI-тесту или тесту состояния на платформу: выбор и возврат. Укажите версии симуляторов и приложите скриншоты загрузки и пустого состояния."
+            }
+          }
         }
       ]
     },
@@ -1530,7 +2968,27 @@
             "Тестирование на основе рисков: ранжируйте сценарии по вероятности и последствиям, объясните пробелы в покрытии",
             "Итог этапа: воспроизводимый баг-репорт с ожидаемым и фактическим результатом и проверенная матрица границ"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "ISTQB Foundation Level",
+              "url": "https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Cucumber Gherkin reference",
+              "url": "https://cucumber.io/docs/gherkin/reference/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Turn a local checkout requirement into equivalence classes, edge values, a decision table and one executable-style Gherkin scenario.",
+              "ru": "Разберите требование к локальному оформлению заказа на классы эквивалентности, границы, таблицу решений и один сценарий Gherkin."
+            },
+            "acceptance": {
+              "en": "Trace at least six cases to requirements, include expected outcomes, and write one complete defect report for a seeded ordinary discrepancy.",
+              "ru": "Свяжите с требованиями не менее шести случаев с ожидаемым результатом и составьте полный баг-репорт на заранее внесённое обычное несоответствие."
+            }
+          }
         },
         {
           "title": "Stage 1. Technical basics (3–4 wk)",
@@ -1551,7 +3009,27 @@
             "Архитектура приложения: клиент, сервер, API, БД, очереди, кэш",
             "Итог этапа: проследите учебный запрос по request ID от HTTP-ответа до логов и одной SQL-проверки; уберите секреты перед сохранением"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Pro Git: recording changes",
+              "url": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository",
+              "language": "en"
+            },
+            "guide": {
+              "title": "PostgreSQL querying tutorial",
+              "url": "https://www.postgresql.org/docs/current/tutorial-select.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Load synthetic orders into a local database, filter and sort them, and commit the fixture plus commands to a local Git repo.",
+              "ru": "Загрузите синтетические заказы в локальную БД, отфильтруйте и отсортируйте их, сохраните данные и команды в локальном Git-репозитории."
+            },
+            "acceptance": {
+              "en": "Three documented queries produce exact expected results; a fresh clone can replay from the instructions without any credentials.",
+              "ru": "Три описанных запроса дают точные результаты; шаги воспроизводятся из чистого клона без учётных данных."
+            }
+          }
         },
         {
           "title": "Stage 2. API testing (3–4 wk)",
@@ -1574,7 +3052,27 @@
             "GraphQL и gRPC: основы; моки внешних сервисов (WireMock, respx)",
             "Итог этапа: один тест падает на сохранённом ошибочном ответе и проходит на исправленном. Укажите случаи, которых нет в фикстурах."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "OpenAPI specification",
+              "url": "https://spec.openapis.org/oas/latest.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Postman test scripts",
+              "url": "https://learning.postman.com/docs/tests-and-scripts/write-scripts/test-scripts/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Write an API contract and a collection against a local mock for listing, creating and finding a demo item.",
+              "ru": "Опишите контракт API и коллекцию для локального мока: список, создание и поиск учебной записи."
+            },
+            "acceptance": {
+              "en": "Automated assertions check status and response fields for success, empty list and missing item; record which behavior belongs to the mock only.",
+              "ru": "Автоматические проверки покрывают статус и поля успешного ответа, пустого списка и отсутствующей записи; отдельно отмечено поведение только мока."
+            }
+          }
         },
         {
           "title": "Stage 3. pytest automation framework (4–6 wk)",
@@ -1597,7 +3095,27 @@
             "Детерминизм: контролируйте время и случайность, изолируйте внешние зависимости и ждите условие вместо фиксированной задержки",
             "Итог этапа: параметризуйте граничные случаи и покажите падение регрессии, проход после исправления и очистку фикстур"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "pytest fixture guide",
+              "url": "https://docs.pytest.org/en/stable/how-to/fixtures.html",
+              "language": "en"
+            },
+            "guide": {
+              "title": "pytest parametrization guide",
+              "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Implement a pytest suite for a local pricing function and a file-backed fixture, using parametrized boundary values and a temporary path.",
+              "ru": "Реализуйте набор pytest для локального расчёта цены и файловой фикстуры с параметризованными границами и временной папкой."
+            },
+            "acceptance": {
+              "en": "At least six cases pass twice in isolation, no persistent files remain, and a changed expected value makes the intended case fail.",
+              "ru": "Не менее шести случаев дважды проходят изолированно, лишних постоянных файлов нет; изменение ожидаемого значения ломает нужный тест."
+            }
+          }
         },
         {
           "title": "Stage 4. UI automation: Playwright (4–6 wk)",
@@ -1622,7 +3140,27 @@
             "Кросс-браузерность, мобильная эмуляция, визуальная регрессия, доступность",
             "Итог этапа: два основных пользовательских сценария с трассировками и повторными запусками. Для нестабильности укажите число падений и запусков."
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Playwright locators",
+              "url": "https://github.com/microsoft/playwright/blob/main/docs/src/locators.md",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Playwright test isolation",
+              "url": "https://github.com/microsoft/playwright/blob/main/docs/src/browser-contexts.md",
+              "language": "en"
+            },
+            "task": {
+              "en": "Automate a local checklist page using role-based locators, keyboard navigation and independent browser contexts.",
+              "ru": "Автоматизируйте локальную страницу списка дел семантическими локаторами, клавиатурной навигацией и независимыми контекстами."
+            },
+            "acceptance": {
+              "en": "Two browser tests cover saving and starting clean in a new context, no fixed sleeps, and a trace is retained for an intentional test assertion failure.",
+              "ru": "Два теста покрывают сохранение и чистый новый контекст, без фиксированных ожиданий; для намеренно неверного утверждения сохранена трасса."
+            }
+          }
         },
         {
           "title": "Stage 5. CI/CD, environments, data, reports (3–4 wk)",
@@ -1645,7 +3183,27 @@
             "Отчётность Allure; метрики пайплайна: время обратной связи, flaky rate",
             "Итог этапа: CI для pull request падает на известной регрессии, сохраняет отчёт и проходит после исправления"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "GitHub Actions workflow syntax",
+              "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+              "language": "en"
+            },
+            "guide": {
+              "title": "GitHub Actions artifacts",
+              "url": "https://docs.github.com/en/actions/concepts/workflows-and-actions/workflow-artifacts",
+              "language": "en"
+            },
+            "task": {
+              "en": "Write a local CI workflow draft for a test matrix; retain a machine-readable report and seed data explicitly.",
+              "ru": "Подготовьте черновик матрицы CI, предусмотрите машиночитаемый отчёт и явное заполнение тестовых данных."
+            },
+            "acceptance": {
+              "en": "Two matrix rows use pinned language versions, the artifact path is documented, and CI failure preserves the report without including secret values.",
+              "ru": "Две строки матрицы закреплены на версиях языка, путь отчёта описан, при сбое CI отчёт сохраняется без секретов."
+            }
+          }
         },
         {
           "title": "Stage 6. Non-functional testing (4–6 wk)",
@@ -1668,7 +3226,27 @@
             "Совместимость и локализация: часовые пояса, кодировки, RTL",
             "Итог этапа: замер нагрузки с условиями эксперимента и чеклист доступности, где автоматические проверки отделены от ручных"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "k6 thresholds",
+              "url": "https://grafana.com/docs/k6/latest/using-k6/thresholds/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "W3C WCAG 2.2 Reflow",
+              "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Measure a budget on a local demo at a small fixed load and manually check its page at 320 CSS px and with keyboard controls.",
+              "ru": "Измерьте бюджет локального демо на малой фиксированной нагрузке и вручную проверьте страницу на 320 CSS px и с клавиатурой."
+            },
+            "acceptance": {
+              "en": "Save concurrency, duration, p95 and error rate with pass/fail thresholds, plus a reflow and keyboard checklist; no general accessibility claim.",
+              "ru": "Сохранены параллелизм, длительность, p95 и ошибки с порогами, а также список проверки перекомпоновки и клавиатуры; нет общего заявления о доступности."
+            }
+          }
         },
         {
           "title": "Stage 7. SDET practices (4–6 wk)",
@@ -1693,7 +3271,27 @@
             "Управление нестабильностью: метрика flaky rate, карантин, правило чини или удаляй",
             "Итог этапа: воспроизводимый шаблон репозитория с установкой, контрактным тестом, проверкой CI и инструкцией для сопровождения"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Pact contract-testing guide",
+              "url": "https://docs.pact.io/getting_started/how_pact_works",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Google Testing Blog: test sizes",
+              "url": "https://testing.googleblog.com/2010/12/test-sizes.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Separate unit, contract and browser tests for one local integration, using a stubbed consumer and provider example.",
+              "ru": "Разделите unit, контрактные и браузерные тесты одной локальной интеграции; используйте тестовую пару потребителя и провайдера."
+            },
+            "acceptance": {
+              "en": "Record the test size and ownership of each layer; a normal schema change fails the contract test without needing a browser.",
+              "ru": "Записаны уровень и ответственный для каждого слоя; обычное изменение схемы ломает контрактный тест без браузера."
+            }
+          }
         },
         {
           "title": "Stage 8. QA for AI systems (3–4 wk)",
@@ -1716,7 +3314,27 @@
             "Ответственный ИИ: смещения, справедливость, прозрачность, регулирование",
             "Итог этапа: версионированный eval-набор, результаты регрессии по категориям и разбор одного сбоя без пользовательских секретов"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "OpenAI evaluation guide",
+              "url": "https://developers.openai.com/api/docs/guides/evals",
+              "language": "en"
+            },
+            "guide": {
+              "title": "NIST AI Risk Management Framework",
+              "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+              "language": "en"
+            },
+            "task": {
+              "en": "Create ten synthetic support questions and a rubric for correct answers and abstention; score saved outputs locally with no private data.",
+              "ru": "Составьте десять синтетических вопросов поддержки и шкалу для верных ответов и отказа от ответа; оцените сохранённые результаты локально без частных данных."
+            },
+            "acceptance": {
+              "en": "Report dataset version, ten case-level scores, rubric thresholds and two disputed examples for human review; do not generalize beyond the set.",
+              "ru": "В отчёте есть версия набора, десять оценок по примерам, пороги и два спорных случая для человека; выводы не обобщаются за пределы набора."
+            }
+          }
         },
         {
           "title": "Stage 9. Quality leadership (as you grow)",
@@ -1737,7 +3355,27 @@
             "Люди: найм QA, менторство, guild; shift-left с разработчиками",
             "Итог этапа: записка о выпуске с базовыми метриками, остаточным риском и ответственным за дальнейшие действия"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Google SRE Workbook: canary releases",
+              "url": "https://sre.google/workbook/canarying-releases/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "DORA metrics guide",
+              "url": "https://dora.dev/guides/dora-metrics/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Lead a tabletop release decision using synthetic metrics and defect risks; write a one-page quality brief with owners and exit conditions.",
+              "ru": "Проведите настольное решение о релизе с синтетическими метриками и рисками; оформите одностраничное резюме качества с владельцами и условиями выхода."
+            },
+            "acceptance": {
+              "en": "The brief has two release gates with thresholds, a rollback trigger, a residual risk owner, and a clear decision with evidence.",
+              "ru": "В резюме два критерия релиза с порогами, условие отката, владелец остаточного риска и ясное решение с доказательствами."
+            }
+          }
         }
       ]
     },
@@ -1774,7 +3412,27 @@
             "Аутентификация и авторизация: OAuth 2.1 с PKCE, короткоживущие асимметричные JWT-токены, ротация ключей JWKS и RBAC/ABAC",
             "Защита API от перегрузки и перебора: лимитирование запросов (Rate Limiting), строгая валидация схем и ключи идемпотентности"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "OWASP API Security 2023",
+              "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "IETF OAuth Security BCP",
+              "url": "https://www.rfc-editor.org/rfc/rfc9700.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Write a policy for a local reports API and exercise three ordinary cases with seeded identities: reader, user without read permission, and nonexistent report.",
+              "ru": "Опишите политику локального API отчётов и проверьте три обычных случая на тестовых ролях: читатель, пользователь без права чтения и отсутствующий отчёт."
+            },
+            "acceptance": {
+              "en": "The three cases return 200, 403, and 404 respectively; the report records the chosen issuer, audience and permissions without credentials.",
+              "ru": "Три случая дают 200, 403 и 404 соответственно; в отчёте зафиксированы issuer, audience и права без учётных данных."
+            }
+          }
         },
         {
           "title": "Stage 2. Zero Static Secrets & Cloud IAM Federation (Map 13)",
@@ -1787,7 +3445,27 @@
             "Полный отказ от долгоживущих облачных ключей в CI/CD через временные OIDC-токены с привязкой к ветке репозитория",
             "Бесключевая авторизация подов Kubernetes в облачных сервисах (S3, KMS, SQS) через IRSA / Pod Identity"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "GitHub Actions OIDC",
+              "url": "https://docs.github.com/en/actions/concepts/security/openid-connect",
+              "language": "en"
+            },
+            "guide": {
+              "title": "GitHub guide to AWS OIDC federation",
+              "url": "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws",
+              "language": "en"
+            },
+            "task": {
+              "en": "Draft an offline CI trust policy for one repository and one deployment environment; replace a hypothetical static key in the workflow diagram with a short-lived identity.",
+              "ru": "Спроектируйте офлайн политику доверия CI для одного репозитория и среды; замените условный статический ключ на схеме короткоживущей идентичностью."
+            },
+            "acceptance": {
+              "en": "Document exact issuer, audience, subject and role scope; review the diff for zero inline secrets and no cloud calls.",
+              "ru": "Укажите точные issuer, audience, subject и границы роли; в diff нет встроенных секретов и облачных вызовов."
+            }
+          }
         },
         {
           "title": "Stage 3. Secrets Management & Pre-Commit Hygiene (Vault / OpenBao)",
@@ -1800,7 +3478,27 @@
             "Централизованное хранение секретов, генерация динамических паролей к БД и авторотация в HashiCorp Vault / OpenBao",
             "Синхронизация секретов в кластер через External Secrets Operator и блокировка утечек ключей в Git через Gitleaks"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "OpenBao KV v2",
+              "url": "https://openbao.org/docs/secrets/kv/kv-v2/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "OWASP Secrets Management Cheat Sheet",
+              "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+              "language": "en"
+            },
+            "task": {
+              "en": "Use a local disposable store or a stub to rotate one fixture credential; create a small startup check for missing and blank settings.",
+              "ru": "В одноразовом локальном хранилище или заглушке смените один тестовый секрет; добавьте проверку отсутствующей и пустой настройки при запуске."
+            },
+            "acceptance": {
+              "en": "Record old and new version identifiers, successful use after replacement and two startup failures; no secret values appear in logs or commits.",
+              "ru": "Зафиксированы идентификаторы старой и новой версий, успешное использование после замены и два отказа запуска; значений секрета нет в логах или коммитах."
+            }
+          }
         },
         {
           "title": "Stage 4. Software Supply Chain Security (SBOM, Cosign & Kyverno)",
@@ -1813,7 +3511,27 @@
             "Генерация паспорта зависимостей образа (SBOM) через Syft и блокировка сборки при наличии критических уязвимостей в Trivy",
             "Криптографическая подпись образов через Sigstore Cosign и проверка подписи на входе в кластер через политики Kyverno"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "SPDX specifications",
+              "url": "https://spdx.dev/use/specifications/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Sigstore Cosign verification",
+              "url": "https://docs.sigstore.dev/cosign/verifying/verify/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Make an SBOM for a tiny local artifact and verify a local signature against a dedicated throwaway key; document which admission rule would enforce verification.",
+              "ru": "Создайте SBOM для небольшого локального артефакта и проверьте подпись отдельным одноразовым ключом; опишите правило admission для проверки."
+            },
+            "acceptance": {
+              "en": "The SBOM names the fixture dependency and version; the verification transcript identifies the artifact digest and expected signer without exposing a private key.",
+              "ru": "SBOM содержит имя и версию тестовой зависимости; протокол проверки фиксирует дайджест артефакта и ожидаемого подписанта без закрытого ключа."
+            }
+          }
         },
         {
           "title": "Stage 5. Kubernetes Runtime Security (Zero-Trust & eBPF Tetragon)",
@@ -1826,7 +3544,27 @@
             "Харденинг контейнеров: запуск от nonroot, режим readOnlyRootFilesystem, сброс Linux capabilities (drop: ALL) и профили Seccomp",
             "Сетевая изоляция по принципу Default Deny (NetworkPolicy), шифрование mTLS и блокировка эксплойтов в ядре через eBPF Tetragon"
           ],
-          "status": "live"
+          "status": "live",
+          "learning": {
+            "source": {
+              "title": "Kubernetes Pod Security Standards",
+              "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/",
+              "language": "en"
+            },
+            "guide": {
+              "title": "Tetragon process lifecycle guide",
+              "url": "https://tetragon.io/docs/use-cases/process-lifecycle/",
+              "language": "en"
+            },
+            "task": {
+              "en": "Write a minimal policy for a demo web workload and a mock observability event for a normal container start. Review permissions without attaching host probes.",
+              "ru": "Опишите минимальную политику для учебного веб-сервиса и синтетическое событие обычного запуска контейнера. Проверьте права без подключения системных проб."
+            },
+            "acceptance": {
+              "en": "The policy documents privileges and allowed traffic; a fixture report attributes a normal process event to the expected workload and namespace.",
+              "ru": "В политике описаны привилегии и разрешённый трафик; отчёт относит обычный запуск к ожидаемым нагрузке и namespace."
+            }
+          }
         }
       ]
     }

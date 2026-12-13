@@ -6,6 +6,8 @@ Hand-rolled checks (no extra dependency). Beyond generic schema shape:
     and title_ru/items_ru equal in length for every stage);
   - a live stage must have at least 2 real items (one "Map drops soon"
     stub item can never be live);
+  - published live stages need two labelled readings, localized practice,
+    and evidence distinct from the task;
   - related_skills must exist in the skills catalog (catalog names are
     read from skills_catalog.json when present);
   - catalog_domain must exist in the catalog domain set.
@@ -17,6 +19,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 SLUG_RE = re.compile(r"^[a-z0-9-]+$")
 STATUSES = {"soon", "live"}
@@ -27,13 +30,56 @@ def _fail(path: Path, where: str, msg: str, errors: list[str]) -> None:
     errors.append(f"{path.name}{where}: {msg}")
 
 
-def _check_track(path: Path, errors: list[str]) -> bool:
+def _reading_url(value: object) -> bool:
+    if (not isinstance(value, str) or not value.startswith("https://")
+            or any(ch.isspace() or ord(ch) < 32 for ch in value) or "\\" in value):
+        return False
+    try:
+        url = urlsplit(value)
+        host = url.hostname or ""
+        return (url.scheme == "https" and url.username is None and url.password is None
+                and url.port in {None, 443} and "." in host
+                and bool(re.fullmatch(r"[a-z0-9.-]+", host))
+                and not host.endswith((".local", ".localhost", ".internal"))
+                and not re.fullmatch(r"[0-9.]+", host))
+    except ValueError:
+        return False
+
+
+def _check_learning(path: Path, where: str, raw: object, errors: list[str]) -> None:
+    if not isinstance(raw, dict) or set(raw) != {"source", "guide", "task", "acceptance"}:
+        _fail(path, where, "learning needs source, guide, task and acceptance", errors)
+        return
+    links: list[str] = []
+    for kind in ("source", "guide"):
+        resource = raw[kind]
+        if (not isinstance(resource, dict) or set(resource) != {"title", "url", "language"}
+                or not isinstance(resource["title"], str) or not resource["title"].strip()
+                or resource["language"] not in ("en", "ru") or not _reading_url(resource["url"])):
+            _fail(path, where, kind + " needs a title, a public HTTPS URL, and en/ru language", errors)
+        else:
+            links.append(resource["url"].rstrip("/"))
+    if len(links) == 2 and links[0] == links[1]:
+        _fail(path, where, "source and guide must link to different reading material", errors)
+
+    for kind in ("task", "acceptance"):
+        pair = raw[kind]
+        if (not isinstance(pair, dict) or set(pair) != {"en", "ru"}
+                or not all(isinstance(t, str) and t.strip() for t in pair.values())):
+            _fail(path, where, kind + " needs separate non-empty EN and RU text", errors)
+        elif pair["en"].strip() == pair["ru"].strip():
+            _fail(path, where, kind + " must be translated rather than copied verbatim", errors)
+    if raw["task"] == raw["acceptance"]:
+        _fail(path, where, "acceptance must specify evidence beyond repeating the task", errors)
+
+
+def _check_track(path: Path, errors: list[str], *, require_learning: bool = False) -> bool:
     """Type/shape checks for one file; appends findings to `errors`.
     Returns False when the file is too broken for reporting (skip link checks)."""
     local: list[str] = []
     try:
         track = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as e:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
         _fail(path, "", f"unreadable JSON: {e}", errors)
         return False
     if not isinstance(track, dict):
@@ -46,12 +92,12 @@ def _check_track(path: Path, errors: list[str]) -> bool:
     if local:
         errors.extend(local)
         return False
-    if not isinstance(track["slug"], str) or not SLUG_RE.match(track["slug"]):
+    if not isinstance(track["slug"], str) or not SLUG_RE.fullmatch(track["slug"]):
         _fail(path, "", "slug must match ^[a-z0-9-]+$", local)
     for key in ("name", "icon", "tagline", "eta"):
         if not isinstance(track[key], str) or not track[key]:
             _fail(path, "", f"{key} must be a non-empty string", local)
-    if track["status"] not in STATUSES:
+    if not isinstance(track["status"], str) or track["status"] not in STATUSES:
         _fail(path, "", f"status must be one of {sorted(STATUSES)}", local)
     for key in ("name_ru", "tagline_ru"):
         if key in track and (not isinstance(track[key], str) or not track[key]):
@@ -75,8 +121,12 @@ def _check_track(path: Path, errors: list[str]) -> bool:
         items = stage.get("items")
         if not isinstance(items, list) or not items or not all(isinstance(x, str) for x in items):
             _fail(path, where, "items must be a non-empty array of strings", errors)
-        if stage.get("status") not in STATUSES:
+        if not isinstance(stage.get("status"), str) or stage["status"] not in STATUSES:
             _fail(path, where, f"status must be one of {sorted(STATUSES)}", errors)
+        if "learning" in stage:
+            _check_learning(path, where + ".learning", stage["learning"], errors)
+        elif require_learning and track["status"] == "live":
+            _fail(path, where, "live roadmap stage needs a learning block", errors)
         title_ru = stage.get("title_ru")
         if title_ru is not None and (not isinstance(title_ru, str) or not title_ru):
             _fail(path, where, "title_ru must be a non-empty string when present", errors)
@@ -117,7 +167,7 @@ def _check_track(path: Path, errors: list[str]) -> bool:
 
 def _check_links(path: Path, track: dict, names: set[str], domains: set[str], errors: list[str]) -> None:
     domain = track.get("catalog_domain")
-    if domain is not None and domain not in domains:
+    if domain is not None and (not isinstance(domain, str) or domain not in domains):
         _fail(path, "", f"unknown catalog_domain: {domain!r}", errors)
     related = track.get("related_skills")
     if related is not None:
@@ -129,7 +179,7 @@ def _check_links(path: Path, track: dict, names: set[str], domains: set[str], er
                 _fail(path, "", f"unknown related_skills: {unknown}", errors)
 
 
-def validate_directory(tracks_dir: Path, catalog_path: Path | None = None) -> list[str]:
+def validate_directory(tracks_dir: Path, catalog_path: Path | None = None, *, require_learning: bool = False) -> list[str]:
     errors: list[str] = []
     paths = sorted(tracks_dir.glob("*.json"))
     if not paths:
@@ -143,7 +193,7 @@ def validate_directory(tracks_dir: Path, catalog_path: Path | None = None) -> li
         domains = set(catalog["metadata"]["domains"])
     checked: list[dict] = []
     for path in paths:
-        if _check_track(path, errors):
+        if _check_track(path, errors, require_learning=require_learning):
             checked.append(json.loads(path.read_text(encoding="utf-8")))
     if names or domains:
         # link checks only make sense with a known skills catalog; a build
@@ -160,7 +210,7 @@ def main() -> int:
     ensure_utf8_console()
     root = Path(__file__).resolve().parent.parent
     catalog_path = root / "skills_catalog.json"
-    errors = validate_directory(root / "roadmaps", catalog_path)
+    errors = validate_directory(root / "roadmaps", catalog_path, require_learning=True)
     if errors:
         for e in errors:
             print(f"FAIL: {e}")

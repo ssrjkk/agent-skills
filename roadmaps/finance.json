@@ -4,8 +4,8 @@
   "name": "FinTech & Quant",
   "name_ru": "Финтех и Квант",
   "icon": "💹",
-  "tagline": "Algorithmic trading pipelines, bias-free backtesting, quantitative risk modeling (VaR, CVaR, Monte Carlo), and execution controls",
-  "tagline_ru": "Алгоритмическая торговля, бэктестинг без подглядывания в будущее, оценка рисков (VaR, CVaR, Монте-Карло) и защита исполнения",
+  "tagline": "Evaluate event timing and backtesting assumptions, then compute tail risk and stress scenarios on synthetic inputs. No live trading.",
+  "tagline_ru": "Проверьте время событий и допущения бэктеста, затем посчитайте хвостовой риск и стресс-сценарии на синтетических данных. Без реальной торговли.",
   "status": "live",
   "eta": "2026-11",
   "catalog_domain": "finance",
@@ -17,17 +17,37 @@
   ],
   "stages": [
     {
-      "title": "Stage 1. Market Data Pipelines & Bias-Free Backtesting",
-      "title_ru": "Этап 1. Потоки биржевых котировок и честный бэктестинг стратегий",
+      "title": "Stage 1. Market Data & Bias-Aware Backtesting",
+      "title_ru": "Этап 1. Рыночные данные и проверка смещений в бэктесте",
       "items": [
         "Ingesting tick and OHLCV order-book data into columnar stores (ClickHouse/Parquet) with strict UTC timestamp normalization",
-        "Eliminating look-ahead bias, survivorship bias, and unrealistic zero-slippage fills in walk-forward backtests"
+        "Test for look-ahead leakage on a known fixture; document universe membership, fees and slippage. A demo does not show a profitable strategy."
       ],
       "items_ru": [
         "Сбор тиковых данных и стакана заявок (Order Book) в колоночные хранилища (ClickHouse, Parquet) с нормализацией таймстемпов",
-        "Защита бэктестов от заглядывания в будущее (Look-Ahead Bias), ошибки выжившего и учета комиссий и проскальзывания"
+        "Проверьте на известной фикстуре утечку будущего. Укажите состав доступных инструментов, комиссии и проскальзывание. Демо не доказывает доходность."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "scikit-learn: chronological TimeSeriesSplit and gap",
+          "url": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "pandas: write DataFrames to Parquet",
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_parquet.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "Generate 60 equally spaced OHLCV rows for invented symbols, including one symbol that disappears partway through. Normalize to UTC, save as local Parquet, and audit three walk-forward splits with a one-bar gap. Evaluate hypothetical next-bar fills only, comparing zero costs with a stated synthetic fee and slippage.",
+          "ru": "Сгенерируйте 60 равноотстоящих строк OHLCV для вымышленных инструментов, один из которых исчезает по ходу набора. Приведите время к UTC, сохраните локальный Parquet и проверьте три последовательных разбиения с зазором в один бар. Сравните только условное исполнение на следующем баре: без издержек и с заданными учебными комиссиями и проскальзыванием."
+        },
+        "acceptance": {
+          "en": "All folds satisfy train end < gap < test start. A decision sees no future bar; the disappearing symbol remains in earlier samples, and stated nonnegative costs do not improve net results for identical hypothetical fills.",
+          "ru": "В каждом разбиении конец обучения < пропущенный бар < начало теста. Решение не видит будущих баров; исчезнувший инструмент остаётся в ранних выборках, а неотрицательные издержки не улучшают чистый результат тех же условных исполнений."
+        }
+      }
     },
     {
       "title": "Stage 2. Quantitative Risk Modeling (VaR, CVaR & Stress Testing)",
@@ -40,7 +60,27 @@
         "Расчет исторического, параметрического и Монте-Карло показателей Value at Risk (VaR) и Expected Shortfall (CVaR)",
         "Автоматические предторговые гейты риска: стоп-краны по максимальной просадке (Drawdown), лимиты позиции и идемпотентность ордеров"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Rockafellar and Uryasev: Optimization of Conditional Value-at-Risk",
+          "url": "https://sites.math.washington.edu/~rtr/papers/rtr179-CVaR1.pdf#page=1",
+          "language": "en"
+        },
+        "guide": {
+          "title": "NumPy: empirical quantiles and the inverted_cdf method",
+          "url": "https://numpy.org/doc/stable/reference/generated/numpy.quantile.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "Use ten equally likely invented losses from 1 to 10 units. Compute historical 80% VaR using the inverse empirical CDF and Expected Shortfall as the mean of the worst 20% in this fixture. Repeat after adding 10 units to each loss; no markets, positions, or orders.",
+          "ru": "Возьмите десять равновероятных вымышленных убытков от 1 до 10 единиц. Рассчитайте исторический VaR 80% по обратной эмпирической функции распределения и Expected Shortfall как среднее худших 20% в этой фикстуре. Повторите, прибавив 10 к каждому убытку; без рынков, позиций и заявок."
+        },
+        "acceptance": {
+          "en": "The notebook reports VaR 8 and Expected Shortfall 9.5, then 18 and 19.5 under stress. State the quantile convention and why this fixture's tail averaging is not a rule for arbitrary sample sizes or ties.",
+          "ru": "Ноутбук выводит VaR 8 и Expected Shortfall 9,5, затем 18 и 19,5 в стрессе. Укажите правило квантиля и объясните, почему усреднение хвоста в этой фикстуре не универсально для любых размеров выборки и совпадающих значений."
+        }
+      }
     }
   ]
 }

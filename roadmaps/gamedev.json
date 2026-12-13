@@ -25,7 +25,27 @@
         "Разделение фиксированного шага симуляции физики (FixedUpdate) и частоты отрисовки кадров с интерполяцией координат",
         "Обнаружение столкновений (AABB, SAT, пространственные деревья BVH), рейкастинг и защита от пролета быстрых объектов сквозь стены (CCD)"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Box2D: world steps, contacts, and simulation",
+          "url": "https://box2d.org/documentation/md_simulation.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "Godot: enable and use physics interpolation",
+          "url": "https://docs.godotengine.org/en/stable/tutorials/physics/interpolation/using_physics_interpolation.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "Build an offline puzzle scene with a ball and a floor. Step motion at 120 Hz, pass previous/current states to rendering, and replay the same two simulated seconds under steady and alternating render intervals.",
+          "ru": "Соберите локальную головоломку с мячом и полом. Считайте движение с частотой 120 Гц, отдавайте рендеру прошлое и текущее состояния и проиграйте те же две секунды с ровными и чередующимися интервалами кадров."
+        },
+        "acceptance": {
+          "en": "Both schedules run 240 physics ticks and produce the same final state within a stated tolerance. A test checks that contact never leaves the ball below the floor; the interpolated transform stays between its two snapshots.",
+          "ru": "Оба расписания дают 240 тиков физики и совпадающее итоговое состояние в заданном допуске. Тест проверяет, что после обработки контакта мяч не остаётся под полом, а интерполяция лежит между двумя снимками."
+        }
+      }
     },
     {
       "title": "Stage 2. Data-Oriented Design with Unity ECS, Jobs & Burst",
@@ -38,7 +58,27 @@
         "Укладка данных в кэш процессора по архетипам и чанкам в Unity ECS: компоненты IComponentData и системы ISystem",
         "Распараллеливание игровой логики на все ядра CPU через IJobEntity и векторизация машинного кода компилятором Burst"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Unity Entities 1.4: iterate with IJobEntity",
+          "url": "https://docs.unity3d.com/Packages/com.unity.entities@1.4/manual/iterating-data-ijobentity.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "Unity Burst 1.8: user manual",
+          "url": "https://docs.unity3d.com/Packages/com.unity.burst@1.8/manual/index.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "In an Entities 1.4 project, move 1,000 synthetic garden markers with LocalTransform and an unmanaged rate component. Compare a main-thread iteration to an IJobEntity job with Burst enabled, starting both from identical state.",
+          "ru": "В проекте Entities 1.4 переместите 1000 вымышленных садовых меток через LocalTransform и unmanaged-компонент скорости. Сравните обход на главном потоке с IJobEntity при включённом Burst, начав с одинакового состояния."
+        },
+        "acceptance": {
+          "en": "Each variant updates 1,000 markers and reaches the same coordinates within 0.001 units after 120 fixed ticks. Record profiler timings under the same workload and note the editor/package versions; no speedup is required.",
+          "ru": "Оба варианта обновляют 1000 меток и после 120 фиксированных тиков дают координаты с расхождением не более 0,001 единицы. Запишите тайминги профилировщика при той же нагрузке и версии редактора и пакетов; ускорение не обязательно."
+        }
+      }
     }
   ]
 }

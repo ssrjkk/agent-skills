@@ -34,7 +34,27 @@
         "Сначала читайте EXPLAIN. EXPLAIN ANALYZE выполняет запрос: используйте тестовые данные и сравнивайте условия до вывода о пользе индекса.",
         "Итог: воспроизводимый план до и после одного изменения, неизменный результат запроса и репетиция миграции и отката."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "PostgreSQL: Transaction isolation",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "PostgreSQL: Using EXPLAIN",
+          "url": "https://www.postgresql.org/docs/current/using-explain.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "In a disposable PostgreSQL database, capture two-session behavior at Read Committed and Repeatable Read. Add one index to a seeded read query, then drop it.",
+          "ru": "В одноразовой PostgreSQL сравните две сессии при Read Committed и Repeatable Read. Добавьте индекс для подготовленного запроса чтения и затем удалите его."
+        },
+        "acceptance": {
+          "en": "Save the two session transcripts and the plan before indexing, after indexing and after rollback; row results must match.",
+          "ru": "Сохраните журнал обеих сессий и планы до индекса, после создания и после отката; строки результата должны совпасть."
+        }
+      }
     },
     {
       "title": "Stage 2. High-Availability PostgreSQL in Kubernetes (CloudNativePG & PgBouncer)",
@@ -49,7 +69,27 @@
         "При транзакционном пулинге PgBouncer проверьте совместимость с состоянием сессии и prepared statements; определяйте размер по измеренной конкурентности, не по фиксированному RPS.",
         "Итог: восстановите базовую копию и архив WAL на отдельном экземпляре; отдельно отрепетируйте переключение и запишите простой и потерянные или восстановленные транзакции."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "PgBouncer: Feature matrix",
+          "url": "https://www.pgbouncer.org/features.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "CloudNativePG: Recovery",
+          "url": "https://cloudnative-pg.io/docs/current/recovery",
+          "language": "en"
+        },
+        "task": {
+          "en": "In an isolated environment, restore a synthetic PostgreSQL dataset from a base backup plus archived WAL; separately rehearse a failover. Write one transaction-pooling compatibility test around session state.",
+          "ru": "В изолированном окружении восстановите вымышленную PostgreSQL из базовой копии и архива WAL; отдельно отрепетируйте переключение. Напишите один тест совместимости состояния сессии с транзакционным пулом."
+        },
+        "acceptance": {
+          "en": "Record recovery timestamp, last recovered marker, measured interruption, missing markers (if any) and the pool test result.",
+          "ru": "Запишите время восстановления, последний восстановленный маркер, измеренный перерыв, пропущенные маркеры (если есть) и результат теста пула."
+        }
+      }
     },
     {
       "title": "Stage 3. On-Call DBA Troubleshooting Runbooks (Map 10)",
@@ -64,7 +104,27 @@
         "lock_timeout ограничивает получение блокировки, а не время её удержания. Проверьте конкретный DDL параллельно чтению и записи; не обещайте нулевой простой.",
         "Итог: снимок дерева блокировок на стенде, решение о безопасном повторе и анализ vacuum и статистики таблиц до изменения настроек."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "PostgreSQL: Viewing locks",
+          "url": "https://www.postgresql.org/docs/current/view-pg-locks.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "PostgreSQL: Monitoring database activity",
+          "url": "https://www.postgresql.org/docs/current/monitoring-stats.html",
+          "language": "en"
+        },
+        "task": {
+          "en": "In a disposable database only, open a transaction holding a lock, reproduce a waiting migration in another session and inspect it from a third session using pg_blocking_pids().",
+          "ru": "Только в одноразовой БД удержите блокировку одной транзакцией, создайте ожидание миграции во второй сессии и осмотрите её из третьей через pg_blocking_pids()."
+        },
+        "acceptance": {
+          "en": "Save a wait graph, lock_timeout outcome and the retry decision. Show the waiting session finishes cleanly after ending the known blocker.",
+          "ru": "Сохраните граф ожиданий, результат lock_timeout и решение о повторе. Покажите, что ожидание исчезает после завершения известного блокировщика."
+        }
+      }
     },
     {
       "title": "Stage 4. In-Memory Caching (Redis/Valkey) & Document Stores (MongoDB)",
@@ -79,7 +139,27 @@
         "Для осмотра ключей используйте дозированный SCAN с продолжением по курсору; один вызов не обходит все ключи и возможны дубли.",
         "Итог: покажите промах кеша и чтение устаревшего значения. Для MongoDB сравните типичные чтения и записи при выбранной схеме и индексе."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Redis: SCAN command contract",
+          "url": "https://redis.io/docs/latest/commands/scan/",
+          "language": "en"
+        },
+        "guide": {
+          "title": "MongoDB: Evaluate operation performance",
+          "url": "https://www.mongodb.com/docs/manual/tutorial/evaluate-operation-performance/",
+          "language": "en"
+        },
+        "task": {
+          "en": "With a disposable cache bound to loopback, show miss, hit and stale value before invalidation. Compare one MongoDB query before and after adding a suitable index on synthetic documents.",
+          "ru": "С одноразовым кешем на loopback покажите промах, попадание и устаревшее значение перед инвалидацией. Сравните один запрос MongoDB до и после индекса на синтетических документах."
+        },
+        "acceptance": {
+          "en": "Save a cache event timeline and both executionStats summaries; verify the same document IDs are returned and report keys and documents examined.",
+          "ru": "Сохраните таймлайн кеша и оба executionStats; подтвердите одинаковые ID документов и укажите число просмотренных ключей и документов."
+        }
+      }
     },
     {
       "title": "Stage 5. Columnar OLAP (ClickHouse) & Vector Databases for AI/RAG",
@@ -94,7 +174,27 @@
         "Отделяйте координацию ClickHouse Keeper от хранения и бэкапов. Для приближённого векторного поиска сравнивайте полноту и задержку с точным поиском и типичными фильтрами.",
         "Итог: воспроизводимая нагрузка и сравнение до/после с проверкой корректности, задержкой и полнотой поиска, если она применима."
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "ClickHouse: MergeTree",
+          "url": "https://clickhouse.com/docs/engines/table-engines/mergetree-family/mergetree",
+          "language": "en"
+        },
+        "guide": {
+          "title": "pgvector: Exact and approximate nearest-neighbor search",
+          "url": "https://github.com/pgvector/pgvector#hnsw",
+          "language": "en"
+        },
+        "task": {
+          "en": "Compare two ClickHouse ordering keys on one synthetic aggregate. On separate synthetic embeddings, compare exact and approximate top-10 under the same filter.",
+          "ru": "Сравните два ключа сортировки ClickHouse на одном синтетическом агрегате. На вымышленных векторах сравните точный и приближённый top-10 с одним фильтром."
+        },
+        "acceptance": {
+          "en": "Record matching aggregate totals, scanned granules, recall@10 against exact results, and the sample size and conditions of latency observations.",
+          "ru": "Запишите совпадающие агрегаты, число просмотренных гранул, recall@10 относительно точного поиска, объём выборки и условия замера задержки."
+        }
+      }
     }
   ]
 }

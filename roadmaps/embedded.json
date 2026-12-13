@@ -25,7 +25,27 @@
         "Скрипты линковщика (memory.x), работа без кучи на статических буферах (heapless) и проверка режимов пинов GPIO/SPI/I2C на этапе компиляции",
         "Разработка переносимых драйверов датчиков поверх трейтов embedded-hal и прямая пересылка данных через DMA без участия CPU"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Embedded Rust Book: memory-mapped registers",
+          "url": "https://docs.rust-embedded.org/book/peripherals/a-first-attempt.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "embedded-hal documentation",
+          "url": "https://docs.rs/embedded-hal/latest/embedded_hal/",
+          "language": "en"
+        },
+        "task": {
+          "en": "Write a tiny simulated temperature-sensor driver against embedded-hal and a mock bus. Describe the device memory layout and give the DMA buffer a fixed capacity in the design.",
+          "ru": "Напишите учебный драйвер датчика температуры на embedded-hal с имитацией шины; опишите карту памяти и фиксированную ёмкость буфера DMA в проекте."
+        },
+        "acceptance": {
+          "en": "A host test covers a successful read and an ordinary bus error; document which parts still need a board and physical timing measurement.",
+          "ru": "Хост-тест покрывает успешное чтение и обычную ошибку шины; указано, что осталось проверить на плате и физическими замерами."
+        }
+      }
     },
     {
       "title": "Stage 2. Real-Time Concurrency (Embassy / RTIC), Watchdogs & Telemetry",
@@ -38,7 +58,27 @@
         "Асинхронные прошивки без аллокаций на фреймворке Embassy и жесткое планирование аппаратных прерываний в RTIC",
         "Аппаратные сторожевые таймеры (Watchdog), легковесное логирование defmt по шине SWD/RTT и отказоустойчивое обновление прошивки (OTA)"
       ],
-      "status": "live"
+      "status": "live",
+      "learning": {
+        "source": {
+          "title": "Embassy Cortex-M executor documentation",
+          "url": "https://docs.embassy.dev/embassy-executor/0.10.0/cortex-m/index.html",
+          "language": "en"
+        },
+        "guide": {
+          "title": "RTIC Book",
+          "url": "https://rtic.rs/2/book/en/",
+          "language": "en"
+        },
+        "task": {
+          "en": "Simulate a sensor heartbeat and a stalled background task with fake time; compare how Embassy tasks and RTIC priorities would model the same telemetry design.",
+          "ru": "Сымитируйте сигнал датчика и зависшую фоновую задачу с подставным временем; сравните задачи Embassy и приоритеты RTIC на одной схеме телеметрии."
+        },
+        "acceptance": {
+          "en": "The timeline shows periodic sensor output, a missed heartbeat within the defined bound and a recovery decision; physical watchdog timing is explicitly unverified.",
+          "ru": "На шкале отмечены периодический вывод, пропущенный heartbeat в заданный срок и решение о восстановлении; физическое время watchdog не проверено."
+        }
+      }
     }
   ]
 }
