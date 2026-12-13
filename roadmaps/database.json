@@ -4,8 +4,8 @@
   "name": "Databases",
   "name_ru": "Базы данных",
   "icon": "🗄️",
-  "tagline": "PostgreSQL internals, HA CloudNativePG + PgBouncer, Redis/Valkey, ClickHouse OLAP, Vector DBs, and DBA Runbooks (Map 10)",
-  "tagline_ru": "Внутренности PostgreSQL, отказоустойчивый CloudNativePG + PgBouncer, Redis/Valkey, ClickHouse, векторные БД и плейбуки (Карта 10)",
+  "tagline": "Five checkpoints: prove a query, rehearse recovery, diagnose a lock, bound a cache, and benchmark one analytical workload.",
+  "tagline_ru": "Пять контрольных точек: проверить запрос, отрепетировать восстановление, разобрать блокировку, ограничить кеш и замерить аналитический сценарий.",
   "status": "live",
   "eta": "2026-11",
   "catalog_domain": "database",
@@ -25,14 +25,14 @@
       "title": "Stage 1. Relational Internals, Indexing & Query Optimization",
       "title_ru": "Этап 1. Внутреннее устройство СУБД, индексы и оптимизация запросов",
       "items": [
-        "ACID isolation levels, MVCC tuple visibility, Write-Ahead Logging (WAL), and checkpoint tuning in PostgreSQL and MySQL",
-        "Index internals: B-Tree, GIN (JSONB/full-text), GiST, BRIN, covering indexes, and reading EXPLAIN (ANALYZE, BUFFERS)",
-        "Embedded SQLite in WAL mode with busy_timeout and type-safe schema migrations with Prisma/Alembic"
+        "In PostgreSQL compare two isolation levels with two sessions. SQLite admits one write transaction at a time even in WAL mode; do not extrapolate to MySQL.",
+        "Read EXPLAIN first. EXPLAIN ANALYZE actually executes the statement; use a disposable dataset, and compare conditions before claiming an index helps.",
+        "Exit: a reproducible query plan before and after one change, identical query results, and a migration and rollback rehearsal."
       ],
       "items_ru": [
-        "Уровни изоляции транзакций ACID, многоверсионность MVCC, журнал предзаписи WAL и настройка чекпоинтов в PostgreSQL и MySQL",
-        "Типы индексов: B-Tree, GIN, GiST, BRIN, покрывающие индексы и чтение планов выполнения EXPLAIN (ANALYZE, BUFFERS)",
-        "Встраиваемая СУБД SQLite в режиме WAL с настройкой busy_timeout и безопасные миграции схем"
+        "В PostgreSQL сравните два уровня изоляции в двух сессиях. SQLite допускает только одну транзакцию записи даже в WAL; не переносите выводы на MySQL.",
+        "Сначала читайте EXPLAIN. EXPLAIN ANALYZE выполняет запрос: используйте тестовые данные и сравнивайте условия до вывода о пользе индекса.",
+        "Итог: воспроизводимый план до и после одного изменения, неизменный результат запроса и репетиция миграции и отката."
       ],
       "status": "live"
     },
@@ -40,14 +40,14 @@
       "title": "Stage 2. High-Availability PostgreSQL in Kubernetes (CloudNativePG & PgBouncer)",
       "title_ru": "Этап 2. Отказоустойчивый PostgreSQL в Kubernetes (CloudNativePG и PgBouncer)",
       "items": [
-        "3-node CloudNativePG clusters across availability zones with synchronous quorum replication (RPO = 0, RTO < 10s)",
-        "Connection pooling at 10k+ RPS with PgBouncer in transaction mode to prevent max_connections exhaustion",
-        "Continuous WAL archiving and base backups to S3 for Point-in-Time Recovery (PITR) with automated restore drills"
+        "Pick recovery targets from product tolerance. Test quorum or asynchronous replication with documented topology; synchronous acknowledgement can trade availability for durability.",
+        "For PgBouncer transaction pooling, test application compatibility with session state and prepared statements; size by measured concurrency, not a fixed RPS number.",
+        "Exit: restore from a base backup and archived WAL in an isolated instance, then separately rehearse failover and record downtime and lost or recovered transactions."
       ],
       "items_ru": [
-        "Кластеры CloudNativePG из 3 узлов в разных зонах доступности с синхронной кворумной репликацией (RPO = 0, RTO < 10 с)",
-        "Пулинг соединений на нагрузках 10k+ RPS через PgBouncer в режиме transaction для защиты от исчерпания max_connections",
-        "Непрерывная архивация WAL-сегментов в S3 для восстановления на любую секунду (PITR) и регулярные учения по восстановлению"
+        "Выберите цели восстановления по требованиям продукта. Проверьте кворумную или асинхронную репликацию на описанной топологии; синхронное подтверждение может снижать доступность.",
+        "При транзакционном пулинге PgBouncer проверьте совместимость с состоянием сессии и prepared statements; определяйте размер по измеренной конкурентности, не по фиксированному RPS.",
+        "Итог: восстановите базовую копию и архив WAL на отдельном экземпляре; отдельно отрепетируйте переключение и запишите простой и потерянные или восстановленные транзакции."
       ],
       "status": "live"
     },
@@ -55,14 +55,14 @@
       "title": "Stage 3. On-Call DBA Troubleshooting Runbooks (Map 10)",
       "title_ru": "Этап 3. Боевые плейбуки дежурного инженера по базам данных (Карта 10)",
       "items": [
-        "Diagnosing active query bottlenecks and lock trees via pg_stat_activity and pg_blocking_pids()",
-        "Zero-downtime DDL migrations: setting lock_timeout = '2s' and statement_timeout so ALTER TABLE never freezes reads",
-        "Tuning aggressive per-table autovacuum on hot tables to prevent Dead Tuple table bloat and Transaction ID Wraparound"
+        "Use pg_stat_activity and pg_blocking_pids() to locate waiting sessions and their actual blockers. Keep diagnosis separate from any production action.",
+        "lock_timeout bounds lock acquisition, not lock hold time after acquisition. Test the specific DDL against concurrent reads and writes; do not promise zero downtime.",
+        "Exit: capture a blocking tree in staging, record the safe retry decision, and review vacuum and table statistics before changing settings."
       ],
       "items_ru": [
-        "Поиск зависших запросов и дерева блокировок в реальном времени через системные представления pg_stat_activity и pg_blocking_pids()",
-        "Безопасные миграции без простоя: установка lock_timeout = '2s' перед ALTER TABLE и создание индексов CONCURRENTLY",
-        "Тюнинг агрессивного autovacuum на горячих таблицах для предотвращения распухания (Bloat) и переполнения счетчика транзакций"
+        "Используйте pg_stat_activity и pg_blocking_pids(), чтобы найти ожидания и реальные блокировки. Не смешивайте диагностику с действиями в продакшене.",
+        "lock_timeout ограничивает получение блокировки, а не время её удержания. Проверьте конкретный DDL параллельно чтению и записи; не обещайте нулевой простой.",
+        "Итог: снимок дерева блокировок на стенде, решение о безопасном повторе и анализ vacuum и статистики таблиц до изменения настроек."
       ],
       "status": "live"
     },
@@ -70,14 +70,14 @@
       "title": "Stage 4. In-Memory Caching (Redis/Valkey) & Document Stores (MongoDB)",
       "title_ru": "Этап 4. In-Memory кэширование (Redis/Valkey) и документные БД (MongoDB)",
       "items": [
-        "Redis and Valkey production patterns: Cache-Aside, distributed locks, rate-limiting Lua scripts, and Redis Streams",
-        "Memory eviction policies (allkeys-lfu vs volatile-lru), bigkeys scanning, and avoiding O(N) KEYS * stalls",
-        "MongoDB document schema design, compound indexing, aggregation pipelines, replica sets, and sharding keys"
+        "Define cache-aside invalidation and stale-read tolerance. Choose an eviction policy for a cache; for queues without eviction, test the write-error path when memory is full.",
+        "Use bounded, incremental SCAN for key inspection; a single SCAN call does not enumerate everything and duplicates are possible.",
+        "Exit: show cache-miss and stale-read behavior. For a MongoDB workload, compare representative read and write costs for one document and index design."
       ],
       "items_ru": [
-        "Паттерны Redis и Valkey: кэш Cache-Aside, распределенные блокировки, лимитеры на Lua-скриптах и очереди Streams",
-        "Политики вытеснения памяти (allkeys-lfu против volatile-lru), поиск тяжелых ключей (--bigkeys) и запрет команды KEYS *",
-        "Проектирование документных схем в MongoDB, составные индексы, конвейеры агрегации и выбор ключа шардирования"
+        "Задайте инвалидацию cache-aside и допустимое устаревание. Выберите вытеснение для кеша; для очередей без вытеснения проверьте отказ записи при заполнении памяти.",
+        "Для осмотра ключей используйте дозированный SCAN с продолжением по курсору; один вызов не обходит все ключи и возможны дубли.",
+        "Итог: покажите промах кеша и чтение устаревшего значения. Для MongoDB сравните типичные чтения и записи при выбранной схеме и индексе."
       ],
       "status": "live"
     },
@@ -85,14 +85,14 @@
       "title": "Stage 5. Columnar OLAP (ClickHouse) & Vector Databases for AI/RAG",
       "title_ru": "Этап 5. Колоночная аналитика (ClickHouse) и векторные БД для ИИ/RAG",
       "items": [
-        "ClickHouse OLAP architecture: MergeTree primary sparse indexes, LowCardinality types, Partitioning, and Materialized Views",
-        "Distributed ClickHouse clusters on Kubernetes coordinated by lightweight C++ ClickHouse Keeper with S3 cold storage",
-        "Vector search with pgvector and Qdrant: HNSW index tuning (m, ef_construction), metadata filtering, and hybrid BM25 + dense search"
+        "In ClickHouse choose the ordering key from query patterns; a MergeTree index is sparse and does not enforce row uniqueness.",
+        "Separate ClickHouse Keeper coordination from storage and backups. For approximate vector search compare recall and latency with an exact baseline and representative filters.",
+        "Exit: a reproducible workload and a before/after table with correctness checks, latency and measured recall where relevant."
       ],
       "items_ru": [
-        "Колоночная СУБД ClickHouse: движки семейства MergeTree, разреженные индексы, партиционирование и материализованные представления",
-        "Кластеры ReplicatedMergeTree под управлением оператора Altinity и легковесного координатора ClickHouse Keeper с дисками S3",
-        "Векторные базы данных (pgvector, Qdrant): настройка графовых индексов HNSW, фильтрация по метаданным и гибридный поиск для RAG"
+        "В ClickHouse выбирайте ключ сортировки по запросам: разреженный индекс MergeTree не обеспечивает уникальность строк.",
+        "Отделяйте координацию ClickHouse Keeper от хранения и бэкапов. Для приближённого векторного поиска сравнивайте полноту и задержку с точным поиском и типичными фильтрами.",
+        "Итог: воспроизводимая нагрузка и сравнение до/после с проверкой корректности, задержкой и полнотой поиска, если она применима."
       ],
       "status": "live"
     }

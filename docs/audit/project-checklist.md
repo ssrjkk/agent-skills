@@ -12,3 +12,14 @@ Use the evidence below as a baseline for the final audit, not as a permanent pas
 | CLI and data handling | [Remote registry search](registry-search-2026-12-12.md) covers normal and malformed input. | Replay documented commands, offline and remote fallbacks, installer safety and error messages on the final wheel and source distribution. |
 | Packaging and consistency | README/npm snapshots, site consistency and package smoke jobs are already automated. | Compare exact published package contents and installation instructions. Report registry discrepancies without modifying a registry as part of this audit. |
 | Build, security and publication | GitHub validates Python 3.10–3.13, performs dependency and CodeQL checks, and deploys from successful builds. | Review findings defensively, verify pages and archives byte-for-byte against the final published revision, and distinguish automated checks from a complete security review. |
+
+## December 13: installed CLI smoke test
+
+For the Data/Database audit candidate on Linux with Python 3.12, built the
+sdist and wheel in isolation, installed the local wheel into an empty
+virtual environment, and ran the installed CLI outside the checkout with
+no `PYTHONPATH`. Remote search found FastAPI in the public Pages registry;
+bundled validation checked all 121 skills (0 errors or warnings); Russian
+export produced `fastapi/SKILL.md` in the requested new directory. The
+installed distribution metadata reported 4.1.1. This verifies the locally
+built wheel only, not the registry release or every platform.

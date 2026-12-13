@@ -1,77 +1,49 @@
-# Карта 10: Эксплуатация и Траблшутинг Баз Данных (PostgreSQL, Redis, Kafka)
+# Карта 10: Диагностика и восстановление PostgreSQL, Redis и Kafka
 
-DevOps и SRE инженеру регулярно приходится диагностировать деградацию БД, настраивать пулеры соединений и проверять бэкапы.
+Карта для дежурного инженера. Начинайте с чтения метрик и запросов на стенде или с разрешённой диагностической ролью. Не переносите команды изменения состояния в продакшен без установленного порядка согласования.
 
----
+## 1. PostgreSQL: найти активные ожидания
 
-## 1. PostgreSQL: Диагностика в реальном времени (SQL-шпаргалка дежурного)
+Снимок не заменяет график задержек. Не выгружайте тексты запросов в общие каналы: они могут содержать данные пользователей.
 
-### Поиск зависших и долгих запросов (атака клонов / тяжелые аналитические запросы)
 ```sql
-SELECT pid, now() - pg_stat_activity.query_start AS duration, usename, state, wait_event_type, query
+SELECT pid, state, wait_event_type, wait_event, now() - query_start AS elapsed
 FROM pg_stat_activity
-WHERE state != 'idle'
-  AND (now() - pg_stat_activity.query_start) > interval '5 seconds'
-ORDER BY duration DESC;
+WHERE state = 'active' AND pid <> pg_backend_pid()
+ORDER BY elapsed DESC NULLS LAST
+LIMIT 30;
 ```
-- **Мягко отменить запрос:** `SELECT pg_cancel_backend(<pid>);`
-- **Жестко убить сессию (если не помогло):** `SELECT pg_terminate_backend(<pid>);`
 
-### Поиск блокировок (Кто кого держит в Lock Queue)
-Частая причина зависания миграций (`ALTER TABLE`), которые берут `ACCESS EXCLUSIVE` лок и встают в очередь за длинной транзакцией `idle in transaction`:
+Для получивших блокировку и тех, кто стоит впереди в очереди, используйте официальный механизм PostgreSQL вместо ручного сопоставления полей `pg_locks`:
+
 ```sql
-SELECT
-    blocked_locks.pid AS blocked_pid,
-    blocked_activity.usename AS blocked_user,
-    blocking_locks.pid AS blocking_pid,
-    blocking_activity.usename AS blocking_user,
-    blocked_activity.query AS blocked_statement,
-    blocking_activity.query AS current_statement_in_blocking_process
-FROM pg_catalog.pg_locks blocked_locks
-JOIN pg_catalog.pg_stat_activity blocked_activity ON blocked_activity.pid = blocked_locks.pid
-JOIN pg_catalog.pg_locks blocking_locks
-    ON blocking_locks.locktype = blocked_locks.locktype
-    AND blocking_locks.database IS NOT DISTINCT FROM blocked_locks.database
-    AND blocking_locks.relation IS NOT DISTINCT FROM blocked_locks.relation
-    AND blocking_locks.pid != blocked_locks.pid
-JOIN pg_catalog.pg_stat_activity blocking_activity ON blocking_activity.pid = blocking_locks.pid
-WHERE NOT blocked_locks.granted;
+SELECT a.pid AS waiting_pid, b.pid AS blocking_pid, a.wait_event
+FROM pg_stat_activity AS a
+CROSS JOIN LATERAL unnest(pg_blocking_pids(a.pid)) AS b(pid)
+WHERE a.wait_event_type = 'Lock'
+ORDER BY a.pid, b.pid;
 ```
 
-### Проверка раздувания таблиц (Bloat) и работы Autovacuum
-```sql
-SELECT relname, n_live_tup, n_dead_tup,
-       round(n_dead_tup::numeric / nullif(n_live_tup + n_dead_tup, 0) * 100, 2) AS dead_pct,
-       last_autovacuum
-FROM pg_stat_user_tables
-WHERE n_dead_tup > 1000
-ORDER BY n_dead_tup DESC LIMIT 15;
-```
+Проверяйте владельца и возраст блокирующей транзакции. Завершение сессии может откатить всю открытую транзакцию; не делайте его автоматически. Для DDL `lock_timeout` ограничивает ожидание получения блокировки, а не длительность удержания. Проверьте конкретную миграцию под параллельным чтением и записью.
 
----
+`n_dead_tup` в статистике является оценкой числа мёртвых строк, а не замером пустого пространства на диске. Сопоставьте его с ростом размера таблицы, временем последнего vacuum и долгими транзакциями прежде, чем менять пороги.
 
-## 2. Архитектура отказоустойчивого PostgreSQL в K8s и на VM
+## 2. PostgreSQL: отдельно проверить переключение и восстановление
 
-### CloudNativePG (CNPG) — стандарт оператора для Kubernetes
-Вместо ручной настройки StatefulSet используется оператор **CloudNativePG**:
-- Управляет Primary и Standby репликами напрямую через Kubernetes API (без внешнего Consul/etcd для лидера).
-- Из коробки поднимает пулер **PgBouncer** (`Pooler` CRD), экспортирует метрики для Prometheus и стримит WAL-архивы в S3 через Barman Cloud.
+- Для восстановления на момент времени нужны базовый бэкап и непрерывная цепочка WAL от начала копии. Проверьте доступ к архиву и восстановление на отдельном экземпляре. Реплика не заменяет бэкап.
+- Для переключения измерьте потерю подтверждённых записей и время до успешной операции через приложение. Число реплик, зоны и оператор сами по себе не обещают нулевой RPO или заданный RTO.
+- Для PgBouncer проверьте размер пулов, ожидание соединения и совместимость режима transaction с драйвером. SQL-команды `PREPARE/DEALLOCATE` и подготовленные выражения протокола различаются; для последних проверьте поддержку установленной версии и настройку `max_prepared_statements`.
 
-### Золотые правила настройки PgBouncer:
-- **`pool_mode = transaction`** — соединение с реальным Postgres выдается клиенту только на время выполнения одной транзакции, позволяя держать 5 000 подключений от микросервисов на 50 реальных процессах Postgres (`default_pool_size = 50`).
-- **Важный нюанс:** в режиме `transaction` приложению нужно явно включить поддержку протокола подготовленных выражений в самом PgBouncer (`max_prepared_statements = 200` в современных версиях PgBouncer 1.21+).
+## 3. Redis / Valkey: проверить память и поведение записи
 
----
+- Для ограниченного поиска используйте `SCAN` с сохранением курсора до возврата к нулю. `COUNT` — подсказка, а не лимит результата; при изменениях возможны дубликаты. Избегайте полного `KEYS *` на нагруженном экземпляре.
+- Для кеша выбирайте политику вытеснения по данным и измеренной нагрузке. При `noeviction` операции, увеличивающие память, могут получить ошибку; проверьте, как приложение обработает отказ, прежде чем применять для очереди.
 
-## 3. Redis / Valkey в продакшене
-- **Почему `KEYS *` убивает продакшн:** Redis однопоточен для выполнения команд. Вызов `KEYS *` на базе с миллионами ключей блокирует основной поток на несколько секунд, вызывая таймауты у всех клиентов. Всегда используй итератор `SCAN 0 MATCH prefix:* COUNT 100`.
-- **Политика вытеснения памяти (`maxmemory-policy`):**
-  - Если Redis используется как **кэш**: ставь `allkeys-lru` или `volatile-lfu`.
-  - Если Redis используется как **брокер очередей (Celery/BullMQ)**: ставь `noeviction` (чтобы задачи не удалялись тихо при нехватке RAM).
+## 4. Kafka: отделить симптом от причины
 
----
+- `UnderReplicatedPartitions > 0` означает, что не все назначенные реплики входят в ISR. Сверьте доступность брокеров, лаг реплик, ошибки диска и сеть; метрика сама по себе не доказывает потерю данных.
+- По растущему lag проверьте скорость поступления и обработки, ошибки, ребалансы и перекос ключей. Параллелизм группы ограничен числом назначаемых ей партиций; добавление потребителей не устраняет перегруженную одиночную партицию.
 
-## 4. Apache Kafka: На что смотреть при деградации
-1. **`UnderReplicatedPartitions > 0`** — один из брокеров отстает или упал, риск потери данных при отказе лидера.
-2. **`Consumer Lag` растет** — воркеры-консьюмеры не успевают разгребать сообщения.
-   - **Решение:** увеличить число подов-консьюмеров (но помни: число активных консьюмеров в одной Consumer Group **не может превышать число партиций** в топике — лишние поды будут просто простаивать!).
+**Итог:** сохраните анонимизированный снимок ожидания, результат отдельного восстановления и время первого успешного обращения приложения. Пометьте, что наблюдали, а что только предполагаете.
+
+Источники: [PostgreSQL: функции системной информации](https://www.postgresql.org/docs/current/functions-info.html), [статистика PostgreSQL](https://www.postgresql.org/docs/current/monitoring-stats.html), [PITR](https://www.postgresql.org/docs/current/continuous-archiving.html), [режимы PgBouncer](https://www.pgbouncer.org/features.html), [Redis SCAN](https://redis.io/docs/latest/commands/scan/), [Kafka monitoring](https://kafka.apache.org/documentation/#monitoring).

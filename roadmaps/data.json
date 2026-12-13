@@ -4,8 +4,8 @@
   "name": "Data Engineering",
   "name_ru": "Дата-инженерия",
   "icon": "📊",
-  "tagline": "SQL, Python/Polars, Apache Kafka KRaft (Strimzi), Spark, Airflow, dbt, ClickHouse OLAP and S3 Lakehouse (Map 19)",
-  "tagline_ru": "Аналитический SQL, Python/Polars, стриминг Apache Kafka KRaft (Strimzi), Spark, Airflow, dbt, ClickHouse и S3 Lakehouse (Карта 19)",
+  "tagline": "Five checkpoints: validate table grain, replay a stream, rerun a partition, compare query plans, and reconcile an analytical result.",
+  "tagline_ru": "Пять контрольных точек: проверить зерно таблицы, повторить поток, пересчитать партицию, сравнить планы и сверить результат витрины.",
   "status": "live",
   "eta": "2026-11",
   "catalog_domain": "data",
@@ -25,12 +25,14 @@
       "title": "Stage 1. Analytical SQL, Columnar Formats & Python Data Tooling",
       "title_ru": "Этап 1. Аналитический SQL, колоночные форматы и обработка данных на Python",
       "items": [
-        "Advanced analytical SQL: window functions (ROW_NUMBER, LAG/LEAD), CTEs, lateral joins, and query cost optimization",
-        "Vectorized data processing with pandas, Polars, and DuckDB over Parquet and Apache Arrow files"
+        "Define row grain, business key and time zone. Use joins, windows and CTEs without changing the intended grain.",
+        "Choose one dataframe engine first; Parquet is persisted columnar data, while Arrow also defines an in-memory representation and IPC.",
+        "Exit: reproduce the same totals in SQL and a dataframe; check null keys and a one-to-many join that would inflate totals."
       ],
       "items_ru": [
-        "Продвинутый аналитический SQL: оконные функции, рекурсивные CTE, LATERAL-джойны и оптимизация планов выполнения",
-        "Векторизованная обработка табличных данных в pandas, Polars и быстрые SQL-запросы через DuckDB поверх файлов Parquet и Arrow"
+        "Определите зерно строки, бизнес-ключ и часовой пояс. Используйте JOIN, оконные функции и CTE, не меняя нужное зерно.",
+        "Сначала выберите один табличный движок. Parquet хранит колоночные данные; Arrow также задаёт формат в памяти и IPC.",
+        "Итог: одинаковые суммы в SQL и датафрейме; отдельно проверены NULL-ключи и JOIN один-ко-многим, раздувающий суммы."
       ],
       "status": "live"
     },
@@ -38,14 +40,14 @@
       "title": "Stage 2. Event Streaming with Apache Kafka KRaft & Strimzi (Map 19)",
       "title_ru": "Этап 2. Потоковая передача данных в Apache Kafka KRaft и Strimzi (Карта 19)",
       "items": [
-        "Apache Kafka in KRaft mode (ZooKeeper-less Raft metadata quorum) deployed on Kubernetes via Strimzi KafkaNodePools",
-        "Producer/consumer reliability: acks=all, min.insync.replicas=2, idempotent producers, partitioning keys, and consumer lag control",
-        "Kafka Tiered Storage: offloading historical log segments to S3 while keeping hot tail data on fast local NVMe"
+        "Learn Kafka locally before choosing Kubernetes. Kafka 4.x uses KRaft only; check the broker and Strimzi compatibility matrix before using an operator.",
+        "Relate acknowledgements and minimum in-sync replicas to availability. Producer idempotence does not guarantee exactly-once effects at an external sink.",
+        "Tiered storage needs a compatible remote storage implementation and explicit retention settings. Exit: replay a local partition and reconcile offsets, stable event IDs and duplicate handling."
       ],
       "items_ru": [
-        "Эксплуатация Apache Kafka в режиме KRaft (без ZooKeeper) в Kubernetes через оператор Strimzi и раздельные пулы узлов",
-        "Гарантии доставки в Kafka: acks=all, min.insync.replicas=2, идемпотентные продюсеры, ключи партиционирования и мониторинг лага",
-        "Многоуровневое хранение (Tiered Storage) в Kafka: выгрузка старых сегментов в объектное хранилище S3 для удешевления дисков"
+        "Сначала изучите Kafka локально. Kafka 4.x работает только в KRaft; перед установкой оператора сверяйте совместимость брокера и Strimzi.",
+        "Свяжите подтверждения и минимальное число синхронных реплик с доступностью. Идемпотентность продюсера не гарантирует ровно один эффект во внешнем хранилище.",
+        "Для многоуровневого хранения нужны совместимая реализация удалённого хранилища и явные сроки хранения. Итог: повторное чтение локальной партиции со сверкой смещений, ID событий и дублей."
       ],
       "status": "live"
     },
@@ -53,12 +55,14 @@
       "title": "Stage 3. Orchestration & Analytics Engineering (Airflow & dbt)",
       "title_ru": "Этап 3. Оркестрация пайплайнов и аналитическая инженерия (Airflow и dbt)",
       "items": [
-        "Idempotent DAG engineering in Apache Airflow: TaskFlow API, dynamic task mapping, backfills, sensors, and SLA alerts",
-        "Modular transformation layers with dbt (staging -> intermediate -> marts), incremental models, macros, and schema/data tests"
+        "In Airflow bind a run to its logical data interval; retry or backfill the same partition without changing its result. Choose alerting supported by your Airflow version.",
+        "In dbt test not-null and unique keys, then document how incremental updates handle late data and when a full refresh is needed.",
+        "Exit: rerun one partition twice and check keys and totals against a small reference result."
       ],
       "items_ru": [
-        "Разработка идемпотентных пайплайнов в Apache Airflow: TaskFlow API, бэкфиллы, сенсоры и контроль выполнения по SLA",
-        "Слоеная трансформация данных в dbt (staging -> marts), инкрементальные витрины, макросы и автотесты качества данных"
+        "В Airflow связывайте запуск с логическим интервалом данных; повтор или бэкфилл той же партиции не должен менять результат. Выберите оповещения, поддерживаемые вашей версией.",
+        "В dbt проверяйте уникальность и отсутствие NULL в ключах; опишите обработку опоздавших данных и условие полного пересчёта.",
+        "Итог: дважды пересчитайте одну партицию и сравните ключи и суммы с небольшим эталоном."
       ],
       "status": "live"
     },
@@ -66,12 +70,14 @@
       "title": "Stage 4. Distributed Batch/Stream Processing (Spark & Elasticsearch)",
       "title_ru": "Этап 4. Распределенная обработка больших данных (Apache Spark и Elasticsearch)",
       "items": [
-        "Apache Spark optimization: Catalyst query planner, broadcast joins vs sort-merge joins, partition skew mitigation, and caching",
-        "Full-text and log search at scale with Elasticsearch: index mappings, analyzers, shard sizing, and ILM lifecycle policies"
+        "Use Spark plans and runtime metrics to compare a broadcast join with a shuffle. Check skew, spill, and the memory limit before changing join hints.",
+        "Use Elasticsearch for a defined search requirement. Test mappings and analyzers on sample queries; shard and retention policies need measured traffic and data size.",
+        "Exit: record the chosen plan, timing conditions and the unchanged output of both variants."
       ],
       "items_ru": [
-        "Оптимизация джобов Apache Spark: планировщик Catalyst, broadcast-джойны, борьба с перекосом партиций (data skew) и кэширование",
-        "Полнотекстовый поиск и агрегации в Elasticsearch: настройка маппингов, анализаторов, шардов и политик жизненного цикла ILM"
+        "Сравните broadcast и shuffle по плану и метрикам Spark. Перед изменением подсказок проверьте перекос, spill и лимит памяти.",
+        "Используйте Elasticsearch под конкретную задачу поиска. Проверьте маппинги и анализаторы на примерах; шардирование и хранение зависят от замеров.",
+        "Итог: выбранный план, условия замера и одинаковый результат обоих вариантов."
       ],
       "status": "live"
     },
@@ -79,12 +85,14 @@
       "title": "Stage 5. Real-Time OLAP & S3 Lakehouse Architecture (ClickHouse)",
       "title_ru": "Этап 5. Витрины реального времени в ClickHouse и архитектура S3 Lakehouse",
       "items": [
-        "Zero-code Kafka-to-ClickHouse ingestion pipelines using Kafka table engines and Materialized Views",
-        "Open Lakehouse tables (Apache Iceberg / Delta Lake) on S3 with expressive executive dashboards (Plotly, Altair, Grafana)"
+        "For Kafka-to-ClickHouse ingestion, define schema, invalid-record handling, stable event identity and what happens after a replay; a materialized view does not establish end-to-end exactly-once writes.",
+        "Separate object storage from a table format such as Iceberg or Delta Lake and from its query engine; document snapshot and retention policy before deleting history.",
+        "Exit: reconcile a dashboard total to source rows, including late, invalid and duplicate events. Report freshness, not a generic real-time guarantee."
       ],
       "items_ru": [
-        "Прямая потоковая заливка событий из топиков Kafka в витрины ClickHouse через движок таблицы Kafka и Materialized Views",
-        "Хранение исторических данных в открытых форматах Lakehouse (Iceberg/Parquet на S3) и визуализация метрик"
+        "Для загрузки из Kafka в ClickHouse задайте схему, обработку плохих данных, стабильный ID и поведение при повторе. Материализованное представление не гарантирует запись ровно один раз.",
+        "Отделяйте объектное хранилище от формата таблиц (Iceberg или Delta Lake) и движка запросов; перед удалением истории опишите правила снимков и хранения.",
+        "Итог: сверьте сумму в дашборде с источником с учётом поздних, неверных и повторных событий. Укажите свежесть вместо абстрактного обещания real-time."
       ],
       "status": "live"
     }

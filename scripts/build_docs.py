@@ -2442,14 +2442,17 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
         elif t.get("catalog_domain"):
             rel = (f'<div class="rm-related"><a class="btn-ghost" href="../domains/{esc(t["catalog_domain"])}.html">'
                    f'<span data-i18n="rel_skills">Related skills →</span></a></div>')
-        track_maps = [g for g in guides if g.get("track") == t["slug"]]
+        companion_map = {"database": 10, "data": 19}.get(t["slug"])
+        track_maps = [g for g in guides if g.get("track") == t["slug"]
+                      or (companion_map is not None and g["number"] == companion_map)]
         maps_html = ""
         if track_maps:
 
             def _map_chip(g: dict) -> str:
                 num = f"{g['number']:02d}"
                 href = f"../guides/{esc(g['slug'])}.html"
-                return f'<a class="rm-chip" href="{href}">{rm_pair("Map " + num, "Карта " + num)}</a>'
+                label = rm_pair("Map " + num + (" (Russian)" if g["number"] == companion_map else ""), "Карта " + num)
+                return f'<a class="rm-chip" href="{href}">{label}</a>'
 
             chips = "".join(_map_chip(g) for g in track_maps)
             maps_html = (

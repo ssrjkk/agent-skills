@@ -88,6 +88,34 @@ def verify_backend_roadmap(browser, base_url: str) -> None:
             page.close()
 
 
+def verify_data_roadmaps(browser, base_url: str) -> None:
+    cases = (
+        ("data", "19_Data_Streaming_Kafka_ClickHouse_and_Lakehouse_Map", "Контрольная выборка"),
+        ("database", "10_Database_and_Stateful_Runbooks", "pg_blocking_pids"),
+    )
+    for slug, guide, proof in cases:
+        for lang, width in (("en", 1440), ("ru", 320)):
+            page = browser.new_page(locale="ru-RU" if lang == "ru" else "en-US",
+                                    viewport={"width": width, "height": 850})
+            try:
+                assert page.goto(f"{base_url}/roadmaps/{slug}.html").ok
+                for i, chosen in enumerate((lang, "en" if lang == "ru" else "ru")):
+                    expect(page.locator("html")).to_have_attribute("lang", chosen)
+                    stages = page.locator(f'.rm-timeline ul[data-slang-body="{chosen}"]:visible')
+                    expect(stages).to_have_count(5)
+                    expect(stages.locator("li").filter(has_text="Итог:" if chosen == "ru" else "Exit:")).to_have_count(5)
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                    if i == 0:
+                        page.locator(".lang-toggle").click()
+                link = page.locator(f'a[href="../guides/{guide}.html"]')
+                expect(link).to_be_visible()
+                link.click()
+                expect(page).to_have_url(f"{base_url}/guides/{guide}.html")
+                expect(page.get_by_role("main")).to_contain_text(proof)
+            finally:
+                page.close()
+
+
 def verify_qa_course(browser, base_url: str, lang: str) -> None:
     tail = ".ru" if lang == "ru" else ""
     context = browser.new_context(viewport={"width": 320 if lang == "ru" else 1440, "height": 900})
@@ -542,6 +570,7 @@ def main() -> None:
                     milestone_page.close()
                 verify_qa_roadmap(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_backend_roadmap(browser, f"http://127.0.0.1:{server.server_port}")
+                verify_data_roadmaps(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_catalog_progressive_loading(browser, f"http://127.0.0.1:{server.server_port}/")
                 verify_theme_system(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_matrix_entry(browser, f"http://127.0.0.1:{server.server_port}/")

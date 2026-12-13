@@ -237,3 +237,26 @@ def test_course_evidence_expires_if_a_linked_lesson_changes(index_rows, tmp_path
     entry = page_module.compile_reviews(tmp_path, [row])["by_id"][key]
     assert entry["content"] == ("stale" if edit_lesson else "reviewed")
     assert entry["run"] == ("none" if edit_lesson else "fixtures")
+
+
+def test_russian_guide_review_expires_when_authored_text_changes(index_rows, tmp_path):
+    key = "guide:19_Data_Streaming_Kafka_ClickHouse_and_Lakehouse_Map"
+    row = next(item for item in index_rows if item["id"] == key)
+    assert row["languages"] == ["ru"]
+    record = json.loads((ROOT / "academy/reviews.json").read_text(encoding="utf-8"))["reviews"][key]
+    path, = record["sha256"]
+    report = tmp_path / "docs/audit" / record["report"]
+    report.parent.mkdir(parents=True)
+    report.touch()
+    manifest = tmp_path / "academy/reviews.json"
+    manifest.parent.mkdir()
+    manifest.write_text(json.dumps({"schema": 1, "reviews": {key: record}}), encoding="utf-8")
+    source = tmp_path / path
+    source.parent.mkdir(parents=True)
+    source.write_bytes((ROOT / path).read_bytes())
+    verified = page_module.compile_reviews(tmp_path, [row])["by_id"][key]
+    assert verified["content"] == "reviewed" and verified["run"] == "fixtures"
+    with source.open("a", encoding="utf-8") as f:
+        f.write("\nНовый текст.\n")
+    stale = page_module.compile_reviews(tmp_path, [row])["by_id"][key]
+    assert stale["content"] == "stale" and stale["run"] == "none"

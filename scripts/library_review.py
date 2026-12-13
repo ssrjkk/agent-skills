@@ -19,6 +19,11 @@ SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 # Review inputs exclude generated pages and ZIPs. The assignment builders and
 # download tests independently verify that those artifacts match these sources.
+GUIDE_SOURCES = {
+    "guide:10_Database_and_Stateful_Runbooks": "roadmaps/guides/10_Database_and_Stateful_Runbooks.md",
+    "guide:19_Data_Streaming_Kafka_ClickHouse_and_Lakehouse_Map": "roadmaps/guides/19_Data_Streaming_Kafka_ClickHouse_and_Lakehouse_Map.md",
+}
+
 COURSE_SOURCES = {
     "course:qa-path": (
         "academy/qa-path.json", "scripts/academy_qa_path.py", "assets/qa-path.js",
@@ -99,6 +104,9 @@ def _review_sources(key: str, row: dict) -> dict[str, Path]:
             if SLUG.fullmatch(category) and SLUG.fullmatch(slug):
                 base = Path(".claude/skills") / category / slug
                 return {lang: base / ("SKILL.md" if lang == "en" else "SKILL.ru.md") for lang in row["languages"]}
+        if row["kind"] == "guide" and key in GUIDE_SOURCES:
+            name = GUIDE_SOURCES[key]
+            return {name: Path(name)}
         if row["kind"] == "roadmap":
             slug = key.removeprefix("roadmap:")
             if SLUG.fullmatch(slug) and row["domain"] == slug:
