@@ -65,11 +65,11 @@ struct ContentView: View {
 
 ## Step-by-Step
 1. Select an installed iOS simulator.
-2. Run the app and activate Add four times.
+2. Activate Add three times; the count must reach 3 and Add must become disabled.
 3. Validate VoiceOver and Dynamic Type in a separate simulator/device pass.
 
 ## Validation
-[Hosted macOS CI](https://github.com/ssrjkk/agent-skills/actions/runs/49067367361/job/150932729638) checked the pure counter on the host and compiled both editions with the iOS Simulator SDK. The UI itself, VoiceOver and Dynamic Type still need a simulator run. Expect Count: 3 and Add disabled. A pure Swift check cannot validate SwiftUI, simulator behavior, signing, or release.
+[Hosted XCUITest](https://github.com/ssrjkk/agent-skills/actions/runs/49068546194/job/150936499261) launched both exact language examples in a disposable iOS simulator. It checked Count: 0 before tapping Add three times, then Count: 1, 2, 3 and that Add was disabled. VoiceOver, Dynamic Type, physical devices, signing and release were not tested.
 
 ## Troubleshooting
 If the counter is unresolved, check target membership for Counter.swift. If there are two entry points, keep only the generated App's @main.

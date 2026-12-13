@@ -12,8 +12,10 @@ exercised the published artifacts from `bbefc54e`:
   ranking quality or distributed deployment claim.
 - [SwiftUI](https://github.com/ssrjkk/agent-skills/actions/runs/49067367361/job/150932729638):
   macOS host assertions ran; both code variants linked against the iOS
-  Simulator SDK. Simulator interactions and assistive technology remain
-  pending. Unity baking and runtime likewise remain pending.
+  Simulator SDK. That run did not cover simulator interactions; the
+  [separate UI run](swiftui-simulator-interaction-2026-12-13.md) covered
+  the counter interaction. Assistive technology and Unity runtime remain
+  unverified.
 
 ## Browser and distribution regressions
 
