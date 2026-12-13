@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>django — Agent Skills Library</title>
-  <meta name="description" content="Build secure web applications with Django: models, views, ORM, admin, auth, REST APIs, and deployment. Use for Python web backends.">
+  <meta name="description" content="Build tested Django HTTP endpoints with explicit input validation, JSON responses, and reproducible boundary tests. Use for Django web backends.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/django.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="django — Agent Skills Library">
-  <meta property="og:description" content="Build secure web applications with Django: models, views, ORM, admin, auth, REST APIs, and deployment. Use for Python web backends.">
+  <meta property="og:description" content="Build tested Django HTTP endpoints with explicit input validation, JSON responses, and reproducible boundary tests. Use for Django web backends.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/django.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="django — Agent Skills Library">
-  <meta name="twitter:description" content="Build secure web applications with Django: models, views, ORM, admin, auth, REST APIs, and deployment. Use for Python web backends.">
+  <meta name="twitter:description" content="Build tested Django HTTP endpoints with explicit input validation, JSON responses, and reproducible boundary tests. Use for Django web backends.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">django</span><span class="tag">python</span><span class="tag">web</span><span class="tag">orm</span><span class="tag">models</span><span class="tag">admin</span><span class="tag">rest</span><span class="tag">backend</span>
         </div>
         <h1 class="skill-page-title">django</h1>
-        <p class="skill-page-desc">Build secure web applications with Django: models, views, ORM, admin, auth, REST APIs, and deployment. Use for Python web backends.</p>
+        <p class="skill-page-desc">Build tested Django HTTP endpoints with explicit input validation, JSON responses, and reproducible boundary tests. Use for Django web backends.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>128</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>148</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,221 +75,247 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Django</h1>
-<blockquote>Building secure, batteries-included web apps with Django.</blockquote>
+<blockquote>Build one small HTTP API with a contract that can be replayed without production infrastructure.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>pip install django djangorestframework
-django-admin startproject mysite .
-python manage.py migrate
-python manage.py runserver</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use a new local directory. Install only the framework needed for the sample, then save the application and test blocks below as two files. The sample handles a quote for 1 through 10 items at 200 cents each and performs no write.</p>
+<div class="codeblock"><pre class="code"><code>python -m venv .venv
+source .venv/bin/activate
+python -m pip install &quot;Django&gt;=5.2,&lt;5.3&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Content-heavy sites and admin panels</li>
-<li>Apps needing built-in auth and ORM</li>
-<li>Rapid CRUD development</li>
-<li>Secure defaults out of the box</li>
+<li>Build a predictable JSON endpoint and verify the boundary at which external input is accepted.</li>
+<li>Use one small adapter around business rules before adding a database, workers or an API framework.</li>
+<li>Protect a contract with tests for invalid input, wrong methods and unknown routes.</li>
+<li>Use authentication and persist data only when the task requires it; neither is implemented in this read-only example.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Models</h3>
+<h3>HTTP boundary</h3>
 <ul>
-<li>Design models to mirror the domain</li>
-<li>Use explicit field types and constraints</li>
-<li>Add indexes for hot queries</li>
-<li>Manage schema with migrations, not raw SQL</li>
+<li>Keep one explicit rule for allowed inputs. Reject missing, repeated, decimal and out-of-range values instead of relying on numeric coercion.</li>
+<li>Use integer minor units for currency and document their meaning in the JSON response.</li>
+<li>Distinguish validation errors from method and route errors. Allow HEAD where GET is safe; do not expose a mutation as GET.</li>
+<li>Keep framework integration separate from the pure business rule when the example grows.</li>
 </ul>
-<h3>Views &amp; URLs</h3>
+<h3>Production safety</h3>
 <ul>
-<li>Organize by app: <code>myapp/models.py</code>, <code>views.py</code>, <code>urls.py</code></li>
-<li>Use class-based views for reusable behavior</li>
-<li>Use DRF for APIs with serializers and viewsets</li>
-<li>Keep views thin; business logic in services</li>
-</ul>
-<h3>Security</h3>
-<ul>
-<li>Never trust client input: validate with forms/serializers</li>
-<li>Use Django&#x27;s CSRF and XSS protections by default</li>
-<li>Store passwords with default PBKDF2/argon2</li>
-<li>Apply least privilege in admin; use permissions</li>
-</ul>
-<h3>Performance</h3>
-<ul>
-<li>Select related to avoid N+1 queries</li>
-<li>Use <code>QuerySet</code> filtering instead of Python loops</li>
-<li>Cache heavy pages and queries</li>
-<li>Set <code>DEBUG=False</code> and secure settings in prod</li>
+<li>The short test app sets DEBUG=False and uses a throwaway key. In a deployed project configure allowed hosts, CSRF, secrets and HTTPS separately.</li>
+<li>Validate and limit inputs at the boundary. Authentication and authorization are separate from validation.</li>
+<li>Use a fixed production dependency version with updates reviewed. Do not use a development listener or example configuration as the production deployment recipe.</li>
+<li>Test deployment configuration, request logging without secrets, and behavior behind the actual proxy before exposing a service.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install django djangorestframework
-pip install -D pytest pytest-django factory-boy</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.12 and Django 5.2 LTS. The tests use Django&#x27;s built-in client without a listening socket. A REST framework is not needed for this example.</p>
+<div class="codeblock"><pre class="code"><code>python -m django --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>from django.db import models
+<p>Save the application block as <code>quote_lab.py</code> and the test block as <code>test_quote.py</code>. Both are complete and share no external database or public endpoint.</p>
+<div class="codeblock"><pre class="code"><code>import re
 
-class Order(models.Model):
-    user = models.ForeignKey(&quot;auth.User&quot;, on_delete=models.CASCADE, related_name=&quot;orders&quot;)
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
-    status = models.CharField(max_length=20, choices=[(&quot;new&quot;, &quot;New&quot;), (&quot;paid&quot;, &quot;Paid&quot;)], default=&quot;new&quot;)
-    created_at = models.DateTimeField(auto_now_add=True)
+import django
+from django.conf import settings
 
-    class Meta:
-        indexes = [models.Index(fields=[&quot;user&quot;, &quot;created_at&quot;])]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>from django.views.generic import ListView
+settings.configure(
+    SECRET_KEY=&quot;local-unit-test-only-not-for-deployment&quot;,
+    ROOT_URLCONF=__name__,
+    ALLOWED_HOSTS=[&quot;testserver&quot;],
+    DEBUG=False,
+)
+django.setup()
 
-class OrderListView(ListView):
-    model = Order
-    template_name = &quot;orders/list.html&quot;
+from django.http import JsonResponse
+from django.urls import path
+from django.views.decorators.http import require_safe
 
-    def get_queryset(self):
-        return Order.objects.filter(user=self.request.user).select_related(&quot;user&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>from rest_framework import serializers, viewsets
 
-class OrderSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Order
-        fields = [&quot;id&quot;, &quot;amount&quot;, &quot;status&quot;, &quot;created_at&quot;]
+@require_safe
+def quote(request):
+    values = request.GET.getlist(&quot;quantity&quot;)
+    if len(values) != 1 or re.fullmatch(r&quot;[1-9]|10&quot;, values[0]) is None:
+        return JsonResponse({&quot;error&quot;: &quot;invalid_quantity&quot;}, status=400)
+    quantity = int(values[0])
+    return JsonResponse({&quot;quantity&quot;: quantity, &quot;total_cents&quot;: quantity * 200})
 
-class OrderViewSet(viewsets.ModelViewSet):
-    serializer_class = OrderSerializer
 
-    def get_queryset(self):
-        return Order.objects.filter(user=self.request.user)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Service layer pattern
-def create_order(user, items) -&gt; Order:
-    total = sum(item.price for item in items)
-    order = Order.objects.create(user=user, amount=total)
-    order.items.set(items)
-    return order</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+urlpatterns = [path(&quot;api/quote/&quot;, quote)]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>import unittest
+
+import quote_lab  # configures the isolated app before the test client is used
+from django.test import Client
+
+
+class QuoteContract(unittest.TestCase):
+    def setUp(self):
+        self.client = Client()
+
+    def test_good_boundaries(self):
+        for n in (1, 10):
+            with self.subTest(n=n):
+                r = self.client.get(&quot;/api/quote/&quot;, {&quot;quantity&quot;: n})
+                self.assertEqual(r.status_code, 200)
+                self.assertEqual(r.json(), {&quot;quantity&quot;: n, &quot;total_cents&quot;: n * 200})
+
+    def test_invalid(self):
+        for query in (&quot;&quot;, &quot;?quantity=0&quot;, &quot;?quantity=11&quot;, &quot;?quantity=2.5&quot;,
+                      &quot;?quantity=2&amp;quantity=3&quot;, &quot;?quantity=2%0A&quot;):
+            with self.subTest(query=query):
+                r = self.client.get(&quot;/api/quote/&quot; + query)
+                self.assertEqual(r.status_code, 400)
+                self.assertEqual(r.json(), {&quot;error&quot;: &quot;invalid_quantity&quot;})
+
+    def test_method_and_route(self):
+        base = &quot;/api/quote/?quantity=2&quot;
+        head = self.client.head(base)
+        self.assertEqual(head.status_code, 200)
+        self.assertEqual(head.content, b&quot;&quot;)
+        post = self.client.post(base)
+        self.assertEqual(post.status_code, 405)
+        self.assertEqual(post.headers[&quot;Allow&quot;], &quot;GET, HEAD&quot;)
+        self.assertEqual(self.client.get(&quot;/not-found/&quot;).status_code, 404)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python -m unittest -v test_quote</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Expected: 1 and 10 succeed; missing, repeated or malformed quantities return 400; a POST returns 405; an unknown route returns 404. The sample covers the HTTP contract, not authentication, database migration or production uptime.</p>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Start the project and apps with <code>startproject</code>/<code>startapp</code>.</li>
-<li>Model the domain with Django models and migrations.</li>
-<li>Register models in the admin for internal tooling.</li>
-<li>Build views or DRF serializers/viewsets.</li>
-<li>Add templates for server-rendered pages (if any).</li>
-<li>Add validation, permissions, and tests.</li>
-<li>Optimize queries; add caching where hot.</li>
-<li>Deploy with <code>collectstatic</code>, Gunicorn, and a reverse proxy.</li>
+<li>State the allowed inputs and expected status codes.</li>
+<li>Write an endpoint with an explicit success and validation response.</li>
+<li>Write tests for both boundaries, bad inputs, wrong methods and routing.</li>
+<li>Run the tests in a clean environment and verify JSON and status codes.</li>
+<li>Add storage and access decisions separately, with tests for those boundaries.</li>
+<li>Observe the actual service through its deployment entry point before real use.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li><code>python manage.py check</code> passes</li>
-<li><code>migrate</code> applies cleanly</li>
-<li>Tests pass (model, view, API, permission)</li>
-<li>Admin and API work with proper auth</li>
-<li>No obvious N+1 queries in key views</li>
-</ol>
+<ul>
+<li>JSON uses the declared names and cents; input rejection is explicit.</li>
+<li>Failure examples do not need network credentials or a shared service.</li>
+<li>HEAD is bodyless, and POST cannot accidentally run the read-only route.</li>
+<li>Treat this as one deterministic local test, not a performance or security certification.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>N+1 queries: use <code>select_related</code>/<code>prefetch_related</code>.</li>
-<li>CSRF errors in API: use DRF or exempt session-free endpoints carefully.</li>
-<li>Migration conflicts: fix model state, then regenerate migrations.</li>
+<li>A 404 with a known route: check the path and the slash policy.</li>
+<li>A surprising 400: inspect the received shape, including repeated query keys.</li>
+<li>Check the documented framework version and matching runtime before debugging a dependency issue.</li>
+<li><a href="https://docs.djangoproject.com/en/5.2/topics/testing/overview/" rel="noopener">Django tests</a>, <a href="https://docs.djangoproject.com/en/5.2/topics/http/decorators/" rel="noopener">HTTP decorators</a>, <a href="https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/" rel="noopener">deployment checks</a>.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Django (Джанго)</h1>
-<blockquote>Создание безопасных веб-приложений с батарейками в комплекте на Django.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Django</h1>
+<blockquote>Соберите небольшой HTTP API с воспроизводимым контрактом без продакшен-инфраструктуры.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>pip install django djangorestframework
-django-admin startproject mysite .
-python manage.py migrate
-python manage.py runserver</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Работайте в новом локальном каталоге. Установите только нужный фреймворк и сохраните блок приложения и блок тестов из примера в два файла. Пример считает цену от 1 до 10 товаров по 200 копеек и ничего не записывает.</p>
+<div class="codeblock"><pre class="code"><code>python -m venv .venv
+source .venv/bin/activate
+python -m pip install &quot;Django&gt;=5.2,&lt;5.3&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Сайты с большим объёмом контента и админ-панелями</li>
-<li>Приложения со встроенным auth и ORM</li>
-<li>Быстрая CRUD-разработка</li>
-<li>Безопасные дефолты из коробки</li>
+<li>Сделать предсказуемый JSON-эндпоинт и проверить границу приёма внешнего ввода.</li>
+<li>Обернуть бизнес-правило простым HTTP-слоем до добавления БД, воркеров и API-фреймворка.</li>
+<li>Зафиксировать контракт тестами неверного ввода, метода и отсутствующего маршрута.</li>
+<li>Добавляйте аутентификацию и хранение по задаче: в примере только чтение.</li>
 </ul>
 <h2>Лучшие практики</h2>
-<h3>Модели</h3>
+<h3>Граница HTTP</h3>
 <ul>
-<li>Проектируйте модели под домен</li>
-<li>Используйте явные типы полей и ограничения</li>
-<li>Добавляйте индексы для горячих запросов</li>
-<li>Схему ведите через миграции, а не сырой SQL</li>
+<li>Явно задайте допустимый ввод. Отклоняйте пропуски, повторы, дроби и выход за пределы вместо неявного преобразования.</li>
+<li>Для денег используйте целые минимальные единицы и опишите их в JSON.</li>
+<li>Различайте ошибки валидации, метода и маршрута. Разрешите HEAD там, где безопасен GET; операции записи не должны быть GET.</li>
+<li>Когда пример растёт, отделяйте бизнес-правило от HTTP-интеграции.</li>
 </ul>
-<h3>Вьюхи и URL</h3>
+<h3>Безопасность продакшена</h3>
 <ul>
-<li>Организуйте по приложениям: <code>myapp/models.py</code>, <code>views.py</code>, <code>urls.py</code></li>
-<li>Для переиспользуемого поведения — class-based views</li>
-<li>Для API — DRF с сериализаторами и viewsets</li>
-<li>Держите вьюхи тонкими; бизнес-логика — в сервисах</li>
-</ul>
-<h3>Безопасность</h3>
-<ul>
-<li>Не доверяйте клиентскому вводу: валидируйте формами/сериализаторами</li>
-<li>CSRF и XSS-защита Django — по умолчанию</li>
-<li>Пароли — дефолтными PBKDF2/argon2</li>
-<li>В админке минимальные права; используйте permissions</li>
-</ul>
-<h3>Производительность</h3>
-<ul>
-<li>select_related, чтобы избежать N+1</li>
-<li>Фильтрация QuerySet, а не Python-циклы</li>
-<li>Кэшируйте тяжёлые страницы и запросы</li>
-<li>В проде <code>DEBUG=False</code> и безопасные настройки</li>
+<li>Учебное приложение отключает DEBUG и берёт одноразовый ключ. Для деплоя отдельно настройте allowed hosts, CSRF, секреты и HTTPS.</li>
+<li>Валидируйте и ограничивайте ввод на границе. Аутентификация и авторизация проверяются отдельно.</li>
+<li>Фиксируйте версию зависимости и проверяйте обновления. Не переносите конфигурацию примера или dev-сервер в продакшен.</li>
+<li>До публикации проверьте конфигурацию, отсутствие секретов в логах и работу за реальным прокси.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install django djangorestframework
-pip install -D pytest pytest-django factory-boy</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.12 и Django 5.2 LTS. Тесты используют клиент Django без сетевого слушателя. Отдельный REST-фреймворк не нужен.</p>
+<div class="codeblock"><pre class="code"><code>python -m django --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>from django.db import models
+<p>Сохраните приложение как <code>quote_lab.py</code>, тесты как <code>test_quote.py</code>. Блоки полные; им не нужна внешняя база или публичный эндпоинт.</p>
+<div class="codeblock"><pre class="code"><code>import re
 
-class Order(models.Model):
-    user = models.ForeignKey(&quot;auth.User&quot;, on_delete=models.CASCADE, related_name=&quot;orders&quot;)
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
-    status = models.CharField(max_length=20, choices=[(&quot;new&quot;, &quot;New&quot;), (&quot;paid&quot;, &quot;Paid&quot;)], default=&quot;new&quot;)
-    created_at = models.DateTimeField(auto_now_add=True)
+import django
+from django.conf import settings
 
-    class Meta:
-        indexes = [models.Index(fields=[&quot;user&quot;, &quot;created_at&quot;])]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>from django.views.generic import ListView
+settings.configure(
+    SECRET_KEY=&quot;local-unit-test-only-not-for-deployment&quot;,
+    ROOT_URLCONF=__name__,
+    ALLOWED_HOSTS=[&quot;testserver&quot;],
+    DEBUG=False,
+)
+django.setup()
 
-class OrderListView(ListView):
-    model = Order
-    template_name = &quot;orders/list.html&quot;
+from django.http import JsonResponse
+from django.urls import path
+from django.views.decorators.http import require_safe
 
-    def get_queryset(self):
-        return Order.objects.filter(user=self.request.user).select_related(&quot;user&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>from rest_framework import serializers, viewsets
 
-class OrderSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Order
-        fields = [&quot;id&quot;, &quot;amount&quot;, &quot;status&quot;, &quot;created_at&quot;]
+@require_safe
+def quote(request):
+    values = request.GET.getlist(&quot;quantity&quot;)
+    if len(values) != 1 or re.fullmatch(r&quot;[1-9]|10&quot;, values[0]) is None:
+        return JsonResponse({&quot;error&quot;: &quot;invalid_quantity&quot;}, status=400)
+    quantity = int(values[0])
+    return JsonResponse({&quot;quantity&quot;: quantity, &quot;total_cents&quot;: quantity * 200})
 
-class OrderViewSet(viewsets.ModelViewSet):
-    serializer_class = OrderSerializer
 
-    def get_queryset(self):
-        return Order.objects.filter(user=self.request.user)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Паттерн сервисного слоя
-def create_order(user, items) -&gt; Order:
-    total = sum(item.price for item in items)
-    order = Order.objects.create(user=user, amount=total)
-    order.items.set(items)
-    return order</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+urlpatterns = [path(&quot;api/quote/&quot;, quote)]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>import unittest
+
+import quote_lab  # configures the isolated app before the test client is used
+from django.test import Client
+
+
+class QuoteContract(unittest.TestCase):
+    def setUp(self):
+        self.client = Client()
+
+    def test_good_boundaries(self):
+        for n in (1, 10):
+            with self.subTest(n=n):
+                r = self.client.get(&quot;/api/quote/&quot;, {&quot;quantity&quot;: n})
+                self.assertEqual(r.status_code, 200)
+                self.assertEqual(r.json(), {&quot;quantity&quot;: n, &quot;total_cents&quot;: n * 200})
+
+    def test_invalid(self):
+        for query in (&quot;&quot;, &quot;?quantity=0&quot;, &quot;?quantity=11&quot;, &quot;?quantity=2.5&quot;,
+                      &quot;?quantity=2&amp;quantity=3&quot;, &quot;?quantity=2%0A&quot;):
+            with self.subTest(query=query):
+                r = self.client.get(&quot;/api/quote/&quot; + query)
+                self.assertEqual(r.status_code, 400)
+                self.assertEqual(r.json(), {&quot;error&quot;: &quot;invalid_quantity&quot;})
+
+    def test_method_and_route(self):
+        base = &quot;/api/quote/?quantity=2&quot;
+        head = self.client.head(base)
+        self.assertEqual(head.status_code, 200)
+        self.assertEqual(head.content, b&quot;&quot;)
+        post = self.client.post(base)
+        self.assertEqual(post.status_code, 405)
+        self.assertEqual(post.headers[&quot;Allow&quot;], &quot;GET, HEAD&quot;)
+        self.assertEqual(self.client.get(&quot;/not-found/&quot;).status_code, 404)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python -m unittest -v test_quote</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Ожидается: значения 1 и 10 проходят, пропуск, повтор или неверный формат дают 400, POST возвращает 405, неизвестный маршрут — 404. Проверяется HTTP-контракт, а не аутентификация, миграции или доступность продакшена.</p>
+<h2>Пошаговый процесс</h2>
 <ol>
-<li>Создайте проект и приложения через <code>startproject</code>/<code>startapp</code>.</li>
-<li>Смоделируйте домен через Django-модели и миграции.</li>
-<li>Зарегистрируйте модели в админке для внутренних инструментов.</li>
-<li>Соберите вьюхи или DRF сериализаторы/viewsets.</li>
-<li>Добавьте шаблоны для server-rendered страниц (если есть).</li>
-<li>Добавьте валидацию, permissions и тесты.</li>
-<li>Оптимизируйте запросы; добавьте кэш на горячие места.</li>
-<li>Деплойте с <code>collectstatic</code>, Gunicorn и reverse proxy.</li>
+<li>Запишите допустимый ввод и коды ответа.</li>
+<li>Сделайте обработчик с явными ответами успеха и валидации.</li>
+<li>Добавьте тесты обеих границ, неверного ввода, метода и маршрута.</li>
+<li>Запустите их в чистом окружении и проверьте JSON и коды.</li>
+<li>Отдельно добавьте хранение и доступ, если они нужны, с тестами соответствующих границ.</li>
+<li>Перед публикацией проверьте службу через её реальную входную точку.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li><code>python manage.py check</code> проходит</li>
-<li><code>migrate</code> применяется чисто</li>
-<li>Тесты проходят (модель, вьюха, API, permissions)</li>
-<li>Админка и API работают с корректным auth</li>
-<li>Нет явных N+1 в ключевых вьюхах</li>
-</ol>
-<h2>Устранение неполадок</h2>
 <ul>
-<li>N+1: используйте <code>select_related</code>/<code>prefetch_related</code>.</li>
-<li>CSRF-ошибки в API: используйте DRF или аккуратно исключайте session-free эндпоинты.</li>
-<li>Конфликты миграций: приведите состояние моделей в порядок, затем регенерируйте миграции.</li>
+<li>JSON использует согласованные поля и копейки; отказ ввода не скрыт.</li>
+<li>Для проверки отказов не нужны сетевые секреты и общая инфраструктура.</li>
+<li>HEAD не возвращает тело, POST не запускает обработчик чтения.</li>
+<li>Это детерминированный локальный тест, не оценка производительности и не сертификация безопасности.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>404 на известном маршруте: проверьте путь и правило завершающего слеша.</li>
+<li>Неожиданный 400: посмотрите форму входа, включая повторённые ключи.</li>
+<li>При проблеме зависимости сначала проверьте документированную версию фреймворка и рантайма.</li>
+<li><a href="https://docs.djangoproject.com/en/5.2/topics/testing/overview/" rel="noopener">Тестирование Django</a>, <a href="https://docs.djangoproject.com/en/5.2/topics/http/decorators/" rel="noopener">HTTP-декораторы</a>, <a href="https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/" rel="noopener">проверки деплоя</a>.</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="deno-runtime.html">← deno-runtime</a><a class="page-nav-link" href="dotnet.html">dotnet →</a></div>
     </article>

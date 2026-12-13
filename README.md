@@ -165,9 +165,9 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 | `ai` | `rag-pipeline` | Build retrieval-augmented generation pipelines: chunking, embeddings, vector search, hybrid retrieval, and citation. Use for grounded LLM answers over your data. |
 | `ai` | `structured-output` | Force LLMs to emit valid, schema-constrained structured output: JSON modes, function calling, JSON Schema validation, and error recovery. Use for reliable data extraction. |
 | `backend` | `deno-runtime` | Build secure TypeScript apps with Deno: least-privilege permissions, web-standard APIs, zero-config tooling, and standalone binaries via deno compile. Use for server-side JS without Node. |
-| `backend` | `django` | Build secure web applications with Django: models, views, ORM, admin, auth, REST APIs, and deployment. Use for Python web backends. |
+| `backend` | `django` | Build tested Django HTTP endpoints with explicit input validation, JSON responses, and reproducible boundary tests. Use for Django web backends. |
 | `backend` | `dotnet` | Build .NET backends with ASP.NET Core: minimal APIs, EF Core, dependency injection, middleware, and testing. Use for C# services. |
-| `backend` | `express` | Build Node.js web APIs with Express: routing, middleware, error handling, validation, and production hardening. Use for Node backends. |
+| `backend` | `express` | Build tested Express 5 HTTP endpoints with explicit validation, routing, and local JSON contract tests. Use for Node.js backend APIs. |
 | `backend` | `fastapi` | Build and test a typed FastAPI contract with strict requests, filtered responses, and explicit HTTP status codes. |
 | `backend` | `go-rest-api` | Build production REST APIs in Go with the standard library or Gin, including routing, middleware, JSON handling, and testing. Use for performant backends. |
 | `backend` | `graphql` | Design and implement GraphQL APIs: schemas, resolvers, queries, mutations, subscriptions, and N+1 avoidance. Use for flexible client-driven APIs. |

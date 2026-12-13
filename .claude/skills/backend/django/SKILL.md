@@ -1,128 +1,147 @@
 ---
 name: django
-description: "Build secure web applications with Django: models, views, ORM, admin, auth, REST APIs, and deployment. Use for Python web backends."
+description: 'Build tested Django HTTP endpoints with explicit input validation, JSON responses, and reproducible boundary tests. Use for Django web backends.'
 category: backend
 tags: [django, python, web, orm, models, admin, rest, backend]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-26
-updated: 2026-09-28
+updated: 2026-12-13
 author: ssrjkk
 ---
 # Django
 
-> Building secure, batteries-included web apps with Django.
+> Build one small HTTP API with a contract that can be replayed without production infrastructure.
 
 ## Quick Start
+Use a new local directory. Install only the framework needed for the sample, then save the application and test blocks below as two files. The sample handles a quote for 1 through 10 items at 200 cents each and performs no write.
+
 ```bash
-pip install django djangorestframework
-django-admin startproject mysite .
-python manage.py migrate
-python manage.py runserver
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install "Django>=5.2,<5.3"
 ```
 
 ## When to Use
-- Content-heavy sites and admin panels
-- Apps needing built-in auth and ORM
-- Rapid CRUD development
-- Secure defaults out of the box
+- Build a predictable JSON endpoint and verify the boundary at which external input is accepted.
+- Use one small adapter around business rules before adding a database, workers or an API framework.
+- Protect a contract with tests for invalid input, wrong methods and unknown routes.
+- Use authentication and persist data only when the task requires it; neither is implemented in this read-only example.
 
 ## Best Practices
 
-### Models
-- Design models to mirror the domain
-- Use explicit field types and constraints
-- Add indexes for hot queries
-- Manage schema with migrations, not raw SQL
+### HTTP boundary
+- Keep one explicit rule for allowed inputs. Reject missing, repeated, decimal and out-of-range values instead of relying on numeric coercion.
+- Use integer minor units for currency and document their meaning in the JSON response.
+- Distinguish validation errors from method and route errors. Allow HEAD where GET is safe; do not expose a mutation as GET.
+- Keep framework integration separate from the pure business rule when the example grows.
 
-### Views & URLs
-- Organize by app: `myapp/models.py`, `views.py`, `urls.py`
-- Use class-based views for reusable behavior
-- Use DRF for APIs with serializers and viewsets
-- Keep views thin; business logic in services
-
-### Security
-- Never trust client input: validate with forms/serializers
-- Use Django's CSRF and XSS protections by default
-- Store passwords with default PBKDF2/argon2
-- Apply least privilege in admin; use permissions
-
-### Performance
-- Select related to avoid N+1 queries
-- Use `QuerySet` filtering instead of Python loops
-- Cache heavy pages and queries
-- Set `DEBUG=False` and secure settings in prod
+### Production safety
+- The short test app sets DEBUG=False and uses a throwaway key. In a deployed project configure allowed hosts, CSRF, secrets and HTTPS separately.
+- Validate and limit inputs at the boundary. Authentication and authorization are separate from validation.
+- Use a fixed production dependency version with updates reviewed. Do not use a development listener or example configuration as the production deployment recipe.
+- Test deployment configuration, request logging without secrets, and behavior behind the actual proxy before exposing a service.
 
 ## Dependencies
+Python 3.12 and Django 5.2 LTS. The tests use Django's built-in client without a listening socket. A REST framework is not needed for this example.
+
 ```bash
-pip install django djangorestframework
-pip install -D pytest pytest-django factory-boy
+python -m django --version
 ```
 
 ## Examples
+Save the application block as `quote_lab.py` and the test block as `test_quote.py`. Both are complete and share no external database or public endpoint.
+
 ```python
-from django.db import models
+import re
 
-class Order(models.Model):
-    user = models.ForeignKey("auth.User", on_delete=models.CASCADE, related_name="orders")
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
-    status = models.CharField(max_length=20, choices=[("new", "New"), ("paid", "Paid")], default="new")
-    created_at = models.DateTimeField(auto_now_add=True)
+import django
+from django.conf import settings
 
-    class Meta:
-        indexes = [models.Index(fields=["user", "created_at"])]
+settings.configure(
+    SECRET_KEY="local-unit-test-only-not-for-deployment",
+    ROOT_URLCONF=__name__,
+    ALLOWED_HOSTS=["testserver"],
+    DEBUG=False,
+)
+django.setup()
+
+from django.http import JsonResponse
+from django.urls import path
+from django.views.decorators.http import require_safe
+
+
+@require_safe
+def quote(request):
+    values = request.GET.getlist("quantity")
+    if len(values) != 1 or re.fullmatch(r"[1-9]|10", values[0]) is None:
+        return JsonResponse({"error": "invalid_quantity"}, status=400)
+    quantity = int(values[0])
+    return JsonResponse({"quantity": quantity, "total_cents": quantity * 200})
+
+
+urlpatterns = [path("api/quote/", quote)]
 ```
+
 ```python
-from django.views.generic import ListView
+import unittest
 
-class OrderListView(ListView):
-    model = Order
-    template_name = "orders/list.html"
+import quote_lab  # configures the isolated app before the test client is used
+from django.test import Client
 
-    def get_queryset(self):
-        return Order.objects.filter(user=self.request.user).select_related("user")
+
+class QuoteContract(unittest.TestCase):
+    def setUp(self):
+        self.client = Client()
+
+    def test_good_boundaries(self):
+        for n in (1, 10):
+            with self.subTest(n=n):
+                r = self.client.get("/api/quote/", {"quantity": n})
+                self.assertEqual(r.status_code, 200)
+                self.assertEqual(r.json(), {"quantity": n, "total_cents": n * 200})
+
+    def test_invalid(self):
+        for query in ("", "?quantity=0", "?quantity=11", "?quantity=2.5",
+                      "?quantity=2&quantity=3", "?quantity=2%0A"):
+            with self.subTest(query=query):
+                r = self.client.get("/api/quote/" + query)
+                self.assertEqual(r.status_code, 400)
+                self.assertEqual(r.json(), {"error": "invalid_quantity"})
+
+    def test_method_and_route(self):
+        base = "/api/quote/?quantity=2"
+        head = self.client.head(base)
+        self.assertEqual(head.status_code, 200)
+        self.assertEqual(head.content, b"")
+        post = self.client.post(base)
+        self.assertEqual(post.status_code, 405)
+        self.assertEqual(post.headers["Allow"], "GET, HEAD")
+        self.assertEqual(self.client.get("/not-found/").status_code, 404)
 ```
-```python
-from rest_framework import serializers, viewsets
 
-class OrderSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Order
-        fields = ["id", "amount", "status", "created_at"]
-
-class OrderViewSet(viewsets.ModelViewSet):
-    serializer_class = OrderSerializer
-
-    def get_queryset(self):
-        return Order.objects.filter(user=self.request.user)
+```bash
+python -m unittest -v test_quote
 ```
-```python
-# Service layer pattern
-def create_order(user, items) -> Order:
-    total = sum(item.price for item in items)
-    order = Order.objects.create(user=user, amount=total)
-    order.items.set(items)
-    return order
-```
+
+Expected: 1 and 10 succeed; missing, repeated or malformed quantities return 400; a POST returns 405; an unknown route returns 404. The sample covers the HTTP contract, not authentication, database migration or production uptime.
 
 ## Step-by-Step
-1. Start the project and apps with `startproject`/`startapp`.
-2. Model the domain with Django models and migrations.
-3. Register models in the admin for internal tooling.
-4. Build views or DRF serializers/viewsets.
-5. Add templates for server-rendered pages (if any).
-6. Add validation, permissions, and tests.
-7. Optimize queries; add caching where hot.
-8. Deploy with `collectstatic`, Gunicorn, and a reverse proxy.
+1. State the allowed inputs and expected status codes.
+2. Write an endpoint with an explicit success and validation response.
+3. Write tests for both boundaries, bad inputs, wrong methods and routing.
+4. Run the tests in a clean environment and verify JSON and status codes.
+5. Add storage and access decisions separately, with tests for those boundaries.
+6. Observe the actual service through its deployment entry point before real use.
 
 ## Validation
-1. `python manage.py check` passes
-2. `migrate` applies cleanly
-3. Tests pass (model, view, API, permission)
-4. Admin and API work with proper auth
-5. No obvious N+1 queries in key views
+- JSON uses the declared names and cents; input rejection is explicit.
+- Failure examples do not need network credentials or a shared service.
+- HEAD is bodyless, and POST cannot accidentally run the read-only route.
+- Treat this as one deterministic local test, not a performance or security certification.
 
 ## Troubleshooting
-- N+1 queries: use `select_related`/`prefetch_related`.
-- CSRF errors in API: use DRF or exempt session-free endpoints carefully.
-- Migration conflicts: fix model state, then regenerate migrations.
+- A 404 with a known route: check the path and the slash policy.
+- A surprising 400: inspect the received shape, including repeated query keys.
+- Check the documented framework version and matching runtime before debugging a dependency issue.
+- [Django tests](https://docs.djangoproject.com/en/5.2/topics/testing/overview/), [HTTP decorators](https://docs.djangoproject.com/en/5.2/topics/http/decorators/), [deployment checks](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/).

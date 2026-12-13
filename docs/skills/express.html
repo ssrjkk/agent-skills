@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>express — Agent Skills Library</title>
-  <meta name="description" content="Build Node.js web APIs with Express: routing, middleware, error handling, validation, and production hardening. Use for Node backends.">
+  <meta name="description" content="Build tested Express 5 HTTP endpoints with explicit validation, routing, and local JSON contract tests. Use for Node.js backend APIs.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/express.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="express — Agent Skills Library">
-  <meta property="og:description" content="Build Node.js web APIs with Express: routing, middleware, error handling, validation, and production hardening. Use for Node backends.">
+  <meta property="og:description" content="Build tested Express 5 HTTP endpoints with explicit validation, routing, and local JSON contract tests. Use for Node.js backend APIs.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/express.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="express — Agent Skills Library">
-  <meta name="twitter:description" content="Build Node.js web APIs with Express: routing, middleware, error handling, validation, and production hardening. Use for Node backends.">
+  <meta name="twitter:description" content="Build tested Express 5 HTTP endpoints with explicit validation, routing, and local JSON contract tests. Use for Node.js backend APIs.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">express</span><span class="tag">nodejs</span><span class="tag">javascript</span><span class="tag">typescript</span><span class="tag">middleware</span><span class="tag">api</span><span class="tag">backend</span>
         </div>
         <h1 class="skill-page-title">express</h1>
-        <p class="skill-page-desc">Build Node.js web APIs with Express: routing, middleware, error handling, validation, and production hardening. Use for Node backends.</p>
+        <p class="skill-page-desc">Build tested Express 5 HTTP endpoints with explicit validation, routing, and local JSON contract tests. Use for Node.js backend APIs.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>135</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>155</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,236 +74,262 @@
       <div class="page-nav"><a class="page-nav-link" href="dotnet.html">← dotnet</a><a class="page-nav-link" href="fastapi.html">fastapi →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>Express</h1>
-<blockquote>Building Node.js APIs with Express and middleware.</blockquote>
+        <h1>Express 5</h1>
+<blockquote>Build one small HTTP API with a contract that can be replayed without production infrastructure.</blockquote>
 <h2>Quick Start</h2>
+<p>Use a new local directory. Install only the framework needed for the sample, then save the application and test blocks below as two files. The sample handles a quote for 1 through 10 items at 200 cents each and performs no write.</p>
 <div class="codeblock"><pre class="code"><code>npm init -y
-npm i express
-node server.js  # http://localhost:3000</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+npm install express@5</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Simple and flexible HTTP APIs in Node</li>
-<li>Middleware-heavy applications</li>
-<li>Prototyping and small services</li>
-<li>Teams familiar with JavaScript</li>
+<li>Build a predictable JSON endpoint and verify the boundary at which external input is accepted.</li>
+<li>Use one small adapter around business rules before adding a database, workers or an API framework.</li>
+<li>Protect a contract with tests for invalid input, wrong methods and unknown routes.</li>
+<li>Use authentication and persist data only when the task requires it; neither is implemented in this read-only example.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Structure</h3>
+<h3>HTTP boundary</h3>
 <ul>
-<li>Organize routes by resource: <code>routes/</code>, <code>controllers/</code></li>
-<li>Use <code>express.Router()</code> per resource</li>
-<li>Keep controllers thin; logic in services</li>
-<li>Separate config from code</li>
+<li>Keep one explicit rule for allowed inputs. Reject missing, repeated, decimal and out-of-range values instead of relying on numeric coercion.</li>
+<li>Use integer minor units for currency and document their meaning in the JSON response.</li>
+<li>Distinguish validation errors from method and route errors. Allow HEAD where GET is safe; do not expose a mutation as GET.</li>
+<li>Keep framework integration separate from the pure business rule when the example grows.</li>
 </ul>
-<h3>Middleware</h3>
+<h3>Production safety</h3>
 <ul>
-<li>Use middleware for auth, logging, CORS, parsing</li>
-<li>Order matters: parse → auth → routes → error</li>
-<li>Keep middleware small and single-purpose</li>
-<li>Add a centralized error handler</li>
-</ul>
-<h3>Validation &amp; Errors</h3>
-<ul>
-<li>Validate request bodies (zod/joi)</li>
-<li>Return structured errors with status codes</li>
-<li>Use async error handlers (<code>express-async-errors</code>)</li>
-<li>Handle 404 centrally</li>
-</ul>
-<h3>Production</h3>
-<ul>
-<li>Use <code>process.env</code> for config</li>
-<li>Enable <code>trust proxy</code> behind a reverse proxy</li>
-<li>Add rate limiting and security headers (helmet)</li>
-<li>Run with a process manager (PM2) or serverless</li>
+<li>In Express 5, rejected promises from an async route propagate to error middleware. Put error middleware after routes and avoid exposing stack traces or private request fields.</li>
+<li>Validate and limit inputs at the boundary. Authentication and authorization are separate from validation.</li>
+<li>Use a fixed production dependency version with updates reviewed. Do not use a development listener or example configuration as the production deployment recipe.</li>
+<li>Test deployment configuration, request logging without secrets, and behavior behind the actual proxy before exposing a service.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>npm i express helmet cors zod
-npm i -D typescript @types/express ts-node nodemon</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Node.js 22+ or a supported newer LTS with native fetch, and Express 5. Tests bind to an ephemeral 127.0.0.1 port and close the server.</p>
+<div class="codeblock"><pre class="code"><code>node --version
+npm ls express</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>const express = require(&quot;express&quot;);
-const app = express();
+<p>Save the application block as <code>quote.mjs</code> and the test block as <code>quote.test.mjs</code>. Both are complete and share no external database or public endpoint.</p>
+<div class="codeblock"><pre class="code"><code>import express from &quot;express&quot;;
 
-app.use(express.json());
-app.get(&quot;/health&quot;, (req, res) =&gt; res.json({ ok: true }));
+const accepted = new Set(Array.from({ length: 10 }, (_, i) =&gt; String(i + 1)));
 
-app.use((err, req, res, next) =&gt; {
-  res.status(err.status || 500).json({ error: err.message });
+export function createApp() {
+  const app = express();
+  app.disable(&quot;x-powered-by&quot;);
+
+  app.get(&quot;/api/quote/&quot;, (req, res) =&gt; {
+    const quantity = req.query.quantity;
+    if (typeof quantity !== &quot;string&quot; || !accepted.has(quantity)) {
+      return res.status(400).json({ error: &quot;invalid_quantity&quot; });
+    }
+    const n = Number(quantity);
+    return res.json({ quantity: n, total_cents: n * 200 });
+  });
+
+  app.all(&quot;/api/quote/&quot;, (_req, res) =&gt; {
+    res.set(&quot;Allow&quot;, &quot;GET, HEAD&quot;).status(405).json({ error: &quot;method_not_allowed&quot; });
+  });
+
+  app.use((_req, res) =&gt; res.status(404).json({ error: &quot;not_found&quot; }));
+  return app;
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>import assert from &quot;node:assert/strict&quot;;
+import { once } from &quot;node:events&quot;;
+import { after, before, test } from &quot;node:test&quot;;
+import { createApp } from &quot;./quote.mjs&quot;;
+
+let server;
+let origin;
+before(async () =&gt; {
+  server = createApp().listen(0, &quot;127.0.0.1&quot;);
+  await once(server, &quot;listening&quot;);
+  origin = `http://127.0.0.1:${server.address().port}`;
+});
+after(async () =&gt; {
+  if (server) await new Promise((resolve, reject) =&gt; server.close(
+    error =&gt; error ? reject(error) : resolve(),
+  ));
 });
 
-app.listen(3000);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Router for a resource
-const { Router } = require(&quot;express&quot;);
-const router = Router();
-
-router.get(&quot;/:id&quot;, async (req, res, next) =&gt; {
-  try {
-    const user = await findUser(req.params.id);
-    res.json(user);
-  } catch (e) {
-    next(e);
+test(&quot;boundaries&quot;, async () =&gt; {
+  for (const n of [1, 10]) {
+    const r = await fetch(`${origin}/api/quote/?quantity=${n}`);
+    assert.equal(r.status, 200);
+    assert.deepEqual(await r.json(), { quantity: n, total_cents: n * 200 });
   }
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Validation with zod
-const { z } = require(&quot;zod&quot;);
-
-const createSchema = z.object({
-  name: z.string().min(1),
-  email: z.string().email(),
 });
 
-router.post(&quot;/&quot;, (req, res, next) =&gt; {
-  const parsed = createSchema.safeParse(req.body);
-  if (!parsed.success) {
-    return res.status(422).json({ error: parsed.error.flatten() });
+test(&quot;bad input&quot;, async () =&gt; {
+  for (const query of [&quot;&quot;, &quot;?quantity=0&quot;, &quot;?quantity=11&quot;, &quot;?quantity=2.5&quot;,
+                       &quot;?quantity=2&amp;quantity=3&quot;, &quot;?quantity=2%0A&quot;]) {
+    const r = await fetch(origin + &quot;/api/quote/&quot; + query);
+    assert.equal(r.status, 400);
+    assert.deepEqual(await r.json(), { error: &quot;invalid_quantity&quot; });
   }
-  res.status(201).json(createUser(parsed.data));
+});
+
+test(&quot;method and route&quot;, async () =&gt; {
+  const url = origin + &quot;/api/quote/?quantity=2&quot;;
+  const head = await fetch(url, { method: &quot;HEAD&quot; });
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), &quot;&quot;);
+  const post = await fetch(url, { method: &quot;POST&quot; });
+  assert.equal(post.status, 405);
+  assert.equal(post.headers.get(&quot;allow&quot;), &quot;GET, HEAD&quot;);
+  assert.equal((await fetch(origin + &quot;/not-found/&quot;)).status, 404);
 });</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Central error handler + 404
-app.use((req, res) =&gt; res.status(404).json({ error: &quot;Not found&quot; }));
-app.use((err, req, res, next) =&gt; {
-  console.error(err);
-  res.status(err.status || 500).json({ error: &quot;Internal error&quot; });
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>node --test quote.test.mjs</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Expected: 1 and 10 succeed; missing, repeated or malformed quantities return 400; a POST returns 405; an unknown route returns 404. The sample covers the HTTP contract, not authentication, database migration or production uptime.</p>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Initialize the project and install Express.</li>
-<li>Set up middleware: json, helmet, cors.</li>
-<li>Create routers per resource.</li>
-<li>Add validation schemas for inputs.</li>
-<li>Implement services for business logic.</li>
-<li>Add a centralized error handler and 404.</li>
-<li>Secure with rate limiting and env config.</li>
-<li>Add tests and deploy behind a reverse proxy.</li>
+<li>State the allowed inputs and expected status codes.</li>
+<li>Write an endpoint with an explicit success and validation response.</li>
+<li>Write tests for both boundaries, bad inputs, wrong methods and routing.</li>
+<li>Run the tests in a clean environment and verify JSON and status codes.</li>
+<li>Add storage and access decisions separately, with tests for those boundaries.</li>
+<li>Observe the actual service through its deployment entry point before real use.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Endpoints return correct status codes and JSON</li>
-<li>Validation rejects bad input with 422</li>
-<li>Errors are handled centrally, not crashing the server</li>
-<li>Security headers and rate limiting are active</li>
-<li>Tests pass in CI</li>
-</ol>
+<ul>
+<li>JSON uses the declared names and cents; input rejection is explicit.</li>
+<li>Failure examples do not need network credentials or a shared service.</li>
+<li>HEAD is bodyless, and POST cannot accidentally run the read-only route.</li>
+<li>Treat this as one deterministic local test, not a performance or security certification.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>CORS errors: configure cors with the right origin.</li>
-<li>Unhandled rejection: add process-level handlers and async error middleware.</li>
-<li>Slow responses: profile middleware order and DB queries.</li>
+<li>A 404 with a known route: check the path and the slash policy.</li>
+<li>A surprising 400: inspect the received shape, including repeated query keys.</li>
+<li>Check the documented framework version and matching runtime before debugging a dependency issue.</li>
+<li><a href="https://expressjs.com/en/5x/api.html" rel="noopener">Express 5 API</a>, <a href="https://expressjs.com/en/guide/error-handling.html" rel="noopener">error handling</a>, <a href="https://expressjs.com/en/guide/migrating-5.html" rel="noopener">Express 5 migration guide</a>.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Express (Экспресс)</h1>
-<blockquote>Создание Node.js API на Express и middleware.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Express 5</h1>
+<blockquote>Соберите небольшой HTTP API с воспроизводимым контрактом без продакшен-инфраструктуры.</blockquote>
 <h2>Быстрый старт</h2>
+<p>Работайте в новом локальном каталоге. Установите только нужный фреймворк и сохраните блок приложения и блок тестов из примера в два файла. Пример считает цену от 1 до 10 товаров по 200 копеек и ничего не записывает.</p>
 <div class="codeblock"><pre class="code"><code>npm init -y
-npm i express
-node server.js  # http://localhost:3000</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+npm install express@5</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Простые и гибкие HTTP API на Node</li>
-<li>Приложения с большим использованием middleware</li>
-<li>Прототипирование и небольшие сервисы</li>
-<li>Команды, знакомые с JavaScript</li>
+<li>Сделать предсказуемый JSON-эндпоинт и проверить границу приёма внешнего ввода.</li>
+<li>Обернуть бизнес-правило простым HTTP-слоем до добавления БД, воркеров и API-фреймворка.</li>
+<li>Зафиксировать контракт тестами неверного ввода, метода и отсутствующего маршрута.</li>
+<li>Добавляйте аутентификацию и хранение по задаче: в примере только чтение.</li>
 </ul>
 <h2>Лучшие практики</h2>
-<h3>Структура</h3>
+<h3>Граница HTTP</h3>
 <ul>
-<li>Маршруты по ресурсам: <code>routes/</code>, <code>controllers/</code></li>
-<li><code>express.Router()</code> на ресурс</li>
-<li>Контроллеры тонкие; логика — в сервисах</li>
-<li>Конфиг отдельно от кода</li>
+<li>Явно задайте допустимый ввод. Отклоняйте пропуски, повторы, дроби и выход за пределы вместо неявного преобразования.</li>
+<li>Для денег используйте целые минимальные единицы и опишите их в JSON.</li>
+<li>Различайте ошибки валидации, метода и маршрута. Разрешите HEAD там, где безопасен GET; операции записи не должны быть GET.</li>
+<li>Когда пример растёт, отделяйте бизнес-правило от HTTP-интеграции.</li>
 </ul>
-<h3>Middleware</h3>
+<h3>Безопасность продакшена</h3>
 <ul>
-<li>Для auth, логирования, CORS, parsing</li>
-<li>Порядок: parse → auth → routes → error</li>
-<li>Маленький и одноцелевой middleware</li>
-<li>Централизованный обработчик ошибок</li>
-</ul>
-<h3>Валидация и ошибки</h3>
-<ul>
-<li>Валидируйте тела запросов (zod/joi)</li>
-<li>Структурированные ошибки со статус-кодами</li>
-<li>Async error handlers (<code>express-async-errors</code>)</li>
-<li>404 обрабатывайте централизованно</li>
-</ul>
-<h3>Продакшн</h3>
-<ul>
-<li>Конфиг через <code>process.env</code></li>
-<li>За reverse proxy включите <code>trust proxy</code></li>
-<li>Rate limiting и security headers (helmet)</li>
-<li>Процесс-менеджер (PM2) или serverless</li>
+<li>В Express 5 отклонённый Promise из async-маршрута передаётся обработчику ошибок. Ставьте его после маршрутов и не отдавайте стеки или приватные поля запроса.</li>
+<li>Валидируйте и ограничивайте ввод на границе. Аутентификация и авторизация проверяются отдельно.</li>
+<li>Фиксируйте версию зависимости и проверяйте обновления. Не переносите конфигурацию примера или dev-сервер в продакшен.</li>
+<li>До публикации проверьте конфигурацию, отсутствие секретов в логах и работу за реальным прокси.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>npm i express helmet cors zod
-npm i -D typescript @types/express ts-node nodemon</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Node.js 22+ или более новая поддерживаемая LTS с fetch и Express 5. Тесты открывают временный порт только на 127.0.0.1 и закрывают сервер.</p>
+<div class="codeblock"><pre class="code"><code>node --version
+npm ls express</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>const express = require(&quot;express&quot;);
-const app = express();
+<p>Сохраните приложение как <code>quote.mjs</code>, тесты как <code>quote.test.mjs</code>. Блоки полные; им не нужна внешняя база или публичный эндпоинт.</p>
+<div class="codeblock"><pre class="code"><code>import express from &quot;express&quot;;
 
-app.use(express.json());
-app.get(&quot;/health&quot;, (req, res) =&gt; res.json({ ok: true }));
+const accepted = new Set(Array.from({ length: 10 }, (_, i) =&gt; String(i + 1)));
 
-app.use((err, req, res, next) =&gt; {
-  res.status(err.status || 500).json({ error: err.message });
+export function createApp() {
+  const app = express();
+  app.disable(&quot;x-powered-by&quot;);
+
+  app.get(&quot;/api/quote/&quot;, (req, res) =&gt; {
+    const quantity = req.query.quantity;
+    if (typeof quantity !== &quot;string&quot; || !accepted.has(quantity)) {
+      return res.status(400).json({ error: &quot;invalid_quantity&quot; });
+    }
+    const n = Number(quantity);
+    return res.json({ quantity: n, total_cents: n * 200 });
+  });
+
+  app.all(&quot;/api/quote/&quot;, (_req, res) =&gt; {
+    res.set(&quot;Allow&quot;, &quot;GET, HEAD&quot;).status(405).json({ error: &quot;method_not_allowed&quot; });
+  });
+
+  app.use((_req, res) =&gt; res.status(404).json({ error: &quot;not_found&quot; }));
+  return app;
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>import assert from &quot;node:assert/strict&quot;;
+import { once } from &quot;node:events&quot;;
+import { after, before, test } from &quot;node:test&quot;;
+import { createApp } from &quot;./quote.mjs&quot;;
+
+let server;
+let origin;
+before(async () =&gt; {
+  server = createApp().listen(0, &quot;127.0.0.1&quot;);
+  await once(server, &quot;listening&quot;);
+  origin = `http://127.0.0.1:${server.address().port}`;
+});
+after(async () =&gt; {
+  if (server) await new Promise((resolve, reject) =&gt; server.close(
+    error =&gt; error ? reject(error) : resolve(),
+  ));
 });
 
-app.listen(3000);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Router для ресурса
-const { Router } = require(&quot;express&quot;);
-const router = Router();
-
-router.get(&quot;/:id&quot;, async (req, res, next) =&gt; {
-  try {
-    const user = await findUser(req.params.id);
-    res.json(user);
-  } catch (e) {
-    next(e);
+test(&quot;boundaries&quot;, async () =&gt; {
+  for (const n of [1, 10]) {
+    const r = await fetch(`${origin}/api/quote/?quantity=${n}`);
+    assert.equal(r.status, 200);
+    assert.deepEqual(await r.json(), { quantity: n, total_cents: n * 200 });
   }
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Валидация через zod
-const { z } = require(&quot;zod&quot;);
-
-const createSchema = z.object({
-  name: z.string().min(1),
-  email: z.string().email(),
 });
 
-router.post(&quot;/&quot;, (req, res, next) =&gt; {
-  const parsed = createSchema.safeParse(req.body);
-  if (!parsed.success) {
-    return res.status(422).json({ error: parsed.error.flatten() });
+test(&quot;bad input&quot;, async () =&gt; {
+  for (const query of [&quot;&quot;, &quot;?quantity=0&quot;, &quot;?quantity=11&quot;, &quot;?quantity=2.5&quot;,
+                       &quot;?quantity=2&amp;quantity=3&quot;, &quot;?quantity=2%0A&quot;]) {
+    const r = await fetch(origin + &quot;/api/quote/&quot; + query);
+    assert.equal(r.status, 400);
+    assert.deepEqual(await r.json(), { error: &quot;invalid_quantity&quot; });
   }
-  res.status(201).json(createUser(parsed.data));
+});
+
+test(&quot;method and route&quot;, async () =&gt; {
+  const url = origin + &quot;/api/quote/?quantity=2&quot;;
+  const head = await fetch(url, { method: &quot;HEAD&quot; });
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), &quot;&quot;);
+  const post = await fetch(url, { method: &quot;POST&quot; });
+  assert.equal(post.status, 405);
+  assert.equal(post.headers.get(&quot;allow&quot;), &quot;GET, HEAD&quot;);
+  assert.equal((await fetch(origin + &quot;/not-found/&quot;)).status, 404);
 });</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Центральный обработчик ошибок + 404
-app.use((req, res) =&gt; res.status(404).json({ error: &quot;Not found&quot; }));
-app.use((err, req, res, next) =&gt; {
-  console.error(err);
-  res.status(err.status || 500).json({ error: &quot;Internal error&quot; });
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+<div class="codeblock"><pre class="code"><code>node --test quote.test.mjs</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Ожидается: значения 1 и 10 проходят, пропуск, повтор или неверный формат дают 400, POST возвращает 405, неизвестный маршрут — 404. Проверяется HTTP-контракт, а не аутентификация, миграции или доступность продакшена.</p>
+<h2>Пошаговый процесс</h2>
 <ol>
-<li>Инициализируйте проект и установите Express.</li>
-<li>Настройте middleware: json, helmet, cors.</li>
-<li>Создайте роутеры по ресурсам.</li>
-<li>Добавьте схемы валидации для входов.</li>
-<li>Реализуйте сервисы с бизнес-логикой.</li>
-<li>Добавьте центральный обработчик ошибок и 404.</li>
-<li>Обеспечьте безопасность: rate limiting и env-конфиг.</li>
-<li>Добавьте тесты и деплойте за reverse proxy.</li>
+<li>Запишите допустимый ввод и коды ответа.</li>
+<li>Сделайте обработчик с явными ответами успеха и валидации.</li>
+<li>Добавьте тесты обеих границ, неверного ввода, метода и маршрута.</li>
+<li>Запустите их в чистом окружении и проверьте JSON и коды.</li>
+<li>Отдельно добавьте хранение и доступ, если они нужны, с тестами соответствующих границ.</li>
+<li>Перед публикацией проверьте службу через её реальную входную точку.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li>Эндпоинты возвращают корректные статус-коды и JSON</li>
-<li>Валидация отклоняет плохой ввод с 422</li>
-<li>Ошибки обрабатываются централизованно, без падения сервера</li>
-<li>Security headers и rate limiting активны</li>
-<li>Тесты проходят в CI</li>
-</ol>
-<h2>Устранение неполадок</h2>
 <ul>
-<li>CORS-ошибки: настройте cors с правильным origin.</li>
-<li>Unhandled rejection: добавьте process-level обработчики и async error middleware.</li>
-<li>Медленные ответы: профилируйте порядок middleware и запросы к БД.</li>
+<li>JSON использует согласованные поля и копейки; отказ ввода не скрыт.</li>
+<li>Для проверки отказов не нужны сетевые секреты и общая инфраструктура.</li>
+<li>HEAD не возвращает тело, POST не запускает обработчик чтения.</li>
+<li>Это детерминированный локальный тест, не оценка производительности и не сертификация безопасности.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>404 на известном маршруте: проверьте путь и правило завершающего слеша.</li>
+<li>Неожиданный 400: посмотрите форму входа, включая повторённые ключи.</li>
+<li>При проблеме зависимости сначала проверьте документированную версию фреймворка и рантайма.</li>
+<li><a href="https://expressjs.com/en/5x/api.html" rel="noopener">Express 5 API</a>, <a href="https://expressjs.com/en/guide/error-handling.html" rel="noopener">обработка ошибок</a>, <a href="https://expressjs.com/en/guide/migrating-5.html" rel="noopener">миграция на Express 5</a>.</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="dotnet.html">← dotnet</a><a class="page-nav-link" href="fastapi.html">fastapi →</a></div>
     </article>

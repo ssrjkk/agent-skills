@@ -20,7 +20,7 @@ SOURCE = Path(__file__).resolve().parents[1] / ".claude/skills/data"
 def _example(skill: str, lang: str) -> str:
     filename = "SKILL.md" if lang == "en" else "SKILL.ru.md"
     doc = (SOURCE / skill / filename).read_text(encoding="utf-8")
-    code, = re.findall(r"(?ms)^```python\n(.*?)^```$", doc)
+    code, = (m.group(1) for m in re.finditer(r"(?ms)^```python\n(.*?)^```$", doc))
     return code
 
 
@@ -47,7 +47,7 @@ def test_elasticsearch_client_matches_scoped_https_fixture(lang: str, tmp_path: 
         "-subj", "/CN=127.0.0.1", "-addext", "subjectAltName=IP:127.0.0.1",
         "-keyout", str(key), "-out", str(cert),
     ], check=True, capture_output=True, timeout=12)
-    seen: list[tuple[str, str, dict]] = []
+    seen: list[tuple[str, str, dict[str, object]]] = []
     expected_auth = "Basic " + base64.b64encode(b"skill_lab_user:synthetic-pass").decode()
 
     class Fixture(BaseHTTPRequestHandler):
@@ -62,6 +62,7 @@ def test_elasticsearch_client_matches_scoped_https_fixture(lang: str, tmp_path: 
             assert self.path.startswith("/skill-lab-")
             payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             seen.append((self.command, self.path, payload))
+            answer: dict[str, object]
             if self.command == "POST":
                 clause = payload["query"]
                 ids = [{"_id": "mint"}, {"_id": "cup"}] if "match" in clause else [{"_id": "mint"}]
@@ -93,9 +94,13 @@ def test_elasticsearch_client_matches_scoped_https_fixture(lang: str, tmp_path: 
     assert run.stdout.strip() == "['mint']"
     assert len(seen) == 5
     prefix = seen[0][1]
-    assert seen[0][2]["mappings"]["dynamic"] == "strict"
-    assert seen[0][2]["mappings"]["properties"]["category"] == {"type": "keyword"}
+    assert seen[0][2]["mappings"] == {
+        "dynamic": "strict", "properties": {"description": {"type": "text"}, "category": {"type": "keyword"}}
+    }
     assert seen[1][1] == prefix + "/_doc/mint?refresh=wait_for"
     assert seen[2][1] == prefix + "/_doc/cup?refresh=wait_for"
     assert seen[3] == ("POST", prefix + "/_search", {"query": {"match": {"description": "tea"}}})
-    assert seen[4][2]["query"]["bool"]["filter"] == [{"term": {"category": "drink"}}]
+    assert seen[4] == ("POST", prefix + "/_search", {
+        "query": {"bool": {"must": [{"match": {"description": "tea"}}],
+                           "filter": [{"term": {"category": "drink"}}]}}
+    })

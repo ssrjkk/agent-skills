@@ -1,135 +1,154 @@
 ---
 name: express
-description: "Build Node.js web APIs with Express: routing, middleware, error handling, validation, and production hardening. Use for Node backends."
+description: 'Build tested Express 5 HTTP endpoints with explicit validation, routing, and local JSON contract tests. Use for Node.js backend APIs.'
 category: backend
 tags: [express, backend, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1
 language: ru
 original: express
 author: ssrjkk
 ---
-# Express (Экспресс)
+# Express 5
 
-> Создание Node.js API на Express и middleware.
+> Соберите небольшой HTTP API с воспроизводимым контрактом без продакшен-инфраструктуры.
 
 ## Быстрый старт
+Работайте в новом локальном каталоге. Установите только нужный фреймворк и сохраните блок приложения и блок тестов из примера в два файла. Пример считает цену от 1 до 10 товаров по 200 копеек и ничего не записывает.
+
 ```bash
 npm init -y
-npm i express
-node server.js  # http://localhost:3000
+npm install express@5
 ```
 
 ## Когда использовать
-- Простые и гибкие HTTP API на Node
-- Приложения с большим использованием middleware
-- Прототипирование и небольшие сервисы
-- Команды, знакомые с JavaScript
+- Сделать предсказуемый JSON-эндпоинт и проверить границу приёма внешнего ввода.
+- Обернуть бизнес-правило простым HTTP-слоем до добавления БД, воркеров и API-фреймворка.
+- Зафиксировать контракт тестами неверного ввода, метода и отсутствующего маршрута.
+- Добавляйте аутентификацию и хранение по задаче: в примере только чтение.
 
 ## Лучшие практики
 
-### Структура
-- Маршруты по ресурсам: `routes/`, `controllers/`
-- `express.Router()` на ресурс
-- Контроллеры тонкие; логика — в сервисах
-- Конфиг отдельно от кода
+### Граница HTTP
+- Явно задайте допустимый ввод. Отклоняйте пропуски, повторы, дроби и выход за пределы вместо неявного преобразования.
+- Для денег используйте целые минимальные единицы и опишите их в JSON.
+- Различайте ошибки валидации, метода и маршрута. Разрешите HEAD там, где безопасен GET; операции записи не должны быть GET.
+- Когда пример растёт, отделяйте бизнес-правило от HTTP-интеграции.
 
-### Middleware
-- Для auth, логирования, CORS, parsing
-- Порядок: parse → auth → routes → error
-- Маленький и одноцелевой middleware
-- Централизованный обработчик ошибок
-
-### Валидация и ошибки
-- Валидируйте тела запросов (zod/joi)
-- Структурированные ошибки со статус-кодами
-- Async error handlers (`express-async-errors`)
-- 404 обрабатывайте централизованно
-
-### Продакшн
-- Конфиг через `process.env`
-- За reverse proxy включите `trust proxy`
-- Rate limiting и security headers (helmet)
-- Процесс-менеджер (PM2) или serverless
+### Безопасность продакшена
+- В Express 5 отклонённый Promise из async-маршрута передаётся обработчику ошибок. Ставьте его после маршрутов и не отдавайте стеки или приватные поля запроса.
+- Валидируйте и ограничивайте ввод на границе. Аутентификация и авторизация проверяются отдельно.
+- Фиксируйте версию зависимости и проверяйте обновления. Не переносите конфигурацию примера или dev-сервер в продакшен.
+- До публикации проверьте конфигурацию, отсутствие секретов в логах и работу за реальным прокси.
 
 ## Зависимости
+Node.js 22+ или более новая поддерживаемая LTS с fetch и Express 5. Тесты открывают временный порт только на 127.0.0.1 и закрывают сервер.
+
 ```bash
-npm i express helmet cors zod
-npm i -D typescript @types/express ts-node nodemon
+node --version
+npm ls express
 ```
 
 ## Примеры
-```js
-const express = require("express");
-const app = express();
+Сохраните приложение как `quote.mjs`, тесты как `quote.test.mjs`. Блоки полные; им не нужна внешняя база или публичный эндпоинт.
 
-app.use(express.json());
-app.get("/health", (req, res) => res.json({ ok: true }));
+```javascript
+import express from "express";
 
-app.use((err, req, res, next) => {
-  res.status(err.status || 500).json({ error: err.message });
+const accepted = new Set(Array.from({ length: 10 }, (_, i) => String(i + 1)));
+
+export function createApp() {
+  const app = express();
+  app.disable("x-powered-by");
+
+  app.get("/api/quote/", (req, res) => {
+    const quantity = req.query.quantity;
+    if (typeof quantity !== "string" || !accepted.has(quantity)) {
+      return res.status(400).json({ error: "invalid_quantity" });
+    }
+    const n = Number(quantity);
+    return res.json({ quantity: n, total_cents: n * 200 });
+  });
+
+  app.all("/api/quote/", (_req, res) => {
+    res.set("Allow", "GET, HEAD").status(405).json({ error: "method_not_allowed" });
+  });
+
+  app.use((_req, res) => res.status(404).json({ error: "not_found" }));
+  return app;
+}
+```
+
+```javascript
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { after, before, test } from "node:test";
+import { createApp } from "./quote.mjs";
+
+let server;
+let origin;
+before(async () => {
+  server = createApp().listen(0, "127.0.0.1");
+  await once(server, "listening");
+  origin = `http://127.0.0.1:${server.address().port}`;
+});
+after(async () => {
+  if (server) await new Promise((resolve, reject) => server.close(
+    error => error ? reject(error) : resolve(),
+  ));
 });
 
-app.listen(3000);
-```
-```js
-// Router для ресурса
-const { Router } = require("express");
-const router = Router();
-
-router.get("/:id", async (req, res, next) => {
-  try {
-    const user = await findUser(req.params.id);
-    res.json(user);
-  } catch (e) {
-    next(e);
+test("boundaries", async () => {
+  for (const n of [1, 10]) {
+    const r = await fetch(`${origin}/api/quote/?quantity=${n}`);
+    assert.equal(r.status, 200);
+    assert.deepEqual(await r.json(), { quantity: n, total_cents: n * 200 });
   }
 });
-```
-```js
-// Валидация через zod
-const { z } = require("zod");
 
-const createSchema = z.object({
-  name: z.string().min(1),
-  email: z.string().email(),
-});
-
-router.post("/", (req, res, next) => {
-  const parsed = createSchema.safeParse(req.body);
-  if (!parsed.success) {
-    return res.status(422).json({ error: parsed.error.flatten() });
+test("bad input", async () => {
+  for (const query of ["", "?quantity=0", "?quantity=11", "?quantity=2.5",
+                       "?quantity=2&quantity=3", "?quantity=2%0A"]) {
+    const r = await fetch(origin + "/api/quote/" + query);
+    assert.equal(r.status, 400);
+    assert.deepEqual(await r.json(), { error: "invalid_quantity" });
   }
-  res.status(201).json(createUser(parsed.data));
 });
-```
-```js
-// Центральный обработчик ошибок + 404
-app.use((req, res) => res.status(404).json({ error: "Not found" }));
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(err.status || 500).json({ error: "Internal error" });
+
+test("method and route", async () => {
+  const url = origin + "/api/quote/?quantity=2";
+  const head = await fetch(url, { method: "HEAD" });
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), "");
+  const post = await fetch(url, { method: "POST" });
+  assert.equal(post.status, 405);
+  assert.equal(post.headers.get("allow"), "GET, HEAD");
+  assert.equal((await fetch(origin + "/not-found/")).status, 404);
 });
 ```
 
-## Пошаговое руководство
-1. Инициализируйте проект и установите Express.
-2. Настройте middleware: json, helmet, cors.
-3. Создайте роутеры по ресурсам.
-4. Добавьте схемы валидации для входов.
-5. Реализуйте сервисы с бизнес-логикой.
-6. Добавьте центральный обработчик ошибок и 404.
-7. Обеспечьте безопасность: rate limiting и env-конфиг.
-8. Добавьте тесты и деплойте за reverse proxy.
+```bash
+node --test quote.test.mjs
+```
+
+Ожидается: значения 1 и 10 проходят, пропуск, повтор или неверный формат дают 400, POST возвращает 405, неизвестный маршрут — 404. Проверяется HTTP-контракт, а не аутентификация, миграции или доступность продакшена.
+
+## Пошаговый процесс
+1. Запишите допустимый ввод и коды ответа.
+2. Сделайте обработчик с явными ответами успеха и валидации.
+3. Добавьте тесты обеих границ, неверного ввода, метода и маршрута.
+4. Запустите их в чистом окружении и проверьте JSON и коды.
+5. Отдельно добавьте хранение и доступ, если они нужны, с тестами соответствующих границ.
+6. Перед публикацией проверьте службу через её реальную входную точку.
 
 ## Валидация
-1. Эндпоинты возвращают корректные статус-коды и JSON
-2. Валидация отклоняет плохой ввод с 422
-3. Ошибки обрабатываются централизованно, без падения сервера
-4. Security headers и rate limiting активны
-5. Тесты проходят в CI
+- JSON использует согласованные поля и копейки; отказ ввода не скрыт.
+- Для проверки отказов не нужны сетевые секреты и общая инфраструктура.
+- HEAD не возвращает тело, POST не запускает обработчик чтения.
+- Это детерминированный локальный тест, не оценка производительности и не сертификация безопасности.
 
-## Устранение неполадок
-- CORS-ошибки: настройте cors с правильным origin.
-- Unhandled rejection: добавьте process-level обработчики и async error middleware.
-- Медленные ответы: профилируйте порядок middleware и запросы к БД.
+## Решение проблем
+- 404 на известном маршруте: проверьте путь и правило завершающего слеша.
+- Неожиданный 400: посмотрите форму входа, включая повторённые ключи.
+- При проблеме зависимости сначала проверьте документированную версию фреймворка и рантайма.
+- [Express 5 API](https://expressjs.com/en/5x/api.html), [обработка ошибок](https://expressjs.com/en/guide/error-handling.html), [миграция на Express 5](https://expressjs.com/en/guide/migrating-5.html).
