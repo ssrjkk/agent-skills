@@ -2951,8 +2951,8 @@ def build_conveyors(output_dir: Path, source_dir: Path | None = None) -> int:
     )
 
     overview = page_head(
-        "Conveyors — prototype to production pipelines",
-        "Staged quality pipelines: run an idea, prototype or MVP through gates into a full product - spec, prototype, MVP, hardening, production.",
+        "Conveyors — local release rehearsals",
+        "Two staged release rehearsals with scoped checks, useful artifacts and bilingual prompts.",
         BASE + "conveyors.html",
         css_path="style.css",
         nav_index="index.html",
@@ -2962,8 +2962,8 @@ def build_conveyors(output_dir: Path, source_dir: Path | None = None) -> int:
         <div class="hero-badge pulse">Conveyors · {len(conveyors)} pipelines · stage gates + prompts</div>
         <h1>{rm_tier_label("The Product Conveyor", "Продуктовый конвейер")}</h1>
         <p>{rm_tier_label(
-            "Run an MVP or a prototype through staged quality gates until it becomes a full product. Every stage: goal, gates, catalog skills, ready-to-run prompts and produced artifacts.",
-            "Проведите MVP или прототип через поэтапные гейты качества до полноценного продукта. Каждый этап: цель, гейты, скиллы из каталога, готовые промпты и получаемые артефакты.",
+            "Rehearse a release locally on synthetic data. Each stage tells you what to check, what to keep as evidence and which prompts to try. Passing a rehearsal does not certify a production deployment.",
+            "Отрепетируйте релиз локально на синтетических данных. На каждом этапе указано, что проверить, какие доказательства сохранить и какой промпт попробовать. Репетиция не подтверждает готовность к продакшену.",
         )}</p>
       </header>
       <div class="guide-grid">{overview_cards}</div>
@@ -2987,7 +2987,7 @@ def build_conveyors(output_dir: Path, source_dir: Path | None = None) -> int:
             gates_en = stage.get("gates", [])
             gates_ru = stage.get("gates_ru") or []
             gate_items = "".join(
-                f'<li class="task"><input type="checkbox" disabled> {rm_pair(g, gates_ru[k] if k < len(gates_ru) else None)}</li>'
+                f'<li>{rm_pair(g, gates_ru[k] if k < len(gates_ru) else None)}</li>'
                 for k, g in enumerate(gates_en)
             )
             skills_chips = "".join(
@@ -3023,8 +3023,8 @@ def build_conveyors(output_dir: Path, source_dir: Path | None = None) -> int:
                 f'<h3>▸ <span class="guide-num">{stage_no}</span> {rm_pair(stage["title"], stage.get("title_ru"))} '
                 f'{rm_status_pill(stage.get("status", c.get("status", "soon")))}</h3>'
                 f'<p>{rm_pair(goal, goal_ru)}</p>'
-                f'<p class="cv-label">{duo_text("Gates", "Гейты")}</p>'
-                f'<ul class="task-list">{gate_items}</ul>'
+                f'<p class="cv-label">{duo_text("What to check", "Что проверить")}</p>'
+                f'<ul>{gate_items}</ul>'
                 f'<p class="cv-label">{duo_text("Catalog skills", "Скиллы каталога")}</p>'
                 f'<div class="rm-chips">{skills_chips}</div>'
                 + (f'<p class="cv-label">{duo_text("Prompts", "Промпты")}</p>{prompts_html}' if prompts_html else "")
@@ -3033,6 +3033,15 @@ def build_conveyors(output_dir: Path, source_dir: Path | None = None) -> int:
                 + "</div>"
             )
 
+        rehearsal_path = "examples/conveyor-checks/run.py"
+        rehearsal = ""
+        if (csrc / rehearsal_path).is_file():
+            intro = rm_pair("Run from the repository root. The fixture makes no external calls.",
+                            "Запустите из корня репозитория. Пример не обращается к внешним сервисам.")
+            source_link = rm_pair("Open the local example", "Открыть локальный пример")
+            rehearsal = (f'<aside class="rm-detail"><h2>{rm_pair("Local smoke check", "Локальная проверка")}</h2>'
+                         f'<p>{intro}</p><p><code>python3 {rehearsal_path}</code></p>'
+                         f'<a href="{REPO}/blob/main/{rehearsal_path}">{source_link}</a></aside>')
         hero_pill = rm_status_pill(c.get("status", "soon"), big=True)
         page = page_head(
             f'{c["name"]} — conveyor',
@@ -3047,6 +3056,7 @@ def build_conveyors(output_dir: Path, source_dir: Path | None = None) -> int:
         <h1>{esc(c["icon"])} {rm_pair(c["name"], c.get("name_ru"))} {hero_pill}</h1>
         <p>{rm_pair(c["tagline"], c.get("tagline_ru"))}</p>
       </header>
+      {rehearsal}
       {nav}
       <div class="rm-timeline">{stages_html}</div>
       {nav}

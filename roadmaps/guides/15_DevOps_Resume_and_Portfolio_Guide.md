@@ -1,48 +1,41 @@
-# Карта 15: Эталонное Резюме DevOps / SRE и Оформление Инженерного Портфолио (2026–2027)
+# Карта 15: Резюме и портфолио DevOps / SRE с доказательствами
 
-На современном рынке труда HR-фильтры (ATS) и тимлиды отсеивают резюме со списками обязанностей («настраивал CI/CD, писал Dockerfile»). В резюме должны быть **инженерные результаты в цифрах** по формуле **XYZ**: *«Достиг [X], измеряемого в [Y], за счет внедрения [Z]»*.
+Покажите, что именно вы сделали, что изменилось и чем это подтвердить. Формула «действие → результат → способ проверки» помогает редактировать резюме, но не гарантирует прохождение ATS, ответ рекрутера или уровень должности.
 
----
+## 1. Черновик без выдуманных метрик
 
-## 1. Примеры сильных формулировок для резюме (Бери и адаптируй)
+- **Действие:** назовите свой вклад, например добавление проверок CI или написание сценария восстановления. Не приписывайте себе результат всей команды.
+- **Результат:** если есть замеры, укажите единицы, группу, период и исходное значение. Не смешивайте время сборки и время доставки релиза; не смешивайте размер архива и размер образа в реестре.
+- **Доказательство:** ревизия, обезличенный артефакт или короткая команда воспроизведения. Без чисел годится проверяемый результат: «Добавил проверку совместимости схемы до выката; приложил пример отклонённого изменения».
+- Не путайте SLO (цель) с фактической доступностью. Не верьте выводу «без потери производительности», если проверяли только стоимость. Не публикуйте внутренние URL, логи, контакты или выгрузки без разрешения.
 
-### CI/CD и Контейнеризация:
-- *Слабо:* «Писал Dockerfile и настраивал пайплайны в GitHub Actions / GitLab CI».
-- **Сильно (Middle/Senior):** «Оптимизировал CI/CD пайплайны для 15+ микросервисов (переход на multi-stage `distroless` образы, кэширование слоев BuildKit и параллельные матрицы тестов), сократив время сборки и доставки релиза **с 24 до 5 минут** и уменьшив размер продакшн-образов **на 75% (с 420 МБ до 35 МБ)**».
+## 2. Портфолио: два проекта вместо длинного перечня стека
 
-### Kubernetes, GitOps и Надежность:
-- *Слабо:* «Администрировал кластер Kubernetes и деплоил через ArgoCD».
-- **Сильно (Middle/Senior):** «Внедрил декларативную доставку по модели GitOps (**ArgoCD ApplicationSet + Argo Rollouts Canary**) с автоматическим откатом по метрикам Prometheus, что позволило увеличить частоту релизов **в 3 раза** и снизить число инцидентов при выкатке **до нуля (SLO доступности 99.95%)**».
+Выберите разделы «контекст», «мой вклад», «быстрый старт», «результат и ограничения». Для каждого проекта покажите одну инженерную развилку и один провал, который выявил тест. Отметьте, где проверка была локальной, где CI, а где система не развёрнута. Начните с пустого макета: роль, последние релевантные проекты, доказательства. Заполняйте способ связи только по собственному выбору.
 
-### Наблюдаемость и Траблшутинг:
-- *Слабо:* «Настраивал мониторинг в Prometheus и Grafana».
-- **Сильно (Middle/Senior):** «Спроектировал единый стек наблюдаемости (**VictoriaMetrics + Grafana + Loki + Vector + OpenTelemetry**) с алертингом по методу RED и скоростью сжигания Error Budget, сократив среднее время обнаружения инцидентов (**MTTD**) **с 25 до 2 минут**».
+## 3. Практика: сверка чисел на синтетическом примере
 
-### Инфраструктура как код и FinOps:
-- *Слабо:* «Поднимал инфраструктуру через Terraform и Ansible».
-- **Сильно (Middle/Senior):** «Перевел облачную инфраструктуру на модульный **Terraform/OpenTofu + Terragrunt** и внедрил автомасштабирование узлов кластера через **Karpenter (Spot + Consolidation)**, сократив ежемесячный счет за облако **на 42% без потери производительности**».
+Сохраните блок как `check_evidence.py` и выполните `python3 check_evidence.py`. Числа ниже учебные: не переносите их в резюме.
 
----
+```python
+from math import isfinite
+from statistics import median
 
-## 2. Готовый каркас резюме (Markdown-шаблон)
 
-```markdown
-# Имя Фамилия
-**DevOps / SRE / Platform Engineer**
-📍 Санкт-Петербург (Гибрид / Удаленно) | 📞 +7 (900) 000-00-00 | ✉️ email@example.com | 🔗 GitHub / Telegram
+def reduction(before: list[float], after: list[float]) -> tuple[float, float, float]:
+    if len(before) != len(after) or len(before) < 3:
+        raise ValueError("Expected at least three runs in each group")
+    if any(not isfinite(x) or x <= 0 for x in before + after):
+        raise ValueError("Durations must be finite and positive")
+    baseline, new = median(before), median(after)
+    return baseline, new, (baseline - new) / baseline * 100
 
-## Технический стек (Core Skills)
-- **Orchestration & Cloud-Native:** Kubernetes, Helm, Kustomize, Cilium (eBPF), Gateway API, Karpenter, KEDA, Docker, containerd.
-- **CI/CD & GitOps:** GitLab CI, GitHub Actions, ArgoCD, Argo Rollouts, Kaniko, BuildKit.
-- **IaC & Configuration:** Terraform / OpenTofu, Terragrunt, Ansible, Packer, Crossplane.
-- **Observability:** Prometheus, VictoriaMetrics, Grafana, Loki, Vector, OpenTelemetry, Pyroscope, Alertmanager.
-- **DevSecOps & Networking:** HashiCorp Vault / ESO, Trivy, Kyverno, Gitleaks, Linux Internals (cgroups v2, namespaces, sysctl), TCP/IP, Nginx, Envoy, TLS/mTLS.
-- **Scripting & Databases:** Go (Golang), Python, Bash, PostgreSQL (Patroni/CloudNativePG, PgBouncer), Redis/Valkey, Kafka.
 
-## Опыт работы / Инженерные проекты
-**[Название Компании / Проекта]** — *DevOps Engineer* (Период)
-- Спроектировал и автоматизировал отказоустойчивую инфраструктуру в Kubernetes с использованием **Terraform** и **ArgoCD (App of Apps)**.
-- Внедрил конвейер DevSecOps (**Gitleaks, Hadolint, Trivy, Kyverno Policy-as-Code**), заблокировав попадание критических уязвимостей и контейнеров с правами `root` в продакшн.
-- Настроил изоляцию трафика по стандарту Zero-Trust (`NetworkPolicy`) и безопасную доставку секретов из **Vault** через **External Secrets Operator**.
-- Разработал и покрыл тестами сервисные модули и инфраструктурные компоненты (100+ автотестов в пайплайне), обеспечив предсказуемость релизов.
+if __name__ == "__main__":
+    baseline, new, delta = reduction([10, 12, 14], [7, 9, 11])
+    print(f"Synthetic: {baseline:.1f}s -> {new:.1f}s; reduction {delta:.1f}%")
 ```
+
+Ожидайте `Synthetic: 12.0s -> 9.0s; reduction 25.0%`. Для настоящего утверждения зафиксируйте стенд, способ получения выборок и различия между измерениями. Равные размеры выборок сами по себе не доказывают сопоставимость.
+
+[Yale: достижения в резюме](https://ocs.yale.edu/resources/writing-impactful-resume-bullets/) · [GitHub: закрепление проектов](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile) · [Python: медиана](https://docs.python.org/3/library/statistics.html#statistics.median)

@@ -21,6 +21,19 @@ SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 # Review inputs exclude generated pages and ZIPs. The assignment builders and
 # download tests independently verify that those artifacts match these sources.
 GUIDE_SOURCES = {
+    "guide:00_README": "roadmaps/guides/00_README.md",
+    "guide:11_System_Design_for_DevOps_SRE": "roadmaps/guides/11_System_Design_for_DevOps_SRE.md",
+    "guide:12_Postmortem_and_SLO_Templates": "roadmaps/guides/12_Postmortem_and_SLO_Templates.md",
+    "guide:13_Cloud_Security_IAM_and_FinOps_Map": "roadmaps/guides/13_Cloud_Security_IAM_and_FinOps_Map.md",
+    "guide:14_2026_2027_Trends_AI_eBPF_Wasm_Map": "roadmaps/guides/14_2026_2027_Trends_AI_eBPF_Wasm_Map.md",
+    "guide:15_DevOps_Resume_and_Portfolio_Guide": "roadmaps/guides/15_DevOps_Resume_and_Portfolio_Guide.md",
+    "guide:16_Custom_K8s_Operators_and_IDP_Backstage_Map": "roadmaps/guides/16_Custom_K8s_Operators_and_IDP_Backstage_Map.md",
+    "guide:17_BareMetal_K8s_Talos_and_Cilium_BGP_Map": "roadmaps/guides/17_BareMetal_K8s_Talos_and_Cilium_BGP_Map.md",
+    "guide:18_MultiCluster_Federation_and_Global_Traffic_Map": "roadmaps/guides/18_MultiCluster_Federation_and_Global_Traffic_Map.md",
+    "guide:20_HandsOn_Troubleshooting_Simulator_Guide": "roadmaps/guides/20_HandsOn_Troubleshooting_Simulator_Guide.md",
+    "guide:21_VibeCoding_GitHub_Ecosystem_and_MCP_Map": "roadmaps/guides/21_VibeCoding_GitHub_Ecosystem_and_MCP_Map.md",
+    "guide:22_VibeCoding_SEO_SSR_and_Performance_Map": "roadmaps/guides/22_VibeCoding_SEO_SSR_and_Performance_Map.md",
+    "guide:23_AI_Coder_Portal_Learning_Practice_Career_Blueprint": "roadmaps/guides/23_AI_Coder_Portal_Learning_Practice_Career_Blueprint.md",
     "guide:04_Kubernetes_and_Cloud_Map": "roadmaps/guides/04_Kubernetes_and_Cloud_Map.md",
     "guide:05_Observability_and_DevSecOps_Map": "roadmaps/guides/05_Observability_and_DevSecOps_Map.md",
     "guide:06_SRE_and_Platform_Engineering_Map": "roadmaps/guides/06_SRE_and_Platform_Engineering_Map.md",
@@ -32,6 +45,37 @@ GUIDE_SOURCES = {
     "guide:03_CI_CD_and_IaC_Map": "roadmaps/guides/03_CI_CD_and_IaC_Map.md",
     "guide:10_Database_and_Stateful_Runbooks": "roadmaps/guides/10_Database_and_Stateful_Runbooks.md",
     "guide:19_Data_Streaming_Kafka_ClickHouse_and_Lakehouse_Map": "roadmaps/guides/19_Data_Streaming_Kafka_ClickHouse_and_Lakehouse_Map.md",
+}
+
+CONVEYOR_SOURCES = {
+    'conveyor:ai-agent-to-production': (
+        'conveyors/ai-agent-to-production.json',
+        'examples/conveyor-checks/run.py',
+        'prompts/01-idea-to-spec.md',
+        'prompts/01-idea-to-spec.ru.md',
+        'prompts/02-skeleton-and-smoke.md',
+        'prompts/02-skeleton-and-smoke.ru.md',
+        'prompts/03-mvp-cut-and-ci.md',
+        'prompts/03-mvp-cut-and-ci.ru.md',
+        'prompts/06-agent-eval-set.md',
+        'prompts/06-agent-eval-set.ru.md',
+        'prompts/07-guardrails-and-cost.md',
+        'prompts/07-guardrails-and-cost.ru.md',
+    ),
+    'conveyor:prototype-to-production': (
+        'conveyors/prototype-to-production.json',
+        'examples/conveyor-checks/run.py',
+        'prompts/01-idea-to-spec.md',
+        'prompts/01-idea-to-spec.ru.md',
+        'prompts/02-skeleton-and-smoke.md',
+        'prompts/02-skeleton-and-smoke.ru.md',
+        'prompts/03-mvp-cut-and-ci.md',
+        'prompts/03-mvp-cut-and-ci.ru.md',
+        'prompts/04-security-and-observability.md',
+        'prompts/04-security-and-observability.ru.md',
+        'prompts/05-gitops-canary-slo.md',
+        'prompts/05-gitops-canary-slo.ru.md',
+    ),
 }
 
 COURSE_SOURCES = {
@@ -122,6 +166,8 @@ def _review_sources(key: str, row: dict) -> dict[str, Path]:
             if SLUG.fullmatch(slug) and row["domain"] == slug:
                 name = f"roadmaps/{slug}.json"
                 return {name: Path(name)}
+        if row["kind"] == "conveyor" and key in CONVEYOR_SOURCES:
+            return {name: Path(name) for name in CONVEYOR_SOURCES[key]}
         if row["kind"] == "course" and key in COURSE_SOURCES:
             return {name: Path(name) for name in COURSE_SOURCES[key]}
         if row["kind"] == "practice" and key in PRACTICE_SOURCES:

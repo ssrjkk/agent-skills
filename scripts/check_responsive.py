@@ -657,6 +657,15 @@ def verify_library_language_and_roadmap_anchor(browser, base_url: str) -> None:
         skill.click()
         expect(page.locator('.skill-page-body[lang="ru"]')).to_be_visible()
         expect(page.locator('.skill-page-body[lang="en"]')).to_be_hidden()
+        page.goto(base_url + "/academy/library.ru.html?kind=conveyor&q=AI+Agent")
+        pipeline = page.locator("#lib-list h2 a").first
+        expect(pipeline).to_have_attribute("href", base_url + "/conveyors/ai-agent-to-production.html?lang=ru")
+        pipeline.click()
+        expect(page.locator("html")).to_have_attribute("lang", "ru")
+        expect(page.get_by_text("Локальная проверка", exact=True)).to_be_visible()
+        expect(page.get_by_text("Что проверить", exact=True).first).to_be_visible()
+        expect(page.get_by_text("What to check", exact=True).first).to_be_hidden()
+
     finally:
         page.close()
 

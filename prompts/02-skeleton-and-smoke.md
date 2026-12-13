@@ -1,24 +1,21 @@
-# Skeleton + One-command Smoke Test
+# Local prototype and smoke check
 
-Generate a **throwaway prototype**: the smallest project that runs the slice locally with one command and proves it with a smoke script.
-
-## When to use
-- Stage 2 of any conveyor: the prototype loop
-- Deciding whether an idea lives or dies before investing
+Use at Stage 2 of either conveyor. The catalog exercise below is a contract example, not your prototype result.
 
 ## Prompt
-```text
-You are a pragmatic engineer. Create a THROWAWAY prototype (ugly code is fine) for the spec below.
-Requirements:
-- One command boots everything locally: `docker compose up` (or equivalent)
-- One happy path works end-to-end
-- A smoke script `scripts/smoke.sh` exits 0 when the slice works, 1 when it does not
-- No auth, no polish, no extra features — the slice only
-- A DECISION.md file: "continue / pivot / kill" plus the reason
 
-Output: the full file tree with file contents, then the two commands to run.
-Spec: <PASTE THE SPEC>
+```text
+Propose a throwaway local implementation. Use one synthetic catalog; an agent must use a deterministic stub and read-only fixture adapter.
+Provide one command that goes through the same path as a user request and checks a found record and a missing record.
+For an agent also check a normal input type mismatch with zero adapter calls. Report passed/total and failed case IDs; make the command fail on a mandatory mismatch.
+Run only in a disposable work directory without network or credentials. Draft DECISION.md with continue/pivot/stop and an evidence link; if not run, label the decision pending.
+Input: <ONE-PAGE CONTRACT AND EXPECTED EVIDENCE>
 ```
 
-## Gate this satisfies
-Stage 2 · gates 1-3: one-command local run, E2E smoke, recorded decision.
+## Local example from the repository root
+
+```bash
+python3 examples/conveyor-checks/run.py
+```
+
+Runs a synthetic catalog and a temporary SQLite restore, without ports or providers. A failed check exits nonzero.

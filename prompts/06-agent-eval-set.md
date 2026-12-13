@@ -1,22 +1,13 @@
-# Golden Eval Set Before Any Prompting
+# Synthetic evals and a release baseline
 
-Write the agent's golden eval set BEFORE tuning a single prompt. No eval set = no objective quality, only vibes.
-
-## When to use
-- Stage 1 of the AI conveyor, before writing the first prompt
-- Every time the agent's job changes scope
+Use at AI stages 1–3 and 5. Keep tuning inputs and release holdouts separate.
 
 ## Prompt
-```text
-You are an AI QA engineer. Build a golden eval set for the agent below:
-- >= 20 cases across 5 categories: happy paths (8), edge inputs (4),
-  refusal cases (4), adversarial/injection (2), regression anchors (2+)
-- Each case: input, expected behaviour (observable, not vibes), severity
-- 3 cases MUST be ones the current design will fail (they define the next work)
-- A runner spec: how to execute the set and compute a pass rate
-Output: the eval set as a table + the runner spec.
-Agent job: <ONE SENTENCE + TOOLS>
-```
 
-## Gate this satisfies
-Stage 1 · gates 2-3: eval set written before prompting, refusal policy explicit.
+```text
+Before tuning, reserve at least 20 unique synthetic cases. Cover valid lookups, unknown IDs, invalid typed inputs and normal policy denials.
+Each case contains a stable ID, category, input, expected status/source, whether one adapter read is allowed, and whether the result is mandatory.
+Replay the same holdout IDs against a versioned local baseline and candidate with the stub and fake catalog. Do not tune on holdouts.
+Print passed/total and per-category counts plus failed IDs; one mandatory mismatch makes the release gate fail. Report only actual outcomes.
+Input: <AGENT CONTRACT, LOCAL FIXTURE, CANDIDATE AND BASELINE REVISIONS>
+```

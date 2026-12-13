@@ -107,7 +107,7 @@
     const target = row.links[readingLanguage];
     const url = new URL(safeHref(target), window.location.href);
     if (row.origin === "library" && url.origin === window.location.origin &&
-        (row.kind === "roadmap" || row.kind === "skill") && row.languages.includes(readingLanguage)) {
+        ["roadmap", "skill", "conveyor"].includes(row.kind) && row.languages.includes(readingLanguage)) {
       url.searchParams.set("lang", readingLanguage);
     }
     link.href = url.href;

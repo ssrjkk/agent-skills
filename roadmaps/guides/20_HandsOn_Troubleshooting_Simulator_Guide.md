@@ -1,48 +1,57 @@
-# Карта 20: Практический Тренажер Траблшутинга (Chaos Drill Lab)
+# Карта 20: практический тренажёр диагностики Kubernetes
 
-Теория без практики быстро забывается. В папке `troubleshooting_lab/` этого архива лежит боевой манифест **`break-my-cluster.yaml`**, который разворачивает в твоем локальном кластере (Minikube / Kind / k3s) неймспейс `chaos-drill` с **4 реалистичными поломками**, которые постоянно встречаются на продакшене и технических собеседованиях.
+**Результат:** по локальным снимкам состояния выбрать следующую проверку, сформулировать гипотезу и доказательство восстановления. Это настольная репетиция, не инструкция по созданию сбоев. Она не требует kubeconfig, доступа к кластеру, изменений сети или уведомлений.
 
----
+## Порядок разбора
 
-## Как запустить полигон:
-```bash
-kubectl apply -f troubleshooting_lab/break-my-cluster.yaml
-kubectl get pods,svc,netpol -n chaos-drill
+1. **Зафиксируйте симптом.** Запишите период, ожидаемый ответ, видимый эффект и затронутый компонент. Не путайте статус Pod с доступностью Service для клиента.
+2. **Соберите согласованный снимок.** Для приложения это состояние контейнера и `lastState`, пробы и готовность; для маршрута это метки, селектор, порты и готовые EndpointSlices. В отчёте отметьте источник каждого факта.
+3. **Разведите причины.** `CrashLoopBackOff` обозначает задержку повторных запусков, а не первопричину. Код 137 сам по себе не доказывает нехватку памяти; ищите `OOMKilled` и проверяйте измерения. Успешный startup не гарантирует readiness.
+4. **Сформулируйте проверку восстановления.** Укажите конкретное нормальное действие пользователя, ожидаемый ответ, период наблюдения и критерий остановки. Если в реальной эксплуатации нужны изменения, подготовьте отдельное согласованное решение и откат; в упражнении ничего не применяйте.
+
+## Четыре карточки для разбора
+
+| Снимок наблюдения | Следующий шаг в отчёте | Признак восстановления |
+|---|---|---|
+| Процесс требует доступную область для временных файлов | Сверить путь записи, право записи, тип и границы нужного тома; сохранить защиту остальной файловой системы | Приложение завершает штатный запуск; доступная область ограничена ожидаемым путём |
+| Перезапуски, в одном снимке есть причина `OOMKilled`, в другом событие пробы | Разнести события по времени. Сопоставить причину завершения с памятью, а пробу с путём, портом и ожидаемым временем старта | На выбранном окне нет повторных перезапусков, приложение готово и не приближается к согласованному пределу |
+| Бэкенд готов, но EndpointSlices для Service пусты | Сравнить namespace и метки Pod с селектором Service; отдельно проверить связку портов после появления endpoint | Есть готовый endpoint, штатный запрос клиента возвращает ожидаемый ответ |
+| Endpoint готов, но штатный обмен не проходит | Сверить направление, namespace, выбранные порты, политику обеих сторон и поддержку NetworkPolicy установленным сетевым плагином | Нормальный разрешённый поток подтверждён, остальные правила не расширены |
+
+Готовый endpoint не доказывает успешную доставку запроса. В частности, NetworkPolicy допускает трафик по набору применимых правил, а обычная проверка между Pod не заменяет проверку полного пользовательского маршрута. Не отключайте изоляцию как «быстрое исправление».
+
+## Контрольная точка: чтение снимков
+
+Сохраните как `triage_checkpoint.py` и выполните `python3 triage_checkpoint.py`. Скрипт не импортирует клиент Kubernetes, не запускает команды и не меняет состояние.
+
+```python
+def next_check(container_reason: str, endpoint_count: int) -> str:
+    if container_reason == "OOMKilled":
+        return "compare memory history and limits"
+    if endpoint_count == 0:
+        return "compare service selector and ready pods"
+    return "verify the normal client request"
+
+snapshots = [
+    ("OOMKilled", 0),
+    ("Running", 0),
+    ("Running", 2),
+]
+checks = [next_check(reason, count) for reason, count in snapshots]
+assert checks == [
+    "compare memory history and limits",
+    "compare service selector and ready pods",
+    "verify the normal client request",
+]
+print("\n".join(checks))
 ```
 
----
+Сдайте три строки вывода и краткую таблицу из четырёх пунктов: наблюдение → гипотеза → следующее доказательство → критерий восстановления. Объясните, почему последний снимок требует проверки обычного клиентского запроса. Результат подтверждает разбор локальных данных, но не реальный сетевой маршрут, поведение CNI, причину перезапусков или восстановление сервиса.
 
-## Задания лабы (Попробуй найти и починить сам, прежде чем читать разбор ниже!)
+## Первоисточники
 
-1. **Кейс 1 (`broken-readonly-app`):** Под постоянно падает в `CrashLoopBackOff`. Приложение пытается записать PID-файл при старте, но что-то ему мешает.
-2. **Кейс 2 (`oom-and-probe-trap`):** Под запускается, но каждые 15 секунд убивается с `Exit Code: 137`. Тут сразу две закладки — одна по памяти, вторая в пробе!
-3. **Кейс 3 (`phantom-service`):** Под `healthy-backend` зеленый (`Running`, `1/1 Ready`), но при попытке обратиться к его `Service` (`curl http://healthy-backend-svc.chaos-drill.svc:8080`) соединение мгновенно сбрасывается.
-4. **Кейс 4 (`blackhole-netpol`):** Даже после починки `Service` из Кейса 3 трафик от тестового пода не проходит из-за сетевой изоляции.
-
----
-
-## Спойлер: Разбор и ключи к починке (Инженерные ответы)
-
-<details>
-<summary>Нажми, чтобы открыть разбор всех 4 поломок</summary>
-
-### Разбор Кейса 1 (`broken-readonly-app`):
-- **Диагностика:** `kubectl logs -n chaos-drill deploy/broken-readonly-app` покажет `can't create /var/run/app.pid: Read-only file system`.
-- **Причина:** В контейнере включен харденинг `readOnlyRootFilesystem: true`, но не примонтирован `emptyDir` том для временной директории `/var/run`.
-- **Починка:** Добавить `volumes: [{name: run-tmp, emptyDir: {}}]` и `volumeMounts: [{name: run-tmp, mountPath: /var/run}]`.
-
-### Разбор Кейса 2 (`oom-and-probe-trap`):
-- **Диагностика:** `kubectl describe pod -n chaos-drill -l app=oom-trap` покажет `Liveness probe failed: HTTP probe failed with statuscode: 404` или `OOMKilled`.
-- **Причина:** Во-первых, `livenessProbe` стучится на несуществующий порт `9999` вместо `80`. Во-вторых, лимит памяти стоит нереалистично низкий (`8Mi`).
-- **Починка:** Повысить `resources.limits.memory` до `64Mi` и исправить порт в `livenessProbe` на `80`.
-
-### Разбор Кейса 3 (`phantom-service`):
-- **Диагностика:** `kubectl get endpoints healthy-backend-svc -n chaos-drill` покажет `<none>`.
-- **Причина:** В деплойменте у подов стоит лейбл `app: healthy-backend`, а в `Service` в поле `selector` написано `app: healthy-backEnd-typo` (опечатка в регистре), а `targetPort` указан `8080` вместо `80`.
-- **Починка:** Выровнять `selector: app: healthy-backend` и `targetPort: 80`.
-
-### Разбор Кейса 4 (`blackhole-netpol`):
-- **Диагностика:** В неймспейсе висит `NetworkPolicy` `lockdown-all`, которая блокирует весь Ingress-трафик, но не добавляет разрешающего правила для `healthy-backend`.
-- **Починка:** Добавить правило `ingress` в `NetworkPolicy`, разрешающее порт `80`.
-
-</details>
+- [Kubernetes: жизненный цикл Pod](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/)
+- [Kubernetes: настройка startup, readiness и liveness](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)
+- [Kubernetes: EndpointSlices](https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/)
+- [Kubernetes: NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
+- [Google SRE: практические принципы диагностики](https://sre.google/sre-book/effective-troubleshooting/)
