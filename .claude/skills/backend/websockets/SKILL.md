@@ -1,136 +1,149 @@
 ---
 name: websockets
-description: "Build real-time features with WebSockets: connection lifecycle, protocols, backpressure, scaling, and reconnection. Use for live updates and chat."
+description: 'Build bounded WebSocket message handling with ws and verify echo, rejection, reconnect, and cleanup through a local real connection.'
 category: backend
 tags: [websockets, realtime, socket.io, chat, live-updates, bidirectional]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-13
 author: ssrjkk
 ---
 # WebSockets
 
-> Building real-time, bidirectional communication with WebSockets.
+> Verify a complete local WebSocket connection lifecycle with a bounded echo protocol.
 
 ## Quick Start
+Use Node.js 22+ or a supported newer LTS and a new working directory. The lab only binds to loopback on an ephemeral port and does not accept deployment traffic.
+
 ```bash
-npm i ws
-node server.js  # ws://localhost:8080
+npm init -y
+npm install ws@8
 ```
 
 ## When to Use
-- Live updates (chat, notifications, dashboards)
-- Collaborative editing and presence
-- Streaming data and progress
-- Bidirectional client-server interactions
+- Bidirectional updates that are not adequately served by periodic fetch or one-way SSE.
+- Testing an explicit message protocol, connection rejection and reconnect behavior.
+- Learning local lifecycle behavior before adding shared rooms or a broker.
 
 ## Best Practices
 
-### Protocol Design
-- Define message envelopes with a type + payload
-- Version the message protocol
-- Use JSON or a binary format consistently
-- Include correlation/request IDs
+### Define the boundary
+- Parse messages inside error handling. Validate a type and bounded payload before using fields.
+- Limit total payload and pending bytes; set a clear close or drop policy.
+- For browser traffic, check the intended Origin and authenticate separately. Origin is not authentication.
 
-### Connection Lifecycle
-- Handle open, message, close, and error events
-- Implement ping/pong keepalive
-- Detect half-open connections
-- Clean up resources on close
-
-### Backpressure & Flow
-- Respect slow consumers; don't buffer unbounded
-- Use queues with limits and drop policies
-- Batch high-frequency updates
-- Pause/close on saturation
-
-### Scaling
-- Share state via pub/sub (Redis) across nodes
-- Use sticky sessions or a gateway
-- Reconnect with exponential backoff client-side
-- Handle authentication at handshake
+### Keep operational claims honest
+- For a real service use TLS, per-message authorization and an explicit heartbeat.
+- Back off and add jitter after abnormal closure. An intentional close should not trigger an endless retry loop.
+- Test backpressure and reconnect under actual load before declaring capacity.
 
 ## Dependencies
+The demo uses ws 8 and node:test. It is intentionally local and exercises the real WebSocket handshake without a browser, proxy or account.
+
 ```bash
-npm i ws
-# Python: pip install websockets
-# Node: socket.io for fallback/rooms
+node --version
+npm ls ws
 ```
 
 ## Examples
-```js
-// Minimal WebSocket server (Node)
-import { WebSocketServer } from "ws";
+Save the application as `socket-lab.mjs` and the tests as `socket-lab.test.mjs` in the same new directory.
 
-const wss = new WebSocketServer({ port: 8080 });
-wss.on("connection", (ws) => {
-  ws.send(JSON.stringify({ type: "hello", data: "welcome" }));
-  ws.on("message", (raw) => {
-    const msg = JSON.parse(raw.toString());
-    broadcast({ type: "chat", data: msg });
+```javascript
+import { WebSocket, WebSocketServer } from "ws";
+
+export function startLab() {
+  const server = new WebSocketServer({
+    host: "127.0.0.1", port: 0, maxPayload: 1024, perMessageDeflate: false,
   });
-});
-
-function broadcast(obj) {
-  const text = JSON.stringify(obj);
-  wss.clients.forEach((c) => c.readyState === 1 && c.send(text));
+  server.on("connection", peer => {
+    peer.on("error", () => peer.terminate());
+    peer.on("message", (bytes, isBinary) => {
+      if (isBinary) return peer.close(1003, "text required");
+      let message;
+      try {
+        message = JSON.parse(bytes.toString("utf8"));
+      } catch {
+        return peer.close(1007, "invalid JSON");
+      }
+      if (message?.type !== "echo" || typeof message.text !== "string" ||
+          message.text.length === 0 || message.text.length > 80) {
+        return peer.close(1008, "invalid message");
+      }
+      if (peer.readyState !== WebSocket.OPEN) return;
+      if (peer.bufferedAmount > 4096) return peer.close(1013, "try again");
+      peer.send(JSON.stringify({ type: "echo", text: message.text }));
+    });
+  });
+  return server;
 }
 ```
-```python
-# Python server with websockets
-import asyncio, websockets
 
-async def handler(ws):
-    await ws.send("hello")
-    async for raw in ws:
-        await ws.send("echo: " + raw)
+```javascript
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { test } from "node:test";
+import { WebSocket } from "ws";
+import { startLab } from "./socket-lab.mjs";
 
-async def main():
-    async with websockets.serve(handler, "localhost", 8080):
-        await asyncio.Future()
+test("echo, reject, reconnect and close", { timeout: 5000 }, async () => {
+  const server = startLab();
+  const peers = [];
+  try {
+    await once(server, "listening");
+    const address = server.address();
+    const url = `ws://127.0.0.1:${address.port}`;
+    async function connect() {
+      const socket = new WebSocket(url);
+      peers.push(socket);
+      await once(socket, "open");
+      return socket;
+    }
+    async function echo(socket, text) {
+      const reply = once(socket, "message");
+      socket.send(JSON.stringify({ type: "echo", text }));
+      const [bytes] = await reply;
+      assert.deepEqual(JSON.parse(bytes.toString()), { type: "echo", text });
+    }
+    const first = await connect();
+    await echo(first, "hello");
+    const rejected = once(first, "close");
+    first.send(JSON.stringify({ type: "unknown", text: "hello" }));
+    assert.equal((await rejected)[0], 1008);
 
-asyncio.run(main())
-```
-```js
-// Client with reconnect + backoff
-function connect(url) {
-  const ws = new WebSocket(url);
-  let delay = 500;
-  ws.onclose = () => setTimeout(() => connect(url), delay);
-  ws.onopen = () => { delay = 500; };
-  return ws;
-}
-```
-```js
-// Keepalive ping/pong
-const interval = setInterval(() => {
-  if (ws.readyState === 1) {
-    ws.ping();
-    if (!ws.isAlive) return ws.terminate();
-    ws.isAlive = false;
+    const second = await connect();
+    await echo(second, "again");
+    const finished = once(second, "close");
+    second.close(1000);
+    assert.equal((await finished)[0], 1000);
+  } finally {
+    for (const peer of peers) peer.terminate();
+    for (const peer of server.clients) peer.terminate();
+    await new Promise((resolve, reject) => server.close(
+      error => error ? reject(error) : resolve(),
+    ));
   }
-}, 30000);
+});
 ```
+
+```bash
+node --test socket-lab.test.mjs
+```
+
+A valid message is echoed; an unsupported message closes with 1008. A fresh connection still works and closes normally with 1000.
 
 ## Step-by-Step
-1. Define the message envelope and event types.
-2. Set up the server with connection handling.
-3. Add keepalive (ping/pong) and reconnection.
-4. Implement broadcast and room/scope routing.
-5. Add backpressure handling for slow clients.
-6. Auth at the handshake (token/cookie).
-7. Scale with a pub/sub backbone for multi-node.
-8. Monitor connections, messages, and errors.
+1. Write the supported input or message format and expected outcomes.
+2. Implement the smallest routing or connection lifecycle that can be checked.
+3. Exercise acceptance, rejection and cleanup from the actual test harness.
+4. Add persistence, authentication or deployment behavior only when their boundaries are clear.
+5. Verify the real system separately before reporting throughput, uptime or security.
 
 ## Validation
-1. Messages round-trip bidirectionally
-2. Reconnection resumes without data loss
-3. Keepalive detects dead connections
-4. Slow consumers don't stall the server
-5. Multi-node broadcast is consistent
+- Verify the echo, expected policy close and a successful new connection.
+- The harness closes peers and the server after the test.
+- This fixture does not establish resilience to load, remote failures or browser authentication correctness.
 
 ## Troubleshooting
-- Connections drop: add keepalive and check proxy timeouts.
-- Order issues: use sequence numbers or a single writer per topic.
-- Scale limits: move state to pub/sub and add a gateway.
+- A live process after tests: close clients before waiting on the server.
+- [ws documentation](https://github.com/websockets/ws) and [browser WebSocket API](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket).

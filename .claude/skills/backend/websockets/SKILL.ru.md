@@ -1,136 +1,149 @@
 ---
 name: websockets
-description: "Build real-time features with WebSockets: connection lifecycle, protocols, backpressure, scaling, and reconnection. Use for live updates and chat."
+description: 'Build bounded WebSocket message handling with ws and verify echo, rejection, reconnect, and cleanup through a local real connection.'
 category: backend
 tags: [websockets, backend, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1
 language: ru
 original: websockets
 author: ssrjkk
 ---
-# WebSockets (ВебСокеты)
+# WebSockets
 
-> Двунаправленная связь в реальном времени через WebSockets.
+> Проверьте полный цикл локального WebSocket-соединения на ограниченном echo-протоколе.
 
 ## Быстрый старт
+Возьмите Node.js 22+ или более новую поддерживаемую LTS и новый рабочий каталог. Лаборатория слушает только loopback на временном порту.
+
 ```bash
-npm i ws
-node server.js  # ws://localhost:8080
+npm init -y
+npm install ws@8
 ```
 
 ## Когда использовать
-- Live-обновления (чат, уведомления, дашборды)
-- Совместное редактирование и presence
-- Стриминг данных и прогресс
-- Двунаправленные взаимодействия клиент-сервер
+- Двусторонние обновления, для которых не хватает опроса или одностороннего SSE.
+- Проверка протокола, отказа по сообщению и нового подключения.
+- Изучение локального цикла до комнат и брокеров.
 
 ## Лучшие практики
 
-### Дизайн протокола
-- Конверты сообщений: type + payload
-- Версионируйте протокол сообщений
-- Консистентный JSON или бинарный формат
-- Correlation/request ID
+### Явная граница
+- Разбирайте сообщения с обработкой ошибок. Проверяйте тип и ограниченный размер до чтения полей.
+- Ограничивайте объём сообщения и накопленные байты; задайте правило закрытия или сброса.
+- Для браузера проверяйте ожидаемый Origin, а аутентификацию выполняйте отдельно. Origin не заменяет её.
 
-### Жизненный цикл соединения
-- Обрабатывайте open, message, close, error
-- Keepalive через ping/pong
-- Детектируйте half-open соединения
-- Чистите ресурсы при закрытии
-
-### Backpressure и поток
-- Уважайте медленных потребителей; без бесконечных буферов
-- Очереди с лимитами и политикой дропа
-- Батчите частые обновления
-- Пауза/закрытие при насыщении
-
-### Масштабирование
-- Общее состояние через pub/sub (Redis) между нодами
-- Sticky sessions или gateway
-- Реconnect с экспоненциальным backoff на клиенте
-- Auth на этапе handshake
+### Проверяемые эксплуатационные требования
+- Для реальной службы нужны TLS, проверка прав на сообщения и heartbeat.
+- После неожиданного закрытия добавьте нарастающую задержку и разброс. Штатное закрытие не должно запускать бесконечный reconnect.
+- До заявлений о мощности проверьте backpressure и повторы при реальной нагрузке.
 
 ## Зависимости
+В примере ws 8 и node:test. Он намеренно локальный и проходит реальное рукопожатие WebSocket без браузера, прокси и аккаунта.
+
 ```bash
-npm i ws
-# Python: pip install websockets
-# Node: socket.io для fallback/rooms
+node --version
+npm ls ws
 ```
 
 ## Примеры
-```js
-// Минимальный WebSocket сервер (Node)
-import { WebSocketServer } from "ws";
+Сохраните приложение как `socket-lab.mjs`, тесты как `socket-lab.test.mjs` в одном новом каталоге.
 
-const wss = new WebSocketServer({ port: 8080 });
-wss.on("connection", (ws) => {
-  ws.send(JSON.stringify({ type: "hello", data: "welcome" }));
-  ws.on("message", (raw) => {
-    const msg = JSON.parse(raw.toString());
-    broadcast({ type: "chat", data: msg });
+```javascript
+import { WebSocket, WebSocketServer } from "ws";
+
+export function startLab() {
+  const server = new WebSocketServer({
+    host: "127.0.0.1", port: 0, maxPayload: 1024, perMessageDeflate: false,
   });
-});
-
-function broadcast(obj) {
-  const text = JSON.stringify(obj);
-  wss.clients.forEach((c) => c.readyState === 1 && c.send(text));
+  server.on("connection", peer => {
+    peer.on("error", () => peer.terminate());
+    peer.on("message", (bytes, isBinary) => {
+      if (isBinary) return peer.close(1003, "text required");
+      let message;
+      try {
+        message = JSON.parse(bytes.toString("utf8"));
+      } catch {
+        return peer.close(1007, "invalid JSON");
+      }
+      if (message?.type !== "echo" || typeof message.text !== "string" ||
+          message.text.length === 0 || message.text.length > 80) {
+        return peer.close(1008, "invalid message");
+      }
+      if (peer.readyState !== WebSocket.OPEN) return;
+      if (peer.bufferedAmount > 4096) return peer.close(1013, "try again");
+      peer.send(JSON.stringify({ type: "echo", text: message.text }));
+    });
+  });
+  return server;
 }
 ```
-```python
-# Python сервер через websockets
-import asyncio, websockets
 
-async def handler(ws):
-    await ws.send("hello")
-    async for raw in ws:
-        await ws.send("echo: " + raw)
+```javascript
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { test } from "node:test";
+import { WebSocket } from "ws";
+import { startLab } from "./socket-lab.mjs";
 
-async def main():
-    async with websockets.serve(handler, "localhost", 8080):
-        await asyncio.Future()
+test("echo, reject, reconnect and close", { timeout: 5000 }, async () => {
+  const server = startLab();
+  const peers = [];
+  try {
+    await once(server, "listening");
+    const address = server.address();
+    const url = `ws://127.0.0.1:${address.port}`;
+    async function connect() {
+      const socket = new WebSocket(url);
+      peers.push(socket);
+      await once(socket, "open");
+      return socket;
+    }
+    async function echo(socket, text) {
+      const reply = once(socket, "message");
+      socket.send(JSON.stringify({ type: "echo", text }));
+      const [bytes] = await reply;
+      assert.deepEqual(JSON.parse(bytes.toString()), { type: "echo", text });
+    }
+    const first = await connect();
+    await echo(first, "hello");
+    const rejected = once(first, "close");
+    first.send(JSON.stringify({ type: "unknown", text: "hello" }));
+    assert.equal((await rejected)[0], 1008);
 
-asyncio.run(main())
-```
-```js
-// Клиент с реконнектом и backoff
-function connect(url) {
-  const ws = new WebSocket(url);
-  let delay = 500;
-  ws.onclose = () => setTimeout(() => connect(url), delay);
-  ws.onopen = () => { delay = 500; };
-  return ws;
-}
-```
-```js
-// Keepalive ping/pong
-const interval = setInterval(() => {
-  if (ws.readyState === 1) {
-    ws.ping();
-    if (!ws.isAlive) return ws.terminate();
-    ws.isAlive = false;
+    const second = await connect();
+    await echo(second, "again");
+    const finished = once(second, "close");
+    second.close(1000);
+    assert.equal((await finished)[0], 1000);
+  } finally {
+    for (const peer of peers) peer.terminate();
+    for (const peer of server.clients) peer.terminate();
+    await new Promise((resolve, reject) => server.close(
+      error => error ? reject(error) : resolve(),
+    ));
   }
-}, 30000);
+});
 ```
 
-## Пошаговое руководство
-1. Определите конверт сообщений и типы событий.
-2. Настройте сервер с обработкой соединений.
-3. Добавьте keepalive (ping/pong) и реконнект.
-4. Реализуйте broadcast и роутинг по комнатам/скоупам.
-5. Добавьте обработку backpressure для медленных клиентов.
-6. Auth на handshake (token/cookie).
-7. Масштабируйте через pub/sub backbone для multi-node.
-8. Мониторьте соединения, сообщения и ошибки.
+```bash
+node --test socket-lab.test.mjs
+```
+
+Корректное сообщение возвращается клиенту, неизвестный тип закрывается кодом 1008. Новое соединение работает и закрывается кодом 1000.
+
+## Пошаговый процесс
+1. Запишите формат входа или сообщения и ожидаемые результаты.
+2. Реализуйте минимальную маршрутизацию или цикл соединения, который можно проверить.
+3. Проверьте успех, отказ и завершение через настоящий тест.
+4. Добавляйте хранение, доступ и деплой только после определения их границ.
+5. Отдельно проверьте реальные условия, прежде чем заявлять пропускную способность, доступность или безопасность.
 
 ## Валидация
-1. Сообщения проходят в обе стороны
-2. Реконнект возобновляется без потерь
-3. Keepalive детектирует мёртвые соединения
-4. Медленные потребители не стопорят сервер
-5. Multi-node broadcast консистентен
+- Проверьте echo, ожидаемое закрытие по правилам и успешное новое соединение.
+- После теста клиентские соединения и сервер закрываются.
+- Фикстура не проверяет нагрузку, удалённые сбои и браузерную аутентификацию.
 
-## Устранение неполадок
-- Соединения падают: добавьте keepalive и проверьте таймауты прокси.
-- Проблемы порядка: sequence numbers или один писатель на топик.
-- Пределы масштаба: состояние в pub/sub и gateway.
+## Решение проблем
+- Процесс жив после теста: закройте клиентов до ожидания сервера.
+- [Документация ws](https://github.com/websockets/ws), [WebSocket в браузере](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket).

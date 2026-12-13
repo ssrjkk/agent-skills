@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>websockets — Agent Skills Library</title>
-  <meta name="description" content="Build real-time features with WebSockets: connection lifecycle, protocols, backpressure, scaling, and reconnection. Use for live updates and chat.">
+  <meta name="description" content="Build bounded WebSocket message handling with ws and verify echo, rejection, reconnect, and cleanup through a local real connection.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/websockets.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="websockets — Agent Skills Library">
-  <meta property="og:description" content="Build real-time features with WebSockets: connection lifecycle, protocols, backpressure, scaling, and reconnection. Use for live updates and chat.">
+  <meta property="og:description" content="Build bounded WebSocket message handling with ws and verify echo, rejection, reconnect, and cleanup through a local real connection.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/websockets.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="websockets — Agent Skills Library">
-  <meta name="twitter:description" content="Build real-time features with WebSockets: connection lifecycle, protocols, backpressure, scaling, and reconnection. Use for live updates and chat.">
+  <meta name="twitter:description" content="Build bounded WebSocket message handling with ws and verify echo, rejection, reconnect, and cleanup through a local real connection.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">websockets</span><span class="tag">realtime</span><span class="tag">socket.io</span><span class="tag">chat</span><span class="tag">live-updates</span><span class="tag">bidirectional</span>
         </div>
         <h1 class="skill-page-title">websockets</h1>
-        <p class="skill-page-desc">Build real-time features with WebSockets: connection lifecycle, protocols, backpressure, scaling, and reconnection. Use for live updates and chat.</p>
+        <p class="skill-page-desc">Build bounded WebSocket message handling with ws and verify echo, rejection, reconnect, and cleanup through a local real connection.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>136</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>150</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,237 +75,251 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>WebSockets</h1>
-<blockquote>Building real-time, bidirectional communication with WebSockets.</blockquote>
+<blockquote>Verify a complete local WebSocket connection lifecycle with a bounded echo protocol.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>npm i ws
-node server.js  # ws://localhost:8080</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use Node.js 22+ or a supported newer LTS and a new working directory. The lab only binds to loopback on an ephemeral port and does not accept deployment traffic.</p>
+<div class="codeblock"><pre class="code"><code>npm init -y
+npm install ws@8</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Live updates (chat, notifications, dashboards)</li>
-<li>Collaborative editing and presence</li>
-<li>Streaming data and progress</li>
-<li>Bidirectional client-server interactions</li>
+<li>Bidirectional updates that are not adequately served by periodic fetch or one-way SSE.</li>
+<li>Testing an explicit message protocol, connection rejection and reconnect behavior.</li>
+<li>Learning local lifecycle behavior before adding shared rooms or a broker.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Protocol Design</h3>
+<h3>Define the boundary</h3>
 <ul>
-<li>Define message envelopes with a type + payload</li>
-<li>Version the message protocol</li>
-<li>Use JSON or a binary format consistently</li>
-<li>Include correlation/request IDs</li>
+<li>Parse messages inside error handling. Validate a type and bounded payload before using fields.</li>
+<li>Limit total payload and pending bytes; set a clear close or drop policy.</li>
+<li>For browser traffic, check the intended Origin and authenticate separately. Origin is not authentication.</li>
 </ul>
-<h3>Connection Lifecycle</h3>
+<h3>Keep operational claims honest</h3>
 <ul>
-<li>Handle open, message, close, and error events</li>
-<li>Implement ping/pong keepalive</li>
-<li>Detect half-open connections</li>
-<li>Clean up resources on close</li>
-</ul>
-<h3>Backpressure &amp; Flow</h3>
-<ul>
-<li>Respect slow consumers; don&#x27;t buffer unbounded</li>
-<li>Use queues with limits and drop policies</li>
-<li>Batch high-frequency updates</li>
-<li>Pause/close on saturation</li>
-</ul>
-<h3>Scaling</h3>
-<ul>
-<li>Share state via pub/sub (Redis) across nodes</li>
-<li>Use sticky sessions or a gateway</li>
-<li>Reconnect with exponential backoff client-side</li>
-<li>Handle authentication at handshake</li>
+<li>For a real service use TLS, per-message authorization and an explicit heartbeat.</li>
+<li>Back off and add jitter after abnormal closure. An intentional close should not trigger an endless retry loop.</li>
+<li>Test backpressure and reconnect under actual load before declaring capacity.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>npm i ws
-# Python: pip install websockets
-# Node: socket.io for fallback/rooms</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The demo uses ws 8 and node:test. It is intentionally local and exercises the real WebSocket handshake without a browser, proxy or account.</p>
+<div class="codeblock"><pre class="code"><code>node --version
+npm ls ws</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>// Minimal WebSocket server (Node)
-import { WebSocketServer } from &quot;ws&quot;;
+<p>Save the application as <code>socket-lab.mjs</code> and the tests as <code>socket-lab.test.mjs</code> in the same new directory.</p>
+<div class="codeblock"><pre class="code"><code>import { WebSocket, WebSocketServer } from &quot;ws&quot;;
 
-const wss = new WebSocketServer({ port: 8080 });
-wss.on(&quot;connection&quot;, (ws) =&gt; {
-  ws.send(JSON.stringify({ type: &quot;hello&quot;, data: &quot;welcome&quot; }));
-  ws.on(&quot;message&quot;, (raw) =&gt; {
-    const msg = JSON.parse(raw.toString());
-    broadcast({ type: &quot;chat&quot;, data: msg });
+export function startLab() {
+  const server = new WebSocketServer({
+    host: &quot;127.0.0.1&quot;, port: 0, maxPayload: 1024, perMessageDeflate: false,
   });
-});
-
-function broadcast(obj) {
-  const text = JSON.stringify(obj);
-  wss.clients.forEach((c) =&gt; c.readyState === 1 &amp;&amp; c.send(text));
+  server.on(&quot;connection&quot;, peer =&gt; {
+    peer.on(&quot;error&quot;, () =&gt; peer.terminate());
+    peer.on(&quot;message&quot;, (bytes, isBinary) =&gt; {
+      if (isBinary) return peer.close(1003, &quot;text required&quot;);
+      let message;
+      try {
+        message = JSON.parse(bytes.toString(&quot;utf8&quot;));
+      } catch {
+        return peer.close(1007, &quot;invalid JSON&quot;);
+      }
+      if (message?.type !== &quot;echo&quot; || typeof message.text !== &quot;string&quot; ||
+          message.text.length === 0 || message.text.length &gt; 80) {
+        return peer.close(1008, &quot;invalid message&quot;);
+      }
+      if (peer.readyState !== WebSocket.OPEN) return;
+      if (peer.bufferedAmount &gt; 4096) return peer.close(1013, &quot;try again&quot;);
+      peer.send(JSON.stringify({ type: &quot;echo&quot;, text: message.text }));
+    });
+  });
+  return server;
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Python server with websockets
-import asyncio, websockets
+<div class="codeblock"><pre class="code"><code>import assert from &quot;node:assert/strict&quot;;
+import { once } from &quot;node:events&quot;;
+import { test } from &quot;node:test&quot;;
+import { WebSocket } from &quot;ws&quot;;
+import { startLab } from &quot;./socket-lab.mjs&quot;;
 
-async def handler(ws):
-    await ws.send(&quot;hello&quot;)
-    async for raw in ws:
-        await ws.send(&quot;echo: &quot; + raw)
+test(&quot;echo, reject, reconnect and close&quot;, { timeout: 5000 }, async () =&gt; {
+  const server = startLab();
+  const peers = [];
+  try {
+    await once(server, &quot;listening&quot;);
+    const address = server.address();
+    const url = `ws://127.0.0.1:${address.port}`;
+    async function connect() {
+      const socket = new WebSocket(url);
+      peers.push(socket);
+      await once(socket, &quot;open&quot;);
+      return socket;
+    }
+    async function echo(socket, text) {
+      const reply = once(socket, &quot;message&quot;);
+      socket.send(JSON.stringify({ type: &quot;echo&quot;, text }));
+      const [bytes] = await reply;
+      assert.deepEqual(JSON.parse(bytes.toString()), { type: &quot;echo&quot;, text });
+    }
+    const first = await connect();
+    await echo(first, &quot;hello&quot;);
+    const rejected = once(first, &quot;close&quot;);
+    first.send(JSON.stringify({ type: &quot;unknown&quot;, text: &quot;hello&quot; }));
+    assert.equal((await rejected)[0], 1008);
 
-async def main():
-    async with websockets.serve(handler, &quot;localhost&quot;, 8080):
-        await asyncio.Future()
-
-asyncio.run(main())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Client with reconnect + backoff
-function connect(url) {
-  const ws = new WebSocket(url);
-  let delay = 500;
-  ws.onclose = () =&gt; setTimeout(() =&gt; connect(url), delay);
-  ws.onopen = () =&gt; { delay = 500; };
-  return ws;
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Keepalive ping/pong
-const interval = setInterval(() =&gt; {
-  if (ws.readyState === 1) {
-    ws.ping();
-    if (!ws.isAlive) return ws.terminate();
-    ws.isAlive = false;
+    const second = await connect();
+    await echo(second, &quot;again&quot;);
+    const finished = once(second, &quot;close&quot;);
+    second.close(1000);
+    assert.equal((await finished)[0], 1000);
+  } finally {
+    for (const peer of peers) peer.terminate();
+    for (const peer of server.clients) peer.terminate();
+    await new Promise((resolve, reject) =&gt; server.close(
+      error =&gt; error ? reject(error) : resolve(),
+    ));
   }
-}, 30000);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>node --test socket-lab.test.mjs</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>A valid message is echoed; an unsupported message closes with 1008. A fresh connection still works and closes normally with 1000.</p>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Define the message envelope and event types.</li>
-<li>Set up the server with connection handling.</li>
-<li>Add keepalive (ping/pong) and reconnection.</li>
-<li>Implement broadcast and room/scope routing.</li>
-<li>Add backpressure handling for slow clients.</li>
-<li>Auth at the handshake (token/cookie).</li>
-<li>Scale with a pub/sub backbone for multi-node.</li>
-<li>Monitor connections, messages, and errors.</li>
+<li>Write the supported input or message format and expected outcomes.</li>
+<li>Implement the smallest routing or connection lifecycle that can be checked.</li>
+<li>Exercise acceptance, rejection and cleanup from the actual test harness.</li>
+<li>Add persistence, authentication or deployment behavior only when their boundaries are clear.</li>
+<li>Verify the real system separately before reporting throughput, uptime or security.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Messages round-trip bidirectionally</li>
-<li>Reconnection resumes without data loss</li>
-<li>Keepalive detects dead connections</li>
-<li>Slow consumers don&#x27;t stall the server</li>
-<li>Multi-node broadcast is consistent</li>
-</ol>
+<ul>
+<li>Verify the echo, expected policy close and a successful new connection.</li>
+<li>The harness closes peers and the server after the test.</li>
+<li>This fixture does not establish resilience to load, remote failures or browser authentication correctness.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Connections drop: add keepalive and check proxy timeouts.</li>
-<li>Order issues: use sequence numbers or a single writer per topic.</li>
-<li>Scale limits: move state to pub/sub and add a gateway.</li>
+<li>A live process after tests: close clients before waiting on the server.</li>
+<li><a href="https://github.com/websockets/ws" rel="noopener">ws documentation</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebSocket" rel="noopener">browser WebSocket API</a>.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>WebSockets (ВебСокеты)</h1>
-<blockquote>Двунаправленная связь в реальном времени через WebSockets.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>WebSockets</h1>
+<blockquote>Проверьте полный цикл локального WebSocket-соединения на ограниченном echo-протоколе.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>npm i ws
-node server.js  # ws://localhost:8080</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Возьмите Node.js 22+ или более новую поддерживаемую LTS и новый рабочий каталог. Лаборатория слушает только loopback на временном порту.</p>
+<div class="codeblock"><pre class="code"><code>npm init -y
+npm install ws@8</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Live-обновления (чат, уведомления, дашборды)</li>
-<li>Совместное редактирование и presence</li>
-<li>Стриминг данных и прогресс</li>
-<li>Двунаправленные взаимодействия клиент-сервер</li>
+<li>Двусторонние обновления, для которых не хватает опроса или одностороннего SSE.</li>
+<li>Проверка протокола, отказа по сообщению и нового подключения.</li>
+<li>Изучение локального цикла до комнат и брокеров.</li>
 </ul>
 <h2>Лучшие практики</h2>
-<h3>Дизайн протокола</h3>
+<h3>Явная граница</h3>
 <ul>
-<li>Конверты сообщений: type + payload</li>
-<li>Версионируйте протокол сообщений</li>
-<li>Консистентный JSON или бинарный формат</li>
-<li>Correlation/request ID</li>
+<li>Разбирайте сообщения с обработкой ошибок. Проверяйте тип и ограниченный размер до чтения полей.</li>
+<li>Ограничивайте объём сообщения и накопленные байты; задайте правило закрытия или сброса.</li>
+<li>Для браузера проверяйте ожидаемый Origin, а аутентификацию выполняйте отдельно. Origin не заменяет её.</li>
 </ul>
-<h3>Жизненный цикл соединения</h3>
+<h3>Проверяемые эксплуатационные требования</h3>
 <ul>
-<li>Обрабатывайте open, message, close, error</li>
-<li>Keepalive через ping/pong</li>
-<li>Детектируйте half-open соединения</li>
-<li>Чистите ресурсы при закрытии</li>
-</ul>
-<h3>Backpressure и поток</h3>
-<ul>
-<li>Уважайте медленных потребителей; без бесконечных буферов</li>
-<li>Очереди с лимитами и политикой дропа</li>
-<li>Батчите частые обновления</li>
-<li>Пауза/закрытие при насыщении</li>
-</ul>
-<h3>Масштабирование</h3>
-<ul>
-<li>Общее состояние через pub/sub (Redis) между нодами</li>
-<li>Sticky sessions или gateway</li>
-<li>Реconnect с экспоненциальным backoff на клиенте</li>
-<li>Auth на этапе handshake</li>
+<li>Для реальной службы нужны TLS, проверка прав на сообщения и heartbeat.</li>
+<li>После неожиданного закрытия добавьте нарастающую задержку и разброс. Штатное закрытие не должно запускать бесконечный reconnect.</li>
+<li>До заявлений о мощности проверьте backpressure и повторы при реальной нагрузке.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>npm i ws
-# Python: pip install websockets
-# Node: socket.io для fallback/rooms</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>В примере ws 8 и node:test. Он намеренно локальный и проходит реальное рукопожатие WebSocket без браузера, прокси и аккаунта.</p>
+<div class="codeblock"><pre class="code"><code>node --version
+npm ls ws</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>// Минимальный WebSocket сервер (Node)
-import { WebSocketServer } from &quot;ws&quot;;
+<p>Сохраните приложение как <code>socket-lab.mjs</code>, тесты как <code>socket-lab.test.mjs</code> в одном новом каталоге.</p>
+<div class="codeblock"><pre class="code"><code>import { WebSocket, WebSocketServer } from &quot;ws&quot;;
 
-const wss = new WebSocketServer({ port: 8080 });
-wss.on(&quot;connection&quot;, (ws) =&gt; {
-  ws.send(JSON.stringify({ type: &quot;hello&quot;, data: &quot;welcome&quot; }));
-  ws.on(&quot;message&quot;, (raw) =&gt; {
-    const msg = JSON.parse(raw.toString());
-    broadcast({ type: &quot;chat&quot;, data: msg });
+export function startLab() {
+  const server = new WebSocketServer({
+    host: &quot;127.0.0.1&quot;, port: 0, maxPayload: 1024, perMessageDeflate: false,
   });
-});
-
-function broadcast(obj) {
-  const text = JSON.stringify(obj);
-  wss.clients.forEach((c) =&gt; c.readyState === 1 &amp;&amp; c.send(text));
+  server.on(&quot;connection&quot;, peer =&gt; {
+    peer.on(&quot;error&quot;, () =&gt; peer.terminate());
+    peer.on(&quot;message&quot;, (bytes, isBinary) =&gt; {
+      if (isBinary) return peer.close(1003, &quot;text required&quot;);
+      let message;
+      try {
+        message = JSON.parse(bytes.toString(&quot;utf8&quot;));
+      } catch {
+        return peer.close(1007, &quot;invalid JSON&quot;);
+      }
+      if (message?.type !== &quot;echo&quot; || typeof message.text !== &quot;string&quot; ||
+          message.text.length === 0 || message.text.length &gt; 80) {
+        return peer.close(1008, &quot;invalid message&quot;);
+      }
+      if (peer.readyState !== WebSocket.OPEN) return;
+      if (peer.bufferedAmount &gt; 4096) return peer.close(1013, &quot;try again&quot;);
+      peer.send(JSON.stringify({ type: &quot;echo&quot;, text: message.text }));
+    });
+  });
+  return server;
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Python сервер через websockets
-import asyncio, websockets
+<div class="codeblock"><pre class="code"><code>import assert from &quot;node:assert/strict&quot;;
+import { once } from &quot;node:events&quot;;
+import { test } from &quot;node:test&quot;;
+import { WebSocket } from &quot;ws&quot;;
+import { startLab } from &quot;./socket-lab.mjs&quot;;
 
-async def handler(ws):
-    await ws.send(&quot;hello&quot;)
-    async for raw in ws:
-        await ws.send(&quot;echo: &quot; + raw)
+test(&quot;echo, reject, reconnect and close&quot;, { timeout: 5000 }, async () =&gt; {
+  const server = startLab();
+  const peers = [];
+  try {
+    await once(server, &quot;listening&quot;);
+    const address = server.address();
+    const url = `ws://127.0.0.1:${address.port}`;
+    async function connect() {
+      const socket = new WebSocket(url);
+      peers.push(socket);
+      await once(socket, &quot;open&quot;);
+      return socket;
+    }
+    async function echo(socket, text) {
+      const reply = once(socket, &quot;message&quot;);
+      socket.send(JSON.stringify({ type: &quot;echo&quot;, text }));
+      const [bytes] = await reply;
+      assert.deepEqual(JSON.parse(bytes.toString()), { type: &quot;echo&quot;, text });
+    }
+    const first = await connect();
+    await echo(first, &quot;hello&quot;);
+    const rejected = once(first, &quot;close&quot;);
+    first.send(JSON.stringify({ type: &quot;unknown&quot;, text: &quot;hello&quot; }));
+    assert.equal((await rejected)[0], 1008);
 
-async def main():
-    async with websockets.serve(handler, &quot;localhost&quot;, 8080):
-        await asyncio.Future()
-
-asyncio.run(main())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Клиент с реконнектом и backoff
-function connect(url) {
-  const ws = new WebSocket(url);
-  let delay = 500;
-  ws.onclose = () =&gt; setTimeout(() =&gt; connect(url), delay);
-  ws.onopen = () =&gt; { delay = 500; };
-  return ws;
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Keepalive ping/pong
-const interval = setInterval(() =&gt; {
-  if (ws.readyState === 1) {
-    ws.ping();
-    if (!ws.isAlive) return ws.terminate();
-    ws.isAlive = false;
+    const second = await connect();
+    await echo(second, &quot;again&quot;);
+    const finished = once(second, &quot;close&quot;);
+    second.close(1000);
+    assert.equal((await finished)[0], 1000);
+  } finally {
+    for (const peer of peers) peer.terminate();
+    for (const peer of server.clients) peer.terminate();
+    await new Promise((resolve, reject) =&gt; server.close(
+      error =&gt; error ? reject(error) : resolve(),
+    ));
   }
-}, 30000);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>node --test socket-lab.test.mjs</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Корректное сообщение возвращается клиенту, неизвестный тип закрывается кодом 1008. Новое соединение работает и закрывается кодом 1000.</p>
+<h2>Пошаговый процесс</h2>
 <ol>
-<li>Определите конверт сообщений и типы событий.</li>
-<li>Настройте сервер с обработкой соединений.</li>
-<li>Добавьте keepalive (ping/pong) и реконнект.</li>
-<li>Реализуйте broadcast и роутинг по комнатам/скоупам.</li>
-<li>Добавьте обработку backpressure для медленных клиентов.</li>
-<li>Auth на handshake (token/cookie).</li>
-<li>Масштабируйте через pub/sub backbone для multi-node.</li>
-<li>Мониторьте соединения, сообщения и ошибки.</li>
+<li>Запишите формат входа или сообщения и ожидаемые результаты.</li>
+<li>Реализуйте минимальную маршрутизацию или цикл соединения, который можно проверить.</li>
+<li>Проверьте успех, отказ и завершение через настоящий тест.</li>
+<li>Добавляйте хранение, доступ и деплой только после определения их границ.</li>
+<li>Отдельно проверьте реальные условия, прежде чем заявлять пропускную способность, доступность или безопасность.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li>Сообщения проходят в обе стороны</li>
-<li>Реконнект возобновляется без потерь</li>
-<li>Keepalive детектирует мёртвые соединения</li>
-<li>Медленные потребители не стопорят сервер</li>
-<li>Multi-node broadcast консистентен</li>
-</ol>
-<h2>Устранение неполадок</h2>
 <ul>
-<li>Соединения падают: добавьте keepalive и проверьте таймауты прокси.</li>
-<li>Проблемы порядка: sequence numbers или один писатель на топик.</li>
-<li>Пределы масштаба: состояние в pub/sub и gateway.</li>
+<li>Проверьте echo, ожидаемое закрытие по правилам и успешное новое соединение.</li>
+<li>После теста клиентские соединения и сервер закрываются.</li>
+<li>Фикстура не проверяет нагрузку, удалённые сбои и браузерную аутентификацию.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Процесс жив после теста: закройте клиентов до ожидания сервера.</li>
+<li><a href="https://github.com/websockets/ws" rel="noopener">Документация ws</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebSocket" rel="noopener">WebSocket в браузере</a>.</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="spring-boot.html">← spring-boot</a></div>
     </article>

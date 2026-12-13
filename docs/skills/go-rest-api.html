@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>go-rest-api — Agent Skills Library</title>
-  <meta name="description" content="Build production REST APIs in Go with the standard library or Gin, including routing, middleware, JSON handling, and testing. Use for performant backends.">
+  <meta name="description" content="Build and test Go net/http JSON endpoints with method routing, bounded input, and deterministic HTTP contract tests.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/go-rest-api.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="go-rest-api — Agent Skills Library">
-  <meta property="og:description" content="Build production REST APIs in Go with the standard library or Gin, including routing, middleware, JSON handling, and testing. Use for performant backends.">
+  <meta property="og:description" content="Build and test Go net/http JSON endpoints with method routing, bounded input, and deterministic HTTP contract tests.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/go-rest-api.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="go-rest-api — Agent Skills Library">
-  <meta name="twitter:description" content="Build production REST APIs in Go with the standard library or Gin, including routing, middleware, JSON handling, and testing. Use for performant backends.">
+  <meta name="twitter:description" content="Build and test Go net/http JSON endpoints with method routing, bounded input, and deterministic HTTP contract tests.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">go</span><span class="tag">golang</span><span class="tag">rest</span><span class="tag">api</span><span class="tag">http</span><span class="tag">backend</span><span class="tag">server</span>
         </div>
         <h1 class="skill-page-title">go-rest-api</h1>
-        <p class="skill-page-desc">Build production REST APIs in Go with the standard library or Gin, including routing, middleware, JSON handling, and testing. Use for performant backends.</p>
+        <p class="skill-page-desc">Build and test Go net/http JSON endpoints with method routing, bounded input, and deterministic HTTP contract tests.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>136</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>185</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,237 +75,323 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Go REST API</h1>
-<blockquote>Building fast, concurrent REST APIs in Go.</blockquote>
+<blockquote>Build a strict JSON endpoint and verify it with Go&#x27;s standard library.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>go mod init example.com/myapi
-go run .  # http://localhost:8080</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use a fresh local directory and a supported Go release; the method pattern requires Go 1.22 or newer. No router dependency is needed.</p>
+<div class="codeblock"><pre class="code"><code>go mod init example.com/quote-lab</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>High-concurrency services and backends</li>
-<li>Microservices needing small, static binaries</li>
-<li>Teams wanting simple concurrency primitives</li>
-<li>CLIs and tools that double as libraries</li>
+<li>Small JSON services and contract tests with no external database.</li>
+<li>Comparing real status codes, media-type checks and input boundaries.</li>
+<li>Entering through a local HTTP server after the handler tests pass.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Structure</h3>
+<h3>Define the boundary</h3>
 <ul>
-<li>Organize by feature: <code>cmd/</code>, <code>internal/</code>, <code>pkg/</code></li>
-<li>Keep handlers thin; move logic to services</li>
-<li>Use <code>net/http</code> with Go 1.22+ route patterns or a router</li>
-<li>Define request/response types explicitly</li>
+<li>Check Content-Type and bound the body before decoding. Require one JSON value and reject unexpected fields.</li>
+<li>Use integer cents; distinguish type errors from size limits and unsupported media.</li>
+<li>The standard JSON decoder accepts duplicate object keys; if your contract forbids them, enforce that explicitly.</li>
 </ul>
-<h3>Concurrency</h3>
+<h3>Keep operational claims honest</h3>
 <ul>
-<li>Use goroutines for independent work; channel for coordination</li>
-<li>Use <code>context.Context</code> for cancellation and deadlines</li>
-<li>Bound concurrency with semaphores or worker pools</li>
-<li>Protect shared state with <code>sync.Mutex</code> or atomics</li>
-</ul>
-<h3>Errors &amp; Logging</h3>
-<ul>
-<li>Wrap errors with <code>fmt.Errorf(&quot;%w&quot;, err)</code> and <code>errors.Is</code></li>
-<li>Log structured with <code>slog</code>; include request ID</li>
-<li>Return proper HTTP status codes and JSON errors</li>
+<li>Use request context for work that should stop when the request is cancelled.</li>
+<li>Set explicit timeouts and avoid logging request bodies or secrets.</li>
+<li>The example binds loopback only. A real deployment needs separate access and proxy configuration.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>go mod init example.com/myapi
-go get github.com/gin-gonic/gin   # optional router</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Only the Go standard library. The tests use httptest, without a listening socket. The optional server runs locally.</p>
+<div class="codeblock"><pre class="code"><code>go version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
+<p>Save the application as <code>main.go</code> and the tests as <code>main_test.go</code> in the same new directory.</p>
 <div class="codeblock"><pre class="code"><code>package main
 
 import (
-	&quot;fmt&quot;
+	&quot;encoding/json&quot;
+	&quot;errors&quot;
+	&quot;io&quot;
+	&quot;log&quot;
+	&quot;mime&quot;
 	&quot;net/http&quot;
+	&quot;time&quot;
 )
 
-func main() {
-	mux := http.NewServeMux()
-	mux.HandleFunc(&quot;GET /health&quot;, healthHandler)
-	mux.HandleFunc(&quot;POST /items&quot;, createItem)
-	http.ListenAndServe(&quot;:8080&quot;, logMiddleware(mux))
-}
-
-func healthHandler(w http.ResponseWriter, r *http.Request) {
+func respond(w http.ResponseWriter, status int, payload any) {
 	w.Header().Set(&quot;Content-Type&quot;, &quot;application/json&quot;)
-	fmt.Fprint(w, `{&quot;status&quot;:&quot;ok&quot;}`)
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Gin-style handler with JSON binding
-package main
-
-import &quot;github.com/gin-gonic/gin&quot;
-
-type Item struct {
-	Name  string `json:&quot;name&quot; binding:&quot;required&quot;`
-	Price float64 `json:&quot;price&quot; binding:&quot;required&quot;`
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(payload)
 }
 
-func createItem(c *gin.Context) {
-	var item Item
-	if err := c.ShouldBindJSON(&amp;item); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{&quot;error&quot;: err.Error()})
+func quote(w http.ResponseWriter, r *http.Request) {
+	mediaType, _, err := mime.ParseMediaType(r.Header.Get(&quot;Content-Type&quot;))
+	if err != nil || mediaType != &quot;application/json&quot; {
+		respond(w, 415, map[string]string{&quot;error&quot;: &quot;expected_json&quot;})
 		return
 	}
-	c.JSON(http.StatusCreated, gin.H{&quot;ok&quot;: true, &quot;item&quot;: item})
+	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024))
+	decoder.DisallowUnknownFields()
+	var input struct {
+		Quantity int `json:&quot;quantity&quot;`
+	}
+	first := decoder.Decode(&amp;input)
+	var extra any
+	var tail error
+	if first == nil {
+		tail = decoder.Decode(&amp;extra)
+	}
+	var tooLarge *http.MaxBytesError
+	switch {
+	case errors.As(first, &amp;tooLarge) || errors.As(tail, &amp;tooLarge):
+		respond(w, 413, map[string]string{&quot;error&quot;: &quot;body_too_large&quot;})
+	case first != nil || !errors.Is(tail, io.EOF) || input.Quantity &lt; 1 || input.Quantity &gt; 10:
+		respond(w, 400, map[string]string{&quot;error&quot;: &quot;invalid_quote&quot;})
+	default:
+		respond(w, 200, map[string]int{&quot;quantity&quot;: input.Quantity, &quot;total_cents&quot;: input.Quantity * 200})
+	}
+}
+
+func routes() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc(&quot;POST /api/quote&quot;, quote)
+	return mux
+}
+
+func main() {
+	server := &amp;http.Server{
+		Addr: &quot;127.0.0.1:8080&quot;, Handler: routes(),
+		ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 5 * time.Second,
+		WriteTimeout: 5 * time.Second, IdleTimeout: 15 * time.Second,
+	}
+	log.Fatal(server.ListenAndServe())
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Context-aware handler with timeout
-func slowHandler(ctx context.Context) func(http.ResponseWriter, *http.Request) {
-	return func(w http.ResponseWriter, r *http.Request) {
-		select {
-		case &lt;-time.After(2 * time.Second):
-			fmt.Fprint(w, &quot;done&quot;)
-		case &lt;-ctx.Done():
-			w.WriteHeader(http.StatusGatewayTimeout)
-		}
+<div class="codeblock"><pre class="code"><code>package main
+
+import (
+	&quot;encoding/json&quot;
+	&quot;net/http/httptest&quot;
+	&quot;strings&quot;
+	&quot;testing&quot;
+)
+
+func TestQuote(t *testing.T) {
+	tests := []struct {
+		name, method, path, media, body string
+		status                          int
+	}{
+		{&quot;lower&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;application/json&quot;, `{&quot;quantity&quot;:1}`, 200},
+		{&quot;upper&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;application/json&quot;, `{&quot;quantity&quot;:10}`, 200},
+		{&quot;missing&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;application/json&quot;, `{}`, 400},
+		{&quot;unknown&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;application/json&quot;, `{&quot;quantity&quot;:2,&quot;other&quot;:1}`, 400},
+		{&quot;fraction&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;application/json&quot;, `{&quot;quantity&quot;:2.5}`, 400},
+		{&quot;range&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;application/json&quot;, `{&quot;quantity&quot;:11}`, 400},
+		{&quot;trailing value&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;application/json&quot;, `{&quot;quantity&quot;:2} {}`, 400},
+		{&quot;size&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;application/json&quot;, strings.Repeat(&quot; &quot;, 1200), 413},
+		{&quot;media&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;text/plain&quot;, `{&quot;quantity&quot;:2}`, 415},
+		{&quot;method&quot;, &quot;GET&quot;, &quot;/api/quote&quot;, &quot;&quot;, &quot;&quot;, 405},
+		{&quot;route&quot;, &quot;POST&quot;, &quot;/missing&quot;, &quot;&quot;, &quot;&quot;, 404},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
+			req.Header.Set(&quot;Content-Type&quot;, tt.media)
+			out := httptest.NewRecorder()
+			routes().ServeHTTP(out, req)
+			if out.Code != tt.status {
+				t.Fatalf(&quot;status: got %d, want %d&quot;, out.Code, tt.status)
+			}
+			if tt.status == 200 {
+				var got map[string]int
+				want := 1
+				if tt.name == &quot;upper&quot; {
+					want = 10
+				}
+				if err := json.Unmarshal(out.Body.Bytes(), &amp;got); err != nil ||
+					len(got) != 2 || got[&quot;quantity&quot;] != want || got[&quot;total_cents&quot;] != want*200 {
+					t.Fatalf(&quot;unexpected JSON: %s&quot;, out.Body.String())
+				}
+			}
+		})
 	}
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Middleware pattern
-func logMiddleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		slog.Info(&quot;request&quot;, &quot;method&quot;, r.Method, &quot;path&quot;, r.URL.Path)
-		next.ServeHTTP(w, r)
-	})
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>go test -v ./...</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Valid requests produce 200 with integer cents. Rejection covers 400, 405, 404, 413 and 415. After the tests, go run . starts the optional local server.</p>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Initialize the module and pick a routing approach (stdlib patterns or Gin).</li>
-<li>Sketch the API contract: routes, methods, request/response JSON.</li>
-<li>Define explicit request/response structs with <code>json</code> tags.</li>
-<li>Implement handlers; keep them thin and delegate to services.</li>
-<li>Add middleware for logging, recovery, CORS, and auth.</li>
-<li>Use <code>context.Context</code> everywhere; set server timeouts.</li>
-<li>Write table-driven tests with <code>httptest</code>.</li>
-<li>Add linters (golangci-lint), staticcheck, and <code>go vet</code> to CI.</li>
+<li>Write the supported input or message format and expected outcomes.</li>
+<li>Implement the smallest routing or connection lifecycle that can be checked.</li>
+<li>Exercise acceptance, rejection and cleanup from the actual test harness.</li>
+<li>Add persistence, authentication or deployment behavior only when their boundaries are clear.</li>
+<li>Verify the real system separately before reporting throughput, uptime or security.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li><code>go build ./...</code> succeeds</li>
-<li><code>go test ./...</code> passes</li>
-<li><code>go vet ./...</code> clean</li>
-<li>Endpoints return correct status codes and JSON shape</li>
-<li><code>go test -race ./...</code> shows no data races</li>
-</ol>
+<ul>
+<li>Check both quantity boundaries and JSON values.</li>
+<li>Check the rejected shape, size, media type, route and method.</li>
+<li>No storage, latency or production-readiness claim is made.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Data races: guard shared state with mutexes or use channels.</li>
-<li>Context canceled: honor <code>ctx.Done()</code> in long operations.</li>
-<li>High latency: add timeouts on the server and on outbound clients.</li>
+<li>If go version identifies a different executable, install Go from the official site.</li>
+<li><a href="https://go.dev/blog/routing-enhancements" rel="noopener">Go routing</a> and <a href="https://pkg.go.dev/net/http/httptest" rel="noopener">httptest</a>.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Go REST API (Go РЕСТ-АПИ)</h1>
-<blockquote>Создание быстрых конкурентных REST API на Go.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Go REST API</h1>
+<blockquote>Соберите строгий JSON-эндпоинт и проверьте его стандартной библиотекой Go.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>go mod init example.com/myapi
-go run .  # http://localhost:8080</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Возьмите новый локальный каталог и поддерживаемую версию Go: шаблон пути с HTTP-методом требует Go 1.22+. Внешний роутер не нужен.</p>
+<div class="codeblock"><pre class="code"><code>go mod init example.com/quote-lab</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Сервисы и бэкенды с высокой конкурентностью</li>
-<li>Микросервисы, которым нужны маленькие статичные бинарники</li>
-<li>Команды, которым нужны простые примитивы конкурентности</li>
-<li>CLI и инструменты, которые также являются библиотеками</li>
+<li>Небольшие JSON-сервисы и контрактные тесты без внешней базы.</li>
+<li>Проверка реальных кодов, media type и границ входа.</li>
+<li>Локальный HTTP-сервер после проверки обработчиков.</li>
 </ul>
 <h2>Лучшие практики</h2>
-<h3>Структура</h3>
+<h3>Явная граница</h3>
 <ul>
-<li>Организуйте по фичам: <code>cmd/</code>, <code>internal/</code>, <code>pkg/</code></li>
-<li>Держите обработчики тонкими; логику выносите в сервисы</li>
-<li>Используйте <code>net/http</code> с паттернами маршрутов Go 1.22+ или роутер</li>
-<li>Определяйте типы запросов/ответов явно</li>
+<li>Проверьте Content-Type и ограничьте тело перед разбором. Принимайте одно JSON-значение, отклоняйте неизвестные поля.</li>
+<li>Используйте целые копейки; отделяйте ошибку типа от лимита размера и формата.</li>
+<li>Стандартный JSON-декодер принимает повторяющиеся ключи. Если договором они запрещены, нужна отдельная проверка.</li>
 </ul>
-<h3>Конкурентность</h3>
+<h3>Проверяемые эксплуатационные требования</h3>
 <ul>
-<li>Используйте goroutine для независимой работы; каналы — для координации</li>
-<li>Применяйте <code>context.Context</code> для отмены и дедлайнов</li>
-<li>Ограничивайте конкурентность семафорами или worker pools</li>
-<li>Защищайте общее состояние через <code>sync.Mutex</code> или атомики</li>
-</ul>
-<h3>Ошибки и логирование</h3>
-<ul>
-<li>Оборачивайте ошибки через <code>fmt.Errorf(&quot;%w&quot;, err)</code> и <code>errors.Is</code></li>
-<li>Логируйте структурно через <code>slog</code>; включайте request ID</li>
-<li>Возвращайте корректные HTTP статус-коды и JSON-ошибки</li>
+<li>Для отменяемой работы используйте контекст запроса.</li>
+<li>Задавайте таймауты и не записывайте тела запросов или секреты в лог.</li>
+<li>Пример слушает только loopback; для продакшена отдельно настройте доступ и прокси.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>go mod init example.com/myapi
-go get github.com/gin-gonic/gin   # опциональный роутер</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Только стандартная библиотека Go. httptest проверяет обработчик без сетевого слушателя. Дополнительный сервер работает локально.</p>
+<div class="codeblock"><pre class="code"><code>go version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
+<p>Сохраните приложение как <code>main.go</code>, тесты как <code>main_test.go</code> в одном новом каталоге.</p>
 <div class="codeblock"><pre class="code"><code>package main
 
 import (
-	&quot;fmt&quot;
+	&quot;encoding/json&quot;
+	&quot;errors&quot;
+	&quot;io&quot;
+	&quot;log&quot;
+	&quot;mime&quot;
 	&quot;net/http&quot;
+	&quot;time&quot;
 )
 
-func main() {
-	mux := http.NewServeMux()
-	mux.HandleFunc(&quot;GET /health&quot;, healthHandler)
-	mux.HandleFunc(&quot;POST /items&quot;, createItem)
-	http.ListenAndServe(&quot;:8080&quot;, logMiddleware(mux))
-}
-
-func healthHandler(w http.ResponseWriter, r *http.Request) {
+func respond(w http.ResponseWriter, status int, payload any) {
 	w.Header().Set(&quot;Content-Type&quot;, &quot;application/json&quot;)
-	fmt.Fprint(w, `{&quot;status&quot;:&quot;ok&quot;}`)
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Gin-обработчик с JSON binding
-package main
-
-import &quot;github.com/gin-gonic/gin&quot;
-
-type Item struct {
-	Name  string `json:&quot;name&quot; binding:&quot;required&quot;`
-	Price float64 `json:&quot;price&quot; binding:&quot;required&quot;`
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(payload)
 }
 
-func createItem(c *gin.Context) {
-	var item Item
-	if err := c.ShouldBindJSON(&amp;item); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{&quot;error&quot;: err.Error()})
+func quote(w http.ResponseWriter, r *http.Request) {
+	mediaType, _, err := mime.ParseMediaType(r.Header.Get(&quot;Content-Type&quot;))
+	if err != nil || mediaType != &quot;application/json&quot; {
+		respond(w, 415, map[string]string{&quot;error&quot;: &quot;expected_json&quot;})
 		return
 	}
-	c.JSON(http.StatusCreated, gin.H{&quot;ok&quot;: true, &quot;item&quot;: item})
+	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024))
+	decoder.DisallowUnknownFields()
+	var input struct {
+		Quantity int `json:&quot;quantity&quot;`
+	}
+	first := decoder.Decode(&amp;input)
+	var extra any
+	var tail error
+	if first == nil {
+		tail = decoder.Decode(&amp;extra)
+	}
+	var tooLarge *http.MaxBytesError
+	switch {
+	case errors.As(first, &amp;tooLarge) || errors.As(tail, &amp;tooLarge):
+		respond(w, 413, map[string]string{&quot;error&quot;: &quot;body_too_large&quot;})
+	case first != nil || !errors.Is(tail, io.EOF) || input.Quantity &lt; 1 || input.Quantity &gt; 10:
+		respond(w, 400, map[string]string{&quot;error&quot;: &quot;invalid_quote&quot;})
+	default:
+		respond(w, 200, map[string]int{&quot;quantity&quot;: input.Quantity, &quot;total_cents&quot;: input.Quantity * 200})
+	}
+}
+
+func routes() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc(&quot;POST /api/quote&quot;, quote)
+	return mux
+}
+
+func main() {
+	server := &amp;http.Server{
+		Addr: &quot;127.0.0.1:8080&quot;, Handler: routes(),
+		ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 5 * time.Second,
+		WriteTimeout: 5 * time.Second, IdleTimeout: 15 * time.Second,
+	}
+	log.Fatal(server.ListenAndServe())
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Обработчик с контекстом и таймаутом
-func slowHandler(ctx context.Context) func(http.ResponseWriter, *http.Request) {
-	return func(w http.ResponseWriter, r *http.Request) {
-		select {
-		case &lt;-time.After(2 * time.Second):
-			fmt.Fprint(w, &quot;done&quot;)
-		case &lt;-ctx.Done():
-			w.WriteHeader(http.StatusGatewayTimeout)
-		}
+<div class="codeblock"><pre class="code"><code>package main
+
+import (
+	&quot;encoding/json&quot;
+	&quot;net/http/httptest&quot;
+	&quot;strings&quot;
+	&quot;testing&quot;
+)
+
+func TestQuote(t *testing.T) {
+	tests := []struct {
+		name, method, path, media, body string
+		status                          int
+	}{
+		{&quot;lower&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;application/json&quot;, `{&quot;quantity&quot;:1}`, 200},
+		{&quot;upper&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;application/json&quot;, `{&quot;quantity&quot;:10}`, 200},
+		{&quot;missing&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;application/json&quot;, `{}`, 400},
+		{&quot;unknown&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;application/json&quot;, `{&quot;quantity&quot;:2,&quot;other&quot;:1}`, 400},
+		{&quot;fraction&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;application/json&quot;, `{&quot;quantity&quot;:2.5}`, 400},
+		{&quot;range&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;application/json&quot;, `{&quot;quantity&quot;:11}`, 400},
+		{&quot;trailing value&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;application/json&quot;, `{&quot;quantity&quot;:2} {}`, 400},
+		{&quot;size&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;application/json&quot;, strings.Repeat(&quot; &quot;, 1200), 413},
+		{&quot;media&quot;, &quot;POST&quot;, &quot;/api/quote&quot;, &quot;text/plain&quot;, `{&quot;quantity&quot;:2}`, 415},
+		{&quot;method&quot;, &quot;GET&quot;, &quot;/api/quote&quot;, &quot;&quot;, &quot;&quot;, 405},
+		{&quot;route&quot;, &quot;POST&quot;, &quot;/missing&quot;, &quot;&quot;, &quot;&quot;, 404},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
+			req.Header.Set(&quot;Content-Type&quot;, tt.media)
+			out := httptest.NewRecorder()
+			routes().ServeHTTP(out, req)
+			if out.Code != tt.status {
+				t.Fatalf(&quot;status: got %d, want %d&quot;, out.Code, tt.status)
+			}
+			if tt.status == 200 {
+				var got map[string]int
+				want := 1
+				if tt.name == &quot;upper&quot; {
+					want = 10
+				}
+				if err := json.Unmarshal(out.Body.Bytes(), &amp;got); err != nil ||
+					len(got) != 2 || got[&quot;quantity&quot;] != want || got[&quot;total_cents&quot;] != want*200 {
+					t.Fatalf(&quot;unexpected JSON: %s&quot;, out.Body.String())
+				}
+			}
+		})
 	}
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Паттерн middleware
-func logMiddleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		slog.Info(&quot;request&quot;, &quot;method&quot;, r.Method, &quot;path&quot;, r.URL.Path)
-		next.ServeHTTP(w, r)
-	})
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+<div class="codeblock"><pre class="code"><code>go test -v ./...</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Корректный запрос даёт 200 и сумму в копейках. Проверяются отказы 400, 405, 404, 413 и 415. После тестов go run . запускает необязательный локальный сервер.</p>
+<h2>Пошаговый процесс</h2>
 <ol>
-<li>Инициализируйте модуль и выберите подход к маршрутизации (stdlib паттерны или Gin).</li>
-<li>Набросайте контракт API: маршруты, методы, JSON запросов/ответов.</li>
-<li>Определите явные structs запросов/ответов с <code>json</code> тегами.</li>
-<li>Реализуйте обработчики; держите их тонкими и делегируйте в сервисы.</li>
-<li>Добавьте middleware для логирования, recovery, CORS и auth.</li>
-<li>Используйте <code>context.Context</code> везде; задайте таймауты сервера.</li>
-<li>Пишите table-driven тесты с <code>httptest</code>.</li>
-<li>Добавьте линтеры (golangci-lint), staticcheck и <code>go vet</code> в CI.</li>
+<li>Запишите формат входа или сообщения и ожидаемые результаты.</li>
+<li>Реализуйте минимальную маршрутизацию или цикл соединения, который можно проверить.</li>
+<li>Проверьте успех, отказ и завершение через настоящий тест.</li>
+<li>Добавляйте хранение, доступ и деплой только после определения их границ.</li>
+<li>Отдельно проверьте реальные условия, прежде чем заявлять пропускную способность, доступность или безопасность.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li><code>go build ./...</code> проходит</li>
-<li><code>go test ./...</code> проходит</li>
-<li><code>go vet ./...</code> чисто</li>
-<li>Эндпоинты возвращают корректные статус-коды и JSON-форму</li>
-<li><code>go test -race ./...</code> не показывает гонок данных</li>
-</ol>
-<h2>Устранение неполадок</h2>
 <ul>
-<li>Гонки данных: защищайте общее состояние мьютексами или используйте каналы.</li>
-<li>Context canceled: учитывайте <code>ctx.Done()</code> в длинных операциях.</li>
-<li>Высокая задержка: добавляйте таймауты на сервере и исходящих клиентах.</li>
+<li>Проверьте обе границы количества и значения JSON.</li>
+<li>Проверьте отказ по форме, объёму, формату, маршруту и методу.</li>
+<li>Проверка ничего не говорит о хранении, задержке и готовности продакшена.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Если go version запускает не тот инструмент, установите Go с официального сайта.</li>
+<li><a href="https://go.dev/blog/routing-enhancements" rel="noopener">Маршрутизация Go</a>, <a href="https://pkg.go.dev/net/http/httptest" rel="noopener">httptest</a>.</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="fastapi.html">← fastapi</a><a class="page-nav-link" href="graphql.html">graphql →</a></div>
     </article>
