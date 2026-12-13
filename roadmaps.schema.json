@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://ssrjkk.github.io/agent-skills/roadmaps.schema.json",
   "title": "IT Roadmap Track",
-  "description": "One IT roadmap track. Live tracks include a complete Russian mirror and reading, practice and evidence at every stage.",
+  "description": "An IT roadmap named by a project, with a complete Russian mirror and bilingual practical checkpoints for every live stage.",
   "type": "object",
   "required": [
     "slug",
@@ -103,9 +103,15 @@
           },
           "learning": {
             "$ref": "#/definitions/learning"
+          },
+          "checkpoint": {
+            "$ref": "#/definitions/checkpoint"
           }
         }
       }
+    },
+    "journey": {
+      "$ref": "#/definitions/journey"
     }
   },
   "allOf": [
@@ -122,11 +128,15 @@
           "stages": {
             "items": {
               "required": [
-                "learning"
+                "learning",
+                "checkpoint"
               ]
             }
           }
-        }
+        },
+        "required": [
+          "journey"
+        ]
       }
     }
   ],
@@ -195,6 +205,84 @@
         "ru": {
           "type": "string",
           "minLength": 1
+        }
+      }
+    },
+    "journey": {
+      "type": "object",
+      "required": [
+        "level",
+        "project",
+        "ready",
+        "first",
+        "result"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "enum": [
+            "start",
+            "build",
+            "advance"
+          ]
+        },
+        "project": {
+          "$ref": "#/definitions/bilingual"
+        },
+        "ready": {
+          "$ref": "#/definitions/bilingual"
+        },
+        "first": {
+          "$ref": "#/definitions/bilingual"
+        },
+        "result": {
+          "$ref": "#/definitions/bilingual"
+        }
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "required": [
+        "title",
+        "steps",
+        "deliverable",
+        "optional"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "ru"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 72
+            },
+            "ru": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 72
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/definitions/bilingual"
+          }
+        },
+        "deliverable": {
+          "$ref": "#/definitions/bilingual"
+        },
+        "optional": {
+          "type": "boolean"
         }
       }
     }

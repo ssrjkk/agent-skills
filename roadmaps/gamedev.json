@@ -38,13 +38,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Build an offline puzzle scene with a ball and a floor. Step motion at 120 Hz, pass previous/current states to rendering, and replay the same two simulated seconds under steady and alternating render intervals.",
-          "ru": "Соберите локальную головоломку с мячом и полом. Считайте движение с частотой 120 Гц, отдавайте рендеру прошлое и текущее состояния и проиграйте те же две секунды с ровными и чередующимися интервалами кадров."
+          "en": "Add a fixed 120 Hz step to the puzzle and clamp contact at the floor. Store the previous and current state for rendering.",
+          "ru": "Добавьте фиксированный шаг 120 Гц и ограничьте положение при контакте с полом. Храните предыдущее и текущее состояния для рендера."
         },
         "acceptance": {
-          "en": "Both schedules run 240 physics ticks and produce the same final state within a stated tolerance. A test checks that contact never leaves the ball below the floor; the interpolated transform stays between its two snapshots.",
-          "ru": "Оба расписания дают 240 тиков физики и совпадающее итоговое состояние в заданном допуске. Тест проверяет, что после обработки контакта мяч не остаётся под полом, а интерполяция лежит между двумя снимками."
+          "en": "Each replay makes exactly 240 ticks; end heights and velocities agree within 0.000001, and completed contact steps never leave the ball below the floor.",
+          "ru": "В каждом повторе 240 тиков, конечные высоты и скорости совпадают с допуском 0,000001, после обработки контакта мяч не ниже пола."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Replay a bouncing ball at two frame schedules",
+          "ru": "Проиграйте отскок при двух расписаниях кадров"
+        },
+        "steps": [
+          {
+            "en": "Add a fixed 120 Hz step to the puzzle and clamp contact at the floor. Store the previous and current state for rendering.",
+            "ru": "Добавьте фиксированный шаг 120 Гц и ограничьте положение при контакте с полом. Храните предыдущее и текущее состояния для рендера."
+          },
+          {
+            "en": "Replay 2 seconds with steady 10 ms frames, then alternating 4/16 ms frames. Compare the state after the same number of ticks.",
+            "ru": "Проиграйте 2 секунды с кадрами по 10 мс, затем с чередованием 4 и 16 мс. Сравните состояние после одинакового числа тиков."
+          }
+        ],
+        "deliverable": {
+          "en": "scene.json, replay.py and replay.json with both tick counts and end states.",
+          "ru": "scene.json, replay.py и replay.json с обоими числами тиков и финальными состояниями."
+        },
+        "optional": false
       }
     },
     {
@@ -71,14 +92,54 @@
           "language": "en"
         },
         "task": {
-          "en": "In an Entities 1.4 project, move 1,000 synthetic garden markers with LocalTransform and an unmanaged rate component. Compare a main-thread iteration to an IJobEntity job with Burst enabled, starting both from identical state.",
-          "ru": "В проекте Entities 1.4 переместите 1000 вымышленных садовых меток через LocalTransform и unmanaged-компонент скорости. Сравните обход на главном потоке с IJobEntity при включённом Burst, начав с одинакового состояния."
+          "en": "Reuse scene.json to place the puzzle and add 1,000 identical decorative markers. Compare a main-thread update with IJobEntity/Burst for those markers only.",
+          "ru": "Возьмите сцену из scene.json и добавьте 1000 одинаковых декоративных меток. Сравните обновление меток в главном потоке и через IJobEntity/Burst."
         },
         "acceptance": {
-          "en": "Each variant updates 1,000 markers and reaches the same coordinates within 0.001 units after 120 fixed ticks. Record profiler timings under the same workload and note the editor/package versions; no speedup is required.",
-          "ru": "Оба варианта обновляют 1000 меток и после 120 фиксированных тиков дают координаты с расхождением не более 0,001 единицы. Запишите тайминги профилировщика при той же нагрузке и версии редактора и пакетов; ускорение не обязательно."
+          "en": "All 1,000 entities are updated in each variant and corresponding positions differ by at most 0.001 units; report timings even if the job is slower.",
+          "ru": "Оба варианта обновляют 1000 сущностей; соответствующие координаты отличаются не более чем на 0,001 единицы. Запишите замеры, даже если задача медленнее."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Compare two Unity update paths for the same puzzle",
+          "ru": "Сравните два способа обновления той же сцены в Unity"
+        },
+        "steps": [
+          {
+            "en": "Reuse scene.json to place the puzzle and add 1,000 identical decorative markers. Compare a main-thread update with IJobEntity/Burst for those markers only.",
+            "ru": "Возьмите сцену из scene.json и добавьте 1000 одинаковых декоративных меток. Сравните обновление меток в главном потоке и через IJobEntity/Burst."
+          },
+          {
+            "en": "Start each variant from the same marker positions and rate. Save final coordinates and profiler timings after 120 fixed ticks.",
+            "ru": "Запустите оба варианта с одинаковыми координатами и скоростью. После 120 фиксированных тиков сохраните координаты и замеры профилировщика."
+          }
+        ],
+        "deliverable": {
+          "en": "ecs-comparison.csv with the editor/package versions, marker count, max position difference and both timings.",
+          "ru": "ecs-comparison.csv с версиями редактора и пакетов, числом меток, максимальным расхождением и двумя замерами."
+        },
+        "optional": true
       }
     }
-  ]
+  ],
+  "journey": {
+    "level": "build",
+    "project": {
+      "en": "Build a fixed-step garden-ball puzzle and add an optional Unity ECS performance comparison for the same scene.",
+      "ru": "Сделайте головоломку с мячом и фиксированным шагом, затем по желанию сравните способы обработки той же сцены в Unity ECS."
+    },
+    "ready": {
+      "en": "Basic Python and coordinates are enough for the puzzle. The optional stage needs C#, a locally installed Unity editor and Entities/Burst.",
+      "ru": "Для головоломки достаточно основ Python и координат. Дополнительный этап требует C#, локального редактора Unity и пакетов Entities/Burst."
+    },
+    "first": {
+      "en": "Save scene.json with the initial ball height, floor at y=0 and physics frequency 120 Hz.",
+      "ru": "Сохраните scene.json: начальная высота мяча, пол на y=0 и частота физики 120 Гц."
+    },
+    "result": {
+      "en": "A reproducible offline two-second replay with a stable physics result under two render schedules. Optionally add ECS benchmark data without a promised speedup.",
+      "ru": "Воспроизводимое двухсекундное офлайн-повторение с одинаковым итогом при двух расписаниях кадров. По желанию добавьте измерения ECS без обещания ускорения."
+    }
+  }
 }

@@ -59,13 +59,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Compare two fixture intervals for app latency, CPU and I/O PSI; write a hypothesis and an approved read-only measurement that could distinguish CPU from I/O contention.",
-          "ru": "Сравните два подготовленных интервала задержки приложения и PSI для CPU и I/O; сформулируйте гипотезу и допустимое измерение без изменений системы."
+          "en": "Make a two-route standard-library HTTP server listening only on loopback and record status and elapsed time for each request.",
+          "ru": "Сделайте HTTP-сервер на стандартной библиотеке с двумя маршрутами и доступом только через loopback. Записывайте статус и длительность каждого запроса."
         },
         "acceptance": {
-          "en": "Report the time window, avg10 percentages, one competing interpretation and a concrete next measurement; do not claim causation from correlation.",
-          "ru": "Отчёт содержит временное окно, проценты avg10, альтернативное объяснение и следующее конкретное измерение; корреляция не выдана за причину."
+          "en": "Two normal routes return 200; the report includes a timestamp and elapsed time without attributing cause from PSI alone.",
+          "ru": "Два штатных маршрута отвечают 200; в отчёте есть время и длительность запроса, без вывода о причине по одному PSI."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Observe the service before changing it",
+          "ru": "Сначала измерьте поведение сервиса"
+        },
+        "steps": [
+          {
+            "en": "Make a two-route standard-library HTTP server listening only on loopback and record status and elapsed time for each request.",
+            "ru": "Сделайте HTTP-сервер на стандартной библиотеке с двумя маршрутами и доступом только через loopback. Записывайте статус и длительность каждого запроса."
+          },
+          {
+            "en": "Pair the log fixture with two timestamped synthetic CPU and I/O PSI snapshots; state one measurement that could distinguish contention from application delay.",
+            "ru": "Сопоставьте журнал с двумя синтетическими снимками PSI процессора и I/O с отметками времени. Укажите замер, который отличит конкуренцию за ресурсы от задержки в приложении."
+          }
+        ],
+        "deliverable": {
+          "en": "A baseline note with endpoint expectations, sample timings, and the next read-only check.",
+          "ru": "Исходный замер с ожидаемыми ответами, длительностью и следующей проверкой без изменения системы."
+        },
+        "optional": false
       }
     },
     {
@@ -96,13 +117,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Package a local Python or Go HTTP health service with a two-stage build and a non-root runtime user; record the distinction between a process and an image.",
-          "ru": "Упакуйте локальный HTTP-сервис на Python или Go в двухэтапную сборку и запускайте его непривилегированным пользователем; объясните разницу процесса и образа."
+          "en": "Add a two-stage image build and pin the runtime image version; keep tests and build-only tools out of the runtime stage.",
+          "ru": "Добавьте двухэтапную сборку и зафиксируйте версию базового образа; не переносите тесты и инструменты сборки в финальный слой."
         },
         "acceptance": {
-          "en": "Save the build output, successful local health response, effective UID and image size; the runtime does not contain the build toolchain.",
-          "ru": "Сохранены вывод сборки, ответ локальной проверки, UID и размер образа; в рантайме нет инструментов сборки."
+          "en": "The process UID is not 0 and both routes match the pre-container baseline.",
+          "ru": "UID процесса не равен 0, оба маршрута дают те же ответы, что до упаковки."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Build and run an unprivileged image",
+          "ru": "Соберите и запустите образ без прав root"
+        },
+        "steps": [
+          {
+            "en": "Add a two-stage image build and pin the runtime image version; keep tests and build-only tools out of the runtime stage.",
+            "ru": "Добавьте двухэтапную сборку и зафиксируйте версию базового образа; не переносите тесты и инструменты сборки в финальный слой."
+          },
+          {
+            "en": "Run the image locally as a non-root user and repeat the same health and report checks.",
+            "ru": "Запустите образ локально без прав root и повторите те же проверки здоровья и отчёта."
+          }
+        ],
+        "deliverable": {
+          "en": "A build recipe plus local logs for image ID, effective UID and both responses.",
+          "ru": "Рецепт сборки и локальные логи с ID образа, UID процесса и обоими ответами."
+        },
+        "optional": false
       }
     },
     {
@@ -135,13 +177,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Build an offline test pipeline and run a plan using only local fixtures; describe the approval and workload identity needed before any real deployment.",
-          "ru": "Соберите офлайн-конвейер тестов и получите план только для локальных ресурсов; опишите согласование и идентичность перед реальным развёртыванием."
+          "en": "Create one local pipeline command that runs checks, builds the image and writes a result artifact.",
+          "ru": "Сделайте одну локальную команду конвейера: тесты, сборка образа и запись отчёта."
         },
         "acceptance": {
-          "en": "A reproducible test log and plan are attached; no apply step, static cloud credentials or changes to remote infrastructure.",
-          "ru": "Приложены воспроизводимый лог тестов и план; нет шага apply, статических облачных ключей или изменений удалённой инфраструктуры."
+          "en": "Two runs give the same logical test results; an intentional assertion mistake stops promotion while leaving the report readable.",
+          "ru": "Два запуска дают одинаковые результаты тестов; намеренно неверное ожидание блокирует выпуск, а отчёт остаётся доступным."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Reproduce the build in a test pipeline",
+          "ru": "Воспроизведите сборку в тестовом конвейере"
+        },
+        "steps": [
+          {
+            "en": "Create one local pipeline command that runs checks, builds the image and writes a result artifact.",
+            "ru": "Сделайте одну локальную команду конвейера: тесты, сборка образа и запись отчёта."
+          },
+          {
+            "en": "Draft a separate dry-run plan for deployment and document the required approval and temporary workload identity. Do not apply it.",
+            "ru": "Отдельно опишите проверочный план развёртывания, необходимое согласование и временную идентичность. Не применяйте его."
+          }
+        ],
+        "deliverable": {
+          "en": "A repeatable command, its test report and a reviewed deployment plan.",
+          "ru": "Повторяемая команда, отчёт тестов и проверенный план развёртывания."
+        },
+        "optional": false
       }
     },
     {
@@ -172,13 +235,34 @@
           "language": "ru"
         },
         "task": {
-          "en": "Model one Deployment, readiness checks and HPA limits in local manifests; tabulate the replica decisions from three illustrative CPU load samples.",
-          "ru": "Опишите локальными манифестами Deployment, проверки готовности и границы HPA; сведите в таблицу решения по репликам для трёх учебных замеров CPU."
+          "en": "Write Deployment and Service manifests with matching selectors and named ports. Use the health route and document how readiness works for this service.",
+          "ru": "Подготовьте Deployment и Service с согласованными селекторами и именами портов. Используйте маршрут проверки здоровья и объясните готовность именно этого сервиса."
         },
         "acceptance": {
-          "en": "Selectors and port names match; table covers steady, rising and falling load with min/max bounds and states the metrics dependency.",
-          "ru": "Селекторы и имена портов совпадают; таблица покрывает стабильную, растущую и падающую нагрузку с min/max и зависимостью от источника метрик."
+          "en": "Service port and probe target exist in the Pod spec; projected replicas stay within declared minimum and maximum.",
+          "ru": "Порт Service и цель пробы существуют в спецификации Pod; расчётное число реплик остаётся в объявленных границах."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Define readiness and replica bounds",
+          "ru": "Опишите готовность и границы реплик"
+        },
+        "steps": [
+          {
+            "en": "Write Deployment and Service manifests with matching selectors and named ports. Use the health route and document how readiness works for this service.",
+            "ru": "Подготовьте Deployment и Service с согласованными селекторами и именами портов. Используйте маршрут проверки здоровья и объясните готовность именно этого сервиса."
+          },
+          {
+            "en": "Set resource requests and model the HPA response to low, steady and high CPU samples. If a disposable local cluster is available, check the rollout there and label that evidence separately.",
+            "ru": "Задайте requests и рассчитайте поведение HPA при низкой, стабильной и высокой нагрузке CPU. Если есть отдельный локальный кластер, проверьте rollout и отметьте это отдельно."
+          }
+        ],
+        "deliverable": {
+          "en": "A reviewed manifest, a three-row autoscaling table and optional local rollout output.",
+          "ru": "Проверенный манифест, таблица автомасштабирования из трёх строк и необязательный вывод локального rollout."
+        },
+        "optional": false
       }
     },
     {
@@ -209,13 +293,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Correlate three seeded requests across a structured log, trace and latency counter; document a separate bounded profiling step for staging.",
-          "ru": "Сопоставьте три тестовых запроса по структурированному логу, трассировке и счётчику задержек; отдельно опишите ограниченный шаг профилирования для staging."
+          "en": "Emit one log event per request with a correlation ID, route template and status. Link the event to an existing sample trace or a labeled trace fixture.",
+          "ru": "Записывайте по одному событию на запрос с ID корреляции, шаблоном маршрута и статусом. Свяжите событие с имеющейся трассой или явно помеченным примером."
         },
         "acceptance": {
-          "en": "All three trace identifiers are matched; request identifiers stay out of index labels; the report indicates which evidence was real and which was synthetic.",
-          "ru": "Сопоставлены все три идентификатора трасс; идентификаторы запросов не стали индексными метками; отчёт различает реальные и синтетические данные."
+          "en": "Every sample request joins to exactly one event; aggregate counts reconcile 2 successful responses and 1 unavailable response.",
+          "ru": "Каждый пример связан ровно с одной записью; сводка даёт два успешных ответа и один недоступный."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Connect request evidence",
+          "ru": "Свяжите метрики и факты о запросах"
+        },
+        "steps": [
+          {
+            "en": "Emit one log event per request with a correlation ID, route template and status. Link the event to an existing sample trace or a labeled trace fixture.",
+            "ru": "Записывайте по одному событию на запрос с ID корреляции, шаблоном маршрута и статусом. Свяжите событие с имеющейся трассой или явно помеченным примером."
+          },
+          {
+            "en": "Count successes and failures by route. Keep request IDs out of metric and log-stream labels; record the image digest with the report.",
+            "ru": "Посчитайте успехи и ошибки по маршруту. Не используйте ID запроса как метку метрик или лог-потока; сохраните дайджест образа в отчёте."
+          }
+        ],
+        "deliverable": {
+          "en": "A trace-to-log worksheet for three requests and a metric summary with units.",
+          "ru": "Рабочая таблица связи трасс с журналом для трёх запросов и сводка метрик с единицами."
+        },
+        "optional": false
       }
     },
     {
@@ -246,13 +351,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Choose a latency or success SLI for a demo route, calculate budget for a fixed request count and write one escalation entry.",
-          "ru": "Выберите SLI задержки или успешности для учебного маршрута, посчитайте бюджет для фиксированного числа запросов и составьте правило эскалации."
+          "en": "Choose a success SLI for the report route, write the denominator and calculate a budget using a labeled fixed-size fixture.",
+          "ru": "Выберите SLI успешности для маршрута отчёта, запишите знаменатель и посчитайте бюджет на явно размеченной выборке фиксированного размера."
         },
         "acceptance": {
-          "en": "Show the numerator, denominator and budget calculation for normal and degraded periods; state who responds and when.",
-          "ru": "Покажите числитель, знаменатель и расчёт бюджета для обычного периода и деградации; указаны ответственный и время реакции."
+          "en": "The counts reproduce the budget, the degraded case crosses the stated threshold and no real alert is sent.",
+          "ru": "Числа воспроизводят бюджет, сценарий деградации пересекает порог, реальные оповещения не отправляются."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Set an SLO and exercise the runbook",
+          "ru": "Задайте SLO и проверьте инструкцию"
+        },
+        "steps": [
+          {
+            "en": "Choose a success SLI for the report route, write the denominator and calculate a budget using a labeled fixed-size fixture.",
+            "ru": "Выберите SLI успешности для маршрута отчёта, запишите знаменатель и посчитайте бюджет на явно размеченной выборке фиксированного размера."
+          },
+          {
+            "en": "Run a tabletop review of healthy and degraded windows. Name an owner, a trigger and the first non-destructive check.",
+            "ru": "Разберите на бумаге обычное окно и период деградации. Назначьте ответственного, порог и первую проверку без изменения системы."
+          }
+        ],
+        "deliverable": {
+          "en": "A one-page SLO, two worked examples and a runbook for a local tabletop incident.",
+          "ru": "Одностраничный SLO, два расчёта и инструкция для настольного разбора инцидента."
+        },
+        "optional": false
       }
     },
     {
@@ -281,13 +407,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Create an offline two-cluster address and storage plan; separate allocating a Service IP, advertising it and making backends ready.",
-          "ru": "Составьте офлайн план адресов и хранилищ двух кластеров; разделите выделение Service IP, анонс и готовность бэкендов."
+          "en": "Draft an offline address inventory for a second cluster hosting Status Desk. Distinguish Pod, Service and announced VIP ranges.",
+          "ru": "Подготовьте офлайн реестр адресов второго кластера для Status Desk. Разделите диапазоны Pod, Service и анонсируемых VIP."
         },
         "acceptance": {
-          "en": "Provide an overlap check, a table of advertised routes, and one documented restore or rollback per storage option; no router or cluster is changed.",
-          "ru": "Приложены проверка пересечений, таблица анонсов и по одному сценарию восстановления или отката для каждого хранилища; реальные устройства не менялись."
+          "en": "The chosen routed ranges do not overlap, and the review distinguishes an allocated VIP from an accepted route and a ready backend.",
+          "ru": "Выбранные маршрутизируемые сети не пересекаются; выделенный VIP, принятый маршрут и готовый бэкенд проверяются отдельно."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Plan an additional bare-metal site",
+          "ru": "Спланируйте дополнительную площадку bare-metal"
+        },
+        "steps": [
+          {
+            "en": "Draft an offline address inventory for a second cluster hosting Status Desk. Distinguish Pod, Service and announced VIP ranges.",
+            "ru": "Подготовьте офлайн реестр адресов второго кластера для Status Desk. Разделите диапазоны Pod, Service и анонсируемых VIP."
+          },
+          {
+            "en": "Compare storage and routing choices with a recovery and rollback note, using only a lab address plan.",
+            "ru": "Сравните варианты хранения и маршрутизации, предусмотрите восстановление и откат. Работайте только с учебной схемой адресов."
+          }
+        ],
+        "deliverable": {
+          "en": "A topology sketch with allocation ownership, route checks and recovery assumptions.",
+          "ru": "Схема топологии с ответственными за адреса, проверками маршрутов и допущениями о восстановлении."
+        },
+        "optional": true
       }
     },
     {
@@ -316,13 +463,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Define a toy resource, reconcile desired state twice with a fake client, and add a catalog template draft for onboarding the workload.",
-          "ru": "Опишите учебный ресурс, дважды согласуйте его состояние с fake-клиентом и добавьте черновик шаблона каталога для регистрации сервиса."
+          "en": "Extract a local catalog template for a second owner of Status Desk with required owner, namespace and support metadata.",
+          "ru": "Сделайте локальный шаблон каталога для второго владельца Status Desk с обязательными полями команды, namespace и поддержки."
         },
         "acceptance": {
-          "en": "The second reconciliation does not create another child; the template records owner, namespace and support link without provisioning anything.",
-          "ru": "При повторном reconcile новый дочерний ресурс не создаётся; шаблон содержит владельца, namespace и ссылку на поддержку без развёртывания."
+          "en": "Same inputs give the same normalized manifest, and changing the team changes only ownership-related fields.",
+          "ru": "Одинаковый ввод даёт одинаковый нормализованный манифест; смена команды меняет только поля владельца."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Template the service for another team",
+          "ru": "Подготовьте шаблон сервиса для другой команды"
+        },
+        "steps": [
+          {
+            "en": "Extract a local catalog template for a second owner of Status Desk with required owner, namespace and support metadata.",
+            "ru": "Сделайте локальный шаблон каталога для второго владельца Status Desk с обязательными полями команды, namespace и поддержки."
+          },
+          {
+            "en": "Render it twice with the same fixture and compare stable output; sketch where a real controller would reconcile it later.",
+            "ru": "Дважды получите результат на одних данных и сравните вывод. Отметьте, где настоящий контроллер согласовывал бы состояние."
+          }
+        ],
+        "deliverable": {
+          "en": "A catalog template, an example instance and a repeatability report.",
+          "ru": "Шаблон каталога, экземпляр и отчёт о повторяемости."
+        },
+        "optional": true
       }
     },
     {
@@ -351,13 +519,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Draft a capacity plan for serving a small model and draining a synthetic queue; measure locally if hardware is available, otherwise use labelled fixture data.",
-          "ru": "Составьте план ресурсов для небольшой модели и обработки синтетической очереди; при наличии оборудования замерьте локально, иначе явно используйте подготовленные данные."
+          "en": "Model a queue for optional report summaries and convert arrival rate and worker service time into a stated capacity assumption.",
+          "ru": "Смоделируйте очередь для дополнительных сводок по отчётам и выведите допустимую ёмкость из частоты задач и времени обработки."
         },
         "acceptance": {
-          "en": "Show hardware assumptions, queue depth, token throughput and p95 latency with units; no fixture number is presented as a benchmark.",
-          "ru": "Указаны допущения о ресурсах, глубина очереди, токены в секунду и p95 с единицами; подготовленные числа не выданы за замеры."
+          "en": "The report states rates, dimensions and an overload case; it does not label synthetic numbers as measured throughput.",
+          "ru": "В отчёте указаны скорости, единицы и сценарий перегрузки; синтетические числа не выдаются за измеренную производительность."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Model an asynchronous worker budget",
+          "ru": "Рассчитайте бюджет фоновой обработки"
+        },
+        "steps": [
+          {
+            "en": "Model a queue for optional report summaries and convert arrival rate and worker service time into a stated capacity assumption.",
+            "ru": "Смоделируйте очередь для дополнительных сводок по отчётам и выведите допустимую ёмкость из частоты задач и времени обработки."
+          },
+          {
+            "en": "Sketch a bounded CPU/GPU configuration and explain how queue depth and p95 would be measured before selecting hardware.",
+            "ru": "Набросайте ограниченную конфигурацию CPU/GPU и объясните, как измерите глубину очереди и p95 до выбора оборудования."
+          }
+        ],
+        "deliverable": {
+          "en": "A capacity worksheet for the optional summary worker.",
+          "ru": "Расчёт ёмкости дополнительного обработчика сводок."
+        },
+        "optional": true
       }
     },
     {
@@ -386,14 +575,54 @@
           "language": "en"
         },
         "task": {
-          "en": "Use a standalone local load model to rehearse a capacity review and tabletop incident. Add a stop criterion and assign incident roles before any test.",
-          "ru": "Используйте отдельную локальную модель нагрузки для разбора ёмкости и настольной репетиции инцидента. До проверки задайте критерий остановки и роли."
+          "en": "Run a tabletop exercise using the prior SLO, queue estimate and a synthetic incident timeline without changing a cluster.",
+          "ru": "Проведите настольный разбор по ранее выбранному SLO, оценке очереди и синтетической хронологии; кластер не меняйте."
         },
         "acceptance": {
-          "en": "Deliver an assumption table, estimated ceiling with calculation, stop threshold, and incident timeline; do not claim a measured 10k RPS without evidence.",
-          "ru": "Приложите таблицу допущений, расчёт предела, условие остановки и хронологию; не заявляйте измеренные 10 тысяч запросов в секунду без замеров."
+          "en": "Every decision cites evidence or a stated assumption; no production traffic or published performance claim is needed.",
+          "ru": "У каждого решения есть доказательство или явное допущение; боевой трафик и внешние заявления о скорости не нужны."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Rehearse a capacity incident on paper",
+          "ru": "Разыграйте инцидент нагрузки на бумаге"
+        },
+        "steps": [
+          {
+            "en": "Run a tabletop exercise using the prior SLO, queue estimate and a synthetic incident timeline without changing a cluster.",
+            "ru": "Проведите настольный разбор по ранее выбранному SLO, оценке очереди и синтетической хронологии; кластер не меняйте."
+          },
+          {
+            "en": "Separate observed evidence, assumptions and decision triggers; write a short case study of one engineering tradeoff.",
+            "ru": "Разделите наблюдения, допущения и пороги решений; оформите короткий разбор одного инженерного компромисса."
+          }
+        ],
+        "deliverable": {
+          "en": "An incident timeline, a stop criterion and a short portfolio write-up.",
+          "ru": "Хронология, критерий остановки и краткий разбор для портфолио."
+        },
+        "optional": true
       }
     }
-  ]
+  ],
+  "journey": {
+    "level": "build",
+    "project": {
+      "en": "Ship and operate Status Desk, a local HTTP service with /health and two demo reports.",
+      "ru": "Выпустите и научитесь обслуживать Status Desk: локальный HTTP-сервис с /health и двумя учебными отчётами."
+    },
+    "ready": {
+      "en": "For the core: a terminal, Python 3.10+ and a container runtime. The Kubernetes stage can use static manifests first; use a disposable local cluster only to claim runtime evidence. The optional stages need no live cloud, routers or GPU.",
+      "ru": "Для ядра нужны терминал, Python 3.10+ и контейнерная среда. Kubernetes можно начать со статических манифестов; для доказательства работы используйте отдельный локальный кластер. Для дополнительных этапов не нужны облако, маршрутизаторы или GPU."
+    },
+    "first": {
+      "en": "Take a blank folder. Write the two expected HTTP responses and a three-row log fixture (two successes and one unavailable response).",
+      "ru": "Возьмите пустую папку. Запишите два ожидаемых ответа HTTP и три примера из журнала: два успеха и один недоступный ответ."
+    },
+    "result": {
+      "en": "An HTTP service, reproducible image and test pipeline, a staging manifest, and an SLO/runbook with replayable evidence from the same service.",
+      "ru": "HTTP-сервис, воспроизводимый образ и конвейер тестов, манифест тестовой среды и SLO с инструкцией, проверяемой на том же сервисе."
+    }
+  }
 }

@@ -40,13 +40,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Build an offline FHIR R4 search fixture with two invented Patient resources and one invented Observation for each. Mock the SMART launch response, patient context and read scope; inspect the returned Observation Bundle without connecting to an EHR.",
-          "ru": "Соберите офлайн-фикстуру поиска FHIR R4 с двумя вымышленными Patient и одним вымышленным Observation на каждого. Подмените ответ запуска SMART, контекст пациента и разрешение на чтение; проверьте выданный Bundle без подключения к медицинской системе."
+          "en": "Save the two invented Patients and their Observations as local FHIR R4 fixtures. Use a mock SMART context with a selected patient ID and an Observation read permission consistent with your chosen SMART version.",
+          "ru": "Сохраните двух вымышленных пациентов и их Observation как локальные фикстуры FHIR R4. Используйте заглушку SMART с выбранным ID пациента и правом чтения Observation для выбранной версии SMART."
         },
         "acceptance": {
-          "en": "A mock request with the correct patient context and read scope returns exactly that patient's Observation. Missing scope or a different patient is denied, and no real identifiers or health records appear in the fixture or logs.",
-          "ru": "Мок-запрос с верным контекстом пациента и правом чтения возвращает ровно его Observation. Запрос без права или для другого пациента отклоняется; в фикстуре и журналах нет реальных идентификаторов и медицинских записей."
+          "en": "demo-a with read permission receives exactly one Observation referencing Patient/demo-a; wrong patient and missing permission receive no records.",
+          "ru": "demo-a с правом чтения получает ровно один Observation со ссылкой Patient/demo-a; чужой ID и отсутствие права не возвращают записи."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Read one synthetic FHIR record in the right context",
+          "ru": "Прочитайте одну синтетическую запись в нужном контексте"
+        },
+        "steps": [
+          {
+            "en": "Save the two invented Patients and their Observations as local FHIR R4 fixtures. Use a mock SMART context with a selected patient ID and an Observation read permission consistent with your chosen SMART version.",
+            "ru": "Сохраните двух вымышленных пациентов и их Observation как локальные фикстуры FHIR R4. Используйте заглушку SMART с выбранным ID пациента и правом чтения Observation для выбранной версии SMART."
+          },
+          {
+            "en": "Return a searchset Bundle for the permitted context. Run separate cases for a wrong patient and missing read permission without any network calls.",
+            "ru": "Возвращайте Bundle типа searchset для разрешённого контекста. Отдельно проверьте чужой ID и отсутствие права чтения без сетевых вызовов."
+          }
+        ],
+        "deliverable": {
+          "en": "fhir-fixtures.json, context-cases.json and a local search output Bundle.",
+          "ru": "fhir-fixtures.json, context-cases.json и локальный результат поиска Bundle."
+        },
+        "optional": false
       }
     },
     {
@@ -73,14 +94,54 @@
           "language": "en"
         },
         "task": {
-          "en": "Use a local mock service with two roles and a synthetic sensitive marker. Allow only the authorized read; separate content from audit events and configure an integrity check over a synthetic event log. Document what transport and storage encryption would protect; this fixture is not a compliance assessment.",
-          "ru": "Используйте локальный мок-сервис с двумя ролями и синтетической чувствительной меткой. Разрешите чтение только нужной роли, отделите данные от аудита и настройте проверку целостности учебного журнала. Опишите, от чего защищают шифрование канала и хранения; это не оценка соответствия HIPAA."
+          "en": "Log outcome and synthetic request ID for the allow/deny cases, never resource bodies or a reserved synthetic sensitive marker. Snapshot the log's digest in a separate local test variable.",
+          "ru": "Для успешных и отклонённых запросов логируйте исход и учебный ID запроса, но не тело ресурса и не выделенную синтетическую чувствительную метку. Сохраните хэш журнала в отдельной переменной теста."
         },
         "acceptance": {
-          "en": "Tests show one allow and one deny; neither audit event contains the sensitive marker. Editing a stored synthetic event triggers an integrity failure. Record limitations: no real records, no production controls, no legal conclusion.",
-          "ru": "Тесты показывают один разрешённый и один отклонённый запрос; метки нет ни в одном событии аудита. Правка сохранённого учебного события нарушает проверку целостности. Отметьте ограничения: нет реальных записей, производственной защиты и юридического вывода."
+          "en": "One allow and two denies are logged with no resource body or marker. The original matches the captured digest; the edited copy does not. No security or legal certification is claimed.",
+          "ru": "В журнале одно разрешение и два отказа без тела ресурса и метки. Исходник совпадает с сохранённым хэшем, изменённая копия — нет. Это не сертификация безопасности или юридическое заключение."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Add a minimal audit log to the same reader",
+          "ru": "Добавьте минимальный журнал к той же читалке"
+        },
+        "steps": [
+          {
+            "en": "Log outcome and synthetic request ID for the allow/deny cases, never resource bodies or a reserved synthetic sensitive marker. Snapshot the log's digest in a separate local test variable.",
+            "ru": "Для успешных и отклонённых запросов логируйте исход и учебный ID запроса, но не тело ресурса и не выделенную синтетическую чувствительную метку. Сохраните хэш журнала в отдельной переменной теста."
+          },
+          {
+            "en": "Edit a temporary copy of one event and compare it to the saved digest. Document why an unprotected digest is not a production security control; distinguish encryption from audit integrity.",
+            "ru": "Измените временную копию одного события и сравните с сохранённым хэшем. Объясните, почему незащищённый хэш не годится как защита продакшена, и чем шифрование отличается от целостности аудита."
+          }
+        ],
+        "deliverable": {
+          "en": "audit.jsonl plus a test report listing allow, deny, marker absence and edited-copy integrity results.",
+          "ru": "audit.jsonl и отчёт теста с результатами разрешения, отказа, отсутствия метки и проверки изменённой копии."
+        },
+        "optional": false
       }
     }
-  ]
+  ],
+  "journey": {
+    "level": "build",
+    "project": {
+      "en": "Build one offline FHIR R4 reader with a mock SMART context and an audit report that contains only synthetic data. It is not a clinical app or compliance assessment.",
+      "ru": "Соберите офлайн-читалку FHIR R4 с заглушкой SMART и журналом на синтетических данных. Это не клиническое приложение и не оценка соответствия требованиям."
+    },
+    "ready": {
+      "en": "You can read and compare JSON and write simple assertions. No EHR, OAuth provider, patient records, real identities or medical guidance are needed.",
+      "ru": "Достаточно уметь читать и сравнивать JSON и писать простые проверки. Медсистема, OAuth-провайдер, карты пациентов, реальные данные и медицинские рекомендации не нужны."
+    },
+    "first": {
+      "en": "Create two invented Patient IDs, demo-a and demo-b, and reference each once from a synthetic Observation.",
+      "ru": "Создайте два вымышленных ID Patient: demo-a и demo-b. Сделайте по одной ссылке на каждый в учебных Observation."
+    },
+    "result": {
+      "en": "A local reader with reproducible allow/deny behavior and a sanitized integrity-checked audit log. Production privacy controls and compliance remain unverified.",
+      "ru": "Локальная читалка с воспроизводимыми разрешением и отказом, очищенным журналом и проверкой целостности. Защита продакшена и соблюдение требований не проверены."
+    }
+  }
 }

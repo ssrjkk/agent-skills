@@ -51,13 +51,38 @@
           "language": "en"
         },
         "task": {
-          "en": "Build a product-list page with landmarks, CSS grid, and a discriminated union for loading, ready and error states. Add fixture data and a short keyboard test checklist.",
-          "ru": "Соберите каталог с областями страницы, CSS Grid и дискриминированным объединением состояний загрузки, готовности и ошибки. Добавьте тестовые данные и короткий чек-лист клавиатуры."
+          "en": "Turn the first HTML file into a catalog with a heading, skip link and two named product cards: Puncture Kit and Cable Kit.",
+          "ru": "Превратите первый HTML-файл в каталог с заголовком, ссылкой пропуска и карточками «Набор для заплаток» и «Набор для тросика»."
         },
         "acceptance": {
-          "en": "Attach the build log from tsc --noEmit, a screenshot at 320 px showing no horizontal overflow, and a checklist showing that Tab reaches the skip link and each control.",
-          "ru": "Приложите вывод tsc --noEmit, скриншот на ширине 320 px без горизонтальной прокрутки и чек-лист: Tab достигает ссылки пропуска и каждого элемента управления."
+          "en": "At 320 CSS px there is no horizontal overflow. Tab reaches the skip link and both cards. Removing an item ID shows the documented error state.",
+          "ru": "На 320 CSS-пикселях нет горизонтальной прокрутки. Tab достигает ссылки пропуска и обеих карточек. Если удалить ID товара, видна описанная ошибка."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Make a catalog usable with just a keyboard",
+          "ru": "Соберите каталог, которым можно пользоваться с клавиатуры"
+        },
+        "steps": [
+          {
+            "en": "Turn the first HTML file into a catalog with a heading, skip link and two named product cards: Puncture Kit and Cable Kit.",
+            "ru": "Превратите первый HTML-файл в каталог с заголовком, ссылкой пропуска и карточками «Набор для заплаток» и «Набор для тросика»."
+          },
+          {
+            "en": "Move the card data into products.json with IDs patch-kit and cable-kit. Define loading, ready and error states in TypeScript with strict mode enabled.",
+            "ru": "Вынесите товары в products.json с ID patch-kit и cable-kit. Задайте в TypeScript состояния загрузки, готовности и ошибки; включите строгий режим."
+          },
+          {
+            "en": "Make cards wrap at phone widths and retain a visible focus indicator. Try one malformed fixture and show the error state instead of blank content.",
+            "ru": "Настройте перенос карточек на узком экране и видимый фокус. Подайте один неверный набор данных и покажите ошибку вместо пустой страницы."
+          }
+        ],
+        "deliverable": {
+          "en": "index.html, products.json, a passing tsc --noEmit run and a short keyboard checklist.",
+          "ru": "index.html, products.json, успешный вывод tsc --noEmit и короткий чек-лист клавиатуры."
+        },
+        "optional": false
       }
     },
     {
@@ -86,13 +111,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Build one Next.js detail route that reads static fixture data in a Server Component and a small Client Component that toggles a favorite.",
-          "ru": "Соберите в Next.js страницу товара: серверный компонент читает тестовые данные, а небольшой клиентский переключает избранное."
+          "en": "Import products.json into a Next.js App Router detail page and map the two existing IDs to URLs.",
+          "ru": "Подключите products.json в App Router Next.js и сопоставьте два существующих ID адресам карточек."
         },
         "acceptance": {
-          "en": "Save the initial HTTP response showing the item title without JavaScript. Record one browser check that the favorite toggles and identify exactly which module declares the client boundary.",
-          "ru": "Сохраните исходный HTTP-ответ с названием товара без JavaScript. Покажите переключение избранного в браузере и укажите модуль, в котором объявлена клиентская граница."
+          "en": "Without JavaScript, /products/patch-kit still contains its title. In a browser, the favorite button can switch on and off. An unknown item returns 404.",
+          "ru": "Без JavaScript в /products/patch-kit остаётся название. В браузере кнопка включает и выключает избранное. Неизвестный товар отдаёт 404."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Add item routes and a favorite button",
+          "ru": "Добавьте страницы товаров и кнопку избранного"
+        },
+        "steps": [
+          {
+            "en": "Import products.json into a Next.js App Router detail page and map the two existing IDs to URLs.",
+            "ru": "Подключите products.json в App Router Next.js и сопоставьте два существующих ID адресам карточек."
+          },
+          {
+            "en": "Keep the product text in a Server Component. Add a small Client Component for the favorite toggle, leaving page text outside it.",
+            "ru": "Оставьте данные товара в серверном компоненте. Вынесите переключатель избранного в небольшой клиентский компонент, а текст страницы оставьте за его пределами."
+          }
+        ],
+        "deliverable": {
+          "en": "Two product routes, a favorite control and raw HTML saved from the local build.",
+          "ru": "Два маршрута товаров, переключатель избранного и сохранённый исходный HTML локальной сборки."
+        },
+        "optional": false
       }
     },
     {
@@ -121,13 +167,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Prerender two local routes with different body copy, titles and canonical targets. Add absolute Open Graph metadata and include the two canonical URLs in a sitemap.",
-          "ru": "Пререндерите два локальных маршрута с разными текстами, заголовками и canonical. Добавьте абсолютные адреса в Open Graph и внесите оба canonical в sitemap."
+          "en": "Generate a distinct title, description, canonical and Open Graph data for the two routes from products.json. Use example.com URLs for this local exercise.",
+          "ru": "Сгенерируйте из products.json разные title, description, canonical и Open Graph для двух маршрутов. В этом локальном упражнении используйте адреса example.com."
         },
         "acceptance": {
-          "en": "Save raw responses and validate that both contain their own heading, title, canonical and absolute og:image without browser JS. Match sitemap URLs to the canonical values; do not claim search indexing.",
-          "ru": "Сохраните исходные ответы: в каждом без браузерного JS должны быть свой заголовок, title, canonical и абсолютный og:image. Сверьте URL карты с canonical; не делайте вывод об индексации."
+          "en": "Both titles differ, each og:url matches its canonical, both canonical URLs are in the sitemap, and both og:image addresses are absolute HTTPS. No indexing claim is made.",
+          "ru": "Названия различаются, каждый og:url совпадает с canonical, оба canonical есть в sitemap, оба og:image — абсолютные HTTPS-адреса. Это не подтверждение индексации."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Make the two product pages shareable",
+          "ru": "Подготовьте две карточки для отправки ссылкой"
+        },
+        "steps": [
+          {
+            "en": "Generate a distinct title, description, canonical and Open Graph data for the two routes from products.json. Use example.com URLs for this local exercise.",
+            "ru": "Сгенерируйте из products.json разные title, description, canonical и Open Graph для двух маршрутов. В этом локальном упражнении используйте адреса example.com."
+          },
+          {
+            "en": "Generate a sitemap from the same IDs. Save both raw responses and compare the addresses in canonical, og:url and the sitemap.",
+            "ru": "Создайте sitemap из тех же ID. Сохраните исходные ответы и сравните адреса в canonical, og:url и sitemap."
+          }
+        ],
+        "deliverable": {
+          "en": "Two saved HTTP bodies and a sitemap containing the two declared canonical URLs.",
+          "ru": "Два сохранённых HTTP-ответа и sitemap с двумя указанными canonical URL."
+        },
+        "optional": false
       }
     },
     {
@@ -156,13 +223,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Create before and after versions of a local shop grid. Reserve photo space with intrinsic dimensions, and compare traces using one device preset and a controlled delayed image.",
-          "ru": "Создайте две версии локальной витрины до и после правки. Зарезервируйте место под фото его размерами и сравните трассы с одним профилем устройства и контролируемой задержкой картинки."
+          "en": "On the existing catalog, delay one local product photo and save a before trace using one browser profile and a fixed viewport.",
+          "ru": "Задержите одно локальное фото в существующем каталоге и сохраните трассу «до» при фиксированных профиле браузера и ширине."
         },
         "acceptance": {
-          "en": "Attach three lab traces per version, median LCP and CLS, and the image-load shift entry or its absence. Label lab versus field evidence; do not present a Lighthouse score as a guarantee.",
-          "ru": "Приложите по три лабораторные трассы на версию, медианные LCP и CLS, запись сдвига при загрузке фото или её отсутствие. Отметьте условия замеров; оценка Lighthouse ничего не гарантирует."
+          "en": "At 320 and 1280 CSS px cards keep their recorded bounds when the delayed image finishes loading. The report labels LCP/CLS as local lab measurements.",
+          "ru": "На 320 и 1280 CSS-пикселях карточки сохраняют зафиксированные границы после загрузки задержанного фото. В отчёте LCP и CLS помечены как лабораторные замеры."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Measure layout before and after a delayed photo",
+          "ru": "Проверьте вёрстку до и после задержки фото"
+        },
+        "steps": [
+          {
+            "en": "On the existing catalog, delay one local product photo and save a before trace using one browser profile and a fixed viewport.",
+            "ru": "Задержите одно локальное фото в существующем каталоге и сохраните трассу «до» при фиксированных профиле браузера и ширине."
+          },
+          {
+            "en": "Reserve the photo space using its dimensions. Repeat with the same fixture and settings and record the layout shift or explain why none could be reproduced.",
+            "ru": "Зарезервируйте место по размерам изображения. Повторите с теми же данными и настройками и запишите сдвиг либо объясните, почему его не удалось воспроизвести."
+          }
+        ],
+        "deliverable": {
+          "en": "A before/after trace pair, screenshots, browser settings and a short table of observed LCP and CLS.",
+          "ru": "Трассы до и после, скриншоты, настройки браузера и короткая таблица наблюдаемых LCP и CLS."
+        },
+        "optional": false
       }
     },
     {
@@ -191,14 +279,54 @@
           "language": "en"
         },
         "task": {
-          "en": "Create a three-item catalog with synthetic images. Detect identical bytes under different filenames across brands, then check that a gallery thumbnail selects the intended fixture image.",
-          "ru": "Создайте каталог из трёх товаров с синтетическими фото. Найдите совпадение байтов у файлов разных брендов и проверьте, что миниатюра выбирает нужное фото."
+          "en": "Extend products.json with an image filename and alt text per item. Add a second angle for patch-kit and use synthetic photos you can share.",
+          "ru": "Дополните products.json именем файла и alt для каждого товара. Добавьте второй ракурс patch-kit и используйте синтетические фото, которыми можно делиться."
         },
         "acceptance": {
-          "en": "Provide a report that accepts the clean fixture and rejects the renamed duplicate. Include a browser assertion that the main image source and alternative text match the selected thumbnail.",
-          "ru": "Приложите отчёт: чистые данные проходят, копия под новым именем отклоняется. Добавьте браузерную проверку src и alt главного фото после выбора миниатюры."
+          "en": "The valid catalog passes; copying patch-kit bytes under the cable-kit filename fails the check. Choosing the second patch-kit angle changes both src and alt.",
+          "ru": "Корректный каталог проходит; копия фото patch-kit под именем cable-kit отклоняется. Второй ракурс patch-kit меняет src и alt."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Catch a mislabeled product photo before release",
+          "ru": "Поймайте ошибку в привязке фотографии до выпуска"
+        },
+        "steps": [
+          {
+            "en": "Extend products.json with an image filename and alt text per item. Add a second angle for patch-kit and use synthetic photos you can share.",
+            "ru": "Дополните products.json именем файла и alt для каждого товара. Добавьте второй ракурс patch-kit и используйте синтетические фото, которыми можно делиться."
+          },
+          {
+            "en": "Make the data check reject absent files and the same image bytes assigned to distinct primary photos. Add a browser check for the gallery switch.",
+            "ru": "Настройте проверку данных: отсутствующий файл или одинаковые байты у разных основных фото должны отклоняться. Добавьте браузерную проверку переключения ракурса."
+          }
+        ],
+        "deliverable": {
+          "en": "A regression command, one intentionally invalid local fixture and a gallery test.",
+          "ru": "Команда регрессии, один намеренно ошибочный локальный набор данных и тест галереи."
+        },
+        "optional": false
       }
     }
-  ]
+  ],
+  "journey": {
+    "level": "build",
+    "project": {
+      "en": "Build a repair-kit catalog for a neighborhood workshop. Visitors can open an item, mark a favorite and share its page; the workshop can catch an incorrect product photo before release.",
+      "ru": "Сделайте каталог наборов для ремонта для районной мастерской. Посетитель открывает товар, отмечает избранное и делится карточкой; мастерская ловит неверное фото до публикации."
+    },
+    "ready": {
+      "en": "You can edit HTML/CSS and run a command in a terminal. If not, complete the first browser step and use the Stage 1 docs before adding TypeScript or Node.",
+      "ru": "Вы умеете править HTML/CSS и запускать команды в терминале. Если пока нет, начните с шага в браузере и прочитайте материалы первого этапа перед установкой Node и переходом к TypeScript."
+    },
+    "first": {
+      "en": "Save a local index.html with a heading and two repair-kit links. Open it as a file in your browser and press Tab twice. Write down what receives focus; no framework is needed.",
+      "ru": "Сохраните локальный index.html с заголовком и двумя ссылками на наборы. Откройте файл в браузере и дважды нажмите Tab. Запишите, куда попал фокус; фреймворк пока не нужен."
+    },
+    "result": {
+      "en": "A locally built catalog with two shareable product pages, a favorite toggle, repeatable HTML and layout evidence, and a test that rejects reused product photos.",
+      "ru": "Локально собранный каталог с двумя карточками для отправки ссылкой, переключателем избранного, воспроизводимыми проверками HTML и вёрстки и тестом на ошибочный повтор фото."
+    }
+  }
 }

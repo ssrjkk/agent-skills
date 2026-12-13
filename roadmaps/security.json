@@ -44,13 +44,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Write a policy for a local reports API and exercise three ordinary cases with seeded identities: reader, user without read permission, and nonexistent report.",
-          "ru": "Опишите политику локального API отчётов и проверьте три обычных случая на тестовых ролях: читатель, пользователь без права чтения и отсутствующий отчёт."
+          "en": "Create a pure policy fixture with reader, viewer without read permissions, and separately seeded nonexistent report.",
+          "ru": "Сделайте прикладную фикстуру политики: читатель, пользователь без права чтения и отдельный пример отсутствующего отчёта."
         },
         "acceptance": {
-          "en": "The three cases return 200, 403, and 404 respectively; the report records the chosen issuer, audience and permissions without credentials.",
-          "ru": "Три случая дают 200, 403 и 404 соответственно; в отчёте зафиксированы issuer, audience и права без учётных данных."
+          "en": "The seeded cases return 200, 403 and 404 as designed; logs contain no credentials.",
+          "ru": "Проверки дают запланированные 200, 403 и 404; в журнале нет учётных данных."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Check the Reports API permissions",
+          "ru": "Проверьте права Reports API"
+        },
+        "steps": [
+          {
+            "en": "Create a pure policy fixture with reader, viewer without read permissions, and separately seeded nonexistent report.",
+            "ru": "Сделайте прикладную фикстуру политики: читатель, пользователь без права чтения и отдельный пример отсутствующего отчёта."
+          },
+          {
+            "en": "Record the expected token issuer and audience for a future integration; keep authorization to the report independent of token validation.",
+            "ru": "Запишите ожидаемые issuer и audience будущей интеграции; проверяйте права на сам отчёт отдельно от токена."
+          }
+        ],
+        "deliverable": {
+          "en": "A small permission table and a safe local policy check.",
+          "ru": "Таблица прав и безопасная локальная проверка политики."
+        },
+        "optional": false
       }
     },
     {
@@ -77,13 +98,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Draft an offline CI trust policy for one repository and one deployment environment; replace a hypothetical static key in the workflow diagram with a short-lived identity.",
-          "ru": "Спроектируйте офлайн политику доверия CI для одного репозитория и среды; замените условный статический ключ на схеме короткоживущей идентичностью."
+          "en": "Draft a trust record for one fictional repository and environment with exact issuer, audience, subject and intended permissions.",
+          "ru": "Запишите доверие для одного вымышленного репозитория и окружения: точные issuer, audience, subject и назначенные права."
         },
         "acceptance": {
-          "en": "Document exact issuer, audience, subject and role scope; review the diff for zero inline secrets and no cloud calls.",
-          "ru": "Укажите точные issuer, audience, subject и границы роли; в diff нет встроенных секретов и облачных вызовов."
+          "en": "All three identity attributes and resource scope are recorded; no credentials were created or requested.",
+          "ru": "Записаны все три атрибута идентичности и область ресурсов; учётные данные не создавались и не запрашивались."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Review CI identity trust offline",
+          "ru": "Проверьте доверие к CI без облака"
+        },
+        "steps": [
+          {
+            "en": "Draft a trust record for one fictional repository and environment with exact issuer, audience, subject and intended permissions.",
+            "ru": "Запишите доверие для одного вымышленного репозитория и окружения: точные issuer, audience, subject и назначенные права."
+          },
+          {
+            "en": "Review the record against the provider’s documented subject format and explicitly separate who may assume a role from what it may do.",
+            "ru": "Сверьте запись с форматом subject из документации провайдера и разделите право принять роль и её разрешения."
+          }
+        ],
+        "deliverable": {
+          "en": "An offline trust and permissions review with source links and intended session duration.",
+          "ru": "Офлайн-ревью доверия и прав со ссылками и ожидаемым сроком сессии."
+        },
+        "optional": false
       }
     },
     {
@@ -110,13 +152,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Use a local disposable store or a stub to rotate one fixture credential; create a small startup check for missing and blank settings.",
-          "ru": "В одноразовом локальном хранилище или заглушке смените один тестовый секрет; добавьте проверку отсутствующей и пустой настройки при запуске."
+          "en": "Use a fake secret provider for Reports API; assert that missing and blank settings prevent a normal start without logging values.",
+          "ru": "Подключите к Reports API заглушку поставщика секретов. Проверьте, что пустые и отсутствующие настройки останавливают запуск и не попадают в журнал."
         },
         "acceptance": {
-          "en": "Record old and new version identifiers, successful use after replacement and two startup failures; no secret values appear in logs or commits.",
-          "ru": "Зафиксированы идентификаторы старой и новой версий, успешное использование после замены и два отказа запуска; значений секрета нет в логах или коммитах."
+          "en": "Two missing-value cases fail clearly, the replacement version succeeds, and the transcript contains no secret value.",
+          "ru": "Два случая без значения дают понятный отказ; новая версия работает, секреты в отчёте отсутствуют."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Prove a local secret rotation contract",
+          "ru": "Проверьте договорённость о ротации секретов"
+        },
+        "steps": [
+          {
+            "en": "Use a fake secret provider for Reports API; assert that missing and blank settings prevent a normal start without logging values.",
+            "ru": "Подключите к Reports API заглушку поставщика секретов. Проверьте, что пустые и отсутствующие настройки останавливают запуск и не попадают в журнал."
+          },
+          {
+            "en": "Switch between fixture versions and record readiness, expected cutover and rollback conditions using identifiers only.",
+            "ru": "Переключите версии фикстуры. Запишите готовность, условия переключения и отката, используя только идентификаторы."
+          }
+        ],
+        "deliverable": {
+          "en": "A local config check and a two-version rotation checklist.",
+          "ru": "Локальная проверка конфигурации и порядок смены двух версий."
+        },
+        "optional": false
       }
     },
     {
@@ -143,13 +206,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Make an SBOM for a tiny local artifact and verify a local signature against a dedicated throwaway key; document which admission rule would enforce verification.",
-          "ru": "Создайте SBOM для небольшого локального артефакта и проверьте подпись отдельным одноразовым ключом; опишите правило admission для проверки."
+          "en": "Build a tiny local release artifact and list the test dependency and version in an SBOM.",
+          "ru": "Соберите небольшой локальный артефакт и включите тестовую зависимость с версией в SBOM."
         },
         "acceptance": {
-          "en": "The SBOM names the fixture dependency and version; the verification transcript identifies the artifact digest and expected signer without exposing a private key.",
-          "ru": "SBOM содержит имя и версию тестовой зависимости; протокол проверки фиксирует дайджест артефакта и ожидаемого подписанта без закрытого ключа."
+          "en": "The dependency and version are present and the digest matches locally; any unavailable signature evidence is marked unverified.",
+          "ru": "Зависимость и версия присутствуют, дайджест совпадает; недоступная проверка подписи помечена как неподтверждённая."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Connect build evidence to an artifact",
+          "ru": "Свяжите доказательства сборки с артефактом"
+        },
+        "steps": [
+          {
+            "en": "Build a tiny local release artifact and list the test dependency and version in an SBOM.",
+            "ru": "Соберите небольшой локальный артефакт и включите тестовую зависимость с версией в SBOM."
+          },
+          {
+            "en": "Record the SHA-256 digest, verify a local signature if a disposable signing fixture is available and write the expected verifier identity. Do not use a registry or production identity.",
+            "ru": "Зафиксируйте SHA-256. При наличии одноразовой локальной фикстуры проверьте подпись; запишите ожидаемого подписанта. Не используйте реестр или настоящую идентичность."
+          }
+        ],
+        "deliverable": {
+          "en": "An SBOM, artifact digest and an evidence record that distinguishes verified signatures from intended ones.",
+          "ru": "SBOM, дайджест и запись, в которой проверенная подпись отделена от запланированной."
+        },
+        "optional": false
       }
     },
     {
@@ -176,14 +260,54 @@
           "language": "en"
         },
         "task": {
-          "en": "Write a minimal policy for a demo web workload and a mock observability event for a normal container start. Review permissions without attaching host probes.",
-          "ru": "Опишите минимальную политику для учебного веб-сервиса и синтетическое событие обычного запуска контейнера. Проверьте права без подключения системных проб."
+          "en": "Describe the intended workload permissions and network flows for Reports API as a local policy document.",
+          "ru": "Опишите ожидаемые привилегии и сетевые потоки Reports API локальным документом."
         },
         "acceptance": {
-          "en": "The policy documents privileges and allowed traffic; a fixture report attributes a normal process event to the expected workload and namespace.",
-          "ru": "В политике описаны привилегии и разрешённый трафик; отчёт относит обычный запуск к ожидаемым нагрузке и namespace."
+          "en": "The normal start and request match the intended workload; the report confirms telemetry attribution, not live enforcement.",
+          "ru": "Обычный запуск и запрос относятся к ожидаемой нагрузке; отчёт подтверждает атрибуцию событий, но не работу политики в живой системе."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Review the runtime boundary",
+          "ru": "Проверьте границы запуска сервиса"
+        },
+        "steps": [
+          {
+            "en": "Describe the intended workload permissions and network flows for Reports API as a local policy document.",
+            "ru": "Опишите ожидаемые привилегии и сетевые потоки Reports API локальным документом."
+          },
+          {
+            "en": "Review one synthetic normal container start and one ordinary allowed request; redact identifying values before saving an evidence note.",
+            "ru": "Разберите синтетические события обычного запуска контейнера и штатного разрешённого запроса; уберите идентифицирующие значения из отчёта."
+          }
+        ],
+        "deliverable": {
+          "en": "A policy decision record with workload, namespace and evidence limits.",
+          "ru": "Запись решения по политике с нагрузкой, namespace и границами доказательств."
+        },
+        "optional": false
       }
     }
-  ]
+  ],
+  "journey": {
+    "level": "build",
+    "project": {
+      "en": "Build an evidence pack for a local Reports API: denied and allowed roles, identity trust, secrets, artifact checks and runtime policy.",
+      "ru": "Соберите пакет доказательств для локального Reports API: разрешённые и запрещённые роли, границы доверия, секреты, проверка сборки и политика запуска."
+    },
+    "ready": {
+      "en": "A terminal, Python 3.10+, and basic HTTP concepts. Use seeded identities, local files and a test double only; no cloud accounts, real secrets or live targets.",
+      "ru": "Нужны терминал, Python 3.10+ и основы HTTP. Используйте учебные роли, локальные файлы и заглушки; без облачных аккаунтов, настоящих секретов и боевых целей."
+    },
+    "first": {
+      "en": "Write down one report, who should read it, and the expected response when a viewer without that right asks to read it.",
+      "ru": "Запишите один отчёт, кому его можно читать и какой ответ ожидается для пользователя без права чтения."
+    },
+    "result": {
+      "en": "A reviewed access matrix, offline identity and rotation contracts, and a verification record tying the service artifact to its runtime boundaries.",
+      "ru": "Проверенная матрица доступа, офлайн-контракты идентичности и ротации, журнал проверки связи артефакта с границами его запуска."
+    }
+  }
 }

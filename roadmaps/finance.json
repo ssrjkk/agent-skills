@@ -40,13 +40,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Generate 60 equally spaced OHLCV rows for invented symbols, including one symbol that disappears partway through. Normalize to UTC, save as local Parquet, and audit three walk-forward splits with a one-bar gap. Evaluate hypothetical next-bar fills only, comparing zero costs with a stated synthetic fee and slippage.",
-          "ru": "Сгенерируйте 60 равноотстоящих строк OHLCV для вымышленных инструментов, один из которых исчезает по ходу набора. Приведите время к UTC, сохраните локальный Parquet и проверьте три последовательных разбиения с зазором в один бар. Сравните только условное исполнение на следующем баре: без издержек и с заданными учебными комиссиями и проскальзыванием."
+          "en": "Save 60 equally spaced invented bars to local Parquet. Read them back and assert UTC, unique timestamps and increasing order.",
+          "ru": "Сохраните 60 равноотстоящих вымышленных баров в локальный Parquet. После чтения проверьте UTC, уникальность и возрастание времени."
         },
         "acceptance": {
-          "en": "All folds satisfy train end < gap < test start. A decision sees no future bar; the disappearing symbol remains in earlier samples, and stated nonnegative costs do not improve net results for identical hypothetical fills.",
-          "ru": "В каждом разбиении конец обучения < пропущенный бар < начало теста. Решение не видит будущих баров; исчезнувший инструмент остаётся в ранних выборках, а неотрицательные издержки не улучшают чистый результат тех же условных исполнений."
+          "en": "The first fold has zero-based train indices 0–28, gap 29 and test 30–39; all three folds have exactly one skipped bar. Changing a future bar leaves a feature at an earlier index unchanged.",
+          "ru": "В первом разбиении обучение по индексам 0–28, пропуск 29 и тест 30–39; в каждом разбиении пропущен ровно один бар. Изменение будущего бара не меняет признак на более раннем индексе."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Check each split excludes future bars",
+          "ru": "Проверьте временные разбиения на утечку из будущего"
+        },
+        "steps": [
+          {
+            "en": "Save 60 equally spaced invented bars to local Parquet. Read them back and assert UTC, unique timestamps and increasing order.",
+            "ru": "Сохраните 60 равноотстоящих вымышленных баров в локальный Parquet. После чтения проверьте UTC, уникальность и возрастание времени."
+          },
+          {
+            "en": "Build three chronological train/test splits with test_size=10 and gap=1. Use only earlier bars for a toy rolling feature; record train end, skipped bar and first test bar.",
+            "ru": "Сделайте три последовательных разбиения с test_size=10 и gap=1. Для учебного скользящего признака возьмите только более ранние бары; сохраните конец обучения, пропуск и начало теста."
+          }
+        ],
+        "deliverable": {
+          "en": "bars.parquet, audit.ipynb and splits.csv with three fold boundary rows.",
+          "ru": "bars.parquet, audit.ipynb и splits.csv с тремя строками границ разбиения."
+        },
+        "optional": false
       }
     },
     {
@@ -73,14 +94,54 @@
           "language": "en"
         },
         "task": {
-          "en": "Use ten equally likely invented losses from 1 to 10 units. Compute historical 80% VaR using the inverse empirical CDF and Expected Shortfall as the mean of the worst 20% in this fixture. Repeat after adding 10 units to each loss; no markets, positions, or orders.",
-          "ru": "Возьмите десять равновероятных вымышленных убытков от 1 до 10 единиц. Рассчитайте исторический VaR 80% по обратной эмпирической функции распределения и Expected Shortfall как среднее худших 20% в этой фикстуре. Повторите, прибавив 10 к каждому убытку; без рынков, позиций и заявок."
+          "en": "Add a clearly separate synthetic loss series: ten equally likely losses, 1 through 10 units. Compute VaR 80% by the inverse empirical CDF and Expected Shortfall as the mean of the worst two outcomes for this fixture.",
+          "ru": "Добавьте отдельный вымышленный ряд убытков: десять равновероятных значений от 1 до 10 единиц. Рассчитайте VaR 80% по обратной эмпирической функции распределения и Expected Shortfall как среднее двух худших исходов в этой фикстуре."
         },
         "acceptance": {
-          "en": "The notebook reports VaR 8 and Expected Shortfall 9.5, then 18 and 19.5 under stress. State the quantile convention and why this fixture's tail averaging is not a rule for arbitrary sample sizes or ties.",
-          "ru": "Ноутбук выводит VaR 8 и Expected Shortfall 9,5, затем 18 и 19,5 в стрессе. Укажите правило квантиля и объясните, почему усреднение хвоста в этой фикстуре не универсально для любых размеров выборки и совпадающих значений."
+          "en": "VaR and Expected Shortfall are 8 and 9.5 at baseline, 18 and 19.5 under stress. No order, real price, position or funds enter the notebook.",
+          "ru": "Базовые VaR и Expected Shortfall равны 8 и 9,5, стрессовые — 18 и 19,5. В ноутбуке нет заявок, реальных цен, позиций и средств."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Append a toy loss and stress report",
+          "ru": "Добавьте учебный отчёт об убытках и стрессе"
+        },
+        "steps": [
+          {
+            "en": "Add a clearly separate synthetic loss series: ten equally likely losses, 1 through 10 units. Compute VaR 80% by the inverse empirical CDF and Expected Shortfall as the mean of the worst two outcomes for this fixture.",
+            "ru": "Добавьте отдельный вымышленный ряд убытков: десять равновероятных значений от 1 до 10 единиц. Рассчитайте VaR 80% по обратной эмпирической функции распределения и Expected Shortfall как среднее двух худших исходов в этой фикстуре."
+          },
+          {
+            "en": "Add 10 units to every loss and recompute. Record the method, units and how ties or non-integral tail counts would require deliberate handling.",
+            "ru": "Прибавьте по 10 единиц к каждому убытку и пересчитайте. Укажите метод, единицы и необходимость отдельно учитывать совпадения и нецелое число значений в хвосте."
+          }
+        ],
+        "deliverable": {
+          "en": "risk.csv with baseline and stress rows linked from audit.ipynb.",
+          "ru": "risk.csv с двумя строками: базовый результат и стресс; ссылка из audit.ipynb."
+        },
+        "optional": false
       }
     }
-  ]
+  ],
+  "journey": {
+    "level": "build",
+    "project": {
+      "en": "Build one offline risk-audit notebook over invented time-series and loss data. The notebook demonstrates methodology, not trades, market predictions or investment advice.",
+      "ru": "Соберите один офлайн-ноутбук аудита риска на вымышленных временных рядах и убытках. Это демонстрация методики, а не сделки, прогнозы рынка или инвестиционный совет."
+    },
+    "ready": {
+      "en": "You can load a pandas DataFrame and sort timestamps. Use Python, pandas, scikit-learn and a local Parquet engine; no market feed or accounts.",
+      "ru": "Достаточно уметь загружать pandas DataFrame и сортировать время. Нужны Python, pandas, scikit-learn и локальный движок Parquet; без котировок и аккаунтов."
+    },
+    "first": {
+      "en": "Create 60 equally spaced UTC timestamps and label all sample prices invented.",
+      "ru": "Создайте 60 равноотстоящих меток UTC и пометьте все учебные цены как вымышленные."
+    },
+    "result": {
+      "en": "audit.ipynb with an auditable time-split table and a checked toy before/after stress table. Results apply only to the fixture.",
+      "ru": "audit.ipynb с проверяемой таблицей временных разбиений и учебной таблицей риска до и после стресса. Выводы относятся только к фикстуре."
+    }
+  }
 }

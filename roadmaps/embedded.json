@@ -38,13 +38,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Write a tiny simulated temperature-sensor driver against embedded-hal and a mock bus. Describe the device memory layout and give the DMA buffer a fixed capacity in the design.",
-          "ru": "Напишите учебный драйвер датчика температуры на embedded-hal с имитацией шины; опишите карту памяти и фиксированную ёмкость буфера DMA в проекте."
+          "en": "Separate byte conversion from an embedded-hal bus adapter, keeping fixed-capacity data and no required heap in the driver library.",
+          "ru": "Отделите преобразование байтов от адаптера embedded-hal; используйте данные фиксированной ёмкости без обязательной кучи в библиотеке драйвера."
         },
         "acceptance": {
-          "en": "A host test covers a successful read and an ordinary bus error; document which parts still need a board and physical timing measurement.",
-          "ru": "Хост-тест покрывает успешное чтение и обычную ошибку шины; указано, что осталось проверить на плате и физическими замерами."
+          "en": "Two deterministic host tests pass; the computed temperature matches the fixture and the bus failure is propagated without panic.",
+          "ru": "Два детерминированных хост-теста проходят; температура совпадает с образцом, ошибка шины возвращается без паники."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Read a sensor through a fake bus",
+          "ru": "Прочитайте датчик через имитацию шины"
+        },
+        "steps": [
+          {
+            "en": "Separate byte conversion from an embedded-hal bus adapter, keeping fixed-capacity data and no required heap in the driver library.",
+            "ru": "Отделите преобразование байтов от адаптера embedded-hal; используйте данные фиксированной ёмкости без обязательной кучи в библиотеке драйвера."
+          },
+          {
+            "en": "Write host tests for a known temperature and an ordinary bus read failure. Sketch where DMA and the board memory layout would matter on hardware.",
+            "ru": "Напишите хост-тесты известной температуры и обычной ошибки чтения шины. Отметьте, где на плате важны DMA и карта памяти."
+          }
+        ],
+        "deliverable": {
+          "en": "A small Rust crate with a mock-bus harness and a one-paragraph hardware boundary note.",
+          "ru": "Небольшой Rust crate с подставной шиной и короткой заметкой о границах аппаратной проверки."
+        },
+        "optional": false
       }
     },
     {
@@ -71,14 +92,54 @@
           "language": "en"
         },
         "task": {
-          "en": "Simulate a sensor heartbeat and a stalled background task with fake time; compare how Embassy tasks and RTIC priorities would model the same telemetry design.",
-          "ru": "Сымитируйте сигнал датчика и зависшую фоновую задачу с подставным временем; сравните задачи Embassy и приоритеты RTIC на одной схеме телеметрии."
+          "en": "Add a clock abstraction and separate scheduled sensor reads from the heartbeat state; advance the test clock explicitly without sleeps.",
+          "ru": "Добавьте интерфейс часов и разделите запланированное чтение датчика и состояние heartbeat; передвигайте тестовое время без ожиданий."
         },
         "acceptance": {
-          "en": "The timeline shows periodic sensor output, a missed heartbeat within the defined bound and a recovery decision; physical watchdog timing is explicitly unverified.",
-          "ru": "На шкале отмечены периодический вывод, пропущенный heartbeat в заданный срок и решение о восстановлении; физическое время watchdog не проверено."
+          "en": "Normal intervals produce samples; the missed heartbeat is reported at the defined tick boundary with no claim about physical watchdog timing.",
+          "ru": "Обычные интервалы дают показания; пропущенный heartbeat отмечен на заданной границе тика без выводов о времени аппаратного watchdog."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Exercise a fake-time heartbeat",
+          "ru": "Проверьте heartbeat на подставном времени"
+        },
+        "steps": [
+          {
+            "en": "Add a clock abstraction and separate scheduled sensor reads from the heartbeat state; advance the test clock explicitly without sleeps.",
+            "ru": "Добавьте интерфейс часов и разделите запланированное чтение датчика и состояние heartbeat; передвигайте тестовое время без ожиданий."
+          },
+          {
+            "en": "Replay normal and late ticks and record a bounded recovery decision. Note where hardware timing and executor integration need separate work.",
+            "ru": "Воспроизведите обычные и запоздалые тики, запишите решение о восстановлении в заданный срок. Отметьте, что аппаратное время и интеграция исполнителя требуют отдельной работы."
+          }
+        ],
+        "deliverable": {
+          "en": "A fake-time trace and a tested recovery decision for the temperature monitor.",
+          "ru": "Трасса с подставным временем и проверенное правило восстановления монитора температуры."
+        },
+        "optional": false
       }
     }
-  ]
+  ],
+  "journey": {
+    "level": "advance",
+    "project": {
+      "en": "Build a tiny temperature monitor: a portable Rust sensor driver and a fake-time heartbeat on desktop.",
+      "ru": "Сделайте небольшой монитор температуры: переносимый драйвер датчика на Rust и сигнал готовности на настольной модели времени."
+    },
+    "ready": {
+      "en": "Rust and Cargo, basic ownership and unit tests. Run all core evidence on a desktop with mock bus and clock. Microcontroller, RTIC/Embassy integration, DMA timing and watchdog hardware are not prerequisites.",
+      "ru": "Нужны Rust и Cargo, базовое владение и модульные тесты. Все обязательные проверки идут на компьютере с имитацией шины и времени; плата, RTIC/Embassy, DMA и аппаратный watchdog не обязательны."
+    },
+    "first": {
+      "en": "Write two sample sensor bytes and the temperature they should represent. Put the conversion in one function and test that exact result.",
+      "ru": "Запишите два байта учебного датчика и соответствующую температуру. Вынесите преобразование в функцию и проверьте точное значение."
+    },
+    "result": {
+      "en": "A small no_std-compatible driver and host tests that show conversion, ordinary bus failure, heartbeat and a bounded recovery decision; hardware limits remain documented.",
+      "ru": "Небольшой совместимый с no_std драйвер и хост-тесты преобразования, обычной ошибки шины, heartbeat и решения о восстановлении в заданный срок; ограничения железа записаны."
+    }
+  }
 }

@@ -45,13 +45,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Create a disposable local repo with one known regression among small commits; reproduce via a test and locate it with bisect. Review the patch with one high-impact comment.",
-          "ru": "Создайте одноразовый локальный репозиторий с одной известной регрессией среди малых коммитов; воспроизведите её тестом и найдите через bisect. Оставьте одно содержательное замечание к патчу."
+          "en": "Create small commits in the isolated repo; inject a known capacity regression into one commit and reproduce with a test.",
+          "ru": "Сделайте небольшие коммиты в изолированном репозитории; добавьте в один известную ошибку вместимости и воспроизведите тестом."
         },
         "acceptance": {
-          "en": "Save the exact bad commit, a failing test there and a passing predecessor, plus the review comment with impact and expected evidence.",
-          "ru": "Сохраните точный виновный коммит, падающий тест на нём и успешный на предке, а также замечание с последствиями и условием проверки."
+          "en": "The test fails on the identified commit and passes on its predecessor; nothing is pushed.",
+          "ru": "Тест падает на найденном коммите и проходит на его предке; ничего не отправлено."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Locate and document a reservation regression",
+          "ru": "Найдите и опишите регрессию бронирования"
+        },
+        "steps": [
+          {
+            "en": "Create small commits in the isolated repo; inject a known capacity regression into one commit and reproduce with a test.",
+            "ru": "Сделайте небольшие коммиты в изолированном репозитории; добавьте в один известную ошибку вместимости и воспроизведите тестом."
+          },
+          {
+            "en": "Locate it with git bisect and write one review finding describing impact and expected test evidence.",
+            "ru": "Найдите его через git bisect и сформулируйте замечание с последствиями и ожидаемой проверкой."
+          }
+        ],
+        "deliverable": {
+          "en": "Bad commit ID, failing test output and a review note.",
+          "ru": "ID виновного коммита, вывод падающего теста и замечание ревью."
+        },
+        "optional": false
       }
     },
     {
@@ -78,13 +99,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Separate a toy order invariant and application port from storage. Add a fake adapter, make an invalid order test fail first, then pass it and add a property for exact integer totals.",
-          "ru": "Отделите инвариант заказа и прикладной порт от хранения. Добавьте адаптер-заглушку, сначала получите отказ теста неверного заказа, исправьте его и добавьте свойство точной целочисленной суммы."
+          "en": "Add a port for reservations and a fake writer. Preserve the red test, fix the invariant, then refactor with tests green.",
+          "ru": "Добавьте порт записи и заглушку. Сохраните красный тест, исправьте инвариант и выполните рефакторинг при зелёных тестах."
         },
         "acceptance": {
-          "en": "Save the red/green evidence, a passing property test and proof the domain imports no database or adapter module. Invalid orders must not be saved.",
-          "ru": "Сохраните результат красного и зелёного прогонов, тест свойства и проверку отсутствия импорта БД или адаптера в домене. Неверный заказ не записывается."
+          "en": "One available seat cannot accept two; invalid request never calls save and valid request reduces capacity exactly once.",
+          "ru": "При одном месте нельзя принять бронь двух; неверный запрос не вызывает save, корректный уменьшает остаток один раз."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Move the reservation rule into the domain",
+          "ru": "Вынесите правило бронирования в домен"
+        },
+        "steps": [
+          {
+            "en": "Add a port for reservations and a fake writer. Preserve the red test, fix the invariant, then refactor with tests green.",
+            "ru": "Добавьте порт записи и заглушку. Сохраните красный тест, исправьте инвариант и выполните рефакторинг при зелёных тестах."
+          },
+          {
+            "en": "Add a property test for nonnegative remaining capacity and ensure domain code imports no adapter.",
+            "ru": "Добавьте тест свойства неотрицательного остатка мест и проверьте отсутствие импорта адаптера в домене."
+          }
+        ],
+        "deliverable": {
+          "en": "Domain/use-case code, fake adapter and red/green/property evidence.",
+          "ru": "Код домена и сценария, адаптер-заглушка и результаты red/green и теста свойства."
+        },
+        "optional": false
       }
     },
     {
@@ -115,13 +157,34 @@
           "language": "en"
         },
         "task": {
-          "en": "In a disposable Git checkout, define a read-only local MCP tool for synthetic catalog data. Add project instructions describing allowed files, tool scope and review expectations.",
-          "ru": "В одноразовой копии Git опишите локальный MCP-инструмент чтения вымышленного каталога. Добавьте правила проекта: разрешённые файлы, область инструмента и порядок ревью."
+          "en": "Add a read-only MCP tool returning synthetic reservation status; keep writes and external endpoints out of the tool set.",
+          "ru": "Добавьте MCP-инструмент только для чтения вымышленного статуса брони; исключите запись и внешние endpoint."
         },
         "acceptance": {
-          "en": "Show one authorized synthetic result, one request denied by scope, and a reviewable diff; no external endpoints, credentials or shared repo writes.",
-          "ru": "Покажите один разрешённый результат, один отказ по области доступа и проверяемый diff; без внешних endpoint, ключей и записей в общий репозиторий."
+          "en": "Allowed fixture returns its status, out-of-scope input is rejected and the ledger is unchanged.",
+          "ru": "Разрешённый пример возвращает статус, запрос вне области отклоняется, книга не меняется."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Expose a restricted local status command",
+          "ru": "Добавьте ограниченную локальную команду статуса"
+        },
+        "steps": [
+          {
+            "en": "Add a read-only MCP tool returning synthetic reservation status; keep writes and external endpoints out of the tool set.",
+            "ru": "Добавьте MCP-инструмент только для чтения вымышленного статуса брони; исключите запись и внешние endpoint."
+          },
+          {
+            "en": "Add project instructions for file scope and review; exercise an authorized synthetic resource and another outside the allowed set.",
+            "ru": "Добавьте правила проекта об области файлов и ревью; проверьте один разрешённый вымышленный ресурс и один вне списка."
+          }
+        ],
+        "deliverable": {
+          "en": "A local tool contract, project instructions and reviewed diff.",
+          "ru": "Локальный контракт инструмента, правила проекта и проверенный diff."
+        },
+        "optional": false
       }
     },
     {
@@ -150,13 +213,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Model a 10,000 requests/s peak on paper with an explicit read/write split, average payload and one-zone loss. In a local fixture, simulate timeout then duplicate delivery of the same write.",
-          "ru": "На бумаге рассчитайте пик 10 000 запросов/с, явно задав доли чтения и записи, средний размер и потерю зоны. В локальном примере воспроизведите тайм-аут и повторную доставку одной записи."
+          "en": "Estimate a 10,000 requests/s peak for a hypothetical reservation API; list read/write split, units and remaining capacity after one zone loss.",
+          "ru": "Рассчитайте гипотетический пик 10 000 запросов/с для API бронирования: доли чтения и записи, единицы и остаток после потери зоны."
         },
         "acceptance": {
-          "en": "Submit units and calculations, remaining capacity after zone loss and a fixture trace with one durable effect and bounded retries. Do not call these load-test results.",
-          "ru": "Сдайте единицы и формулы, оставшуюся ёмкость после потери зоны и трассу с одним эффектом и ограниченными повторами. Не называйте расчёт нагрузочным тестом."
+          "en": "State the assumed survivor capacity; two attempts leave one reservation and use the declared retry cap. No load-test claim.",
+          "ru": "Укажите расчётный остаток ёмкости; две попытки оставляют одну бронь, лимит повторов соблюдён. Без заявления о нагрузочном тесте."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Design capacity and verify retry behavior",
+          "ru": "Рассчитайте запас и проверьте повторы"
+        },
+        "steps": [
+          {
+            "en": "Estimate a 10,000 requests/s peak for a hypothetical reservation API; list read/write split, units and remaining capacity after one zone loss.",
+            "ru": "Рассчитайте гипотетический пик 10 000 запросов/с для API бронирования: доли чтения и записи, единицы и остаток после потери зоны."
+          },
+          {
+            "en": "In the CLI fixture, simulate a response timeout followed by a duplicate request with the same ID and cap retries.",
+            "ru": "В локальном тесте воспроизведите тайм-аут ответа и дубль запроса с тем же ID, ограничив повторы."
+          }
+        ],
+        "deliverable": {
+          "en": "A capacity worksheet and trace linking attempts to the resulting reservation.",
+          "ru": "Расчёт ёмкости и трасса, связывающая попытки с итоговой бронью."
+        },
+        "optional": false
       }
     },
     {
@@ -183,14 +267,54 @@
           "language": "en"
         },
         "task": {
-          "en": "Prepare a small local package with an explicit license, bilingual onboarding and one documented smoke scenario. Build and install from the artifact in a fresh environment without publishing.",
-          "ru": "Подготовьте локальный пакет с явной лицензией, двуязычным стартом и одним smoke-сценарием. Соберите и установите артефакт в чистом окружении без публикации."
+          "en": "Write concise bilingual onboarding and package the CLI with an explicit license. Build it from the local checkout.",
+          "ru": "Напишите короткий двуязычный старт, укажите лицензию и соберите CLI из локального репозитория."
         },
         "acceptance": {
-          "en": "Provide artifact name and hash, fresh-environment install commands, passing smoke output and one documented limitation; distinguish coverage from correctness.",
-          "ru": "Укажите имя и хеш артефакта, команды чистой установки, успешный smoke-тест и одно ограничение; не путайте покрытие с корректностью."
+          "en": "Fresh install can show help, store one valid reservation and reject over-capacity with a nonzero exit code.",
+          "ru": "Чистая установка выводит справку, записывает одну корректную бронь и выдаёт ненулевой код при нехватке мест."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Build and smoke-test a local release",
+          "ru": "Соберите и проверьте локальный релиз"
+        },
+        "steps": [
+          {
+            "en": "Write concise bilingual onboarding and package the CLI with an explicit license. Build it from the local checkout.",
+            "ru": "Напишите короткий двуязычный старт, укажите лицензию и соберите CLI из локального репозитория."
+          },
+          {
+            "en": "Install the artifact in a fresh environment and repeat a valid reservation and an over-capacity rejection without publishing.",
+            "ru": "Установите артефакт в чистом окружении и повторите успешную бронь и отказ при превышении, не публикуя."
+          }
+        ],
+        "deliverable": {
+          "en": "An installable artifact, checksum and exact smoke instructions.",
+          "ru": "Устанавливаемый артефакт, хеш и точная инструкция smoke-проверки."
+        },
+        "optional": false
       }
     }
-  ]
+  ],
+  "journey": {
+    "level": "build",
+    "project": {
+      "en": "Ship a local reservation CLI from reproducible failure to installable release.",
+      "ru": "Доведите локальную CLI бронирования от воспроизводимого сбоя до устанавливаемого выпуска."
+    },
+    "ready": {
+      "en": "You can run shell commands, Git and Python. Use a disposable repo with no remote.",
+      "ru": "Вы умеете запускать команды оболочки, Git и Python. Используйте одноразовый репозиторий без remote."
+    },
+    "first": {
+      "en": "Initialize a local repo and add a failing test: reserving two seats when one remains must fail.",
+      "ru": "Создайте локальный репозиторий и падающий тест: при одном свободном месте бронь двух должна отклоняться."
+    },
+    "result": {
+      "en": "An installable CLI, regression history, reviewed design, deterministic failure recovery and clean-environment smoke proof.",
+      "ru": "Устанавливаемая CLI, история регрессии, проверенный дизайн, воспроизводимое восстановление и smoke-проверка в чистом окружении."
+    }
+  }
 }

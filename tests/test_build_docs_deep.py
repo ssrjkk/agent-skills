@@ -215,8 +215,10 @@ class TestRealRepoPortalSmoke:
         assert 'href="guides.html"' in index
 
         rm_overview = (out / "roadmaps.html").read_text(encoding="utf-8")
-        assert "Every track is live" in rm_overview
-        assert "· 20 live" in rm_overview
+        assert rm_overview.count('class="journey-card"') == 20
+        for level in ("start", "build", "advance"):
+            assert f'href="#level-{level}"' in rm_overview
+            assert f'id="level-{level}"' in rm_overview
 
         devops = (out / "roadmaps" / "devops.html").read_text(encoding="utf-8")
         assert 'href="../guides/01_Linux_and_Networking_Map.html"' in devops

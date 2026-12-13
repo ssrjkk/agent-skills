@@ -39,13 +39,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Build a local Electron window with nodeIntegration disabled, context isolation and sandbox enabled. Expose one typed read-only preference method through a preload bridge and validate input in the main handler.",
-          "ru": "Сделайте локальное окно Electron с выключенным nodeIntegration, изоляцией контекста и песочницей. Откройте один типизированный метод чтения настройки через preload и проверяйте вход в main."
+          "en": "Place the HTML mock-up in an Electron window with nodeIntegration off, contextIsolation on and sandbox enabled.",
+          "ru": "Откройте HTML-макет в окне Electron с выключенным nodeIntegration, включённым contextIsolation и песочницей."
         },
         "acceptance": {
-          "en": "Attach the configuration and a smoke test proving a known key returns its fixture value and an unknown key is rejected. Confirm the renderer is not given raw IPC or Node access.",
-          "ru": "Приложите конфигурацию и тест: известный ключ возвращает значение, неизвестный отклоняется. Подтвердите, что renderer не получает сырой IPC и доступ к Node."
+          "en": "D-01 returns its title and D-99 yields a controlled not-found result. The renderer cannot read Node APIs or a raw IPC object.",
+          "ru": "D-01 возвращает название, D-99 даёт контролируемый результат «не найдено». Renderer не получает Node API или сырой объект IPC."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Read a ticket through a narrow preload bridge",
+          "ru": "Прочитайте заявку через ограниченный preload-мост"
+        },
+        "steps": [
+          {
+            "en": "Place the HTML mock-up in an Electron window with nodeIntegration off, contextIsolation on and sandbox enabled.",
+            "ru": "Откройте HTML-макет в окне Electron с выключенным nodeIntegration, включённым contextIsolation и песочницей."
+          },
+          {
+            "en": "Expose only readTicket(id) through preload; validate the input in the main process and return the known in-memory D-01 fixture.",
+            "ru": "Через preload откройте только readTicket(id). Проверяйте вход в main-процессе и возвращайте известную запись D-01 из памяти."
+          }
+        ],
+        "deliverable": {
+          "en": "The Electron window, preload and main handler plus one small smoke test.",
+          "ru": "Окно Electron, preload, обработчик main и небольшой smoke-тест."
+        },
+        "optional": false
       }
     },
     {
@@ -72,14 +93,54 @@
           "language": "en"
         },
         "task": {
-          "en": "Store notes in a temporary Electron profile and query them through the main process. Test restart persistence and write an update checklist that covers signing and a synthetic test release; do not publish.",
-          "ru": "Храните заметки во временном профиле Electron и читайте их через main. Проверьте сохранение после перезапуска. Подготовьте чек-лист обновления с подписью и учебным релизом, без публикации."
+          "en": "Replace the in-memory D-01 store with SQLite in a disposable app profile, keeping readTicket(id). Add only a validated note-saving operation.",
+          "ru": "Замените хранение D-01 в памяти на SQLite во временном профиле, сохранив readTicket(id). Добавьте только операцию сохранения заметки с проверкой входа."
         },
         "acceptance": {
-          "en": "Deliver a local test that records journal_mode, app restart and unchanged rows. Add a platform-specific signing and update checklist and mark every packaging or update action that was not run.",
-          "ru": "Приложите локальный тест с journal_mode, перезапуском и сохранёнными строками. Добавьте чек-лист подписи и обновления по платформам, отметив все невыполненные действия."
+          "en": "Save Cable replaced on D-01 and restart. D-01 returns the same text from the database; an invalid note leaves it unchanged. The log names the observed journal mode.",
+          "ru": "Сохраните «Тросик заменён» у D-01 и перезапустите. База возвращает тот же текст, неверная заметка его не меняет. В логе указан фактический режим журнала."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Save a repair note and prove restart persistence",
+          "ru": "Сохраните заметку и докажите, что она переживает перезапуск"
+        },
+        "steps": [
+          {
+            "en": "Replace the in-memory D-01 store with SQLite in a disposable app profile, keeping readTicket(id). Add only a validated note-saving operation.",
+            "ru": "Замените хранение D-01 в памяти на SQLite во временном профиле, сохранив readTicket(id). Добавьте только операцию сохранения заметки с проверкой входа."
+          },
+          {
+            "en": "Enable Save in the existing window. Record the journal mode and repeat shutdown and restart with the same profile; document a release checklist without signing or publishing.",
+            "ru": "Включите сохранение в том же окне. Зафиксируйте режим журнала, завершите и запустите приложение с тем же профилем. Запишите чек-лист релиза без подписи и публикации."
+          }
+        ],
+        "deliverable": {
+          "en": "SQLite schema, a repeatable save/restart test and notes distinguishing tested behavior from packaging or updates.",
+          "ru": "Схема SQLite, воспроизводимый тест сохранения и перезапуска и заметки, отделяющие проверенное поведение от упаковки и обновлений."
+        },
+        "optional": false
       }
     }
-  ]
+  ],
+  "journey": {
+    "level": "build",
+    "project": {
+      "en": "Build a desktop repair log. A user opens ticket D-01 in an isolated Electron window and records a note that remains available after restarting.",
+      "ru": "Сделайте десктопный журнал ремонтов. Пользователь открывает заявку D-01 в изолированном окне Electron и сохраняет заметку, которая останется после перезапуска."
+    },
+    "ready": {
+      "en": "You can read JavaScript and run an npm command. Use a disposable Electron profile; signed installers and auto-update services are not prerequisites.",
+      "ru": "Вы умеете читать JavaScript и запускать npm-команды. Используйте временный профиль Electron; подписанные установщики и сервис автообновления не нужны."
+    },
+    "first": {
+      "en": "Make a local HTML mock-up of D-01 with a title, note and disabled Save button. Open it in the browser and decide which operations the future desktop screen really needs.",
+      "ru": "Сделайте локальный HTML-макет D-01 с названием, заметкой и неактивной кнопкой сохранения. Откройте в браузере и запишите, какие операции действительно нужны будущему экрану."
+    },
+    "result": {
+      "en": "A local desktop app with a small audited preload interface, tests for good and denied input, and a restart test proving persistence in SQLite.",
+      "ru": "Локальное десктопное приложение с небольшим проверенным preload-интерфейсом, тестами разрешённого и отклонённого ввода и тестом сохранения в SQLite после перезапуска."
+    }
+  }
 }

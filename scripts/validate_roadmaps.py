@@ -73,7 +73,50 @@ def _check_learning(path: Path, where: str, raw: object, errors: list[str]) -> N
         _fail(path, where, "acceptance must specify evidence beyond repeating the task", errors)
 
 
-def _check_track(path: Path, errors: list[str], *, require_learning: bool = False) -> bool:
+def _translated(pair: object, max_length: int | None = None) -> bool:
+    return (isinstance(pair, dict) and set(pair) == {"en", "ru"}
+            and all(isinstance(v, str) and v.strip()
+                    and (max_length is None or len(v) <= max_length) for v in pair.values())
+            and pair["en"].strip() != pair["ru"].strip())
+
+
+def _check_journey(path: Path, track: dict, errors: list[str], *, required: bool) -> None:
+    route = track.get("journey")
+    if not route and not required and "journey" not in track:
+        return
+    if (not isinstance(route, dict)
+            or set(route) != {"level", "project", "ready", "first", "result"}
+            or route["level"] not in ("start", "build", "advance")
+            or any(not _translated(route[k]) for k in ("project", "ready", "first", "result"))):
+        _fail(path, ".journey", "need level, bilingual project, prerequisites, first task and finish", errors)
+    optional = False
+    core = 0
+    for i, stage in enumerate(track["stages"]):
+        checkpoint = stage.get("checkpoint") if isinstance(stage, dict) else None
+        where = f".stages[{i}].checkpoint"
+        if (not isinstance(checkpoint, dict)
+                or set(checkpoint) != {"title", "steps", "deliverable", "optional"}
+                or not _translated(checkpoint["title"], 72)
+                or not _translated(checkpoint["deliverable"])
+                or type(checkpoint["optional"]) is not bool
+                or not isinstance(checkpoint["steps"], list) or len(checkpoint["steps"]) not in (2, 3)
+                or not all(_translated(step) for step in checkpoint["steps"])):
+            _fail(path, where, "need action title ≤72 characters, two or three bilingual actions, deliverable and optional flag", errors)
+            continue
+        if checkpoint["optional"]:
+            optional = True
+        elif optional:
+            _fail(path, where, "optional checkpoints must follow the core route", errors)
+        else:
+            core += 1
+        acceptance = stage.get("learning", {}).get("acceptance") if isinstance(stage.get("learning"), dict) else None
+        if acceptance == checkpoint["deliverable"]:
+            _fail(path, where, "deliverable and acceptance must answer different questions", errors)
+    if not core:
+        _fail(path, ".journey", "must include at least one core checkpoint", errors)
+
+
+def _check_track(path: Path, errors: list[str], *, require_learning: bool = False, require_journey: bool = False) -> bool:
     """Type/shape checks for one file; appends findings to `errors`.
     Returns False when the file is too broken for reporting (skip link checks)."""
     local: list[str] = []
@@ -161,6 +204,7 @@ def _check_track(path: Path, errors: list[str], *, require_learning: bool = Fals
                 _fail(path, where, 'live stage must not contain the "Map drops soon" stub', errors)
             if len(items) < 2:
                 _fail(path, where, "live stage needs at least 2 real items", errors)
+    _check_journey(path, track, errors, required=require_journey and live)
     errors.extend(local)
     return True
 
@@ -179,7 +223,7 @@ def _check_links(path: Path, track: dict, names: set[str], domains: set[str], er
                 _fail(path, "", f"unknown related_skills: {unknown}", errors)
 
 
-def validate_directory(tracks_dir: Path, catalog_path: Path | None = None, *, require_learning: bool = False) -> list[str]:
+def validate_directory(tracks_dir: Path, catalog_path: Path | None = None, *, require_learning: bool = False, require_journey: bool = False) -> list[str]:
     errors: list[str] = []
     paths = sorted(tracks_dir.glob("*.json"))
     if not paths:
@@ -193,7 +237,7 @@ def validate_directory(tracks_dir: Path, catalog_path: Path | None = None, *, re
         domains = set(catalog["metadata"]["domains"])
     checked: list[dict] = []
     for path in paths:
-        if _check_track(path, errors, require_learning=require_learning):
+        if _check_track(path, errors, require_learning=require_learning, require_journey=require_journey):
             checked.append(json.loads(path.read_text(encoding="utf-8")))
     if names or domains:
         # link checks only make sense with a known skills catalog; a build
@@ -210,7 +254,7 @@ def main() -> int:
     ensure_utf8_console()
     root = Path(__file__).resolve().parent.parent
     catalog_path = root / "skills_catalog.json"
-    errors = validate_directory(root / "roadmaps", catalog_path, require_learning=True)
+    errors = validate_directory(root / "roadmaps", catalog_path, require_learning=True, require_journey=True)
     if errors:
         for e in errors:
             print(f"FAIL: {e}")

@@ -36,13 +36,13 @@ def verify_qa_roadmap(browser, base_url: str) -> None:
             page.add_init_script("localStorage.setItem('skill-lang', 'en')")
             assert page.goto(f"{base_url}/roadmaps/qa.html").ok
             routes = ("qa-path", "qa-lab", "qa-capstone")
-            actions = page.locator(".rm-hero a[data-academy-entry]")
+            actions = page.locator(".rm-related a[data-academy-entry]")
             opposite = "ru" if lang == "en" else "en"
             for i, expected in enumerate((lang, opposite, lang)):
                 expect(page.locator("html")).to_have_attribute("lang", expected)
-                expect(page.locator(f'.rm-timeline ul[data-slang-body="{expected}"]:visible')).to_have_count(10)
-                expect(page.locator('.rm-timeline li:visible').filter(
-                    has_text="Итог этапа:" if expected == "ru" else "Exit evidence:"
+                expect(page.locator('.rm-timeline .journey-steps:visible')).to_have_count(10)
+                expect(page.locator('.rm-timeline dt:visible').filter(
+                    has_text="Как проверить результат" if expected == "ru" else "How to check"
                 )).to_have_count(10)
                 expect(actions).to_have_count(3)
                 tail = ".ru" if expected == "ru" else ""
@@ -71,17 +71,18 @@ def verify_backend_roadmap(browser, base_url: str) -> None:
             assert page.goto(f"{base_url}/roadmaps/backend.html").ok
             for i, expected in enumerate((lang, "ru" if lang == "en" else "en", lang)):
                 expect(page.locator("html")).to_have_attribute("lang", expected)
-                stages = page.locator(f'.rm-timeline ul[data-slang-body="{expected}"]:visible')
-                expect(stages).to_have_count(5)
-                expect(stages.locator("li").filter(has_text="Итог:" if expected == "ru" else "Exit evidence:")).to_have_count(5)
+                expect(page.locator('.rm-timeline .journey-steps:visible')).to_have_count(5)
+                expect(page.locator('.rm-timeline dt:visible').filter(
+                    has_text="Как проверить результат" if expected == "ru" else "How to check"
+                )).to_have_count(5)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 if i < 2:
                     page.locator(".lang-toggle").click()
             for slug in ("fastapi", "rest-api-design"):
                 href = f"../skills/{slug}.html"
-                expect(page.locator(f'.rm-hero a[href="{href}"]')).to_be_visible()
+                expect(page.locator(f'.rm-related a[href="{href}"]')).to_be_visible()
                 assert page.request.get(f"{base_url}/skills/{slug}.html").ok
-            page.locator('.rm-hero a[href="../skills/fastapi.html"]').focus()
+            page.locator('.rm-related a[href="../skills/fastapi.html"]').focus()
             page.keyboard.press("Enter")
             expect(page).to_have_url(f"{base_url}/skills/fastapi.html")
         finally:
@@ -101,9 +102,10 @@ def verify_data_roadmaps(browser, base_url: str) -> None:
                 assert page.goto(f"{base_url}/roadmaps/{slug}.html").ok
                 for i, chosen in enumerate((lang, "en" if lang == "ru" else "ru")):
                     expect(page.locator("html")).to_have_attribute("lang", chosen)
-                    stages = page.locator(f'.rm-timeline ul[data-slang-body="{chosen}"]:visible')
-                    expect(stages).to_have_count(5)
-                    expect(stages.locator("li").filter(has_text="Итог:" if chosen == "ru" else "Exit:")).to_have_count(5)
+                    expect(page.locator('.rm-timeline .journey-steps:visible')).to_have_count(5)
+                    expect(page.locator('.rm-timeline dt:visible').filter(
+                        has_text="Как проверить результат" if chosen == "ru" else "How to check"
+                    )).to_have_count(5)
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                     if i == 0:
                         page.locator(".lang-toggle").click()
@@ -126,14 +128,15 @@ def verify_ai_roadmap(browser, base_url: str) -> None:
             assert page.goto(url).ok
             for i, chosen in enumerate((lang, "en" if lang == "ru" else "ru")):
                 expect(page.locator("html")).to_have_attribute("lang", chosen)
-                stages = page.locator(f'.rm-timeline ul[data-slang-body="{chosen}"]:visible')
-                expect(stages).to_have_count(8)
-                expect(stages.locator("li").filter(has_text="Итог:" if chosen == "ru" else "Exit:")).to_have_count(8)
+                expect(page.locator('.rm-timeline .journey-steps:visible')).to_have_count(8)
+                expect(page.locator('.rm-timeline dt:visible').filter(
+                    has_text="Как проверить результат" if chosen == "ru" else "How to check"
+                )).to_have_count(8)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 tail = ".ru" if chosen == "ru" else ""
                 for practice in practices:
                     href = f"../academy/{practice}{tail}.html"
-                    page.locator(f'.rm-hero a[href="{href}"]').click()
+                    page.locator(f'.rm-related a[href="{href}"]').click()
                     expect(page).to_have_url(f"{base_url}/academy/{practice}{tail}.html")
                     expect(page.locator("html")).to_have_attribute("lang", chosen)
                     assert page.go_back().ok
@@ -346,9 +349,12 @@ def verify_catalog_progressive_loading(browser, base_url: str) -> None:
         expect(page.locator('#cards [data-name="margins"]')).to_be_visible()
         page.locator(".lang-toggle").click()
         expect(page.locator("#result-count")).to_contain_text("Найдено")
-        page.goto(base_url + "roadmaps.html")
-        page.locator('.rm-tab[data-track="devops"]').click()
-        expect(page.locator('#rm-actions a[href="roadmaps/devops.html"]')).to_be_visible()
+        page.goto(base_url + "roadmaps.html#devops")
+        link = page.locator('.journey-card#devops')
+        expect(link).to_be_visible()
+        expect(link).to_have_attribute("href", base_url + "roadmaps/devops.html?lang=ru")
+        link.click()
+        expect(page.locator(".journey-project")).to_be_visible()
     finally:
         page.close()
 
@@ -635,7 +641,7 @@ def verify_library_language_and_roadmap_anchor(browser, base_url: str) -> None:
         expect(route).to_have_attribute("href", base_url + "/roadmaps/backend.html?lang=ru")
         route.click()
         expect(page.locator("html")).to_have_attribute("lang", "ru")
-        expect(page.locator(".rm-learning h4").first).to_contain_text("Изучить, сделать, проверить")
+        expect(page.locator(".rm-learning h4").first).to_contain_text("Что сделать")
         page.locator(".lang-toggle").click()
         expect(page.locator("html")).to_have_attribute("lang", "en")
         assert "lang=en" in page.url
@@ -670,13 +676,55 @@ def verify_library_language_and_roadmap_anchor(browser, base_url: str) -> None:
         page.close()
 
 
+def verify_project_roadmap_flow(browser, base_url: str) -> None:
+    page = browser.new_page(viewport={"width": 390, "height": 760}, locale="en-US", reduced_motion="reduce")
+    try:
+        page.goto(base_url + "/academy/library.ru.html")
+        track = page.locator(".lib-routes a[href='../roadmaps/backend.html?lang=ru']")
+        expect(track).to_be_visible()
+        track.click()
+        expect(page.locator("html")).to_have_attribute("lang", "ru")
+        expect(page.locator(".journey-first")).to_contain_text("Первая задача")
+        expect(page.locator(".journey-evidence dt").first).to_contain_text("Что сохранить")
+        expect(page.locator(".journey-reading").first).not_to_have_attribute("open", "")
+        page.locator(".journey-reading summary").first.click()
+        expect(page.locator(".journey-reading a[hreflang]").first).to_be_visible()
+        mark = page.locator('[data-journey-mark="1"]')
+        expect(mark).to_have_attribute("aria-pressed", "false")
+        mark.click()
+        expect(mark).to_have_attribute("aria-pressed", "true")
+        expect(page.locator("[data-journey-progress]")).to_contain_text("1 /")
+        expect(page.locator("[data-journey-continue]")).to_have_attribute("href", "#stage-2")
+        page.reload()
+        expect(page.locator('[data-journey-mark="1"]')).to_have_attribute("aria-pressed", "true")
+        page.locator(".lang-toggle").click()
+        expect(page.locator("[data-journey-progress]")).to_contain_text("Marked by you")
+        expect(page.locator("[data-journey-continue]")).to_have_attribute("href", "#stage-2")
+        page.locator("[data-journey-continue]").click()
+        expect(page).to_have_url(re.compile("#stage-2$"))
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    finally:
+        page.close()
+    no_js = browser.new_page(java_script_enabled=False, viewport={"width": 320, "height": 760})
+    try:
+        no_js.goto(base_url + "/roadmaps.html")
+        expect(no_js.locator(".journey-card")).to_have_count(20)
+        no_js.locator("#backend.journey-card").click()
+        expect(no_js.locator(".journey-start").first).to_be_visible()
+        expect(no_js.locator("#stage-1 .journey-steps")).to_be_visible()
+        expect(no_js.locator("[data-journey-mark]").first).to_be_hidden()
+    finally:
+        no_js.close()
+
+
 def verify_roadmap_keyboard_focus(browser, base_url: str) -> None:
     for width in (390, 1280):
         page = browser.new_page(viewport={"width": width, "height": 760}, reduced_motion="reduce")
         try:
             page.goto(base_url + "/roadmaps/backend.html")
+            page.locator(".journey-reading").evaluate_all("nodes => nodes.forEach(d => { d.open = true; })")
             checked = 0
-            for key in ["Tab"] * 38 + ["Shift+Tab"] * 30:
+            for key in ["Tab"] * 70 + ["Shift+Tab"] * 55:
                 page.keyboard.press(key)
                 location = page.evaluate("""() => {
                   const active = document.activeElement;
@@ -788,6 +836,7 @@ def main() -> None:
                 verify_library_independent_evidence(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_library_language_and_roadmap_anchor(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_roadmap_keyboard_focus(browser, f"http://127.0.0.1:{server.server_port}")
+                verify_project_roadmap_flow(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_theme_system(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_matrix_entry(browser, f"http://127.0.0.1:{server.server_port}/")
                 verify_matrix_word_search(browser, f"http://127.0.0.1:{server.server_port}/")

@@ -103,3 +103,35 @@ def test_every_live_stage_is_present_in_json_and_html():
         assert parser.sections == len(track["stages"])
         assert parser.links == [(stage["learning"][kind]["url"], stage["learning"][kind]["language"])
                                 for stage in track["stages"] for kind in ("source", "guide")]
+
+
+def test_published_projects_carry_the_next_action_and_a_saved_artifact() -> None:
+    overview = (ROOT / "docs/roadmaps.html").read_text(encoding="utf-8")
+    library = (ROOT / "docs/academy/library.ru.html").read_text(encoding="utf-8")
+    assert "var RM_DATA" not in overview
+    assert 'class="journey-level journey-extensions"' in overview
+    tracks = json.loads((ROOT / "docs/roadmaps.json").read_text(encoding="utf-8"))["tracks"]
+    for level in ("start", "build", "advance"):
+        assert f'id="level-{level}"' in overview
+        assert f'data-route-level="{level}"' in library
+    count = 0
+    for track in tracks:
+        journey = track["journey"]
+        assert {"en", "ru"} == set(journey["first"])
+        slug = track["slug"]
+        page = (ROOT / f"docs/roadmaps/{slug}.html").read_text(encoding="utf-8")
+        assert f'data-journey-route="{slug}"' in page
+        assert f'id="{slug}" class="journey-card"' in overview
+        assert 'data-journey-continue href="#stage-1"' in page
+        assert page.count('class="journey-steps"') == len(track["stages"])
+        assert page.count('class="journey-reading"') == len(track["stages"])
+        assert page.count('journey-mark" data-journey-mark=') == len(track["stages"])
+        elective = [s["checkpoint"]["optional"] for s in track["stages"]]
+        assert not elective[0] and elective == sorted(elective)
+        for stage in track["stages"]:
+            plan = stage["checkpoint"]
+            assert len(plan["steps"]) in (2, 3)
+            assert stage["learning"]["acceptance"] != plan["deliverable"]
+            count += 1
+    assert count == 87
+    assert validate.validate_directory(ROOT / "roadmaps", require_journey=True, require_learning=True) == []

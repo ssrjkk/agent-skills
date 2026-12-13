@@ -38,13 +38,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Use four invented labels and a local OpenZeppelin StandardMerkleTree. Save the root and the inclusion proof for one label; verify the proof with the same leaf encoding. Contrast this tree's encoding with the RFC construction instead of mixing them.",
-          "ru": "Возьмите четыре вымышленные метки и локальное дерево OpenZeppelin StandardMerkleTree. Сохраните корень и доказательство включения одной метки, затем проверьте его с тем же кодированием листьев. Сравните кодирование с RFC, не смешивая два формата."
+          "en": "Build a StandardMerkleTree from the four labels using a fixed string leaf encoding. Save its root independently of the inclusion proof.",
+          "ru": "Постройте StandardMerkleTree из четырёх меток с фиксированным строковым форматом листа. Сохраните корень отдельно от доказательства включения."
         },
         "acceptance": {
-          "en": "One local test accepts the original label against the saved root; two tests reject the same proof with a changed label or a root from another synthetic tree.",
-          "ru": "Один локальный тест принимает исходную метку для сохранённого корня, два других отклоняют то же доказательство с изменённой меткой или корнем другого синтетического дерева."
+          "en": "Original fern is accepted; changing fern to moss or replacing the root rejects the same proof.",
+          "ru": "Исходная метка fern принимается; с меткой moss или подменённым корнем то же доказательство отклоняется."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Verify a garden badge against a saved catalog root",
+          "ru": "Проверьте значок по сохранённому корню каталога"
+        },
+        "steps": [
+          {
+            "en": "Build a StandardMerkleTree from the four labels using a fixed string leaf encoding. Save its root independently of the inclusion proof.",
+            "ru": "Постройте StandardMerkleTree из четырёх меток с фиксированным строковым форматом листа. Сохраните корень отдельно от доказательства включения."
+          },
+          {
+            "en": "Export the proof for fern and verify it against the saved root. Add fixtures with a changed label and a separately generated root.",
+            "ru": "Экспортируйте доказательство для fern и проверьте его по сохранённому корню. Добавьте фикстуры с изменённой меткой и отдельно вычисленным корнем."
+          }
+        ],
+        "deliverable": {
+          "en": "badges.json, root.json, fern-proof.json and three local assertions.",
+          "ru": "badges.json, root.json, fern-proof.json и три локальные проверки."
+        },
+        "optional": false
       }
     },
     {
@@ -71,14 +92,54 @@
           "language": "en"
         },
         "task": {
-          "en": "Create a tiny Circom puzzle: prove that a private synthetic value belongs to 8–15 using four constrained bits and public puzzle version 1. Run the witness and Groth16 checks locally with disposable demo keys; do not deploy a verifier or use a wallet.",
-          "ru": "Создайте головоломку Circom: докажите, что вымышленное приватное число лежит в диапазоне 8–15, используя четыре бита с ограничениями и публичную версию задачи 1. Проверьте witness и Groth16 локально с одноразовыми учебными ключами; не разворачивайте верификатор и не используйте кошелёк."
+          "en": "Add range.circom to prove knowledge of a four-bit value in 8–15 for public puzzle version 1. Use disposable demo parameters and one synthetic secret, 11.",
+          "ru": "Добавьте range.circom: знание четырёхбитного числа от 8 до 15 для публичной версии задачи 1. Используйте одноразовые учебные параметры и вымышленное число 11."
         },
         "acceptance": {
-          "en": "The local proof for 11 verifies with public version 1. A witness for 19 fails; the valid proof fails when the public version is changed. The proof log shows only the public input, not the witness.",
-          "ru": "Локальное доказательство для 11 проходит с публичной версией 1. Witness для 19 отклоняется; действительное доказательство не проходит при подмене публичной версии. В журнале есть только публичный вход, без witness."
+          "en": "The proof for 11 with public version 1 verifies; witness 19 and the altered public version 0 are rejected. No chain needed.",
+          "ru": "Доказательство для 11 с публичной версией 1 проходит; witness для 19 и подменённая версия 0 отклоняются. Блокчейн не нужен."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Add a separate local ZK puzzle check",
+          "ru": "Добавьте отдельную локальную ZK-проверку"
+        },
+        "steps": [
+          {
+            "en": "Add range.circom to prove knowledge of a four-bit value in 8–15 for public puzzle version 1. Use disposable demo parameters and one synthetic secret, 11.",
+            "ru": "Добавьте range.circom: знание четырёхбитного числа от 8 до 15 для публичной версии задачи 1. Используйте одноразовые учебные параметры и вымышленное число 11."
+          },
+          {
+            "en": "Add the result as a separate check in the verifier. Document that the proof is not bound to a catalog entry and the parameters are not for production.",
+            "ru": "Добавьте отдельную проверку в верификатор. Укажите, что доказательство не привязано к записи каталога, а параметры не подходят для продакшена."
+          }
+        ],
+        "deliverable": {
+          "en": "Circuit range.circom and two separately labeled check results; keep witnesses out of outputs.",
+          "ru": "Схема range.circom и два отдельно подписанных результата проверки; witness не публикуется в выводе."
+        },
+        "optional": true
       }
     }
-  ]
+  ],
+  "journey": {
+    "level": "advance",
+    "project": {
+      "en": "Build one local garden-badge verifier: catalog inclusion first, then an optional separate ZK puzzle check. Neither check establishes identity or ownership.",
+      "ru": "Соберите локальный верификатор садовых значков: сначала проверка включения в каталог, затем отдельная необязательная ZK-головоломка. Ни одна проверка не подтверждает личность или владение."
+    },
+    "ready": {
+      "en": "You can run Node.js, read JSON and write an assertion. Install the exercise tools first; all verification then stays offline with invented IDs.",
+      "ru": "Достаточно уметь запускать Node.js, читать JSON и писать проверки. Установите инструменты заранее; дальше всё выполняется офлайн с вымышленными ID."
+    },
+    "first": {
+      "en": "Create badges.json with four fictional labels: fern, moss, iris and mint.",
+      "ru": "Создайте badges.json с четырьмя вымышленными метками: fern, moss, iris и mint."
+    },
+    "result": {
+      "en": "A verifiable local badge catalog with a versioned root, proof and test report. The optional puzzle adds a separate proof report, no wallets, funds or deployments.",
+      "ru": "Локальный каталог с версионированным корнем, доказательством и отчётом. Необязательная головоломка добавляет отдельный отчёт без кошельков, средств или развёртывания."
+    }
+  }
 }

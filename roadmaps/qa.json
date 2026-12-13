@@ -50,13 +50,38 @@
           "language": "en"
         },
         "task": {
-          "en": "Turn a local checkout requirement into equivalence classes, edge values, a decision table and one executable-style Gherkin scenario.",
-          "ru": "Разберите требование к локальному оформлению заказа на классы эквивалентности, границы, таблицу решений и один сценарий Gherkin."
+          "en": "Open the Academy checkout exercise. Compare the rule with the recorded totals at ₽2,999, ₽3,000 and ₽3,001. No setup is needed.",
+          "ru": "Откройте упражнение Academy по оформлению заказа. Сравните правило с записями для 2 999, 3 000 и 3 001 ₽. Ничего устанавливать не нужно."
         },
         "acceptance": {
-          "en": "Trace at least six cases to requirements, include expected outcomes, and write one complete defect report for a seeded ordinary discrepancy.",
-          "ru": "Свяжите с требованиями не менее шести случаев с ожидаемым результатом и составьте полный баг-репорт на заранее внесённое обычное несоответствие."
+          "en": "Report points to exactly ₽3,000: expected ₽0 for delivery, recorded ₽299; adjacent rows match the rule.",
+          "ru": "Баг-репорт указывает ровно на 3 000 ₽: ожидается доставка за 0 ₽, в записи 299 ₽; соседние строки соответствуют правилу."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Catch a checkout defect at the free-delivery threshold",
+          "ru": "Найдите ошибку на пороге бесплатной доставки"
+        },
+        "steps": [
+          {
+            "en": "Open the Academy checkout exercise. Compare the rule with the recorded totals at ₽2,999, ₽3,000 and ₽3,001. No setup is needed.",
+            "ru": "Откройте упражнение Academy по оформлению заказа. Сравните правило с записями для 2 999, 3 000 и 3 001 ₽. Ничего устанавливать не нужно."
+          },
+          {
+            "en": "Build a six-case matrix: below, at, above, blank, negative and repeated subtotal. Separate price rules from input errors.",
+            "ru": "Соберите матрицу шести случаев: ниже, на пороге, выше, пустая, отрицательная и повторная сумма. Отделите правила цены от ошибок ввода."
+          },
+          {
+            "en": "Export the defect report and explain why the threshold deserves a regression test.",
+            "ru": "Выгрузите баг-репорт и объясните, зачем порогу нужна регрессионная проверка."
+          }
+        ],
+        "deliverable": {
+          "en": "checkout-report.md and a six-case matrix with expected outcomes.",
+          "ru": "checkout-report.md и матрица шести случаев с ожидаемыми результатами."
+        },
+        "optional": false
       }
     },
     {
@@ -81,8 +106,8 @@
       "status": "live",
       "learning": {
         "source": {
-          "title": "Pro Git: recording changes",
-          "url": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository",
+          "title": "Python: sqlite3 tutorial",
+          "url": "https://docs.python.org/3/library/sqlite3.html#tutorial",
           "language": "en"
         },
         "guide": {
@@ -91,13 +116,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Load synthetic orders into a local database, filter and sort them, and commit the fixture plus commands to a local Git repo.",
-          "ru": "Загрузите синтетические заказы в локальную БД, отфильтруйте и отсортируйте их, сохраните данные и команды в локальном Git-репозитории."
+          "en": "Download delivery.py and check_delivery.py from the Academy QA lab into a local Git repo. Record the Python version and how to run it.",
+          "ru": "Скачайте delivery.py и check_delivery.py из QA-лаборатории Academy в локальный Git-репозиторий. Запишите версию Python и команду запуска."
         },
         "acceptance": {
-          "en": "Three documented queries produce exact expected results; a fresh clone can replay from the instructions without any credentials.",
-          "ru": "Три описанных запроса дают точные результаты; шаги воспроизводятся из чистого клона без учётных данных."
+          "en": "Replay in a new directory: three rows sort correctly, the only mismatch is 3000, and its count is one. The SQLite fixture is not an application database.",
+          "ru": "Повторите в новой папке: три строки идут по порядку, единственное расхождение при 3000, счётчик равен одному. Фикстура SQLite не является БД приложения."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Put checkout fixtures under version control",
+          "ru": "Возьмите фикстуры оформления заказа под контроль Git"
+        },
+        "steps": [
+          {
+            "en": "Download delivery.py and check_delivery.py from the Academy QA lab into a local Git repo. Record the Python version and how to run it.",
+            "ru": "Скачайте delivery.py и check_delivery.py из QA-лаборатории Academy в локальный Git-репозиторий. Запишите версию Python и команду запуска."
+          },
+          {
+            "en": "Load the same three recorded amounts and expected/observed delivery fees into a local SQLite fixture. Query the sorted rows, mismatches and count.",
+            "ru": "Загрузите те же три суммы, ожидаемые и записанные цены доставки в локальную фикстуру SQLite. Запросите строки по порядку, расхождения и их число."
+          }
+        ],
+        "deliverable": {
+          "en": "A local commit containing the checkout starter, fixture.sql, queries.sql and run instructions.",
+          "ru": "Локальный коммит с исходниками checkout, fixture.sql, queries.sql и инструкцией запуска."
+        },
+        "optional": false
       }
     },
     {
@@ -134,13 +180,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Write an API contract and a collection against a local mock for listing, creating and finding a demo item.",
-          "ru": "Опишите контракт API и коллекцию для локального мока: список, создание и поиск учебной записи."
+          "en": "Use the real in-process WSGI app from the Academy QA lab. Document GET /quote: request subtotal, response fields and 400/404/405 cases.",
+          "ru": "Используйте WSGI-приложение QA-лаборатории Academy без сетевого порта. Опишите GET /quote: сумму, поля ответа и случаи 400/404/405."
         },
         "acceptance": {
-          "en": "Automated assertions check status and response fields for success, empty list and missing item; record which behavior belongs to the mock only.",
-          "ru": "Автоматические проверки покрывают статус и поля успешного ответа, пустого списка и отсутствующей записи; отдельно отмечено поведение только мока."
+          "en": "Before: test_at_threshold fails, exit 1. After: all six checks pass, exit 0. No remote service is involved.",
+          "ru": "До правки падает test_at_threshold, код 1. После правки проходят все шесть проверок, код 0. Удалённый сервис не используется."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Make the checkout API regression fail, then pass",
+          "ru": "Поймайте регрессию API оформления и доведите тест до прохода"
+        },
+        "steps": [
+          {
+            "en": "Use the real in-process WSGI app from the Academy QA lab. Document GET /quote: request subtotal, response fields and 400/404/405 cases.",
+            "ru": "Используйте WSGI-приложение QA-лаборатории Academy без сетевого порта. Опишите GET /quote: сумму, поля ответа и случаи 400/404/405."
+          },
+          {
+            "en": "Run python check_delivery.py --report before.json. Correct only the cutoff in shipping_rub, then run the same command with after.json.",
+            "ru": "Запустите python check_delivery.py --report before.json. Исправьте только порог в shipping_rub и повторите команду с after.json."
+          }
+        ],
+        "deliverable": {
+          "en": "A short API contract and before.json/after.json from the unchanged Academy checks.",
+          "ru": "Краткий контракт API и before.json/after.json от одних и тех же проверок Academy."
+        },
+        "optional": false
       }
     },
     {
@@ -177,13 +244,38 @@
           "language": "en"
         },
         "task": {
-          "en": "Implement a pytest suite for a local pricing function and a file-backed fixture, using parametrized boundary values and a temporary path.",
-          "ru": "Реализуйте набор pytest для локального расчёта цены и файловой фикстуры с параметризованными границами и временной папкой."
+          "en": "Use a local virtual environment for pytest. Parametrize the ₽2,999/₽3,000/₽3,001 checks and invalid subtotal cases; reuse the in-process request helper.",
+          "ru": "Установите pytest в локальное виртуальное окружение. Параметризуйте суммы 2 999/3 000/3 001 ₽ и неверный ввод; переиспользуйте локальный request helper."
         },
         "acceptance": {
-          "en": "At least six cases pass twice in isolation, no persistent files remain, and a changed expected value makes the intended case fail.",
-          "ru": "Не менее шести случаев дважды проходят изолированно, лишних постоянных файлов нет; изменение ожидаемого значения ломает нужный тест."
+          "en": "Fixed code passes twice; the seeded defect is caught by the exact-threshold case. Temporary outputs do not leak into the working tree.",
+          "ru": "Исправленный код проходит дважды; исходную ошибку ловит проверка ровно на пороге. Временные файлы не остаются в рабочем дереве."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Turn the checkout cases into a pytest suite",
+          "ru": "Превратите сценарии оформления в набор pytest"
+        },
+        "steps": [
+          {
+            "en": "Use a local virtual environment for pytest. Parametrize the ₽2,999/₽3,000/₽3,001 checks and invalid subtotal cases; reuse the in-process request helper.",
+            "ru": "Установите pytest в локальное виртуальное окружение. Параметризуйте суммы 2 999/3 000/3 001 ₽ и неверный ввод; переиспользуйте локальный request helper."
+          },
+          {
+            "en": "Use tmp_path for the evidence writer. Assert status, price and response shape independently; don't put expected values into production code.",
+            "ru": "Используйте tmp_path для файла отчёта. Проверяйте статус, цену и форму ответа независимо; не переносите ожидаемые значения в рабочий код."
+          },
+          {
+            "en": "Reapply the original cutoff in a disposable copy to see the regression turn red; discard the copy.",
+            "ru": "В одноразовой копии верните исходный порог и убедитесь, что регрессионная проверка упала. Удалите копию."
+          }
+        ],
+        "deliverable": {
+          "en": "tests/test_quote.py, pytest install instructions and a short regression log.",
+          "ru": "tests/test_quote.py, инструкции по установке pytest и короткий журнал регрессии."
+        },
+        "optional": false
       }
     },
     {
@@ -222,13 +314,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Automate a local checklist page using role-based locators, keyboard navigation and independent browser contexts.",
-          "ru": "Автоматизируйте локальную страницу списка дел семантическими локаторами, клавиатурной навигацией и независимыми контекстами."
+          "en": "Add a small local HTML form and loopback launcher around the existing app. Show the fee or an input error; the form must call the same GET /quote.",
+          "ru": "Добавьте простую HTML-форму и локальный запуск приложения на loopback. Показывайте цену или ошибку ввода; форма должна обращаться к тому же GET /quote."
         },
         "acceptance": {
-          "en": "Two browser tests cover saving and starting clean in a new context, no fixed sleeps, and a trace is retained for an intentional test assertion failure.",
-          "ru": "Два теста покрывают сохранение и чистый новый контекст, без фиксированных ожиданий; для намеренно неверного утверждения сохранена трасса."
+          "en": "Entering 3000 displays ₽0; an invalid subtotal shows the message without a stale fee. Test failure captures a trace; no fixed sleeps.",
+          "ru": "Ввод 3000 показывает 0 ₽; неверная сумма выводит сообщение без старой цены. При падении сохраняется trace, фиксированных пауз нет."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Test the checkout quote in a real browser",
+          "ru": "Проверьте расчёт доставки в настоящем браузере"
+        },
+        "steps": [
+          {
+            "en": "Add a small local HTML form and loopback launcher around the existing app. Show the fee or an input error; the form must call the same GET /quote.",
+            "ru": "Добавьте простую HTML-форму и локальный запуск приложения на loopback. Показывайте цену или ошибку ввода; форма должна обращаться к тому же GET /quote."
+          },
+          {
+            "en": "Add a Playwright spec using labels, roles and condition-based assertions. Test at-threshold success and invalid input in separate contexts.",
+            "ru": "Добавьте тест Playwright с семантическими метками, ролями и ожиданием условий. Проверьте успех на пороге и ошибку ввода в разных контекстах."
+          }
+        ],
+        "deliverable": {
+          "en": "A local checkout page, launch command and two Playwright scenarios.",
+          "ru": "Локальная страница оформления, команда запуска и два сценария Playwright."
+        },
+        "optional": false
       }
     },
     {
@@ -265,13 +378,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Write a local CI workflow draft for a test matrix; retain a machine-readable report and seed data explicitly.",
-          "ru": "Подготовьте черновик матрицы CI, предусмотрите машиночитаемый отчёт и явное заполнение тестовых данных."
+          "en": "Pin runtime and test dependencies. Define separate pytest and browser jobs; start only the local service used in the previous stage.",
+          "ru": "Закрепите версии среды и тестовых зависимостей. Разделите задачи pytest и браузера; запускайте только локальный сервис с прошлого этапа."
         },
         "acceptance": {
-          "en": "Two matrix rows use pinned language versions, the artifact path is documented, and CI failure preserves the report without including secret values.",
-          "ru": "Две строки матрицы закреплены на версиях языка, путь отчёта описан, при сбое CI отчёт сохраняется без секретов."
+          "en": "A deliberate test failure fails the job or its equivalent local command and leaves actionable evidence. Label unrun hosted jobs as unverified.",
+          "ru": "Намеренное падение теста роняет задачу или её локальный аналог и оставляет полезный отчёт. Незапущенные облачные задачи помечены как непроверенные."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Run checkout regression from a clean CI workspace",
+          "ru": "Запускайте регрессию оформления в чистой среде CI"
+        },
+        "steps": [
+          {
+            "en": "Pin runtime and test dependencies. Define separate pytest and browser jobs; start only the local service used in the previous stage.",
+            "ru": "Закрепите версии среды и тестовых зависимостей. Разделите задачи pytest и браузера; запускайте только локальный сервис с прошлого этапа."
+          },
+          {
+            "en": "Capture JUnit and failure traces as artifacts. Run the same commands in a fresh checkout locally before using any hosted CI.",
+            "ru": "Сохраняйте JUnit и trace падений в артефакты. До облачного CI повторите те же команды локально в чистом checkout."
+          }
+        ],
+        "deliverable": {
+          "en": "A workflow file, reproducible local commands and a sample sanitized failure artifact.",
+          "ru": "Файл workflow, воспроизводимые локальные команды и пример артефакта падения без лишних данных."
+        },
+        "optional": false
       }
     },
     {
@@ -308,13 +442,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Measure a budget on a local demo at a small fixed load and manually check its page at 320 CSS px and with keyboard controls.",
-          "ru": "Измерьте бюджет локального демо на малой фиксированной нагрузке и вручную проверьте страницу на 320 CSS px и с клавиатурой."
+          "en": "Time a small fixed set of localhost quote requests. Record warm-up, sample size, environment, p95 and error count; treat it as a baseline.",
+          "ru": "Замерьте небольшую фиксированную серию запросов к localhost. Запишите прогрев, размер выборки, среду, p95 и ошибки; это точка отсчёта."
         },
         "acceptance": {
-          "en": "Save concurrency, duration, p95 and error rate with pass/fail thresholds, plus a reflow and keyboard checklist; no general accessibility claim.",
-          "ru": "Сохранены параллелизм, длительность, p95 и ошибки с порогами, а также список проверки перекомпоновки и клавиатуры; нет общего заявления о доступности."
+          "en": "Reproduce the sampled setup and mark any failures. Do not generalize local timings or call the checklist WCAG conformance.",
+          "ru": "Повторите замер в тех же условиях и отметьте сбои. Не переносите локальные цифры на production и не называйте чек-лист подтверждением WCAG."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Measure checkout speed and keyboard usability",
+          "ru": "Измерьте скорость и проверьте оформление с клавиатуры"
+        },
+        "steps": [
+          {
+            "en": "Time a small fixed set of localhost quote requests. Record warm-up, sample size, environment, p95 and error count; treat it as a baseline.",
+            "ru": "Замерьте небольшую фиксированную серию запросов к localhost. Запишите прогрев, размер выборки, среду, p95 и ошибки; это точка отсчёта."
+          },
+          {
+            "en": "Complete the same quote with keyboard only and at a narrow viewport. Check focus visibility and whether an error is communicated clearly.",
+            "ru": "Рассчитайте ту же доставку только с клавиатуры и в узком окне. Проверьте видимость фокуса и понятность сообщения об ошибке."
+          }
+        ],
+        "deliverable": {
+          "en": "A local baseline and a short keyboard and narrow-window checklist.",
+          "ru": "Локальный замер и короткий чек-лист клавиатуры и узкого окна."
+        },
+        "optional": true
       }
     },
     {
@@ -353,13 +508,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Separate unit, contract and browser tests for one local integration, using a stubbed consumer and provider example.",
-          "ru": "Разделите unit, контрактные и браузерные тесты одной локальной интеграции; используйте тестовую пару потребителя и провайдера."
+          "en": "Write down what the browser actually needs: status, subtotal_rub, shipping_rub and error text. Separate unit, contract and end-to-end coverage.",
+          "ru": "Запишите реальные потребности браузера: статус, subtotal_rub, shipping_rub и текст ошибки. Разделите модульное, контрактное и сквозное покрытие."
         },
         "acceptance": {
-          "en": "Record the test size and ownership of each layer; a normal schema change fails the contract test without needing a browser.",
-          "ru": "Записаны уровень и ответственный для каждого слоя; обычное изменение схемы ломает контрактный тест без браузера."
+          "en": "The changed field fails the contract check before a browser is needed; the original response passes. This is not a deployed consumer/provider verification.",
+          "ru": "Изменённое поле ломает проверку контракта без браузера; исходный ответ её проходит. Это не проверка развёрнутой пары потребителя и провайдера."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Protect checkout from API contract changes",
+          "ru": "Защитите оформление от изменений контракта API"
+        },
+        "steps": [
+          {
+            "en": "Write down what the browser actually needs: status, subtotal_rub, shipping_rub and error text. Separate unit, contract and end-to-end coverage.",
+            "ru": "Запишите реальные потребности браузера: статус, subtotal_rub, shipping_rub и текст ошибки. Разделите модульное, контрактное и сквозное покрытие."
+          },
+          {
+            "en": "Add a local consumer contract check for the provider response. In a fixture copy rename shipping_rub and explain which layer should fail first.",
+            "ru": "Добавьте локальную проверку контракта потребителя. В копии фикстуры переименуйте shipping_rub и объясните, какой уровень должен упасть первым."
+          }
+        ],
+        "deliverable": {
+          "en": "A consumer contract fixture, one regression check and a layer/owner table.",
+          "ru": "Фикстура контракта потребителя, одна регрессионная проверка и таблица уровней и владельцев."
+        },
+        "optional": true
       }
     },
     {
@@ -396,13 +572,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Create ten synthetic support questions and a rubric for correct answers and abstention; score saved outputs locally with no private data.",
-          "ru": "Составьте десять синтетических вопросов поддержки и шкалу для верных ответов и отказа от ответа; оцените сохранённые результаты локально без частных данных."
+          "en": "Extend the checkout project with a synthetic support evaluation only. Write 10 questions about the same rule, ambiguous input and when to abstain.",
+          "ru": "Дополните проект оформления только учебной оценкой поддержки. Составьте 10 вопросов о том же правиле, неоднозначном вводе и отказе от ответа."
         },
         "acceptance": {
-          "en": "Report dataset version, ten case-level scores, rubric thresholds and two disputed examples for human review; do not generalize beyond the set.",
-          "ru": "В отчёте есть версия набора, десять оценок по примерам, пороги и два спорных случая для человека; выводы не обобщаются за пределы набора."
+          "en": "Record one regression by case and one judgment for human review. Report only fixture outcomes, not a claim about model quality.",
+          "ru": "Запишите одну регрессию по конкретному кейсу и одно спорное решение для проверки человеком. Отчёт только о фикстурах, не о качестве модели."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Score a checkout help bot on saved answers",
+          "ru": "Оцените помощника по оформлению на сохранённых ответах"
+        },
+        "steps": [
+          {
+            "en": "Extend the checkout project with a synthetic support evaluation only. Write 10 questions about the same rule, ambiguous input and when to abstain.",
+            "ru": "Дополните проект оформления только учебной оценкой поддержки. Составьте 10 вопросов о том же правиле, неоднозначном вводе и отказе от ответа."
+          },
+          {
+            "en": "Freeze the cases and rubric. Score two versions of saved answers locally, with no model API, customer data or external calls.",
+            "ru": "Зафиксируйте кейсы и шкалу. Локально оцените две версии сохранённых ответов без API модели, данных клиентов и внешних вызовов."
+          }
+        ],
+        "deliverable": {
+          "en": "A versioned 10-case set, rubric and baseline/candidate score table.",
+          "ru": "Версионированный набор из 10 кейсов, шкала и таблица оценок базовой и новой версий."
+        },
+        "optional": true
       }
     },
     {
@@ -437,14 +634,54 @@
           "language": "en"
         },
         "task": {
-          "en": "Lead a tabletop release decision using synthetic metrics and defect risks; write a one-page quality brief with owners and exit conditions.",
-          "ru": "Проведите настольное решение о релизе с синтетическими метриками и рисками; оформите одностраничное резюме качества с владельцами и условиями выхода."
+          "en": "Review the checkout defect, API/browser/CI evidence and known gaps. Assign a residual-risk owner and decide ship or hold.",
+          "ru": "Сверьте баг, доказательства по API, браузеру и CI и известные пробелы. Назначьте владельца остаточного риска и решите: выпускать или нет."
         },
         "acceptance": {
-          "en": "The brief has two release gates with thresholds, a rollback trigger, a residual risk owner, and a clear decision with evidence.",
-          "ru": "В резюме два критерия релиза с порогами, условие отката, владелец остаточного риска и ясное решение с доказательствами."
+          "en": "The memo states two checkable release gates, one rollback trigger, a named role for residual risk and a decision that follows from the evidence.",
+          "ru": "В документе два проверяемых критерия выпуска, условие отката, роль владельца остаточного риска и решение, которое следует из доказательств."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Decide whether the checkout change can ship",
+          "ru": "Решите, можно ли выпускать изменение оформления"
+        },
+        "steps": [
+          {
+            "en": "Review the checkout defect, API/browser/CI evidence and known gaps. Assign a residual-risk owner and decide ship or hold.",
+            "ru": "Сверьте баг, доказательства по API, браузеру и CI и известные пробелы. Назначьте владельца остаточного риска и решите: выпускать или нет."
+          },
+          {
+            "en": "Write a tabletop rollback rule and demonstrate it using a local revision, without deploying.",
+            "ru": "Опишите учебное условие отката и разыграйте его на локальной версии без деплоя."
+          }
+        ],
+        "deliverable": {
+          "en": "A one-page ship/hold memo referencing the checkout evidence.",
+          "ru": "Одностраничное решение о выпуске со ссылками на доказательства по оформлению."
+        },
+        "optional": true
       }
     }
-  ]
+  ],
+  "journey": {
+    "level": "start",
+    "project": {
+      "en": "One checkout quote service: free delivery from ₽3,000.",
+      "ru": "Один сервис расчёта доставки: бесплатно от 3 000 ₽."
+    },
+    "ready": {
+      "en": "A browser for Stage 0. From Stage 1: local Git and Python 3.10+; add pytest and Playwright only when their stages call for them.",
+      "ru": "Для этапа 0 нужен браузер. С этапа 1 нужны Git и Python 3.10+; pytest и Playwright добавляйте только на соответствующих этапах."
+    },
+    "first": {
+      "en": "Open the Academy checkout exercise and compare its three recorded subtotals with the written delivery rule.",
+      "ru": "Откройте в Academy упражнение по оформлению заказа и сравните три записанные суммы с правилом доставки."
+    },
+    "result": {
+      "en": "A reproducible checkout bug report, local API and browser regressions, and CI-ready proof of how the threshold behaves.",
+      "ru": "Воспроизводимый баг-репорт, локальные регрессии API и браузера и проверки порога, готовые для CI."
+    }
+  }
 }

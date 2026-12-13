@@ -47,13 +47,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Write five synthetic sales and a customer dimension to Parquet. Compare DuckDB SQL and pandas totals by day after checking dimension key uniqueness and the handling of missing keys.",
-          "ru": "Запишите пять вымышленных продаж и справочник покупателей в Parquet. Сравните итоги по дням в DuckDB и pandas, проверив уникальность ключей справочника и обработку пропусков."
+          "en": "Set event ID, day and amount fields; save the four-row fixture as Parquet and read it via DuckDB and pandas.",
+          "ru": "Задайте ID, день и сумму события; запишите четыре строки в Parquet и прочитайте их через DuckDB и pandas."
         },
         "acceptance": {
-          "en": "Save both result tables and a fixture where a duplicate dimension key fails validation instead of inflating the total.",
-          "ru": "Сохраните обе таблицы результатов и пример, в котором дубликат ключа приводит к ошибке проверки, а не завышает итог."
+          "en": "Both engines return 12 and 24; a duplicate carrier row fails without changing the prior results.",
+          "ru": "Оба движка дают 12 и 24; дубликат перевозчика вызывает отказ, не меняя прежний результат."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Build a verified daily shipment table",
+          "ru": "Соберите и сверьте суточную таблицу доставок"
+        },
+        "steps": [
+          {
+            "en": "Set event ID, day and amount fields; save the four-row fixture as Parquet and read it via DuckDB and pandas.",
+            "ru": "Задайте ID, день и сумму события; запишите четыре строки в Parquet и прочитайте их через DuckDB и pandas."
+          },
+          {
+            "en": "Add a small carrier dimension. Make the transformation reject duplicate lookup keys before the join.",
+            "ru": "Добавьте справочник перевозчиков. Отклоняйте дубли ключей справочника до JOIN."
+          }
+        ],
+        "deliverable": {
+          "en": "A fixture, transformation command and two daily output tables.",
+          "ru": "Тестовые данные, команда преобразования и две выходные таблицы."
+        },
+        "optional": false
       }
     },
     {
@@ -82,13 +103,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Start a disposable local KRaft broker; write five synthetic events with stable IDs to one partition, including one duplicate ID. Read the partition twice and reconcile the deduplicated records.",
-          "ru": "Запустите одноразовый локальный брокер KRaft. Запишите пять вымышленных событий с устойчивыми ID в одну партицию, включая один дубль. Прочитайте её дважды и сверьте записи после дедупликации."
+          "en": "Start a disposable local KRaft broker. Publish the four events and a second copy of e2 to one partition.",
+          "ru": "Запустите одноразовый KRaft-брокер локально. Запишите четыре события и вторую копию e2 в одну партицию."
         },
         "acceptance": {
-          "en": "Record broker version, offsets from both reads and four unique IDs. If using Strimzi, record the compatible operator version separately.",
-          "ru": "Запишите версию брокера, смещения обоих прогонов и четыре уникальных ID. При использовании Strimzi отдельно укажите совместимую версию оператора."
+          "en": "Each pass reads five records; the sink retains four and totals stay 12 and 24. Strimzi is not required.",
+          "ru": "Каждый проход читает пять записей; в приёмнике четыре, суммы 12 и 24. Strimzi не нужен."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Replay shipment events without double counting",
+          "ru": "Повторите чтение без двойного учёта доставок"
+        },
+        "steps": [
+          {
+            "en": "Start a disposable local KRaft broker. Publish the four events and a second copy of e2 to one partition.",
+            "ru": "Запустите одноразовый KRaft-брокер локально. Запишите четыре события и вторую копию e2 в одну партицию."
+          },
+          {
+            "en": "Read the same offsets twice and build a sink keyed by event ID. Keep offsets and deduplication outcomes separate.",
+            "ru": "Дважды прочитайте те же смещения и соберите приёмник с ключом ID события. Отдельно запишите смещения и результаты дедупликации."
+          }
+        ],
+        "deliverable": {
+          "en": "A replay command, offset log and deduplicated sink that stage 3 can read.",
+          "ru": "Команда повторного чтения, журнал смещений и приёмник без дублей для этапа 3."
+        },
+        "optional": false
       }
     },
     {
@@ -117,13 +159,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Build one local daily partition from a synthetic fixture. Run the same interval twice, then add a late row and rerun only the affected interval.",
-          "ru": "Соберите одну суточную партицию локально на синтетике. Дважды прогоните один интервал, добавьте запоздалую строку и пересчитайте только затронутую партицию."
+          "en": "Use one local Airflow data interval to run a dbt model over the replay sink. Run day 1 twice.",
+          "ru": "Запустите модель dbt над приёмником из Airflow, передавая интервал данных. Дважды соберите первый день."
         },
         "acceptance": {
-          "en": "Show unchanged count and total on the first two runs, the expected delta after the late row, and passing unique/not-null key checks.",
-          "ru": "Покажите совпадение количества строк и суммы в первых двух запусках, ожидаемое изменение после поздней записи и успешные проверки уникальности и NOT NULL."
+          "en": "Day 1 is 12, 12, then 15; day 2 remains 24 and has not been rebuilt.",
+          "ru": "День 1 даёт 12, 12, затем 15; день 2 остаётся 24 и не пересобирается."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Rebuild a daily partition safely",
+          "ru": "Безопасно пересоберите суточную партицию"
+        },
+        "steps": [
+          {
+            "en": "Use one local Airflow data interval to run a dbt model over the replay sink. Run day 1 twice.",
+            "ru": "Запустите модель dbt над приёмником из Airflow, передавая интервал данных. Дважды соберите первый день."
+          },
+          {
+            "en": "Add late event e5=3 on day 1 and rerun only that interval; check unique, non-null event IDs.",
+            "ru": "Добавьте опоздавшее e5=3 в первый день и повторите только этот интервал; проверьте уникальность и непустоту ID."
+          }
+        ],
+        "deliverable": {
+          "en": "A partitioned output and a run ledger with inputs and results.",
+          "ru": "Таблица с партициями и журнал входов и результатов."
+        },
+        "optional": false
       }
     },
     {
@@ -152,13 +215,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Compare broadcast and shuffle joins on the same synthetic keys in local Spark. For one text fixture, record which Elasticsearch analyzer tokens explain two expected query matches.",
-          "ru": "Сравните broadcast и shuffle JOIN на одинаковых вымышленных ключах в локальном Spark. На текстовом примере укажите токены анализатора Elasticsearch, объясняющие два ожидаемых совпадения."
+          "en": "Read the same partitions in local Spark, comparing broadcast vs shuffle using fixed test settings.",
+          "ru": "Прочитайте те же партиции в локальном Spark и сравните broadcast и shuffle при фиксированных настройках."
         },
         "acceptance": {
-          "en": "Save both Spark plans and identical sorted outputs; add two example queries with expected matched document IDs and the analyzer reasoning.",
-          "ru": "Сохраните оба плана Spark и одинаковые отсортированные результаты; добавьте два запроса с ожидаемыми ID документов и объяснением токенизации."
+          "en": "Plans differ, both totals equal 15 and 24, and both searches match the declared IDs. No throughput claim.",
+          "ru": "Планы различаются, обе суммы равны 15 и 24, поиск выдаёт заданные ID. Без вывода о пропускной способности."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Compare execution plans and add shipment search",
+          "ru": "Сравните планы обработки и добавьте поиск доставок"
+        },
+        "steps": [
+          {
+            "en": "Read the same partitions in local Spark, comparing broadcast vs shuffle using fixed test settings.",
+            "ru": "Прочитайте те же партиции в локальном Spark и сравните broadcast и shuffle при фиксированных настройках."
+          },
+          {
+            "en": "Index a synthetic projection of the same events in disposable Elasticsearch and record analyzer tokens for two known searches.",
+            "ru": "Индексируйте проекцию тех же событий в одноразовом Elasticsearch и запишите токены анализатора для двух заданных запросов."
+          }
+        ],
+        "deliverable": {
+          "en": "Two plans, sorted result files and search cases with expected event IDs.",
+          "ru": "Два плана, отсортированные результаты и примеры поиска с ожидаемыми ID."
+        },
+        "optional": true
       }
     },
     {
@@ -187,14 +271,54 @@
           "language": "en"
         },
         "task": {
-          "en": "Replay a synthetic batch with one duplicate, one late event and one invalid record into a disposable analytics fixture. Document where event IDs, rejects and Iceberg snapshots belong.",
-          "ru": "Воспроизведите синтетический пакет с дублем, запоздавшим событием и неверной записью на одноразовом аналитическом стенде. Опишите, где хранятся ID, отклонённые строки и снимки Iceberg."
+          "en": "Load the same partition fixture into local ClickHouse and preserve a projected snapshot locally; document how an object-store table format would own snapshot metadata.",
+          "ru": "Загрузите те же партиции в локальный ClickHouse и сохраните снимок проекции локально; опишите, как формат таблиц управлял бы метаданными снимков в объектном хранилище."
         },
         "acceptance": {
-          "en": "Attach source and dashboard totals, the three special-case outcomes, and an observed freshness timestamp or explicitly mark it unmeasured.",
-          "ru": "Приложите итоги источника и витрины, исходы трёх особых случаев и время свежести либо явно отметьте, что оно не измерено."
+          "en": "Dashboard total is 39, one invalid row is traceable, replay does not add 7 and freshness is measured or marked unknown.",
+          "ru": "Итог витрины 39; неверная строка видна, повтор не добавляет 7, свежесть измерена или отмечена неизвестной."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Build an auditable shipment dashboard",
+          "ru": "Соберите проверяемую витрину доставок"
+        },
+        "steps": [
+          {
+            "en": "Load the same partition fixture into local ClickHouse and preserve a projected snapshot locally; document how an object-store table format would own snapshot metadata.",
+            "ru": "Загрузите те же партиции в локальный ClickHouse и сохраните снимок проекции локально; опишите, как формат таблиц управлял бы метаданными снимков в объектном хранилище."
+          },
+          {
+            "en": "Replay e2, include late e5 and collect one invalid input separately rather than silently dropping it.",
+            "ru": "Повторно подайте e2, учтите опоздавшее e5, а неверную строку вынесите отдельно вместо тихого удаления."
+          }
+        ],
+        "deliverable": {
+          "en": "A dashboard query, reject ledger and snapshot/replay notes.",
+          "ru": "Запрос витрины, журнал отказов и заметки о снимке и повторе."
+        },
+        "optional": true
       }
     }
-  ]
+  ],
+  "journey": {
+    "level": "build",
+    "project": {
+      "en": "Build a local shipment event pipeline with replayable daily totals.",
+      "ru": "Соберите локальный конвейер событий доставки с воспроизводимыми итогами по дням."
+    },
+    "ready": {
+      "en": "You can run Python, read SQL joins and start optional tools locally. Start with DuckDB; no cloud accounts required.",
+      "ru": "Вы умеете запускать Python и читать SQL JOIN. Начните с DuckDB; остальные инструменты запускаются локально, облачный аккаунт не нужен."
+    },
+    "first": {
+      "en": "Make a four-row CSV: e1=5 and e2=7 on day 1, e3=11 and e4=13 on day 2. Query both daily totals.",
+      "ru": "Создайте CSV из четырёх строк: e1=5 и e2=7 в первый день, e3=11 и e4=13 во второй. Посчитайте суммы за оба дня."
+    },
+    "result": {
+      "en": "A reproducible shipment dataset, replay log, rerunnable partition build and correctness checks for every output.",
+      "ru": "Воспроизводимый набор доставок, журнал повторного чтения, повторяемая сборка партиций и проверки каждого выхода."
+    }
+  }
 }

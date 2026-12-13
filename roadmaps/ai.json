@@ -54,13 +54,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Create a small versioned tabular fixture with duplicate subjects, a missing ID and one post-outcome feature; reproduce the EDA in a clean pinned environment.",
-          "ru": "Создайте версионированные табличные данные с дублями субъектов, отсутствующим ID и признаком, появляющимся после целевого события. Повторите анализ в чистом фиксированном окружении."
+          "en": "Extend the six-ticket CSV with a duplicate group, a missing group ID and a feature known only after triage.",
+          "ru": "Добавьте в CSV повторяющуюся группу, пропущенный ID и признак, известный только после сортировки."
         },
         "acceptance": {
-          "en": "Record input hash, exact rerun command, missing/duplicate counts, join row counts and the reason for excluding the late feature.",
-          "ru": "Укажите хеш входа, команду повторного запуска, число пропусков и дублей, число строк после JOIN и причину исключения позднего признака."
+          "en": "A clean rerun reproduces input hash and counts; report exactly which field was excluded and why.",
+          "ru": "Чистый повтор воспроизводит хеш входа и подсчёты; укажите исключённый признак и причину."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Create a reproducible ticket dataset",
+          "ru": "Создайте воспроизводимый набор обращений"
+        },
+        "steps": [
+          {
+            "en": "Extend the six-ticket CSV with a duplicate group, a missing group ID and a feature known only after triage.",
+            "ru": "Добавьте в CSV повторяющуюся группу, пропущенный ID и признак, известный только после сортировки."
+          },
+          {
+            "en": "Write an EDA script and pin the local environment; exclude the late field before modeling.",
+            "ru": "Напишите скрипт анализа, зафиксируйте окружение и исключите поздний признак до моделирования."
+          }
+        ],
+        "deliverable": {
+          "en": "CSV, environment lock and generated EDA summary.",
+          "ru": "CSV, фиксация окружения и сводка анализа."
+        },
+        "optional": false
       }
     },
     {
@@ -89,13 +110,34 @@
           "language": "en"
         },
         "task": {
-          "en": "On three invented examples, hand-compute MAE, cosine similarity for nonzero vectors and one gradient step on mean squared error; reproduce in NumPy.",
-          "ru": "На трёх вымышленных примерах вручную вычислите MAE, косинусную близость для ненулевых векторов и один шаг градиента для MSE; повторите в NumPy."
+          "en": "Represent three synthetic tickets as small vectors; calculate cosine similarity and mark the zero-vector case undefined.",
+          "ru": "Представьте три вымышленных обращения короткими векторами; вычислите косинусную близость и отметьте неопределённость для нулевого вектора."
         },
         "acceptance": {
-          "en": "Show all handwritten and code values agree within 1e-6 and label the zero-vector cosine case undefined.",
-          "ru": "Покажите совпадение ручных и программных значений с точностью 1e-6; отдельно обозначьте неопределённую близость для нулевого вектора."
+          "en": "Hand and code values agree within 1e-6; no score is assigned to the undefined cosine.",
+          "ru": "Ручной расчёт и код совпадают до 1e-6; неопределённой близости не присваивается число."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Verify the triage score by hand",
+          "ru": "Сверьте формулу оценки обращений вручную"
+        },
+        "steps": [
+          {
+            "en": "Represent three synthetic tickets as small vectors; calculate cosine similarity and mark the zero-vector case undefined.",
+            "ru": "Представьте три вымышленных обращения короткими векторами; вычислите косинусную близость и отметьте неопределённость для нулевого вектора."
+          },
+          {
+            "en": "Compare MAE vs squared error on three priority estimates and verify one gradient step in NumPy.",
+            "ru": "Сравните абсолютную и квадратичную ошибки на трёх оценках приоритета; проверьте один шаг градиента в NumPy."
+          }
+        ],
+        "deliverable": {
+          "en": "A calculation worksheet and executable NumPy check.",
+          "ru": "Лист расчётов и запускаемая проверка NumPy."
+        },
+        "optional": false
       }
     },
     {
@@ -126,13 +168,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Build a tabular baseline and a classifier on synthetic grouped data. Fit transformations inside the pipeline, select a threshold on validation and leave the final holdout untouched until reporting.",
-          "ru": "Постройте бейзлайн и классификатор на синтетических группах. Обучайте преобразования внутри пайплайна, выбирайте порог на валидации и не трогайте финальную выборку до отчёта."
+          "en": "Expand tickets across multiple synthetic groups; split them without group overlap. Fit preprocessing on training data only.",
+          "ru": "Расширьте данные несколькими вымышленными группами; разделите без пересечений. Обучайте предобработку только на тренировочной части."
         },
         "acceptance": {
-          "en": "Record disjoint group IDs, the locked threshold, baseline and candidate precision/recall, and confusion counts on holdout.",
-          "ru": "Запишите отсутствие повторяющихся групп, зафиксированный порог, precision/recall обоих вариантов и элементы матрицы ошибок на holdout."
+          "en": "No group occurs in two splits; both models have precision/recall and the threshold was not tuned on holdout.",
+          "ru": "Ни одна группа не пересекает разбиения; для обеих моделей есть precision/recall, порог не подбирался по holdout."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Evaluate a classifier against the baseline",
+          "ru": "Оцените классификатор относительно бейзлайна"
+        },
+        "steps": [
+          {
+            "en": "Expand tickets across multiple synthetic groups; split them without group overlap. Fit preprocessing on training data only.",
+            "ru": "Расширьте данные несколькими вымышленными группами; разделите без пересечений. Обучайте предобработку только на тренировочной части."
+          },
+          {
+            "en": "Fit a simple baseline and candidate. Pick a threshold on validation, freeze it, then evaluate held-out groups once.",
+            "ru": "Обучите простой бейзлайн и кандидат. Выберите порог на валидации, зафиксируйте и один раз оцените отложенные группы."
+          }
+        ],
+        "deliverable": {
+          "en": "A report with group lists, threshold, confusion counts and metrics.",
+          "ru": "Отчёт со списками групп, порогом, матрицей ошибок и метриками."
+        },
+        "optional": false
       }
     },
     {
@@ -163,13 +226,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Train a tiny CPU network on synthetic data. First overfit one batch as a wiring check; then compare it with a non-neural baseline on a fixed split.",
-          "ru": "Обучите крошечную сеть на CPU и синтетике. Сначала переобучите один батч для проверки связки, затем сравните с ненейронным бейзлайном на фиксированном разбиении."
+          "en": "Train a tiny CPU PyTorch network on the same ticket features and overfit one batch as a wiring check.",
+          "ru": "Обучите небольшую сеть PyTorch на CPU и тех же признаках; переобучите один батч для проверки связки."
         },
         "acceptance": {
-          "en": "Save seed, device, environment, loss curve, held-out metric for both models, and one failure mode or limitation.",
-          "ru": "Сохраните seed, устройство, окружение, кривую потерь, итоговые метрики обеих моделей и один сбой либо ограничение."
+          "en": "The one-batch loss decreases; held-out metrics and at least one failure are reported even if the candidate loses.",
+          "ru": "Ошибка на одном батче убывает; итоговые метрики и хотя бы один сбой указаны, даже если сеть проиграла."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Test a tiny neural challenger",
+          "ru": "Проверьте небольшой нейросетевой кандидат"
+        },
+        "steps": [
+          {
+            "en": "Train a tiny CPU PyTorch network on the same ticket features and overfit one batch as a wiring check.",
+            "ru": "Обучите небольшую сеть PyTorch на CPU и тех же признаках; переобучите один батч для проверки связки."
+          },
+          {
+            "en": "Keep the original split and compare the neural result with the non-neural baseline. Record seed, versions and a failure slice.",
+            "ru": "Сохраните исходное разбиение и сравните с ненейронным бейзлайном. Запишите seed, версии и проблемный срез."
+          }
+        ],
+        "deliverable": {
+          "en": "A runnable experiment, curves and side-by-side held-out results.",
+          "ru": "Запускаемый эксперимент, кривые и сопоставимые результаты на holdout."
+        },
+        "optional": false
       }
     },
     {
@@ -204,13 +288,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Use simulated model responses and a synthetic document set to test valid answers, invalid schema, refusal, inaccessible documents and an unanswerable question.",
-          "ru": "Используйте подставные ответы модели и вымышленные документы для проверки корректного ответа, неверной схемы, отказа, недоступных документов и вопроса без ответа."
+          "en": "Add simulated structured answers and synthetic help articles to the same triage app. Validate the response shape and check access before inclusion.",
+          "ru": "Добавьте в то же приложение подставные структурированные ответы и вымышленные статьи. Проверяйте форму ответа и права до передачи текста."
         },
         "acceptance": {
-          "en": "Publish a report by case family: expected/actual, retrieval hit or deny result and answer checks separately; no inaccessible text enters the request.",
-          "ru": "Опубликуйте отчёт по типам примеров: ожидание/факт, попадание поиска или запрет и отдельно качество ответа; закрытый текст не попадает в запрос."
+          "en": "All five intended outcomes are visible; closed document text never enters the request fixture. No live model claim.",
+          "ru": "Видны все пять ожидаемых исходов; закрытый текст не попадает в подставной запрос. Без вывода о живой модели."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Evaluate a safe response layer offline",
+          "ru": "Оцените безопасный слой ответов офлайн"
+        },
+        "steps": [
+          {
+            "en": "Add simulated structured answers and synthetic help articles to the same triage app. Validate the response shape and check access before inclusion.",
+            "ru": "Добавьте в то же приложение подставные структурированные ответы и вымышленные статьи. Проверяйте форму ответа и права до передачи текста."
+          },
+          {
+            "en": "Make cases for valid answer, invalid schema, refusal, inaccessible article and no answer. Score retrieval separately from response.",
+            "ru": "Создайте случаи корректного ответа, неверной схемы, отказа, недоступной статьи и отсутствующего ответа. Оцените поиск и ответ отдельно."
+          }
+        ],
+        "deliverable": {
+          "en": "Five-case acceptance report with expected and actual results.",
+          "ru": "Отчёт по пяти случаям с ожидаемым и фактическим результатом."
+        },
+        "optional": false
       }
     },
     {
@@ -241,13 +346,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Record two local toy model versions and replay fixed rows through training and serving preprocessing. Move a local alias only if the parity gate passes, then restore it.",
-          "ru": "Зафиксируйте две локальные учебные версии и прогоните фиксированные строки через предобработку обучения и сервинга. Переключите локальный псевдоним только при совпадении и выполните откат."
+          "en": "Register two versions locally, pin the input schema and compare training and serving preprocessing on the same fixture rows.",
+          "ru": "Зарегистрируйте две версии локально, зафиксируйте схему входа и сравните предобработку обучения и сервинга на одних строках."
         },
         "acceptance": {
-          "en": "Show version/checksum, accepted and rejected input cases, parity result, alias before/after/rollback and the named alert owner.",
-          "ru": "Покажите версии и хеши, принятый и отклонённый вход, результат паритета, псевдоним до и после отката и ответственного за алерт."
+          "en": "Good input agrees in both paths, wrong shape is rejected, and the active version equals the recorded prior version after rollback.",
+          "ru": "Корректный вход совпадает в обоих путях, неверная форма отклоняется, активная версия после отката равна исходной."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Rehearse a release and rollback locally",
+          "ru": "Отрепетируйте локальный выпуск и откат"
+        },
+        "steps": [
+          {
+            "en": "Register two versions locally, pin the input schema and compare training and serving preprocessing on the same fixture rows.",
+            "ru": "Зарегистрируйте две версии локально, зафиксируйте схему входа и сравните предобработку обучения и сервинга на одних строках."
+          },
+          {
+            "en": "Move the active pointer only after parity checks, replay a failing row, then restore the prior pointer.",
+            "ru": "Переключите активную версию после проверки, воспроизведите ошибочную строку и восстановите прошлую версию."
+          }
+        ],
+        "deliverable": {
+          "en": "A release record with version checksums, parity and rollback evidence.",
+          "ru": "Запись выпуска с хешами, проверкой паритета и доказательством отката."
+        },
+        "optional": false
       }
     },
     {
@@ -278,13 +404,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Choose time series as one specialization: compare one seasonal naive baseline and one candidate on synthetic sequences with a documented missing-season failure slice.",
-          "ru": "Выберите временные ряды как одну специализацию: сравните сезонный наивный прогноз и один кандидат на синтетическом ряду, включая срез с отсутствующим сезоном."
+          "en": "Aggregate the same synthetic tickets into ordered time windows, leaving one missing-season slice.",
+          "ru": "Сведите те же вымышленные обращения по последовательным интервалам, оставив один срез с пропущенным сезоном."
         },
         "acceptance": {
-          "en": "Publish the ordered split dates, error metric for each rolling origin, chosen pass/fail rule, and the outcome on the failure slice.",
-          "ru": "Опубликуйте даты последовательных разбиений, ошибку в каждом окне, правило приёмки и итог на проблемном срезе."
+          "en": "Show dates, metric per window and the missing-season result; no future window contributes to its own forecast.",
+          "ru": "Укажите даты, метрику по окнам и результат пропущенного сезона; будущие данные не используются для собственного прогноза."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Forecast optional ticket arrival counts",
+          "ru": "Добавьте необязательный прогноз новых обращений"
+        },
+        "steps": [
+          {
+            "en": "Aggregate the same synthetic tickets into ordered time windows, leaving one missing-season slice.",
+            "ru": "Сведите те же вымышленные обращения по последовательным интервалам, оставив один срез с пропущенным сезоном."
+          },
+          {
+            "en": "Compare a seasonal naive baseline with one candidate over ordered validation windows.",
+            "ru": "Сравните сезонный наивный прогноз с одним кандидатом на упорядоченных окнах."
+          }
+        ],
+        "deliverable": {
+          "en": "A rolling-origin report with one predeclared acceptance rule.",
+          "ru": "Отчёт по скользящим окнам с одним заранее заданным критерием."
+        },
+        "optional": true
       }
     },
     {
@@ -315,14 +462,54 @@
           "language": "en"
         },
         "task": {
-          "en": "Use a local tiny CPU model to compare fresh-process and warm generation at fixed input, max output and generation settings. Separate startup from generation time.",
-          "ru": "На крошечной локальной CPU-модели сравните новый и прогретый процесс при одинаковом входе, лимите вывода и параметрах генерации. Отделите запуск от генерации."
+          "en": "Use a tiny local CPU fallback for the same triage request and pin input/output limits. Separate fresh-process and warm runs.",
+          "ru": "Используйте крошечную локальную CPU-модель для того же запроса и зафиксируйте лимиты. Разделите новый и прогретый процессы."
         },
         "acceptance": {
-          "en": "Record hardware, versions, input/output token counts, runs per setting and latency; report TTFT or peak memory only if instrumented, not inferred.",
-          "ru": "Запишите железо, версии, длины входа и выхода, число запусков и задержки. Указывайте TTFT и пик памяти только если они измерялись."
+          "en": "Compare at least three valid trials per condition; report time-to-first-token or memory only when independently measured.",
+          "ru": "Сравните минимум три корректных прогона в каждом режиме; укажите TTFT и память только при отдельном замере."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Measure the optional local inference path",
+          "ru": "Измерьте необязательный локальный инференс"
+        },
+        "steps": [
+          {
+            "en": "Use a tiny local CPU fallback for the same triage request and pin input/output limits. Separate fresh-process and warm runs.",
+            "ru": "Используйте крошечную локальную CPU-модель для того же запроса и зафиксируйте лимиты. Разделите новый и прогретый процессы."
+          },
+          {
+            "en": "Measure generation latency separately from initialization; retain schema and evaluation checks from the response layer.",
+            "ru": "Измеряйте задержку генерации отдельно от инициализации; сохраните проверки схемы и оценки ответов."
+          }
+        ],
+        "deliverable": {
+          "en": "A timing table with versions, hardware, condition and trial counts.",
+          "ru": "Таблица задержек с версиями, железом, условиями и числом повторов."
+        },
+        "optional": true
       }
     }
-  ]
+  ],
+  "journey": {
+    "level": "build",
+    "project": {
+      "en": "Build a local synthetic support-ticket triage assistant with an honest evaluation.",
+      "ru": "Соберите локального помощника для сортировки вымышленных обращений и честно оцените его."
+    },
+    "ready": {
+      "en": "You can write Python and install libraries locally. CPU only; no provider key, personal data or GPU needed.",
+      "ru": "Вы умеете писать на Python и устанавливать библиотеки. Достаточно CPU; ключи провайдера, личные данные и GPU не нужны."
+    },
+    "first": {
+      "en": "Create six made-up support tickets with group IDs and a binary triage label. Count group frequency and missing IDs.",
+      "ru": "Создайте шесть вымышленных обращений с ID групп и бинарной меткой маршрутизации. Посчитайте группы и пропуски ID."
+    },
+    "result": {
+      "en": "A versioned dataset, baseline and model report, offline response evaluation, and reproducible release and rollback evidence.",
+      "ru": "Версионированные данные, отчёт о модели и бейзлайне, офлайн-оценка ответов и воспроизводимый выпуск с откатом."
+    }
+  }
 }

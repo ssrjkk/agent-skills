@@ -40,13 +40,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Explain lower-bound search in four parts: failure of match-anywhere search, intuition, one exact trace, and a standalone implementation. Predict boundary behavior before running it.",
-          "ru": "Объясните поиск нижней границы в четырёх частях: сбой поиска любого совпадения, интуиция, точная трассировка и отдельная реализация. Предскажите граничные результаты до запуска."
+          "en": "Write a lower-bound trace in NOTES.md for the duplicated ID. Explain why an arbitrary match is not enough when duplicate rows exist.",
+          "ru": "Запишите в NOTES.md трассировку поиска нижней границы для дубликата. Объясните, почему поиска любого совпадения недостаточно."
         },
         "acceptance": {
-          "en": "Submit the trace and tests for an empty list, duplicate target, and a target above all entries; compare all results against bisect_left.",
-          "ru": "Приложите трассировку и тесты пустого списка, дубликатов и цели больше всех элементов; сравните результаты с bisect_left."
+          "en": "Test a duplicate, empty list, missing middle ID, and an ID above all entries; compare insertion indices against bisect_left.",
+          "ru": "Проверьте дубликат, пустой список, пропущенный ID внутри и ID больше всех; сравните индексы вставки с bisect_left."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Trace and implement the first matching item",
+          "ru": "Пройдите вручную и реализуйте поиск первого товара"
+        },
+        "steps": [
+          {
+            "en": "Write a lower-bound trace in NOTES.md for the duplicated ID. Explain why an arbitrary match is not enough when duplicate rows exist.",
+            "ru": "Запишите в NOTES.md трассировку поиска нижней границы для дубликата. Объясните, почему поиска любого совпадения недостаточно."
+          },
+          {
+            "en": "Implement the lookup in inventory.py. If the insertion point is at the end or does not equal the ID, return an explicit missing result.",
+            "ru": "Реализуйте поиск в inventory.py. Если позиция вставки за пределами списка или ID не совпадает, явно верните отсутствие товара."
+          }
+        ],
+        "deliverable": {
+          "en": "inventory.py, a concrete trace, and local tests.",
+          "ru": "inventory.py, конкретная трассировка и локальные тесты."
+        },
+        "optional": false
       }
     },
     {
@@ -63,23 +84,44 @@
       "status": "live",
       "learning": {
         "source": {
-          "title": "Kubernetes: troubleshooting Pods",
-          "url": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/",
+          "title": "Python: argparse command-line parser",
+          "url": "https://docs.python.org/3/library/argparse.html",
           "language": "en"
         },
         "guide": {
-          "title": "Docker: multi-stage builds",
-          "url": "https://docs.docker.com/build/building/multi-stage/",
+          "title": "Python: unittest",
+          "url": "https://docs.python.org/3/library/unittest.html",
           "language": "en"
         },
         "task": {
-          "en": "In a disposable local cluster only, deploy a toy app built from a multi-stage Dockerfile. Point its readiness probe at a nonexistent route, diagnose the problem, then restore the correct route.",
-          "ru": "Только в одноразовом локальном кластере разверните демо из многостадийного Dockerfile. Укажите несуществующий путь в readiness probe, найдите проблему и верните правильный маршрут."
+          "en": "Wrap inventory.py in a local CLI. Reject an out-of-order sample file with a named input error and exit nonzero without a traceback.",
+          "ru": "Оберните inventory.py в локальный CLI. Если строки файла не отсортированы, покажите ошибку ввода и завершитесь ненулевым кодом без traceback."
         },
         "acceptance": {
-          "en": "Submit the Dockerfile, both probe configurations, and before/after Pod events showing failed readiness and a successful rollout; no production cluster or service is touched.",
-          "ru": "Приложите Dockerfile, обе конфигурации пробы и события Pod до и после: отказ readiness и успешный rollout. Рабочий кластер и сервисы не затрагиваются."
+          "en": "Good data succeeds; bad order exits nonzero with a named error and no result; the original fixture and recovered run match.",
+          "ru": "Корректный файл проходит; нарушенный порядок даёт ненулевой код и понятную ошибку без результата; исходный и восстановленный прогоны совпадают."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Add a safe failure drill to the same lookup",
+          "ru": "Добавьте безопасный сбой к тому же поиску"
+        },
+        "steps": [
+          {
+            "en": "Wrap inventory.py in a local CLI. Reject an out-of-order sample file with a named input error and exit nonzero without a traceback.",
+            "ru": "Оберните inventory.py в локальный CLI. Если строки файла не отсортированы, покажите ошибку ввода и завершитесь ненулевым кодом без traceback."
+          },
+          {
+            "en": "Use a disposable copy to inject one out-of-order row. Run the same command before, during and after the repair; write the results in NOTES.md.",
+            "ru": "В одноразовой копии переставьте одну строку. Выполните ту же команду до сбоя, при сбое и после ремонта, запишите вывод в NOTES.md."
+          }
+        ],
+        "deliverable": {
+          "en": "A local sample file, bad fixture, and a run log for the CLI.",
+          "ru": "Локальный файл-пример, некорректная фикстура и лог запуска CLI."
+        },
+        "optional": false
       }
     },
     {
@@ -106,13 +148,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Rehearse two interviews: explain cgroup CPU accounting in a disposable process, then use two local PostgreSQL sessions to observe a transaction waiting on a row lock.",
-          "ru": "Отрепетируйте два ответа: объясните учёт CPU через cgroup на тестовом процессе, затем в двух локальных сессиях PostgreSQL покажите ожидание блокировки строки."
+          "en": "Trace one lookup from CLI argument and disk read to printed result. Separate elapsed time from CPU time; do not infer a bottleneck from one run.",
+          "ru": "Проследите один поиск от аргумента CLI и чтения файла до вывода. Различайте прошедшее и процессорное время; не выводите узкое место из одного запуска."
         },
         "acceptance": {
-          "en": "Submit both command transcripts, a 90-second explanation for each, and the observation showing what changed after COMMIT or ROLLBACK.",
-          "ru": "Приложите оба протокола команд, объяснение на 90 секунд для каждого и наблюдение о том, что изменилось после COMMIT или ROLLBACK."
+          "en": "Point to the earlier failure log, name the sorted-data invariant, and distinguish a real CLI observation from the untested service or database design.",
+          "ru": "Укажите ранний лог сбоя, назовите требование сортировки и отделите реальное наблюдение CLI от непроверенной схемы сервиса или БД."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Explain the lookup and its failure in a mock interview",
+          "ru": "Объясните поиск и его сбой на тренировочном интервью"
+        },
+        "steps": [
+          {
+            "en": "Trace one lookup from CLI argument and disk read to printed result. Separate elapsed time from CPU time; do not infer a bottleneck from one run.",
+            "ru": "Проследите один поиск от аргумента CLI и чтения файла до вывода. Различайте прошедшее и процессорное время; не выводите узкое место из одного запуска."
+          },
+          {
+            "en": "Write two followups in NOTES.md: how to diagnose a process limit, and what could happen if the file became a shared database table protected by row locks.",
+            "ru": "Добавьте два вопроса в NOTES.md: как проверить ограничение процесса и что меняется, если вместо файла появится общая таблица БД с блокировками строк."
+          }
+        ],
+        "deliverable": {
+          "en": "A 90-second explanation and a two-question troubleshooting note.",
+          "ru": "Объяснение на 90 секунд и два вопроса по диагностике."
+        },
+        "optional": false
       }
     },
     {
@@ -139,13 +202,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Design an order-ingest service for a hypothetical 10k requests/s peak. Estimate write throughput and storage from named assumptions, and compare synchronous versus asynchronous replication and an outbox.",
-          "ru": "Спроектируйте приём заказов для условного пика 10 тыс. запросов/с. Рассчитайте скорость записи и объём хранения по явным допущениям; сравните синхронную и асинхронную репликацию и outbox."
+          "en": "Sketch a read-heavy service around the same lookup. Use a fictional request mix to estimate storage and QPS; annotate assumptions and units.",
+          "ru": "Набросайте сервис вокруг того же поиска с преобладанием чтения. Рассчитайте QPS и объём по вымышленной нагрузке, укажите допущения и единицы."
         },
         "acceptance": {
-          "en": "Submit a request-flow diagram, units on all calculations, at least two failure scenarios with RPO/RTO targets, and a plan to test queue pressure and duplicate event handling.",
-          "ru": "Приложите схему запроса, единицы всех расчётов, два сценария отказа с целевыми RPO/RTO и план проверки перегрузки очереди и обработки повторных событий."
+          "en": "Each estimate has units and assumptions, each failure has a check, and no hypothetical capacity is presented as measurement.",
+          "ru": "У каждого расчёта есть единицы и допущения, у каждого отказа есть проверка. Условная нагрузка не выдана за измерение."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Design a scaled version without claiming capacity",
+          "ru": "Спроектируйте масштабирование без обещаний мощности"
+        },
+        "steps": [
+          {
+            "en": "Sketch a read-heavy service around the same lookup. Use a fictional request mix to estimate storage and QPS; annotate assumptions and units.",
+            "ru": "Набросайте сервис вокруг того же поиска с преобладанием чтения. Рассчитайте QPS и объём по вымышленной нагрузке, укажите допущения и единицы."
+          },
+          {
+            "en": "Compare direct reads with a cache and synchronous with asynchronous replication. Describe how to test stale answers, recovery time and the data-loss window.",
+            "ru": "Сравните прямое чтение и кеш, синхронную и асинхронную репликацию. Опишите проверки устаревших ответов, времени восстановления и окна потери данных."
+          }
+        ],
+        "deliverable": {
+          "en": "One design page and a failure table linked from NOTES.md.",
+          "ru": "Страница проектирования и таблица отказов со ссылкой из NOTES.md."
+        },
+        "optional": true
       }
     },
     {
@@ -167,19 +251,59 @@
           "language": "en"
         },
         "guide": {
-          "title": "GitHub Docs: pinning repositories to your profile",
-          "url": "https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile",
+          "title": "GitHub: Getting permanent links to files",
+          "url": "https://docs.github.com/en/repositories/working-with-files/using-files/getting-permanent-links-to-files",
           "language": "en"
         },
         "task": {
-          "en": "Rewrite three resume bullets from real evidence; if a number cannot be checked, keep the result qualitative. Draft a profile layout with two pinned projects and a runnable quick start for each.",
-          "ru": "Перепишите три пункта резюме на основе реальных подтверждений; если число нельзя проверить, оставьте качественный результат. Сделайте макет профиля с двумя закреплёнными проектами и инструкциями запуска."
+          "en": "Choose one verified result from the lookup. Describe your work, the observed behavior and how to run it; remove results you did not measure.",
+          "ru": "Выберите один подтверждённый результат поиска. Опишите вклад, наблюдаемое поведение и способ запуска; уберите неизмеренные результаты."
         },
         "acceptance": {
-          "en": "Submit before/after drafts, a source or rationale for each claim, and two quick-start commands with expected outputs. Do not claim a guaranteed ATS result.",
-          "ru": "Приложите черновики до и после, подтверждение или обоснование каждого утверждения и две команды быстрого старта с ожидаемым выводом. Не обещайте прохождение ATS."
+          "en": "Both documented commands give the stated status; the bullet links to that evidence and claims neither hiring outcomes nor live capacity.",
+          "ru": "Обе команды дают заявленный статус; строка ведёт к доказательствам и не обещает результат найма или рабочую мощность."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Write a portfolio note backed by your actual runs",
+          "ru": "Оформите кейс по результатам своих прогонов"
+        },
+        "steps": [
+          {
+            "en": "Choose one verified result from the lookup. Describe your work, the observed behavior and how to run it; remove results you did not measure.",
+            "ru": "Выберите один подтверждённый результат поиска. Опишите вклад, наблюдаемое поведение и способ запуска; уберите неизмеренные результаты."
+          },
+          {
+            "en": "Add a tradeoff and known limitation to README.md along with a link to a fixed project revision. Reproduce both fixtures from a clean directory.",
+            "ru": "Запишите компромисс и ограничение в README.md, приложите ссылку на конкретную ревизию. Повторите оба примера из чистого каталога."
+          }
+        ],
+        "deliverable": {
+          "en": "A short README, one portfolio bullet, and a reproduction transcript.",
+          "ru": "Короткий README, одна строка для портфолио и лог повторного запуска."
+        },
+        "optional": true
       }
     }
-  ]
+  ],
+  "journey": {
+    "level": "start",
+    "project": {
+      "en": "Build an inventory lookup, then explain it as a portfolio case",
+      "ru": "Соберите поиск по складу и оформите его как инженерный кейс"
+    },
+    "ready": {
+      "en": "Start with paper or an editor. Core implementation uses basic Python 3 and its standard library; no cloud, Kubernetes, employer data or interviews are needed.",
+      "ru": "Начните на бумаге или в редакторе. Для реализации нужны основы Python 3 и стандартная библиотека; облако, Kubernetes, данные работодателя и собеседования не нужны."
+    },
+    "first": {
+      "en": "Write a sorted list of four item IDs with a duplicate. Predict the leftmost position for that duplicate and the position for a missing larger ID.",
+      "ru": "Запишите четыре отсортированных ID товара с повтором. Предскажите индекс первого повтора и позицию отсутствующего ID больше всех."
+    },
+    "result": {
+      "en": "A tested local inventory lookup, a reproducible failure drill, and a short evidence-backed project note.",
+      "ru": "Протестированный локальный поиск, воспроизводимая проверка сбоя и короткое описание проекта с доказательствами."
+    }
+  }
 }

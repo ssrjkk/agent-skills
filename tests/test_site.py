@@ -382,10 +382,10 @@ class TestSiteGenerator:
         assert '<ul data-slang-body="ru" hidden>' in page
         assert "классы эквивалентности" in page
         overview = (out / "roadmaps.html").read_text(encoding="utf-8")
-        assert "items_ru" in overview  # RM_DATA carries the RU mirror for client re-render
-        assert "refreshTrack" in overview
-        assert "· 1 live" in overview  # honest hero badge per build
-        assert 'data-live="1" data-total="0"' in overview
+        assert 'var RM_DATA' not in overview  # the index does not embed full roadmaps
+        assert 'id="qa" class="journey-card"' in overview
+        assert 'href="roadmaps/qa.html"' in overview
+        assert 'QA / SDET' in overview
 
     def test_stub_track_pages_stay_monolingual(self, tmp_path: Path):
         docs = _build_site(tmp_path)
@@ -398,7 +398,7 @@ class TestSiteGenerator:
         index = (docs / "index.html").read_text(encoding="utf-8")
         assert 'data-live="0" data-total="2"' in index  # fixture tracks: frontend + design, both soon
         rm = (docs / "roadmaps.html").read_text(encoding="utf-8")
-        assert "· 0 live" in rm
+        assert 'id="frontend" class="journey-card"' in rm
 
     def test_i18n_keys_cover_markup(self, tmp_path: Path):
         docs = _build_site(tmp_path)
@@ -488,7 +488,8 @@ class TestSiteGenerator:
         assert 'data-i18n="quality"' in skill
         assert ".claude/skills/backend/alpha" in skill  # full copy path, not bare name
         rm = (docs / "roadmaps.html").read_text(encoding="utf-8")
-        assert 'data-i18n="rm_t"' in rm
+        assert 'data-i18n-aria="journey_levels"' in rm
+        assert "What do you want to build?" in rm and "Что хочешь собрать?" in rm
 
     def test_light_theme_css_present(self, tmp_path: Path):
         docs = _build_site(tmp_path)
@@ -717,7 +718,7 @@ class TestGuidesPortal:
         out.mkdir()
         mod.build_roadmaps(out, source_dir=tmp_path)
         overview = (out / "roadmaps.html").read_text(encoding="utf-8")
-        assert "Every track is live" in overview
+        assert 'href="roadmaps/qa.html"' in overview
         assert "Want this map first?" not in overview
 
 

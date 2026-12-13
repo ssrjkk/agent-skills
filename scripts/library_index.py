@@ -8,6 +8,8 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from scripts.roadmap_journeys import LEVELS as JOURNEY_LEVELS
+
 LANGS = ("en", "ru")
 KINDS = {"skill", "guide", "roadmap", "practice", "conveyor", "course", "video", "reference"}
 LEVELS = {"beginner", "intermediate", "advanced", "multi", "unclassified"}
@@ -99,7 +101,8 @@ def collect(root: Path, output: Path, skills: list[dict], tracks: list[dict],
         rows.append(_row("roadmap", slug, slug, _text(r["name"], r.get("name_ru", "")),
                          _text(r["tagline"], r.get("tagline_ru", "")),
                          dict.fromkeys(langs, f"../roadmaps/{slug}.html"),
-                         level="multi", tags=r.get("related_skills", [])))
+                         level=JOURNEY_LEVELS.get(r.get("journey", {}).get("level"), {}).get("index", "multi"),
+                         tags=r.get("related_skills", [])))
     for g in guides:
         slug = g["slug"]
         if slug.lower().startswith("resume"):

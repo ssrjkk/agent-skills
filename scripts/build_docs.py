@@ -683,7 +683,11 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
         f'{rm_status_pill(t.get("status", "soon"))}</button>'
         for i, t in enumerate(tracks)
     )
-    stages0 = "".join(rm_stage_html(s) for s in tracks[0]["stages"])
+    stages0 = "".join(
+        f'<div class="rm-stage"><h3>{rm_text_pair(s["checkpoint"]["title"])}</h3>'
+        f'<p>{rm_text_pair(s["checkpoint"]["deliverable"])}</p></div>' if s.get("checkpoint") else rm_stage_html(s)
+        for s in tracks[0]["stages"]
+    )
     guides_sections_html = "".join(
         f'<section class="tier-head"><h2>{rm_tier_label(tier_en, tier_ru)}</h2>'
         f'<div class="guide-grid">{"".join(guide_card_html(g) for g in guides if g["tier"] == tier_key)}</div></section>'
@@ -884,7 +888,12 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     <section class="roadmaps-teaser reveal tab-panel" id="roadmaps" data-panel="roadmaps">
       <div class="rm-head">
         <h2><span data-i18n="rm_t">IT Roadmaps</span> <span class="soon-pill big" data-i18n="rm_s" data-live="{rm_live}" data-total="{rm_soon}">{rm_soon_hero(rm_live, rm_soon)}</span></h2>
-        <p data-i18n="rm_d">Choose a direction. Open its full roadmap for readings, exercises and evidence for each stage.</p>
+        <p data-i18n="rm_d">Choose a project by level, or preview a direction before opening it.</p>
+        <nav class="journey-jumps" aria-label="Roadmap levels" data-i18n-aria="journey_levels">
+          <a class="rm-chip" data-journey-link href="roadmaps.html#level-start">{rm_pair("First project", "Первый проект")}</a>
+          <a class="rm-chip" data-journey-link href="roadmaps.html#level-build">{rm_pair("Build on the basics", "Есть база")}</a>
+          <a class="rm-chip" data-journey-link href="roadmaps.html#level-advance">{rm_pair("Work on harder cases", "Для опытных")}</a>
+        </nav>
       </div>
       <div class="rm-tabs" role="group" aria-label="Roadmap tracks">{rm_tabs_html}</div>
       <p id="catalog-roadmap-status" role="status" hidden></p>
@@ -1261,6 +1270,11 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
       + '<span data-slang-body="ru" hidden>' + escH(ru) + '</span>';
   }
   function rmStageHTML(s) {
+    if (s.checkpoint) {
+      var c = s.checkpoint;
+      return '<div class="rm-stage"><h3>' + rmPair(c.title.en, c.title.ru) + '</h3><p>'
+        + rmPair(c.deliverable.en, c.deliverable.ru) + '</p></div>';
+    }
     var pill = s.status === 'live' ? '<span class="live-pill">live</span>' : '<span class="soon-pill">soon</span>';
     var items = (s.items || []).map(function(i) { return '<li>' + escH(i) + '</li>'; }).join('');
     var lists;
@@ -1303,7 +1317,8 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
   }
   function renderCatalogTrack(t) {
     document.getElementById('rm-name').innerHTML = escH(t.icon) + ' ' + rmPair(t.name, t.name_ru);
-    document.getElementById('rm-tagline').innerHTML = rmPair(t.tagline, t.tagline_ru);
+    var project = t.journey && t.journey.project;
+    document.getElementById('rm-tagline').innerHTML = project ? rmPair(project.en, project.ru) : rmPair(t.tagline, t.tagline_ru);
     var box = document.getElementById('rm-stages');
     box.innerHTML = '';
     t.stages.forEach(function(s) {
@@ -2107,6 +2122,51 @@ body:has(.rm-page) > .nav{position:static}
 .rm-learning dl{display:grid;gap:.45rem;margin:.6rem 0 0;font:400 .875rem/1.55 var(--reading)}
 .rm-learning dt{font-weight:700}
 .rm-learning dd{margin:0}
+.journey-intro{margin:clamp(1.2rem,4vw,3.1rem) 0 1.3rem;max-width:72ch}
+.journey-kicker{font:650 .76rem/1.3 var(--mono);color:var(--accent);letter-spacing:.09em;margin:0 0 .55rem}
+.journey-intro h1{font-size:clamp(2rem,5.8vw,4.4rem);line-height:1.03;letter-spacing:-.065em;margin:.45rem 0 .8rem;max-width:18ch}
+.journey-intro>p:not(.journey-kicker){font:400 1rem/1.6 var(--reading);color:var(--text);max-width:58ch}
+.journey-jumps,.journey-step-nav{display:flex;flex-wrap:wrap;gap:.45rem;margin:.9rem 0 1rem}
+.journey-jumps a,.journey-step-link{min-height:44px;display:inline-flex;align-items:center;line-height:1.25;max-width:100%}
+.journey-level{padding:1rem 0 1.3rem;scroll-margin-top:1rem}
+.journey-level>header{border-top:1px solid var(--border);padding:.95rem 0}
+.journey-level h2{margin:0 0 .25rem;font-size:clamp(1.22rem,3vw,1.65rem)}
+.journey-level header p{margin:0;max-width:65ch;color:var(--text);font:400 .92rem/1.5 var(--reading)}
+.journey-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16.5rem),1fr));gap:.72rem}
+.journey-card{scroll-margin-top:1rem;border:1px solid var(--border);border-top:2px solid var(--accent);border-radius:.45rem;background:var(--bg2);padding:.88rem;color:var(--text);text-decoration:none;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.journey-card:hover,.journey-card:focus-visible{border-color:var(--accent)}
+.journey-card-meta{display:flex;justify-content:space-between;gap:.5rem;font:500 .73rem/1.4 var(--mono);color:var(--muted)}
+.journey-card h3{line-height:1.2;margin:.62rem 0 .36rem;font-size:1.1rem}
+.journey-card p{margin:0 0 .9rem;color:var(--text);font:400 .93rem/1.48 var(--reading)}
+.journey-card-open{margin-top:auto;color:var(--accent);text-decoration:underline;text-underline-offset:.13em}
+.journey-card:focus-visible,.journey-start:focus-visible,.journey-step-link:focus-visible,.journey-reading summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.journey-brief{border:1px solid var(--border);border-left:3px solid var(--accent);background:var(--bg2);border-radius:.45rem;margin:1rem 0;padding:clamp(.8rem,3vw,1.3rem);overflow-wrap:anywhere}
+.journey-project{margin:0;font-size:clamp(1.17rem,4vw,1.8rem);line-height:1.25;color:var(--text);font-weight:680;max-width:47ch}
+.journey-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.65rem;margin:.95rem 0}
+.journey-facts>div,.journey-evidence>div{padding:.58rem .68rem;border:1px solid var(--border);border-radius:.27rem;min-width:0}
+.journey-facts dt,.journey-evidence dt{font-weight:700;font-size:.8rem;color:var(--text)}
+.journey-facts dd,.journey-evidence dd{margin:.2rem 0 0;font:400 .93rem/1.5 var(--reading);color:var(--text)}
+.journey-first{border-color:var(--accent)!important}
+.journey-start{min-height:44px;max-width:100%;white-space:normal}
+.journey-step-link{gap:.48rem;text-decoration:none;color:var(--text);border:1px solid var(--border);border-radius:.27rem;padding:.34rem .55rem;overflow-wrap:anywhere}
+.journey-step-link:hover{border-color:var(--accent)}
+.journey-step-link>span:first-child,.journey-stage-number{font:650 .82rem/1 var(--mono);color:var(--accent)}
+.rm-stage[data-checkpoint]{background:var(--bg2);border-style:solid}
+.rm-stage[data-checkpoint] h3{font-size:clamp(1.12rem,2.7vw,1.5rem);line-height:1.22}
+.journey-stage-marker{font:500 .71rem/1.3 var(--mono);color:var(--muted)}
+.journey-steps{margin:.35rem 0 .65rem;padding-left:1.3rem;color:var(--text)}
+.journey-steps li{margin:.35rem 0}
+.journey-reading{margin-top:.65rem;border-top:1px solid var(--border)}
+.journey-reading summary{cursor:pointer;min-height:44px;padding:.68rem 0;color:var(--accent);font-weight:600}
+.journey-extensions>p{margin:.25rem 0 .65rem;max-width:58ch;font:400 .93rem/1.5 var(--reading)}
+.journey-extensions ul{display:grid;gap:.35rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));list-style:none;padding:0}
+.journey-extensions a{display:block;min-height:44px;padding:.45rem .62rem;border:1px solid var(--border);border-radius:.3rem;overflow-wrap:anywhere;color:var(--text)}
+.journey-actions{display:flex;flex-wrap:wrap;gap:.58rem;align-items:center}
+.journey-progress{margin:.58rem 0 0;font-size:.85rem;color:var(--muted)}
+.journey-mark{margin-top:.5rem;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.journey-mark[aria-pressed="true"]{border-color:var(--accent)}
+.journey-mark[hidden],.journey-progress[hidden]{display:none}
+
 @media(min-width:760px){.rm-learning dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem 1.2rem}}
 
 .rm-related{margin-top:1.2rem}
@@ -2315,8 +2375,8 @@ def rm_tagline_html(t: dict) -> str:
     return rm_pair(t["tagline"], t.get("tagline_ru"))
 
 
-def rm_stage_learning_html(learning: object) -> str:
-    """Readable without scripts. The preview stays short; the full map includes evidence."""
+def rm_stage_readings_html(learning: object) -> str:
+    """Render two labelled source links without relying on JavaScript."""
     if not isinstance(learning, dict):
         return ""
     readings = []
@@ -2333,6 +2393,13 @@ def rm_stage_learning_html(learning: object) -> str:
             f'<span lang="{language}">{esc(title)}</span></a> <span class="rm-reading-lang">{language.upper()}</span></li>'
         )
 
+    return '<ul>' + "".join(readings) + "</ul>"
+
+
+def rm_stage_learning_html(learning: object) -> str:
+    readings = rm_stage_readings_html(learning)
+    if not readings or not isinstance(learning, dict):
+        return ""
     steps = []
     for key, en, ru in (("task", "Practice", "Практика"), ("acceptance", "Evidence", "Как проверить")):
         pair = learning.get(key)
@@ -2340,12 +2407,77 @@ def rm_stage_learning_html(learning: object) -> str:
             return ""
         steps.append(f'<div><dt>{rm_pair(en, ru)}</dt><dd>{rm_pair(pair["en"], pair["ru"])}</dd></div>')
     return ('<section class="rm-learning"><h4>' + rm_pair("Read, practice, verify", "Изучить, сделать, проверить")
-            + '</h4><ul>' + "".join(readings) + '</ul><dl>' + "".join(steps) + '</dl></section>')
+            + '</h4>' + readings + '<dl>' + "".join(steps) + '</dl></section>')
+
+
+def rm_text_pair(pair: dict) -> str:
+    return rm_pair(pair["en"], pair.get("ru"))
+
+
+def rm_checkpoint_html(stage: dict, number: int) -> str:
+    checkpoint = stage["checkpoint"]
+    learning = stage["learning"]
+    title = rm_text_pair(checkpoint["title"])
+    heading = rm_pair("Do the work", "Что сделать")
+    evidence = rm_pair("What to save", "Что сохранить")
+    proof = rm_pair("How to check", "Как проверить результат")
+    context = rm_pair("Reading and concepts", "Почитать по ходу")
+    steps = "".join(f"<li>{rm_text_pair(step)}</li>" for step in checkpoint["steps"])
+    topics = "".join(f"<li>{rm_pair(en, ru)}</li>"
+                     for en, ru in zip(stage["items"], stage.get("items_ru", []), strict=False))
+    marker = rm_pair("Optional", "По желанию") if checkpoint["optional"] else rm_pair("Core step", "Основной этап")
+    core = "false" if checkpoint["optional"] else "true"
+    return (
+        f'<div class="rm-stage" id="stage-{number}" data-checkpoint="{number}" data-journey-core="{core}">'
+        f'<h3><span class="journey-stage-number">{number:02d}</span>{title}'
+        f'<span class="journey-stage-marker">{marker}</span></h3>'
+        f'<section class="rm-learning" aria-labelledby="plan-{number}">'
+        f'<h4 id="plan-{number}">{heading}</h4><ol class="journey-steps">{steps}</ol>'
+        f'<dl class="journey-evidence"><div><dt>{evidence}</dt><dd>{rm_text_pair(checkpoint["deliverable"])}</dd></div>'
+        f'<div><dt>{proof}</dt><dd>{rm_text_pair(learning["acceptance"])}</dd></div></dl>'
+        f'<details class="journey-reading"><summary>{context}</summary>{rm_stage_readings_html(learning)}'
+        f'<ul>{topics}</ul></details>'
+        f'<button type="button" class="btn-ghost journey-mark" data-journey-mark="{number}" aria-pressed="false" hidden></button>'
+        f'</section></div>'
+    )
+
+
+def rm_journey_intro(track: dict) -> str:
+    from scripts.roadmap_journeys import LEVELS
+
+    j = track.get("journey")
+    if not j:
+        return ""
+    label = LEVELS[j["level"]]
+    chips = "".join(
+        f'<a href="#stage-{i}" class="journey-step-link"><span aria-hidden="true">{i:02d}</span>'
+        f'{rm_text_pair(stage["checkpoint"]["title"])}</a>'
+        for i, stage in enumerate(track["stages"], 1)
+    )
+    first = rm_pair("Start step 1", "Начать первый этап")
+    quick_link = ""
+    if track["slug"] == "qa":
+        quick_link = (f'<a class="btn-ghost journey-start" href="../academy/qa.html" data-academy-entry="../academy/qa.ru.html">'
+                      f'{rm_pair("Open the checkout exercise", "Открыть упражнение с заказом")} →</a>')
+    return (
+        f'<div class="journey-brief"><p class="journey-kicker">{rm_pair(label["en"], label["ru"])}'
+        f'</p><p class="journey-project">{rm_text_pair(j["project"])}</p>'
+        f'<dl class="journey-facts">'
+        f'<div><dt>{rm_pair("Before you start", "Что нужно знать")}</dt><dd>{rm_text_pair(j["ready"])}</dd></div>'
+        f'<div class="journey-first"><dt>{rm_pair("Your first task", "Первая задача")}</dt><dd>{rm_text_pair(j["first"])}</dd></div>'
+        f'<div><dt>{rm_pair("What you will have", "Что получится")}</dt><dd>{rm_text_pair(j["result"])}</dd></div></dl>'
+        f'<div class="journey-actions"><a class="btn-primary journey-start" data-journey-continue href="#stage-1">{first} '
+        f'<span aria-hidden="true">→</span></a>{quick_link}</div>'
+        f'<p class="journey-progress" role="status" data-journey-progress hidden></p></div>'
+        f'<nav class="journey-step-nav" aria-label="Project steps" data-i18n-aria="journey_steps">{chips}</nav>'
+    )
 
 
 def rm_stage_html(stage: dict, *, stage_number: int | None = None) -> str:
     """Bilingual stage block: EN always; the *_ru mirror is hidden until
     site.js showSkillLang() flips it (auto-applied per reader language)."""
+    if stage_number is not None and stage.get("checkpoint"):
+        return rm_checkpoint_html(stage, stage_number)
     title = esc(stage.get("title", ""))
     title_ru = stage.get("title_ru")
     if title_ru:
@@ -2381,125 +2513,79 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
     guides = load_guides(source_dir)
     (output_dir / "roadmaps.json").write_text(json.dumps({"tracks": tracks}, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    tabs = []
-    for i, t in enumerate(tracks):
-        color = DOMAIN_COLORS.get(t["slug"], "#64748b")
-        active = " active" if i == 0 else ""
-        tabs.append(
-            f'<button class="rm-tab{active}" data-track="{esc(t["slug"])}" aria-pressed="{str(i == 0).lower()}" style="--dc:{color}" '
-            f'onclick="showTrack(\'{esc(t["slug"])}\', this)">{esc(t["icon"])} {esc(t["name"])}'
-            f'{rm_status_pill(t.get("status", "soon"))}</button>'
+    from scripts.roadmap_journeys import LEVELS
+
+    grouped = {key: [] for key in LEVELS}
+    for t in tracks:
+        journey = t.get("journey", {})
+        key = journey.get("level", "build")
+        project = journey.get("project") or {"en": t["tagline"], "ru": t.get("tagline_ru")}
+        core = sum(not stage.get("checkpoint", {}).get("optional") for stage in t["stages"])
+        extra = len(t["stages"]) - core
+        project_summary = rm_pair(project["en"], project.get("ru"))
+        core_name = rm_pair("core steps", "основных этапов")
+        extra_name = rm_pair("optional", "дополнительно")
+        extra_html = f' <span>· {extra} {extra_name}</span>' if extra else ""
+        title = rm_pair(t["name"], t.get("name_ru"))
+        grouped[key].append(
+            f'<a id="{esc(t["slug"])}" class="journey-card" data-journey-link href="roadmaps/{esc(t["slug"])}.html">'
+            f'<span class="journey-card-meta"><span>{esc(t["icon"])}</span><span>{core} {core_name}{extra_html}</span></span>'
+            f'<h3>{title}</h3><p>{project_summary}</p>'
+            f'<span class="journey-card-open">{rm_pair("Open project", "Открыть проект")} <span aria-hidden="true">→</span></span></a>'
         )
 
-    first = tracks[0]
-    stages0 = "".join(rm_stage_html(s) for s in first["stages"])
-    def rm_links_html(t: dict) -> str:
-        links = [f'<a class="btn-ghost" href="roadmaps/{esc(t["slug"])}.html"><span data-i18n="open_map">Open full map →</span></a>']
-        if t.get("catalog_domain"):
-            links.append(f'<a class="btn-ghost" href="domains/{esc(t["catalog_domain"])}.html"><span data-i18n="rel_skills">Related skills →</span></a>')
-        return "".join(links)
+    jumps = []
+    sections = []
+    for key, level in LEVELS.items():
+        if not grouped[key]:
+            continue
+        title = rm_pair(level["en"], level["ru"])
+        subtitle = rm_pair(level["en_detail"], level["ru_detail"])
+        jumps.append(f'<a class="rm-chip" href="#level-{key}">{title}</a>')
+        sections.append(
+            f'<section class="journey-level" id="level-{key}" aria-labelledby="title-{key}">'
+            f'<header><h2 id="title-{key}">{title}</h2><p>{subtitle}</p></header>'
+            f'<div class="journey-grid">{"".join(grouped[key])}</div></section>'
+        )
+
+    deep_links = []
+    for slug in ("frontend", "backend", "qa", "data", "database", "ai", "devops", "engineering", "mobile"):
+        target = next((t for t in tracks if t["slug"] == slug and t.get("journey", {}).get("level") != "advance"), None)
+        if not target:
+            continue
+        for i, stage in enumerate(target["stages"], 1):
+            checkpoint = stage.get("checkpoint", {})
+            if checkpoint.get("optional"):
+                title = rm_text_pair(checkpoint["title"])
+                name = rm_pair(target["name"], target.get("name_ru"))
+                deep_links.append(f'<li><a data-journey-link href="roadmaps/{esc(slug)}.html#stage-{i}">{name}: {title}</a></li>')
+                break
+    extensions = ""
+    if deep_links:
+        extensions = (f'<section class="journey-level journey-extensions"><h2>'
+                      f'{rm_pair("Already comfortable with the basics?", "База уже есть?")}</h2><p>'
+                      f'{rm_pair("Open these extensions directly if you have the project to build on.", "Если уже есть свой проект, можно сразу перейти к этим углублениям.")}</p>'
+                      f'<ul>{"".join(deep_links)}</ul></section>')
     html_doc = page_head(
-        "IT Roadmaps — backend, QA, AI/ML and more",
-        f"{live_n} IT roadmaps with primary sources, exercises and observable stage outcomes.",
+        "Programming roadmaps — build a project at your level",
+        f"Choose among {live_n} programming projects by current skill level, evidence and optional extensions.",
         BASE + "roadmaps.html",
         css_path="style.css",
         nav_index="index.html",
     ) + f"""
-    <div class="rm-page">
-      <header class="rm-hero reveal in">
-        <div class="hero-badge pulse">Roadmaps · {len(tracks)} tracks · {live_n} live</div>
-        <h1><span data-i18n="rm_t">IT Roadmaps</span> <span class="gradient" data-i18n="rm_s" data-live="{live_n}" data-total="{soon_n}">{rm_soon_hero(live_n, soon_n)}</span></h1>
-        <p data-i18n="rm_hd">Preview a direction, then open the full map for its reading and practice. Resource labels show the language of the linked material.</p>
+    <main class="rm-page journey-index">
+      <header class="journey-intro">
+        <p class="journey-kicker">{rm_pair("PROJECT ROADMAPS", "МАРШРУТЫ С ПРОЕКТОМ")} · {len(tracks)}</p>
+        <h1>{rm_pair("What do you want to build?", "Что хочешь собрать?")}</h1>
+        <p>{rm_pair(
+            "Pick a project and a starting level. Every step has work to do, a result to save and a way to check it.",
+            "Выбери проект и уровень. На каждом этапе есть задача, результат, который нужно сохранить, и способ его проверить.",
+        )}</p>
+        <nav class="journey-jumps" aria-label="Roadmap levels" data-i18n-aria="journey_levels">{"".join(jumps)}</nav>
       </header>
-      <div class="rm-tabs" role="group" aria-label="Roadmap tracks">{"".join(tabs)}</div>
-      <div class="rm-detail" id="rm-detail">
-        <div class="rm-detail-head">
-          <h2 id="rm-name">{esc(first["icon"])} {rm_pair(first["name"], first.get("name_ru"))}</h2>
-          {rm_status_pill(first.get("status", "soon"), big=True)}
-        </div>
-        <p class="rm-tagline" id="rm-tagline" style="color:var(--muted);font-size:.85rem;margin-top:.4rem">{rm_pair(first["tagline"], first.get("tagline_ru"))}</p>
-        <div class="rm-detail-actions" id="rm-actions">{rm_links_html(first)}</div>
-        <div class="rm-timeline" id="rm-stages">{stages0}</div>
-        <p class="rm-note">{'Every track is live — sources in <code>roadmaps/&lt;slug&gt;.json</code>.' if soon_n == 0 else 'Want this map first? <a href="' + REPO + '/discussions">Vote in Discussions</a> · <a href="' + REPO + '/issues">Request a track</a>'}</p>
-      </div>
-    </div>
-  <script>
-  var RM_DATA = """ + json_for_script([
-      {**{k: v for k, v in t.items() if not k.startswith("$")},
-       "stages": [{k: v for k, v in s.items() if k != "learning"} for s in t["stages"]]}
-      for t in tracks
-  ]) + """;
-  function escH(s) {
-    // numeric refs for quotes (not named entities): equivalent HTML,
-    // and keeps the no-leaked-entities invariant for inline scripts
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
-      return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&#34;', "'": '&#39;'}[c];
-    });
-  }
-  function rmPair(en, ru) {
-    var h = en == null ? '' : escH(en);
-    if (!ru) return h;
-    return '<span data-slang-body="en">' + h + '</span>'
-      + '<span data-slang-body="ru" hidden>' + escH(ru) + '</span>';
-  }
-  function rmStageHTML(s) {
-    var pill = s.status === 'live' ? '<span class="live-pill">live</span>' : '<span class="soon-pill">soon</span>';
-    var items = (s.items || []).map(function(i) { return '<li>' + escH(i) + '</li>'; }).join('');
-    var lists;
-    if (s.items_ru) {
-      var ru = s.items_ru.map(function(i) { return '<li>' + escH(i) + '</li>'; }).join('');
-      lists = '<ul data-slang-body="en">' + items + '</ul>'
-        + '<ul data-slang-body="ru" hidden>' + ru + '</ul>';
-    } else {
-      lists = '<ul>' + items + '</ul>';
-    }
-    return '<div class="rm-stage"><h3>▸ ' + rmPair(s.title, s.title_ru) + ' ' + pill + '</h3>' + lists + '</div>';
-  }
-  function refreshTrack() {
-    // re-render the active track head + stages, then re-apply the reader language
-    var btn = document.querySelector('.rm-tab.active');
-    if (btn && btn.getAttribute('data-track')) { try { showTrack(btn.getAttribute('data-track'), btn); } catch (e) {} }
-    if (typeof showSkillLang === 'function') { try { showSkillLang(lang()); } catch (e2) {} }
-  }
-  function showTrack(slug, btn) {
-    document.querySelectorAll('.rm-tab').forEach(function(b) { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
-    var t = RM_DATA.find(function(x) { return x.slug === slug; });
-    if (!t) return;
-    document.getElementById('rm-name').innerHTML = escH(t.icon) + ' ' + rmPair(t.name, t.name_ru);
-    document.getElementById('rm-tagline').innerHTML = rmPair(t.tagline, t.tagline_ru);
-    var box = document.getElementById('rm-stages');
-    box.innerHTML = '';
-    t.stages.forEach(function(s) {
-      var d = document.createElement('div');
-      d.innerHTML = rmStageHTML(s);
-      box.appendChild(d.firstChild);
-    });
-    var L = (typeof I18N !== 'undefined' && (I18N[lang()] || I18N.en)) || {open_map: 'Open full map', rel_skills: 'Related skills'};
-    var actions = document.getElementById('rm-actions');
-    actions.textContent = '';
-    function addTrackAction(path, slug, label) {
-      var link = document.createElement('a');
-      link.className = 'btn-ghost';
-      link.href = path + encodeURIComponent(slug) + '.html';
-      link.textContent = label;
-      actions.appendChild(link);
-    }
-    addTrackAction('roadmaps/', t.slug, L.open_map);
-    if (t.catalog_domain) addTrackAction('domains/', t.catalog_domain, L.rel_skills);
-    box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
-    if (location.hash !== '#' + slug) history.replaceState(null, '', '#' + slug);
-  }
-  (function() {
-    var slug = (location.hash || '').replace('#', '');
-    if (slug) {
-      var btn = null;
-      try {
-        btn = document.querySelector('.rm-tab[data-track="' + slug.replace(/"/g, '') + '"]');
-      } catch (e) { btn = null; }
-      if (btn) showTrack(slug, btn);
-    }
-  })();
-  </script>
+      {"".join(sections)}
+      {extensions}
+    </main>
 """ + page_foot(js_path="site.js")
     (output_dir / "roadmaps.html").write_text(html_doc, encoding="utf-8")
 
@@ -2513,9 +2599,11 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
         nav += f'<a class="page-nav-link" href="{esc(next_slug)}.html">{esc(next_slug)} →</a>' if next_slug else "<span></span>"
         nav += "</div>"
         rel = ""
-        if t.get("related_skills"):
+        related_skills = [n for n in t.get("related_skills", [])
+                          if t["slug"] != "backend" or n not in {"fastapi", "rest-api-design"}]
+        if related_skills:
             rel = '<div class="rm-related"><h3>Related skills</h3><div class="rm-chips">' + "".join(
-                f'<a class="rm-chip" href="../skills/{esc(n)}.html">{esc(n)}</a>' for n in t["related_skills"]
+                f'<a class="rm-chip" href="../skills/{esc(n)}.html">{esc(n)}</a>' for n in related_skills
             ) + "</div></div>"
         elif t.get("catalog_domain"):
             rel = (f'<div class="rm-related"><a class="btn-ghost" href="../domains/{esc(t["catalog_domain"])}.html">'
@@ -2577,27 +2665,29 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
                                 + rm_pair("First API checkpoints", "Первые проверки API")
                                 + '</h2><div class="rm-chips">' + "".join(links) + '</div></div>')
         color = DOMAIN_COLORS.get(t["slug"], "#64748b")
+        journey_attr = f' data-journey-route="{esc(t["slug"])}"' if t.get("journey") else ""
         page = page_head(
             f'{t["name"]} roadmap — Agent Skills Library',
             t["tagline"],
             BASE + f'roadmaps/{t["slug"]}.html',
         ) + f"""
-    <div class="rm-page">
-      <p class="back-link"><a href="../roadmaps.html" data-i18n="back_roadmaps">← All roadmaps</a></p>
+    <main class="rm-page"{journey_attr}>
+      <p class="back-link"><a href="../roadmaps.html" data-journey-link data-i18n="back_roadmaps">← All roadmaps</a></p>
       <header class="rm-hero">
         <span class="domain-chip" style="background:{color}1a;color:{color};border-color:{color}44">{esc(t["slug"])}</span>
         <h1>{rm_heading(t)}</h1>
-        <p>{rm_tagline_html(t)}</p>{academy_link}
+        {"<p>" + rm_tagline_html(t) + "</p>" if not t.get("journey") else ""}
       </header>
-      {nav}
+      {rm_journey_intro(t)}
+      {academy_link}
       <div class="rm-timeline">{"".join(rm_stage_html(s, stage_number=i) for i, s in enumerate(t["stages"], 1))}</div>
       {maps_html}
       {rel}
       {nav}
       <p class="rm-note"><span data-i18n="src">Source:</span> <code>roadmaps/{esc(t["slug"])}.json</code> · ETA: {esc(t.get("eta", "soon"))}</p>
-    </div>
+    </main>
 """ + page_foot()
-        (rm_dir / f'{t["slug"]}.html').write_text(page, encoding="utf-8")
+        (rm_dir / f'{t["slug"]}.html').write_text("\n".join(line.rstrip() for line in page.split("\n")), encoding="utf-8")
 
     print(f"Roadmaps written: overview + {len(tracks)} track pages + roadmaps.json")
     return tracks

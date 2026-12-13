@@ -59,13 +59,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Build a Python CLI that validates a small JSON inventory and produces a deterministic summary. Create a disposable environment and document one exact run command.",
-          "ru": "Сделайте Python CLI, который проверяет небольшой JSON-каталог и выдаёт воспроизводимую сводку. Создайте временное окружение и запишите точную команду запуска."
+          "en": "Expand the first fixture to two tickets with IDs, titles and state. Write a command that checks these fields and prints the number of open tickets.",
+          "ru": "Добавьте вторую заявку; у обеих задайте ID, название и состояние. Напишите команду, которая проверяет поля и печатает число открытых заявок."
         },
         "acceptance": {
-          "en": "Deliver documented success and malformed-input cases, with exit codes 0 and nonzero respectively. Add parametrized tests covering both and one boundary case.",
-          "ru": "Покажите документированные успешный и ошибочный сценарии с кодами 0 и не 0. Добавьте параметризованные тесты этих случаев и одной границы."
+          "en": "Two tickets with one open print open=1 and exit 0. Removing a title produces a clear message and nonzero exit.",
+          "ru": "Две заявки, из которых одна открыта, дают open=1 и код 0. Без названия команда выдаёт понятную ошибку и код не 0."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Turn one JSON ticket into a tested CLI",
+          "ru": "Обработайте заявку JSON через CLI с тестами"
+        },
+        "steps": [
+          {
+            "en": "Expand the first fixture to two tickets with IDs, titles and state. Write a command that checks these fields and prints the number of open tickets.",
+            "ru": "Добавьте вторую заявку; у обеих задайте ID, название и состояние. Напишите команду, которая проверяет поля и печатает число открытых заявок."
+          },
+          {
+            "en": "Add tests for a valid file, a missing title and an unknown state. Document the Python version and exact command in the README.",
+            "ru": "Добавьте тесты рабочего файла, отсутствующего названия и неизвестного состояния. Запишите версию Python и точную команду в README."
+          }
+        ],
+        "deliverable": {
+          "en": "tickets.json, an import command and three automated CLI cases.",
+          "ru": "tickets.json, команда импорта и три автоматизированных сценария CLI."
+        },
+        "optional": false
       }
     },
     {
@@ -98,13 +119,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Build a local FastAPI service backed by disposable PostgreSQL with one create endpoint and one permission-protected read. Use a database uniqueness constraint and publish the generated OpenAPI file.",
-          "ru": "Соберите локальный FastAPI-сервис с временной PostgreSQL: создание записи и чтение с проверкой прав. Добавьте уникальность в БД и сохраните сгенерированный OpenAPI."
+          "en": "Move the validated tickets into a disposable PostgreSQL database. Make the ticket ID unique and import the original fixture.",
+          "ru": "Перенесите проверенные заявки во временную PostgreSQL. Сделайте ID уникальным и импортируйте исходные данные."
         },
         "acceptance": {
-          "en": "Provide the OpenAPI file and response examples. Test valid create, duplicate create, invalid input and read without permission; check the observed status codes against the contract.",
-          "ru": "Приложите OpenAPI и примеры ответов. Проверьте создание, дубль, неверный ввод и чтение без прав; сравните коды ответа с контрактом."
+          "en": "Create returns 201, duplicate ID 409, invalid state a documented 4xx, and a role without access 403. The imported T-001 can be read by the allowed test role.",
+          "ru": "Создание возвращает 201, дубль ID — 409, неверное состояние — задокументированный 4xx, роль без доступа — 403. Разрешённая учебная роль читает T-001."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Expose the same tickets through a local API",
+          "ru": "Откройте те же заявки через локальный API"
+        },
+        "steps": [
+          {
+            "en": "Move the validated tickets into a disposable PostgreSQL database. Make the ticket ID unique and import the original fixture.",
+            "ru": "Перенесите проверенные заявки во временную PostgreSQL. Сделайте ID уникальным и импортируйте исходные данные."
+          },
+          {
+            "en": "Add a FastAPI create endpoint and a permission-checked read using test-only roles, not real credentials. Save the generated OpenAPI document.",
+            "ru": "Добавьте создание заявки через FastAPI и чтение с проверкой учебных ролей, без реальных учётных данных. Сохраните документ OpenAPI."
+          }
+        ],
+        "deliverable": {
+          "en": "A local start command, database schema, OpenAPI file and tests for create and read.",
+          "ru": "Команда локального запуска, схема БД, файл OpenAPI и тесты создания и чтения."
+        },
+        "optional": false
       }
     },
     {
@@ -141,13 +183,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Take the API from Part II. Simulate a slow dependency with a local fake and define how the API responds before and after its deadline. If using SQLAlchemy, keep a session per async task.",
-          "ru": "Добавьте к API второй части локальную имитацию медленной зависимости. Опишите поведение до и после дедлайна. Если используете SQLAlchemy, создавайте отдельную сессию для каждой асинхронной задачи."
+          "en": "Reuse the existing ticket route and replace one read dependency with a local fake that can answer normally or wait beyond the route deadline.",
+          "ru": "Возьмите существующий маршрут и подмените зависимость локальной заглушкой. Она отвечает нормально или ждёт дольше дедлайна маршрута."
         },
         "acceptance": {
-          "en": "Save a test showing fast success and controlled timeout, with a request ID in the diagnostic output. Submit a failure table recording status, retry policy and how to reproduce the drill.",
-          "ru": "Сохраните тест быстрого успеха и контролируемого тайм-аута с ID запроса в диагностике. Приложите таблицу отказов с кодом ответа, правилами повторов и инструкцией прогона."
+          "en": "The fast fixture still returns T-001. The delayed fixture returns the documented error with a request ID, not a hang or an unhandled exception.",
+          "ru": "Быстрая фикстура по-прежнему возвращает T-001. Задержка даёт задокументированную ошибку с ID запроса, а не зависание или необработанное исключение."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Make a slow dependency fail predictably",
+          "ru": "Обработайте медленную зависимость без зависания"
+        },
+        "steps": [
+          {
+            "en": "Reuse the existing ticket route and replace one read dependency with a local fake that can answer normally or wait beyond the route deadline.",
+            "ru": "Возьмите существующий маршрут и подмените зависимость локальной заглушкой. Она отвечает нормально или ждёт дольше дедлайна маршрута."
+          },
+          {
+            "en": "Return a documented failure response and include a request ID in diagnostics without logging payloads. Add tests with fast and delayed fixtures.",
+            "ru": "Верните описанную в контракте ошибку, а в диагностике укажите ID запроса без тела заявки. Добавьте тесты быстрой и задержанной фикстуры."
+          }
+        ],
+        "deliverable": {
+          "en": "A timeout test, sample diagnostic output and a table of normal, delayed and unavailable behavior.",
+          "ru": "Тест тайм-аута, пример диагностики и таблица поведения при нормальной работе, задержке и недоступности."
+        },
+        "optional": false
       }
     },
     {
@@ -176,13 +239,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Write one portfolio case study using the API and CLI. Describe a design tradeoff and a bug the tests caught, with a minimal reproduction and a known limit.",
-          "ru": "Оформите один кейс портфолио про API и CLI. Опишите компромисс в проектировании и ошибку, пойманную тестами. Добавьте минимальное воспроизведение и известное ограничение."
+          "en": "Use your CLI and API outputs to write one page: what you built, a bug or failure you proved, and a design decision you would revisit.",
+          "ru": "Соберите из результатов CLI и API одну страницу: что сделано, какой сбой доказан и какое решение вы бы пересмотрели."
         },
         "acceptance": {
-          "en": "Deliver a short README with a pinned revision, sample request and test command. Have a second reader follow only that page and record one concrete improvement from their feedback.",
-          "ru": "Приложите короткий README с закреплённой ревизией, примером запроса и командой тестов. Пусть второй читатель повторит шаги по этой странице; запишите одно конкретное улучшение по отзыву."
+          "en": "The reader can find and replay the T-001 success and the controlled failure, or reports a precise blocker that you record and fix.",
+          "ru": "Читатель находит и повторяет успех T-001 и контролируемый отказ или сообщает точный блокер, который вы записываете и устраняете."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Write a case someone else can reproduce",
+          "ru": "Оформите кейс, который сможет повторить другой человек"
+        },
+        "steps": [
+          {
+            "en": "Use your CLI and API outputs to write one page: what you built, a bug or failure you proved, and a design decision you would revisit.",
+            "ru": "Соберите из результатов CLI и API одну страницу: что сделано, какой сбой доказан и какое решение вы бы пересмотрели."
+          },
+          {
+            "en": "Pin the source revision and give a repeatable command for both the success and failure checks. Ask someone to follow only the written steps.",
+            "ru": "Закрепите ревизию и дайте воспроизводимую команду для успеха и отказа. Попросите читателя использовать только записанные шаги."
+          }
+        ],
+        "deliverable": {
+          "en": "A portfolio README with a pinned revision, sample response, test instructions and one known limitation.",
+          "ru": "README кейса с закреплённой ревизией, примером ответа, инструкцией тестов и одним известным ограничением."
+        },
+        "optional": false
       }
     },
     {
@@ -217,14 +301,54 @@
           "language": "en"
         },
         "task": {
-          "en": "In disposable PostgreSQL, write business data and an outbox event in one transaction. Interrupt the relay, replay one event twice, then restore a separate local copy and record the result.",
-          "ru": "Во временной PostgreSQL записывайте бизнес-данные и outbox-событие одной транзакцией. Остановите ретранслятор, дважды повторите событие, затем восстановите отдельную локальную копию и запишите результат."
+          "en": "Extend the same database transaction to save both a ticket and an outbox event. Force a rollback and then replay one valid event twice using its stable ID.",
+          "ru": "В той же транзакции сохраняйте заявку и outbox-событие. Проверьте откат, затем дважды обработайте корректное событие по его постоянному ID."
         },
         "acceptance": {
-          "en": "Prove that a forced rollback leaves neither row and a duplicate event has one effect. Include a restore log with observed recovery time and lost writes, stated as local results rather than an SLA.",
-          "ru": "Докажите, что откат не оставляет ни одной строки, а дубль даёт ровно один эффект. Приложите журнал восстановления с фактическим временем и числом потерянных записей, без обещания SLA."
+          "en": "A rolled-back transaction leaves neither row. The same event ID produces one effect. After restore, list exact recovered ticket IDs and observed elapsed time without claiming an SLA.",
+          "ru": "После отката нет ни заявки, ни события. Один ID события даёт один эффект. После восстановления перечислены точные ID и фактическое время без обещания SLA."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Replay a ticket event and restore a local copy",
+          "ru": "Повторите событие заявки и восстановите локальную копию"
+        },
+        "steps": [
+          {
+            "en": "Extend the same database transaction to save both a ticket and an outbox event. Force a rollback and then replay one valid event twice using its stable ID.",
+            "ru": "В той же транзакции сохраняйте заявку и outbox-событие. Проверьте откат, затем дважды обработайте корректное событие по его постоянному ID."
+          },
+          {
+            "en": "Restore a separate disposable database copy and record elapsed recovery time and which writes are present. Keep the baseline API contract unchanged.",
+            "ru": "Восстановите отдельную временную копию БД, запишите время восстановления и какие записи сохранились. Исходный контракт API не меняйте."
+          }
+        ],
+        "deliverable": {
+          "en": "A rollback/replay test, restore commands and a short recovery log from your local environment.",
+          "ru": "Тест отката и повторной обработки, команды восстановления и короткий журнал локального восстановления."
+        },
+        "optional": true
       }
     }
-  ]
+  ],
+  "journey": {
+    "level": "start",
+    "project": {
+      "en": "Build a repair-ticket service for one workshop: import a work order, retrieve it through a local API, and show how the service behaves when a dependency stalls.",
+      "ru": "Соберите сервис заявок для одной мастерской: импортируйте заявку, прочитайте её через локальный API и покажите, как сервис ведёт себя при сбое зависимости."
+    },
+    "ready": {
+      "en": "You can open a terminal and save a text file. HTTP, PostgreSQL and containers are not required for the first part. The API part assumes you can run your Python command again without help.",
+      "ru": "Достаточно открыть терминал и сохранить текстовый файл. Для первой части не нужны HTTP, PostgreSQL и контейнеры. К этапу API вы должны уметь самостоятельно повторить запуск команды Python."
+    },
+    "first": {
+      "en": "Save this exact one-ticket fixture as tickets.json: [{\"id\":\"T-001\",\"title\":\"Replace cable\",\"state\":\"open\"}]. If Python is available, run python -m json.tool tickets.json, then remove a comma from a copy and observe the parser error.",
+      "ru": "Сохраните точный пример в tickets.json: [{\"id\":\"T-001\",\"title\":\"Replace cable\",\"state\":\"open\"}]. Если Python установлен, запустите python -m json.tool tickets.json, затем удалите запятую из копии и посмотрите на ошибку парсера."
+    },
+    "result": {
+      "en": "A tested import CLI, a reproducible API and a case study showing a rejected input and a controlled timeout. A separate advanced drill explores replay and restore.",
+      "ru": "CLI импорта с тестами, воспроизводимый API и кейс, который показывает отказ на неверном вводе и контролируемый тайм-аут. Отдельное углубление посвящено повторной обработке и восстановлению."
+    }
+  }
 }

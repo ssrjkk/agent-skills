@@ -40,13 +40,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Implement a notes screen whose local data is the source of truth. Edit a note offline in an emulator, restart, and open the same note again using a test deep link.",
-          "ru": "Сделайте экран заметок, где источником истины служат локальные данные. Измените заметку офлайн в эмуляторе, перезапустите приложение и откройте заметку тестовой глубокой ссылкой."
+          "en": "Implement the list and detail sketch in one stack. Store A-01 locally and use the local record as the screen's source of truth.",
+          "ru": "Соберите список и экран по эскизу в одном стеке. Храните A-01 локально и читайте состояние экрана из этой записи."
         },
         "acceptance": {
-          "en": "Attach an emulator recording that shows persistence after restart and the deep link opening the correct ID. Add a state test for an unknown ID and document the sync limitation.",
-          "ru": "Приложите запись эмулятора: правка сохраняется после перезапуска, ссылка открывает правильный ID. Добавьте тест состояния для неизвестного ID и запишите ограничение синхронизации."
+          "en": "With networking disabled, edit A-01 to Cable replaced, restart, and open the same ID via link. The new note remains; A-99 shows not found.",
+          "ru": "Без сети измените A-01 на «Тросик заменён», перезапустите приложение и откройте тот же ID по ссылке. Правка осталась; A-99 не найден."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Save a note that survives an offline restart",
+          "ru": "Сохраните заметку, которая переживёт офлайн-перезапуск"
+        },
+        "steps": [
+          {
+            "en": "Implement the list and detail sketch in one stack. Store A-01 locally and use the local record as the screen's source of truth.",
+            "ru": "Соберите список и экран по эскизу в одном стеке. Храните A-01 локально и читайте состояние экрана из этой записи."
+          },
+          {
+            "en": "Persist an edit without a network request and wire one deep link to the saved ID. Show a separate state for an unknown ID.",
+            "ru": "Сохраните правку без сетевого запроса и привяжите учебную глубокую ссылку к ID. Для неизвестного ID покажите отдельное состояние."
+          }
+        ],
+        "deliverable": {
+          "en": "An emulator runbook, the reusable A-01 fixture and a short recording or test log.",
+          "ru": "Инструкция запуска в эмуляторе, переиспользуемая фикстура A-01 и короткая запись экрана или лог теста."
+        },
+        "optional": false
       }
     },
     {
@@ -73,13 +94,34 @@
           "language": "en"
         },
         "task": {
-          "en": "Implement the same two-screen read-only list in Flutter and Expo Router, with a shared fixture, item detail and explicit empty state. Keep platform choices and versions in a short comparison.",
-          "ru": "Сделайте одинаковый двухэкранный список для Flutter и Expo Router: общие тестовые данные, карточка и явное пустое состояние. Запишите версии и различия платформ."
+          "en": "Freeze the A-01 fixture and list/detail navigation from the first app. Implement that small read-only slice in whichever of Flutter or Expo Router you have not yet used.",
+          "ru": "Зафиксируйте данные A-01 и навигацию из первого приложения. Перенесите небольшой сценарий чтения во Flutter или Expo Router — в тот стек, который ещё не использовали."
         },
         "acceptance": {
-          "en": "Attach emulator or simulator captures of list, detail and back navigation for both implementations. Demonstrate that pressing back preserves the list state; do not infer build-store or frame-rate readiness.",
-          "ru": "Приложите записи списка, карточки и возврата для обеих реализаций. Покажите сохранение состояния списка при возврате; не делайте вывод о готовности публикации или частоте кадров."
+          "en": "In both implementations, tap A-01, check that the correct note opens, return and confirm the same row is still in the list. The second app states that edits are not supported.",
+          "ru": "В обеих реализациях откройте A-01, сверьте заметку, вернитесь и убедитесь, что запись осталась в списке. Для второй явно указано, что правки не поддерживаются."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Port the notebook flow to a second framework",
+          "ru": "Перенесите сценарий журнала во второй фреймворк"
+        },
+        "steps": [
+          {
+            "en": "Freeze the A-01 fixture and list/detail navigation from the first app. Implement that small read-only slice in whichever of Flutter or Expo Router you have not yet used.",
+            "ru": "Зафиксируйте данные A-01 и навигацию из первого приложения. Перенесите небольшой сценарий чтения во Flutter или Expo Router — в тот стек, который ещё не использовали."
+          },
+          {
+            "en": "Run both with the same fixture. Compare navigation and ownership of state; keep offline writes in the first app rather than claiming parity for an untested second store.",
+            "ru": "Откройте обе версии с одними данными. Сравните навигацию и владение состоянием. Офлайн-запись оставьте в первом приложении и не утверждайте, что второе её поддерживает."
+          }
+        ],
+        "deliverable": {
+          "en": "A small second implementation and a side-by-side comparison with tested framework/runtime versions.",
+          "ru": "Небольшая вторая реализация и сравнительная таблица с проверенными версиями фреймворков и среды."
+        },
+        "optional": false
       }
     },
     {
@@ -106,14 +148,54 @@
           "language": "en"
         },
         "task": {
-          "en": "Build a native detail screen in SwiftUI and Compose. Load two synthetic entries asynchronously, keep selection outside the reusable row, and render loading and empty states.",
-          "ru": "Сделайте нативный экран деталей на SwiftUI и Compose. Асинхронно загружайте две синтетические записи, храните выбор вне строки и показывайте состояния загрузки и пустого результата."
+          "en": "Use A-01 from the shared fixture. Choose Compose or SwiftUI according to your available emulator, and make one detail screen.",
+          "ru": "Возьмите A-01 из общей фикстуры. Выберите Compose или SwiftUI по доступному эмулятору или симулятору и соберите один экран деталей."
         },
         "acceptance": {
-          "en": "Show one UI or state test per platform covering selection and back navigation. Record the simulator/emulator versions and provide screenshots of the loading and empty states.",
-          "ru": "Покажите по одному UI-тесту или тесту состояния на платформу: выбор и возврат. Укажите версии симуляторов и приложите скриншоты загрузки и пустого состояния."
+          "en": "The loaded A-01 shows the fixture note, and an empty fixture renders the documented state without a crash. Record which native runtime actually ran.",
+          "ru": "После загрузки A-01 показывает заметку из фикстуры, а пустые данные дают описанное состояние без падения. Укажите реально запущенную платформу."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Prototype the same note screen in a native UI",
+          "ru": "Соберите нативный прототип того же экрана заметки"
+        },
+        "steps": [
+          {
+            "en": "Use A-01 from the shared fixture. Choose Compose or SwiftUI according to your available emulator, and make one detail screen.",
+            "ru": "Возьмите A-01 из общей фикстуры. Выберите Compose или SwiftUI по доступному эмулятору или симулятору и соберите один экран деталей."
+          },
+          {
+            "en": "Separate data loading from the view. Add a test that switches between loading, ready and empty states.",
+            "ru": "Отделите загрузку данных от представления. Добавьте тест переключения состояний: загрузка, данные готовы, данных нет."
+          }
+        ],
+        "deliverable": {
+          "en": "One native proof-of-concept, a state test and a note on which platform was not run.",
+          "ru": "Один нативный прототип, тест состояния и указание платформы, которую не запускали."
+        },
+        "optional": true
       }
     }
-  ]
+  ],
+  "journey": {
+    "level": "build",
+    "project": {
+      "en": "Build a pocket notebook for workshop checks. A volunteer can open inspection A-01, change its note offline, and find the unchanged note after restarting.",
+      "ru": "Сделайте карманный журнал осмотров для мастерской. Волонтёр открывает запись A-01, меняет заметку без сети и видит сохранённый текст после перезапуска."
+    },
+    "ready": {
+      "en": "You know basic programming. Later you need a Flutter or Expo setup and one emulator or simulator. Native iOS work is optional and needs macOS with Xcode.",
+      "ru": "Нужны основы программирования. Позже потребуется окружение Flutter или Expo и один эмулятор или симулятор. Нативный iOS необязателен и требует macOS с Xcode."
+    },
+    "first": {
+      "en": "Write one record with ID A-01 and note «Check the cable», then sketch the list and detail screens and mark where the offline edit will be saved. No SDK is needed yet.",
+      "ru": "Запишите одну запись A-01 с заметкой «Проверить тросик», нарисуйте список и экран осмотра и отметьте, куда сохранится правка без сети. SDK пока не нужен."
+    },
+    "result": {
+      "en": "One working offline notebook and a comparison of the same small journey in two frameworks. Optional: a native state prototype, not two store-ready apps.",
+      "ru": "Один рабочий офлайн-журнал и сравнение одного сценария в двух фреймворках. По желанию — нативный прототип состояния, не два готовых к выпуску приложения."
+    }
+  }
 }

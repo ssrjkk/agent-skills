@@ -9,12 +9,13 @@ from pathlib import Path
 from scripts.academy_atlas import BASE, LANGUAGES, read_atlas, shell_header, suffix
 from scripts.library_index import collect, write_index
 from scripts.library_review import compile_reviews
+from scripts.roadmap_journeys import LEVELS
 
 UI = {
     "en": {
-        "title": "Find what to learn next.",
-        "kicker": "AGENT SKILLS · LIBRARY 2.0",
-        "intro": "Browse existing skills, roadmaps and hands-on exercises, plus a small set of material from the original publishers. An agent instruction is not the same thing as a lesson.",
+        "title": "Projects, guides and reference",
+        "kicker": "AGENT SKILLS · LIBRARY",
+        "intro": "Choose a project for your level or search for a specific tool. Roadmaps are for you; agent instructions are for your coding agent.",
         "search": "Search all materials", "placeholder": "Try API, pytest, or regression",
         "filters": "Filter materials", "kind": "Type", "level": "Level", "language": "Material language",
         "domain": "Topic", "origin": "Source type", "all": "Any", "reset": "Clear filters", "more": "Next", "previous": "Previous",
@@ -31,9 +32,9 @@ UI = {
         "langs": {"en": "English", "ru": "Russian"},
     },
     "ru": {
-        "title": "Что изучить дальше?",
-        "kicker": "AGENT SKILLS · БИБЛИОТЕКА 2.0",
-        "intro": "Здесь собраны навыки, роадмапы и практики, а также материалы от авторов первоисточников. Инструкция для агента и урок для человека отмечены отдельно.",
+        "title": "Проекты, гайды и справочники",
+        "kicker": "AGENT SKILLS · БИБЛИОТЕКА",
+        "intro": "Выбери проект по уровню или найди конкретный инструмент. Роадмапы предназначены для тебя, инструкции для агента — для твоего ИИ-помощника.",
         "search": "Поиск по материалам", "placeholder": "Например: API, pytest, регрессия",
         "filters": "Фильтры материалов", "kind": "Тип", "level": "Уровень", "language": "Язык материала",
         "domain": "Тема", "origin": "Источник", "all": "Любой", "reset": "Сбросить фильтры", "more": "Дальше", "previous": "Назад",
@@ -89,6 +90,43 @@ SPECIAL_DOMAINS = {
     "qa": {"en": "QA", "ru": "QA"},
     "blockchain": {"en": "Blockchain / Web3", "ru": "Блокчейн / Web3"},
 }
+
+
+def render_journey_entrances(tracks: list[dict], lang: str) -> str:
+    available = {key: [track for track in tracks if track.get("journey", {}).get("level") == key] for key in LEVELS}
+    preferred = {
+        "start": ("qa", "frontend", "backend", "communications"),
+        "build": ("engineering", "data", "design", "mobile"),
+        "advance": ("devops", "security", "database", "ai"),
+    }
+    heading = "С чего начать" if lang == "ru" else "Choose your starting point"
+    browse = "Все маршруты уровня" if lang == "ru" else "All projects at this level"
+    search = "Перейти к поиску" if lang == "ru" else "Go to search"
+    entries = []
+    for key, label in LEVELS.items():
+        routes = available[key]
+        if not routes:
+            continue
+        order = preferred[key]
+        routes.sort(key=lambda row: (order.index(row["slug"]) if row["slug"] in order else len(order), row["slug"]))
+        links = []
+        for row in routes[:3]:
+            j = row["journey"]
+            track_name = row.get("name_ru", row["name"]) if lang == "ru" else row["name"]
+            project = j["project"][lang]
+            links.append(f'<li><a href="../roadmaps/{escape(row["slug"])}.html?lang={lang}">'
+                         f'<strong>{escape(track_name)}</strong><span>{escape(project)}</span></a></li>')
+        level_url = f"../roadmaps.html?lang={lang}#level-{key}"
+        entries.append(
+            f'<article class="lib-route-card" data-route-level="{key}"><h3>{escape(label[lang])}</h3>'
+            f'<p>{escape(label[lang + "_detail"])}</p><ul>{"".join(links)}</ul>'
+            f'<a class="lib-route-all" href="{level_url}">{browse} · {len(routes)} <span aria-hidden="true">→</span></a></article>'
+        )
+    if not entries:
+        return ""
+    return (f'<section class="lib-routes" aria-labelledby="lib-route-title"><header><h2 id="lib-route-title">{heading}</h2>'
+            f'<a href="#lib-query">{search} <span aria-hidden="true">↓</span></a></header>'
+            f'<div class="lib-routes-grid">{"".join(entries)}</div></section>')
 
 
 def render(atlas: dict, lang: str, tracks: list[dict], rows: list[dict], evidence: dict | None = None) -> str:
@@ -158,18 +196,7 @@ def render(atlas: dict, lang: str, tracks: list[dict], rows: list[dict], evidenc
       <h1>{tr('title')}</h1>
       <p>{tr('intro')}</p>
     </header>
-    <section class="lib-verification" id="verification" aria-labelledby="lib-verification-title">
-      <h2 id="lib-verification-title"><span aria-hidden="true">[ ✓ ]</span> {tr('ledger')}</h2>
-      <dl class="lib-verification-metrics">
-        <div><dt>{tr('sources_checked')}</dt><dd>{reviewed} / {review["total"]}</dd></div>
-        <div><dt>{tr('examples_run')}</dt><dd>{exercised}</dd></div>
-        <div><dt>{tr('awaiting_review')}</dt><dd>{waiting}</dd></div>
-      </dl>
-      <p>{tr('ledger_explainer')}</p>
-      <a class="lib-show-runs lib-review-link" href="?review=run#lib-results">{tr('show_runs')}</a>
-      <a class="lib-review-link" href="?review=reviewed&amp;origin=external#lib-results">{tr('show_sources')}</a>
-      <p id="lib-review-error" role="status" hidden>{tr('ledger_unavailable')}</p>
-    </section>
+    {render_journey_entrances(tracks, lang)}
     <section class="lib-fallback" aria-labelledby="lib-fallback-title">
       <h2 id="lib-fallback-title">{tr('fallback')}</h2><p>{tr('fallback_intro')}</p>
       <ul>{fallback}</ul>
@@ -189,6 +216,18 @@ def render(atlas: dict, lang: str, tracks: list[dict], rows: list[dict], evidenc
         <button id="lib-more" class="ac-download" type="button">{tr('more')}</button>
       </nav>
       <ol id="lib-list"></ol>
+    </section>
+    <section class="lib-verification" id="verification" aria-labelledby="lib-verification-title">
+      <h2 id="lib-verification-title"><span aria-hidden="true">[ ✓ ]</span> {tr('ledger')}</h2>
+      <dl class="lib-verification-metrics">
+        <div><dt>{tr('sources_checked')}</dt><dd>{reviewed} / {review["total"]}</dd></div>
+        <div><dt>{tr('examples_run')}</dt><dd>{exercised}</dd></div>
+        <div><dt>{tr('awaiting_review')}</dt><dd>{waiting}</dd></div>
+      </dl>
+      <p>{tr('ledger_explainer')}</p>
+      <a class="lib-show-runs lib-review-link" href="?review=run#lib-results">{tr('show_runs')}</a>
+      <a class="lib-review-link" href="?review=reviewed&amp;origin=external#lib-results">{tr('show_sources')}</a>
+      <p id="lib-review-error" role="status" hidden>{tr('ledger_unavailable')}</p>
     </section>
   </main>
   <footer class="project-credit"><a href="https://github.com/ssrjkk" rel="author">by ssrjkk</a></footer>

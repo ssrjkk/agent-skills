@@ -47,13 +47,34 @@
           "language": "en"
         },
         "task": {
-          "en": "In a disposable PostgreSQL database, capture two-session behavior at Read Committed and Repeatable Read. Add one index to a seeded read query, then drop it.",
-          "ru": "В одноразовой PostgreSQL сравните две сессии при Read Committed и Repeatable Read. Добавьте индекс для подготовленного запроса чтения и затем удалите его."
+          "en": "Create order and item tables, seed total 50 and add scaled synthetic rows in a separate fixture for plan comparison.",
+          "ru": "Создайте таблицы заказов и позиций, начните с итога 50 и отдельно добавьте увеличенный синтетический набор для сравнения планов."
         },
         "acceptance": {
-          "en": "Save the two session transcripts and the plan before indexing, after indexing and after rollback; row results must match.",
-          "ru": "Сохраните журнал обеих сессий и планы до индекса, после создания и после отката; строки результата должны совпасть."
+          "en": "Ledger results agree across all three plans; show the read behavior that differs between the two isolation levels.",
+          "ru": "Результат книги одинаков на трёх планах; покажите, чем различается чтение при двух уровнях изоляции."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Build the ledger and verify an index",
+          "ru": "Соберите книгу заказов и проверьте индекс"
+        },
+        "steps": [
+          {
+            "en": "Create order and item tables, seed total 50 and add scaled synthetic rows in a separate fixture for plan comparison.",
+            "ru": "Создайте таблицы заказов и позиций, начните с итога 50 и отдельно добавьте увеличенный синтетический набор для сравнения планов."
+          },
+          {
+            "en": "Compare two transaction isolation levels and query plans before adding, after adding and after removing one index.",
+            "ru": "Сравните два уровня изоляции и планы до добавления, после добавления и после удаления индекса."
+          }
+        ],
+        "deliverable": {
+          "en": "Schema, seed, two-session transcript and three EXPLAIN plans.",
+          "ru": "Схема, начальные данные, журнал двух сессий и три плана EXPLAIN."
+        },
+        "optional": false
       }
     },
     {
@@ -82,13 +103,34 @@
           "language": "en"
         },
         "task": {
-          "en": "In an isolated environment, restore a synthetic PostgreSQL dataset from a base backup plus archived WAL; separately rehearse a failover. Write one transaction-pooling compatibility test around session state.",
-          "ru": "В изолированном окружении восстановите вымышленную PostgreSQL из базовой копии и архива WAL; отдельно отрепетируйте переключение. Напишите один тест совместимости состояния сессии с транзакционным пулом."
+          "en": "Make a local base backup, write a named marker and restore with archived WAL into a separate disposable instance.",
+          "ru": "Сделайте локальную базовую копию, запишите именованный маркер и восстановите архив WAL в отдельный одноразовый экземпляр."
         },
         "acceptance": {
-          "en": "Record recovery timestamp, last recovered marker, measured interruption, missing markers (if any) and the pool test result.",
-          "ru": "Запишите время восстановления, последний восстановленный маркер, измеренный перерыв, пропущенные маркеры (если есть) и результат теста пула."
+          "en": "The restored marker has the expected ID and value; a later marker outside the target does not appear. Report omitted pool/failover tests separately.",
+          "ru": "Восстановленный маркер имеет ожидаемые ID и значение; более поздний за границей отсутствует. Пропущенные тесты пула и переключения укажите отдельно."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Recover a ledger checkpoint",
+          "ru": "Восстановите контрольную точку книги заказов"
+        },
+        "steps": [
+          {
+            "en": "Make a local base backup, write a named marker and restore with archived WAL into a separate disposable instance.",
+            "ru": "Сделайте локальную базовую копию, запишите именованный маркер и восстановите архив WAL в отдельный одноразовый экземпляр."
+          },
+          {
+            "en": "If testing PgBouncer locally, compare a session setting across two transactions; describe what an operator and failover would change without provisioning a cluster.",
+            "ru": "При наличии локального PgBouncer сравните параметр сессии в двух транзакциях; опишите роль оператора и переключения без развёртывания кластера."
+          }
+        ],
+        "deliverable": {
+          "en": "A restore log with baseline/checkpoint totals, elapsed time and notes on documented pooling constraints.",
+          "ru": "Журнал восстановления с исходными итогами, итогом контрольной точки, временем и ограничениями пула."
+        },
+        "optional": false
       }
     },
     {
@@ -117,13 +159,34 @@
           "language": "en"
         },
         "task": {
-          "en": "In a disposable database only, open a transaction holding a lock, reproduce a waiting migration in another session and inspect it from a third session using pg_blocking_pids().",
-          "ru": "Только в одноразовой БД удержите блокировку одной транзакцией, создайте ожидание миграции во второй сессии и осмотрите её из третьей через pg_blocking_pids()."
+          "en": "On the disposable ledger, keep one transaction open while a second session waits for a schema change. Inspect from a third session.",
+          "ru": "В одноразовой базе удерживайте одну транзакцию, пока вторая ждёт изменения схемы. Проверьте из третьей сессии."
         },
         "acceptance": {
-          "en": "Save a wait graph, lock_timeout outcome and the retry decision. Show the waiting session finishes cleanly after ending the known blocker.",
-          "ru": "Сохраните граф ожиданий, результат lock_timeout и решение о повторе. Покажите, что ожидание исчезает после завершения известного блокировщика."
+          "en": "The recorded waiting PID points to the actual blocker; first attempt times out, second succeeds and the ledger still totals 50.",
+          "ru": "Ожидающий PID связан с реальным блокировщиком; первая попытка истекает по тайм-ауту, вторая успешна, итог книги остаётся 50."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Diagnose a blocked ledger migration",
+          "ru": "Разберите заблокированную миграцию книги заказов"
+        },
+        "steps": [
+          {
+            "en": "On the disposable ledger, keep one transaction open while a second session waits for a schema change. Inspect from a third session.",
+            "ru": "В одноразовой базе удерживайте одну транзакцию, пока вторая ждёт изменения схемы. Проверьте из третьей сессии."
+          },
+          {
+            "en": "Capture pg_blocking_pids() before a bounded lock wait times out; end the known blocker and retry on the same fixture.",
+            "ru": "Зафиксируйте pg_blocking_pids() до тайм-аута блокировки; завершите известного блокировщика и повторите на тех же данных."
+          }
+        ],
+        "deliverable": {
+          "en": "A runbook with evidence, decision to retry and clean result after retry.",
+          "ru": "Инструкция с доказательствами, решением о повторе и чистым итогом."
+        },
+        "optional": false
       }
     },
     {
@@ -152,13 +215,34 @@
           "language": "en"
         },
         "task": {
-          "en": "With a disposable cache bound to loopback, show miss, hit and stale value before invalidation. Compare one MongoDB query before and after adding a suitable index on synthetic documents.",
-          "ru": "С одноразовым кешем на loopback покажите промах, попадание и устаревшее значение перед инвалидацией. Сравните один запрос MongoDB до и после индекса на синтетических документах."
+          "en": "Use a loopback-only test cache for synthetic order views; show miss, hit and stale data before invalidation.",
+          "ru": "Используйте тестовый кеш только на loopback для вымышленных заказов; покажите промах, попадание и устаревание до инвалидации."
         },
         "acceptance": {
-          "en": "Save a cache event timeline and both executionStats summaries; verify the same document IDs are returned and report keys and documents examined.",
-          "ru": "Сохраните таймлайн кеша и оба executionStats; подтвердите одинаковые ID документов и укажите число просмотренных ключей и документов."
+          "en": "After invalidation, the view matches the ledger; same document IDs return with and without index. Record examined keys and documents.",
+          "ru": "После инвалидации вид совпадает с книгой; запрос возвращает одинаковые ID с индексом и без. Запишите число просмотренных ключей и документов."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Build a cached and document-based read model",
+          "ru": "Добавьте кеш и документальную модель чтения"
+        },
+        "steps": [
+          {
+            "en": "Use a loopback-only test cache for synthetic order views; show miss, hit and stale data before invalidation.",
+            "ru": "Используйте тестовый кеш только на loopback для вымышленных заказов; покажите промах, попадание и устаревание до инвалидации."
+          },
+          {
+            "en": "Store the same order view as MongoDB documents and compare one query before and after a suitable index.",
+            "ru": "Сохраните тот же вид заказа в MongoDB и сравните запрос до и после подходящего индекса."
+          }
+        ],
+        "deliverable": {
+          "en": "Cache event timeline and two executionStats summaries.",
+          "ru": "Таймлайн кеша и две сводки executionStats."
+        },
+        "optional": true
       }
     },
     {
@@ -187,14 +271,54 @@
           "language": "en"
         },
         "task": {
-          "en": "Compare two ClickHouse ordering keys on one synthetic aggregate. On separate synthetic embeddings, compare exact and approximate top-10 under the same filter.",
-          "ru": "Сравните два ключа сортировки ClickHouse на одном синтетическом агрегате. На вымышленных векторах сравните точный и приближённый top-10 с одним фильтром."
+          "en": "Project the ledger into local ClickHouse and compare two sorting keys on one fixed aggregate.",
+          "ru": "Спроецируйте книгу в локальный ClickHouse и сравните два ключа сортировки на одном фиксированном агрегате."
         },
         "acceptance": {
-          "en": "Record matching aggregate totals, scanned granules, recall@10 against exact results, and the sample size and conditions of latency observations.",
-          "ru": "Запишите совпадающие агрегаты, число просмотренных гранул, recall@10 относительно точного поиска, объём выборки и условия замера задержки."
+          "en": "The ledger aggregate stays 50; report scanned granules and recall@10 separately from small-sample latency.",
+          "ru": "Агрегат книги остаётся 50; число просмотренных гранул и recall@10 укажите отдельно от задержки на малой выборке."
         }
+      },
+      "checkpoint": {
+        "title": {
+          "en": "Check an analytics and similarity read model",
+          "ru": "Проверьте аналитическую витрину и поиск похожего"
+        },
+        "steps": [
+          {
+            "en": "Project the ledger into local ClickHouse and compare two sorting keys on one fixed aggregate.",
+            "ru": "Спроецируйте книгу в локальный ClickHouse и сравните два ключа сортировки на одном фиксированном агрегате."
+          },
+          {
+            "en": "Build synthetic order embeddings and compare approximate top-10 with exact top-10 under one filter.",
+            "ru": "Создайте вымышленные векторы заказов и сравните приближённый и точный top-10 с одним фильтром."
+          }
+        ],
+        "deliverable": {
+          "en": "A reproducible read workload, result table and recall calculation.",
+          "ru": "Воспроизводимая нагрузка чтения, таблица результатов и расчёт полноты."
+        },
+        "optional": true
       }
     }
-  ]
+  ],
+  "journey": {
+    "level": "build",
+    "project": {
+      "en": "Build and recover a local order ledger with tested read paths.",
+      "ru": "Соберите локальную книгу заказов, восстановите её и проверьте пути чтения."
+    },
+    "ready": {
+      "en": "You know SQL transactions and can start an isolated PostgreSQL instance; optional engines run separately.",
+      "ru": "Вы знаете SQL-транзакции и можете запустить изолированную PostgreSQL; дополнительные движки запускаются отдельно."
+    },
+    "first": {
+      "en": "Insert two synthetic orders for 20 and 30, then save a query that returns a total of 50.",
+      "ru": "Запишите два вымышленных заказа на 20 и 30 и сохраните запрос с итогом 50."
+    },
+    "result": {
+      "en": "A repeatable ledger with query plans, a restore/checkpoint report, a lock runbook and optional derived read models.",
+      "ru": "Воспроизводимая книга заказов с планами запросов, отчётом о восстановлении, инструкцией по блокировкам и дополнительными моделями чтения."
+    }
+  }
 }
