@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>pandas — Agent Skills Library</title>
-  <meta name="description" content="Analyze and transform tabular data with pandas: dataframes, cleaning, aggregation, joins, and time series. Use for any data analysis or ETL task.">
+  <meta name="description" content="Validate joins and compute exact tabular totals without multiplying rows in pandas.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/pandas.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="pandas — Agent Skills Library">
-  <meta property="og:description" content="Analyze and transform tabular data with pandas: dataframes, cleaning, aggregation, joins, and time series. Use for any data analysis or ETL task.">
+  <meta property="og:description" content="Validate joins and compute exact tabular totals without multiplying rows in pandas.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/pandas.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="pandas — Agent Skills Library">
-  <meta name="twitter:description" content="Analyze and transform tabular data with pandas: dataframes, cleaning, aggregation, joins, and time series. Use for any data analysis or ETL task.">
+  <meta name="twitter:description" content="Validate joins and compute exact tabular totals without multiplying rows in pandas.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">pandas</span><span class="tag">python</span><span class="tag">data-analysis</span><span class="tag">dataframe</span><span class="tag">etl</span><span class="tag">csv</span><span class="tag">time-series</span>
         </div>
         <h1 class="skill-page-title">pandas</h1>
-        <p class="skill-page-desc">Analyze and transform tabular data with pandas: dataframes, cleaning, aggregation, joins, and time series. Use for any data analysis or ETL task.</p>
+        <p class="skill-page-desc">Validate joins and compute exact tabular totals without multiplying rows in pandas.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>105</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>85%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>6</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>99</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,174 +74,154 @@
       <div class="page-nav"><a class="page-nav-link" href="elasticsearch.html">← elasticsearch</a><a class="page-nav-link" href="sql-querying.html">sql-querying →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>Pandas</h1>
-<blockquote>Analyzing and transforming tabular data with pandas.</blockquote>
+        <h1>pandas</h1>
+<p>Build a customer report that preserves each row and computes exact integer-cent totals. Use this exercise as a small starting point for tabular joins, not as a benchmark for all dataframe operations.</p>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>pip install pandas
-python -c &quot;import pandas as pd; print(pd.read_csv(&#x27;data.csv&#x27;).head())&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>In a virtual environment, install pandas and save the next block as <code>customer_report.py</code>.</p>
+<div class="codeblock"><pre class="code"><code>python -m pip install &quot;pandas&gt;=2.2,&lt;4&quot;
+python customer_report.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Cleaning and reshaping tabular datasets</li>
-<li>Aggregations, joins, and pivots</li>
-<li>Time series analysis and resampling</li>
-<li>ETL steps before machine learning</li>
+<li>Combine in-memory tables with an explicit key and an expected row count.</li>
+<li>Group line items or events before merging independent fact tables.</li>
+<li>Use a database or partitioned pipeline when input size or integer ranges exceed the assumptions of this small exercise.</li>
 </ul>
-<h2>Best Practices</h2>
-<h3>Data Loading</h3>
-<ul>
-<li>Specify <code>dtype</code>, <code>parse_dates</code>, and <code>usecols</code> to avoid surprises</li>
-<li>Use <code>read_parquet</code>/<code>read_csv</code> with explicit schema</li>
-<li>Chunk large files with <code>chunksize</code> or use Dask/Polars for scale</li>
-<li>Validate shape and nulls right after loading</li>
-</ul>
-<h3>Cleaning</h3>
-<ul>
-<li>Use vectorized ops; avoid row-wise loops</li>
-<li>Handle missing data deliberately (<code>fillna</code> vs <code>dropna</code>)</li>
-<li>Normalize types: datetime, categorical, numeric</li>
-<li>Keep an audit trail of transformations</li>
-</ul>
-<h3>Performance</h3>
-<ul>
-<li>Prefer vectorized operations over <code>.apply</code>/<code>.iterrows</code></li>
-<li>Use <code>groupby</code> aggregations instead of loops</li>
-<li>Convert object columns to categorical for speed</li>
-<li>Set indexes for joins; avoid merge on object columns</li>
-</ul>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install pandas numpy
-# scale: polars, dask, pyarrow</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
+<p>Ada has orders of 1200 and 800 cents and refunds of 300 and 200 cents, giving 1500 net. Lin has 500 net. Sam has no activity but stays in the report with zeroes.</p>
 <div class="codeblock"><pre class="code"><code>import pandas as pd
+from pandas.api.types import is_integer_dtype
 
-df = pd.read_csv(&quot;sales.csv&quot;, parse_dates=[&quot;date&quot;], dtype={&quot;qty&quot;: &quot;int32&quot;})
-df.info()
-print(df.isna().sum())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Cleaning
-df[&quot;price&quot;] = df[&quot;price&quot;].str.replace(&quot;$&quot;, &quot;&quot;).astype(float)
-df = df.dropna(subset=[&quot;order_id&quot;])
-df[&quot;date&quot;] = pd.to_datetime(df[&quot;date&quot;], errors=&quot;coerce&quot;)
-df = df[df[&quot;qty&quot;] &gt; 0]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Aggregation
-by_region = (
-    df.groupby(&quot;region&quot;, as_index=False)
-      .agg(total=(&quot;amount&quot;, &quot;sum&quot;), orders=(&quot;order_id&quot;, &quot;nunique&quot;))
-      .sort_values(&quot;total&quot;, ascending=False)
-)
-print(by_region.head())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Time series resampling
-daily = df.set_index(&quot;date&quot;)[&quot;amount&quot;].resample(&quot;D&quot;).sum()
-monthly = daily.resample(&quot;ME&quot;).mean()
-print(monthly.head())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+KEY = &quot;customer_id&quot;
+
+
+def totals(facts: pd.DataFrame, customers: pd.DataFrame, label: str) -&gt; pd.DataFrame:
+    if facts[KEY].isna().any() or not facts[KEY].isin(customers[KEY]).all():
+        raise ValueError(&quot;fact without a known customer&quot;)
+    cents = facts[&quot;amount_cents&quot;]
+    if not is_integer_dtype(cents) or cents.isna().any() or (cents &lt; 0).any():
+        raise ValueError(&quot;amount_cents must contain nonnegative integer cents&quot;)
+    return (
+        facts.groupby(KEY, as_index=False)[&quot;amount_cents&quot;]
+        .sum()
+        .rename(columns={&quot;amount_cents&quot;: label})
+        .astype({label: &quot;Int64&quot;})
+    )
+
+
+def customer_report(customers: pd.DataFrame, orders: pd.DataFrame, refunds: pd.DataFrame) -&gt; pd.DataFrame:
+    if customers[KEY].isna().any():
+        raise ValueError(&quot;missing customer ID&quot;)
+    sales = totals(orders, customers, &quot;gross_cents&quot;)
+    credits = totals(refunds, customers, &quot;refunded_cents&quot;)
+    out = customers.merge(sales, on=KEY, how=&quot;left&quot;, validate=&quot;one_to_one&quot;)
+    out = out.merge(credits, on=KEY, how=&quot;left&quot;, validate=&quot;one_to_one&quot;)
+    money = [&quot;gross_cents&quot;, &quot;refunded_cents&quot;]
+    out[money] = out[money].fillna(0)
+    out[&quot;net_cents&quot;] = out[&quot;gross_cents&quot;] - out[&quot;refunded_cents&quot;]
+    return out.sort_values(KEY, ignore_index=True)
+
+
+def fixture() -&gt; tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    people = pd.DataFrame({KEY: [1, 2, 3], &quot;name&quot;: [&quot;Ada&quot;, &quot;Lin&quot;, &quot;Sam&quot;]})
+    orders = pd.DataFrame({KEY: [1, 1, 2], &quot;amount_cents&quot;: [1200, 800, 500]})
+    refunds = pd.DataFrame({KEY: [1, 1], &quot;amount_cents&quot;: [300, 200]})
+    return people, orders, refunds
+
+
+if __name__ == &quot;__main__&quot;:
+    result = customer_report(*fixture())
+    assert result[&quot;net_cents&quot;].tolist() == [1500, 500, 0]
+    print(result.to_string(index=False))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Load data with explicit dtypes and date parsing.</li>
-<li>Profile: shape, columns, nulls, and unique counts.</li>
-<li>Clean types and missing values deliberately.</li>
-<li>Filter and transform with vectorized operations.</li>
-<li>Aggregate with <code>groupby</code>; reshape with pivot/merge.</li>
-<li>For time series, resample and window correctly.</li>
-<li>Export with explicit schema (parquet preferred).</li>
-<li>Verify outputs against the source invariants.</li>
+<li>Specify the key on both sides and agree on its dtype before loading joins from real data. Leading zeros in external identifiers may be meaningful; don&#x27;t blindly coerce them to numbers.</li>
+<li>Reject missing customer keys according to the intended rule. Unlike SQL equality, pandas merge can match null keys to each other.</li>
+<li>Aggregate each independent fact table first. Use <code>validate=&quot;one_to_one&quot;</code> when merging grouped totals with customers so a duplicate dimension ID raises instead of inflating totals.</li>
+<li>Fill only the missing aggregate columns. Do not treat unknown or invalid input prices as zero. The nullable integer dtype preserves cents through the left join within signed 64-bit limits.</li>
+<li>Check total rows, missing-row behavior, and totals against independent controls. Benchmark indexes or categorical dtype on representative data before assuming either saves time.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>No unexpected nulls or type errors after cleaning</li>
-<li>Aggregations match manually computed totals</li>
-<li>Joins don&#x27;t multiply rows unexpectedly</li>
-<li>Date ranges and resampling are correct</li>
-<li>Results reproducible with a fixed seed (if sampling)</li>
-</ol>
-<h2>Troubleshooting</h2>
+<p>Run the command and confirm net values <code>1500, 500, 0</code>. Duplicate a customer row and rerun: merge validation should raise rather than double-count. A null or unknown fact key must also raise. In production, check amount bounds before summing and decide how to handle refunds without orders rather than silently dropping them.</p>
+<h2>References</h2>
 <ul>
-<li>MemoryError: use dtypes, chunking, or Polars.</li>
-<li>Wrong joins: check key types and duplicates before merge.</li>
-<li>Slow loops: convert to vectorized or <code>groupby</code> operations.</li>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html" rel="noopener">pandas merge: null keys and cardinality checks</a></li>
+<li><a href="https://pandas.pydata.org/docs/user_guide/integer_na.html" rel="noopener">pandas nullable integer dtype</a></li>
+<li><a href="https://ssrjkk.github.io/agent-skills/skills/sql-querying.html" rel="noopener">Equivalent SQLite practice</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Pandas (Пандас)</h1>
-<blockquote>Анализ и трансформация табличных данных через pandas.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>pandas</h1>
+<p>Собери отчёт по клиентам без размножения строк и с точными суммами в целых центах. Это компактное упражнение на объединения, а не тест скорости всех операций pandas.</p>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>pip install pandas
-python -c &quot;import pandas as pd; print(pd.read_csv(&#x27;data.csv&#x27;).head())&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>В виртуальном окружении установи pandas и сохрани следующий блок как <code>customer_report.py</code>.</p>
+<div class="codeblock"><pre class="code"><code>python -m pip install &quot;pandas&gt;=2.2,&lt;4&quot;
+python customer_report.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Очистка и изменение формы табличных датасетов</li>
-<li>Агрегации, joins и pivot</li>
-<li>Анализ временных рядов и ресемплинг</li>
-<li>ETL-шаги перед машинным обучением</li>
+<li>Нужно объединить таблицы в памяти по явному ключу и проверить число строк.</li>
+<li>Нужно свести операции в каждой таблице до одного уровня перед объединением.</li>
+<li>Если размер данных или диапазон сумм выходят за допущения примера, воспользуйся базой или обработкой по частям.</li>
 </ul>
-<h2>Лучшие практики</h2>
-<h3>Загрузка данных</h3>
-<ul>
-<li>Указывайте <code>dtype</code>, <code>parse_dates</code> и <code>usecols</code>, чтобы избежать сюрпризов</li>
-<li>Используйте <code>read_parquet</code>/<code>read_csv</code> с явной схемой</li>
-<li>Большие файлы читайте по частям (<code>chunksize</code>) или используйте Dask/Polars</li>
-<li>Сразу после загрузки проверяйте форму и nulls</li>
-</ul>
-<h3>Очистка</h3>
-<ul>
-<li>Используйте векторизованные операции; избегайте циклов по строкам</li>
-<li>Работайте с пропусками осознанно (<code>fillna</code> против <code>dropna</code>)</li>
-<li>Нормализуйте типы: datetime, categorical, numeric</li>
-<li>Держите трейс трансформаций</li>
-</ul>
-<h3>Производительность</h3>
-<ul>
-<li>Предпочитайте векторизацию вместо <code>.apply</code>/<code>.iterrows</code></li>
-<li>Агрегируйте через <code>groupby</code>, а не циклы</li>
-<li>Конвертируйте object-колонки в categorical для скорости</li>
-<li>Ставьте индексы для joins; избегайте merge по object-колонкам</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install pandas numpy
-# масштаб: polars, dask, pyarrow</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
+<p>У Ada заказы на 1200 и 800 центов и возвраты на 300 и 200, итого 1500. У Lin итог 500. У Sam нет операций, но клиент остаётся в отчёте с нулями.</p>
 <div class="codeblock"><pre class="code"><code>import pandas as pd
+from pandas.api.types import is_integer_dtype
 
-df = pd.read_csv(&quot;sales.csv&quot;, parse_dates=[&quot;date&quot;], dtype={&quot;qty&quot;: &quot;int32&quot;})
-df.info()
-print(df.isna().sum())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Очистка
-df[&quot;price&quot;] = df[&quot;price&quot;].str.replace(&quot;$&quot;, &quot;&quot;).astype(float)
-df = df.dropna(subset=[&quot;order_id&quot;])
-df[&quot;date&quot;] = pd.to_datetime(df[&quot;date&quot;], errors=&quot;coerce&quot;)
-df = df[df[&quot;qty&quot;] &gt; 0]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Агрегация
-by_region = (
-    df.groupby(&quot;region&quot;, as_index=False)
-      .agg(total=(&quot;amount&quot;, &quot;sum&quot;), orders=(&quot;order_id&quot;, &quot;nunique&quot;))
-      .sort_values(&quot;total&quot;, ascending=False)
-)
-print(by_region.head())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Ресемплинг временных рядов
-daily = df.set_index(&quot;date&quot;)[&quot;amount&quot;].resample(&quot;D&quot;).sum()
-monthly = daily.resample(&quot;ME&quot;).mean()
-print(monthly.head())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+KEY = &quot;customer_id&quot;
+
+
+def totals(facts: pd.DataFrame, customers: pd.DataFrame, label: str) -&gt; pd.DataFrame:
+    if facts[KEY].isna().any() or not facts[KEY].isin(customers[KEY]).all():
+        raise ValueError(&quot;fact without a known customer&quot;)
+    cents = facts[&quot;amount_cents&quot;]
+    if not is_integer_dtype(cents) or cents.isna().any() or (cents &lt; 0).any():
+        raise ValueError(&quot;amount_cents must contain nonnegative integer cents&quot;)
+    return (
+        facts.groupby(KEY, as_index=False)[&quot;amount_cents&quot;]
+        .sum()
+        .rename(columns={&quot;amount_cents&quot;: label})
+        .astype({label: &quot;Int64&quot;})
+    )
+
+
+def customer_report(customers: pd.DataFrame, orders: pd.DataFrame, refunds: pd.DataFrame) -&gt; pd.DataFrame:
+    if customers[KEY].isna().any():
+        raise ValueError(&quot;missing customer ID&quot;)
+    sales = totals(orders, customers, &quot;gross_cents&quot;)
+    credits = totals(refunds, customers, &quot;refunded_cents&quot;)
+    out = customers.merge(sales, on=KEY, how=&quot;left&quot;, validate=&quot;one_to_one&quot;)
+    out = out.merge(credits, on=KEY, how=&quot;left&quot;, validate=&quot;one_to_one&quot;)
+    money = [&quot;gross_cents&quot;, &quot;refunded_cents&quot;]
+    out[money] = out[money].fillna(0)
+    out[&quot;net_cents&quot;] = out[&quot;gross_cents&quot;] - out[&quot;refunded_cents&quot;]
+    return out.sort_values(KEY, ignore_index=True)
+
+
+def fixture() -&gt; tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    people = pd.DataFrame({KEY: [1, 2, 3], &quot;name&quot;: [&quot;Ada&quot;, &quot;Lin&quot;, &quot;Sam&quot;]})
+    orders = pd.DataFrame({KEY: [1, 1, 2], &quot;amount_cents&quot;: [1200, 800, 500]})
+    refunds = pd.DataFrame({KEY: [1, 1], &quot;amount_cents&quot;: [300, 200]})
+    return people, orders, refunds
+
+
+if __name__ == &quot;__main__&quot;:
+    result = customer_report(*fixture())
+    assert result[&quot;net_cents&quot;].tolist() == [1500, 500, 0]
+    print(result.to_string(index=False))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Загрузите данные с явными dtypes и парсингом дат.</li>
-<li>Профилируйте: форма, колонки, nulls, уникальные значения.</li>
-<li>Очистите типы и пропуски осознанно.</li>
-<li>Фильтруйте и трансформируйте векторизованно.</li>
-<li>Агрегируйте через <code>groupby</code>; изменяйте форму через pivot/merge.</li>
-<li>Для временных рядов корректно ресемплируйте и сдвигайте окна.</li>
-<li>Экспортируйте с явной схемой (лучше parquet).</li>
-<li>Сверяйте выводы с инвариантами источника.</li>
+<li>Зафиксируй ключ с обеих сторон и согласуй тип до объединения. Внешние идентификаторы могут начинаться с нулей, поэтому не превращай их автоматически в числа.</li>
+<li>Явно обработай пропуски в ключах. В отличие от сравнения в SQL, при объединении pandas пустые ключи могут совпасть друг с другом.</li>
+<li>Сначала агрегируй каждую таблицу операций. При объединении итогов с клиентами используй <code>validate=&quot;one_to_one&quot;</code>: дубликат ID приведёт к ошибке, а не увеличит суммы.</li>
+<li>Заполняй нулём только отсутствующие агрегаты. Не считай неизвестную или неверную сумму операции нулём. Тип <code>Int64</code> сохраняет целые центы в пределах знакового 64-битного диапазона.</li>
+<li>Сверь число строк, клиентские записи без операций и независимые суммы. Строй выводы о пользе индексов или категориального типа по замерам на репрезентативных данных.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li>Нет неожиданных nulls или ошибок типов после очистки</li>
-<li>Агрегации совпадают с ручным подсчётом</li>
-<li>Joins не умножают строки неожиданно</li>
-<li>Диапазоны дат и ресемплинг корректны</li>
-<li>Результаты воспроизводимы с фиксированным seed (при сэмплинге)</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<p>После запуска чистые суммы должны быть <code>1500, 500, 0</code>. Продублируй строку клиента и повтори запуск: объединение должно завершиться ошибкой. Пустой или неизвестный ключ операции тоже должен отклоняться. В боевой системе заранее проверяй допустимые диапазоны сумм и определяй, как учитывать возвраты без заказов.</p>
+<h2>Источники</h2>
 <ul>
-<li>MemoryError: используйте dtypes, чанки или Polars.</li>
-<li>Неверные joins: проверяйте типы ключей и дубликаты до merge.</li>
-<li>Медленные циклы: переводите в векторизованные или <code>groupby</code> операции.</li>
+<li><a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html" rel="noopener">pandas merge: пропуски и проверка кратности</a></li>
+<li><a href="https://pandas.pydata.org/docs/user_guide/integer_na.html" rel="noopener">pandas: целочисленный тип с пропусками</a></li>
+<li><a href="https://ssrjkk.github.io/agent-skills/skills/sql-querying.html" rel="noopener">То же упражнение в SQLite</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="elasticsearch.html">← elasticsearch</a><a class="page-nav-link" href="sql-querying.html">sql-querying →</a></div>
     </article>

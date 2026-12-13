@@ -1,105 +1,98 @@
 ---
 name: pandas
-description: "Analyze and transform tabular data with pandas: dataframes, cleaning, aggregation, joins, and time series. Use for any data analysis or ETL task."
+description: "Validate joins and compute exact tabular totals without multiplying rows in pandas."
 category: data
 tags: [pandas, data, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1.0
 language: ru
 original: pandas
 author: ssrjkk
 ---
-# Pandas (Пандас)
+# pandas
 
-> Анализ и трансформация табличных данных через pandas.
+Собери отчёт по клиентам без размножения строк и с точными суммами в целых центах. Это компактное упражнение на объединения, а не тест скорости всех операций pandas.
 
 ## Быстрый старт
+
+В виртуальном окружении установи pandas и сохрани следующий блок как `customer_report.py`.
+
 ```bash
-pip install pandas
-python -c "import pandas as pd; print(pd.read_csv('data.csv').head())"
+python -m pip install "pandas>=2.2,<4"
+python customer_report.py
 ```
 
 ## Когда использовать
-- Очистка и изменение формы табличных датасетов
-- Агрегации, joins и pivot
-- Анализ временных рядов и ресемплинг
-- ETL-шаги перед машинным обучением
 
-## Лучшие практики
-
-### Загрузка данных
-- Указывайте `dtype`, `parse_dates` и `usecols`, чтобы избежать сюрпризов
-- Используйте `read_parquet`/`read_csv` с явной схемой
-- Большие файлы читайте по частям (`chunksize`) или используйте Dask/Polars
-- Сразу после загрузки проверяйте форму и nulls
-
-### Очистка
-- Используйте векторизованные операции; избегайте циклов по строкам
-- Работайте с пропусками осознанно (`fillna` против `dropna`)
-- Нормализуйте типы: datetime, categorical, numeric
-- Держите трейс трансформаций
-
-### Производительность
-- Предпочитайте векторизацию вместо `.apply`/`.iterrows`
-- Агрегируйте через `groupby`, а не циклы
-- Конвертируйте object-колонки в categorical для скорости
-- Ставьте индексы для joins; избегайте merge по object-колонкам
-
-## Зависимости
-```bash
-pip install pandas numpy
-# масштаб: polars, dask, pyarrow
-```
+- Нужно объединить таблицы в памяти по явному ключу и проверить число строк.
+- Нужно свести операции в каждой таблице до одного уровня перед объединением.
+- Если размер данных или диапазон сумм выходят за допущения примера, воспользуйся базой или обработкой по частям.
 
 ## Примеры
+
+У Ada заказы на 1200 и 800 центов и возвраты на 300 и 200, итого 1500. У Lin итог 500. У Sam нет операций, но клиент остаётся в отчёте с нулями.
+
 ```python
 import pandas as pd
+from pandas.api.types import is_integer_dtype
 
-df = pd.read_csv("sales.csv", parse_dates=["date"], dtype={"qty": "int32"})
-df.info()
-print(df.isna().sum())
-```
-```python
-# Очистка
-df["price"] = df["price"].str.replace("$", "").astype(float)
-df = df.dropna(subset=["order_id"])
-df["date"] = pd.to_datetime(df["date"], errors="coerce")
-df = df[df["qty"] > 0]
-```
-```python
-# Агрегация
-by_region = (
-    df.groupby("region", as_index=False)
-      .agg(total=("amount", "sum"), orders=("order_id", "nunique"))
-      .sort_values("total", ascending=False)
-)
-print(by_region.head())
-```
-```python
-# Ресемплинг временных рядов
-daily = df.set_index("date")["amount"].resample("D").sum()
-monthly = daily.resample("ME").mean()
-print(monthly.head())
+KEY = "customer_id"
+
+
+def totals(facts: pd.DataFrame, customers: pd.DataFrame, label: str) -> pd.DataFrame:
+    if facts[KEY].isna().any() or not facts[KEY].isin(customers[KEY]).all():
+        raise ValueError("fact without a known customer")
+    cents = facts["amount_cents"]
+    if not is_integer_dtype(cents) or cents.isna().any() or (cents < 0).any():
+        raise ValueError("amount_cents must contain nonnegative integer cents")
+    return (
+        facts.groupby(KEY, as_index=False)["amount_cents"]
+        .sum()
+        .rename(columns={"amount_cents": label})
+        .astype({label: "Int64"})
+    )
+
+
+def customer_report(customers: pd.DataFrame, orders: pd.DataFrame, refunds: pd.DataFrame) -> pd.DataFrame:
+    if customers[KEY].isna().any():
+        raise ValueError("missing customer ID")
+    sales = totals(orders, customers, "gross_cents")
+    credits = totals(refunds, customers, "refunded_cents")
+    out = customers.merge(sales, on=KEY, how="left", validate="one_to_one")
+    out = out.merge(credits, on=KEY, how="left", validate="one_to_one")
+    money = ["gross_cents", "refunded_cents"]
+    out[money] = out[money].fillna(0)
+    out["net_cents"] = out["gross_cents"] - out["refunded_cents"]
+    return out.sort_values(KEY, ignore_index=True)
+
+
+def fixture() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    people = pd.DataFrame({KEY: [1, 2, 3], "name": ["Ada", "Lin", "Sam"]})
+    orders = pd.DataFrame({KEY: [1, 1, 2], "amount_cents": [1200, 800, 500]})
+    refunds = pd.DataFrame({KEY: [1, 1], "amount_cents": [300, 200]})
+    return people, orders, refunds
+
+
+if __name__ == "__main__":
+    result = customer_report(*fixture())
+    assert result["net_cents"].tolist() == [1500, 500, 0]
+    print(result.to_string(index=False))
 ```
 
-## Пошаговое руководство
-1. Загрузите данные с явными dtypes и парсингом дат.
-2. Профилируйте: форма, колонки, nulls, уникальные значения.
-3. Очистите типы и пропуски осознанно.
-4. Фильтруйте и трансформируйте векторизованно.
-5. Агрегируйте через `groupby`; изменяйте форму через pivot/merge.
-6. Для временных рядов корректно ресемплируйте и сдвигайте окна.
-7. Экспортируйте с явной схемой (лучше parquet).
-8. Сверяйте выводы с инвариантами источника.
+## Пошагово
+
+1. Зафиксируй ключ с обеих сторон и согласуй тип до объединения. Внешние идентификаторы могут начинаться с нулей, поэтому не превращай их автоматически в числа.
+2. Явно обработай пропуски в ключах. В отличие от сравнения в SQL, при объединении pandas пустые ключи могут совпасть друг с другом.
+3. Сначала агрегируй каждую таблицу операций. При объединении итогов с клиентами используй `validate="one_to_one"`: дубликат ID приведёт к ошибке, а не увеличит суммы.
+4. Заполняй нулём только отсутствующие агрегаты. Не считай неизвестную или неверную сумму операции нулём. Тип `Int64` сохраняет целые центы в пределах знакового 64-битного диапазона.
+5. Сверь число строк, клиентские записи без операций и независимые суммы. Строй выводы о пользе индексов или категориального типа по замерам на репрезентативных данных.
 
 ## Валидация
-1. Нет неожиданных nulls или ошибок типов после очистки
-2. Агрегации совпадают с ручным подсчётом
-3. Joins не умножают строки неожиданно
-4. Диапазоны дат и ресемплинг корректны
-5. Результаты воспроизводимы с фиксированным seed (при сэмплинге)
 
-## Устранение неполадок
-- MemoryError: используйте dtypes, чанки или Polars.
-- Неверные joins: проверяйте типы ключей и дубликаты до merge.
-- Медленные циклы: переводите в векторизованные или `groupby` операции.
+После запуска чистые суммы должны быть `1500, 500, 0`. Продублируй строку клиента и повтори запуск: объединение должно завершиться ошибкой. Пустой или неизвестный ключ операции тоже должен отклоняться. В боевой системе заранее проверяй допустимые диапазоны сумм и определяй, как учитывать возвраты без заказов.
+
+## Источники
+
+- [pandas merge: пропуски и проверка кратности](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html)
+- [pandas: целочисленный тип с пропусками](https://pandas.pydata.org/docs/user_guide/integer_na.html)
+- [То же упражнение в SQLite](https://ssrjkk.github.io/agent-skills/skills/sql-querying.html)

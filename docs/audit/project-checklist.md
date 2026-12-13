@@ -1,0 +1,14 @@
+# Project audit checklist
+
+The [Library verification log](../academy/library.html#verification) is the source of truth for the material-by-material review. A build or HTTP link check is not a review of teaching content. A local fixture run is not a measurement of production effectiveness.
+
+Use the evidence below as a baseline for the final audit, not as a permanent pass. Recheck changed surfaces, mark remaining limitations, and retain the tested revision, environment, sample and reproduction instructions.
+
+| Surface | Existing evidence to build on | Still required before closing the project audit |
+| --- | --- | --- |
+| First use and portable skills | [Portable onboarding](portable-onboarding-2026-12-12.md) documents a pinned source install and the EN/RU export workflow. | Retest on clean supported platforms and listed clients; distinguish format validation from model behavior, and Git installs from public registry packages. |
+| Site and accessibility | [Site hard review](site-hard-review-2026-12-12.md) and [Matrix search regression](llm-evals-and-search-2026-12-12.md). | On the final revision replay keyboard navigation, EN/RU, light/dark, mobile widths, search, filters, failure states, proof links and downloads. Include manual assistive-technology limitations. |
+| All library materials | [December 12 link baseline](materials-2026-12-12.md), [verification log design](library-verification-2026-12-12.md), and individual reports linked from the journal. | Account for every material ID, including external articles, video, references and guides. Record source, language, scope, observed result, and blocked cases separately. |
+| CLI and data handling | [Remote registry search](registry-search-2026-12-12.md) covers normal and malformed input. | Replay documented commands, offline and remote fallbacks, installer safety and error messages on the final wheel and source distribution. |
+| Packaging and consistency | README/npm snapshots, site consistency and package smoke jobs are already automated. | Compare exact published package contents and installation instructions. Report registry discrepancies without modifying a registry as part of this audit. |
+| Build, security and publication | GitHub validates Python 3.10–3.13, performs dependency and CodeQL checks, and deploys from successful builds. | Review findings defensively, verify pages and archives byte-for-byte against the final published revision, and distinguish automated checks from a complete security review. |
