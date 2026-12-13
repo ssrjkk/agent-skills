@@ -60,9 +60,9 @@
         <p class="skill-page-desc">Design and implement GraphQL APIs: schemas, resolvers, queries, mutations, subscriptions, and N+1 avoidance. Use for flexible client-driven APIs.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>129</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>101</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,223 +75,137 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>GraphQL</h1>
-<blockquote>Designing and implementing flexible GraphQL APIs.</blockquote>
+<blockquote>Validate schema, selection and nullable absence against a real JavaScript execution engine, without an HTTP server.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>npm init -y &amp;&amp; npm i graphql @apollo/server
-node server.js  # http://localhost:4000/graphql</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Node.js 22+ and GraphQL.js 16. The sample does not require Apollo or a database.</p>
+<div class="codeblock"><pre class="code"><code>npm init -y
+npm install graphql@16</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Client-driven data fetching over multiple sources</li>
-<li>Mobile apps needing minimal payloads</li>
-<li>Aggregating several services behind one API</li>
-<li>Complex object graphs with deep relations</li>
+<li>Clients need explicitly selected fields from a typed graph.</li>
+<li>You can define stable schema contracts and model nullable fields intentionally.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Schema Design</h3>
-<ul>
-<li>Model the domain as a typed graph</li>
-<li>Use clear types, enums, and interfaces</li>
-<li>Design queries around client needs</li>
-<li>Keep mutations small and explicit</li>
-</ul>
-<h3>Resolvers</h3>
-<ul>
-<li>Resolve fields on demand, not eagerly</li>
-<li>Avoid N+1 with DataLoader batching</li>
-<li>Return errors per field via the errors array</li>
-<li>Keep resolvers thin; delegate to services</li>
-</ul>
-<h3>Mutations &amp; Subscriptions</h3>
-<ul>
-<li>Name mutations as actions (<code>createUser</code>)</li>
-<li>Return the affected object plus a client mutation ID</li>
-<li>Use subscriptions for real-time events</li>
-<li>Validate inputs before mutating</li>
-</ul>
-<h3>Performance &amp; Security</h3>
-<ul>
-<li>Set query depth and complexity limits</li>
-<li>Add field-level authorization</li>
-<li>Cache resolvers and use persisted queries</li>
-<li>Monitor resolver timing</li>
-</ul>
+<p>Validate queries before executing them; the graphql() helper does both. For batching, use a request-scoped loader with results ordered to match requested keys; avoid cross-user caching. Limit depth and cost on your deployment rather than assuming a resolver cache solves them.</p>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>npm i graphql @apollo/server graphql-tools dataloader
-# Python: pip install strawberry-graphql</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Node.js 22+ and GraphQL.js 16. The sample does not require Apollo or a database.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># schema.graphql
-type User {
-  id: ID!
-  name: String!
-  posts: [Post!]!
-}
+<div class="codeblock"><pre class="code"><code>type Book { id: ID!, title: String! }
+type Query { book(id: ID!): Book }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>import { buildSchema, graphql } from &quot;graphql&quot;;
 
-type Post {
-  id: ID!
-  title: String!
-  author: User!
-}
+const schema = buildSchema(`
+  type Book { id: ID!, title: String! }
+  type Query { book(id: ID!): Book }
+`);
 
-type Query {
-  user(id: ID!): User
-  recentPosts(limit: Int = 10): [Post!]!
-}
+const books = new Map([[&quot;b1&quot;, { id: &quot;b1&quot;, title: &quot;A local fixture&quot; }]]);
+const rootValue = { book: ({ id }) =&gt; books.get(id) ?? null };
 
-type Mutation {
-  createPost(title: String!, authorId: ID!): Post!
+export function execute(source, variableValues) {
+  return graphql({ schema, source, variableValues, rootValue });
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Resolver with DataLoader batching
-import DataLoader from &quot;dataloader&quot;;
+<div class="codeblock"><pre class="code"><code>import assert from &quot;node:assert/strict&quot;;
+import { test } from &quot;node:test&quot;;
+import { execute } from &quot;./app.mjs&quot;;
 
-const userLoader = new DataLoader(ids =&gt; fetchUsersByIds(ids));
-const resolvers = {
-  Post: {
-    author: post =&gt; userLoader.load(post.authorId),
-  },
-};</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Apollo Server setup
-import { ApolloServer } from &quot;@apollo/server&quot;;
-import { startStandaloneServer } from &quot;@apollo/server/standalone&quot;;
-
-const server = new ApolloServer({ typeDefs, resolvers });
-startStandaloneServer(server, { listen: { port: 4000 } });</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Complexity limits
-const { createComplexityLimitRule } = require(&quot;graphql-validation-complexity&quot;);
-// depthLimit(7), complexityLimit(100) as validationRules</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+test(&quot;selects exactly the requested field, reports absence and rejects invalid input&quot;, async () =&gt; {
+  const query = &quot;query ($id: ID!) { book(id: $id) { title } }&quot;;
+  const found = await execute(query, { id: &quot;b1&quot; });
+  assert.equal(found.errors, undefined);
+  assert.equal(found.data.book.title, &quot;A local fixture&quot;);
+  assert.deepEqual(Object.keys(found.data.book), [&quot;title&quot;]);
+  assert.equal((await execute(query, { id: &quot;missing&quot; })).data.book, null);
+  assert.equal((await execute(query, {})).errors?.length, 1);
+  const invalid = await execute(&#x27;{ book(id: &quot;b1&quot;) { unknownField } }&#x27;);
+  assert.equal(invalid.errors?.length, 1);
+  assert.equal(invalid.data, undefined);
+});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>node --test app.test.mjs</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Model the domain types and relationships.</li>
-<li>Define queries, mutations, and subscriptions in the schema.</li>
-<li>Write resolvers with DataLoader to avoid N+1.</li>
-<li>Add input validation and field authorization.</li>
-<li>Add depth/complexity limits.</li>
-<li>Implement subscriptions for real-time data.</li>
-<li>Monitor resolver latency and errors.</li>
-<li>Use persisted queries for production.</li>
+<li>Save the executable example as app.mjs and the test as app.test.mjs.</li>
+<li>Keep the SDL and resolver together until the contract is verified.</li>
+<li>Add an HTTP adapter only after deciding status, context and transport policy.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Schema compiles and is introspection-valid</li>
-<li>Queries return exactly the requested fields</li>
-<li>N+1 avoided (loader batches requests)</li>
-<li>Mutations validate and return affected objects</li>
-<li>Depth/complexity limits reject abusive queries</li>
-</ol>
+<ul>
+<li>Only title is returned for the selected book; a missing lookup returns null.</li>
+<li>A missing required variable fails input coercion; an unknown field fails document validation before resolver execution.</li>
+<li>No authentication, mutations, subscriptions or performance claims are tested.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>N+1: batch with DataLoader, not per-field queries.</li>
-<li>Introspection leaks: disable in production or restrict.</li>
-<li>Circular types: use lazy references in the schema.</li>
+<li>If a field is unexpectedly null, inspect its resolver and the errors array.</li>
+<li>A required variable must be supplied under variables, not inserted into the query string.</li>
+<li><a href="https://graphql.org/learn/validation/" rel="noopener">GraphQL validation</a> and <a href="https://www.graphql-js.org/api-v16/graphql/" rel="noopener">GraphQL.js API</a>.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>GraphQL (ГрафКьюЭл)</h1>
-<blockquote>Проектирование и реализация гибких GraphQL API.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>GraphQL</h1>
+<blockquote>Проверьте схему, выбор полей и отсутствие объекта на настоящем движке GraphQL, без HTTP-сервера.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>npm init -y &amp;&amp; npm i graphql @apollo/server
-node server.js  # http://localhost:4000/graphql</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Node.js 22+ и GraphQL.js 16. Apollo и база данных для примера не нужны.</p>
+<div class="codeblock"><pre class="code"><code>npm init -y
+npm install graphql@16</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Клиент-ориентированная выборка из нескольких источников</li>
-<li>Мобильные приложения с минимальными пейлоадами</li>
-<li>Агрегация нескольких сервисов за одним API</li>
-<li>Сложные графы объектов с глубокими связями</li>
+<li>Клиентам нужен выбор полей из типизированного графа.</li>
+<li>Можно сформулировать стабильный контракт схемы и осознанно задать nullable поля.</li>
 </ul>
 <h2>Лучшие практики</h2>
-<h3>Дизайн схемы</h3>
-<ul>
-<li>Моделируйте домен как типизированный граф</li>
-<li>Ясные типы, enums и интерфейсы</li>
-<li>Запросы — под нужды клиентов</li>
-<li>Мутации небольшие и явные</li>
-</ul>
-<h3>Резолверы</h3>
-<ul>
-<li>Резолвите поля по требованию, не заранее</li>
-<li>N+1 избегайте через DataLoader</li>
-<li>Ошибки на поле через массив errors</li>
-<li>Резолверы тонкие; логика — в сервисах</li>
-</ul>
-<h3>Мутации и подписки</h3>
-<ul>
-<li>Мутации-действия (<code>createUser</code>)</li>
-<li>Возвращайте затронутый объект + client mutation ID</li>
-<li>Подписки для real-time событий</li>
-<li>Валидируйте вход до мутации</li>
-</ul>
-<h3>Производительность и безопасность</h3>
-<ul>
-<li>Лимиты глубины и сложности запроса</li>
-<li>Авторизация на уровне полей</li>
-<li>Кэш резолверов и persisted queries</li>
-<li>Мониторинг времени резолверов</li>
-</ul>
+<p>Проверяйте операции до выполнения: graphql() объединяет оба этапа. Для группировки используйте загрузчик на один запрос и выдавайте результаты в порядке ключей; не кешируйте данные между пользователями. Ограничения глубины и стоимости относятся к деплою, их не заменяет кеш резолверов.</p>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>npm i graphql @apollo/server graphql-tools dataloader
-# Python: pip install strawberry-graphql</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Node.js 22+ и GraphQL.js 16. Apollo и база данных для примера не нужны.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># schema.graphql
-type User {
-  id: ID!
-  name: String!
-  posts: [Post!]!
-}
+<div class="codeblock"><pre class="code"><code>type Book { id: ID!, title: String! }
+type Query { book(id: ID!): Book }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>import { buildSchema, graphql } from &quot;graphql&quot;;
 
-type Post {
-  id: ID!
-  title: String!
-  author: User!
-}
+const schema = buildSchema(`
+  type Book { id: ID!, title: String! }
+  type Query { book(id: ID!): Book }
+`);
 
-type Query {
-  user(id: ID!): User
-  recentPosts(limit: Int = 10): [Post!]!
-}
+const books = new Map([[&quot;b1&quot;, { id: &quot;b1&quot;, title: &quot;A local fixture&quot; }]]);
+const rootValue = { book: ({ id }) =&gt; books.get(id) ?? null };
 
-type Mutation {
-  createPost(title: String!, authorId: ID!): Post!
+export function execute(source, variableValues) {
+  return graphql({ schema, source, variableValues, rootValue });
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Резолвер с DataLoader батчингом
-import DataLoader from &quot;dataloader&quot;;
+<div class="codeblock"><pre class="code"><code>import assert from &quot;node:assert/strict&quot;;
+import { test } from &quot;node:test&quot;;
+import { execute } from &quot;./app.mjs&quot;;
 
-const userLoader = new DataLoader(ids =&gt; fetchUsersByIds(ids));
-const resolvers = {
-  Post: {
-    author: post =&gt; userLoader.load(post.authorId),
-  },
-};</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Настройка Apollo Server
-import { ApolloServer } from &quot;@apollo/server&quot;;
-import { startStandaloneServer } from &quot;@apollo/server/standalone&quot;;
-
-const server = new ApolloServer({ typeDefs, resolvers });
-startStandaloneServer(server, { listen: { port: 4000 } });</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Лимиты сложности
-const { createComplexityLimitRule } = require(&quot;graphql-validation-complexity&quot;);
-// depthLimit(7), complexityLimit(100) как validationRules</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+test(&quot;selects exactly the requested field, reports absence and rejects invalid input&quot;, async () =&gt; {
+  const query = &quot;query ($id: ID!) { book(id: $id) { title } }&quot;;
+  const found = await execute(query, { id: &quot;b1&quot; });
+  assert.equal(found.errors, undefined);
+  assert.equal(found.data.book.title, &quot;A local fixture&quot;);
+  assert.deepEqual(Object.keys(found.data.book), [&quot;title&quot;]);
+  assert.equal((await execute(query, { id: &quot;missing&quot; })).data.book, null);
+  assert.equal((await execute(query, {})).errors?.length, 1);
+  const invalid = await execute(&#x27;{ book(id: &quot;b1&quot;) { unknownField } }&#x27;);
+  assert.equal(invalid.errors?.length, 1);
+  assert.equal(invalid.data, undefined);
+});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>node --test app.test.mjs</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошаговый процесс</h2>
 <ol>
-<li>Смоделируйте типы домена и связи.</li>
-<li>Определите queries, mutations и subscriptions в схеме.</li>
-<li>Напишите резолверы с DataLoader против N+1.</li>
-<li>Добавьте валидацию входа и авторизацию полей.</li>
-<li>Добавьте лимиты глубины/сложности.</li>
-<li>Реализуйте подписки для real-time.</li>
-<li>Мониторьте задержку резолверов и ошибки.</li>
-<li>В проде — persisted queries.</li>
+<li>Сохраните исполняемый код в app.mjs, тест в app.test.mjs.</li>
+<li>До проверки контракта держите SDL и резолвер рядом.</li>
+<li>Подключайте HTTP-слой после выбора правил транспорта, статусов и контекста.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li>Схема компилируется и валидна для интроспекции</li>
-<li>Запросы возвращают ровно запрошенные поля</li>
-<li>N+1 исключён (loader батчит)</li>
-<li>Мутации валидируют и возвращают затронутые объекты</li>
-<li>Лимиты глубины/сложности отклоняют злоупотребления</li>
-</ol>
-<h2>Устранение неполадок</h2>
 <ul>
-<li>N+1: батчите через DataLoader, а не per-field запросами.</li>
-<li>Утечки интроспекции: отключите в проде или ограничьте.</li>
-<li>Циркулярные типы: ленивые ссылки в схеме.</li>
+<li>Для выбранной книги возвращается только title; отсутствующая книга даёт null.</li>
+<li>Отсутствующая обязательная переменная даёт ошибку приведения входа; неизвестное поле отклоняется при проверке документа, до выполнения резолверов.</li>
+<li>Аутентификация, мутации, подписки и производительность не проверяются.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Если поле неожиданно равно null, проверьте резолвер и массив errors.</li>
+<li>Обязательные переменные передавайте отдельно, а не вставляйте в строку запроса.</li>
+<li><a href="https://graphql.org/learn/validation/" rel="noopener">Проверка операций</a> и <a href="https://www.graphql-js.org/api-v16/graphql/" rel="noopener">API GraphQL.js</a>.</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="go-rest-api.html">← go-rest-api</a><a class="page-nav-link" href="grpc.html">grpc →</a></div>
     </article>

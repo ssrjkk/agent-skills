@@ -1,125 +1,131 @@
 ---
 name: redis
-description: "Use Redis for caching, sessions, queues, rate limiting, and pub/sub: data structures, persistence, eviction, and clustering. Use for any high-performance data layer."
+description: "Проектировать кеш Redis с атомарной установкой TTL, инвалидацией и проверяемым примером на локальном сервере."
 category: database
 tags: [redis, database, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: "1.1.0"
 language: ru
 original: redis
 author: ssrjkk
+updated: 2026-12-13
 ---
-# Redis (Редис)
+# Redis
 
-> Высокопроизводительное in-memory хранилище для кэша и real-time нагрузок.
+> Кеш с явным сроком жизни и инвалидацией, а не обещание долговечности источника истины.
 
 ## Быстрый старт
 ```bash
-docker run --name redis -p 6379:6379 -d redis:7
-redis-cli ping  # PONG
+redis-server --version
+redis-cli --version
 ```
 
 ## Когда использовать
-- Кэширование горячих чтений перед базой данных
-- Хранилище сессий и rate limiting
-- Очереди и pub/sub для развязки сервисов
-- Real-time счётчики, лидерборды и распределённые блокировки
+- Кеш частых чтений, счётчики, временное и ранжированное состояние.
+- Для надёжной доставки задач рассмотрите Streams или отдельный брокер. Pub/Sub доставляет не более одного раза и не хранит сообщения для отключённых подписчиков.
 
 ## Лучшие практики
-
-### Моделирование данных
-- Выбирайте правильную структуру: STRING, HASH, LIST, SET, ZSET
-- HASH — для объектов; ZSET — для рейтингов; SET — для уникальности
-- Используйте короткие ключи с префиксом: `app:user:123:profile`
-- Ставьте TTL на ключи кэша; избегайте неограниченного роста
-
-### Кэширование
-- Cache-aside: читайте кэш, при промахе грузите БД и заполняйте
-- Для блокировок используйте `SET NX EX`; Lua-скрипты — для атомарности
-- Выбирайте политику вытеснения (allkeys-lru) и maxmemory
-- Инвалидируйте при записи или используйте короткие TTL с write-through
-
-### Надёжность
-- Включайте AOF или RDB персистентность
-- В проде используйте Redis Cluster или Sentinel для HA
-- Задайте `maxmemory` и мониторьте `INFO memory`
-- Никогда не храните секреты или PII с длинными TTL
+- Добавляйте пространство имён к ключам и задавайте значение и TTL одной командой. SET key value NX EX seconds пишет только при отсутствии ключа.
+- Пустая строка является попаданием в кеш. Отличайте её от отсутствующего ключа. При записи в источник истины определите инвалидацию или допустимый интервал устаревания.
+- Выбирайте ёмкость и политику вытеснения по измеренной нагрузке. Вытеснение и истечение TTL различны; политика не гарантирует успех записи.
+- Ограничьте тайм-ауты и продумайте поведение при недоступном кеше. В реальном развёртывании используйте ACL и TLS; protected mode не заменяет контроль доступа.
+- Блокировки требуют токена владельца, срока аренды и безопасного освобождения. Этот пример не реализует распределённую блокировку.
 
 ## Зависимости
+Нужны Python 3.10+, Redis server и redis-cli 8.x и Unix-подобная система. Одноразовый сервер слушает только 127.0.0.1 на временном порту. Protected mode включён, случайный пароль хранится во временном файле с правами 0600. Сохранение данных отключено только в упражнении.
+
 ```bash
-docker run --name redis -p 6379:6379 -d redis:7
-# Python клиент
-pip install redis
+command -v redis-server redis-cli
 ```
 
 ## Примеры
 ```python
-import redis
+import json
+import os
+import secrets
+import socket
+import subprocess
+import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-r = redis.Redis.from_url("redis://localhost:6379/0")
+server = os.environ.get("REDIS_SERVER", "redis-server")
+cli = os.environ.get("REDIS_CLI", "redis-cli")
+with TemporaryDirectory(prefix="redis-cache-") as directory:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
 
-# Cache-aside паттерн
-def get_user(user_id: str):
-    key = f"app:user:{user_id}:profile"
-    cached = r.get(key)
-    if cached:
-        return cached
-    profile = db.fetch_user(user_id)   # медленный путь
-    r.set(key, profile, ex=300)
-    return profile
-```
-```python
-# Rate limiting через INCR + EXPIRE (token bucket)
-def rate_limit(user_id: str, limit: int = 10, window: int = 60) -> bool:
-    key = f"rate:{user_id}:{int(time.time() // window)}"
-    count = r.incr(key)
-    if count == 1:
-        r.expire(key, window)
-    return count <= limit
-```
-```python
-# Распределённая блокировка через Lua
-unlock = r.register_script("""
-if redis.call('get', KEYS[1]) == ARGV[1] then
-  return redis.call('del', KEYS[1])
-else
-  return 0
-end
-""")
+    password = secrets.token_hex(24)
+    config = Path(directory) / "redis.conf"
+    fd = os.open(config, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as out:
+        out.write(f"bind 127.0.0.1\nport {port}\nprotected-mode yes\n")
+        out.write(f'requirepass {password}\nsave ""\nappendonly no\n')
 
-lock_key = "app:lock:checkout"
-token = "uuid-123"
-r.set(lock_key, token, nx=True, ex=10)
-# ... критическая секция ...
-unlock(keys=[lock_key], args=[token])
-```
-```python
-# Pub/Sub
-pubsub = r.pubsub()
-pubsub.subscribe("events")
-for message in pubsub.listen():
-    print(message["data"])
-r.publish("events", "user:created")
+    target = [cli, "-h", "127.0.0.1", "-p", str(port)]
+    env = {**os.environ, "REDISCLI_AUTH": password}
+    with (Path(directory) / "redis.log").open("w+") as log:
+        process = subprocess.Popen([server, str(config)], cwd=directory,
+                                   stdout=log, stderr=subprocess.STDOUT)
+        try:
+            def command(*words):
+                return json.loads(subprocess.check_output(
+                    [*target, "--json", *words], env=env,
+                    stderr=subprocess.DEVNULL, timeout=2, text=True
+                ))
+
+            for _ in range(100):
+                if process.poll() is not None:
+                    log.seek(0)
+                    raise RuntimeError(log.read())
+                try:
+                    if command("PING") == "PONG":
+                        break
+                except (subprocess.CalledProcessError, json.JSONDecodeError):
+                    pass
+                time.sleep(0.05)
+            else:
+                raise RuntimeError("Disposable Redis did not become ready")
+
+            no_auth = {k: v for k, v in os.environ.items() if k != "REDISCLI_AUTH"}
+            rejected = subprocess.run([*target, "PING"], env=no_auth,
+                                      capture_output=True, text=True, timeout=2)
+            assert "NOAUTH" in rejected.stdout + rejected.stderr
+            key = "demo:cache:profile:1"
+            assert command("GET", key) is None
+            assert command("SET", key, "", "NX", "EX", "60") == "OK"
+            assert command("GET", key) == ""
+            assert command("SET", key, "not written", "NX", "EX", "20") is None
+            assert command("GET", key) == ""
+            assert 0 < command("TTL", key) <= 60
+            assert command("DEL", key) == 1
+            assert command("TTL", key) == -2
+        finally:
+            process.terminate()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)
+print("Redis auth, miss, empty hit, TTL and invalidation verified")
 ```
 
-## Пошаговое руководство
-1. Выберите структуры данных под ваши паттерны доступа.
-2. Определите нейминг ключей и стратегию TTL заранее.
-3. Реализуйте cache-aside или write-through для горячих данных.
-4. Добавьте rate limiting и распределённые блокировки там, где есть общее состояние.
-5. Настройте персистентность (AOF) и политику вытеснения.
-6. Настройте Cluster/Sentinel для доступности в проде.
-7. Мониторьте `INFO`, slowlog и использование памяти; ставьте алерты.
-8. Добавьте health checks и учения по отказоустойчивости.
+```bash
+python demo.py
+```
+
+## Пошаговый процесс
+1. Проверьте версии среды.
+2. Сохраните полный пример в demo.py в пустом рабочем каталоге.
+3. Запустите его и сопоставьте с ожидаемыми результатами.
+4. Отделите допущения лаборатории от требований развёртывания.
 
 ## Валидация
-1. `redis-cli ping` возвращает PONG
-2. Cache hits мгновенные; промахи корректно заполняются
-3. TTL истекают ключи как ожидается
-4. Блокировки освобождаются по таймауту даже при падении
-5. Нет out-of-memory при настроенных maxmemory + eviction
+Ожидаются отказ без пароля, PONG после аутентификации, промах GET, попадание с пустой строкой, отказ повторной условной записи, положительный TTL и TTL -2 после DEL. Пример проверяет настройку TTL, а не точность времени вытеснения.
 
-## Устранение неполадок
-- Ключ вытеснен слишком рано: поднимите maxmemory или смените политику.
-- Stale cache: согласуйте инвалидацию с записью или укоротите TTL.
-- Единая точка отказа: включите Sentinel или Cluster.
+## Решение проблем
+- TTL -1 означает отсутствие срока жизни, -2 означает отсутствие ключа.
+- Если временный порт занят, заново запустите пример в изолированном окружении. Не открывайте порт и не отключайте protected mode ради примера.
+- Для устаревших данных сначала изучите запись в источник, инвалидацию и TTL.
+- [SET](https://redis.io/docs/latest/commands/set/), [TTL](https://redis.io/docs/latest/commands/ttl/), [Pub/Sub](https://redis.io/docs/latest/develop/pubsub/), [eviction](https://redis.io/docs/latest/develop/reference/eviction/).

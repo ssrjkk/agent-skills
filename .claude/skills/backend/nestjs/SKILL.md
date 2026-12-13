@@ -10,99 +10,120 @@ updated: 2026-09-29
 ---
 # NestJS
 
-> Progressive Node.js framework with TypeScript, decorators, and DI.
+> Start a small NestJS 11 application and test runtime DTO validation through real loopback HTTP.
 
 ## Quick Start
+
+Use Node.js 22+ and a new directory. This exercise uses the maintained NestJS 11 API with TypeScript legacy decorator metadata; for other majors consult the official migration guide.
+
 ```bash
-npm i -g @nestjs/cli && nest new my-api
-cd my-api && npm run start:dev
-```
-
-## Core Concepts
-### Modules
-```typescript
-@Module({ imports: [UsersModule], controllers: [AppController], providers: [AppService] })
-export class AppModule {}
-```
-
-### Controllers
-```typescript
-@Controller('users')
-export class UsersController {
-  @Get() findAll() { return this.usersService.findAll() }
-  @Post() @Body() create(dto: CreateUserDto) { return this.usersService.create(dto) }
-}
-```
-
-### Providers (Services)
-```typescript
-@Injectable()
-export class UsersService {
-  private users: User[] = []
-  findAll() { return this.users }
-  create(dto: CreateUserDto) { const user = { id: Date.now(), ...dto }; this.users.push(user); return user }
-}
+npm init -y
+npm install @nestjs/common@11 @nestjs/core@11 @nestjs/platform-express@11 reflect-metadata rxjs class-validator class-transformer
+npm install -D typescript@5.9 @types/node@22
 ```
 
 ## When to Use
-- Structured TypeScript APIs
-- Microservices with NATS/RabbitMQ
-- GraphQL + REST hybrid APIs
-- Projects needing strong structure
 
-## Step-by-Step
-1. Init: `nest new project`
-2. Generate: `nest g module users`, `nest g controller users`, `nest g service users`
-3. Define entities and DTOs
-4. Run: `npm run start:dev`
-
-## Examples
-```typescript
-// Full module wired with DI: controller + provider + repository
-import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { UsersController } from './users.controller';
-import { UsersService } from './users.service';
-import { User } from './user.entity';
-
-@Module({
-  imports: [TypeOrmModule.forFeature([User])],
-  controllers: [UsersController],
-  providers: [UsersService],
-  exports: [UsersService],
-})
-export class UsersModule {}
-
-// Validation DTO with class-validator
-import { IsEmail, IsString, MinLength } from 'class-validator';
-
-export class CreateUserDto {
-  @IsEmail() email!: string;
-  @IsString() @MinLength(2) name!: string;
-}
-```
-```bash
-# Generate a module with CRUD scaffold, then hit the endpoint
-nest g resource users --no-spec
-curl http://localhost:3000/users
-curl -X POST http://localhost:3000/users -H "content-type: application/json" -d '{"email":"a@b.c","name":"Alice"}'
-```
+- The backend benefits from explicit modules, injectable services and HTTP controllers.
+- Runtime validation can be enforced at the controller boundary.
 
 ## Best Practices
-- Organize by feature modules with clear providers and controllers.
-- Use DTOs and ValidationPipe for typed request/response contracts.
-- Inject services via constructor DI; keep controllers thin.
-- Use interceptors for logging, guards for auth, and filters for errors.
-- Prefer async handlers and non-blocking database access.
-- Write e2e tests with supertest against the full Nest app.
 
-## Troubleshooting
-- DI errors: verify providers are registered in the right module.
-- Validation not firing: ensure ValidationPipe is applied globally.
-- Circular imports: use forwardRef() and split the module.
-- Slow handlers: move heavy work to a queue or cache results.
+Keep controller parameters simple and use a concrete class for DTOs: a TypeScript interface is erased at runtime. Use validation explicitly for request parsing, and use guards for authorization rather than confusing validation with access control. This app uses no persistence.
+
+## Dependencies
+
+Use Node.js 22+ and a new directory. This exercise uses the maintained NestJS 11 API with TypeScript legacy decorator metadata; for other majors consult the official migration guide.
+
+## Examples
+
+```typescript
+import "reflect-metadata";
+import { Body, Controller, Injectable, Module, Post, ValidationPipe } from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
+import { IsString, Length } from "class-validator";
+
+class CreateNoteDto {
+  @IsString()
+  @Length(1, 80)
+  text!: string;
+}
+
+@Injectable()
+class NotesService {
+  create(text: string) {
+    return { text };
+  }
+}
+
+@Controller("notes")
+class NotesController {
+  constructor(private readonly notes: NotesService) {}
+
+  @Post()
+  create(@Body() body: CreateNoteDto) {
+    return this.notes.create(body.text);
+  }
+}
+
+@Module({ controllers: [NotesController], providers: [NotesService] })
+class AppModule {}
+
+export async function start() {
+  const app = await NestFactory.create(AppModule, { logger: false });
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }));
+  await app.listen(0, "127.0.0.1");
+  return app;
+}
+```
+
+```typescript
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { start } from "./app";
+
+test("dependency injection and input validation in a real HTTP request", async () => {
+  const app = await start();
+  try {
+    const origin = await app.getUrl();
+    const post = (data: unknown) => fetch(origin + "/notes", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    const ok = await post({ text: "hello" });
+    assert.equal(ok.status, 201);
+    assert.deepEqual(await ok.json(), { text: "hello" });
+    for (const body of [{ text: 5 }, { text: "ok", extra: true }]) {
+      const invalid = await post(body);
+      assert.equal(invalid.status, 400);
+      await invalid.body?.cancel();
+    }
+  } finally {
+    await app.close();
+  }
+});
+```
+
+```bash
+npx --no-install tsc --target ES2022 --module Node16 --experimentalDecorators --emitDecoratorMetadata --strict --outDir dist app.ts app.test.ts
+node --test dist/app.test.js
+```
+
+## Step-by-Step
+
+1. Save the module and bootstrap in app.ts; save the test in app.test.ts.
+2. Compile both using the options below before running the JavaScript test.
+3. Once the test passes, add application lifecycle and storage separately.
 
 ## Validation
-1. Server starts on port 3000
-2. CRUD endpoints respond correctly
-3. Dependency injection resolves providers
+
+- A real HTTP POST is routed through module/provider injection and returns 201 for a valid body.
+- A numeric text field and an extra property both return 400. Both test runs close the app.
+- No database, authorization or production rollout is tested.
+
+## Troubleshooting
+
+- If Nest cannot identify a dependency, check provider registration and decorator metadata.
+- If input is not validated, check the parameter is typed as a decorated class and the pipe is registered.
+- [NestJS Validation](https://docs.nestjs.com/techniques/validation), [version compatibility](https://docs.nestjs.com/faq/versions), and [migration guide](https://docs.nestjs.com/migration-guide).

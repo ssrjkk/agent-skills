@@ -1,125 +1,140 @@
 ---
 name: spring-boot
-description: "Build production Java/Kotlin backends with Spring Boot: REST controllers, dependency injection, data access, security, and testing. Use for JVM services."
+description: "Build and check Spring Boot HTTP endpoints with explicit status codes and isolated JVM examples. Use for Java web backends."
 category: backend
 tags: [spring-boot, java, kotlin, rest, dependency-injection, jvm, backend]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-13
 author: ssrjkk
 ---
 # Spring Boot
 
-> Building production JVM backends with Spring Boot.
+> Build a small HTTP service and replay its contract locally.
 
 ## Quick Start
+This lab uses Spring MVC only. Adding Spring Data JPA would require a datasource and related configuration; don't select it for a no-storage starting point.
+
 ```bash
-# start.spring.io -> Spring Web, Data JPA, Validation
-./mvnw spring-boot:run
-# http://localhost:8080
+java -version                       # JDK 21 for this lab
+mvn -version                        # Maven 3.9.x
+mkdir -p stock-lab/src/main/java/example
+cd stock-lab
 ```
 
 ## When to Use
-- Enterprise Java/Kotlin services
-- Teams using dependency injection at scale
-- CRUD + business logic backends
-- Batch, messaging, and data-heavy apps
+- Start with a working example of server-side routing.
+- Check JSON shape and HTTP statuses together as a contract.
+- Verify the basic request path before adding external storage or authentication.
 
 ## Best Practices
-
-### Structure
-- Organize by feature: controller, service, repository
-- Keep controllers thin; logic in services
-- Use constructor injection over field injection
-- Package by feature, not by layer
-
-### Data Access
-- Use Spring Data repositories for CRUD
-- Define entities explicitly; use DTOs at the boundary
-- Add indexes and query methods deliberately
-- Transactions on services, not controllers
-
-### REST & Validation
-- Use `@RestController` with `@Valid` on request bodies
-- Return DTOs, never entities, to clients
-- Handle errors with `@ControllerAdvice`
-- Use proper HTTP status codes
-
-### Testing
-- Unit test services with mocks
-- Integration test with `@SpringBootTest` and Testcontainers
-- Use `MockMvc` for controller tests
-- Keep tests isolated and fast
+- Keep controllers small, return DTOs, and add constructor injection when dependencies are needed.
+- Use Bean Validation for request models and document error mappings. A 422 mapping usually requires an explicit decision, not just @Valid.
+- Don't expose stack traces or assume test-only startup verifies transactions, security, readiness or proxy settings.
 
 ## Dependencies
-```bash
-# Maven or Gradle from start.spring.io
-./mvnw spring-boot:run
-```
+Use current patches of the selected stable release line. Keep dependency installation and compilation separate from the HTTP contract check.
 
 ## Examples
+Add or replace these files **in the new disposable project**. Then start the service in the first terminal.
+
+`pom.xml`
+
+```xml
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>
+    <relativePath/>
+  </parent>
+  <groupId>example</groupId>
+  <artifactId>stock-lab</artifactId>
+  <version>1.0.0</version>
+  <properties><java.version>21</java.version></properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+```
+
+`src/main/java/example/StockLab.java`
+
 ```java
+package example;
+
+import java.util.Map;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RestController;
+
+@SpringBootApplication
 @RestController
-@RequestMapping("/api/users")
-class UserController {
-    private final UserService service;
+public class StockLab {
+    public static void main(String[] args) {
+        SpringApplication.run(StockLab.class, args);
+    }
 
-    UserController(UserService service) { this.service = service; }
+    @GetMapping("/health")
+    Map<String, String> health() {
+        return Map.of("status", "ok");
+    }
 
-    @GetMapping("/{id}")
-    UserDto get(@PathVariable Long id) {
-        return service.get(id);
+    @GetMapping("/api/stock/{sku}")
+    ResponseEntity<Map<String, Object>> stock(@PathVariable("sku") String sku) {
+        if (sku.length() > 20) {
+            return ResponseEntity.badRequest().body(Map.of("error", "invalid_sku"));
+        }
+        if (!sku.equals("demo")) {
+            return ResponseEntity.status(404).body(Map.of("error", "not_found"));
+        }
+        return ResponseEntity.ok(Map.of("sku", sku, "available", 3));
     }
 }
 ```
-```java
-@Service
-@Transactional
-class UserService {
-    private final UserRepository repo;
 
-    UserService(UserRepository repo) { this.repo = repo; }
-
-    public UserDto get(Long id) {
-        return repo.findById(id).map(UserDto::from)
-            .orElseThrow(() -> new NotFoundException("user"));
-    }
-}
-```
-```java
-public interface UserRepository extends JpaRepository<User, Long> {
-    List<User> findByEmail(String email);
-}
-```
-```java
-@ControllerAdvice
-class ApiExceptionHandler {
-    @ExceptionHandler(NotFoundException.class)
-    ResponseEntity<ErrorBody> notFound(NotFoundException e) {
-        return ResponseEntity.status(404).body(new ErrorBody(e.getMessage()));
-    }
-}
+```bash
+mvn -q package && java -jar target/stock-lab-1.0.0.jar --server.address=127.0.0.1 --server.port=5082
 ```
 
 ## Step-by-Step
-1. Scaffold with Spring Initializr (Web, Data JPA, Validation).
-2. Model the domain entities and repositories.
-3. Build services with transactional business logic.
-4. Add controllers returning DTOs with validation.
-5. Centralize error handling with @ControllerAdvice.
-6. Add security (Spring Security) for authN/authZ.
-7. Write unit + integration tests.
-8. Containerize and configure for deployment.
+1. Create an isolated practice project.
+2. Define the route, success response, input boundary, and error statuses.
+3. Add only the dependencies the example needs.
+4. Start the service on loopback. Compare response bodies and status codes.
+5. Stop the server with Ctrl+C. Validate access, state, resources, and deployment separately for a real service.
 
 ## Validation
-1. `./mvnw test` passes
-2. Endpoints return correct status and DTO shape
-3. Validation rejects bad input with 400/422
-4. Transactions roll back on failure
-5. App starts cleanly in production profile
+Use a second terminal while the app is running. The first two requests should print 200 and JSON; the next two should print 400 and 404 respectively.
+
+```bash
+curl -sS -w '\n%{http_code}\n' http://127.0.0.1:5082/health
+curl -sS -w '\n%{http_code}\n' http://127.0.0.1:5082/api/stock/demo
+curl -sS -w '\n%{http_code}\n' http://127.0.0.1:5082/api/stock/abcdefghijklmnopqrstuvwxyz
+curl -sS -w '\n%{http_code}\n' http://127.0.0.1:5082/api/stock/missing
+```
+
+This is a local HTTP contract check only. It doesn't test database migrations, authentication or production deployment.
 
 ## Troubleshooting
-- Circular dependencies: use constructor injection and refactor.
-- LazyInitializationException: use DTOs and fetch eagerly in the service.
-- Slow endpoints: add indexes and query methods instead of entity scans.
+If Maven is running with only a JRE, select a JDK in JAVA_HOME. If startup expects SQL configuration, check whether a JPA or JDBC starter was added by mistake.
+
+Use MVC slice tests when you only need controller contracts; use a full app test with real dependencies for wiring and integration behavior. Exercise transactions against the selected database.
+
+[Spring Boot requirements](https://docs.spring.io/spring-boot/system-requirements.html) · [Spring MVC controllers](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html) · [Testing Spring Boot](https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html)

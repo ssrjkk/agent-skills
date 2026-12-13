@@ -1,133 +1,89 @@
 ---
 name: dotnet
-description: "Build .NET backends with ASP.NET Core: minimal APIs, EF Core, dependency injection, middleware, and testing. Use for C# services."
+description: "Build and test ASP.NET Core Minimal APIs with explicit HTTP responses. Use for .NET backend services."
 category: backend
 tags: [dotnet, backend, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: "1.1"
 language: ru
 original: dotnet
 author: ssrjkk
 ---
-# .NET / ASP.NET Core (ДотНет)
+# .NET / ASP.NET Core
 
-> C#-бэкенды на ASP.NET Core.
+> Соберите небольшой HTTP-сервис и проверьте его контракт локально.
 
 ## Быстрый старт
+В пустом шаблоне не нужен провайдер EF Core или сервер БД. Явный URL не зависит от профиля запуска и локального сертификата разработчика.
+
 ```bash
-dotnet new webapi -n MyApi
-cd MyApi && dotnet run
-# https://localhost:5001
+dotnet --version                     # .NET SDK 10.x
+dotnet new web -n StockLab -f net10.0
+cd StockLab
 ```
 
 ## Когда использовать
-- C# сервисы и корпоративные бэкенды
-- Команды на строго типизированных языках
-- Высокопроизводительные HTTP API
-- Интеграция с экосистемой .NET
+- Нужен работающий пример серверной маршрутизации.
+- Нужно проверять форму JSON и HTTP-коды как единый контракт.
+- Прежде чем подключать внешнее хранилище или аутентификацию, нужно проверить базовый путь запроса.
 
 ## Лучшие практики
-
-### Структура
-- Минимальные API или контроллеры консистентно
-- По фичам: endpoints, services, data
-- DI через конструктор
-- Сфокусированные обработчики/сервисы
-
-### Данные
-- EF Core с миграциями
-- Сущности и DTO раздельно
-- Индексы для горячих запросов
-- Сквозной async/await
-
-### Middleware и ошибки
-- Порядок: auth -> endpoints -> error
-- Ошибки через ProblemDetails
-- Валидация DataAnnotations или FluentValidation
-- Корректные статус-коды
-
-### Тестирование
-- Юнит-тесты сервисов с моками
-- Интеграционные — WebApplicationFactory
-- Test containers для БД
-- Детерминированные тесты
+- Возвращайте типизированные DTO вместо сущностей EF. Добавляйте провайдер EF Core только при необходимости и проверяйте миграции на этом провайдере.
+- Подключайте обработчик исключений до middleware, ошибки которых он должен перехватывать. Аутентификация должна идти перед авторизацией; не отдавайте диагностический стек клиенту.
+- Регистрируйте реальные зависимости в DI. Учебный пример без хранилища не требует внешних служб.
 
 ## Зависимости
-```bash
-dotnet new webapi -n MyApi
-dotnet add package Microsoft.EntityFrameworkCore.SqlServer
-```
+Используйте актуальные исправления выбранной стабильной ветки. Установку зависимостей и компиляцию отделяйте от проверки HTTP-контракта.
 
 ## Примеры
+Создайте или замените перечисленные файлы **в новом учебном проекте**. Затем запустите сервис в первом терминале.
+
+`Program.cs`
+
 ```csharp
-// Minimal API
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
-app.MapGet("/users/{id}", async (int id, UserService svc) =>
+app.MapGet("/health", () => TypedResults.Ok(new { status = "ok" }));
+app.MapGet("/api/stock/{sku}", (string sku) =>
 {
-    var user = await svc.GetAsync(id);
-    return user is null ? Results.NotFound() : Results.Ok(user);
+    if (sku.Length > 20)
+        return Results.BadRequest(new { error = "invalid_sku" });
+
+    return sku == "demo"
+        ? Results.Ok(new { sku, available = 3 })
+        : Results.NotFound(new { error = "not_found" });
 });
 
 app.Run();
 ```
-```csharp
-// EF Core сущность + контекст
-public class User
-{
-    public int Id { get; set; }
-    public string Email { get; set; } = "";
-}
 
-public class AppDbContext : DbContext
-{
-    public DbSet<User> Users => Set<User>();
-    public AppDbContext(DbContextOptions<AppDbContext> o) : base(o) { }
-}
-```
-```csharp
-// Сервис с DI
-public class UserService
-{
-    private readonly AppDbContext _db;
-    public UserService(AppDbContext db) { _db = db; }
-
-    public async Task<User?> GetAsync(int id)
-        => await _db.Users.FindAsync(id);
-}
-```
-```csharp
-// Обработка ошибок через ProblemDetails
-app.UseExceptionHandler(err => err.Run(async ctx =>
-{
-    ctx.Response.StatusCode = 500;
-    await ctx.Response.WriteAsJsonAsync(new ProblemDetails
-    {
-        Title = "Unexpected error",
-        Status = 500,
-    });
-}));
+```bash
+dotnet run --no-launch-profile --urls http://127.0.0.1:5080
 ```
 
-## Пошаговое руководство
-1. Скаффолд через `dotnet new webapi`.
-2. Настройте EF Core и миграции.
-3. Соберите сервисы с DI и async-доступом к данным.
-4. Добавьте эндпоинты (Minimal API или контроллеры).
-5. Добавьте валидацию и ProblemDetails-ошибки.
-6. Зарегистрируйте middleware в правильном порядке.
-7. Напишите юнит и интеграционные тесты.
-8. Настройте деплой (appsettings, контейнер).
+## Пошаговый процесс
+1. Создайте отдельный учебный проект.
+2. Определите маршруты, успешный ответ, границу ввода и статусы ошибок.
+3. Добавьте только необходимые зависимости.
+4. Запустите сервис на loopback. Сверьте тело и статус ответа.
+5. Остановите сервер командой Ctrl+C. Для реального сервиса отдельно проверяйте права, состояние, ресурсы и развёртывание.
 
 ## Валидация
-1. `dotnet build` и `dotnet test` проходят
-2. Эндпоинты возвращают корректный статус и форму
-3. Валидация отклоняет плохой ввод
-4. Нет блокирующих async-вызовов
-5. Приложение работает в production-конфиге
+Пока приложение работает, откройте второй терминал. Первые два запроса должны вернуть код 200 и JSON, следующие два — 400 и 404 соответственно.
+
+```bash
+curl -sS -w '\n%{http_code}\n' http://127.0.0.1:5080/health
+curl -sS -w '\n%{http_code}\n' http://127.0.0.1:5080/api/stock/demo
+curl -sS -w '\n%{http_code}\n' http://127.0.0.1:5080/api/stock/abcdefghijklmnopqrstuvwxyz
+curl -sS -w '\n%{http_code}\n' http://127.0.0.1:5080/api/stock/missing
+```
+
+Это проверка локального HTTP-контракта. Она не проверяет миграции, аутентификацию или продакшен-деплой.
 
 ## Устранение неполадок
-- Блокирующий async: консистентно используйте async/await.
-- Ошибки DI: регистрируйте сервисы до использования.
-- Медленные запросы: индексы и AsNoTracking для чтений.
+Если порт занят, замените его и в команде запуска, и во всех запросах curl. Если приложение не находит зависимость, проверьте её регистрацию и время жизни. Для диагностики используйте логи, не включая подробные ошибки для публичных клиентов.
+
+В существующем приложении проверяйте реальный конвейер интеграционными тестами. Если важна семантика SQL, проверяйте её на тестовой БД нужного провайдера.
+
+[.NET support](https://learn.microsoft.com/en-us/dotnet/core/releases-and-support) · [Minimal APIs](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis?view=aspnetcore-10.0) · [Middleware ordering](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/?view=aspnetcore-10.0)

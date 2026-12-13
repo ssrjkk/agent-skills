@@ -1,228 +1,158 @@
 ---
 name: rust-tokio
-description: "Build async Rust services with Tokio: high-throughput networking, tasks, channels, timers, and testing. Use for chat, proxies, streaming, and data pipelines."
+description: "Build and test bounded async Rust tasks with Tokio channels, explicit shutdown, and cancellation semantics."
 category: backend
 tags: [rust, tokio, async, concurrency, runtime]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-05-14
-updated: 2026-09-29
+updated: 2026-12-13
 ---
 # Rust Tokio
 
-> Build high-performance async applications in Rust using the Tokio runtime.
+> Build a bounded asynchronous worker and prove that it drains and exits.
 
 ## Quick Start
-```rust
-use tokio::net::TcpListener;
-use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
-use std::sync::Arc;
-use tokio::sync::Mutex;
+Use a supported Rust toolchain (tested with Rust 1.100.1). Create a binary
+crate in a new directory; the example runs without a network or service.
 
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let listener = TcpListener::bind("127.0.0.1:8080").await?;
-    let counter = Arc::new(Mutex::new(0u64));
-
-    println!("Server listening on :8080");
-
-    loop {
-        let (socket, addr) = listener.accept().await?;
-        let counter = counter.clone();
-        
-        tokio::spawn(async move {
-            println!("New connection: {}", addr);
-            
-            let (reader, mut writer) = socket.into_split();
-            let mut buf_reader = BufReader::new(reader);
-            let mut line = String::new();
-
-            loop {
-                line.clear();
-                match buf_reader.read_line(&mut line).await {
-                    Ok(0) => break, // EOF
-                    Ok(_) => {
-                        let response = format!("Echo: {}", line.trim());
-                        
-                        // Update shared counter
-                        let mut count = counter.lock().await;
-                        *count += 1;
-                        drop(count);
-
-                        if let Err(e) = writer.write_all(response.as_bytes()).await {
-                            eprintln!("Write error: {}", e);
-                            break;
-                        }
-                        if let Err(e) = writer.write_all(b"\n").await {
-                            eprintln!("Write error: {}", e);
-                            break;
-                        }
-                    }
-                    Err(e) => {
-                        eprintln!("Read error: {}", e);
-                        break;
-                    }
-                }
-            }
-            println!("Connection closed: {}", addr);
-        });
-    }
-}
+```bash
+cargo new tokio-worker-lab
+cd tokio-worker-lab
+cargo add tokio@=1.54.2 --features macros,rt,sync,time,test-util
 ```
-
-```rust
-// Async HTTP client
-use reqwest;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Concurrent requests with join
-    let urls = vec![
-        "https://api.example.com/users",
-        "https://api.example.com/products",
-        "https://api.example.com/orders",
-    ];
-
-    let mut handles = Vec::new();
-    for url in urls {
-        handles.push(tokio::spawn(async move {
-            reqwest::get(url).await.unwrap().text().await.unwrap()
-        }));
-    }
-
-    // Join all concurrent requests
-    for handle in handles {
-        let result = handle.await?;
-        println!("Got response: {} bytes", result.len());
-    }
-
-    Ok(())
-}
-```
-
-## Key Concepts
-Tokio is an async runtime for Rust providing I/O, timers, synchronization primitives, and task scheduling. Use `#[tokio::main]` to enter async context. `tokio::spawn` creates concurrent tasks. Use `Mutex`/`RwLock` for shared state.
 
 ## When to Use
-- High-throughput network services (HTTP servers, proxies)
-- Real-time systems (chat, gaming, streaming)
-- Concurrent data processing pipelines
-- Microservices requiring maximum performance
-
-## Step-by-Step
-1. Add Tokio: `cargo add tokio --features full` and set an async `main` with `#[tokio::main]`.
-2. Pick the I/O primitive: `TcpListener`/`TcpStream` for sockets, `UnixListener` for local pipes, `tokio::fs` for async file access.
-3. Handle each connection by `tokio::spawn` — never block tokio worker threads with synchronous work.
-4. Share state via `tokio::sync::Mutex`/`RwLock` (or actor channels) cloned into tasks.
-5. Add concurrency: use `tokio::join!`/`try_join!` for parallel awaits and `tokio::time::timeout` for deadlines.
-6. Tune the runtime: set worker threads and run tests with `cargo test` under `--cfg tokio_unstable` if multi-thread stats are needed.
-
-## Examples
-```rust
-// Fan-out to N concurrent tasks and aggregate results
-use tokio::time::{sleep, Duration};
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let handles: Vec<_> = (0..5)
-        .map(|i| tokio::spawn(async move {
-            sleep(Duration::from_millis(100 * i)).await;
-            i * i
-        }))
-        .collect();
-
-    let mut total = 0;
-    for h in handles {
-        total += h.await?;
-    }
-    println!("sum of squares = {total}");
-    Ok(())
-}
-```
-```rust
-// Graceful shutdown with CancellationToken
-use tokio_util::sync::CancellationToken;
-
-#[tokio::main]
-async fn main() {
-    let token = CancellationToken::new();
-    let child = token.clone();
-    tokio::spawn(async move {
-        tokio::select! {
-            _ = child.cancelled() => println!("task cancelled"),
-            _ = tokio::time::sleep(Duration::from_secs(60)) => println!("task done"),
-        }
-    });
-    tokio::time::sleep(Duration::from_millis(50)).await;
-    token.cancel();
-    tokio::time::sleep(Duration::from_millis(50)).await;
-}
-```
-
-1. Add Tokio: `cargo add tokio --features full` and set an async `main` with `#[tokio::main]`.
-2. Pick the I/O primitive: `TcpListener`/`TcpStream` for sockets, `UnixListener` for local pipes, `tokio::fs` for async file access.
-3. Handle each connection by `tokio::spawn` — never block tokio worker threads with synchronous work.
-4. Share state via `tokio::sync::Mutex`/`RwLock` (or actor channels) cloned into tasks.
-5. Add concurrency: use `tokio::join!`/`try_join!` for parallel awaits and `tokio::time::timeout` for deadlines.
-6. Tune the runtime: set worker threads and run tests with `cargo test` under `--cfg tokio_unstable` if multi-thread stats are needed.
-
-```rust
-// Fan-out to N concurrent tasks and aggregate results
-use tokio::time::{sleep, Duration};
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let handles: Vec<_> = (0..5)
-        .map(|i| tokio::spawn(async move {
-            sleep(Duration::from_millis(100 * i)).await;
-            i * i
-        }))
-        .collect();
-
-    let mut total = 0;
-    for h in handles {
-        total += h.await?;
-    }
-    println!("sum of squares = {total}");
-    Ok(())
-}
-```
-```rust
-// Graceful shutdown with CancellationToken
-use tokio_util::sync::CancellationToken;
-
-#[tokio::main]
-async fn main() {
-    let token = CancellationToken::new();
-    let child = token.clone();
-    tokio::spawn(async move {
-        tokio::select! {
-            _ = child.cancelled() => println!("task cancelled"),
-            _ = tokio::time::sleep(Duration::from_secs(60)) => println!("task done"),
-        }
-    });
-    tokio::time::sleep(Duration::from_millis(50)).await;
-    token.cancel();
-    tokio::time::sleep(Duration::from_millis(50)).await;
-}
-```
+- Waiting on many concurrent I/O operations with a demand-driven runtime.
+- Coordinating tasks with channels, deadlines, and explicit ownership.
+- A bounded queue when producers and workers operate at different rates.
+- Not for long CPU-heavy loops on an async worker; use an appropriately
+  bounded blocking or CPU executor instead.
 
 ## Best Practices
-- Use Tokio's async runtime for I/O-bound work; threads for CPU-heavy.
-- Prefer `tokio::spawn` with owned tasks; avoid blocking the executor.
-- Use channels for communication and `Arc<Mutex>` sparingly.
-- Add timeouts with `tokio::time` to avoid hangs.
-- Use `tokio::select!` for concurrent awaitable sources.
-- Benchmark with `tokio` instrumented tracing when latency matters.
 
-## Troubleshooting
-- Runtime not found: add `tokio` with the `full` or `rt-multi-thread` feature.
-- Blocking executor: move sync work to `spawn_blocking`.
-- Deadlocks: keep lock scopes tiny and avoid awaits while holding locks.
-- Task panic: use JoinHandle or a supervisor to restart.
+### Be explicit about task ownership
+- Retain the task handle and await it when shutdown must be confirmed.
+  Dropping a `JoinHandle` detaches the task rather than aborting it.
+- A timeout cancels the future it owns by dropping it. A timeout waiting
+  on a borrowed task handle leaves the task running.
+- For an abortable async task, call `abort()` and await the handle if you
+  need confirmation that it stopped. A started blocking task generally
+  cannot be aborted this way.
+
+### Bounds and lifetime
+- Use a bounded queue and specify overload behavior; `try_send` makes
+  the full condition explicit. Do not replace backpressure with unbounded
+  buffers.
+- Closing or dropping all senders allows the receiver to drain previously
+  accepted work. Use a shutdown budget in real applications.
+- Avoid holding locks across unrelated awaits. Use a plain mutex for short
+  synchronous critical sections over data; an async mutex is not a
+  universal requirement.
+
+## Dependencies
+The example uses a current-thread runtime plus macros, channels and
+timers. `test-util` enables paused-time tests; enable it as a dev feature
+rather than a production dependency when splitting your real crate.
+
+```bash
+rustc --version
+cargo tree -i tokio
+```
+
+## Examples
+Replace `src/main.rs` with the entire block. It processes a bounded queue,
+returns results by a one-shot channel, and waits for shutdown.
+
+```rust
+use tokio::{
+    sync::{mpsc, oneshot},
+    task::JoinHandle,
+};
+
+type Job = (u32, oneshot::Sender<Option<u32>>);
+
+async fn worker(mut jobs: mpsc::Receiver<Job>) {
+    while let Some((value, reply)) = jobs.recv().await {
+        // The client may stop waiting; dropping a reply must not crash the worker.
+        let _ = reply.send(value.checked_mul(value));
+    }
+}
+
+fn start() -> (mpsc::Sender<Job>, JoinHandle<()>) {
+    let (tx, rx) = mpsc::channel(1);
+    (tx, tokio::spawn(worker(rx)))
+}
+
+#[tokio::main(flavor = "current_thread")]
+async fn main() {
+    let (tx, task) = start();
+    let (reply, result) = oneshot::channel();
+    tx.send((7, reply)).await.expect("worker alive");
+    drop(tx); // No further sends. The worker drains accepted jobs and exits.
+    let square = result.await.expect("reply delivered").expect("no overflow");
+    task.await.expect("worker exited without panic");
+    println!("7² = {square}");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{future::pending, time::Duration};
+    use tokio::{sync::mpsc::error::TrySendError, time::timeout};
+
+    #[tokio::test]
+    async fn queue_is_bounded_and_drains() {
+        let (tx, rx) = mpsc::channel(1);
+        let (reply, result) = oneshot::channel();
+        tx.try_send((7, reply)).unwrap();
+        let (another, _) = oneshot::channel();
+        assert!(matches!(tx.try_send((8, another)), Err(TrySendError::Full(_))));
+
+        let task = tokio::spawn(worker(rx));
+        drop(tx);
+        let answer = timeout(Duration::from_secs(1), result).await.unwrap().unwrap();
+        assert_eq!(answer, Some(49));
+        timeout(Duration::from_secs(1), task).await.unwrap().unwrap();
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn timeout_does_not_cancel_a_borrowed_task_handle() {
+        let mut task = tokio::spawn(pending::<()>());
+        assert!(timeout(Duration::from_secs(1), &mut task).await.is_err());
+        assert!(!task.is_finished());
+        task.abort();
+        assert!(task.await.unwrap_err().is_cancelled());
+    }
+}
+```
+
+Run the demo and both tests:
+
+```bash
+cargo run
+cargo test
+```
+
+## Step-by-Step
+1. Decide who owns the work and how results or cancellation are reported.
+2. Choose a queue capacity and define what the producer does when it is full.
+3. Spawn the worker and keep its handle.
+4. Stop accepting new jobs, drain accepted work, then await shutdown.
+5. Test the full queue and timeout semantics before integrating other I/O.
 
 ## Validation
-1. `cargo run` starts server without panics
-2. Multiple concurrent connections are handled
-3. Shared state synchronization is race-condition free
-4. Performance benchmarks show expected throughput
+- The demo prints `7² = 49` and exits.
+- The test proves a second send is rejected when a one-slot queue is full.
+- The worker drains the first job and exits once senders are gone.
+- Virtual time proves that timing out a borrowed task handle does not stop
+  the task, and that an explicit abort is observable.
+- This does not benchmark throughput or cover network deployments.
+
+## Troubleshooting
+- Missing runtime method: check Cargo features and the compiler version.
+- Worker never exits: check whether a sender clone is still alive.
+- No reply: inspect whether the worker failed or the requester dropped it.
+- References: [Tokio channels](https://tokio.rs/tokio/tutorial/channels),
+  [JoinHandle](https://docs.rs/tokio/latest/tokio/task/struct.JoinHandle.html),
+  [timeout](https://docs.rs/tokio/latest/tokio/time/fn.timeout.html).

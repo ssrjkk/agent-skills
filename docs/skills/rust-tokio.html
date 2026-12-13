@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>rust-tokio — Agent Skills Library</title>
-  <meta name="description" content="Build async Rust services with Tokio: high-throughput networking, tasks, channels, timers, and testing. Use for chat, proxies, streaming, and data pipelines.">
+  <meta name="description" content="Build and test bounded async Rust tasks with Tokio channels, explicit shutdown, and cancellation semantics.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/rust-tokio.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="rust-tokio — Agent Skills Library">
-  <meta property="og:description" content="Build async Rust services with Tokio: high-throughput networking, tasks, channels, timers, and testing. Use for chat, proxies, streaming, and data pipelines.">
+  <meta property="og:description" content="Build and test bounded async Rust tasks with Tokio channels, explicit shutdown, and cancellation semantics.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/rust-tokio.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="rust-tokio — Agent Skills Library">
-  <meta name="twitter:description" content="Build async Rust services with Tokio: high-throughput networking, tasks, channels, timers, and testing. Use for chat, proxies, streaming, and data pipelines.">
+  <meta name="twitter:description" content="Build and test bounded async Rust tasks with Tokio channels, explicit shutdown, and cancellation semantics.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">rust</span><span class="tag">tokio</span><span class="tag">async</span><span class="tag">concurrency</span><span class="tag">runtime</span>
         </div>
         <h1 class="skill-page-title">rust-tokio</h1>
-        <p class="skill-page-desc">Build async Rust services with Tokio: high-throughput networking, tasks, channels, timers, and testing. Use for chat, proxies, streaming, and data pipelines.</p>
+        <p class="skill-page-desc">Build and test bounded async Rust tasks with Tokio channels, explicit shutdown, and cancellation semantics.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>229</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>159</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,371 +75,296 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Rust Tokio</h1>
-<blockquote>Build high-performance async applications in Rust using the Tokio runtime.</blockquote>
+<blockquote>Build a bounded asynchronous worker and prove that it drains and exits.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>use tokio::net::TcpListener;
-use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
-use std::sync::Arc;
-use tokio::sync::Mutex;
-
-#[tokio::main]
-async fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
-    let listener = TcpListener::bind(&quot;127.0.0.1:8080&quot;).await?;
-    let counter = Arc::new(Mutex::new(0u64));
-
-    println!(&quot;Server listening on :8080&quot;);
-
-    loop {
-        let (socket, addr) = listener.accept().await?;
-        let counter = counter.clone();
-        
-        tokio::spawn(async move {
-            println!(&quot;New connection: {}&quot;, addr);
-            
-            let (reader, mut writer) = socket.into_split();
-            let mut buf_reader = BufReader::new(reader);
-            let mut line = String::new();
-
-            loop {
-                line.clear();
-                match buf_reader.read_line(&amp;mut line).await {
-                    Ok(0) =&gt; break, // EOF
-                    Ok(_) =&gt; {
-                        let response = format!(&quot;Echo: {}&quot;, line.trim());
-                        
-                        // Update shared counter
-                        let mut count = counter.lock().await;
-                        *count += 1;
-                        drop(count);
-
-                        if let Err(e) = writer.write_all(response.as_bytes()).await {
-                            eprintln!(&quot;Write error: {}&quot;, e);
-                            break;
-                        }
-                        if let Err(e) = writer.write_all(b&quot;\n&quot;).await {
-                            eprintln!(&quot;Write error: {}&quot;, e);
-                            break;
-                        }
-                    }
-                    Err(e) =&gt; {
-                        eprintln!(&quot;Read error: {}&quot;, e);
-                        break;
-                    }
-                }
-            }
-            println!(&quot;Connection closed: {}&quot;, addr);
-        });
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Async HTTP client
-use reqwest;
-
-#[tokio::main]
-async fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
-    // Concurrent requests with join
-    let urls = vec![
-        &quot;https://api.example.com/users&quot;,
-        &quot;https://api.example.com/products&quot;,
-        &quot;https://api.example.com/orders&quot;,
-    ];
-
-    let mut handles = Vec::new();
-    for url in urls {
-        handles.push(tokio::spawn(async move {
-            reqwest::get(url).await.unwrap().text().await.unwrap()
-        }));
-    }
-
-    // Join all concurrent requests
-    for handle in handles {
-        let result = handle.await?;
-        println!(&quot;Got response: {} bytes&quot;, result.len());
-    }
-
-    Ok(())
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Key Concepts</h2>
-<p>Tokio is an async runtime for Rust providing I/O, timers, synchronization primitives, and task scheduling. Use <code>#[tokio::main]</code> to enter async context. <code>tokio::spawn</code> creates concurrent tasks. Use <code>Mutex</code>/<code>RwLock</code> for shared state.</p>
+<p>Use a supported Rust toolchain (tested with Rust 1.100.1). Create a binary</p>
+<p>crate in a new directory; the example runs without a network or service.</p>
+<div class="codeblock"><pre class="code"><code>cargo new tokio-worker-lab
+cd tokio-worker-lab
+cargo add tokio@=1.54.2 --features macros,rt,sync,time,test-util</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>High-throughput network services (HTTP servers, proxies)</li>
-<li>Real-time systems (chat, gaming, streaming)</li>
-<li>Concurrent data processing pipelines</li>
-<li>Microservices requiring maximum performance</li>
+<li>Waiting on many concurrent I/O operations with a demand-driven runtime.</li>
+<li>Coordinating tasks with channels, deadlines, and explicit ownership.</li>
+<li>A bounded queue when producers and workers operate at different rates.</li>
+<li>Not for long CPU-heavy loops on an async worker; use an appropriately</li>
 </ul>
+<p>bounded blocking or CPU executor instead.</p>
+<h2>Best Practices</h2>
+<h3>Be explicit about task ownership</h3>
+<ul>
+<li>Retain the task handle and await it when shutdown must be confirmed.</li>
+</ul>
+<p>Dropping a <code>JoinHandle</code> detaches the task rather than aborting it.</p>
+<ul>
+<li>A timeout cancels the future it owns by dropping it. A timeout waiting</li>
+</ul>
+<p>on a borrowed task handle leaves the task running.</p>
+<ul>
+<li>For an abortable async task, call <code>abort()</code> and await the handle if you</li>
+</ul>
+<p>need confirmation that it stopped. A started blocking task generally</p>
+<p>cannot be aborted this way.</p>
+<h3>Bounds and lifetime</h3>
+<ul>
+<li>Use a bounded queue and specify overload behavior; <code>try_send</code> makes</li>
+</ul>
+<p>the full condition explicit. Do not replace backpressure with unbounded</p>
+<p>buffers.</p>
+<ul>
+<li>Closing or dropping all senders allows the receiver to drain previously</li>
+</ul>
+<p>accepted work. Use a shutdown budget in real applications.</p>
+<ul>
+<li>Avoid holding locks across unrelated awaits. Use a plain mutex for short</li>
+</ul>
+<p>synchronous critical sections over data; an async mutex is not a</p>
+<p>universal requirement.</p>
+<h2>Dependencies</h2>
+<p>The example uses a current-thread runtime plus macros, channels and</p>
+<p>timers. <code>test-util</code> enables paused-time tests; enable it as a dev feature</p>
+<p>rather than a production dependency when splitting your real crate.</p>
+<div class="codeblock"><pre class="code"><code>rustc --version
+cargo tree -i tokio</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Examples</h2>
+<p>Replace <code>src/main.rs</code> with the entire block. It processes a bounded queue,</p>
+<p>returns results by a one-shot channel, and waits for shutdown.</p>
+<div class="codeblock"><pre class="code"><code>use tokio::{
+    sync::{mpsc, oneshot},
+    task::JoinHandle,
+};
+
+type Job = (u32, oneshot::Sender&lt;Option&lt;u32&gt;&gt;);
+
+async fn worker(mut jobs: mpsc::Receiver&lt;Job&gt;) {
+    while let Some((value, reply)) = jobs.recv().await {
+        // The client may stop waiting; dropping a reply must not crash the worker.
+        let _ = reply.send(value.checked_mul(value));
+    }
+}
+
+fn start() -&gt; (mpsc::Sender&lt;Job&gt;, JoinHandle&lt;()&gt;) {
+    let (tx, rx) = mpsc::channel(1);
+    (tx, tokio::spawn(worker(rx)))
+}
+
+#[tokio::main(flavor = &quot;current_thread&quot;)]
+async fn main() {
+    let (tx, task) = start();
+    let (reply, result) = oneshot::channel();
+    tx.send((7, reply)).await.expect(&quot;worker alive&quot;);
+    drop(tx); // No further sends. The worker drains accepted jobs and exits.
+    let square = result.await.expect(&quot;reply delivered&quot;).expect(&quot;no overflow&quot;);
+    task.await.expect(&quot;worker exited without panic&quot;);
+    println!(&quot;7² = {square}&quot;);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{future::pending, time::Duration};
+    use tokio::{sync::mpsc::error::TrySendError, time::timeout};
+
+    #[tokio::test]
+    async fn queue_is_bounded_and_drains() {
+        let (tx, rx) = mpsc::channel(1);
+        let (reply, result) = oneshot::channel();
+        tx.try_send((7, reply)).unwrap();
+        let (another, _) = oneshot::channel();
+        assert!(matches!(tx.try_send((8, another)), Err(TrySendError::Full(_))));
+
+        let task = tokio::spawn(worker(rx));
+        drop(tx);
+        let answer = timeout(Duration::from_secs(1), result).await.unwrap().unwrap();
+        assert_eq!(answer, Some(49));
+        timeout(Duration::from_secs(1), task).await.unwrap().unwrap();
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn timeout_does_not_cancel_a_borrowed_task_handle() {
+        let mut task = tokio::spawn(pending::&lt;()&gt;());
+        assert!(timeout(Duration::from_secs(1), &amp;mut task).await.is_err());
+        assert!(!task.is_finished());
+        task.abort();
+        assert!(task.await.unwrap_err().is_cancelled());
+    }
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Run the demo and both tests:</p>
+<div class="codeblock"><pre class="code"><code>cargo run
+cargo test</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Add Tokio: <code>cargo add tokio --features full</code> and set an async <code>main</code> with <code>#[tokio::main]</code>.</li>
-<li>Pick the I/O primitive: <code>TcpListener</code>/<code>TcpStream</code> for sockets, <code>UnixListener</code> for local pipes, <code>tokio::fs</code> for async file access.</li>
-<li>Handle each connection by <code>tokio::spawn</code> — never block tokio worker threads with synchronous work.</li>
-<li>Share state via <code>tokio::sync::Mutex</code>/<code>RwLock</code> (or actor channels) cloned into tasks.</li>
-<li>Add concurrency: use <code>tokio::join!</code>/<code>try_join!</code> for parallel awaits and <code>tokio::time::timeout</code> for deadlines.</li>
-<li>Tune the runtime: set worker threads and run tests with <code>cargo test</code> under <code>--cfg tokio_unstable</code> if multi-thread stats are needed.</li>
+<li>Decide who owns the work and how results or cancellation are reported.</li>
+<li>Choose a queue capacity and define what the producer does when it is full.</li>
+<li>Spawn the worker and keep its handle.</li>
+<li>Stop accepting new jobs, drain accepted work, then await shutdown.</li>
+<li>Test the full queue and timeout semantics before integrating other I/O.</li>
 </ol>
-<h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>// Fan-out to N concurrent tasks and aggregate results
-use tokio::time::{sleep, Duration};
-
-#[tokio::main]
-async fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
-    let handles: Vec&lt;_&gt; = (0..5)
-        .map(|i| tokio::spawn(async move {
-            sleep(Duration::from_millis(100 * i)).await;
-            i * i
-        }))
-        .collect();
-
-    let mut total = 0;
-    for h in handles {
-        total += h.await?;
-    }
-    println!(&quot;sum of squares = {total}&quot;);
-    Ok(())
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Graceful shutdown with CancellationToken
-use tokio_util::sync::CancellationToken;
-
-#[tokio::main]
-async fn main() {
-    let token = CancellationToken::new();
-    let child = token.clone();
-    tokio::spawn(async move {
-        tokio::select! {
-            _ = child.cancelled() =&gt; println!(&quot;task cancelled&quot;),
-            _ = tokio::time::sleep(Duration::from_secs(60)) =&gt; println!(&quot;task done&quot;),
-        }
-    });
-    tokio::time::sleep(Duration::from_millis(50)).await;
-    token.cancel();
-    tokio::time::sleep(Duration::from_millis(50)).await;
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<ol>
-<li>Add Tokio: <code>cargo add tokio --features full</code> and set an async <code>main</code> with <code>#[tokio::main]</code>.</li>
-<li>Pick the I/O primitive: <code>TcpListener</code>/<code>TcpStream</code> for sockets, <code>UnixListener</code> for local pipes, <code>tokio::fs</code> for async file access.</li>
-<li>Handle each connection by <code>tokio::spawn</code> — never block tokio worker threads with synchronous work.</li>
-<li>Share state via <code>tokio::sync::Mutex</code>/<code>RwLock</code> (or actor channels) cloned into tasks.</li>
-<li>Add concurrency: use <code>tokio::join!</code>/<code>try_join!</code> for parallel awaits and <code>tokio::time::timeout</code> for deadlines.</li>
-<li>Tune the runtime: set worker threads and run tests with <code>cargo test</code> under <code>--cfg tokio_unstable</code> if multi-thread stats are needed.</li>
-</ol>
-<div class="codeblock"><pre class="code"><code>// Fan-out to N concurrent tasks and aggregate results
-use tokio::time::{sleep, Duration};
-
-#[tokio::main]
-async fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
-    let handles: Vec&lt;_&gt; = (0..5)
-        .map(|i| tokio::spawn(async move {
-            sleep(Duration::from_millis(100 * i)).await;
-            i * i
-        }))
-        .collect();
-
-    let mut total = 0;
-    for h in handles {
-        total += h.await?;
-    }
-    println!(&quot;sum of squares = {total}&quot;);
-    Ok(())
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Graceful shutdown with CancellationToken
-use tokio_util::sync::CancellationToken;
-
-#[tokio::main]
-async fn main() {
-    let token = CancellationToken::new();
-    let child = token.clone();
-    tokio::spawn(async move {
-        tokio::select! {
-            _ = child.cancelled() =&gt; println!(&quot;task cancelled&quot;),
-            _ = tokio::time::sleep(Duration::from_secs(60)) =&gt; println!(&quot;task done&quot;),
-        }
-    });
-    tokio::time::sleep(Duration::from_millis(50)).await;
-    token.cancel();
-    tokio::time::sleep(Duration::from_millis(50)).await;
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Best Practices</h2>
+<h2>Validation</h2>
 <ul>
-<li>Use Tokio&#x27;s async runtime for I/O-bound work; threads for CPU-heavy.</li>
-<li>Prefer <code>tokio::spawn</code> with owned tasks; avoid blocking the executor.</li>
-<li>Use channels for communication and <code>Arc&lt;Mutex&gt;</code> sparingly.</li>
-<li>Add timeouts with <code>tokio::time</code> to avoid hangs.</li>
-<li>Use <code>tokio::select!</code> for concurrent awaitable sources.</li>
-<li>Benchmark with <code>tokio</code> instrumented tracing when latency matters.</li>
+<li>The demo prints <code>7² = 49</code> and exits.</li>
+<li>The test proves a second send is rejected when a one-slot queue is full.</li>
+<li>The worker drains the first job and exits once senders are gone.</li>
+<li>Virtual time proves that timing out a borrowed task handle does not stop</li>
+</ul>
+<p>the task, and that an explicit abort is observable.</p>
+<ul>
+<li>This does not benchmark throughput or cover network deployments.</li>
 </ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Runtime not found: add <code>tokio</code> with the <code>full</code> or <code>rt-multi-thread</code> feature.</li>
-<li>Blocking executor: move sync work to <code>spawn_blocking</code>.</li>
-<li>Deadlocks: keep lock scopes tiny and avoid awaits while holding locks.</li>
-<li>Task panic: use JoinHandle or a supervisor to restart.</li>
+<li>Missing runtime method: check Cargo features and the compiler version.</li>
+<li>Worker never exits: check whether a sender clone is still alive.</li>
+<li>No reply: inspect whether the worker failed or the requester dropped it.</li>
+<li>References: <a href="https://tokio.rs/tokio/tutorial/channels" rel="noopener">Tokio channels</a>,</li>
 </ul>
-<h2>Validation</h2>
-<ol>
-<li><code>cargo run</code> starts server without panics</li>
-<li>Multiple concurrent connections are handled</li>
-<li>Shared state synchronization is race-condition free</li>
-<li>Performance benchmarks show expected throughput</li>
-</ol>
+<p><a href="https://docs.rs/tokio/latest/tokio/task/struct.JoinHandle.html" rel="noopener">JoinHandle</a>,</p>
+<p><a href="https://docs.rs/tokio/latest/tokio/time/fn.timeout.html" rel="noopener">timeout</a>.</p>
       </div>
       <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Rust Tokio</h1>
-<blockquote>Создавайте высокопроизводительные асинхронные приложения на Rust с runtime Tokio.</blockquote>
+<blockquote>Соберите асинхронного воркера с ограниченной очередью и проверьте его завершение.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>use tokio::net::TcpListener;
-use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
-use std::sync::Arc;
-use tokio::sync::Mutex;
-
-#[tokio::main]
-async fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
-    let listener = TcpListener::bind(&quot;127.0.0.1:8080&quot;).await?;
-    let counter = Arc::new(Mutex::new(0u64));
-
-    println!(&quot;Server listening on :8080&quot;);
-
-    loop {
-        let (socket, addr) = listener.accept().await?;
-        let counter = counter.clone();
-
-        tokio::spawn(async move {
-            println!(&quot;New connection: {}&quot;, addr);
-
-            let (reader, mut writer) = socket.into_split();
-            let mut buf_reader = BufReader::new(reader);
-            let mut line = String::new();
-
-            loop {
-                line.clear();
-                match buf_reader.read_line(&amp;mut line).await {
-                    Ok(0) =&gt; break, // EOF
-                    Ok(_) =&gt; {
-                        let response = format!(&quot;Echo: {}&quot;, line.trim());
-
-                        let mut count = counter.lock().await;
-                        *count += 1;
-                        drop(count);
-
-                        if let Err(e) = writer.write_all(response.as_bytes()).await {
-                            eprintln!(&quot;Write error: {}&quot;, e);
-                            break;
-                        }
-                        if let Err(e) = writer.write_all(b&quot;\n&quot;).await {
-                            eprintln!(&quot;Write error: {}&quot;, e);
-                            break;
-                        }
-                    }
-                    Err(e) =&gt; {
-                        eprintln!(&quot;Read error: {}&quot;, e);
-                        break;
-                    }
-                }
-            }
-            println!(&quot;Connection closed: {}&quot;, addr);
-        });
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Асинхронный HTTP-клиент
-use reqwest;
-
-#[tokio::main]
-async fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
-    let urls = vec![
-        &quot;https://api.example.com/users&quot;,
-        &quot;https://api.example.com/products&quot;,
-        &quot;https://api.example.com/orders&quot;,
-    ];
-
-    let mut handles = Vec::new();
-    for url in urls {
-        handles.push(tokio::spawn(async move {
-            reqwest::get(url).await.unwrap().text().await.unwrap()
-        }));
-    }
-
-    for handle in handles {
-        let result = handle.await?;
-        println!(&quot;Got response: {} bytes&quot;, result.len());
-    }
-
-    Ok(())
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Ключевые концепции</h2>
-<p>Tokio — асинхронный runtime для Rust: I/O, таймеры, примитивы синхронизации и планировщик задач. <code>#[tokio::main]</code> вводит в асинхронный контекст. <code>tokio::spawn</code> создаёт конкурентные задачи. Для разделяемого состояния используйте <code>Mutex</code>/<code>RwLock</code>.</p>
+<p>Возьмите поддерживаемый Rust (проверено на Rust 1.100.1). Создайте</p>
+<p>исполняемый крейт в новом каталоге. Пример не требует сети или сервиса.</p>
+<div class="codeblock"><pre class="code"><code>cargo new tokio-worker-lab
+cd tokio-worker-lab
+cargo add tokio@=1.54.2 --features macros,rt,sync,time,test-util</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Высоконагруженные сетевые сервисы (HTTP-серверы, прокси)</li>
-<li>Системы реального времени (чат, игры, стриминг)</li>
-<li>Конвейеры конкурентной обработки данных</li>
-<li>Микросервисы с максимальной производительностью</li>
+<li>Ожидание множества операций ввода-вывода в асинхронном рантайме.</li>
+<li>Координация задач через каналы, дедлайны и явное владение.</li>
+<li>Ограниченная очередь, если источники и обработчики работают с разной скоростью.</li>
+<li>Не запускайте длительный CPU-цикл на async-потоке; перенесите работу</li>
 </ul>
-<h2>Пошаговое руководство</h2>
-<ol>
-<li>Добавьте Tokio: <code>cargo add tokio --features full</code> и async <code>main</code> через <code>#[tokio::main]</code>.</li>
-<li>Выберите I/O-примитив: <code>TcpListener</code>/<code>TcpStream</code> для сокетов, <code>UnixListener</code> для локальных pipe, <code>tokio::fs</code> для асинхронного доступа к файлам.</li>
-<li>Обрабатывайте каждое соединение через <code>tokio::spawn</code> — никогда не блокируйте worker-потоки синхронной работой.</li>
-<li>Разделяйте состояние через <code>tokio::sync::Mutex</code>/<code>RwLock</code> (или actor-каналы), клонируя в задачи.</li>
-<li>Добавляйте конкурентность: <code>tokio::join!</code>/<code>try_join!</code> для параллельных await и <code>tokio::time::timeout</code> для дедлайнов.</li>
-<li>Настройте runtime: задайте число worker-потоков и запускайте тесты с <code>--cfg tokio_unstable</code> при необходимости.</li>
-</ol>
-<h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>// Fan-out на N конкурентных задач и агрегация результатов
-use tokio::time::{sleep, Duration};
-
-#[tokio::main]
-async fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
-    let handles: Vec&lt;_&gt; = (0..5)
-        .map(|i| tokio::spawn(async move {
-            sleep(Duration::from_millis(100 * i)).await;
-            i * i
-        }))
-        .collect();
-
-    let mut total = 0;
-    for h in handles {
-        total += h.await?;
-    }
-    println!(&quot;sum of squares = {total}&quot;);
-    Ok(())
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Graceful shutdown через CancellationToken
-use tokio_util::sync::CancellationToken;
-
-#[tokio::main]
-async fn main() {
-    let token = CancellationToken::new();
-    let child = token.clone();
-    tokio::spawn(async move {
-        tokio::select! {
-            _ = child.cancelled() =&gt; println!(&quot;task cancelled&quot;),
-            _ = tokio::time::sleep(Duration::from_secs(60)) =&gt; println!(&quot;task done&quot;),
-        }
-    });
-    tokio::time::sleep(Duration::from_millis(50)).await;
-    token.cancel();
-    tokio::time::sleep(Duration::from_millis(50)).await;
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>в ограниченный блокирующий или вычислительный пул.</p>
 <h2>Лучшие практики</h2>
+<h3>Владение задачами</h3>
 <ul>
-<li>Tokio async runtime для I/O-bound задач; потоки для CPU-heavy.</li>
-<li><code>tokio::spawn</code> с owned tasks; не блокируйте executor.</li>
-<li>Каналы для общения; <code>Arc&lt;Mutex&gt;</code> экономно.</li>
-<li>Таймауты через <code>tokio::time</code> против зависаний.</li>
-<li><code>tokio::select!</code> для конкурентных awaitable источников.</li>
-<li>Бенчмарки с tracing при важности задержки.</li>
+<li>Храните дескриптор и дожидайтесь его, если завершение нужно подтвердить.</li>
 </ul>
-<h2>Устранение неполадок</h2>
+<p>Уничтожение <code>JoinHandle</code> отсоединяет задачу, а не останавливает её.</p>
 <ul>
-<li>Runtime не найден: добавьте <code>tokio</code> с фичей <code>full</code> или <code>rt-multi-thread</code>.</li>
-<li>Блокировка executor: переносите sync-работу в <code>spawn_blocking</code>.</li>
-<li>Deadlock: крошечные области блокировок без await под ними.</li>
-<li>Паника задачи: JoinHandle или супервизор для рестарта.</li>
+<li>Таймаут отменяет принадлежащий ему future уничтожением. Таймаут ожидания</li>
 </ul>
-<h2>Валидация</h2>
+<p>заимствованного дескриптора не останавливает саму задачу.</p>
+<ul>
+<li>Для отменяемой async-задачи вызовите <code>abort()</code> и дождитесь дескриптора,</li>
+</ul>
+<p>если нужно подтвердить остановку. Уже начатую блокирующую задачу так</p>
+<p>обычно нельзя отменить.</p>
+<h3>Ограничения и жизненный цикл</h3>
+<ul>
+<li>Ограничьте очередь и определите поведение при переполнении. <code>try_send</code></li>
+</ul>
+<p>явно сообщает о полной очереди. Не заменяйте обратное давление безлимитным буфером.</p>
+<ul>
+<li>Если закрыть или уничтожить все отправители, получатель сможет обработать</li>
+</ul>
+<p>ранее принятые задачи. В рабочей системе ограничьте время завершения.</p>
+<ul>
+<li>Не удерживайте блокировки на время несвязанных await. Для короткой</li>
+</ul>
+<p>синхронной работы с данными подходит обычный mutex; async mutex не обязателен.</p>
+<h2>Зависимости</h2>
+<p>Пример использует однопоточный рантайм, макросы, каналы и таймеры.</p>
+<p>Вспомогательная возможность <code>test-util</code> нужна для виртуального времени;</p>
+<p>в рабочем крейте можно вынести её в dev-зависимость.</p>
+<div class="codeblock"><pre class="code"><code>rustc --version
+cargo tree -i tokio</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Примеры</h2>
+<p>Замените <code>src/main.rs</code> всем блоком. Он обрабатывает ограниченную очередь,</p>
+<p>возвращает результат одноразовым каналом и дожидается завершения.</p>
+<div class="codeblock"><pre class="code"><code>use tokio::{
+    sync::{mpsc, oneshot},
+    task::JoinHandle,
+};
+
+type Job = (u32, oneshot::Sender&lt;Option&lt;u32&gt;&gt;);
+
+async fn worker(mut jobs: mpsc::Receiver&lt;Job&gt;) {
+    while let Some((value, reply)) = jobs.recv().await {
+        // The client may stop waiting; dropping a reply must not crash the worker.
+        let _ = reply.send(value.checked_mul(value));
+    }
+}
+
+fn start() -&gt; (mpsc::Sender&lt;Job&gt;, JoinHandle&lt;()&gt;) {
+    let (tx, rx) = mpsc::channel(1);
+    (tx, tokio::spawn(worker(rx)))
+}
+
+#[tokio::main(flavor = &quot;current_thread&quot;)]
+async fn main() {
+    let (tx, task) = start();
+    let (reply, result) = oneshot::channel();
+    tx.send((7, reply)).await.expect(&quot;worker alive&quot;);
+    drop(tx); // No further sends. The worker drains accepted jobs and exits.
+    let square = result.await.expect(&quot;reply delivered&quot;).expect(&quot;no overflow&quot;);
+    task.await.expect(&quot;worker exited without panic&quot;);
+    println!(&quot;7² = {square}&quot;);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{future::pending, time::Duration};
+    use tokio::{sync::mpsc::error::TrySendError, time::timeout};
+
+    #[tokio::test]
+    async fn queue_is_bounded_and_drains() {
+        let (tx, rx) = mpsc::channel(1);
+        let (reply, result) = oneshot::channel();
+        tx.try_send((7, reply)).unwrap();
+        let (another, _) = oneshot::channel();
+        assert!(matches!(tx.try_send((8, another)), Err(TrySendError::Full(_))));
+
+        let task = tokio::spawn(worker(rx));
+        drop(tx);
+        let answer = timeout(Duration::from_secs(1), result).await.unwrap().unwrap();
+        assert_eq!(answer, Some(49));
+        timeout(Duration::from_secs(1), task).await.unwrap().unwrap();
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn timeout_does_not_cancel_a_borrowed_task_handle() {
+        let mut task = tokio::spawn(pending::&lt;()&gt;());
+        assert!(timeout(Duration::from_secs(1), &amp;mut task).await.is_err());
+        assert!(!task.is_finished());
+        task.abort();
+        assert!(task.await.unwrap_err().is_cancelled());
+    }
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Запустите демонстрацию и оба теста:</p>
+<div class="codeblock"><pre class="code"><code>cargo run
+cargo test</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошаговый процесс</h2>
 <ol>
-<li><code>cargo run</code> запускает сервер без паник</li>
-<li>Обрабатываются несколько конкурентных соединений</li>
-<li>Синхронизация разделяемого состояния без гонок</li>
-<li>Бенчмарки показывают ожидаемую пропускную способность</li>
-</ol></div>
+<li>Определите владельца работы и способ получить результат или сигнал об отмене.</li>
+<li>Выберите ёмкость очереди и поведение при её заполнении.</li>
+<li>Запустите воркер, сохранив дескриптор задачи.</li>
+<li>Перестаньте принимать работу, обработайте очередь и дождитесь завершения.</li>
+<li>Проверьте переполнение и таймаут до подключения других операций ввода-вывода.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li>Демонстрация выводит <code>7² = 49</code> и завершается.</li>
+<li>Второй запрос не принимается, когда единственное место занято.</li>
+<li>Воркер обрабатывает первый запрос и завершается без отправителей.</li>
+<li>Виртуальное время показывает, что таймаут заимствованного дескриптора</li>
+</ul>
+<p>не завершает задачу, а явную отмену можно подтвердить.</p>
+<ul>
+<li>Производительность и сетевой деплой не проверяются.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Не найден метод рантайма: проверьте возможности Cargo и версию компилятора.</li>
+<li>Воркер не завершается: проверьте, жив ли какой-то клон отправителя.</li>
+<li>Нет ответа: проверьте ошибку воркера и состояние получателя ответа.</li>
+<li>Источники: <a href="https://tokio.rs/tokio/tutorial/channels" rel="noopener">каналы Tokio</a>,</li>
+</ul>
+<p><a href="https://docs.rs/tokio/latest/tokio/task/struct.JoinHandle.html" rel="noopener">JoinHandle</a>,</p>
+<p><a href="https://docs.rs/tokio/latest/tokio/time/fn.timeout.html" rel="noopener">timeout</a>.</p></div>
       <div class="page-nav"><a class="page-nav-link" href="rest-api-design.html">← rest-api-design</a><a class="page-nav-link" href="spring-boot.html">spring-boot →</a></div>
     </article>
   </div>

@@ -1,130 +1,92 @@
 ---
 name: laravel
-description: "Build PHP web applications with Laravel: routing, Eloquent ORM, Blade, migrations, validation, and deployment. Use for PHP backends."
+description: "Build Laravel web backends with explicit JSON routes, validation, and HTTP contract checks. Use for PHP services."
 category: backend
 tags: [laravel, php, eloquent, blade, migrations, artisan, backend]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-13
 author: ssrjkk
 ---
 # Laravel
 
-> Building robust PHP web applications with Laravel.
+> Build a small HTTP service and replay its contract locally.
 
 ## Quick Start
+The POSIX-shell setup skips scaffold hooks; it explicitly configures the local app key. The run command uses in-memory sessions and cache. This GET-only lab does not migrate or query a database.
+
 ```bash
-composer create-project laravel/laravel my-app
-cd my-app && php artisan serve
-# http://localhost:8000
+php --version                      # PHP 8.3+ for Laravel 13
+composer create-project laravel/laravel StockLab "^13.0" --no-scripts
+cd StockLab
+cp .env.example .env
+php artisan package:discover
+php artisan key:generate
 ```
 
 ## When to Use
-- PHP monoliths with clean MVC structure
-- CRUD apps needing rapid development
-- Teams wanting batteries-included tooling
-- Projects with Blade templates or JSON APIs
+- Start with a working example of server-side routing.
+- Check JSON shape and HTTP statuses together as a contract.
+- Verify the basic request path before adding external storage or authentication.
 
 ## Best Practices
-
-### Structure
-- Follow the app structure: controllers, models, services
-- Keep controllers thin; business logic in services/actions
-- Use route-model binding for resourceful routes
-- Organize by feature when it grows
-
-### Eloquent & Migrations
-- Define migrations for every schema change
-- Use Eloquent relationships and eager loading
-- Add indexes; avoid N+1 queries
-- Use form requests for validation
-
-### Validation & Errors
-- Validate with Form Requests
-- Return consistent JSON error shapes for APIs
-- Handle exceptions centrally
-- Use proper HTTP status codes
-
-### Security & Performance
-- Use Blade escaping to prevent XSS
-- Mass assignment: whitelist fillable fields
-- Cache hot queries and views
-- Queue heavy jobs
+- The example uses the default web routes to avoid enabling extra routes. Real APIs need an explicit choice of routing group, authentication, and authorization; keep framework protections in place.
+- Validate data before filling an Eloquent model. A fillable allowlist complements validation and doesn't authorize an operation.
+- Add relationships, tested migrations, eager loading, and queues only where the feature needs them.
 
 ## Dependencies
-```bash
-composer create-project laravel/laravel my-app
-php artisan serve
-```
+Use current patches of the selected stable release line. Keep dependency installation and compilation separate from the HTTP contract check.
 
 ## Examples
-```php
-// routes/web.php
-Route::get('/users/{user}', [UserController::class, 'show']);
+Add or replace these files **in the new disposable project**. Then start the service in the first terminal.
 
-// app/Http/Controllers/UserController.php
-class UserController extends Controller
-{
-    public function show(User $user)
-    {
-        return view('users.show', ['user' => $user]);
-    }
-}
-```
+`routes/web.php`
+
 ```php
-// Migration
-Schema::create('users', function (Blueprint $table) {
-    $table->id();
-    $table->string('email')->unique();
-    $table->timestamp('created_at')->nullable();
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::get('/health', fn () => response()->json(['status' => 'ok']));
+
+Route::get('/api/stock/{sku}', function (string $sku) {
+    if (strlen($sku) > 20) {
+        return response()->json(['error' => 'invalid_sku'], 400);
+    }
+
+    return $sku === 'demo'
+        ? response()->json(['sku' => $sku, 'available' => 3])
+        : response()->json(['error' => 'not_found'], 404);
 });
 ```
-```php
-// Model with relationship and fillable
-class User extends Authenticatable
-{
-    protected $fillable = ['name', 'email'];
-    protected $hidden = ['password'];
 
-    public function posts()
-    {
-        return $this->hasMany(Post::class);
-    }
-}
-```
-```php
-// Form request validation
-class StoreUserRequest extends FormRequest
-{
-    public function rules()
-    {
-        return [
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users',
-        ];
-    }
-}
+```bash
+SESSION_DRIVER=array CACHE_STORE=array APP_DEBUG=false   php artisan serve --host=127.0.0.1 --port=5081 --no-reload --tries=1
 ```
 
 ## Step-by-Step
-1. Scaffold with `composer create-project`.
-2. Configure DB and set up the environment.
-3. Create migrations and Eloquent models.
-4. Build routes and controllers.
-5. Add Form Requests for validation.
-6. Write Blade templates or JSON API responses.
-7. Add auth, caching, and queues.
-8. Test with Pest/PHPUnit and deploy.
+1. Create an isolated practice project.
+2. Define the route, success response, input boundary, and error statuses.
+3. Add only the dependencies the example needs.
+4. Start the service on loopback. Compare response bodies and status codes.
+5. Stop the server with Ctrl+C. Validate access, state, resources, and deployment separately for a real service.
 
 ## Validation
-1. `php artisan test` passes
-2. Migrations apply cleanly
-3. Validation rejects bad input
-4. No obvious N+1 in key routes
-5. App runs in production mode
+Use a second terminal while the app is running. The first two requests should print 200 and JSON; the next two should print 400 and 404 respectively.
+
+```bash
+curl -sS -w '\n%{http_code}\n' http://127.0.0.1:5081/health
+curl -sS -w '\n%{http_code}\n' http://127.0.0.1:5081/api/stock/demo
+curl -sS -w '\n%{http_code}\n' http://127.0.0.1:5081/api/stock/abcdefghijklmnopqrstuvwxyz
+curl -sS -w '\n%{http_code}\n' http://127.0.0.1:5081/api/stock/missing
+```
+
+This is a local HTTP contract check only. It doesn't test database migrations, authentication or production deployment.
 
 ## Troubleshooting
-- N+1: use `with()` eager loading.
-- Mass assignment: set `$fillable` correctly.
-- Slow responses: cache queries and views, queue jobs.
+If startup requests a database, check that session and cache options are set as shown and configuration is not cached in the fresh lab. Never commit .env or use the development server in production.
+
+Use Laravel feature tests for route, JSON, session and authorization behavior. Assert query budgets on data paths when needed; this lab makes no claims about Eloquent performance.
+
+[Laravel 13 release notes](https://laravel.com/docs/13.x/releases) · [Routing](https://laravel.com/docs/13.x/routing) · [HTTP tests](https://laravel.com/docs/13.x/http-tests)

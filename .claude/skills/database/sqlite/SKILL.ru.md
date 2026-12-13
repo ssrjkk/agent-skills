@@ -4,114 +4,109 @@ description: "Use SQLite for embedded relational storage: schema, WAL mode, tran
 category: database
 tags: [sqlite, database, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: "1.1.0"
 language: ru
 original: sqlite
 author: ssrjkk
+updated: 2026-12-13
 ---
-# SQLite (СэсКьюЭлЛайт)
+# SQLite
 
-> Встраиваемое реляционное хранилище на SQLite.
+> Встраиваемая реляционная БД с явными транзакциями и одним писателем одновременно.
 
 ## Быстрый старт
 ```bash
-sqlite3 app.db
-CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT UNIQUE);
-INSERT INTO users (email) VALUES ('a@b.com');
+python --version
 ```
 
 ## Когда использовать
-- Локальное/десктопное/мобильное хранилище
-- Одномашинные приложения с небольшими данными
-- Прототипы и встраиваемые инструменты
-- Офлайн read-heavy датасеты
+- Локальные, настольные и мобильные приложения, которым нужна встраиваемая БД.
+- При множестве писателей на разных хостах или общем хранилище предпочтительнее серверная БД.
 
 ## Лучшие практики
-
-### Схема
-- INTEGER PRIMARY KEY или явный rowid
-- TEXT для дат (ISO) или REAL для timestamp
-- UNIQUE и CHECK ограничения
-- `STRICT` таблицы (SQLite 3.37+) для типизации
-
-### Конкурентность
-- WAL режим для конкурентных читателей
-- Короткие транзакции записи
-- `busy_timeout` против SQLITE_BUSY
-- Без длинных read-транзакций
-
-### Производительность
-- Индексы под WHERE/JOIN
-- PRAGMA-тюнинг (cache_size, mmap)
-- Батч-записи в транзакциях
-- `VACUUM` периодически
-
-### Надёжность
-- Journal mode по потребности (WAL vs DELETE)
-- `synchronous=NORMAL` в WAL для скорости
-- Бэкап через `.backup` или VACUUM INTO
-- Тестируйте на целевой ФС
+- WAL даёт читателю зафиксированный снимок на фоне записи. Он не допускает нескольких писателей одновременно и рассчитан на один хост.
+- Включайте проверку внешних ключей для каждого соединения отдельно, до начала транзакции.
+- Держите транзакции короткими и ограничивайте ожидание блокировки. Тайм-аут не гарантирует успех записи.
+- WAL с synchronous=NORMAL может потерять недавние коммиты при сбое питания. Выбирайте долговечность явно.
+- Не копируйте только основной файл работающей БД. Используйте API резервного копирования и проверяйте восстановленный файл.
 
 ## Зависимости
+Для примера нужны Python 3.11+ и встроенная в него SQLite 3.37+ для STRICT. База временная; соединения закрываются явно. Утилита sqlite3 необязательна. Минимум 3.37 относится только к синтаксису STRICT, а не к безопасному выбору версии. Для реального WAL используйте актуальную сборку производителя с исправлением WAL-reset (SQLite 3.51.3+ или документированный бэкпорт).
+
 ```bash
-sqlite3  # CLI
-# Python: sqlite3 stdlib
+python -c "import sqlite3; print(sqlite3.sqlite_version)"
 ```
 
 ## Примеры
-```sql
--- WAL и busy timeout
-PRAGMA journal_mode=WAL;
-PRAGMA busy_timeout=5000;
-```
-```sql
--- Схема с ограничениями
-CREATE TABLE users (
-  id INTEGER PRIMARY KEY,
-  email TEXT NOT NULL UNIQUE,
-  role TEXT NOT NULL DEFAULT 'member'
-  CHECK (role IN ('member','admin'))
-);
-CREATE INDEX idx_users_role ON users(role);
-```
 ```python
-# Python с транзакциями
 import sqlite3
+from contextlib import closing
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-conn = sqlite3.connect("app.db")
-conn.execute("PRAGMA journal_mode=WAL")
-with conn:
-    conn.execute("INSERT INTO users (email, role) VALUES (?, ?)", ("a@b.com", "admin"))
-for row in conn.execute("SELECT * FROM users"):
-    print(row)
-```
-```python
-# Батч-записи в одной транзакции
-with conn:
-    conn.executemany(
-        "INSERT INTO logs (ts, msg) VALUES (?, ?)",
-        [(1, "a"), (2, "b"), (3, "c")],
-    )
+assert sqlite3.sqlite_version_info >= (3, 37)
+with TemporaryDirectory() as d:
+    path = Path(d) / "demo.db"
+    with closing(sqlite3.connect(path, timeout=0.05)) as db:
+        assert db.execute("PRAGMA journal_mode=WAL").fetchone() == ("wal",)
+        db.execute("PRAGMA foreign_keys=ON")
+        db.executescript("""
+            CREATE TABLE projects(id INTEGER PRIMARY KEY) STRICT;
+            CREATE TABLE tasks(
+                id INTEGER PRIMARY KEY,
+                project_id INTEGER NOT NULL REFERENCES projects(id),
+                title TEXT NOT NULL
+            ) STRICT;
+            CREATE INDEX tasks_project ON tasks(project_id);
+        """)
+        with db:
+            db.execute("INSERT INTO projects VALUES (1)")
+            db.execute("INSERT INTO tasks VALUES (?, ?, ?)", (1, 1, "First"))
+        try:
+            with db:
+                db.execute("UPDATE tasks SET title='Temporary' WHERE id=1")
+                db.execute("INSERT INTO tasks VALUES (2, 9, 'Invalid')")
+        except sqlite3.IntegrityError:
+            pass
+        else:
+            raise AssertionError("expected foreign-key rejection")
+
+        with closing(sqlite3.connect(path, timeout=0.05)) as reader:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                db.execute("UPDATE tasks SET title='Uncommitted' WHERE id=1")
+                assert reader.execute("SELECT title FROM tasks").fetchone() == ("First",)
+                try:
+                    reader.execute("UPDATE tasks SET title='Second writer' WHERE id=1")
+                except sqlite3.OperationalError as exc:
+                    assert exc.sqlite_errorcode == sqlite3.SQLITE_BUSY
+                else:
+                    raise AssertionError("expected single-writer contention")
+            finally:
+                db.rollback()
+
+        with closing(sqlite3.connect(Path(d) / "backup.db")) as restored:
+            db.backup(restored)
+            assert restored.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+            assert restored.execute("SELECT title FROM tasks").fetchall() == [("First",)]
+print("SQLite rollback, WAL visibility and backup verified")
 ```
 
-## Пошаговое руководство
-1. Выберите путь файла и откройте с pragma (WAL).
-2. Создайте схему с ограничениями и индексами.
-3. Пишите короткими транзакциями и `busy_timeout`.
-4. Запросы с параметрами против инъекций.
-5. Настройте cache и synchronous под нагрузку.
-6. Бэкап через `.backup`/`VACUUM INTO`.
-7. Периодически vacuum и re-analyze.
-8. Тестируйте конкурентность на целевой платформе.
+```bash
+python demo.py
+```
+
+## Пошаговый процесс
+1. Проверьте версии среды.
+2. Сохраните полный пример в demo.py в пустом рабочем каталоге.
+3. Запустите его и сопоставьте с ожидаемыми результатами.
+4. Отделите допущения лаборатории от требований развёртывания.
 
 ## Валидация
-1. Записи и чтения консистентны
-2. Конкурентные чтения работают в WAL
-3. Нет SQLITE_BUSY при ожидаемой нагрузке
-4. Запросы используют индексы (EXPLAIN QUERY PLAN)
-5. Бэкап восстанавливается корректно
+Проверьте ошибку для отсутствующего родителя, отсутствие частичной записи после отката, видимость зафиксированного снимка во время записи, SQLITE_BUSY для второго писателя и корректность резервной копии. Это не нагрузочный тест.
 
-## Устранение неполадок
-- SQLITE_BUSY: поднимите busy_timeout, укоротите транзакции.
-- База заблокирована: проверьте открытые длинные транзакции.
-- Медленные запросы: добавьте индексы; проверьте `EXPLAIN QUERY PLAN`.
+## Решение проблем
+- Если WAL не включается, проверьте, что БД находится в доступном для записи локальном файле, а не в памяти или на сетевом диске.
+- При блокировке проверьте открытые транзакции и повторяйте операцию только с корректной границы транзакции. Ожидание помогает не во всех состояниях BUSY.
+- Изучите EXPLAIN QUERY PLAN и измерьте влияние индекса на типовой нагрузке.
+- [WAL](https://sqlite.org/wal.html), [SQLite pragmas](https://sqlite.org/pragma.html), [Python sqlite3](https://docs.python.org/3/library/sqlite3.html).

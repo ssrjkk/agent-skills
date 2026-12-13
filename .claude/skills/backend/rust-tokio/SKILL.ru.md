@@ -1,177 +1,156 @@
 ---
 name: rust-tokio
-description: "Build async Rust services with Tokio: high-throughput networking, tasks, channels, timers, and testing. Use for chat, proxies, streaming, and data pipelines."
+description: "Build and test bounded async Rust tasks with Tokio channels, explicit shutdown, and cancellation semantics."
 category: backend
 tags: [rust-tokio, backend, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1
 language: ru
 original: rust-tokio
 ---
 # Rust Tokio
 
-> Создавайте высокопроизводительные асинхронные приложения на Rust с runtime Tokio.
+> Соберите асинхронного воркера с ограниченной очередью и проверьте его завершение.
 
 ## Быстрый старт
-```rust
-use tokio::net::TcpListener;
-use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
-use std::sync::Arc;
-use tokio::sync::Mutex;
+Возьмите поддерживаемый Rust (проверено на Rust 1.100.1). Создайте
+исполняемый крейт в новом каталоге. Пример не требует сети или сервиса.
 
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let listener = TcpListener::bind("127.0.0.1:8080").await?;
-    let counter = Arc::new(Mutex::new(0u64));
-
-    println!("Server listening on :8080");
-
-    loop {
-        let (socket, addr) = listener.accept().await?;
-        let counter = counter.clone();
-
-        tokio::spawn(async move {
-            println!("New connection: {}", addr);
-
-            let (reader, mut writer) = socket.into_split();
-            let mut buf_reader = BufReader::new(reader);
-            let mut line = String::new();
-
-            loop {
-                line.clear();
-                match buf_reader.read_line(&mut line).await {
-                    Ok(0) => break, // EOF
-                    Ok(_) => {
-                        let response = format!("Echo: {}", line.trim());
-
-                        let mut count = counter.lock().await;
-                        *count += 1;
-                        drop(count);
-
-                        if let Err(e) = writer.write_all(response.as_bytes()).await {
-                            eprintln!("Write error: {}", e);
-                            break;
-                        }
-                        if let Err(e) = writer.write_all(b"\n").await {
-                            eprintln!("Write error: {}", e);
-                            break;
-                        }
-                    }
-                    Err(e) => {
-                        eprintln!("Read error: {}", e);
-                        break;
-                    }
-                }
-            }
-            println!("Connection closed: {}", addr);
-        });
-    }
-}
+```bash
+cargo new tokio-worker-lab
+cd tokio-worker-lab
+cargo add tokio@=1.54.2 --features macros,rt,sync,time,test-util
 ```
-
-```rust
-// Асинхронный HTTP-клиент
-use reqwest;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let urls = vec![
-        "https://api.example.com/users",
-        "https://api.example.com/products",
-        "https://api.example.com/orders",
-    ];
-
-    let mut handles = Vec::new();
-    for url in urls {
-        handles.push(tokio::spawn(async move {
-            reqwest::get(url).await.unwrap().text().await.unwrap()
-        }));
-    }
-
-    for handle in handles {
-        let result = handle.await?;
-        println!("Got response: {} bytes", result.len());
-    }
-
-    Ok(())
-}
-```
-
-## Ключевые концепции
-Tokio — асинхронный runtime для Rust: I/O, таймеры, примитивы синхронизации и планировщик задач. `#[tokio::main]` вводит в асинхронный контекст. `tokio::spawn` создаёт конкурентные задачи. Для разделяемого состояния используйте `Mutex`/`RwLock`.
 
 ## Когда использовать
-- Высоконагруженные сетевые сервисы (HTTP-серверы, прокси)
-- Системы реального времени (чат, игры, стриминг)
-- Конвейеры конкурентной обработки данных
-- Микросервисы с максимальной производительностью
-
-## Пошаговое руководство
-1. Добавьте Tokio: `cargo add tokio --features full` и async `main` через `#[tokio::main]`.
-2. Выберите I/O-примитив: `TcpListener`/`TcpStream` для сокетов, `UnixListener` для локальных pipe, `tokio::fs` для асинхронного доступа к файлам.
-3. Обрабатывайте каждое соединение через `tokio::spawn` — никогда не блокируйте worker-потоки синхронной работой.
-4. Разделяйте состояние через `tokio::sync::Mutex`/`RwLock` (или actor-каналы), клонируя в задачи.
-5. Добавляйте конкурентность: `tokio::join!`/`try_join!` для параллельных await и `tokio::time::timeout` для дедлайнов.
-6. Настройте runtime: задайте число worker-потоков и запускайте тесты с `--cfg tokio_unstable` при необходимости.
-
-## Примеры
-```rust
-// Fan-out на N конкурентных задач и агрегация результатов
-use tokio::time::{sleep, Duration};
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let handles: Vec<_> = (0..5)
-        .map(|i| tokio::spawn(async move {
-            sleep(Duration::from_millis(100 * i)).await;
-            i * i
-        }))
-        .collect();
-
-    let mut total = 0;
-    for h in handles {
-        total += h.await?;
-    }
-    println!("sum of squares = {total}");
-    Ok(())
-}
-```
-```rust
-// Graceful shutdown через CancellationToken
-use tokio_util::sync::CancellationToken;
-
-#[tokio::main]
-async fn main() {
-    let token = CancellationToken::new();
-    let child = token.clone();
-    tokio::spawn(async move {
-        tokio::select! {
-            _ = child.cancelled() => println!("task cancelled"),
-            _ = tokio::time::sleep(Duration::from_secs(60)) => println!("task done"),
-        }
-    });
-    tokio::time::sleep(Duration::from_millis(50)).await;
-    token.cancel();
-    tokio::time::sleep(Duration::from_millis(50)).await;
-}
-```
+- Ожидание множества операций ввода-вывода в асинхронном рантайме.
+- Координация задач через каналы, дедлайны и явное владение.
+- Ограниченная очередь, если источники и обработчики работают с разной скоростью.
+- Не запускайте длительный CPU-цикл на async-потоке; перенесите работу
+  в ограниченный блокирующий или вычислительный пул.
 
 ## Лучшие практики
-- Tokio async runtime для I/O-bound задач; потоки для CPU-heavy.
-- `tokio::spawn` с owned tasks; не блокируйте executor.
-- Каналы для общения; `Arc<Mutex>` экономно.
-- Таймауты через `tokio::time` против зависаний.
-- `tokio::select!` для конкурентных awaitable источников.
-- Бенчмарки с tracing при важности задержки.
 
-## Устранение неполадок
-- Runtime не найден: добавьте `tokio` с фичей `full` или `rt-multi-thread`.
-- Блокировка executor: переносите sync-работу в `spawn_blocking`.
-- Deadlock: крошечные области блокировок без await под ними.
-- Паника задачи: JoinHandle или супервизор для рестарта.
+### Владение задачами
+- Храните дескриптор и дожидайтесь его, если завершение нужно подтвердить.
+  Уничтожение `JoinHandle` отсоединяет задачу, а не останавливает её.
+- Таймаут отменяет принадлежащий ему future уничтожением. Таймаут ожидания
+  заимствованного дескриптора не останавливает саму задачу.
+- Для отменяемой async-задачи вызовите `abort()` и дождитесь дескриптора,
+  если нужно подтвердить остановку. Уже начатую блокирующую задачу так
+  обычно нельзя отменить.
+
+### Ограничения и жизненный цикл
+- Ограничьте очередь и определите поведение при переполнении. `try_send`
+  явно сообщает о полной очереди. Не заменяйте обратное давление безлимитным буфером.
+- Если закрыть или уничтожить все отправители, получатель сможет обработать
+  ранее принятые задачи. В рабочей системе ограничьте время завершения.
+- Не удерживайте блокировки на время несвязанных await. Для короткой
+  синхронной работы с данными подходит обычный mutex; async mutex не обязателен.
+
+## Зависимости
+Пример использует однопоточный рантайм, макросы, каналы и таймеры.
+Вспомогательная возможность `test-util` нужна для виртуального времени;
+в рабочем крейте можно вынести её в dev-зависимость.
+
+```bash
+rustc --version
+cargo tree -i tokio
+```
+
+## Примеры
+Замените `src/main.rs` всем блоком. Он обрабатывает ограниченную очередь,
+возвращает результат одноразовым каналом и дожидается завершения.
+
+```rust
+use tokio::{
+    sync::{mpsc, oneshot},
+    task::JoinHandle,
+};
+
+type Job = (u32, oneshot::Sender<Option<u32>>);
+
+async fn worker(mut jobs: mpsc::Receiver<Job>) {
+    while let Some((value, reply)) = jobs.recv().await {
+        // The client may stop waiting; dropping a reply must not crash the worker.
+        let _ = reply.send(value.checked_mul(value));
+    }
+}
+
+fn start() -> (mpsc::Sender<Job>, JoinHandle<()>) {
+    let (tx, rx) = mpsc::channel(1);
+    (tx, tokio::spawn(worker(rx)))
+}
+
+#[tokio::main(flavor = "current_thread")]
+async fn main() {
+    let (tx, task) = start();
+    let (reply, result) = oneshot::channel();
+    tx.send((7, reply)).await.expect("worker alive");
+    drop(tx); // No further sends. The worker drains accepted jobs and exits.
+    let square = result.await.expect("reply delivered").expect("no overflow");
+    task.await.expect("worker exited without panic");
+    println!("7² = {square}");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{future::pending, time::Duration};
+    use tokio::{sync::mpsc::error::TrySendError, time::timeout};
+
+    #[tokio::test]
+    async fn queue_is_bounded_and_drains() {
+        let (tx, rx) = mpsc::channel(1);
+        let (reply, result) = oneshot::channel();
+        tx.try_send((7, reply)).unwrap();
+        let (another, _) = oneshot::channel();
+        assert!(matches!(tx.try_send((8, another)), Err(TrySendError::Full(_))));
+
+        let task = tokio::spawn(worker(rx));
+        drop(tx);
+        let answer = timeout(Duration::from_secs(1), result).await.unwrap().unwrap();
+        assert_eq!(answer, Some(49));
+        timeout(Duration::from_secs(1), task).await.unwrap().unwrap();
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn timeout_does_not_cancel_a_borrowed_task_handle() {
+        let mut task = tokio::spawn(pending::<()>());
+        assert!(timeout(Duration::from_secs(1), &mut task).await.is_err());
+        assert!(!task.is_finished());
+        task.abort();
+        assert!(task.await.unwrap_err().is_cancelled());
+    }
+}
+```
+
+Запустите демонстрацию и оба теста:
+
+```bash
+cargo run
+cargo test
+```
+
+## Пошаговый процесс
+1. Определите владельца работы и способ получить результат или сигнал об отмене.
+2. Выберите ёмкость очереди и поведение при её заполнении.
+3. Запустите воркер, сохранив дескриптор задачи.
+4. Перестаньте принимать работу, обработайте очередь и дождитесь завершения.
+5. Проверьте переполнение и таймаут до подключения других операций ввода-вывода.
 
 ## Валидация
-1. `cargo run` запускает сервер без паник
-2. Обрабатываются несколько конкурентных соединений
-3. Синхронизация разделяемого состояния без гонок
-4. Бенчмарки показывают ожидаемую пропускную способность
+- Демонстрация выводит `7² = 49` и завершается.
+- Второй запрос не принимается, когда единственное место занято.
+- Воркер обрабатывает первый запрос и завершается без отправителей.
+- Виртуальное время показывает, что таймаут заимствованного дескриптора
+  не завершает задачу, а явную отмену можно подтвердить.
+- Производительность и сетевой деплой не проверяются.
+
+## Решение проблем
+- Не найден метод рантайма: проверьте возможности Cargo и версию компилятора.
+- Воркер не завершается: проверьте, жив ли какой-то клон отправителя.
+- Нет ответа: проверьте ошибку воркера и состояние получателя ответа.
+- Источники: [каналы Tokio](https://tokio.rs/tokio/tutorial/channels),
+  [JoinHandle](https://docs.rs/tokio/latest/tokio/task/struct.JoinHandle.html),
+  [timeout](https://docs.rs/tokio/latest/tokio/time/fn.timeout.html).

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>grpc — Agent Skills Library</title>
-  <meta name="description" content="Build high-performance services with gRPC: protobuf schemas, unary/streaming RPCs, interceptors, and error handling. Use for inter-service communication.">
+  <meta name="description" content="Build and verify typed gRPC services with Python and protobuf, including unary calls, server streaming, and status errors.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/grpc.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="grpc — Agent Skills Library">
-  <meta property="og:description" content="Build high-performance services with gRPC: protobuf schemas, unary/streaming RPCs, interceptors, and error handling. Use for inter-service communication.">
+  <meta property="og:description" content="Build and verify typed gRPC services with Python and protobuf, including unary calls, server streaming, and status errors.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/grpc.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="grpc — Agent Skills Library">
-  <meta name="twitter:description" content="Build high-performance services with gRPC: protobuf schemas, unary/streaming RPCs, interceptors, and error handling. Use for inter-service communication.">
+  <meta name="twitter:description" content="Build and verify typed gRPC services with Python and protobuf, including unary calls, server streaming, and status errors.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">grpc</span><span class="tag">protobuf</span><span class="tag">rpc</span><span class="tag">microservices</span><span class="tag">streaming</span><span class="tag">schema</span><span class="tag">backend</span>
         </div>
         <h1 class="skill-page-title">grpc</h1>
-        <p class="skill-page-desc">Build high-performance services with gRPC: protobuf schemas, unary/streaming RPCs, interceptors, and error handling. Use for inter-service communication.</p>
+        <p class="skill-page-desc">Build and verify typed gRPC services with Python and protobuf, including unary calls, server streaming, and status errors.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>141</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>176</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,248 +75,310 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>gRPC</h1>
-<blockquote>Building high-performance service communication with gRPC.</blockquote>
+<blockquote>Build a typed RPC contract and prove it works over a local connection.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>pip install grpcio grpcio-tools
-# or Go:
-go get google.golang.org/grpc</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use a clean directory and Python 3.12. Install the matching runtime and</p>
+<p>code generator into an isolated environment. On Windows, use WSL or invoke</p>
+<p>the virtual environment’s Python directly.</p>
+<div class="codeblock"><pre class="code"><code>python -m venv .venv
+. .venv/bin/activate
+python -m pip install &quot;grpcio==1.86.0&quot; &quot;grpcio-tools==1.86.0&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Internal service-to-service calls</li>
-<li>Low-latency, typed, cross-language APIs</li>
-<li>Streaming use cases (live data, progress)</li>
-<li>Microservices that share a contract via proto</li>
+<li>Typed calls between controlled services or different programming languages.</li>
+<li>Request/response, bounded streams, or an established streaming contract.</li>
+<li>When clients can use HTTP/2 and versioned generated bindings.</li>
+<li>Prefer a simple HTTP API if browser, cache or infrastructure constraints</li>
 </ul>
+<p>make a separate gRPC transport a poor fit.</p>
 <h2>Best Practices</h2>
-<h3>Schemas</h3>
+<h3>Contract compatibility</h3>
 <ul>
-<li>Define contracts in <code>.proto</code> first</li>
-<li>Use semantic proto3 field numbering (stable)</li>
-<li>Version via package and field compatibility rules</li>
-<li>Keep messages small and focused</li>
+<li>Keep field numbers stable, reserve removed field numbers and names, and</li>
 </ul>
-<h3>RPC Styles</h3>
+<p>assess type changes against protobuf compatibility rules.</p>
 <ul>
-<li>Use unary for request/response</li>
-<li>Server streaming for pagination or live updates</li>
-<li>Client streaming for uploads and batching</li>
-<li>Bidi streaming for interactive sessions</li>
+<li>Put breaking contracts in a new package or service version. Review what</li>
 </ul>
-<h3>Implementation</h3>
+<p>existing clients do with unknown fields.</p>
 <ul>
-<li>Generate stubs into a shared module</li>
-<li>Set deadlines/timeouts on every call</li>
-<li>Use interceptors for logging, auth, metrics</li>
-<li>Handle status codes and rich errors</li>
+<li>Define error statuses and streaming completion in the contract, not just</li>
 </ul>
-<h3>Operations</h3>
+<p>the happy path.</p>
+<h3>Lifecycle and operations</h3>
 <ul>
-<li>Use TLS/mTLS between services</li>
-<li>Add retries with backoff for transient errors</li>
-<li>Load balance with client-side LB or service mesh</li>
-<li>Monitor latency and error rates per method</li>
+<li>Set a deadline at the caller and pass the remaining budget downstream.</li>
+<li>Long-running server work must observe cancellation; a client deadline does</li>
 </ul>
+<p>not automatically stop application work.</p>
+<ul>
+<li>Retry only explicitly safe operations with a bounded policy. A failing</li>
+</ul>
+<p>transport does not prove the operation never ran.</p>
+<ul>
+<li>Use TLS and independently verify authentication and authorization in a</li>
+</ul>
+<p>real deployment. Do not export the unauthenticated lab listener.</p>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install grpcio grpcio-tools protobuf
-# Go:
-go get google.golang.org/grpc google.golang.org/protobuf</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The sample uses Python, grpcio, protobuf (resolved by the tools package),</p>
+<p>and a matching grpcio-tools compiler. It does not require a standalone</p>
+<p>protoc or another language toolchain.</p>
+<div class="codeblock"><pre class="code"><code>python -m grpc_tools.protoc --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>// proto/hello.proto
-syntax = &quot;proto3&quot;;
-package hello;
+<p>Save the schema as <code>greeting.proto</code>:</p>
+<div class="codeblock"><pre class="code"><code>syntax = &quot;proto3&quot;;
+package greeting.v1;
 
 service Greeter {
-  rpc SayHello (HelloRequest) returns (HelloReply);
-  rpc StreamGreetings (HelloRequest) returns (stream HelloReply);
+  rpc Greet (GreetingRequest) returns (GreetingReply);
+  rpc Stream (GreetingRequest) returns (stream GreetingReply);
 }
-
-message HelloRequest {
+message GreetingRequest {
   string name = 1;
 }
-
-message HelloReply {
-  string message = 1;
+message GreetingReply {
+  string text = 1;
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>import grpc
-import hello_pb2, hello_pb2_grpc
+<p>Generate bindings in the same directory:</p>
+<div class="codeblock"><pre class="code"><code>python -m grpc_tools.protoc -I. --python_out=. --grpc_python_out=. greeting.proto</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save the Python block as <code>demo.py</code>. It starts a real server on a dynamic</p>
+<p>loopback port, exercises both calls, closes the client channel and stops</p>
+<p>the server.</p>
+<div class="codeblock"><pre class="code"><code>from concurrent.futures import ThreadPoolExecutor
 
-class Greeter(hello_pb2_grpc.GreeterServicer):
-    def SayHello(self, request, context):
-        return hello_pb2.HelloReply(message=f&quot;Hello, {request.name}&quot;)
+import grpc
+import greeting_pb2 as pb
+import greeting_pb2_grpc as rpc
 
-    def StreamGreetings(self, request, context):
-        for i in range(5):
-            yield hello_pb2.HelloReply(message=f&quot;Hello #{i}, {request.name}&quot;)
 
-server = grpc.server(grpc.ThreadPoolExecutor(max_workers=10))
-hello_pb2_grpc.add_GreeterServicer_to_server(Greeter(), server)
-server.add_insecure_port(&quot;[::]:50051&quot;)
-server.start()
-server.wait_for_termination()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Client with deadline and retry
-channel = grpc.insecure_channel(&quot;localhost:50051&quot;)
-stub = hello_pb2_grpc.GreeterStub(channel)
+class Greeter(rpc.GreeterServicer):
+    def Greet(self, request, context):
+        name = request.name.strip()
+        if not name:
+            context.abort(grpc.StatusCode.INVALID_ARGUMENT, &quot;name required&quot;)
+        return pb.GreetingReply(text=f&quot;Hello {name}&quot;)
 
-try:
-    reply = stub.SayHello(hello_pb2.HelloRequest(name=&quot;World&quot;), timeout=5)
-    print(reply.message)
-except grpc.RpcError as e:
-    print(&quot;status:&quot;, e.code(), e.details())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Go client with deadline
-conn, _ := grpc.NewClient(&quot;localhost:50051&quot;, grpc.WithTransportCredentials(insecure.NewCredentials()))
-defer conn.Close()
-c := hellopb.NewGreeterClient(conn)
+    def Stream(self, request, context):
+        reply = self.Greet(request, context)
+        for i in range(2):
+            if not context.is_active():
+                return
+            yield pb.GreetingReply(text=f&quot;{reply.text} #{i}&quot;)
 
-ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-defer cancel()
-reply, err := c.SayHello(ctx, &amp;hellopb.HelloRequest{Name: &quot;World&quot;})</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+
+def expect_status(expected, call):
+    try:
+        call()
+    except grpc.RpcError as error:
+        assert error.code() == expected, error.code()
+    else:
+        raise AssertionError(f&quot;expected {expected}&quot;)
+
+
+def main():
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        server = grpc.server(pool)
+        rpc.add_GreeterServicer_to_server(Greeter(), server)
+        port = server.add_insecure_port(&quot;127.0.0.1:0&quot;)
+        server.start()
+        try:
+            with grpc.insecure_channel(f&quot;127.0.0.1:{port}&quot;) as channel:
+                grpc.channel_ready_future(channel).result(timeout=5)
+                stub = rpc.GreeterStub(channel)
+                request = pb.GreetingRequest(name=&quot;Ada&quot;)
+                assert stub.Greet(request, timeout=2).text == &quot;Hello Ada&quot;
+                assert [r.text for r in stub.Stream(request, timeout=2)] == [
+                    &quot;Hello Ada #0&quot;, &quot;Hello Ada #1&quot;,
+                ]
+                expect_status(
+                    grpc.StatusCode.INVALID_ARGUMENT,
+                    lambda: stub.Greet(pb.GreetingRequest(), timeout=2),
+                )
+        finally:
+            server.stop(grace=0).wait(timeout=5)
+    print(&quot;unary, stream, invalid_argument: OK&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Define the service contract in a <code>.proto</code> file.</li>
-<li>Generate stubs for each language.</li>
-<li>Implement the server with business logic.</li>
-<li>Add interceptors for auth, logging, and metrics.</li>
-<li>Implement clients with deadlines and retries.</li>
-<li>Use TLS/mTLS in non-dev environments.</li>
-<li>Add load balancing and circuit breakers.</li>
-<li>Monitor per-method latency and error rates.</li>
+<li>Define messages, RPC shape, and error semantics before generating code.</li>
+<li>Generate bindings using the versioned compiler.</li>
+<li>Implement the service and register it on the server.</li>
+<li>Exercise unary success, full stream consumption, and a rejected request.</li>
+<li>Add credentials, cancellation and observability tests before deployment.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Stubs generate cleanly for all languages</li>
-<li>Unary and streaming calls return correct data</li>
-<li>Deadlines trigger appropriate status codes</li>
-<li>Interceptors log and authenticate</li>
-<li>Error propagation uses proper gRPC status codes</li>
-</ol>
+<ul>
+<li>The example prints <code>unary, stream, invalid_argument: OK</code>.</li>
+<li>Unary returns one value; streaming returns two ordered values.</li>
+<li>Missing names return <code>INVALID_ARGUMENT</code> over the RPC transport.</li>
+<li>The test checks actual local protocol behavior, not TLS, reconnection,</li>
+</ul>
+<p>deadlines expiring, multi-language interoperability or throughput.</p>
 <h2>Troubleshooting</h2>
 <ul>
-<li>DeadlineExceeded: raise timeouts or check downstream latency.</li>
-<li>Unimplemented: verify the method is registered on the server.</li>
-<li>Connection refused: check the server address and ports.</li>
+<li>Import error: regenerate both binding files from the project directory.</li>
+<li>Deadline exceeded: inspect the end-to-end budget before raising it.</li>
+<li>Unimplemented: confirm the service name and server registration.</li>
+<li>References: <a href="https://grpc.io/docs/languages/python/basics/" rel="noopener">Python basics</a>,</li>
 </ul>
+<p><a href="https://grpc.io/docs/guides/deadlines/" rel="noopener">deadlines</a>,</p>
+<p><a href="https://protobuf.dev/best-practices/dos-donts/" rel="noopener">protobuf best practices</a>.</p>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>gRPC (Джи-Ар-Пи-Си)</h1>
-<blockquote>Высокопроизводительная коммуникация сервисов через gRPC.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>gRPC</h1>
+<blockquote>Опишите типизированный RPC-контракт и проверьте его по локальному соединению.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>pip install grpcio grpcio-tools
-# или Go:
-go get google.golang.org/grpc</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Возьмите чистый каталог и Python 3.12. Установите рантайм и генератор</p>
+<p>одной версии в изолированное окружение. На Windows подойдёт WSL или</p>
+<p>прямой запуск Python из виртуального окружения.</p>
+<div class="codeblock"><pre class="code"><code>python -m venv .venv
+. .venv/bin/activate
+python -m pip install &quot;grpcio==1.86.0&quot; &quot;grpcio-tools==1.86.0&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Внутренние вызовы между сервисами</li>
-<li>Низколатентные, типизированные кросс-языковые API</li>
-<li>Стриминг (живые данные, прогресс)</li>
-<li>Микросервисы, разделяющие контракт через proto</li>
+<li>Типизированные вызовы между управляемыми сервисами или разными языками.</li>
+<li>Запрос и ответ, ограниченный поток или установленный потоковый контракт.</li>
+<li>Когда клиенты поддерживают HTTP/2 и версионированные привязки.</li>
+<li>Предпочтите простой HTTP API, если браузер, кеш или инфраструктура</li>
 </ul>
+<p>плохо совместимы с отдельным gRPC-транспортом.</p>
 <h2>Лучшие практики</h2>
-<h3>Схемы</h3>
+<h3>Совместимость контрактов</h3>
 <ul>
-<li>Контракты определяйте в <code>.proto</code> сначала</li>
-<li>Семантическая нумерация полей proto3 (стабильная)</li>
-<li>Версионируйте через package и правила совместимости полей</li>
-<li>Держите сообщения небольшими и сфокусированными</li>
+<li>Не меняйте номера полей; резервируйте номера и имена удалённых полей.</li>
 </ul>
-<h3>Стили RPC</h3>
+<p>Проверяйте изменения типов по правилам совместимости protobuf.</p>
 <ul>
-<li>Unary — для запрос/ответ</li>
-<li>Server streaming — для пагинации или live-обновлений</li>
-<li>Client streaming — для загрузок и батчей</li>
-<li>Bidi streaming — для интерактивных сессий</li>
+<li>Несовместимый контракт вынесите в новую версию пакета или сервиса.</li>
 </ul>
-<h3>Реализация</h3>
+<p>Учитывайте поведение старых клиентов при неизвестных полях.</p>
 <ul>
-<li>Генерируйте стабы в общий модуль</li>
-<li>Ставьте deadlines/timeouts на каждый вызов</li>
-<li>Interceptors — для логирования, auth, метрик</li>
-<li>Обрабатывайте статус-коды и богатые ошибки</li>
+<li>В контракте опишите статусы ошибок и завершение потока, не только успех.</li>
 </ul>
-<h3>Операции</h3>
+<h3>Жизненный цикл и эксплуатация</h3>
 <ul>
-<li>Между сервисами — TLS/mTLS</li>
-<li>Retries с backoff для транзиентных ошибок</li>
-<li>Балансировка через client-side LB или service mesh</li>
-<li>Мониторинг задержки и ошибок по методам</li>
+<li>Задавайте дедлайн на клиенте и передавайте остаток бюджета дальше.</li>
+<li>Долгая работа сервера должна учитывать отмену: дедлайн клиента</li>
 </ul>
+<p>сам по себе не останавливает прикладную работу.</p>
+<ul>
+<li>Повторяйте только явно безопасные операции и ограничивайте повторы.</li>
+</ul>
+<p>Ошибка транспорта не доказывает, что операция не выполнялась.</p>
+<ul>
+<li>В реальной системе используйте TLS и отдельно проверяйте аутентификацию</li>
+</ul>
+<p>и права. Открытый учебный слушатель не предназначен для публикации.</p>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install grpcio grpcio-tools protobuf
-# Go:
-go get google.golang.org/grpc google.golang.org/protobuf</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Пример использует Python, grpcio, protobuf (устанавливается пакетом</p>
+<p>инструментов) и grpcio-tools той же версии. Отдельный protoc и второй</p>
+<p>язык программирования не требуются.</p>
+<div class="codeblock"><pre class="code"><code>python -m grpc_tools.protoc --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>// proto/hello.proto
-syntax = &quot;proto3&quot;;
-package hello;
+<p>Сохраните схему как <code>greeting.proto</code>:</p>
+<div class="codeblock"><pre class="code"><code>syntax = &quot;proto3&quot;;
+package greeting.v1;
 
 service Greeter {
-  rpc SayHello (HelloRequest) returns (HelloReply);
-  rpc StreamGreetings (HelloRequest) returns (stream HelloReply);
+  rpc Greet (GreetingRequest) returns (GreetingReply);
+  rpc Stream (GreetingRequest) returns (stream GreetingReply);
 }
-
-message HelloRequest {
+message GreetingRequest {
   string name = 1;
 }
-
-message HelloReply {
-  string message = 1;
+message GreetingReply {
+  string text = 1;
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>import grpc
-import hello_pb2, hello_pb2_grpc
+<p>Сгенерируйте привязки в том же каталоге:</p>
+<div class="codeblock"><pre class="code"><code>python -m grpc_tools.protoc -I. --python_out=. --grpc_python_out=. greeting.proto</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Сохраните блок как <code>demo.py</code>. Он запускает настоящий сервер на временном</p>
+<p>локальном порту, проверяет оба вызова, закрывает канал и останавливает сервер.</p>
+<div class="codeblock"><pre class="code"><code>from concurrent.futures import ThreadPoolExecutor
 
-class Greeter(hello_pb2_grpc.GreeterServicer):
-    def SayHello(self, request, context):
-        return hello_pb2.HelloReply(message=f&quot;Hello, {request.name}&quot;)
+import grpc
+import greeting_pb2 as pb
+import greeting_pb2_grpc as rpc
 
-    def StreamGreetings(self, request, context):
-        for i in range(5):
-            yield hello_pb2.HelloReply(message=f&quot;Hello #{i}, {request.name}&quot;)
 
-server = grpc.server(grpc.ThreadPoolExecutor(max_workers=10))
-hello_pb2_grpc.add_GreeterServicer_to_server(Greeter(), server)
-server.add_insecure_port(&quot;[::]:50051&quot;)
-server.start()
-server.wait_for_termination()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Клиент с deadline и retry
-channel = grpc.insecure_channel(&quot;localhost:50051&quot;)
-stub = hello_pb2_grpc.GreeterStub(channel)
+class Greeter(rpc.GreeterServicer):
+    def Greet(self, request, context):
+        name = request.name.strip()
+        if not name:
+            context.abort(grpc.StatusCode.INVALID_ARGUMENT, &quot;name required&quot;)
+        return pb.GreetingReply(text=f&quot;Hello {name}&quot;)
 
-try:
-    reply = stub.SayHello(hello_pb2.HelloRequest(name=&quot;World&quot;), timeout=5)
-    print(reply.message)
-except grpc.RpcError as e:
-    print(&quot;status:&quot;, e.code(), e.details())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Go клиент с deadline
-conn, _ := grpc.NewClient(&quot;localhost:50051&quot;, grpc.WithTransportCredentials(insecure.NewCredentials()))
-defer conn.Close()
-c := hellopb.NewGreeterClient(conn)
+    def Stream(self, request, context):
+        reply = self.Greet(request, context)
+        for i in range(2):
+            if not context.is_active():
+                return
+            yield pb.GreetingReply(text=f&quot;{reply.text} #{i}&quot;)
 
-ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-defer cancel()
-reply, err := c.SayHello(ctx, &amp;hellopb.HelloRequest{Name: &quot;World&quot;})</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+
+def expect_status(expected, call):
+    try:
+        call()
+    except grpc.RpcError as error:
+        assert error.code() == expected, error.code()
+    else:
+        raise AssertionError(f&quot;expected {expected}&quot;)
+
+
+def main():
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        server = grpc.server(pool)
+        rpc.add_GreeterServicer_to_server(Greeter(), server)
+        port = server.add_insecure_port(&quot;127.0.0.1:0&quot;)
+        server.start()
+        try:
+            with grpc.insecure_channel(f&quot;127.0.0.1:{port}&quot;) as channel:
+                grpc.channel_ready_future(channel).result(timeout=5)
+                stub = rpc.GreeterStub(channel)
+                request = pb.GreetingRequest(name=&quot;Ada&quot;)
+                assert stub.Greet(request, timeout=2).text == &quot;Hello Ada&quot;
+                assert [r.text for r in stub.Stream(request, timeout=2)] == [
+                    &quot;Hello Ada #0&quot;, &quot;Hello Ada #1&quot;,
+                ]
+                expect_status(
+                    grpc.StatusCode.INVALID_ARGUMENT,
+                    lambda: stub.Greet(pb.GreetingRequest(), timeout=2),
+                )
+        finally:
+            server.stop(grace=0).wait(timeout=5)
+    print(&quot;unary, stream, invalid_argument: OK&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошаговый процесс</h2>
 <ol>
-<li>Определите контракт сервиса в <code>.proto</code>.</li>
-<li>Сгенерируйте стабы для каждого языка.</li>
-<li>Реализуйте сервер с бизнес-логикой.</li>
-<li>Добавьте interceptors для auth, логирования и метрик.</li>
-<li>Реализуйте клиентов с deadlines и retries.</li>
-<li>Вне dev-окружений используйте TLS/mTLS.</li>
-<li>Добавьте load balancing и circuit breakers.</li>
-<li>Мониторьте задержку и error rates по методам.</li>
+<li>Определите сообщения, тип вызова и семантику ошибок до генерации.</li>
+<li>Сгенерируйте привязки версионированным компилятором.</li>
+<li>Реализуйте и зарегистрируйте сервис на сервере.</li>
+<li>Проверьте unary-ответ, полный поток и отклонённый запрос.</li>
+<li>До деплоя проверьте доступ, отмену и наблюдаемость.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li>Стабы генерируются чисто для всех языков</li>
-<li>Unary и streaming вызовы возвращают корректные данные</li>
-<li>Deadlines дают корректные статус-коды</li>
-<li>Interceptors логируют и аутентифицируют</li>
-<li>Распространение ошибок через правильные gRPC статус-коды</li>
-</ol>
-<h2>Устранение неполадок</h2>
 <ul>
-<li>DeadlineExceeded: поднимите таймауты или проверьте задержку ниже по стеку.</li>
-<li>Unimplemented: проверьте регистрацию метода на сервере.</li>
-<li>Connection refused: проверьте адрес сервера и порты.</li>
-</ul></div>
+<li>Пример выводит <code>unary, stream, invalid_argument: OK</code>.</li>
+<li>Unary возвращает одно значение, stream возвращает два по порядку.</li>
+<li>Пустое имя возвращает <code>INVALID_ARGUMENT</code> через RPC-транспорт.</li>
+<li>Это проверка настоящего локального протокола, не TLS, переподключения,</li>
+</ul>
+<p>истечения дедлайна, совместимости разных языков или нагрузки.</p>
+<h2>Решение проблем</h2>
+<ul>
+<li>Ошибка импорта: пересоздайте оба файла привязок из каталога проекта.</li>
+<li>Истёк дедлайн: проверьте сквозной бюджет, прежде чем его увеличивать.</li>
+<li>Unimplemented: проверьте имя сервиса и регистрацию на сервере.</li>
+<li>Источники: <a href="https://grpc.io/docs/languages/python/basics/" rel="noopener">Python basics</a>,</li>
+</ul>
+<p><a href="https://grpc.io/docs/guides/deadlines/" rel="noopener">дедлайны</a>,</p>
+<p><a href="https://protobuf.dev/best-practices/dos-donts/" rel="noopener">рекомендации protobuf</a>.</p></div>
       <div class="page-nav"><a class="page-nav-link" href="graphql.html">← graphql</a><a class="page-nav-link" href="laravel.html">laravel →</a></div>
     </article>
   </div>

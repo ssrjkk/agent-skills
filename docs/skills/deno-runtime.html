@@ -62,7 +62,7 @@
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>165</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>111</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,297 +75,166 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Deno Runtime</h1>
-<blockquote>Build secure TypeScript-first applications with Deno runtime and its extensive standard library.</blockquote>
+<blockquote>Use Web API request/response types and run a local HTTP test with only scoped network permissions.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>// deno serve — modern HTTP server
-import { Hono } from &quot;jsr:@hono/hono&quot;;
-import { cors } from &quot;jsr:@hono/hono/cors&quot;;
-import { Database } from &quot;jsr:@db/sqlite&quot;;
-
-const db = new Database(&quot;app.db&quot;);
-db.run(`CREATE TABLE IF NOT EXISTS todos (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  title TEXT NOT NULL,
-  completed BOOLEAN DEFAULT FALSE
-)`);
-
-const app = new Hono();
-
-app.use(&quot;/api/*&quot;, cors());
-
-app.get(&quot;/api/todos&quot;, (c) =&gt; {
-  const todos = db.query(&quot;SELECT * FROM todos&quot;).map(([id, title, completed]) =&gt; ({
-    id, title, completed: !!completed
-  }));
-  return c.json(todos);
-});
-
-app.post(&quot;/api/todos&quot;, async (c) =&gt; {
-  const { title } = await c.req.json();
-  db.run(&quot;INSERT INTO todos (title) VALUES (?)&quot;, [title]);
-  return c.json({ success: true }, 201);
-});
-
-app.patch(&quot;/api/todos/:id&quot;, async (c) =&gt; {
-  const id = c.req.param(&quot;id&quot;);
-  const { completed } = await c.req.json();
-  db.run(&quot;UPDATE todos SET completed = ? WHERE id = ?&quot;, [completed ? 1 : 0, id]);
-  return c.json({ success: true });
-});
-
-app.delete(&quot;/api/todos/:id&quot;, (c) =&gt; {
-  db.run(&quot;DELETE FROM todos WHERE id = ?&quot;, [c.req.param(&quot;id&quot;)]);
-  return c.json({ success: true });
-});
-
-// Deno.serve is built-in (no external server needed)
-Deno.serve({ port: 3000 }, app.fetch);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Run (permissions required explicitly)
-deno run --allow-net --allow-read --allow-write --allow-env server.ts
-
-# Or just use --allow-all for development
-deno run -A server.ts
-
-# Format code
-deno fmt
-
-# Lint
-deno lint
-
-# Compile to standalone binary
-deno compile -A -o app-server server.ts</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Key Concepts</h2>
-<p>Deno is secure by default — no file/network/env access without explicit flags. Uses web standard APIs (fetch, Request, Response). Built-in formatter, linter, test runner, and compiler. Import from URLs or JSR.</p>
+<p>Install a supported Deno 2 release. This example has no third-party dependencies.</p>
+<div class="codeblock"><pre class="code"><code>deno --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Building secure applications with Principle of Least Privilege</li>
-<li>TypeScript-first projects without configuration</li>
-<li>CLI tools (deno compile creates standalone binaries)</li>
-<li>Applications wanting web standard APIs</li>
+<li>You want TypeScript tooling and standard Request/Response types without an external framework.</li>
+<li>You can write and maintain an explicit permission policy.</li>
 </ul>
+<h2>Best Practices</h2>
+<p>Run only on loopback. The handler and test use no files, subprocesses or environment access at runtime. Dependency acquisition, module loading and runtime permission checks are separate concerns. If adding dependencies, pin reviewed versions and commit the lockfile.</p>
+<h2>Dependencies</h2>
+<p>Install a supported Deno 2 release. This example has no third-party dependencies.</p>
+<h2>Examples</h2>
+<div class="codeblock"><pre class="code"><code>export function handle(request: Request): Response {
+  const path = new URL(request.url).pathname;
+  if (path !== &quot;/health&quot;) {
+    return Response.json({ error: &quot;not_found&quot; }, { status: 404 });
+  }
+  if (request.method !== &quot;GET&quot;) {
+    return Response.json({ error: &quot;method_not_allowed&quot; }, {
+      status: 405,
+      headers: { Allow: &quot;GET&quot; },
+    });
+  }
+  return Response.json({ status: &quot;ok&quot; });
+}
+
+if (import.meta.main) {
+  Deno.serve({ hostname: &quot;127.0.0.1&quot;, port: 8000 }, handle);
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>import { handle } from &quot;./app.ts&quot;;
+
+Deno.test(&quot;loopback HTTP contract&quot;, async () =&gt; {
+  const server = Deno.serve({
+    hostname: &quot;127.0.0.1&quot;,
+    port: 0,
+    onListen() {},
+  }, handle);
+  try {
+    const origin = `http://127.0.0.1:${server.addr.port}`;
+    const response = await fetch(origin + &quot;/health&quot;);
+    if (response.status !== 200 || (await response.json()).status !== &quot;ok&quot;) {
+      throw new Error(&quot;expected healthy JSON&quot;);
+    }
+    const malformed = await fetch(origin + &quot;/health&quot;, { method: &quot;POST&quot; });
+    if (malformed.status !== 405 || malformed.headers.get(&quot;allow&quot;) !== &quot;GET&quot;) {
+      throw new Error(&quot;wrong method was not rejected&quot;);
+    }
+    await malformed.body?.cancel();
+    const missing = await fetch(origin + &quot;/missing&quot;);
+    if (missing.status !== 404) throw new Error(&quot;expected not found&quot;);
+    await missing.body?.cancel();
+  } finally {
+    await server.shutdown();
+  }
+});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>deno check app.ts app_test.ts
+deno test --no-prompt --allow-net=127.0.0.1 app_test.ts
+# Optional manual check, in two terminals:
+deno run --no-prompt --allow-net=127.0.0.1:8000 app.ts
+curl -fsS http://127.0.0.1:8000/health</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Scaffold the project: <code>deno init</code> creates a standard layout with tests and config.</li>
-<li>Pick an HTTP framework: use built-in <code>Deno.serve</code> for simplicity or <code>Hono</code> from JSR for routing + middleware.</li>
-<li>Add persistence: embed SQLite via <code>jsr:@db/sqlite</code> (columns map directly to TypeScript types).</li>
-<li>Run with explicit permissions: <code>deno run --allow-net --allow-read --allow-write --allow-env server.ts</code>.</li>
-<li>Iterate with watcher: <code>deno run --watch server.ts</code>, then format/lint with <code>deno fmt</code> / <code>deno lint</code>.</li>
-<li>Ship: <code>deno compile -A -o app-server server.ts</code> produces a standalone binary.</li>
+<li>Save the handler as app.ts and the test as app_test.ts.</li>
+<li>Check the files and run the tests with scoped permissions.</li>
+<li>Start the development server only when needed; stop it with Ctrl+C.</li>
 </ol>
-<h2>Best Practices</h2>
+<h2>Validation</h2>
 <ul>
-<li>Run with the minimal permission flags the app actually needs (<code>--allow-net</code> only if no file access).</li>
-<li>Prefer web-standard APIs (<code>fetch</code>, <code>Request</code>, <code>Response</code>) over Node-specific globals for portability.</li>
-<li>Use JSR packages with explicit versions pinned in <code>deno.json</code> for reproducibility.</li>
-<li>Keep handlers thin: parse, validate, and delegate to a service layer.</li>
-<li>Use <code>Deno.serve</code> for zero-dependency servers; add Hono only when you need routing/middleware.</li>
-<li>Validate request bodies before writing to the database to avoid bad rows.</li>
-<li>Format and lint in CI (<code>deno fmt --check</code>, <code>deno lint</code>).</li>
-<li>Use <code>deno task</code> to define and document common commands.</li>
+<li>The real HTTP test returns 200 for GET /health, 405 with Allow for POST, and 404 for an unknown route.</li>
+<li>The test cleans up its listener. This is not a deployment, authentication or sandbox security audit.</li>
 </ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Permission errors: add the exact <code>--allow-*</code> flags your code needs.</li>
-<li>Port in use: change the port or stop the conflicting process.</li>
-<li>Missing module: pin versions in <code>deno.json</code> imports and re-run <code>deno install</code>.</li>
-<li>SQLite locked: use a single connection or wrap writes in a transaction.</li>
+<li>If a permission is denied, identify the exact resource and scope; do not use --allow-all to make the example work.</li>
+<li>The smoke test chooses an ephemeral port; if port 8000 is busy, use the test or change the manual server port.</li>
+<li><a href="https://docs.deno.com/runtime/fundamentals/security/" rel="noopener">Deno permissions</a> and <a href="https://docs.deno.com/api/deno/~/Deno.serve" rel="noopener">Deno.serve</a>.</li>
 </ul>
-<h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>// Full CRUD API: server, routing, SQLite, and graceful error handling
-import { Hono } from &quot;jsr:@hono/hono&quot;;
-import { cors } from &quot;jsr:@hono/hono/cors&quot;;
-import { Database } from &quot;jsr:@db/sqlite&quot;;
-
-const db = new Database(&quot;app.db&quot;);
-db.exec(`CREATE TABLE IF NOT EXISTS todos (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  title TEXT NOT NULL,
-  completed BOOLEAN DEFAULT FALSE
-)`);
-
-const app = new Hono();
-
-app.use(&quot;/api/*&quot;, cors());
-
-app.get(&quot;/health&quot;, (c) =&gt; c.json({ status: &quot;ok&quot; }));
-
-app.post(&quot;/api/todos&quot;, async (c) =&gt; {
-  const { title } = await c.req.json&lt;{ title: string }&gt;();
-  if (!title) return c.json({ error: &quot;title required&quot; }, 400);
-  const info = db.query(&quot;INSERT INTO todos (title) VALUES (?) RETURNING id, title, completed&quot;, [title]);
-  return c.json(info[0], 201);
-});
-
-app.patch(&quot;/api/todos/:id&quot;, async (c) =&gt; {
-  const id = Number(c.req.param(&quot;id&quot;));
-  const { completed } = await c.req.json&lt;{ completed: boolean }&gt;();
-  db.run(&quot;UPDATE todos SET completed = ? WHERE id = ?&quot;, [completed ? 1 : 0, id]);
-  return c.json({ updated: true });
-});
-
-app.delete(&quot;/api/todos/:id&quot;, (c) =&gt; {
-  db.run(&quot;DELETE FROM todos WHERE id = ?&quot;, [Number(c.req.param(&quot;id&quot;))]);
-  return c.json({ deleted: true });
-});
-
-Deno.serve({ port: 3000 }, app.fetch);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Verify: start, hit endpoints, review SQLite rows
-deno run --allow-net --allow-read --allow-write --allow-env server.ts
-curl http://localhost:3000/api/todos
-curl -X POST http://localhost:3000/api/todos -H &quot;content-type: application/json&quot; -d &#x27;{&quot;title&quot;:&quot;demo&quot;}&#x27;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Validation</h2>
-<ol>
-<li><code>deno run</code> works with explicit permission flags</li>
-<li>Deno standard library functions work correctly</li>
-<li><code>deno compile</code> produces a working standalone binary</li>
-<li>HTTP server responds correctly with proper permissions</li>
-</ol>
       </div>
       <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Deno Runtime</h1>
-<blockquote>Создавайте безопасные TypeScript-first приложения на Deno и его стандартной библиотеке.</blockquote>
+<blockquote>Используйте типы Request/Response и тестируйте локальный HTTP с сетевым разрешением только для loopback.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>// Deno.serve — современный HTTP-сервер без внешних зависимостей
-import { Hono } from &quot;jsr:@hono/hono&quot;;
-import { cors } from &quot;jsr:@hono/hono/cors&quot;;
-import { Database } from &quot;jsr:@db/sqlite&quot;;
-
-const db = new Database(&quot;app.db&quot;);
-db.run(`CREATE TABLE IF NOT EXISTS todos (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  title TEXT NOT NULL,
-  completed BOOLEAN DEFAULT FALSE
-)`);
-
-const app = new Hono();
-
-app.use(&quot;/api/*&quot;, cors());
-
-app.get(&quot;/api/todos&quot;, (c) =&gt; {
-  const todos = db.query(&quot;SELECT * FROM todos&quot;).map(([id, title, completed]) =&gt; ({
-    id, title, completed: !!completed
-  }));
-  return c.json(todos);
-});
-
-app.post(&quot;/api/todos&quot;, async (c) =&gt; {
-  const { title } = await c.req.json();
-  db.run(&quot;INSERT INTO todos (title) VALUES (?)&quot;, [title]);
-  return c.json({ success: true }, 201);
-});
-
-app.patch(&quot;/api/todos/:id&quot;, async (c) =&gt; {
-  const id = c.req.param(&quot;id&quot;);
-  const { completed } = await c.req.json();
-  db.run(&quot;UPDATE todos SET completed = ? WHERE id = ?&quot;, [completed ? 1 : 0, id]);
-  return c.json({ success: true });
-});
-
-app.delete(&quot;/api/todos/:id&quot;, (c) =&gt; {
-  db.run(&quot;DELETE FROM todos WHERE id = ?&quot;, [c.req.param(&quot;id&quot;)]);
-  return c.json({ success: true });
-});
-
-// Deno.serve встроен — внешний сервер не нужен
-Deno.serve({ port: 3000 }, app.fetch);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Запуск (разрешения задаются явно)
-deno run --allow-net --allow-read --allow-write --allow-env server.ts
-
-# Или просто --allow-all для разработки
-deno run -A server.ts
-
-# Форматирование
-deno fmt
-
-# Линтинг
-deno lint
-
-# Компиляция в автономный бинарник
-deno compile -A -o app-server server.ts</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Ключевые концепции</h2>
-<p>Deno безопасен по умолчанию — нет доступа к файлам/сети/окружению без явных флагов. Использует web-standard API (fetch, Request, Response). Встроенные форматтер, линтер, раннер тестов и компилятор. Импорт из URL или JSR.</p>
+<p>Установите поддерживаемый Deno 2. Сторонние зависимости не нужны.</p>
+<div class="codeblock"><pre class="code"><code>deno --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Безопасные приложения с принципом наименьших привилегий</li>
-<li>TypeScript-first проекты без конфигурации</li>
-<li>CLI-инструменты (deno compile создаёт автономные бинарники)</li>
-<li>Приложения, использующие web-standard API</li>
+<li>Нужны TypeScript и стандартный Web API без отдельного фреймворка.</li>
+<li>Проект может поддерживать явную политику разрешений.</li>
 </ul>
-<h2>Пошаговое руководство</h2>
-<ol>
-<li>Скаффолд проекта: <code>deno init</code> создаёт стандартную структуру с тестами и конфигом.</li>
-<li>Выберите HTTP-фреймворк: встроенный <code>Deno.serve</code> для простоты или <code>Hono</code> из JSR для роутинга и middleware.</li>
-<li>Добавьте хранение: встроенный SQLite через <code>jsr:@db/sqlite</code> (колонки напрямую мапятся на TypeScript-типы).</li>
-<li>Запустите с явными правами: <code>deno run --allow-net --allow-read --allow-write --allow-env server.ts</code>.</li>
-<li>Итерируйте с watcher: <code>deno run --watch server.ts</code>, затем форматируйте и линтите через <code>deno fmt</code> / <code>deno lint</code>.</li>
-<li>Отдайте в продакшен: <code>deno compile -A -o app-server server.ts</code> собирает автономный бинарник.</li>
-</ol>
 <h2>Лучшие практики</h2>
-<ul>
-<li>Запускайте с минимальными флагами прав, которые реально нужны (<code>--allow-net</code>, если нет доступа к файлам).</li>
-<li>Предпочитайте web-standard API (<code>fetch</code>, <code>Request</code>, <code>Response</code>) для переносимости.</li>
-<li>JSR-пакеты с явными версиями в <code>deno.json</code> для воспроизводимости.</li>
-<li>Держите обработчики тонкими: парсите, валидируйте и делегируйте в сервисный слой.</li>
-<li>Используйте <code>Deno.serve</code> для серверов без зависимостей; Hono — только при нужде в роутинге/middleware.</li>
-<li>Валидируйте тела запросов до записи в БД.</li>
-<li>Форматируйте и линтите в CI (<code>deno fmt --check</code>, <code>deno lint</code>).</li>
-<li><code>deno task</code> для определения и документирования общих команд.</li>
-</ul>
-<h2>Устранение неполадок</h2>
-<ul>
-<li>Ошибки прав: добавьте точные флаги <code>--allow-*</code> для вашего кода.</li>
-<li>Порт занят: смените порт или остановите конфликтующий процесс.</li>
-<li>Нет модуля: зафиксируйте версии в <code>deno.json</code> и перезапустите <code>deno install</code>.</li>
-<li>SQLite заблокирован: используйте одно соединение или оборачивайте записи в транзакции.</li>
-</ul>
+<p>Сервер слушает только loopback. При выполнении не нужны разрешения на файлы, подпроцессы и окружение. Загрузка зависимостей и разрешения процесса — разные вопросы. При подключении пакетов фиксируйте проверенные версии и lockfile.</p>
+<h2>Зависимости</h2>
+<p>Установите поддерживаемый Deno 2. Сторонние зависимости не нужны.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>// Полный CRUD API: сервер, роутинг, SQLite и обработка ошибок
-import { Hono } from &quot;jsr:@hono/hono&quot;;
-import { cors } from &quot;jsr:@hono/hono/cors&quot;;
-import { Database } from &quot;jsr:@db/sqlite&quot;;
+<div class="codeblock"><pre class="code"><code>export function handle(request: Request): Response {
+  const path = new URL(request.url).pathname;
+  if (path !== &quot;/health&quot;) {
+    return Response.json({ error: &quot;not_found&quot; }, { status: 404 });
+  }
+  if (request.method !== &quot;GET&quot;) {
+    return Response.json({ error: &quot;method_not_allowed&quot; }, {
+      status: 405,
+      headers: { Allow: &quot;GET&quot; },
+    });
+  }
+  return Response.json({ status: &quot;ok&quot; });
+}
 
-const db = new Database(&quot;app.db&quot;);
-db.exec(`CREATE TABLE IF NOT EXISTS todos (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  title TEXT NOT NULL,
-  completed BOOLEAN DEFAULT FALSE
-)`);
+if (import.meta.main) {
+  Deno.serve({ hostname: &quot;127.0.0.1&quot;, port: 8000 }, handle);
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>import { handle } from &quot;./app.ts&quot;;
 
-const app = new Hono();
-app.use(&quot;/api/*&quot;, cors());
-
-app.get(&quot;/health&quot;, (c) =&gt; c.json({ status: &quot;ok&quot; }));
-
-app.post(&quot;/api/todos&quot;, async (c) =&gt; {
-  const { title } = await c.req.json&lt;{ title: string }&gt;();
-  if (!title) return c.json({ error: &quot;title required&quot; }, 400);
-  const info = db.query(&quot;INSERT INTO todos (title) VALUES (?) RETURNING id, title, completed&quot;, [title]);
-  return c.json(info[0], 201);
-});
-
-app.patch(&quot;/api/todos/:id&quot;, async (c) =&gt; {
-  const id = Number(c.req.param(&quot;id&quot;));
-  const { completed } = await c.req.json&lt;{ completed: boolean }&gt;();
-  db.run(&quot;UPDATE todos SET completed = ? WHERE id = ?&quot;, [completed ? 1 : 0, id]);
-  return c.json({ updated: true });
-});
-
-app.delete(&quot;/api/todos/:id&quot;, (c) =&gt; {
-  db.run(&quot;DELETE FROM todos WHERE id = ?&quot;, [Number(c.req.param(&quot;id&quot;))]);
-  return c.json({ deleted: true });
-});
-
-Deno.serve({ port: 3000 }, app.fetch);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Проверка: запуск, запросы к API, контроль строк в SQLite
-deno run --allow-net --allow-read --allow-write --allow-env server.ts
-curl http://localhost:3000/api/todos
-curl -X POST http://localhost:3000/api/todos -H &quot;content-type: application/json&quot; -d &#x27;{&quot;title&quot;:&quot;demo&quot;}&#x27;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Валидация</h2>
+Deno.test(&quot;loopback HTTP contract&quot;, async () =&gt; {
+  const server = Deno.serve({
+    hostname: &quot;127.0.0.1&quot;,
+    port: 0,
+    onListen() {},
+  }, handle);
+  try {
+    const origin = `http://127.0.0.1:${server.addr.port}`;
+    const response = await fetch(origin + &quot;/health&quot;);
+    if (response.status !== 200 || (await response.json()).status !== &quot;ok&quot;) {
+      throw new Error(&quot;expected healthy JSON&quot;);
+    }
+    const malformed = await fetch(origin + &quot;/health&quot;, { method: &quot;POST&quot; });
+    if (malformed.status !== 405 || malformed.headers.get(&quot;allow&quot;) !== &quot;GET&quot;) {
+      throw new Error(&quot;wrong method was not rejected&quot;);
+    }
+    await malformed.body?.cancel();
+    const missing = await fetch(origin + &quot;/missing&quot;);
+    if (missing.status !== 404) throw new Error(&quot;expected not found&quot;);
+    await missing.body?.cancel();
+  } finally {
+    await server.shutdown();
+  }
+});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>deno check app.ts app_test.ts
+deno test --no-prompt --allow-net=127.0.0.1 app_test.ts
+# Optional manual check, in two terminals:
+deno run --no-prompt --allow-net=127.0.0.1:8000 app.ts
+curl -fsS http://127.0.0.1:8000/health</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошаговый процесс</h2>
 <ol>
-<li><code>deno run</code> работает с явными флагами разрешений</li>
-<li>Функции стандартной библиотеки Deno работают корректно</li>
-<li><code>deno compile</code> собирает работающий автономный бинарник</li>
-<li>HTTP-сервер корректно отвечает с нужными правами</li>
-</ol></div>
+<li>Сохраните обработчик в app.ts, а тест в app_test.ts.</li>
+<li>Проверьте файлы и выполните тесты с ограниченным разрешением.</li>
+<li>При необходимости запустите сервер, для остановки нажмите Ctrl+C.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li>Реальный HTTP-тест проверяет 200 для GET /health, 405 с Allow для POST и 404 для неизвестного пути.</li>
+<li>Тест закрывает слушатель. Деплой, аутентификация и безопасность песочницы в пример не входят.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>При отказе определите конкретный ресурс и выдайте узкое разрешение вместо --allow-all.</li>
+<li>В тесте порт назначается автоматически; если 8000 занят, используйте тест либо измените порт запуска.</li>
+<li><a href="https://docs.deno.com/runtime/fundamentals/security/" rel="noopener">Разрешения Deno</a> и <a href="https://docs.deno.com/api/deno/~/Deno.serve" rel="noopener">Deno.serve</a>.</li>
+</ul></div>
       <div class="page-nav"><span></span><a class="page-nav-link" href="django.html">django →</a></div>
     </article>
   </div>

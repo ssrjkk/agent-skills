@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>laravel — Agent Skills Library</title>
-  <meta name="description" content="Build PHP web applications with Laravel: routing, Eloquent ORM, Blade, migrations, validation, and deployment. Use for PHP backends.">
+  <meta name="description" content="Build Laravel web backends with explicit JSON routes, validation, and HTTP contract checks. Use for PHP services.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/laravel.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="laravel — Agent Skills Library">
-  <meta property="og:description" content="Build PHP web applications with Laravel: routing, Eloquent ORM, Blade, migrations, validation, and deployment. Use for PHP backends.">
+  <meta property="og:description" content="Build Laravel web backends with explicit JSON routes, validation, and HTTP contract checks. Use for PHP services.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/laravel.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="laravel — Agent Skills Library">
-  <meta name="twitter:description" content="Build PHP web applications with Laravel: routing, Eloquent ORM, Blade, migrations, validation, and deployment. Use for PHP backends.">
+  <meta name="twitter:description" content="Build Laravel web backends with explicit JSON routes, validation, and HTTP contract checks. Use for PHP services.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">laravel</span><span class="tag">php</span><span class="tag">eloquent</span><span class="tag">blade</span><span class="tag">migrations</span><span class="tag">artisan</span><span class="tag">backend</span>
         </div>
         <h1 class="skill-page-title">laravel</h1>
-        <p class="skill-page-desc">Build PHP web applications with Laravel: routing, Eloquent ORM, Blade, migrations, validation, and deployment. Use for PHP backends.</p>
+        <p class="skill-page-desc">Build Laravel web backends with explicit JSON routes, validation, and HTTP contract checks. Use for PHP services.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>130</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>93</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,226 +75,130 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Laravel</h1>
-<blockquote>Building robust PHP web applications with Laravel.</blockquote>
+<blockquote>Build a small HTTP service and replay its contract locally.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>composer create-project laravel/laravel my-app
-cd my-app &amp;&amp; php artisan serve
-# http://localhost:8000</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The POSIX-shell setup skips scaffold hooks; it explicitly configures the local app key. The run command uses in-memory sessions and cache. This GET-only lab does not migrate or query a database.</p>
+<div class="codeblock"><pre class="code"><code>php --version                      # PHP 8.3+ for Laravel 13
+composer create-project laravel/laravel StockLab &quot;^13.0&quot; --no-scripts
+cd StockLab
+cp .env.example .env
+php artisan package:discover
+php artisan key:generate</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>PHP monoliths with clean MVC structure</li>
-<li>CRUD apps needing rapid development</li>
-<li>Teams wanting batteries-included tooling</li>
-<li>Projects with Blade templates or JSON APIs</li>
+<li>Start with a working example of server-side routing.</li>
+<li>Check JSON shape and HTTP statuses together as a contract.</li>
+<li>Verify the basic request path before adding external storage or authentication.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Structure</h3>
 <ul>
-<li>Follow the app structure: controllers, models, services</li>
-<li>Keep controllers thin; business logic in services/actions</li>
-<li>Use route-model binding for resourceful routes</li>
-<li>Organize by feature when it grows</li>
-</ul>
-<h3>Eloquent &amp; Migrations</h3>
-<ul>
-<li>Define migrations for every schema change</li>
-<li>Use Eloquent relationships and eager loading</li>
-<li>Add indexes; avoid N+1 queries</li>
-<li>Use form requests for validation</li>
-</ul>
-<h3>Validation &amp; Errors</h3>
-<ul>
-<li>Validate with Form Requests</li>
-<li>Return consistent JSON error shapes for APIs</li>
-<li>Handle exceptions centrally</li>
-<li>Use proper HTTP status codes</li>
-</ul>
-<h3>Security &amp; Performance</h3>
-<ul>
-<li>Use Blade escaping to prevent XSS</li>
-<li>Mass assignment: whitelist fillable fields</li>
-<li>Cache hot queries and views</li>
-<li>Queue heavy jobs</li>
+<li>The example uses the default web routes to avoid enabling extra routes. Real APIs need an explicit choice of routing group, authentication, and authorization; keep framework protections in place.</li>
+<li>Validate data before filling an Eloquent model. A fillable allowlist complements validation and doesn&#x27;t authorize an operation.</li>
+<li>Add relationships, tested migrations, eager loading, and queues only where the feature needs them.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>composer create-project laravel/laravel my-app
-php artisan serve</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use current patches of the selected stable release line. Keep dependency installation and compilation separate from the HTTP contract check.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>// routes/web.php
-Route::get(&#x27;/users/{user}&#x27;, [UserController::class, &#x27;show&#x27;]);
+<p>Add or replace these files <strong>in the new disposable project</strong>. Then start the service in the first terminal.</p>
+<p><code>routes/web.php</code></p>
+<div class="codeblock"><pre class="code"><code>&lt;?php
 
-// app/Http/Controllers/UserController.php
-class UserController extends Controller
-{
-    public function show(User $user)
-    {
-        return view(&#x27;users.show&#x27;, [&#x27;user&#x27; =&gt; $user]);
+use Illuminate\Support\Facades\Route;
+
+Route::get(&#x27;/health&#x27;, fn () =&gt; response()-&gt;json([&#x27;status&#x27; =&gt; &#x27;ok&#x27;]));
+
+Route::get(&#x27;/api/stock/{sku}&#x27;, function (string $sku) {
+    if (strlen($sku) &gt; 20) {
+        return response()-&gt;json([&#x27;error&#x27; =&gt; &#x27;invalid_sku&#x27;], 400);
     }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Migration
-Schema::create(&#x27;users&#x27;, function (Blueprint $table) {
-    $table-&gt;id();
-    $table-&gt;string(&#x27;email&#x27;)-&gt;unique();
-    $table-&gt;timestamp(&#x27;created_at&#x27;)-&gt;nullable();
+
+    return $sku === &#x27;demo&#x27;
+        ? response()-&gt;json([&#x27;sku&#x27; =&gt; $sku, &#x27;available&#x27; =&gt; 3])
+        : response()-&gt;json([&#x27;error&#x27; =&gt; &#x27;not_found&#x27;], 404);
 });</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Model with relationship and fillable
-class User extends Authenticatable
-{
-    protected $fillable = [&#x27;name&#x27;, &#x27;email&#x27;];
-    protected $hidden = [&#x27;password&#x27;];
-
-    public function posts()
-    {
-        return $this-&gt;hasMany(Post::class);
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Form request validation
-class StoreUserRequest extends FormRequest
-{
-    public function rules()
-    {
-        return [
-            &#x27;name&#x27; =&gt; &#x27;required|string|max:255&#x27;,
-            &#x27;email&#x27; =&gt; &#x27;required|email|unique:users&#x27;,
-        ];
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>SESSION_DRIVER=array CACHE_STORE=array APP_DEBUG=false   php artisan serve --host=127.0.0.1 --port=5081 --no-reload --tries=1</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Scaffold with <code>composer create-project</code>.</li>
-<li>Configure DB and set up the environment.</li>
-<li>Create migrations and Eloquent models.</li>
-<li>Build routes and controllers.</li>
-<li>Add Form Requests for validation.</li>
-<li>Write Blade templates or JSON API responses.</li>
-<li>Add auth, caching, and queues.</li>
-<li>Test with Pest/PHPUnit and deploy.</li>
+<li>Create an isolated practice project.</li>
+<li>Define the route, success response, input boundary, and error statuses.</li>
+<li>Add only the dependencies the example needs.</li>
+<li>Start the service on loopback. Compare response bodies and status codes.</li>
+<li>Stop the server with Ctrl+C. Validate access, state, resources, and deployment separately for a real service.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li><code>php artisan test</code> passes</li>
-<li>Migrations apply cleanly</li>
-<li>Validation rejects bad input</li>
-<li>No obvious N+1 in key routes</li>
-<li>App runs in production mode</li>
-</ol>
+<p>Use a second terminal while the app is running. The first two requests should print 200 and JSON; the next two should print 400 and 404 respectively.</p>
+<div class="codeblock"><pre class="code"><code>curl -sS -w &#x27;\n%{http_code}\n&#x27; http://127.0.0.1:5081/health
+curl -sS -w &#x27;\n%{http_code}\n&#x27; http://127.0.0.1:5081/api/stock/demo
+curl -sS -w &#x27;\n%{http_code}\n&#x27; http://127.0.0.1:5081/api/stock/abcdefghijklmnopqrstuvwxyz
+curl -sS -w &#x27;\n%{http_code}\n&#x27; http://127.0.0.1:5081/api/stock/missing</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>This is a local HTTP contract check only. It doesn&#x27;t test database migrations, authentication or production deployment.</p>
 <h2>Troubleshooting</h2>
-<ul>
-<li>N+1: use <code>with()</code> eager loading.</li>
-<li>Mass assignment: set <code>$fillable</code> correctly.</li>
-<li>Slow responses: cache queries and views, queue jobs.</li>
-</ul>
+<p>If startup requests a database, check that session and cache options are set as shown and configuration is not cached in the fresh lab. Never commit .env or use the development server in production.</p>
+<p>Use Laravel feature tests for route, JSON, session and authorization behavior. Assert query budgets on data paths when needed; this lab makes no claims about Eloquent performance.</p>
+<p><a href="https://laravel.com/docs/13.x/releases" rel="noopener">Laravel 13 release notes</a> · <a href="https://laravel.com/docs/13.x/routing" rel="noopener">Routing</a> · <a href="https://laravel.com/docs/13.x/http-tests" rel="noopener">HTTP tests</a></p>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Laravel (Ларавел)</h1>
-<blockquote>Создание надёжных PHP-веб-приложений на Laravel.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Laravel</h1>
+<blockquote>Соберите небольшой HTTP-сервис и проверьте его контракт локально.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>composer create-project laravel/laravel my-app
-cd my-app &amp;&amp; php artisan serve
-# http://localhost:8000</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Команды для POSIX пропускают хуки шаблона и отдельно создают ключ приложения. При запуске сессии и кеш используют память. Учебный пример только читает и не требует миграций и БД.</p>
+<div class="codeblock"><pre class="code"><code>php --version                      # PHP 8.3+ for Laravel 13
+composer create-project laravel/laravel StockLab &quot;^13.0&quot; --no-scripts
+cd StockLab
+cp .env.example .env
+php artisan package:discover
+php artisan key:generate</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>PHP-монолиты с чистой MVC-структурой</li>
-<li>CRUD-приложения с быстрой разработкой</li>
-<li>Команды, которым нужен полный тулинг</li>
-<li>Проекты с Blade-шаблонами или JSON API</li>
+<li>Нужен работающий пример серверной маршрутизации.</li>
+<li>Нужно проверять форму JSON и HTTP-коды как единый контракт.</li>
+<li>Прежде чем подключать внешнее хранилище или аутентификацию, нужно проверить базовый путь запроса.</li>
 </ul>
 <h2>Лучшие практики</h2>
-<h3>Структура</h3>
 <ul>
-<li>Следуйте структуре приложения: controllers, models, services</li>
-<li>Контроллеры тонкие; логика — в сервисах/actions</li>
-<li>Route-model binding для resourceful маршрутов</li>
-<li>По фичам, когда проект растёт</li>
-</ul>
-<h3>Eloquent и миграции</h3>
-<ul>
-<li>Миграции на каждое изменение схемы</li>
-<li>Eloquent relationships и eager loading</li>
-<li>Индексы; избегайте N+1</li>
-<li>Валидация через Form Requests</li>
-</ul>
-<h3>Валидация и ошибки</h3>
-<ul>
-<li>Валидируйте через Form Requests</li>
-<li>Консистентные JSON-ошибки для API</li>
-<li>Централизованная обработка исключений</li>
-<li>Корректные HTTP статус-коды</li>
-</ul>
-<h3>Безопасность и производительность</h3>
-<ul>
-<li>Blade escaping против XSS</li>
-<li>Mass assignment: whitelist fillable</li>
-<li>Кэш горячих запросов и вьюх</li>
-<li>Тяжёлые задачи — в очередь</li>
+<li>Пример использует стандартный файл веб-маршрутов. Для настоящего API явно задайте группу маршрутов, аутентификацию и права; не отключайте защиты фреймворка.</li>
+<li>Валидируйте данные перед заполнением модели Eloquent. Список fillable дополняет валидацию и не выдаёт право на операцию.</li>
+<li>Добавляйте связи, проверенные миграции, предварительную загрузку и очереди, когда этого требует функция.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>composer create-project laravel/laravel my-app
-php artisan serve</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Используйте актуальные исправления выбранной стабильной ветки. Установку зависимостей и компиляцию отделяйте от проверки HTTP-контракта.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>// routes/web.php
-Route::get(&#x27;/users/{user}&#x27;, [UserController::class, &#x27;show&#x27;]);
+<p>Создайте или замените перечисленные файлы <strong>в новом учебном проекте</strong>. Затем запустите сервис в первом терминале.</p>
+<p><code>routes/web.php</code></p>
+<div class="codeblock"><pre class="code"><code>&lt;?php
 
-// app/Http/Controllers/UserController.php
-class UserController extends Controller
-{
-    public function show(User $user)
-    {
-        return view(&#x27;users.show&#x27;, [&#x27;user&#x27; =&gt; $user]);
+use Illuminate\Support\Facades\Route;
+
+Route::get(&#x27;/health&#x27;, fn () =&gt; response()-&gt;json([&#x27;status&#x27; =&gt; &#x27;ok&#x27;]));
+
+Route::get(&#x27;/api/stock/{sku}&#x27;, function (string $sku) {
+    if (strlen($sku) &gt; 20) {
+        return response()-&gt;json([&#x27;error&#x27; =&gt; &#x27;invalid_sku&#x27;], 400);
     }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Миграция
-Schema::create(&#x27;users&#x27;, function (Blueprint $table) {
-    $table-&gt;id();
-    $table-&gt;string(&#x27;email&#x27;)-&gt;unique();
-    $table-&gt;timestamp(&#x27;created_at&#x27;)-&gt;nullable();
+
+    return $sku === &#x27;demo&#x27;
+        ? response()-&gt;json([&#x27;sku&#x27; =&gt; $sku, &#x27;available&#x27; =&gt; 3])
+        : response()-&gt;json([&#x27;error&#x27; =&gt; &#x27;not_found&#x27;], 404);
 });</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Модель со связью и fillable
-class User extends Authenticatable
-{
-    protected $fillable = [&#x27;name&#x27;, &#x27;email&#x27;];
-    protected $hidden = [&#x27;password&#x27;];
-
-    public function posts()
-    {
-        return $this-&gt;hasMany(Post::class);
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Валидация через Form Request
-class StoreUserRequest extends FormRequest
-{
-    public function rules()
-    {
-        return [
-            &#x27;name&#x27; =&gt; &#x27;required|string|max:255&#x27;,
-            &#x27;email&#x27; =&gt; &#x27;required|email|unique:users&#x27;,
-        ];
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+<div class="codeblock"><pre class="code"><code>SESSION_DRIVER=array CACHE_STORE=array APP_DEBUG=false   php artisan serve --host=127.0.0.1 --port=5081 --no-reload --tries=1</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошаговый процесс</h2>
 <ol>
-<li>Скаффолд через <code>composer create-project</code>.</li>
-<li>Настройте БД и окружение.</li>
-<li>Создайте миграции и Eloquent-модели.</li>
-<li>Соберите маршруты и контроллеры.</li>
-<li>Добавьте Form Requests для валидации.</li>
-<li>Напишите Blade-шаблоны или JSON API.</li>
-<li>Добавьте auth, кэш и очереди.</li>
-<li>Тестируйте Pest/PHPUnit и деплойте.</li>
+<li>Создайте отдельный учебный проект.</li>
+<li>Определите маршруты, успешный ответ, границу ввода и статусы ошибок.</li>
+<li>Добавьте только необходимые зависимости.</li>
+<li>Запустите сервис на loopback. Сверьте тело и статус ответа.</li>
+<li>Остановите сервер командой Ctrl+C. Для реального сервиса отдельно проверяйте права, состояние, ресурсы и развёртывание.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li><code>php artisan test</code> проходит</li>
-<li>Миграции применяются чисто</li>
-<li>Валидация отклоняет плохой ввод</li>
-<li>Нет явных N+1 в ключевых маршрутах</li>
-<li>Приложение работает в production-режиме</li>
-</ol>
+<p>Пока приложение работает, откройте второй терминал. Первые два запроса должны вернуть код 200 и JSON, следующие два — 400 и 404 соответственно.</p>
+<div class="codeblock"><pre class="code"><code>curl -sS -w &#x27;\n%{http_code}\n&#x27; http://127.0.0.1:5081/health
+curl -sS -w &#x27;\n%{http_code}\n&#x27; http://127.0.0.1:5081/api/stock/demo
+curl -sS -w &#x27;\n%{http_code}\n&#x27; http://127.0.0.1:5081/api/stock/abcdefghijklmnopqrstuvwxyz
+curl -sS -w &#x27;\n%{http_code}\n&#x27; http://127.0.0.1:5081/api/stock/missing</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Это проверка локального HTTP-контракта. Она не проверяет миграции, аутентификацию или продакшен-деплой.</p>
 <h2>Устранение неполадок</h2>
-<ul>
-<li>N+1: используйте <code>with()</code> eager loading.</li>
-<li>Mass assignment: корректно задавайте <code>$fillable</code>.</li>
-<li>Медленные ответы: кэшируйте запросы и вьюхи, ставьте задачи в очередь.</li>
-</ul></div>
+<p>Если запрашивается подключение к БД, сверьте настройки сессий и кеша и убедитесь, что конфигурация нового проекта не закеширована. Не коммитьте .env и не используйте сервер разработки в продакшене.</p>
+<p>Для маршрутов, JSON, сессий и доступа используйте feature-тесты Laravel. При необходимости проверяйте число SQL-запросов отдельно: пример не измеряет производительность Eloquent.</p>
+<p><a href="https://laravel.com/docs/13.x/releases" rel="noopener">Laravel 13 release notes</a> · <a href="https://laravel.com/docs/13.x/routing" rel="noopener">Routing</a> · <a href="https://laravel.com/docs/13.x/http-tests" rel="noopener">HTTP tests</a></p></div>
       <div class="page-nav"><a class="page-nav-link" href="grpc.html">← grpc</a><a class="page-nav-link" href="nestjs.html">nestjs →</a></div>
     </article>
   </div>

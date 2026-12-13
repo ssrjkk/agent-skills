@@ -10,155 +10,101 @@ updated: 2026-09-29
 ---
 # Deno Runtime
 
-> Build secure TypeScript-first applications with Deno runtime and its extensive standard library.
+> Use Web API request/response types and run a local HTTP test with only scoped network permissions.
 
 ## Quick Start
-```typescript
-// deno serve — modern HTTP server
-import { Hono } from "jsr:@hono/hono";
-import { cors } from "jsr:@hono/hono/cors";
-import { Database } from "jsr:@db/sqlite";
 
-const db = new Database("app.db");
-db.run(`CREATE TABLE IF NOT EXISTS todos (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  title TEXT NOT NULL,
-  completed BOOLEAN DEFAULT FALSE
-)`);
-
-const app = new Hono();
-
-app.use("/api/*", cors());
-
-app.get("/api/todos", (c) => {
-  const todos = db.query("SELECT * FROM todos").map(([id, title, completed]) => ({
-    id, title, completed: !!completed
-  }));
-  return c.json(todos);
-});
-
-app.post("/api/todos", async (c) => {
-  const { title } = await c.req.json();
-  db.run("INSERT INTO todos (title) VALUES (?)", [title]);
-  return c.json({ success: true }, 201);
-});
-
-app.patch("/api/todos/:id", async (c) => {
-  const id = c.req.param("id");
-  const { completed } = await c.req.json();
-  db.run("UPDATE todos SET completed = ? WHERE id = ?", [completed ? 1 : 0, id]);
-  return c.json({ success: true });
-});
-
-app.delete("/api/todos/:id", (c) => {
-  db.run("DELETE FROM todos WHERE id = ?", [c.req.param("id")]);
-  return c.json({ success: true });
-});
-
-// Deno.serve is built-in (no external server needed)
-Deno.serve({ port: 3000 }, app.fetch);
-```
+Install a supported Deno 2 release. This example has no third-party dependencies.
 
 ```bash
-# Run (permissions required explicitly)
-deno run --allow-net --allow-read --allow-write --allow-env server.ts
-
-# Or just use --allow-all for development
-deno run -A server.ts
-
-# Format code
-deno fmt
-
-# Lint
-deno lint
-
-# Compile to standalone binary
-deno compile -A -o app-server server.ts
+deno --version
 ```
-
-## Key Concepts
-Deno is secure by default — no file/network/env access without explicit flags. Uses web standard APIs (fetch, Request, Response). Built-in formatter, linter, test runner, and compiler. Import from URLs or JSR.
 
 ## When to Use
-- Building secure applications with Principle of Least Privilege
-- TypeScript-first projects without configuration
-- CLI tools (deno compile creates standalone binaries)
-- Applications wanting web standard APIs
 
-## Step-by-Step
-1. Scaffold the project: `deno init` creates a standard layout with tests and config.
-2. Pick an HTTP framework: use built-in `Deno.serve` for simplicity or `Hono` from JSR for routing + middleware.
-3. Add persistence: embed SQLite via `jsr:@db/sqlite` (columns map directly to TypeScript types).
-4. Run with explicit permissions: `deno run --allow-net --allow-read --allow-write --allow-env server.ts`.
-5. Iterate with watcher: `deno run --watch server.ts`, then format/lint with `deno fmt` / `deno lint`.
-6. Ship: `deno compile -A -o app-server server.ts` produces a standalone binary.
+- You want TypeScript tooling and standard Request/Response types without an external framework.
+- You can write and maintain an explicit permission policy.
 
 ## Best Practices
-- Run with the minimal permission flags the app actually needs (`--allow-net` only if no file access).
-- Prefer web-standard APIs (`fetch`, `Request`, `Response`) over Node-specific globals for portability.
-- Use JSR packages with explicit versions pinned in `deno.json` for reproducibility.
-- Keep handlers thin: parse, validate, and delegate to a service layer.
-- Use `Deno.serve` for zero-dependency servers; add Hono only when you need routing/middleware.
-- Validate request bodies before writing to the database to avoid bad rows.
-- Format and lint in CI (`deno fmt --check`, `deno lint`).
-- Use `deno task` to define and document common commands.
 
-## Troubleshooting
-- Permission errors: add the exact `--allow-*` flags your code needs.
-- Port in use: change the port or stop the conflicting process.
-- Missing module: pin versions in `deno.json` imports and re-run `deno install`.
-- SQLite locked: use a single connection or wrap writes in a transaction.
+Run only on loopback. The handler and test use no files, subprocesses or environment access at runtime. Dependency acquisition, module loading and runtime permission checks are separate concerns. If adding dependencies, pin reviewed versions and commit the lockfile.
+
+## Dependencies
+
+Install a supported Deno 2 release. This example has no third-party dependencies.
 
 ## Examples
+
 ```typescript
-// Full CRUD API: server, routing, SQLite, and graceful error handling
-import { Hono } from "jsr:@hono/hono";
-import { cors } from "jsr:@hono/hono/cors";
-import { Database } from "jsr:@db/sqlite";
+export function handle(request: Request): Response {
+  const path = new URL(request.url).pathname;
+  if (path !== "/health") {
+    return Response.json({ error: "not_found" }, { status: 404 });
+  }
+  if (request.method !== "GET") {
+    return Response.json({ error: "method_not_allowed" }, {
+      status: 405,
+      headers: { Allow: "GET" },
+    });
+  }
+  return Response.json({ status: "ok" });
+}
 
-const db = new Database("app.db");
-db.exec(`CREATE TABLE IF NOT EXISTS todos (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  title TEXT NOT NULL,
-  completed BOOLEAN DEFAULT FALSE
-)`);
-
-const app = new Hono();
-
-app.use("/api/*", cors());
-
-app.get("/health", (c) => c.json({ status: "ok" }));
-
-app.post("/api/todos", async (c) => {
-  const { title } = await c.req.json<{ title: string }>();
-  if (!title) return c.json({ error: "title required" }, 400);
-  const info = db.query("INSERT INTO todos (title) VALUES (?) RETURNING id, title, completed", [title]);
-  return c.json(info[0], 201);
-});
-
-app.patch("/api/todos/:id", async (c) => {
-  const id = Number(c.req.param("id"));
-  const { completed } = await c.req.json<{ completed: boolean }>();
-  db.run("UPDATE todos SET completed = ? WHERE id = ?", [completed ? 1 : 0, id]);
-  return c.json({ updated: true });
-});
-
-app.delete("/api/todos/:id", (c) => {
-  db.run("DELETE FROM todos WHERE id = ?", [Number(c.req.param("id"))]);
-  return c.json({ deleted: true });
-});
-
-Deno.serve({ port: 3000 }, app.fetch);
+if (import.meta.main) {
+  Deno.serve({ hostname: "127.0.0.1", port: 8000 }, handle);
+}
 ```
+
+```typescript
+import { handle } from "./app.ts";
+
+Deno.test("loopback HTTP contract", async () => {
+  const server = Deno.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    onListen() {},
+  }, handle);
+  try {
+    const origin = `http://127.0.0.1:${server.addr.port}`;
+    const response = await fetch(origin + "/health");
+    if (response.status !== 200 || (await response.json()).status !== "ok") {
+      throw new Error("expected healthy JSON");
+    }
+    const malformed = await fetch(origin + "/health", { method: "POST" });
+    if (malformed.status !== 405 || malformed.headers.get("allow") !== "GET") {
+      throw new Error("wrong method was not rejected");
+    }
+    await malformed.body?.cancel();
+    const missing = await fetch(origin + "/missing");
+    if (missing.status !== 404) throw new Error("expected not found");
+    await missing.body?.cancel();
+  } finally {
+    await server.shutdown();
+  }
+});
+```
+
 ```bash
-# Verify: start, hit endpoints, review SQLite rows
-deno run --allow-net --allow-read --allow-write --allow-env server.ts
-curl http://localhost:3000/api/todos
-curl -X POST http://localhost:3000/api/todos -H "content-type: application/json" -d '{"title":"demo"}'
+deno check app.ts app_test.ts
+deno test --no-prompt --allow-net=127.0.0.1 app_test.ts
+# Optional manual check, in two terminals:
+deno run --no-prompt --allow-net=127.0.0.1:8000 app.ts
+curl -fsS http://127.0.0.1:8000/health
 ```
+
+## Step-by-Step
+
+1. Save the handler as app.ts and the test as app_test.ts.
+2. Check the files and run the tests with scoped permissions.
+3. Start the development server only when needed; stop it with Ctrl+C.
 
 ## Validation
-1. `deno run` works with explicit permission flags
-2. Deno standard library functions work correctly
-3. `deno compile` produces a working standalone binary
-4. HTTP server responds correctly with proper permissions
+
+- The real HTTP test returns 200 for GET /health, 405 with Allow for POST, and 404 for an unknown route.
+- The test cleans up its listener. This is not a deployment, authentication or sandbox security audit.
+
+## Troubleshooting
+
+- If a permission is denied, identify the exact resource and scope; do not use --allow-all to make the example work.
+- The smoke test chooses an ephemeral port; if port 8000 is busy, use the test or change the manual server port.
+- [Deno permissions](https://docs.deno.com/runtime/fundamentals/security/) and [Deno.serve](https://docs.deno.com/api/deno/~/Deno.serve).

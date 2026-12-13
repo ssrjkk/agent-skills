@@ -9,121 +9,92 @@ language: ru
 original: graphql
 author: ssrjkk
 ---
-# GraphQL (ГрафКьюЭл)
+# GraphQL
 
-> Проектирование и реализация гибких GraphQL API.
+> Проверьте схему, выбор полей и отсутствие объекта на настоящем движке GraphQL, без HTTP-сервера.
 
 ## Быстрый старт
+
+Node.js 22+ и GraphQL.js 16. Apollo и база данных для примера не нужны.
+
 ```bash
-npm init -y && npm i graphql @apollo/server
-node server.js  # http://localhost:4000/graphql
+npm init -y
+npm install graphql@16
 ```
 
 ## Когда использовать
-- Клиент-ориентированная выборка из нескольких источников
-- Мобильные приложения с минимальными пейлоадами
-- Агрегация нескольких сервисов за одним API
-- Сложные графы объектов с глубокими связями
+
+- Клиентам нужен выбор полей из типизированного графа.
+- Можно сформулировать стабильный контракт схемы и осознанно задать nullable поля.
 
 ## Лучшие практики
 
-### Дизайн схемы
-- Моделируйте домен как типизированный граф
-- Ясные типы, enums и интерфейсы
-- Запросы — под нужды клиентов
-- Мутации небольшие и явные
-
-### Резолверы
-- Резолвите поля по требованию, не заранее
-- N+1 избегайте через DataLoader
-- Ошибки на поле через массив errors
-- Резолверы тонкие; логика — в сервисах
-
-### Мутации и подписки
-- Мутации-действия (`createUser`)
-- Возвращайте затронутый объект + client mutation ID
-- Подписки для real-time событий
-- Валидируйте вход до мутации
-
-### Производительность и безопасность
-- Лимиты глубины и сложности запроса
-- Авторизация на уровне полей
-- Кэш резолверов и persisted queries
-- Мониторинг времени резолверов
+Проверяйте операции до выполнения: graphql() объединяет оба этапа. Для группировки используйте загрузчик на один запрос и выдавайте результаты в порядке ключей; не кешируйте данные между пользователями. Ограничения глубины и стоимости относятся к деплою, их не заменяет кеш резолверов.
 
 ## Зависимости
-```bash
-npm i graphql @apollo/server graphql-tools dataloader
-# Python: pip install strawberry-graphql
-```
+
+Node.js 22+ и GraphQL.js 16. Apollo и база данных для примера не нужны.
 
 ## Примеры
+
 ```graphql
-# schema.graphql
-type User {
-  id: ID!
-  name: String!
-  posts: [Post!]!
-}
-
-type Post {
-  id: ID!
-  title: String!
-  author: User!
-}
-
-type Query {
-  user(id: ID!): User
-  recentPosts(limit: Int = 10): [Post!]!
-}
-
-type Mutation {
-  createPost(title: String!, authorId: ID!): Post!
-}
-```
-```js
-// Резолвер с DataLoader батчингом
-import DataLoader from "dataloader";
-
-const userLoader = new DataLoader(ids => fetchUsersByIds(ids));
-const resolvers = {
-  Post: {
-    author: post => userLoader.load(post.authorId),
-  },
-};
-```
-```js
-// Настройка Apollo Server
-import { ApolloServer } from "@apollo/server";
-import { startStandaloneServer } from "@apollo/server/standalone";
-
-const server = new ApolloServer({ typeDefs, resolvers });
-startStandaloneServer(server, { listen: { port: 4000 } });
-```
-```js
-// Лимиты сложности
-const { createComplexityLimitRule } = require("graphql-validation-complexity");
-// depthLimit(7), complexityLimit(100) как validationRules
+type Book { id: ID!, title: String! }
+type Query { book(id: ID!): Book }
 ```
 
-## Пошаговое руководство
-1. Смоделируйте типы домена и связи.
-2. Определите queries, mutations и subscriptions в схеме.
-3. Напишите резолверы с DataLoader против N+1.
-4. Добавьте валидацию входа и авторизацию полей.
-5. Добавьте лимиты глубины/сложности.
-6. Реализуйте подписки для real-time.
-7. Мониторьте задержку резолверов и ошибки.
-8. В проде — persisted queries.
+```javascript
+import { buildSchema, graphql } from "graphql";
+
+const schema = buildSchema(`
+  type Book { id: ID!, title: String! }
+  type Query { book(id: ID!): Book }
+`);
+
+const books = new Map([["b1", { id: "b1", title: "A local fixture" }]]);
+const rootValue = { book: ({ id }) => books.get(id) ?? null };
+
+export function execute(source, variableValues) {
+  return graphql({ schema, source, variableValues, rootValue });
+}
+```
+
+```javascript
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { execute } from "./app.mjs";
+
+test("selects exactly the requested field, reports absence and rejects invalid input", async () => {
+  const query = "query ($id: ID!) { book(id: $id) { title } }";
+  const found = await execute(query, { id: "b1" });
+  assert.equal(found.errors, undefined);
+  assert.equal(found.data.book.title, "A local fixture");
+  assert.deepEqual(Object.keys(found.data.book), ["title"]);
+  assert.equal((await execute(query, { id: "missing" })).data.book, null);
+  assert.equal((await execute(query, {})).errors?.length, 1);
+  const invalid = await execute('{ book(id: "b1") { unknownField } }');
+  assert.equal(invalid.errors?.length, 1);
+  assert.equal(invalid.data, undefined);
+});
+```
+
+```bash
+node --test app.test.mjs
+```
+
+## Пошаговый процесс
+
+1. Сохраните исполняемый код в app.mjs, тест в app.test.mjs.
+2. До проверки контракта держите SDL и резолвер рядом.
+3. Подключайте HTTP-слой после выбора правил транспорта, статусов и контекста.
 
 ## Валидация
-1. Схема компилируется и валидна для интроспекции
-2. Запросы возвращают ровно запрошенные поля
-3. N+1 исключён (loader батчит)
-4. Мутации валидируют и возвращают затронутые объекты
-5. Лимиты глубины/сложности отклоняют злоупотребления
 
-## Устранение неполадок
-- N+1: батчите через DataLoader, а не per-field запросами.
-- Утечки интроспекции: отключите в проде или ограничьте.
-- Циркулярные типы: ленивые ссылки в схеме.
+- Для выбранной книги возвращается только title; отсутствующая книга даёт null.
+- Отсутствующая обязательная переменная даёт ошибку приведения входа; неизвестное поле отклоняется при проверке документа, до выполнения резолверов.
+- Аутентификация, мутации, подписки и производительность не проверяются.
+
+## Решение проблем
+
+- Если поле неожиданно равно null, проверьте резолвер и массив errors.
+- Обязательные переменные передавайте отдельно, а не вставляйте в строку запроса.
+- [Проверка операций](https://graphql.org/learn/validation/) и [API GraphQL.js](https://www.graphql-js.org/api-v16/graphql/).

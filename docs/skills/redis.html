@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>redis — Agent Skills Library</title>
-  <meta name="description" content="Use Redis for caching, sessions, queues, rate limiting, and pub/sub: data structures, persistence, eviction, and clustering. Use for any high-performance data layer.">
+  <meta name="description" content="Design Redis caches with atomic expiry, invalidation, and a verified local lab. Use for cache hits, TTLs, and eviction decisions.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/redis.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="redis — Agent Skills Library">
-  <meta property="og:description" content="Use Redis for caching, sessions, queues, rate limiting, and pub/sub: data structures, persistence, eviction, and clustering. Use for any high-performance data layer.">
+  <meta property="og:description" content="Design Redis caches with atomic expiry, invalidation, and a verified local lab. Use for cache hits, TTLs, and eviction decisions.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/redis.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="redis — Agent Skills Library">
-  <meta name="twitter:description" content="Use Redis for caching, sessions, queues, rate limiting, and pub/sub: data structures, persistence, eviction, and clustering. Use for any high-performance data layer.">
+  <meta name="twitter:description" content="Design Redis caches with atomic expiry, invalidation, and a verified local lab. Use for cache hits, TTLs, and eviction decisions.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">redis</span><span class="tag">cache</span><span class="tag">sessions</span><span class="tag">queues</span><span class="tag">pubsub</span><span class="tag">rate-limiting</span><span class="tag">in-memory</span>
         </div>
         <h1 class="skill-page-title">redis</h1>
-        <p class="skill-page-desc">Use Redis for caching, sessions, queues, rate limiting, and pub/sub: data structures, persistence, eviction, and clustering. Use for any high-performance data layer.</p>
+        <p class="skill-page-desc">Design Redis caches with atomic expiry, invalidation, and a verified local lab. Use for cache hits, TTLs, and eviction decisions.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>125</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>131</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,213 +75,221 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Redis</h1>
-<blockquote>High-performance in-memory data store for caching and real-time workloads.</blockquote>
+<blockquote>Use Redis for a cache with explicit expiry and invalidation; do not confuse cache behavior with durable system-of-record guarantees.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>docker run --name redis -p 6379:6379 -d redis:7
-redis-cli ping  # PONG</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>redis-server --version
+redis-cli --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Caching hot reads in front of a database</li>
-<li>Session storage and rate limiting</li>
-<li>Queues and pub/sub for decoupling</li>
-<li>Real-time counters, leaderboards, and distributed locks</li>
+<li>Hot read caching, counters, temporary state and ranked records.</li>
+<li>For durable work delivery, consider Streams or a dedicated broker rather than Pub/Sub, which is at-most-once and does not buffer messages for disconnected subscribers.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Data Modeling</h3>
 <ul>
-<li>Pick the right structure: STRING, HASH, LIST, SET, ZSET</li>
-<li>Use HASH for objects; ZSET for ranked data; SET for uniqueness</li>
-<li>Use short, prefixed keys: <code>app:user:123:profile</code></li>
-<li>Set TTLs on cache keys; avoid unbounded growth</li>
-</ul>
-<h3>Caching</h3>
-<ul>
-<li>Cache-aside: read cache, on miss load DB and populate</li>
-<li>Use <code>SET NX EX</code> for locks; Lua scripts for atomicity</li>
-<li>Choose eviction policy (allkeys-lru) and maxmemory</li>
-<li>Invalidate on write or use short TTLs with write-through</li>
-</ul>
-<h3>Reliability</h3>
-<ul>
-<li>Enable AOF or RDB persistence for durability</li>
-<li>Use Redis Cluster or Sentinel for HA in production</li>
-<li>Set <code>maxmemory</code> and monitor <code>INFO memory</code></li>
-<li>Never store secrets or PII with long TTLs</li>
+<li>Use namespaced keys and set the value and TTL in one command. SET key value NX EX seconds only writes if the key is absent.</li>
+<li>An empty string is a valid hit. Distinguish it from a missing key. On a write to the source of truth, design explicit invalidation or accept a documented freshness window.</li>
+<li>Choose an eviction policy and capacity from workload measurements. Eviction is separate from expiry; no policy guarantees that writes cannot fail.</li>
+<li>Use short timeouts and decide how clients handle an unavailable cache. Add ACLs and TLS for real deployments; protected mode is not a substitute for access control.</li>
+<li>Locks need an ownership token, a defined lease and safe release; this cache example is not a distributed-lock recipe.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>docker run --name redis -p 6379:6379 -d redis:7
-# Python client
-pip install redis</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The sample needs Python 3.10+, Redis server and redis-cli 8.x, and a Unix-like host. The disposable server listens only on 127.0.0.1 on a temporary port, keeps protected mode enabled, and uses a random password in a mode-0600 configuration file. It intentionally omits persistence only for this exercise.</p>
+<div class="codeblock"><pre class="code"><code>command -v redis-server redis-cli</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>import redis
+<div class="codeblock"><pre class="code"><code>import json
+import os
+import secrets
+import socket
+import subprocess
+import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-r = redis.Redis.from_url(&quot;redis://localhost:6379/0&quot;)
+server = os.environ.get(&quot;REDIS_SERVER&quot;, &quot;redis-server&quot;)
+cli = os.environ.get(&quot;REDIS_CLI&quot;, &quot;redis-cli&quot;)
+with TemporaryDirectory(prefix=&quot;redis-cache-&quot;) as directory:
+    with socket.socket() as probe:
+        probe.bind((&quot;127.0.0.1&quot;, 0))
+        port = probe.getsockname()[1]
 
-# Cache-aside pattern
-def get_user(user_id: str):
-    key = f&quot;app:user:{user_id}:profile&quot;
-    cached = r.get(key)
-    if cached:
-        return cached
-    profile = db.fetch_user(user_id)   # slow path
-    r.set(key, profile, ex=300)
-    return profile</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Rate limiting with INCR + EXPIRE (token bucket style)
-def rate_limit(user_id: str, limit: int = 10, window: int = 60) -&gt; bool:
-    key = f&quot;rate:{user_id}:{int(time.time() // window)}&quot;
-    count = r.incr(key)
-    if count == 1:
-        r.expire(key, window)
-    return count &lt;= limit</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Distributed lock with Lua
-unlock = r.register_script(&quot;&quot;&quot;
-if redis.call(&#x27;get&#x27;, KEYS[1]) == ARGV[1] then
-  return redis.call(&#x27;del&#x27;, KEYS[1])
-else
-  return 0
-end
-&quot;&quot;&quot;)
+    password = secrets.token_hex(24)
+    config = Path(directory) / &quot;redis.conf&quot;
+    fd = os.open(config, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, &quot;w&quot;, encoding=&quot;utf-8&quot;) as out:
+        out.write(f&quot;bind 127.0.0.1\nport {port}\nprotected-mode yes\n&quot;)
+        out.write(f&#x27;requirepass {password}\nsave &quot;&quot;\nappendonly no\n&#x27;)
 
-lock_key = &quot;app:lock:checkout&quot;
-token = &quot;uuid-123&quot;
-r.set(lock_key, token, nx=True, ex=10)
-# ... critical section ...
-unlock(keys=[lock_key], args=[token])</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Pub/Sub
-pubsub = r.pubsub()
-pubsub.subscribe(&quot;events&quot;)
-for message in pubsub.listen():
-    print(message[&quot;data&quot;])
-r.publish(&quot;events&quot;, &quot;user:created&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    target = [cli, &quot;-h&quot;, &quot;127.0.0.1&quot;, &quot;-p&quot;, str(port)]
+    env = {**os.environ, &quot;REDISCLI_AUTH&quot;: password}
+    with (Path(directory) / &quot;redis.log&quot;).open(&quot;w+&quot;) as log:
+        process = subprocess.Popen([server, str(config)], cwd=directory,
+                                   stdout=log, stderr=subprocess.STDOUT)
+        try:
+            def command(*words):
+                return json.loads(subprocess.check_output(
+                    [*target, &quot;--json&quot;, *words], env=env,
+                    stderr=subprocess.DEVNULL, timeout=2, text=True
+                ))
+
+            for _ in range(100):
+                if process.poll() is not None:
+                    log.seek(0)
+                    raise RuntimeError(log.read())
+                try:
+                    if command(&quot;PING&quot;) == &quot;PONG&quot;:
+                        break
+                except (subprocess.CalledProcessError, json.JSONDecodeError):
+                    pass
+                time.sleep(0.05)
+            else:
+                raise RuntimeError(&quot;Disposable Redis did not become ready&quot;)
+
+            no_auth = {k: v for k, v in os.environ.items() if k != &quot;REDISCLI_AUTH&quot;}
+            rejected = subprocess.run([*target, &quot;PING&quot;], env=no_auth,
+                                      capture_output=True, text=True, timeout=2)
+            assert &quot;NOAUTH&quot; in rejected.stdout + rejected.stderr
+            key = &quot;demo:cache:profile:1&quot;
+            assert command(&quot;GET&quot;, key) is None
+            assert command(&quot;SET&quot;, key, &quot;&quot;, &quot;NX&quot;, &quot;EX&quot;, &quot;60&quot;) == &quot;OK&quot;
+            assert command(&quot;GET&quot;, key) == &quot;&quot;
+            assert command(&quot;SET&quot;, key, &quot;not written&quot;, &quot;NX&quot;, &quot;EX&quot;, &quot;20&quot;) is None
+            assert command(&quot;GET&quot;, key) == &quot;&quot;
+            assert 0 &lt; command(&quot;TTL&quot;, key) &lt;= 60
+            assert command(&quot;DEL&quot;, key) == 1
+            assert command(&quot;TTL&quot;, key) == -2
+        finally:
+            process.terminate()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)
+print(&quot;Redis auth, miss, empty hit, TTL and invalidation verified&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Choose the data structures matching your access patterns.</li>
-<li>Define key naming and TTL strategy up front.</li>
-<li>Implement cache-aside or write-through for hot data.</li>
-<li>Add rate limiting and distributed locks where shared state exists.</li>
-<li>Configure persistence (AOF) and eviction policy.</li>
-<li>Set up Cluster/Sentinel for production availability.</li>
-<li>Monitor <code>INFO</code>, slowlog, and memory usage; alert on thresholds.</li>
-<li>Add health checks and failover drills.</li>
+<li>Check runtime versions.</li>
+<li>Save the complete example as demo.py in an empty work directory.</li>
+<li>Run it and read the expected results below.</li>
+<li>Separate disposable lab assumptions from actual deployment requirements.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li><code>redis-cli ping</code> returns PONG</li>
-<li>Cache hits return instantly; misses populate correctly</li>
-<li>TTLs expire keys as expected</li>
-<li>Locks release after timeout even on crash</li>
-<li>No out-of-memory with maxmemory + eviction configured</li>
-</ol>
+<p>Expect an unauthenticated rejection, authenticated PONG, a missing GET, an empty hit, a rejected conditional write, positive TTL, and TTL -2 after DEL. The fixture verifies that expiry is recorded, not the timing of Redis eviction.</p>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Key evicted too early: raise maxmemory or use different eviction policy.</li>
-<li>Stale cache: align invalidation with writes or shorten TTL.</li>
-<li>Single point of failure: enable Sentinel or Cluster.</li>
+<li>TTL -1 means no expiry; -2 means the key does not exist.</li>
+<li>If the temporary port was taken, rerun the demo in a clean local environment. Do not expose a port or switch off protected mode to make the demo pass.</li>
+<li>If stale data appears, inspect source writes, invalidation timing and TTL before increasing capacity.</li>
+<li><a href="https://redis.io/docs/latest/commands/set/" rel="noopener">SET</a>, <a href="https://redis.io/docs/latest/commands/ttl/" rel="noopener">TTL</a>, <a href="https://redis.io/docs/latest/develop/pubsub/" rel="noopener">Pub/Sub</a>, <a href="https://redis.io/docs/latest/develop/reference/eviction/" rel="noopener">eviction</a>.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Redis (Редис)</h1>
-<blockquote>Высокопроизводительное in-memory хранилище для кэша и real-time нагрузок.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Redis</h1>
+<blockquote>Кеш с явным сроком жизни и инвалидацией, а не обещание долговечности источника истины.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>docker run --name redis -p 6379:6379 -d redis:7
-redis-cli ping  # PONG</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>redis-server --version
+redis-cli --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Кэширование горячих чтений перед базой данных</li>
-<li>Хранилище сессий и rate limiting</li>
-<li>Очереди и pub/sub для развязки сервисов</li>
-<li>Real-time счётчики, лидерборды и распределённые блокировки</li>
+<li>Кеш частых чтений, счётчики, временное и ранжированное состояние.</li>
+<li>Для надёжной доставки задач рассмотрите Streams или отдельный брокер. Pub/Sub доставляет не более одного раза и не хранит сообщения для отключённых подписчиков.</li>
 </ul>
 <h2>Лучшие практики</h2>
-<h3>Моделирование данных</h3>
 <ul>
-<li>Выбирайте правильную структуру: STRING, HASH, LIST, SET, ZSET</li>
-<li>HASH — для объектов; ZSET — для рейтингов; SET — для уникальности</li>
-<li>Используйте короткие ключи с префиксом: <code>app:user:123:profile</code></li>
-<li>Ставьте TTL на ключи кэша; избегайте неограниченного роста</li>
-</ul>
-<h3>Кэширование</h3>
-<ul>
-<li>Cache-aside: читайте кэш, при промахе грузите БД и заполняйте</li>
-<li>Для блокировок используйте <code>SET NX EX</code>; Lua-скрипты — для атомарности</li>
-<li>Выбирайте политику вытеснения (allkeys-lru) и maxmemory</li>
-<li>Инвалидируйте при записи или используйте короткие TTL с write-through</li>
-</ul>
-<h3>Надёжность</h3>
-<ul>
-<li>Включайте AOF или RDB персистентность</li>
-<li>В проде используйте Redis Cluster или Sentinel для HA</li>
-<li>Задайте <code>maxmemory</code> и мониторьте <code>INFO memory</code></li>
-<li>Никогда не храните секреты или PII с длинными TTL</li>
+<li>Добавляйте пространство имён к ключам и задавайте значение и TTL одной командой. SET key value NX EX seconds пишет только при отсутствии ключа.</li>
+<li>Пустая строка является попаданием в кеш. Отличайте её от отсутствующего ключа. При записи в источник истины определите инвалидацию или допустимый интервал устаревания.</li>
+<li>Выбирайте ёмкость и политику вытеснения по измеренной нагрузке. Вытеснение и истечение TTL различны; политика не гарантирует успех записи.</li>
+<li>Ограничьте тайм-ауты и продумайте поведение при недоступном кеше. В реальном развёртывании используйте ACL и TLS; protected mode не заменяет контроль доступа.</li>
+<li>Блокировки требуют токена владельца, срока аренды и безопасного освобождения. Этот пример не реализует распределённую блокировку.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>docker run --name redis -p 6379:6379 -d redis:7
-# Python клиент
-pip install redis</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Нужны Python 3.10+, Redis server и redis-cli 8.x и Unix-подобная система. Одноразовый сервер слушает только 127.0.0.1 на временном порту. Protected mode включён, случайный пароль хранится во временном файле с правами 0600. Сохранение данных отключено только в упражнении.</p>
+<div class="codeblock"><pre class="code"><code>command -v redis-server redis-cli</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>import redis
+<div class="codeblock"><pre class="code"><code>import json
+import os
+import secrets
+import socket
+import subprocess
+import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-r = redis.Redis.from_url(&quot;redis://localhost:6379/0&quot;)
+server = os.environ.get(&quot;REDIS_SERVER&quot;, &quot;redis-server&quot;)
+cli = os.environ.get(&quot;REDIS_CLI&quot;, &quot;redis-cli&quot;)
+with TemporaryDirectory(prefix=&quot;redis-cache-&quot;) as directory:
+    with socket.socket() as probe:
+        probe.bind((&quot;127.0.0.1&quot;, 0))
+        port = probe.getsockname()[1]
 
-# Cache-aside паттерн
-def get_user(user_id: str):
-    key = f&quot;app:user:{user_id}:profile&quot;
-    cached = r.get(key)
-    if cached:
-        return cached
-    profile = db.fetch_user(user_id)   # медленный путь
-    r.set(key, profile, ex=300)
-    return profile</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Rate limiting через INCR + EXPIRE (token bucket)
-def rate_limit(user_id: str, limit: int = 10, window: int = 60) -&gt; bool:
-    key = f&quot;rate:{user_id}:{int(time.time() // window)}&quot;
-    count = r.incr(key)
-    if count == 1:
-        r.expire(key, window)
-    return count &lt;= limit</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Распределённая блокировка через Lua
-unlock = r.register_script(&quot;&quot;&quot;
-if redis.call(&#x27;get&#x27;, KEYS[1]) == ARGV[1] then
-  return redis.call(&#x27;del&#x27;, KEYS[1])
-else
-  return 0
-end
-&quot;&quot;&quot;)
+    password = secrets.token_hex(24)
+    config = Path(directory) / &quot;redis.conf&quot;
+    fd = os.open(config, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, &quot;w&quot;, encoding=&quot;utf-8&quot;) as out:
+        out.write(f&quot;bind 127.0.0.1\nport {port}\nprotected-mode yes\n&quot;)
+        out.write(f&#x27;requirepass {password}\nsave &quot;&quot;\nappendonly no\n&#x27;)
 
-lock_key = &quot;app:lock:checkout&quot;
-token = &quot;uuid-123&quot;
-r.set(lock_key, token, nx=True, ex=10)
-# ... критическая секция ...
-unlock(keys=[lock_key], args=[token])</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Pub/Sub
-pubsub = r.pubsub()
-pubsub.subscribe(&quot;events&quot;)
-for message in pubsub.listen():
-    print(message[&quot;data&quot;])
-r.publish(&quot;events&quot;, &quot;user:created&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+    target = [cli, &quot;-h&quot;, &quot;127.0.0.1&quot;, &quot;-p&quot;, str(port)]
+    env = {**os.environ, &quot;REDISCLI_AUTH&quot;: password}
+    with (Path(directory) / &quot;redis.log&quot;).open(&quot;w+&quot;) as log:
+        process = subprocess.Popen([server, str(config)], cwd=directory,
+                                   stdout=log, stderr=subprocess.STDOUT)
+        try:
+            def command(*words):
+                return json.loads(subprocess.check_output(
+                    [*target, &quot;--json&quot;, *words], env=env,
+                    stderr=subprocess.DEVNULL, timeout=2, text=True
+                ))
+
+            for _ in range(100):
+                if process.poll() is not None:
+                    log.seek(0)
+                    raise RuntimeError(log.read())
+                try:
+                    if command(&quot;PING&quot;) == &quot;PONG&quot;:
+                        break
+                except (subprocess.CalledProcessError, json.JSONDecodeError):
+                    pass
+                time.sleep(0.05)
+            else:
+                raise RuntimeError(&quot;Disposable Redis did not become ready&quot;)
+
+            no_auth = {k: v for k, v in os.environ.items() if k != &quot;REDISCLI_AUTH&quot;}
+            rejected = subprocess.run([*target, &quot;PING&quot;], env=no_auth,
+                                      capture_output=True, text=True, timeout=2)
+            assert &quot;NOAUTH&quot; in rejected.stdout + rejected.stderr
+            key = &quot;demo:cache:profile:1&quot;
+            assert command(&quot;GET&quot;, key) is None
+            assert command(&quot;SET&quot;, key, &quot;&quot;, &quot;NX&quot;, &quot;EX&quot;, &quot;60&quot;) == &quot;OK&quot;
+            assert command(&quot;GET&quot;, key) == &quot;&quot;
+            assert command(&quot;SET&quot;, key, &quot;not written&quot;, &quot;NX&quot;, &quot;EX&quot;, &quot;20&quot;) is None
+            assert command(&quot;GET&quot;, key) == &quot;&quot;
+            assert 0 &lt; command(&quot;TTL&quot;, key) &lt;= 60
+            assert command(&quot;DEL&quot;, key) == 1
+            assert command(&quot;TTL&quot;, key) == -2
+        finally:
+            process.terminate()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)
+print(&quot;Redis auth, miss, empty hit, TTL and invalidation verified&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошаговый процесс</h2>
 <ol>
-<li>Выберите структуры данных под ваши паттерны доступа.</li>
-<li>Определите нейминг ключей и стратегию TTL заранее.</li>
-<li>Реализуйте cache-aside или write-through для горячих данных.</li>
-<li>Добавьте rate limiting и распределённые блокировки там, где есть общее состояние.</li>
-<li>Настройте персистентность (AOF) и политику вытеснения.</li>
-<li>Настройте Cluster/Sentinel для доступности в проде.</li>
-<li>Мониторьте <code>INFO</code>, slowlog и использование памяти; ставьте алерты.</li>
-<li>Добавьте health checks и учения по отказоустойчивости.</li>
+<li>Проверьте версии среды.</li>
+<li>Сохраните полный пример в demo.py в пустом рабочем каталоге.</li>
+<li>Запустите его и сопоставьте с ожидаемыми результатами.</li>
+<li>Отделите допущения лаборатории от требований развёртывания.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li><code>redis-cli ping</code> возвращает PONG</li>
-<li>Cache hits мгновенные; промахи корректно заполняются</li>
-<li>TTL истекают ключи как ожидается</li>
-<li>Блокировки освобождаются по таймауту даже при падении</li>
-<li>Нет out-of-memory при настроенных maxmemory + eviction</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<p>Ожидаются отказ без пароля, PONG после аутентификации, промах GET, попадание с пустой строкой, отказ повторной условной записи, положительный TTL и TTL -2 после DEL. Пример проверяет настройку TTL, а не точность времени вытеснения.</p>
+<h2>Решение проблем</h2>
 <ul>
-<li>Ключ вытеснен слишком рано: поднимите maxmemory или смените политику.</li>
-<li>Stale cache: согласуйте инвалидацию с записью или укоротите TTL.</li>
-<li>Единая точка отказа: включите Sentinel или Cluster.</li>
+<li>TTL -1 означает отсутствие срока жизни, -2 означает отсутствие ключа.</li>
+<li>Если временный порт занят, заново запустите пример в изолированном окружении. Не открывайте порт и не отключайте protected mode ради примера.</li>
+<li>Для устаревших данных сначала изучите запись в источник, инвалидацию и TTL.</li>
+<li><a href="https://redis.io/docs/latest/commands/set/" rel="noopener">SET</a>, <a href="https://redis.io/docs/latest/commands/ttl/" rel="noopener">TTL</a>, <a href="https://redis.io/docs/latest/develop/pubsub/" rel="noopener">Pub/Sub</a>, <a href="https://redis.io/docs/latest/develop/reference/eviction/" rel="noopener">eviction</a>.</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="prisma-orm.html">← prisma-orm</a><a class="page-nav-link" href="sqlite.html">sqlite →</a></div>
     </article>
