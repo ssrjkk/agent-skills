@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>dbt — Agent Skills Library</title>
-  <meta name="description" content="Build analytics engineering workflows with dbt: models, tests, sources, macros, and documentation. Use for transform-layer data pipelines.">
+  <meta name="description" content="Build and test SQL transformations with dbt. Includes an offline DuckDB walkthrough for incremental updates, seed tests, and rerun validation.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/dbt.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="dbt — Agent Skills Library">
-  <meta property="og:description" content="Build analytics engineering workflows with dbt: models, tests, sources, macros, and documentation. Use for transform-layer data pipelines.">
+  <meta property="og:description" content="Build and test SQL transformations with dbt. Includes an offline DuckDB walkthrough for incremental updates, seed tests, and rerun validation.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/dbt.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="dbt — Agent Skills Library">
-  <meta name="twitter:description" content="Build analytics engineering workflows with dbt: models, tests, sources, macros, and documentation. Use for transform-layer data pipelines.">
+  <meta name="twitter:description" content="Build and test SQL transformations with dbt. Includes an offline DuckDB walkthrough for incremental updates, seed tests, and rerun validation.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">dbt</span><span class="tag">analytics</span><span class="tag">data-engineering</span><span class="tag">models</span><span class="tag">sql</span><span class="tag">testing</span><span class="tag">warehouse</span>
         </div>
         <h1 class="skill-page-title">dbt</h1>
-        <p class="skill-page-desc">Build analytics engineering workflows with dbt: models, tests, sources, macros, and documentation. Use for transform-layer data pipelines.</p>
+        <p class="skill-page-desc">Build and test SQL transformations with dbt. Includes an offline DuckDB walkthrough for incremental updates, seed tests, and rerun validation.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>120</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>136</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,206 +74,228 @@
       <div class="page-nav"><a class="page-nav-link" href="data-visualization.html">← data-visualization</a><a class="page-nav-link" href="elasticsearch.html">elasticsearch →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>dbt</h1>
-<blockquote>Transform-layer analytics engineering with dbt.</blockquote>
+        <h1>dbt Analytics Engineering</h1>
+<blockquote>Turn raw rows into explicitly tested relations, with a runnable local project.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>pip install dbt-postgres
-dbt init my_project
-dbt run</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use Python 3.12 for the example and a new working directory. The exercise uses DuckDB, so it needs neither a server nor warehouse credentials. Run the shell blocks in Bash; on Windows, use WSL or create the listed files and run dbt from that directory.</p>
+<div class="codeblock"><pre class="code"><code>python -m venv .venv
+source .venv/bin/activate
+python -m pip install &quot;dbt-core==1.12.8&quot; &quot;dbt-duckdb==1.11.1&quot; &quot;duckdb==2.0.1&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>SQL-based transformation pipelines</li>
-<li>Data warehouse modeling (staging, marts)</li>
-<li>Testing and documenting data models</li>
-<li>Version-controlled analytics code</li>
+<li>Build warehouse transformations as versioned SQL, with clear dependencies and tests.</li>
+<li>Create a mart with one defined row grain and explicit business keys.</li>
+<li>Validate a repeatable build on an isolated target before promotion.</li>
+<li>Use a separate ingestion or orchestration tool when the task is not SQL transformation.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Project Structure</h3>
+<h3>Define the contract before materialization</h3>
 <ul>
-<li>Use layers: staging, intermediate, marts</li>
-<li>Model per grain; clear naming</li>
-<li>Use <code>ref()</code> for dependencies</li>
-<li>Keep models small and focused</li>
+<li>Start with an ordinary table or view. Write the row grain and choose which fields can change.</li>
+<li>Use <code>ref()</code> for dbt-managed dependencies and <code>source()</code> for declared upstream relations outside the dbt project.</li>
+<li>Add uniqueness and not-null tests on the key, then test important business constraints. Tests detect invalid data; they do not sanitize it.</li>
+<li>Integer cents avoid floating-point reconciliation errors in this exercise.</li>
 </ul>
-<h3>Modeling</h3>
+<h3>Make retries testable</h3>
 <ul>
-<li>Build incremental models with <code>incremental_strategy</code></li>
-<li>Use materialized views for base layers</li>
-<li>Deduplicate and type-cast in staging</li>
-<li>Add surrogate keys for dims</li>
-</ul>
-<h3>Tests &amp; Quality</h3>
-<ul>
-<li>Add singular and generic tests</li>
-<li>Test primary keys, nulls, and relationships</li>
-<li>Use freshness tests on sources</li>
-<li>Gate merges on test pass</li>
-</ul>
-<h3>Documentation</h3>
-<ul>
-<li>Document models, columns, and sources</li>
-<li>Use <code>dbt docs generate</code> for the docs site</li>
-<li>Add <code>description</code> to every model</li>
-<li>Keep lineage clean</li>
+<li>Adapter strategies differ: pick one that supports updates and test its key behavior on the target engine.</li>
+<li>Deduplicate the input before incremental mutation or reject bad keys explicitly. Use an update policy consistent with the source system.</li>
+<li>Specify late arrivals and deletions separately. A watermark on event time can miss older events; hard deletes need a declared policy.</li>
+<li>Keep tokens and warehouse connection data out of committed profiles. This local project needs no credentials.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install dbt-postgres dbt-bigquery
-dbt init my_project</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Install only the adapter for your target. The offline example uses dbt Core 1.x with <code>dbt-duckdb</code>; it is not an instruction to install the BigQuery or PostgreSQL adapter as well. Verify the adapter and dbt versions, then check the profile before reporting an environment issue.</p>
+<div class="codeblock"><pre class="code"><code>dbt --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># dbt_project.yml
-name: analytics
-profile: default
+<p>Create a new <code>orders-lab</code> directory. The sample re-reads every seed row on purpose to demonstrate an incremental update by key, not to benchmark warehouse efficiency.</p>
+<div class="codeblock"><pre class="code"><code>mkdir orders-lab &amp;&amp; cd orders-lab || exit 1
+mkdir models seeds
+cat &gt; dbt_project.yml &lt;&lt;&#x27;YAML&#x27;
+name: orders_lab
+version: &#x27;1.0.0&#x27;
+config-version: 2
+profile: orders_lab
 model-paths: [&quot;models&quot;]
-tests:
-  +store_failures: true</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- models/staging/stg_orders.sql
-SELECT
-  id AS order_id,
-  customer_id,
-  amount,
-  status,
-  created_at
-FROM {{ source(&#x27;raw&#x27;, &#x27;orders&#x27;) }}
-WHERE status IS NOT NULL</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- models/marts/fct_orders.sql
-SELECT
-  customer_id,
-  SUM(amount) AS lifetime_value,
-  COUNT(*) AS order_count
-FROM {{ ref(&#x27;stg_orders&#x27;) }}
-GROUP BY 1</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># models/marts/schema.yml
+seed-paths: [&quot;seeds&quot;]
+YAML
+cat &gt; profiles.yml &lt;&lt;&#x27;YAML&#x27;
+orders_lab:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ./orders.duckdb
+      schema: main
+      threads: 1
+YAML
+cat &gt; seeds/orders.csv &lt;&lt;&#x27;CSV&#x27;
+order_id,amount_cents
+A,150
+B,125
+CSV
+cat &gt; models/fct_orders.sql &lt;&lt;&#x27;SQL&#x27;
+{{ config(materialized=&#x27;incremental&#x27;, unique_key=&#x27;order_id&#x27;, incremental_strategy=&#x27;delete+insert&#x27;) }}
+select order_id, amount_cents from {{ ref(&#x27;orders&#x27;) }}
+SQL
+cat &gt; models/sources_and_tests.yml &lt;&lt;&#x27;YAML&#x27;
 version: 2
+seeds:
+  - name: orders
+    columns:
+      - name: order_id
+        data_tests: [not_null, unique]
 models:
   - name: fct_orders
     columns:
-      - name: customer_id
-        tests: [not_null]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      - name: order_id
+        data_tests: [not_null, unique]
+      - name: amount_cents
+        data_tests: [not_null]
+YAML</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Build twice with the same input:</p>
+<div class="codeblock"><pre class="code"><code>export DBT_SEND_ANONYMOUS_USAGE_STATS=false
+dbt build --profiles-dir . &amp;&amp; dbt build --profiles-dir . || exit 1
+python - &lt;&lt;&#x27;PYTHON&#x27;
+import duckdb
+with duckdb.connect(&quot;orders.duckdb&quot;, read_only=True) as con:
+    print(con.execute(&quot;select count(*), sum(amount_cents) from main.fct_orders&quot;).fetchone())
+PYTHON</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>A total of 275 cents across two rows should remain 275. To rehearse a late update, change A&#x27;s value from 150 to 200 in the seed, run <code>dbt build --profiles-dir .</code> again, then repeat the inspection. There should still be two orders and the total should be 325. An incremental build here does not remove records deleted from the seed.</p>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Initialize the project and configure the profile.</li>
-<li>Define sources for raw tables.</li>
-<li>Build staging models (clean, typed).</li>
-<li>Build intermediate and mart models with <code>ref()</code>.</li>
-<li>Add tests for keys, nulls, and freshness.</li>
-<li>Add incremental strategies for large tables.</li>
-<li>Document models and columns.</li>
-<li>Run <code>dbt run &amp;&amp; dbt test</code> in CI.</li>
+<li>Set the required grain, the key and the currency unit.</li>
+<li>Create a local profile and a seed containing deliberately small, inspectable data.</li>
+<li>Implement the model, then add schema and business tests.</li>
+<li>Compare the first and second output on identical inputs.</li>
+<li>Update one input and prove that the existing key changes without duplication.</li>
+<li>Decide on timestamp, deletion and warehouse cost policies before production.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li><code>dbt run</code> succeeds</li>
-<li><code>dbt test</code> passes with no failures</li>
-<li>Models build in dependency order</li>
-<li>Incremental models only process new data</li>
-<li>Docs generate with lineage</li>
-</ol>
+<ul>
+<li><code>dbt build</code> runs the seed, model and tests; the example needs no credentials.</li>
+<li>Identical input reruns leave two rows and 275 cents. Updating A leaves two rows and changes the total to 325.</li>
+<li>A missing key or duplicate row is rejected by tests in the seed before downstream build.</li>
+<li>If you change adapters, verify the strategy and schema before reusing conclusions.</li>
+<li>This example checks correctness on a fixture, not warehouse-scale performance.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Test failures: fix the data or the model logic.</li>
-<li>Slow runs: add incremental and narrow the models.</li>
-<li>Dependency cycles: refactor model references.</li>
+<li>Missing profile: run inside <code>orders-lab</code> with <code>--profiles-dir .</code>.</li>
+<li>Duplicates or an unexpected total: check the seed tests, the declared grain and the incremental adapter strategy.</li>
+<li>Removed rows still present: define a deletion strategy or use a controlled full refresh on an isolated target.</li>
+<li>Sources: <a href="https://docs.getdbt.com/docs/build/seeds" rel="noopener">dbt seeds</a>, <a href="https://docs.getdbt.com/docs/build/incremental-models" rel="noopener">incremental models</a>, <a href="https://github.com/duckdb/dbt-duckdb" rel="noopener">DuckDB adapter</a>.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>dbt (ДиБиТи)</h1>
-<blockquote>Analytics engineering на transform-слое через dbt.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Аналитическая инженерия с dbt</h1>
+<blockquote>Превращайте исходные строки в проверенные витрины. Начните с рабочего локального проекта.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>pip install dbt-postgres
-dbt init my_project
-dbt run</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Для примера используйте Python 3.12 и новый рабочий каталог. DuckDB не требует сервера или учётных данных. Команды рассчитаны на Bash; в Windows можно использовать WSL или создать указанные файлы вручную и запустить dbt из этого каталога.</p>
+<div class="codeblock"><pre class="code"><code>python -m venv .venv
+source .venv/bin/activate
+python -m pip install &quot;dbt-core==1.12.8&quot; &quot;dbt-duckdb==1.11.1&quot; &quot;duckdb==2.0.1&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>SQL-трансформационные пайплайны</li>
-<li>Моделирование в warehouse (staging, marts)</li>
-<li>Тестирование и документирование моделей</li>
-<li>Версионируемый analytics-код</li>
+<li>Версионировать SQL-преобразования с явными зависимостями и тестами.</li>
+<li>Создать витрину с определённым зерном и бизнес-ключом.</li>
+<li>Проверить повторяемую сборку на отдельной цели перед переносом.</li>
+<li>Если задача не про SQL-преобразования, используйте отдельный инструмент загрузки или оркестрации.</li>
 </ul>
 <h2>Лучшие практики</h2>
-<h3>Структура проекта</h3>
+<h3>Сначала контракт</h3>
 <ul>
-<li>Слои: staging, intermediate, marts</li>
-<li>Модель на grain; ясный нейминг</li>
-<li><code>ref()</code> для зависимостей</li>
-<li>Модели небольшие и сфокусированные</li>
+<li>Начните с обычной таблицы или представления. Опишите зерно и поля, которые могут меняться.</li>
+<li>Используйте <code>ref()</code> для зависимостей dbt и <code>source()</code> для описанных внешних исходных таблиц.</li>
+<li>Добавьте проверки уникальности и отсутствия NULL в ключе, затем бизнес-ограничения. Тесты обнаруживают неверные данные, но не очищают их.</li>
+<li>Целые копейки в примере избегают погрешностей при сверке сумм.</li>
 </ul>
-<h3>Моделирование</h3>
+<h3>Проверяемые повторы</h3>
 <ul>
-<li>Инкрементальные модели через <code>incremental_strategy</code></li>
-<li>Materialized views для базовых слоёв</li>
-<li>Дедупликация и каст типов в staging</li>
-<li>Суррогатные ключи для dims</li>
-</ul>
-<h3>Тесты и качество</h3>
-<ul>
-<li>Singular и generic тесты</li>
-<li>Тесты PK, nulls и связей</li>
-<li>Freshness тесты на источниках</li>
-<li>Гейт мержей на прохождение тестов</li>
-</ul>
-<h3>Документация</h3>
-<ul>
-<li>Документируйте модели, колонки и источники</li>
-<li><code>dbt docs generate</code> для сайта доков</li>
-<li><code>description</code> на каждую модель</li>
-<li>Чистая lineage</li>
+<li>Стратегии различаются между адаптерами: выберите поддерживающую обновления и проверьте работу с ключом на нужном движке.</li>
+<li>До инкрементальной записи уберите дубли во входе или отклоните неверные ключи. Согласуйте правило обновления с источником.</li>
+<li>Отдельно опишите запоздавшие записи и удаления. Водяной знак по времени события может пропустить старые записи; физическое удаление требует отдельного правила.</li>
+<li>Не сохраняйте токены и параметры доступа к хранилищу в репозитории. Локальному проекту секреты не нужны.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install dbt-postgres dbt-bigquery
-dbt init my_project</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Устанавливайте только адаптер выбранной базы. Офлайн-пример использует dbt Core 1.x с <code>dbt-duckdb</code>, BigQuery и PostgreSQL не нужны. Если есть сбой окружения, сначала сверьте версию и профиль.</p>
+<div class="codeblock"><pre class="code"><code>dbt --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># dbt_project.yml
-name: analytics
-profile: default
+<p>Создайте новый каталог <code>orders-lab</code>. Пример специально перечитывает весь seed: он показывает идемпотентное обновление по ключу, а не эффективность на большой базе.</p>
+<div class="codeblock"><pre class="code"><code>mkdir orders-lab &amp;&amp; cd orders-lab || exit 1
+mkdir models seeds
+cat &gt; dbt_project.yml &lt;&lt;&#x27;YAML&#x27;
+name: orders_lab
+version: &#x27;1.0.0&#x27;
+config-version: 2
+profile: orders_lab
 model-paths: [&quot;models&quot;]
-tests:
-  +store_failures: true</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- models/staging/stg_orders.sql
-SELECT
-  id AS order_id,
-  customer_id,
-  amount,
-  status,
-  created_at
-FROM {{ source(&#x27;raw&#x27;, &#x27;orders&#x27;) }}
-WHERE status IS NOT NULL</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- models/marts/fct_orders.sql
-SELECT
-  customer_id,
-  SUM(amount) AS lifetime_value,
-  COUNT(*) AS order_count
-FROM {{ ref(&#x27;stg_orders&#x27;) }}
-GROUP BY 1</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># models/marts/schema.yml
+seed-paths: [&quot;seeds&quot;]
+YAML
+cat &gt; profiles.yml &lt;&lt;&#x27;YAML&#x27;
+orders_lab:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ./orders.duckdb
+      schema: main
+      threads: 1
+YAML
+cat &gt; seeds/orders.csv &lt;&lt;&#x27;CSV&#x27;
+order_id,amount_cents
+A,150
+B,125
+CSV
+cat &gt; models/fct_orders.sql &lt;&lt;&#x27;SQL&#x27;
+{{ config(materialized=&#x27;incremental&#x27;, unique_key=&#x27;order_id&#x27;, incremental_strategy=&#x27;delete+insert&#x27;) }}
+select order_id, amount_cents from {{ ref(&#x27;orders&#x27;) }}
+SQL
+cat &gt; models/sources_and_tests.yml &lt;&lt;&#x27;YAML&#x27;
 version: 2
+seeds:
+  - name: orders
+    columns:
+      - name: order_id
+        data_tests: [not_null, unique]
 models:
   - name: fct_orders
     columns:
-      - name: customer_id
-        tests: [not_null]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+      - name: order_id
+        data_tests: [not_null, unique]
+      - name: amount_cents
+        data_tests: [not_null]
+YAML</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Дважды соберите проект на одних данных:</p>
+<div class="codeblock"><pre class="code"><code>export DBT_SEND_ANONYMOUS_USAGE_STATS=false
+dbt build --profiles-dir . &amp;&amp; dbt build --profiles-dir . || exit 1
+python - &lt;&lt;&#x27;PYTHON&#x27;
+import duckdb
+with duckdb.connect(&quot;orders.duckdb&quot;, read_only=True) as con:
+    print(con.execute(&quot;select count(*), sum(amount_cents) from main.fct_orders&quot;).fetchone())
+PYTHON</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Сумма двух строк должна остаться 275 копеек. Для проверки позднего исправления измените сумму A со 150 до 200, снова выполните <code>dbt build --profiles-dir .</code> и повторите запрос проверки. Итог: два заказа и 325 копеек. Удалённые из seed строки инкрементальная сборка здесь не удаляет.</p>
+<h2>Пошаговый процесс</h2>
 <ol>
-<li>Инициализируйте проект и настройте профиль.</li>
-<li>Определите sources для raw-таблиц.</li>
-<li>Соберите staging-модели (чистка, типы).</li>
-<li>Промежуточные и mart-модели через <code>ref()</code>.</li>
-<li>Тесты на ключи, nulls и freshness.</li>
-<li>Инкрементальные стратегии для больших таблиц.</li>
-<li>Документируйте модели и колонки.</li>
-<li><code>dbt run &amp;&amp; dbt test</code> в CI.</li>
+<li>Определите зерно, ключ и денежную единицу.</li>
+<li>Создайте локальный профиль и небольшой понятный seed.</li>
+<li>Напишите модель, затем тесты схемы и бизнес-ограничений.</li>
+<li>Сравните результаты первого и второго запуска на одних данных.</li>
+<li>Измените одну запись и проверьте, что ключ обновился без дубля.</li>
+<li>До продакшена согласуйте правила времени, удаления и стоимость запросов.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li><code>dbt run</code> проходит</li>
-<li><code>dbt test</code> без фейлов</li>
-<li>Модели строятся в порядке зависимостей</li>
-<li>Инкрементальные модели обрабатывают только новые данные</li>
-<li>Docs генерируются с lineage</li>
-</ol>
-<h2>Устранение неполадок</h2>
 <ul>
-<li>Фейлы тестов: исправьте данные или логику модели.</li>
-<li>Медленные прогоны: добавьте incremental и сузьте модели.</li>
-<li>Циклы зависимостей: рефакторите ссылки моделей.</li>
+<li><code>dbt build</code> выполняет seed, модель и проверки без учётных данных.</li>
+<li>Повтор одинакового входа даёт две строки и 275 копеек. После обновления A остаются две строки, сумма становится 325.</li>
+<li>Пропуск ключа или дубль seed блокируется проверками до построения витрины.</li>
+<li>При смене адаптера перепроверьте стратегию и схему.</li>
+<li>Пример доказывает корректность учебного набора, а не производительность хранилища.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Не найден профиль: запускайте из <code>orders-lab</code> с <code>--profiles-dir .</code>.</li>
+<li>Дубли или неверная сумма: проверьте входные тесты, зерно и стратегию адаптера.</li>
+<li>Удалённые строки остались: задайте правило удаления или контролируемый полный пересчёт на отдельной цели.</li>
+<li>Источники: <a href="https://docs.getdbt.com/docs/build/seeds" rel="noopener">dbt seeds</a>, <a href="https://docs.getdbt.com/docs/build/incremental-models" rel="noopener">инкрементальные модели</a>, <a href="https://github.com/duckdb/dbt-duckdb" rel="noopener">адаптер DuckDB</a>.</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="data-visualization.html">← data-visualization</a><a class="page-nav-link" href="elasticsearch.html">elasticsearch →</a></div>
     </article>

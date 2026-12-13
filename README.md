@@ -181,10 +181,10 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 | `blockchain` | `zk-proofs` | Develop zero-knowledge proofs: private voting and identity, zk-rollups, verifiable computation, and compliance without exposing data. Use for privacy-preserving apps. |
 | `communications` | `humanize-copy-pro` | Rewrites stiff, robotic AI-generated text into natural, rhythmic, concrete human copywriting in English and Russian. Use for technical articles, product pages, documentation, release notes, and developer communications. |
 | `communications` | `no-slop-writing` | Eliminates AI slop, corporate buzzwords, filler transitions, and ungrounded claims from technical documents, PRDs, and agent outputs. Use as a strict quality gate for high-density engineering and product writing. |
-| `data` | `airflow` | Orchestrate data pipelines with Apache Airflow: DAGs, tasks, dependencies, sensors, and retries. Use for scheduled workflows. |
+| `data` | `airflow` | Build Apache Airflow 3 DAGs with TaskFlow, explicit data intervals, and safe retries. Use for scheduled workflows and reproducible partition replays. |
 | `data` | `apache-spark` | Process large-scale data with Apache Spark: DataFrames, SQL, joins, partitioning, and optimization. Use for big data and ETL. |
 | `data` | `data-visualization` | Create accessible static Matplotlib charts and standalone Plotly HTML. Use for honest, reproducible reporting and chart selection. |
-| `data` | `dbt` | Build analytics engineering workflows with dbt: models, tests, sources, macros, and documentation. Use for transform-layer data pipelines. |
+| `data` | `dbt` | Build and test SQL transformations with dbt. Includes an offline DuckDB walkthrough for incremental updates, seed tests, and rerun validation. |
 | `data` | `elasticsearch` | Design and operate Elasticsearch: mappings, indexing, queries, aggregations, and cluster tuning. Use for search and log analytics. |
 | `data` | `pandas` | Validate joins and compute exact tabular totals without multiplying rows in pandas. |
 | `data` | `sql-querying` | Build and verify SQLite joins and aggregates without multiplying independent facts. |

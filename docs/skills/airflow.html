@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>airflow — Agent Skills Library</title>
-  <meta name="description" content="Orchestrate data pipelines with Apache Airflow: DAGs, tasks, dependencies, sensors, and retries. Use for scheduled workflows.">
+  <meta name="description" content="Build Apache Airflow 3 DAGs with TaskFlow, explicit data intervals, and safe retries. Use for scheduled workflows and reproducible partition replays.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/airflow.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="airflow — Agent Skills Library">
-  <meta property="og:description" content="Orchestrate data pipelines with Apache Airflow: DAGs, tasks, dependencies, sensors, and retries. Use for scheduled workflows.">
+  <meta property="og:description" content="Build Apache Airflow 3 DAGs with TaskFlow, explicit data intervals, and safe retries. Use for scheduled workflows and reproducible partition replays.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/airflow.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="airflow — Agent Skills Library">
-  <meta name="twitter:description" content="Orchestrate data pipelines with Apache Airflow: DAGs, tasks, dependencies, sensors, and retries. Use for scheduled workflows.">
+  <meta name="twitter:description" content="Build Apache Airflow 3 DAGs with TaskFlow, explicit data intervals, and safe retries. Use for scheduled workflows and reproducible partition replays.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">airflow</span><span class="tag">orchestration</span><span class="tag">dag</span><span class="tag">pipelines</span><span class="tag">scheduling</span><span class="tag">etl</span><span class="tag">workflows</span>
         </div>
         <h1 class="skill-page-title">airflow</h1>
-        <p class="skill-page-desc">Orchestrate data pipelines with Apache Airflow: DAGs, tasks, dependencies, sensors, and retries. Use for scheduled workflows.</p>
+        <p class="skill-page-desc">Build Apache Airflow 3 DAGs with TaskFlow, explicit data intervals, and safe retries. Use for scheduled workflows and reproducible partition replays.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>124</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>123</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,213 +75,201 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Apache Airflow</h1>
-<blockquote>Scheduling and orchestrating data workflows.</blockquote>
+<blockquote>Build one repeatable, data-interval-aware DAG with the Airflow 3 public API.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>pip install apache-airflow
-airflow standalone  # dev instance</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use Python 3.12 and Bash in a new, writable lab directory. Install into an isolated environment with Airflow&#x27;s matching constraints. The exercise does not start a web server or require a cloud account.</p>
+<div class="codeblock"><pre class="code"><code>python -m venv .venv
+source .venv/bin/activate
+python -m pip install &quot;apache-airflow==3.4.1&quot;   --constraint &quot;https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.12.txt&quot;
+export AIRFLOW_HOME=&quot;$PWD/airflow-home&quot;
+export AIRFLOW__CORE__DAGS_FOLDER=&quot;$PWD/dags&quot;
+export AIRFLOW__CORE__LOAD_EXAMPLES=False
+export AIRFLOW_LAB_OUTPUT=&quot;$PWD/output&quot;
+mkdir -p &quot;$AIRFLOW__CORE__DAGS_FOLDER&quot;
+airflow db migrate</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Scheduled ETL/ELT pipelines</li>
-<li>Multi-step workflows with dependencies</li>
-<li>Retries, backfills, and alerting</li>
-<li>Data platform orchestration</li>
+<li>Schedule an ETL job whose inputs and outputs depend on a named partition or interval.</li>
+<li>Coordinate tasks that can retry independently and give a reproducible answer after backfill.</li>
+<li>Observe task-level failure and ownership, rather than hiding failures in a monolithic job.</li>
+<li>Do not use a DAG as a low-latency event consumer or move large datasets through XCom.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>DAG Design</h3>
+<h3>Repeats and data intervals</h3>
 <ul>
-<li>Keep DAGs idempotent and deterministic</li>
-<li>Use TaskFlow API for Python tasks</li>
-<li>Make dependencies explicit with <code>&gt;&gt;</code></li>
-<li>Set <code>catchup</code> and <code>max_active_runs</code> deliberately</li>
+<li>Derive output identity from <code>data_interval_start</code>, not from today&#x27;s wall clock.</li>
+<li>Use explicit scheduling and set <code>catchup</code> deliberately. Catchup controls automatic past schedules; a requested backfill is a separate operation.</li>
+<li>For external sinks use an idempotent write strategy or unique business key. Make overlapping runs safe or prohibit them.</li>
+<li>TaskFlow XCom should carry small metadata or a pointer, not the batch data.</li>
 </ul>
-<h3>Tasks &amp; Operators</h3>
+<h3>Failure and ownership</h3>
 <ul>
-<li>Use the right operator (Python, SQL, Kubernetes)</li>
-<li>Keep tasks small and single-purpose</li>
-<li>Set retries and retry_delays per task</li>
-<li>Use sensors for external dependencies</li>
-</ul>
-<h3>Scheduling &amp; Backfills</h3>
-<ul>
-<li>Set the schedule with cron/interval</li>
-<li>Handle backfills with catchup</li>
-<li>Avoid dependencies on wall-clock time</li>
-<li>Use data-interval aware logic</li>
-</ul>
-<h3>Reliability</h3>
-<ul>
-<li>Store state in a real backend (Postgres)</li>
-<li>Use Airflow connections/secrets for credentials</li>
-<li>Monitor DAG runs and task duration</li>
-<li>Alert on failures</li>
+<li>Keep network calls and heavyweight initialization out of DAG parsing.</li>
+<li>Set task timeouts and retries based on known transient failures; retrying a permanent input error wastes resources.</li>
+<li>Test a task failure and the retry path in staging. Do not infer distributed behavior from the local scheduler-free exercise.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install apache-airflow
-airflow standalone</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The example uses Airflow 3.4.1 and Python 3.12. Use the official constraint file for the exact Airflow and Python pair. On Windows, use WSL; the exercise assumes a POSIX filesystem and Bash.</p>
+<div class="codeblock"><pre class="code"><code>airflow version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>from airflow import DAG
-from airflow.decorators import task
-from datetime import datetime
+<p>Save this block as <code>dags/daily_orders.py</code> in the initialized lab. It writes one small JSON result per interval to a local directory. The temporary file is on the same filesystem, allowing an atomic replacement. That is a local-lab technique, not a shared storage contract between distributed workers.</p>
+<div class="codeblock"><pre class="code"><code>import json
+import os
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
-with DAG(&quot;etl&quot;, start_date=datetime(2026, 1, 1), schedule=&quot;@daily&quot;,
-         catchup=False) as dag:
+import pendulum
+from airflow.sdk import dag, get_current_context, task
+
+
+@dag(start_date=pendulum.datetime(2026, 1, 1, tz=&quot;UTC&quot;), schedule=&quot;@daily&quot;, catchup=False)
+def daily_orders():
+    @task
+    def summarize() -&gt; dict:
+        start = get_current_context()[&quot;data_interval_start&quot;]
+        return {&quot;interval&quot;: start.date().isoformat(), &quot;count&quot;: 2, &quot;total_cents&quot;: 275}
 
     @task
-    def extract():
-        return {&quot;rows&quot;: 100}
+    def publish(summary: dict) -&gt; None:
+        destination = Path(os.environ[&quot;AIRFLOW_LAB_OUTPUT&quot;])
+        destination.mkdir(parents=True, exist_ok=True)
+        target = destination / (summary[&quot;interval&quot;] + &quot;.json&quot;)
+        with NamedTemporaryFile(mode=&quot;w&quot;, encoding=&quot;utf-8&quot;, dir=destination, delete=False) as temp:
+            json.dump(summary, temp, sort_keys=True)
+        Path(temp.name).replace(target)
 
-    @task
-    def transform(data: dict):
-        return {**data, &quot;processed&quot;: True}
+    publish(summarize())
 
-    @task
-    def load(data: dict):
-        print(&quot;loaded&quot;, data)
 
-    load(transform(extract()))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Explicit dependencies with the TaskFlow API
-with DAG(&quot;multi&quot;, ...) as dag:
-    t1 = BashOperator(task_id=&quot;a&quot;, bash_command=&quot;echo a&quot;)
-    t2 = BashOperator(task_id=&quot;b&quot;, bash_command=&quot;echo b&quot;)
-    t3 = BashOperator(task_id=&quot;c&quot;, bash_command=&quot;echo c&quot;)
-    t1 &gt;&gt; [t2, t3]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Task with retries
-@task(retries=3, retry_delay=timedelta(minutes=5))
-def flaky():
-    do_work()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Sensor for an external file
-from airflow.sensors.filesystem import FileSensor
-
-wait = FileSensor(task_id=&quot;wait&quot;, filepath=&quot;/data/ready&quot;, poke_interval=30)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+daily_orders()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Run one scheduled interval twice:</p>
+<div class="codeblock"><pre class="code"><code>airflow dags list-import-errors
+airflow dags test daily_orders 2026-02-01T00:00:00+00:00
+airflow dags test daily_orders 2026-02-01T00:00:00+00:00
+ls &quot;$AIRFLOW_LAB_OUTPUT&quot;
+cat &quot;$AIRFLOW_LAB_OUTPUT&quot;/*.json</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The directory should contain exactly one result for the selected logical interval. It must have <code>count: 2</code> and <code>total_cents: 275</code>; the file&#x27;s contents should remain identical on replay.</p>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Install Airflow and set up a backend DB.</li>
-<li>Define DAGs in the dags folder.</li>
-<li>Build tasks with the TaskFlow API.</li>
-<li>Set explicit dependencies and schedules.</li>
-<li>Add retries, sensors, and alerts.</li>
-<li>Use connections for credentials.</li>
-<li>Backfill historical runs with catchup.</li>
-<li>Monitor runs and tune concurrency.</li>
+<li>Define the schedule, time zone, interval identity and output.</li>
+<li>Build a top-level DAG with the public Airflow 3 SDK.</li>
+<li>Connect tasks with TaskFlow and pass only the interval or summary through XCom.</li>
+<li>Run a parse check and replay a known interval with <code>dags test</code>.</li>
+<li>Verify that the same interval replaces the same result rather than appending another.</li>
+<li>Before moving to production, test a worker/executor setup and choose a shared durable sink.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>DAGs parse without errors</li>
-<li>Runs complete successfully on schedule</li>
-<li>Retries recover transient failures</li>
-<li>Backfills produce consistent results</li>
-<li>No duplicate/overlapping runs</li>
-</ol>
+<ul>
+<li><code>airflow dags list-import-errors</code> reports no DAG import failure.</li>
+<li>The two runs succeed and create just one JSON file with 275 cents and two rows.</li>
+<li>A different logical interval has a different output identity.</li>
+<li>No web server or scheduler was started for this proof; it does not test backfill concurrency, remote storage or production alerts.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Task stuck: check for missing sensors or resources.</li>
-<li>Timing issues: use data-interval aware logic.</li>
-<li>Concurrency saturation: tune max_active_tasks.</li>
+<li>Missing DAG: verify <code>AIRFLOW_HOME</code>, <code>AIRFLOW__CORE__DAGS_FOLDER</code>, and the import-error list.</li>
+<li>Wrong interval or duplicated output: review time zone, schedule type, and the business key used by the sink.</li>
+<li>SQLite and local files are for this lab. Do not copy them into a multi-worker production setup.</li>
+<li><a href="https://airflow.apache.org/docs/apache-airflow/stable/start.html" rel="noopener">Airflow quick start</a>, <a href="https://airflow.apache.org/docs/apache-airflow/stable/public-airflow-interface.html" rel="noopener">public Airflow 3 interface</a>, <a href="https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html" rel="noopener">best practices</a>.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Apache Airflow (Эйрфлоу)</h1>
-<blockquote>Планирование и оркестрация рабочих процессов данных.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Apache Airflow</h1>
+<blockquote>Соберите воспроизводимый DAG с интервалом данных через публичный API Airflow 3.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>pip install apache-airflow
-airflow standalone  # dev instance</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Используйте Python 3.12 и Bash в новом каталоге с правом записи. Установите Airflow в отдельное окружение с официальным файлом ограничений. В примере не нужны веб-сервер и облако.</p>
+<div class="codeblock"><pre class="code"><code>python -m venv .venv
+source .venv/bin/activate
+python -m pip install &quot;apache-airflow==3.4.1&quot;   --constraint &quot;https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.12.txt&quot;
+export AIRFLOW_HOME=&quot;$PWD/airflow-home&quot;
+export AIRFLOW__CORE__DAGS_FOLDER=&quot;$PWD/dags&quot;
+export AIRFLOW__CORE__LOAD_EXAMPLES=False
+export AIRFLOW_LAB_OUTPUT=&quot;$PWD/output&quot;
+mkdir -p &quot;$AIRFLOW__CORE__DAGS_FOLDER&quot;
+airflow db migrate</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Планируемые ETL/ELT пайплайны</li>
-<li>Многошаговые workflow с зависимостями</li>
-<li>Retries, backfills и алерты</li>
-<li>Оркестрация платформы данных</li>
+<li>Запускать ETL по расписанию с входом и выходом для конкретной партиции или интервала.</li>
+<li>Связать задачи, которые можно повторять независимо и получать тот же результат при бэкфилле.</li>
+<li>Отслеживать ошибки и ответственность отдельных задач, а не всего монолитного процесса.</li>
+<li>Не используйте DAG как брокер событий с низкой задержкой и не передавайте большие данные через XCom.</li>
 </ul>
 <h2>Лучшие практики</h2>
-<h3>Дизайн DAG</h3>
+<h3>Повторы и интервалы</h3>
 <ul>
-<li>DAGs идемпотентны и детерминированы</li>
-<li>TaskFlow API для Python-задач</li>
-<li>Явные зависимости через <code>&gt;&gt;</code></li>
-<li><code>catchup</code> и <code>max_active_runs</code> осознанно</li>
+<li>Определяйте имя результата по <code>data_interval_start</code>, а не по текущим часам.</li>
+<li>Явно задавайте расписание и <code>catchup</code>. Catchup управляет автоматическими прошлыми запусками; бэкфилл по запросу — отдельная операция.</li>
+<li>Для внешнего хранилища выберите идемпотентную запись или уникальный бизнес-ключ. Сделайте пересекающиеся запуски безопасными либо запретите их.</li>
+<li>Через XCom передавайте небольшие метаданные или ссылку, не содержимое партии.</li>
 </ul>
-<h3>Задачи и операторы</h3>
+<h3>Ошибки и ответственность</h3>
 <ul>
-<li>Правильный оператор (Python, SQL, Kubernetes)</li>
-<li>Задачи мелкие и одноцелевые</li>
-<li>retries и retry_delays на задачу</li>
-<li>Sensors для внешних зависимостей</li>
-</ul>
-<h3>Планирование и backfill</h3>
-<ul>
-<li>Расписание через cron/interval</li>
-<li>Backfill через catchup</li>
-<li>Без зависимости от wall-clock</li>
-<li>Логика с учётом data interval</li>
-</ul>
-<h3>Надёжность</h3>
-<ul>
-<li>Состояние в реальном backend (Postgres)</li>
-<li>Airflow connections/secrets для кредов</li>
-<li>Мониторинг DAG-ранов и длительности задач</li>
-<li>Алерты на фейлы</li>
+<li>Не выполняйте сетевые запросы и тяжёлую инициализацию при импорте DAG.</li>
+<li>Выбирайте таймауты и повторы по известным временным сбоям; повтор постоянной ошибки тратит ресурсы.</li>
+<li>Проверьте отказ задачи и путь повтора на стенде. Не переносите выводы локального опыта на распределённое окружение.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install apache-airflow
-airflow standalone</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Пример рассчитан на Airflow 3.4.1 и Python 3.12. Нужен официальный constraints-файл для этой пары версий. В Windows используйте WSL: пример опирается на Bash и файловую систему POSIX.</p>
+<div class="codeblock"><pre class="code"><code>airflow version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>from airflow import DAG
-from airflow.decorators import task
-from datetime import datetime
+<p>Сохраните блок как <code>dags/daily_orders.py</code> в подготовленном каталоге. Для каждого интервала он записывает один небольшой JSON. Временный файл находится на той же файловой системе, поэтому замена атомарна. Это приём локальной лаборатории, а не контракт общего хранилища для удалённых воркеров.</p>
+<div class="codeblock"><pre class="code"><code>import json
+import os
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
-with DAG(&quot;etl&quot;, start_date=datetime(2026, 1, 1), schedule=&quot;@daily&quot;,
-         catchup=False) as dag:
+import pendulum
+from airflow.sdk import dag, get_current_context, task
+
+
+@dag(start_date=pendulum.datetime(2026, 1, 1, tz=&quot;UTC&quot;), schedule=&quot;@daily&quot;, catchup=False)
+def daily_orders():
+    @task
+    def summarize() -&gt; dict:
+        start = get_current_context()[&quot;data_interval_start&quot;]
+        return {&quot;interval&quot;: start.date().isoformat(), &quot;count&quot;: 2, &quot;total_cents&quot;: 275}
 
     @task
-    def extract():
-        return {&quot;rows&quot;: 100}
+    def publish(summary: dict) -&gt; None:
+        destination = Path(os.environ[&quot;AIRFLOW_LAB_OUTPUT&quot;])
+        destination.mkdir(parents=True, exist_ok=True)
+        target = destination / (summary[&quot;interval&quot;] + &quot;.json&quot;)
+        with NamedTemporaryFile(mode=&quot;w&quot;, encoding=&quot;utf-8&quot;, dir=destination, delete=False) as temp:
+            json.dump(summary, temp, sort_keys=True)
+        Path(temp.name).replace(target)
 
-    @task
-    def transform(data: dict):
-        return {**data, &quot;processed&quot;: True}
+    publish(summarize())
 
-    @task
-    def load(data: dict):
-        print(&quot;loaded&quot;, data)
 
-    load(transform(extract()))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Явные зависимости через TaskFlow API
-with DAG(&quot;multi&quot;, ...) as dag:
-    t1 = BashOperator(task_id=&quot;a&quot;, bash_command=&quot;echo a&quot;)
-    t2 = BashOperator(task_id=&quot;b&quot;, bash_command=&quot;echo b&quot;)
-    t3 = BashOperator(task_id=&quot;c&quot;, bash_command=&quot;echo c&quot;)
-    t1 &gt;&gt; [t2, t3]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Задача с retries
-@task(retries=3, retry_delay=timedelta(minutes=5))
-def flaky():
-    do_work()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Sensor на внешний файл
-from airflow.sensors.filesystem import FileSensor
-
-wait = FileSensor(task_id=&quot;wait&quot;, filepath=&quot;/data/ready&quot;, poke_interval=30)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+daily_orders()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Дважды запустите один интервал:</p>
+<div class="codeblock"><pre class="code"><code>airflow dags list-import-errors
+airflow dags test daily_orders 2026-02-01T00:00:00+00:00
+airflow dags test daily_orders 2026-02-01T00:00:00+00:00
+ls &quot;$AIRFLOW_LAB_OUTPUT&quot;
+cat &quot;$AIRFLOW_LAB_OUTPUT&quot;/*.json</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Ожидается ровно один файл для выбранного логического интервала: <code>count: 2</code> и <code>total_cents: 275</code>. При повторе его содержимое не меняется.</p>
+<h2>Пошаговый процесс</h2>
 <ol>
-<li>Установите Airflow и настройте backend БД.</li>
-<li>Определите DAGs в папке dags.</li>
-<li>Соберите задачи через TaskFlow API.</li>
-<li>Явные зависимости и расписания.</li>
-<li>Retries, sensors и алерты.</li>
-<li>Connections для кредов.</li>
-<li>Backfill исторических прогонов через catchup.</li>
-<li>Мониторинг прогонов и настройка конкурентности.</li>
+<li>Определите расписание, часовой пояс, идентификатор интервала и выход.</li>
+<li>Опишите DAG на верхнем уровне через публичный SDK Airflow 3.</li>
+<li>Свяжите задачи через TaskFlow; через XCom передавайте интервал или сводку.</li>
+<li>Проверьте импорт и воспроизведите один интервал через <code>dags test</code>.</li>
+<li>Убедитесь, что повтор заменяет тот же результат, а не добавляет второй.</li>
+<li>Перед продакшеном проверьте конфигурацию воркеров и выберите общее долговечное хранилище.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li>DAGs парсятся без ошибок</li>
-<li>Прогоны завершаются по расписанию</li>
-<li>Retries восстанавливают транзиентные фейлы</li>
-<li>Backfills дают консистентные результаты</li>
-<li>Нет дублей/перекрывающихся прогонов</li>
-</ol>
-<h2>Устранение неполадок</h2>
 <ul>
-<li>Задача зависла: проверьте sensors или ресурсы.</li>
-<li>Проблемы тайминга: логика с учётом data interval.</li>
-<li>Насыщение конкурентности: настройте max_active_tasks.</li>
+<li><code>airflow dags list-import-errors</code> не сообщает об ошибке импорта DAG.</li>
+<li>Оба запуска успешны и создают ровно один JSON: две строки и 275 копеек.</li>
+<li>Другому интервалу соответствует другое имя результата.</li>
+<li>В этом примере не запускаются веб-сервер и планировщик; параллельный бэкфилл, удалённое хранилище и оповещения продакшена не проверены.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>DAG не найден: проверьте <code>AIRFLOW_HOME</code>, <code>AIRFLOW__CORE__DAGS_FOLDER</code> и список ошибок импорта.</li>
+<li>Неверный интервал или дубль: перепроверьте часовой пояс, тип расписания и бизнес-ключ хранилища.</li>
+<li>SQLite и локальные файлы нужны для упражнения, не для многоворкерного продакшена.</li>
+<li>Источники: <a href="https://airflow.apache.org/docs/apache-airflow/stable/start.html" rel="noopener">быстрый старт Airflow</a>, <a href="https://airflow.apache.org/docs/apache-airflow/stable/public-airflow-interface.html" rel="noopener">публичный API Airflow 3</a>, <a href="https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html" rel="noopener">практики</a>.</li>
 </ul></div>
       <div class="page-nav"><span></span><a class="page-nav-link" href="apache-spark.html">apache-spark →</a></div>
     </article>
