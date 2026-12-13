@@ -1,137 +1,171 @@
 ---
 name: fastapi
-description: "Build high-performance Python APIs with FastAPI: routing, Pydantic validation, async, dependency injection, OpenAPI, and testing. Use for any Python backend."
+description: "Build and test a typed FastAPI contract with strict requests, filtered responses, and explicit HTTP status codes."
 category: backend
 tags: [fastapi, backend, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1.0
 author: ssrjkk
 language: ru
 original: fastapi
 ---
-# FastAPI (ФастАПИ)
+# FastAPI
 
-> Высокопроизводительный Python-фреймворк для API с автоматической OpenAPI-документацией.
+Собери небольшое HTTP API с типизированным контрактом. Упражнение реализует заметки из урока [Проектирование REST API](https://ssrjkk.github.io/agent-skills/skills/rest-api-design.html) и проверяется без запуска сервера.
 
 ## Быстрый старт
+
+Создай виртуальное окружение и установи зависимости. Сохрани два блока ниже как `main.py` и `test_notes.py`.
+
 ```bash
-pip install fastapi uvicorn
-uvicorn main:app --reload
-# http://localhost:8000/docs  (Swagger UI)
+python -m pip install "fastapi>=0.115,<1" "httpx>=0.27,<1" pytest
+python -m pytest -q test_notes.py
 ```
 
 ## Когда использовать
-- REST или async API на Python
-- Микросервисы и serverless-обработчики
-- Проекты, которым нужны валидация, типизированные контракты и OpenAPI-схема
-- Async-нагрузки (HTTP-клиенты, WebSockets, фоновые задачи)
 
-## Лучшие практики
-
-### Структура
-- Организуйте по фичам: `routers/`, `schemas/`, `services/`, `models/`
-- Используйте APIRouter на ресурс; подключайте их в приложение
-- Держите бизнес-логику в сервисах, а не в обработчиках маршрутов
-- Выносите Pydantic-схемы в отдельный модуль
-
-### Валидация и типы
-- Определяйте модели запросов/ответов через Pydantic
-- Используйте `Depends` для общей логики (auth, сессии БД)
-- Задавайте `response_model` на каждом эндпоинте
-- Предпочитайте `Annotated`-зависимости для читаемости
-
-### Async
-- Используйте `async def` для I/O-bound эндпоинтов
-- Для БД предпочитайте async SQLAlchemy/asyncpg
-- Выносите CPU-bound работу в threadpool (`run_in_executor`)
-- Избегайте блокирующих вызовов в event loop
-
-## Зависимости
-```bash
-pip install fastapi uvicorn[standard] pydantic
-pip install -D pytest httpx pytest-asyncio
-```
+- Python API нужны явные схемы запроса и ответа и документация OpenAPI.
+- Хочется проверить маршрутизацию, валидацию и сериализацию вместе, но без настоящей базы.
+- Для расписаний, надёжных очередей и тяжёлых вычислений, которым не место внутри запроса, выбери отдельный механизм.
 
 ## Примеры
+
+### Приложение: `main.py`
+
 ```python
-from fastapi import FastAPI, Depends, HTTPException
-from pydantic import BaseModel
 from typing import Annotated
 
-app = FastAPI(title="Items API")
+from fastapi import FastAPI, HTTPException, Response, status
+from pydantic import BaseModel, ConfigDict, Field
 
-class Item(BaseModel):
-    name: str
-    price: float
+Slug = Annotated[str, Field(pattern=r"^[a-z0-9-]{1,32}$")]
+Title = Annotated[str, Field(min_length=1, max_length=80)]
 
-class ItemOut(BaseModel):
-    id: int
-    name: str
-    price: float
 
-def get_session():
-    # инжектируемая зависимость
-    yield {"conn": "pool"}
+class NoteInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    slug: Slug
+    title: Title
 
-@app.post("/items", response_model=ItemOut, status_code=201)
-async def create_item(item: Item, session: Annotated[dict, Depends(get_session)]):
-    return ItemOut(id=1, **item.model_dump())
+
+class NoteOut(BaseModel):
+    slug: Slug
+    title: Title
+
+
+class ApiError(BaseModel):
+    detail: str
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(title="Notes workshop", version="1.0.0")
+    notes: dict[str, dict[str, str]] = {}
+
+    @app.post(
+        "/v1/notes",
+        response_model=NoteOut,
+        status_code=status.HTTP_201_CREATED,
+        responses={
+            201: {"headers": {"Location": {"schema": {"type": "string"}}}},
+            409: {"model": ApiError, "description": "Slug already exists"},
+        },
+    )
+    def create_note(note: NoteInput, response: Response) -> dict[str, str]:
+        if note.slug in notes:
+            raise HTTPException(status_code=409, detail="slug already exists")
+        saved = {**note.model_dump(), "internal_state": "draft"}
+        notes[note.slug] = saved
+        response.headers["Location"] = app.url_path_for("get_note", slug=note.slug)
+        return saved
+
+    @app.get(
+        "/v1/notes/{slug}",
+        response_model=NoteOut,
+        name="get_note",
+        responses={404: {"model": ApiError, "description": "Note not found"}},
+    )
+    def get_note(slug: str) -> dict[str, str]:
+        if slug not in notes:
+            raise HTTPException(status_code=404, detail="note not found")
+        return notes[slug]
+
+    return app
+
+
+app = create_app()
 ```
+
+### Проверки контракта: `test_notes.py`
+
 ```python
-# Паттерн роутера
-from fastapi import APIRouter
+from fastapi.testclient import TestClient
 
-router = APIRouter(prefix="/users", tags=["users"])
+from main import create_app
 
-@router.get("/{user_id}")
-async def get_user(user_id: int):
-    if user_id < 0:
-        raise HTTPException(status_code=400, detail="Invalid id")
-    return {"id": user_id}
+
+def test_create_and_follow_location():
+    data = {"slug": "first-note", "title": "Hello"}
+    with TestClient(create_app()) as client:
+        created = client.post("/v1/notes", json=data)
+        assert created.status_code == 201
+        assert created.headers["location"] == "/v1/notes/first-note"
+        assert created.json() == data
+        read = client.get(created.headers["location"])
+        assert read.status_code == 200
+        assert read.json() == data
+
+
+def test_duplicate_does_not_overwrite_and_missing_returns_404():
+    original = {"slug": "notes", "title": "Original"}
+    with TestClient(create_app()) as client:
+        assert client.get("/v1/notes/notes").status_code == 404
+        assert client.post("/v1/notes", json=original).status_code == 201
+        duplicate = client.post("/v1/notes", json={**original, "title": "New"})
+        assert duplicate.status_code == 409
+        assert duplicate.json() == {"detail": "slug already exists"}
+        assert client.get("/v1/notes/notes").json() == original
+
+
+def test_invalid_body_does_not_create_a_note():
+    with TestClient(create_app()) as client:
+        for rejected in [
+            {"slug": "bad slug", "title": "Hello"},
+            {"slug": "typed", "title": 42},
+            {"slug": "extra", "title": "Hello", "internal_state": "published"},
+        ]:
+            result = client.post("/v1/notes", json=rejected)
+            assert result.status_code == 422
+            assert isinstance(result.json()["detail"], list)
+        assert client.get("/v1/notes/typed").status_code == 404
+        assert client.get("/v1/notes/extra").status_code == 404
+
+
+def test_schema_documents_the_public_contract():
+    with TestClient(create_app()) as client:
+        spec = client.get("/openapi.json").json()
+        create = spec["paths"]["/v1/notes"]["post"]["responses"]
+        assert {"201", "409", "422"} <= create.keys()
+        assert "Location" in create["201"]["headers"]
+        assert "internal_state" not in spec["components"]["schemas"]["NoteOut"]["properties"]
 ```
-```python
-# Async БД через asyncpg
-import asyncpg
-from fastapi import Depends
 
-async def get_pool():
-    pool = await asyncpg.create_pool(dsn="postgres://localhost/app")
-    try:
-        yield pool
-    finally:
-        await pool.close()
-```
-```python
-# Фоновая задача
-from fastapi import BackgroundTasks
+## Пошагово
 
-async def send_email(email: str):
-    pass  # отправка в фоне
-
-@app.post("/notify")
-async def notify(email: str, bg: BackgroundTasks):
-    bg.add_task(send_email, email)
-    return {"ok": True}
-```
-
-## Пошаговое руководство
-1. Скаффолд: создайте `main.py` с FastAPI-приложением и импортируйте роутеры.
-2. Определите Pydantic-схемы для каждой модели запроса и ответа.
-3. Пишите обработчики с `response_model` и корректными статус-кодами.
-4. Добавьте зависимости (`Depends`) для auth, сессий БД и настроек.
-5. Используйте async-обработчики и async-драйверы БД для конкурентности.
-6. Добавьте exception handlers для единообразных ошибок.
-7. Пишите тесты на `httpx` + `pytest`; переопределяйте зависимости для изоляции.
-8. Валидируйте OpenAPI-схему в CI; фиксируйте зависимости.
+1. Раздели входную и выходную модели. Здесь лишние поля и неверные типы на входе отклоняются, а внутренние поля не попадают в ответ.
+2. При создании верни `201` и `Location`, по которому можно прочитать ресурс. При конфликте верни `409` и не меняй существующую заметку.
+3. Создавай новое приложение для каждого теста. Контекстный менеджер обработает жизненный цикл, если позже появятся ресурсы приложения.
+4. Для боевого использования добавь уникальное ограничение в базе и транзакцию. Словарь в памяти одного процесса не обеспечивает корректность параллельных записей.
+5. Используй `async def` с неблокирующим вводом-выводом и `await`. Блокирующие драйверы оставляй в синхронном обработчике или подходящем воркере. Смена сигнатуры сама по себе не помогает тяжёлым вычислениям.
 
 ## Валидация
-1. `uvicorn main:app` стартует чисто
-2. `/docs` отображает схемы с корректными типами
-3. `pytest` проходит (юнит + интеграция с TestClient)
-4. Невалидный ввод возвращает 422 с деталями Pydantic
-5. Модели ответов совпадают с объявленными схемами
 
-## Устранение неполадок
-- 422 на валидном вводе: проверьте типы полей Pydantic против JSON.
-- Медленные async-эндпоинты: ищите блокирующие sync-вызовы в `async def`.
-- Циклические импорты: выносите схемы в общий модуль.
+Должны пройти все четыре теста. Временно поставь `response_model=None` у POST-маршрута и повтори `test_create_and_follow_location`: тест обязан заметить лишнее внутреннее поле. Затем верни модель.
+
+Упражнение проверяет HTTP-поведение внутри ASGI-приложения, а не сетевые соединения, деплой, производительность, авторизацию, хранение данных или конкурентный доступ. Перед обработкой чувствительных запросов проверь стандартные ответы валидации: они могут включать переданное значение.
+
+## Источники
+
+- [FastAPI: тестирование](https://fastapi.tiangolo.com/tutorial/testing/)
+- [FastAPI: фильтрация по модели ответа](https://fastapi.tiangolo.com/tutorial/response-model/)
+- [FastAPI: асинхронность](https://fastapi.tiangolo.com/async/)
+- [Pydantic: строгий режим](https://docs.pydantic.dev/latest/concepts/strict_mode/)

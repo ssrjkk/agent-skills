@@ -1,143 +1,145 @@
 ---
 name: rest-api-design
-description: "Design consistent REST APIs: resource modeling, status codes, pagination, versioning, error contracts, and documentation. Use for any API design task."
+description: "Design and validate a complete OpenAPI contract for resource creation, lookup, and predictable errors."
 category: backend
 tags: [rest-api-design, backend, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1.0
 language: ru
 original: rest-api-design
 author: ssrjkk
 ---
-# REST API Design (Проектирование REST API)
+# Проектирование REST API
 
-> Проектирование консистентных, эволюционируемых REST API.
+Спроектируй и проверь контракт до написания обработчиков. Этот пример реализован в уроке [FastAPI](https://ssrjkk.github.io/agent-skills/skills/fastapi.html); боевой адрес и учётные данные не нужны.
 
 ## Быстрый старт
-```text
-Ресурсы:   /users, /users/{id}, /users/{id}/orders
-Методы:    GET list/detail, POST create, PUT replace, PATCH partial, DELETE
-Статусы:   200, 201, 204, 400, 401, 403, 404, 409, 422, 429, 500
+
+В виртуальном окружении сохрани YAML ниже как `openapi.yaml` и запусти:
+
+```bash
+python -m pip install "openapi-spec-validator>=0.7,<1"
+python -m openapi_spec_validator openapi.yaml
 ```
 
 ## Когда использовать
-- Публичные или внутренние HTTP API
-- Проектирование до реализации
-- Версионирование и эволюция существующих API
-- SDK и клиенты, потребляющие API
 
-## Лучшие практики
-
-### Ресурсы
-- Моделируйте существительные как ресурсы, действия — как подресурсы
-- Множественное число: `/users`, а не `/user`
-- Вложенность только при реальном владении: `/users/{id}/orders`
-- Связи — через ID, а не вложенные объекты
-
-### Методы и статусы
-- Используйте HTTP-методы по назначению (GET/POST/PUT/PATCH/DELETE)
-- 201 с Location при создании, 204 при удалении
-- 422 для валидации, 409 для конфликтов
-- Ошибки единообразно: code, message, details
-
-### Пагинация и фильтрация
-- Пагинация списков: page/limit или cursor
-- Cursor-based для стабильности
-- Фильтрация через query-параметры, не через пути
-- Сортировка через явный `sort`
-
-### Версионирование и эволюция
-- Версионируйте API: префикс URL или заголовок
-- Аддитивные изменения внутри версии
-- Deprecate с заголовками и уведомлениями
-- Документируйте всё в OpenAPI
-
-## Зависимости
-```bash
-# Инструменты дизайна/документации
-npm i -D @redocly/cli
-# или Python
-pip install openapi-spec-validator
-```
+- Клиенту заранее нужны стабильный путь, тип содержимого и форма ответа.
+- Нужно проверить, сломает ли обновление существующих клиентов.
+- Если риск в расхождении ответа с документацией, к валидатору спецификации добавь тест реального контракта.
 
 ## Примеры
+
+Создание принимает идентификатор длиной от 1 до 32 символов: строчные латинские буквы, цифры или дефисы. Заголовок содержит от 1 до 80 символов. Повторный идентификатор вызывает конфликт, а не перезапись. При успехе `Location` содержит путь для чтения новой заметки.
+
 ```yaml
-# OpenAPI минимальный ресурс user
 openapi: 3.1.0
 info:
-  title: Users API
-  version: v1
+  title: Notes workshop
+  version: 1.0.0
 paths:
-  /users:
-    get:
-      parameters:
-        - name: limit
-          in: query
-          schema: { type: integer, maximum: 100 }
-      responses:
-        "200":
-          description: Paginated users
+  /v1/notes:
     post:
+      summary: Create a note
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UserInput"
+              $ref: '#/components/schemas/NoteInput'
       responses:
-        "201":
-          description: Created
+        '201':
+          description: Note created
+          headers:
+            Location:
+              description: Path to the newly created note
+              required: true
+              schema: {type: string}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          description: Valid JSON that does not match the request schema
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [detail]
+                properties:
+                  detail:
+                    type: array
+                    items:
+                      type: object
+                      required: [loc, msg, type]
+                      properties:
+                        loc: {type: array}
+                        msg: {type: string}
+                        type: {type: string}
+  /v1/notes/{slug}:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema: {type: string}
+    get:
+      summary: Read a note
+      responses:
+        '200':
+          description: Note found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+        '404':
+          description: No note has this slug
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+components:
+  responses:
+    Conflict:
+      description: A note with this slug already exists; no overwrite occurred
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+  schemas:
+    NoteInput:
+      type: object
+      additionalProperties: false
+      required: [slug, title]
+      properties:
+        slug: {type: string, pattern: '^[a-z0-9-]{1,32}$'}
+        title: {type: string, minLength: 1, maxLength: 80}
+    Note:
+      $ref: '#/components/schemas/NoteInput'
+    ApiError:
+      type: object
+      required: [detail]
+      properties:
+        detail: {type: string}
 ```
-```json
-// Единый контракт ошибок
-{
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Invalid request body",
-    "details": [{ "field": "email", "reason": "must be a valid email" }],
-    "request_id": "req_abc123"
-  }
-}
-```
-```text
-// Форма пагинации
-GET /users?limit=25&cursor=eyJpZCI6MTAwfQ
 
-{
-  "data": [...],
-  "pagination": {
-    "next_cursor": "eyJpZCI6MTI1fQ",
-    "has_more": true
-  }
-}
-```
-```python
-# Пример маршрутизации
-# GET /v1/users -> list
-# POST /v1/users -> create
-# GET /v1/users/{id} -> detail
-# PATCH /v1/users/{id} -> partial update
-# DELETE /v1/users/{id} -> 204
-```
+## Пошагово
 
-## Пошаговое руководство
-1. Определите ресурсы и их связи из домена.
-2. Задайте эндпоинты с корректными методами и путями.
-3. Опишите схемы запросов/ответов и статус-коды.
-4. Добавьте пагинацию, фильтрацию и сортировку в списки.
-5. Создайте единый контракт ошибок.
-6. Определите стратегию версионирования заранее.
-7. Напишите OpenAPI-спеку и провалидируйте.
-8. Сгенерируйте доки и SDK из спеки.
+1. Определи ресурс и его идентификатор независимо от базы. Начни с создания и чтения, которые закрывают сценарий клиента.
+2. Для каждого метода опиши успешный ответ и хотя бы одну ошибку. `409` означает конфликт с текущим состоянием, `404` означает отсутствие заметки. Здесь запрос с неверными полями получает `422`; в другом контракте может использоваться `400`.
+3. Не меняй форму ошибок без необходимости. Если ошибки валидации фреймворка и предметной области различаются, задокументируй обе, как в схеме выше.
+4. Добавляй пагинацию, когда появится чтение списка. Определи стабильный порядок и дополнительный ключ при равенстве, лимит и поведение курсора. Если обещаешь консистентность, проверь параллельные вставки.
+5. До выпуска проверь обратную совместимость. Новое обязательное поле запроса, смена типа ошибки и удаление поля ответа могут сломать клиента. Префикс версии сам по себе ничего не гарантирует.
 
 ## Валидация
-1. Все пути следуют конвенции именования ресурсов
-2. Статус-коды соответствуют семантике HTTP
-3. Ошибки имеют единую форму
-4. Списки пагинированы со стабильным курсором
-5. OpenAPI-спека валидна и полностью документирована
 
-## Устранение неполадок
-- Слишком вложенные пути: упрощайте, если нет реального владения.
-- Несогласованные ошибки: централизуйте маппинг ошибок.
-- Breaking changes: бампайте версию вместо смены семантики.
+Валидатор должен принять полный пример. Укажи `required: false` у параметра пути: проверка обязана завершиться ошибкой, потому что параметр пути OpenAPI не может быть необязательным. Затем верни значение и повтори запуск. Ссылки проверяй отдельно: тест репозитория разрешает каждую локальную ссылку.
+
+Валидная спецификация не доказывает, что реальный сервис ей соответствует. Урок FastAPI проверяет коды ответа, читает заметку по `Location` и убеждается, что внутренние поля не попадают наружу.
+
+## Источники
+
+- [RFC 9110: семантика кодов HTTP](https://www.rfc-editor.org/rfc/rfc9110.html#section-15)
+- [Спецификация OpenAPI 3.1.0](https://spec.openapis.org/oas/v3.1.0.html)
+- [OpenAPI Spec Validator](https://openapi-spec-validator.readthedocs.io/en/latest/cli.html)

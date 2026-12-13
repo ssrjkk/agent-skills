@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>fastapi — Agent Skills Library</title>
-  <meta name="description" content="Build high-performance Python APIs with FastAPI: routing, Pydantic validation, async, dependency injection, OpenAPI, and testing. Use for any Python backend.">
+  <meta name="description" content="Build and test a typed FastAPI contract with strict requests, filtered responses, and explicit HTTP status codes.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/fastapi.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="fastapi — Agent Skills Library">
-  <meta property="og:description" content="Build high-performance Python APIs with FastAPI: routing, Pydantic validation, async, dependency injection, OpenAPI, and testing. Use for any Python backend.">
+  <meta property="og:description" content="Build and test a typed FastAPI contract with strict requests, filtered responses, and explicit HTTP status codes.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/fastapi.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="fastapi — Agent Skills Library">
-  <meta name="twitter:description" content="Build high-performance Python APIs with FastAPI: routing, Pydantic validation, async, dependency injection, OpenAPI, and testing. Use for any Python backend.">
+  <meta name="twitter:description" content="Build and test a typed FastAPI contract with strict requests, filtered responses, and explicit HTTP status codes.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">fastapi</span><span class="tag">python</span><span class="tag">api</span><span class="tag">async</span><span class="tag">pydantic</span><span class="tag">openapi</span><span class="tag">backend</span>
         </div>
         <h1 class="skill-page-title">fastapi</h1>
-        <p class="skill-page-desc">Build high-performance Python APIs with FastAPI: routing, Pydantic validation, async, dependency injection, OpenAPI, and testing. Use for any Python backend.</p>
+        <p class="skill-page-desc">Build and test a typed FastAPI contract with strict requests, filtered responses, and explicit HTTP status codes.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>137</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>85%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>3</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>6</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>172</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,237 +75,289 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>FastAPI</h1>
-<blockquote>High-performance Python API framework with automatic OpenAPI docs.</blockquote>
+<p>Build a small typed HTTP API. This exercise implements the <a href="https://ssrjkk.github.io/agent-skills/skills/rest-api-design.html" rel="noopener">REST API Design</a> notes contract and tests it without starting a server.</p>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>pip install fastapi uvicorn
-uvicorn main:app --reload
-# http://localhost:8000/docs  (Swagger UI)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Create a virtual environment and install the exercise dependencies. Save the two blocks below as <code>main.py</code> and <code>test_notes.py</code>.</p>
+<div class="codeblock"><pre class="code"><code>python -m pip install &quot;fastapi&gt;=0.115,&lt;1&quot; &quot;httpx&gt;=0.27,&lt;1&quot; pytest
+python -m pytest -q test_notes.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>REST or async APIs in Python</li>
-<li>Microservices and serverless handlers</li>
-<li>Projects needing validation, typed contracts, and OpenAPI schema</li>
-<li>Async workloads (HTTP clients, WebSockets, background tasks)</li>
+<li>Your Python API needs explicit request and response models and OpenAPI documentation.</li>
+<li>You want to test routing, validation and serialization together without a real database.</li>
+<li>Choose a different architecture for scheduled jobs, durable queues, or CPU-heavy work that should not run inside the request.</li>
 </ul>
-<h2>Best Practices</h2>
-<h3>Structure</h3>
-<ul>
-<li>Organize by feature: <code>routers/</code>, <code>schemas/</code>, <code>services/</code>, <code>models/</code></li>
-<li>Use APIRouter per resource; include them in the app</li>
-<li>Keep business logic in services, not in route handlers</li>
-<li>Put Pydantic schemas in a dedicated module</li>
-</ul>
-<h3>Validation &amp; Types</h3>
-<ul>
-<li>Define request/response models with Pydantic</li>
-<li>Use <code>Depends</code> for shared logic (auth, DB sessions)</li>
-<li>Set <code>response_model</code> on every endpoint</li>
-<li>Prefer <code>Annotated</code> dependencies for clarity</li>
-</ul>
-<h3>Async</h3>
-<ul>
-<li>Use <code>async def</code> for I/O-bound endpoints</li>
-<li>Prefer async SQLAlchemy/asyncpg for DB access</li>
-<li>Offload CPU-bound work to a threadpool (<code>run_in_executor</code>)</li>
-<li>Avoid blocking calls in the event loop</li>
-</ul>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install fastapi uvicorn[standard] pydantic
-pip install -D pytest httpx pytest-asyncio</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>from fastapi import FastAPI, Depends, HTTPException
-from pydantic import BaseModel
-from typing import Annotated
+<h3>Application: <code>main.py</code></h3>
+<div class="codeblock"><pre class="code"><code>from typing import Annotated
 
-app = FastAPI(title=&quot;Items API&quot;)
+from fastapi import FastAPI, HTTPException, Response, status
+from pydantic import BaseModel, ConfigDict, Field
 
-class Item(BaseModel):
-    name: str
-    price: float
+Slug = Annotated[str, Field(pattern=r&quot;^[a-z0-9-]{1,32}$&quot;)]
+Title = Annotated[str, Field(min_length=1, max_length=80)]
 
-class ItemOut(BaseModel):
-    id: int
-    name: str
-    price: float
 
-def get_session():
-    # injected dependency
-    yield {&quot;conn&quot;: &quot;pool&quot;}
+class NoteInput(BaseModel):
+    model_config = ConfigDict(extra=&quot;forbid&quot;, strict=True)
+    slug: Slug
+    title: Title
 
-@app.post(&quot;/items&quot;, response_model=ItemOut, status_code=201)
-async def create_item(item: Item, session: Annotated[dict, Depends(get_session)]):
-    return ItemOut(id=1, **item.model_dump())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Router pattern
-from fastapi import APIRouter
 
-router = APIRouter(prefix=&quot;/users&quot;, tags=[&quot;users&quot;])
+class NoteOut(BaseModel):
+    slug: Slug
+    title: Title
 
-@router.get(&quot;/{user_id}&quot;)
-async def get_user(user_id: int):
-    if user_id &lt; 0:
-        raise HTTPException(status_code=400, detail=&quot;Invalid id&quot;)
-    return {&quot;id&quot;: user_id}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Async DB with asyncpg
-import asyncpg
-from fastapi import Depends
 
-async def get_pool():
-    pool = await asyncpg.create_pool(dsn=&quot;postgres://localhost/app&quot;)
-    try:
-        yield pool
-    finally:
-        await pool.close()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Background task
-from fastapi import BackgroundTasks
+class ApiError(BaseModel):
+    detail: str
 
-async def send_email(email: str):
-    pass  # send in background
 
-@app.post(&quot;/notify&quot;)
-async def notify(email: str, bg: BackgroundTasks):
-    bg.add_task(send_email, email)
-    return {&quot;ok&quot;: True}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+def create_app() -&gt; FastAPI:
+    app = FastAPI(title=&quot;Notes workshop&quot;, version=&quot;1.0.0&quot;)
+    notes: dict[str, dict[str, str]] = {}
+
+    @app.post(
+        &quot;/v1/notes&quot;,
+        response_model=NoteOut,
+        status_code=status.HTTP_201_CREATED,
+        responses={
+            201: {&quot;headers&quot;: {&quot;Location&quot;: {&quot;schema&quot;: {&quot;type&quot;: &quot;string&quot;}}}},
+            409: {&quot;model&quot;: ApiError, &quot;description&quot;: &quot;Slug already exists&quot;},
+        },
+    )
+    def create_note(note: NoteInput, response: Response) -&gt; dict[str, str]:
+        if note.slug in notes:
+            raise HTTPException(status_code=409, detail=&quot;slug already exists&quot;)
+        saved = {**note.model_dump(), &quot;internal_state&quot;: &quot;draft&quot;}
+        notes[note.slug] = saved
+        response.headers[&quot;Location&quot;] = app.url_path_for(&quot;get_note&quot;, slug=note.slug)
+        return saved
+
+    @app.get(
+        &quot;/v1/notes/{slug}&quot;,
+        response_model=NoteOut,
+        name=&quot;get_note&quot;,
+        responses={404: {&quot;model&quot;: ApiError, &quot;description&quot;: &quot;Note not found&quot;}},
+    )
+    def get_note(slug: str) -&gt; dict[str, str]:
+        if slug not in notes:
+            raise HTTPException(status_code=404, detail=&quot;note not found&quot;)
+        return notes[slug]
+
+    return app
+
+
+app = create_app()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h3>Contract tests: <code>test_notes.py</code></h3>
+<div class="codeblock"><pre class="code"><code>from fastapi.testclient import TestClient
+
+from main import create_app
+
+
+def test_create_and_follow_location():
+    data = {&quot;slug&quot;: &quot;first-note&quot;, &quot;title&quot;: &quot;Hello&quot;}
+    with TestClient(create_app()) as client:
+        created = client.post(&quot;/v1/notes&quot;, json=data)
+        assert created.status_code == 201
+        assert created.headers[&quot;location&quot;] == &quot;/v1/notes/first-note&quot;
+        assert created.json() == data
+        read = client.get(created.headers[&quot;location&quot;])
+        assert read.status_code == 200
+        assert read.json() == data
+
+
+def test_duplicate_does_not_overwrite_and_missing_returns_404():
+    original = {&quot;slug&quot;: &quot;notes&quot;, &quot;title&quot;: &quot;Original&quot;}
+    with TestClient(create_app()) as client:
+        assert client.get(&quot;/v1/notes/notes&quot;).status_code == 404
+        assert client.post(&quot;/v1/notes&quot;, json=original).status_code == 201
+        duplicate = client.post(&quot;/v1/notes&quot;, json={**original, &quot;title&quot;: &quot;New&quot;})
+        assert duplicate.status_code == 409
+        assert duplicate.json() == {&quot;detail&quot;: &quot;slug already exists&quot;}
+        assert client.get(&quot;/v1/notes/notes&quot;).json() == original
+
+
+def test_invalid_body_does_not_create_a_note():
+    with TestClient(create_app()) as client:
+        for rejected in [
+            {&quot;slug&quot;: &quot;bad slug&quot;, &quot;title&quot;: &quot;Hello&quot;},
+            {&quot;slug&quot;: &quot;typed&quot;, &quot;title&quot;: 42},
+            {&quot;slug&quot;: &quot;extra&quot;, &quot;title&quot;: &quot;Hello&quot;, &quot;internal_state&quot;: &quot;published&quot;},
+        ]:
+            result = client.post(&quot;/v1/notes&quot;, json=rejected)
+            assert result.status_code == 422
+            assert isinstance(result.json()[&quot;detail&quot;], list)
+        assert client.get(&quot;/v1/notes/typed&quot;).status_code == 404
+        assert client.get(&quot;/v1/notes/extra&quot;).status_code == 404
+
+
+def test_schema_documents_the_public_contract():
+    with TestClient(create_app()) as client:
+        spec = client.get(&quot;/openapi.json&quot;).json()
+        create = spec[&quot;paths&quot;][&quot;/v1/notes&quot;][&quot;post&quot;][&quot;responses&quot;]
+        assert {&quot;201&quot;, &quot;409&quot;, &quot;422&quot;} &lt;= create.keys()
+        assert &quot;Location&quot; in create[&quot;201&quot;][&quot;headers&quot;]
+        assert &quot;internal_state&quot; not in spec[&quot;components&quot;][&quot;schemas&quot;][&quot;NoteOut&quot;][&quot;properties&quot;]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Scaffold: create <code>main.py</code> with the FastAPI app and import routers.</li>
-<li>Define Pydantic schemas for every request and response model.</li>
-<li>Write route handlers with <code>response_model</code> and correct status codes.</li>
-<li>Add dependencies (<code>Depends</code>) for auth, DB sessions, and settings.</li>
-<li>Use async handlers and async DB drivers for concurrency.</li>
-<li>Add exception handlers for consistent error responses.</li>
-<li>Write tests with <code>httpx</code> + <code>pytest</code>; override dependencies for isolation.</li>
-<li>Validate the generated OpenAPI schema in CI; lock your dependencies.</li>
+<li>Describe different input and output models. This example rejects extra and incorrectly typed input fields and excludes internal fields from the response.</li>
+<li>On creation return <code>201</code> and a <code>Location</code> the client can follow. On duplicate return <code>409</code> without altering the existing note.</li>
+<li>Create a fresh application per test. The context manager handles lifespan if the app acquires resources later.</li>
+<li>In a production version use a unique database constraint and a transaction. Do not rely on this example&#x27;s process-local dictionary to make concurrent writes exclusive.</li>
+<li>Use <code>async def</code> with awaited nonblocking I/O. Keep blocking drivers in a synchronous handler or use a suitable worker; CPU-bound jobs are not made concurrent simply by changing the handler signature.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li><code>uvicorn main:app</code> starts cleanly</li>
-<li><code>/docs</code> renders schemas with correct types</li>
-<li><code>pytest</code> passes (unit + integration with TestClient)</li>
-<li>Invalid input returns 422 with Pydantic details</li>
-<li>Response models match declared schemas</li>
-</ol>
-<h2>Troubleshooting</h2>
+<p>All four tests should pass. Set the POST route&#x27;s response model to <code>None</code> and rerun <code>test_create_and_follow_location</code>: the test must detect the extra internal field. Restore the model before use.</p>
+<p>The exercise covers HTTP behavior inside the ASGI process, not sockets, a deployment, performance, authentication, persistence, or concurrency. Review the framework default validation responses before exposing sensitive payloads; validation details can include input.</p>
+<h2>References</h2>
 <ul>
-<li>422 on valid input: check Pydantic field types vs JSON types.</li>
-<li>Slow async endpoints: look for blocking sync calls in <code>async def</code>.</li>
-<li>Circular imports: move schemas to a shared module.</li>
+<li><a href="https://fastapi.tiangolo.com/tutorial/testing/" rel="noopener">FastAPI: Testing</a></li>
+<li><a href="https://fastapi.tiangolo.com/tutorial/response-model/" rel="noopener">FastAPI: Response model and filtering</a></li>
+<li><a href="https://fastapi.tiangolo.com/async/" rel="noopener">FastAPI: Concurrency and async</a></li>
+<li><a href="https://docs.pydantic.dev/latest/concepts/strict_mode/" rel="noopener">Pydantic: strict mode</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>FastAPI (ФастАПИ)</h1>
-<blockquote>Высокопроизводительный Python-фреймворк для API с автоматической OpenAPI-документацией.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>FastAPI</h1>
+<p>Собери небольшое HTTP API с типизированным контрактом. Упражнение реализует заметки из урока <a href="https://ssrjkk.github.io/agent-skills/skills/rest-api-design.html" rel="noopener">Проектирование REST API</a> и проверяется без запуска сервера.</p>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>pip install fastapi uvicorn
-uvicorn main:app --reload
-# http://localhost:8000/docs  (Swagger UI)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Создай виртуальное окружение и установи зависимости. Сохрани два блока ниже как <code>main.py</code> и <code>test_notes.py</code>.</p>
+<div class="codeblock"><pre class="code"><code>python -m pip install &quot;fastapi&gt;=0.115,&lt;1&quot; &quot;httpx&gt;=0.27,&lt;1&quot; pytest
+python -m pytest -q test_notes.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>REST или async API на Python</li>
-<li>Микросервисы и serverless-обработчики</li>
-<li>Проекты, которым нужны валидация, типизированные контракты и OpenAPI-схема</li>
-<li>Async-нагрузки (HTTP-клиенты, WebSockets, фоновые задачи)</li>
+<li>Python API нужны явные схемы запроса и ответа и документация OpenAPI.</li>
+<li>Хочется проверить маршрутизацию, валидацию и сериализацию вместе, но без настоящей базы.</li>
+<li>Для расписаний, надёжных очередей и тяжёлых вычислений, которым не место внутри запроса, выбери отдельный механизм.</li>
 </ul>
-<h2>Лучшие практики</h2>
-<h3>Структура</h3>
-<ul>
-<li>Организуйте по фичам: <code>routers/</code>, <code>schemas/</code>, <code>services/</code>, <code>models/</code></li>
-<li>Используйте APIRouter на ресурс; подключайте их в приложение</li>
-<li>Держите бизнес-логику в сервисах, а не в обработчиках маршрутов</li>
-<li>Выносите Pydantic-схемы в отдельный модуль</li>
-</ul>
-<h3>Валидация и типы</h3>
-<ul>
-<li>Определяйте модели запросов/ответов через Pydantic</li>
-<li>Используйте <code>Depends</code> для общей логики (auth, сессии БД)</li>
-<li>Задавайте <code>response_model</code> на каждом эндпоинте</li>
-<li>Предпочитайте <code>Annotated</code>-зависимости для читаемости</li>
-</ul>
-<h3>Async</h3>
-<ul>
-<li>Используйте <code>async def</code> для I/O-bound эндпоинтов</li>
-<li>Для БД предпочитайте async SQLAlchemy/asyncpg</li>
-<li>Выносите CPU-bound работу в threadpool (<code>run_in_executor</code>)</li>
-<li>Избегайте блокирующих вызовов в event loop</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install fastapi uvicorn[standard] pydantic
-pip install -D pytest httpx pytest-asyncio</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>from fastapi import FastAPI, Depends, HTTPException
-from pydantic import BaseModel
-from typing import Annotated
+<h3>Приложение: <code>main.py</code></h3>
+<div class="codeblock"><pre class="code"><code>from typing import Annotated
 
-app = FastAPI(title=&quot;Items API&quot;)
+from fastapi import FastAPI, HTTPException, Response, status
+from pydantic import BaseModel, ConfigDict, Field
 
-class Item(BaseModel):
-    name: str
-    price: float
+Slug = Annotated[str, Field(pattern=r&quot;^[a-z0-9-]{1,32}$&quot;)]
+Title = Annotated[str, Field(min_length=1, max_length=80)]
 
-class ItemOut(BaseModel):
-    id: int
-    name: str
-    price: float
 
-def get_session():
-    # инжектируемая зависимость
-    yield {&quot;conn&quot;: &quot;pool&quot;}
+class NoteInput(BaseModel):
+    model_config = ConfigDict(extra=&quot;forbid&quot;, strict=True)
+    slug: Slug
+    title: Title
 
-@app.post(&quot;/items&quot;, response_model=ItemOut, status_code=201)
-async def create_item(item: Item, session: Annotated[dict, Depends(get_session)]):
-    return ItemOut(id=1, **item.model_dump())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Паттерн роутера
-from fastapi import APIRouter
 
-router = APIRouter(prefix=&quot;/users&quot;, tags=[&quot;users&quot;])
+class NoteOut(BaseModel):
+    slug: Slug
+    title: Title
 
-@router.get(&quot;/{user_id}&quot;)
-async def get_user(user_id: int):
-    if user_id &lt; 0:
-        raise HTTPException(status_code=400, detail=&quot;Invalid id&quot;)
-    return {&quot;id&quot;: user_id}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Async БД через asyncpg
-import asyncpg
-from fastapi import Depends
 
-async def get_pool():
-    pool = await asyncpg.create_pool(dsn=&quot;postgres://localhost/app&quot;)
-    try:
-        yield pool
-    finally:
-        await pool.close()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Фоновая задача
-from fastapi import BackgroundTasks
+class ApiError(BaseModel):
+    detail: str
 
-async def send_email(email: str):
-    pass  # отправка в фоне
 
-@app.post(&quot;/notify&quot;)
-async def notify(email: str, bg: BackgroundTasks):
-    bg.add_task(send_email, email)
-    return {&quot;ok&quot;: True}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+def create_app() -&gt; FastAPI:
+    app = FastAPI(title=&quot;Notes workshop&quot;, version=&quot;1.0.0&quot;)
+    notes: dict[str, dict[str, str]] = {}
+
+    @app.post(
+        &quot;/v1/notes&quot;,
+        response_model=NoteOut,
+        status_code=status.HTTP_201_CREATED,
+        responses={
+            201: {&quot;headers&quot;: {&quot;Location&quot;: {&quot;schema&quot;: {&quot;type&quot;: &quot;string&quot;}}}},
+            409: {&quot;model&quot;: ApiError, &quot;description&quot;: &quot;Slug already exists&quot;},
+        },
+    )
+    def create_note(note: NoteInput, response: Response) -&gt; dict[str, str]:
+        if note.slug in notes:
+            raise HTTPException(status_code=409, detail=&quot;slug already exists&quot;)
+        saved = {**note.model_dump(), &quot;internal_state&quot;: &quot;draft&quot;}
+        notes[note.slug] = saved
+        response.headers[&quot;Location&quot;] = app.url_path_for(&quot;get_note&quot;, slug=note.slug)
+        return saved
+
+    @app.get(
+        &quot;/v1/notes/{slug}&quot;,
+        response_model=NoteOut,
+        name=&quot;get_note&quot;,
+        responses={404: {&quot;model&quot;: ApiError, &quot;description&quot;: &quot;Note not found&quot;}},
+    )
+    def get_note(slug: str) -&gt; dict[str, str]:
+        if slug not in notes:
+            raise HTTPException(status_code=404, detail=&quot;note not found&quot;)
+        return notes[slug]
+
+    return app
+
+
+app = create_app()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h3>Проверки контракта: <code>test_notes.py</code></h3>
+<div class="codeblock"><pre class="code"><code>from fastapi.testclient import TestClient
+
+from main import create_app
+
+
+def test_create_and_follow_location():
+    data = {&quot;slug&quot;: &quot;first-note&quot;, &quot;title&quot;: &quot;Hello&quot;}
+    with TestClient(create_app()) as client:
+        created = client.post(&quot;/v1/notes&quot;, json=data)
+        assert created.status_code == 201
+        assert created.headers[&quot;location&quot;] == &quot;/v1/notes/first-note&quot;
+        assert created.json() == data
+        read = client.get(created.headers[&quot;location&quot;])
+        assert read.status_code == 200
+        assert read.json() == data
+
+
+def test_duplicate_does_not_overwrite_and_missing_returns_404():
+    original = {&quot;slug&quot;: &quot;notes&quot;, &quot;title&quot;: &quot;Original&quot;}
+    with TestClient(create_app()) as client:
+        assert client.get(&quot;/v1/notes/notes&quot;).status_code == 404
+        assert client.post(&quot;/v1/notes&quot;, json=original).status_code == 201
+        duplicate = client.post(&quot;/v1/notes&quot;, json={**original, &quot;title&quot;: &quot;New&quot;})
+        assert duplicate.status_code == 409
+        assert duplicate.json() == {&quot;detail&quot;: &quot;slug already exists&quot;}
+        assert client.get(&quot;/v1/notes/notes&quot;).json() == original
+
+
+def test_invalid_body_does_not_create_a_note():
+    with TestClient(create_app()) as client:
+        for rejected in [
+            {&quot;slug&quot;: &quot;bad slug&quot;, &quot;title&quot;: &quot;Hello&quot;},
+            {&quot;slug&quot;: &quot;typed&quot;, &quot;title&quot;: 42},
+            {&quot;slug&quot;: &quot;extra&quot;, &quot;title&quot;: &quot;Hello&quot;, &quot;internal_state&quot;: &quot;published&quot;},
+        ]:
+            result = client.post(&quot;/v1/notes&quot;, json=rejected)
+            assert result.status_code == 422
+            assert isinstance(result.json()[&quot;detail&quot;], list)
+        assert client.get(&quot;/v1/notes/typed&quot;).status_code == 404
+        assert client.get(&quot;/v1/notes/extra&quot;).status_code == 404
+
+
+def test_schema_documents_the_public_contract():
+    with TestClient(create_app()) as client:
+        spec = client.get(&quot;/openapi.json&quot;).json()
+        create = spec[&quot;paths&quot;][&quot;/v1/notes&quot;][&quot;post&quot;][&quot;responses&quot;]
+        assert {&quot;201&quot;, &quot;409&quot;, &quot;422&quot;} &lt;= create.keys()
+        assert &quot;Location&quot; in create[&quot;201&quot;][&quot;headers&quot;]
+        assert &quot;internal_state&quot; not in spec[&quot;components&quot;][&quot;schemas&quot;][&quot;NoteOut&quot;][&quot;properties&quot;]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Скаффолд: создайте <code>main.py</code> с FastAPI-приложением и импортируйте роутеры.</li>
-<li>Определите Pydantic-схемы для каждой модели запроса и ответа.</li>
-<li>Пишите обработчики с <code>response_model</code> и корректными статус-кодами.</li>
-<li>Добавьте зависимости (<code>Depends</code>) для auth, сессий БД и настроек.</li>
-<li>Используйте async-обработчики и async-драйверы БД для конкурентности.</li>
-<li>Добавьте exception handlers для единообразных ошибок.</li>
-<li>Пишите тесты на <code>httpx</code> + <code>pytest</code>; переопределяйте зависимости для изоляции.</li>
-<li>Валидируйте OpenAPI-схему в CI; фиксируйте зависимости.</li>
+<li>Раздели входную и выходную модели. Здесь лишние поля и неверные типы на входе отклоняются, а внутренние поля не попадают в ответ.</li>
+<li>При создании верни <code>201</code> и <code>Location</code>, по которому можно прочитать ресурс. При конфликте верни <code>409</code> и не меняй существующую заметку.</li>
+<li>Создавай новое приложение для каждого теста. Контекстный менеджер обработает жизненный цикл, если позже появятся ресурсы приложения.</li>
+<li>Для боевого использования добавь уникальное ограничение в базе и транзакцию. Словарь в памяти одного процесса не обеспечивает корректность параллельных записей.</li>
+<li>Используй <code>async def</code> с неблокирующим вводом-выводом и <code>await</code>. Блокирующие драйверы оставляй в синхронном обработчике или подходящем воркере. Смена сигнатуры сама по себе не помогает тяжёлым вычислениям.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li><code>uvicorn main:app</code> стартует чисто</li>
-<li><code>/docs</code> отображает схемы с корректными типами</li>
-<li><code>pytest</code> проходит (юнит + интеграция с TestClient)</li>
-<li>Невалидный ввод возвращает 422 с деталями Pydantic</li>
-<li>Модели ответов совпадают с объявленными схемами</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<p>Должны пройти все четыре теста. Временно поставь <code>response_model=None</code> у POST-маршрута и повтори <code>test_create_and_follow_location</code>: тест обязан заметить лишнее внутреннее поле. Затем верни модель.</p>
+<p>Упражнение проверяет HTTP-поведение внутри ASGI-приложения, а не сетевые соединения, деплой, производительность, авторизацию, хранение данных или конкурентный доступ. Перед обработкой чувствительных запросов проверь стандартные ответы валидации: они могут включать переданное значение.</p>
+<h2>Источники</h2>
 <ul>
-<li>422 на валидном вводе: проверьте типы полей Pydantic против JSON.</li>
-<li>Медленные async-эндпоинты: ищите блокирующие sync-вызовы в <code>async def</code>.</li>
-<li>Циклические импорты: выносите схемы в общий модуль.</li>
+<li><a href="https://fastapi.tiangolo.com/tutorial/testing/" rel="noopener">FastAPI: тестирование</a></li>
+<li><a href="https://fastapi.tiangolo.com/tutorial/response-model/" rel="noopener">FastAPI: фильтрация по модели ответа</a></li>
+<li><a href="https://fastapi.tiangolo.com/async/" rel="noopener">FastAPI: асинхронность</a></li>
+<li><a href="https://docs.pydantic.dev/latest/concepts/strict_mode/" rel="noopener">Pydantic: строгий режим</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="express.html">← express</a><a class="page-nav-link" href="go-rest-api.html">go-rest-api →</a></div>
     </article>
