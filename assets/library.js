@@ -67,7 +67,9 @@
     details.dataset.review = review.content;
     const status = labels.link_labels[review.link] +
       (["http", "source"].includes(review.link) && evidence.link_date ? " · " + evidence.link_date : "");
-    for (const message of [status, labels.content_labels[review.content],
+    const contentStatus = row.origin === "external" && review.content === "reviewed" ?
+      labels.publisher_review : labels.content_labels[review.content];
+    for (const message of [status, contentStatus,
       labels.run_labels[review.run], labels.effectiveness_labels[review.effectiveness]]) {
       details.append(el("span", message));
     }
@@ -205,7 +207,7 @@
       const filter = form.elements.namedItem("review");
       filter.disabled = true;
       filter.closest("label").hidden = true;
-      document.querySelector(".lib-show-runs").hidden = true;
+      document.querySelectorAll(".lib-review-link").forEach(link => { link.hidden = true; });
       document.getElementById("lib-review-error").hidden = false;
       controls.pop();
     }

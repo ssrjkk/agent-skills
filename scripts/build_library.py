@@ -54,7 +54,8 @@ REVIEW_UI = {
     "en": {
         "review": "Evidence", "ledger": "Verification log", "sources_checked": "Content reviewed",
         "examples_run": "Examples exercised", "awaiting_review": "Need review",
-        "ledger_explainer": "A link that opens is not a technical review. A local or simulated run is not a measurement of live effectiveness.",
+        "ledger_explainer": "Review notes explain what was checked. Publisher reviews compare the card to the source; an offline or simulated run does not measure live effectiveness.",
+        "publisher_review": "Card checked against publisher", "show_sources": "Show reviewed external sources →",
         "ledger_unavailable": "The verification log could not load. Search is still available.",
         "evidence_report": "Review notes", "show_runs": "Show exercised examples →",
         "review_filters": {"run": "Examples exercised", "reviewed": "Content reviewed", "pending": "Awaiting review", "stale": "Changed since review"},
@@ -66,7 +67,8 @@ REVIEW_UI = {
     "ru": {
         "review": "Проверка", "ledger": "Журнал проверок", "sources_checked": "Вычитано по содержанию",
         "examples_run": "Примеры проверены запуском", "awaiting_review": "Нужна проверка",
-        "ledger_explainer": "Рабочая ссылка не доказывает корректность. Локальный запуск или проверка на подставных данных не измеряют эффективность в реальной работе.",
+        "ledger_explainer": "В отчёте указано, что именно проверено. Для внешних материалов карточка сверена с первоисточником. Локальный запуск не измеряет эффективность в реальной работе.",
+        "publisher_review": "Карточка сверена с первоисточником", "show_sources": "Показать сверенные внешние материалы →",
         "ledger_unavailable": "Журнал проверок не загрузился. Поиск по материалам работает.",
         "evidence_report": "Отчёт о проверке", "show_runs": "Показать проверенные примеры →",
         "review_filters": {"run": "Есть запуск примеров", "reviewed": "Вычитано по содержанию", "pending": "Ожидает вычитки", "stale": "Изменилось после проверки"},
@@ -160,7 +162,8 @@ def render(atlas: dict, lang: str, tracks: list[dict], rows: list[dict], evidenc
         <div><dt>{tr('awaiting_review')}</dt><dd>{waiting}</dd></div>
       </dl>
       <p>{tr('ledger_explainer')}</p>
-      <a class="lib-show-runs" href="?review=run#lib-results">{tr('show_runs')}</a>
+      <a class="lib-show-runs lib-review-link" href="?review=run#lib-results">{tr('show_runs')}</a>
+      <a class="lib-review-link" href="?review=reviewed&amp;origin=external#lib-results">{tr('show_sources')}</a>
       <p id="lib-review-error" role="status" hidden>{tr('ledger_unavailable')}</p>
     </section>
     <section class="lib-fallback" aria-labelledby="lib-fallback-title">

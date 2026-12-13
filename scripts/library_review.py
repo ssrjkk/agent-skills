@@ -46,6 +46,12 @@ def text_hash(path: Path) -> str:
     return hashlib.sha256(path.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
 
 
+def editorial_hash(row: dict) -> str:
+    """Hash the curated card and exact language destinations, not the remote page."""
+    serialized = json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+
+
 def _review_sources(key: str, row: dict) -> dict[str, Path]:
     if row["origin"] == "library":
         if row["kind"] == "skill":
@@ -92,24 +98,27 @@ def compile_reviews(root: Path, rows: list[dict]) -> dict:
         if review is not None:
             if not isinstance(review, dict):
                 raise ValueError(f"Invalid review record: {key}")
-            sources = _review_sources(key, row)
+            external = row["origin"] == "external"
+            sources = {} if external else _review_sources(key, row)
+            required_hashes = {"editorial"} if external else set(sources)
             repo_report = review.get("report")
             if (not isinstance(repo_report, str) or not REPORT_NAME.fullmatch(repo_report)
                     or not (root / REPORT_DIR / repo_report).is_file()):
                 raise ValueError(f"Missing review report: {key}")
             reviewed_on = date.fromisoformat(review["date"]).isoformat()
             hashes = review.get("sha256")
-            if (not isinstance(hashes, dict) or set(hashes) != set(sources)
+            if (not isinstance(hashes, dict) or set(hashes) != required_hashes
                     or not all(isinstance(d, str) and SHA256.fullmatch(d) for d in hashes.values())):
                 raise ValueError(f"Invalid reviewed text hashes: {key}")
             run = review.get("run")
             effectiveness = review.get("effectiveness")
             scope = review.get("scope")
             if (run not in {"offline", "fixtures", "none"} or effectiveness not in {"regression", "unmeasured"}
-                    or (run == "none" and effectiveness != "unmeasured") or not isinstance(scope, dict)
+                    or (run == "none" and effectiveness != "unmeasured") or (external and run != "none")
+                    or not isinstance(scope, dict)
                     or set(scope) != {"en", "ru"} or not all(isinstance(s, str) and s.strip() for s in scope.values())):
                 raise ValueError(f"Invalid evidence scope: {key}")
-            current = all(
+            current = editorial_hash(row) == hashes["editorial"] if external else all(
                 (root / path).is_file() and text_hash(root / path) == hashes[name]
                 for name, path in sources.items()
             )

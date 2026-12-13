@@ -108,10 +108,17 @@ def test_review_ledger_covers_the_index_without_promoting_link_checks(index_rows
         if row["origin"] == "external":
             assert entry["link"] in {"http", "source", "missing", "unchecked"}
             assert entry["run"] == "none"
-            assert entry["content"] == "pending"
+            assert entry["effectiveness"] == "unmeasured"
+            if entry["content"] == "reviewed":
+                assert (DOCS / "audit" / entry["report"]).is_file()
         if entry["run"] != "none":
             assert entry["content"] == "reviewed"
             assert (DOCS / "audit" / entry["report"]).is_file()
+    assert all(by_id[key]["content"] == "reviewed" for key in (
+        "guide:playwright-mock-apis", "guide:pytest-parametrize", "course:google-ml-linear-regression",
+        "video:mit-intro-ml-video", "guide:ethereum-networks", "reference:qualix-isolated-tests",
+        "reference:qemu-system-emulation", "guide:vue-virtualize-large-lists",
+    ))
     assert by_id["skill:pytest"]["run"] == "offline"
     assert by_id["skill:llm-evals"]["run"] == "fixtures"
     assert by_id["skill:prompt-caching"]["effectiveness"] == "unmeasured"
@@ -173,3 +180,37 @@ def test_practice_review_binds_all_source_files(index_rows, tmp_path, revision):
         assert entry["content"] == ("reviewed" if current else "stale")
         assert entry["run"] == ("offline" if current else "none")
         assert entry["effectiveness"] == ("regression" if current else "unmeasured")
+
+@pytest.mark.parametrize("change", ["same", "description", "fragment", "duration", "fabricated_run", "wrong_hash", "unknown_card"])
+def test_publisher_review_binds_catalog_claims_without_execution(index_rows, tmp_path, change):
+    key = "course:google-ml-linear-regression"
+    row = copy.deepcopy(next(record for record in index_rows if record["id"] == key))
+    manifest = json.loads((ROOT / "academy/reviews.json").read_text(encoding="utf-8"))
+    record = manifest["reviews"][key]
+    if change == "description":
+        row["summary"]["ru"] += " Изменено."
+    elif change == "fragment":
+        row["links"]["en"] += "#other"
+    elif change == "duration":
+        row["minutes"] += 5
+    elif change == "fabricated_run":
+        record["run"] = "offline"
+    elif change == "wrong_hash":
+        record["sha256"] = {"en": "0" * 64}
+    elif change == "unknown_card":
+        key = "course:unrelated"
+    (tmp_path / "academy").mkdir()
+    (tmp_path / "academy/reviews.json").write_text(
+        json.dumps({"schema": 1, "reviews": {key: record}}), encoding="utf-8"
+    )
+    report = tmp_path / "docs/audit" / record["report"]
+    report.parent.mkdir(parents=True)
+    report.write_text("Reviewed publisher claims", encoding="utf-8")
+    if change in {"wrong_hash", "fabricated_run", "unknown_card"}:
+        with pytest.raises(ValueError, match="Invalid reviewed text hashes|Invalid evidence scope|unknown Library material"):
+            page_module.compile_reviews(tmp_path, [row])
+    else:
+        entry = page_module.compile_reviews(tmp_path, [row])["by_id"][key]
+        assert entry["content"] == ("reviewed" if change == "same" else "stale")
+        assert entry["run"] == "none"
+        assert entry["effectiveness"] == "unmeasured"
