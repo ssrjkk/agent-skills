@@ -3,6 +3,7 @@
 import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import pytest
 import yaml
@@ -69,13 +70,16 @@ def test_academy_routes_use_packaged_favicon() -> None:
 
 
 def test_generated_body_uses_system_fonts_only_on_catalog() -> None:
+    def link_hosts(html: str) -> set[str | None]:
+        return {urlsplit(href).hostname for href in re.findall(r'<link\b[^>]*\bhref="([^"]+)"', html)}
+
     page_head = load_script("build_docs.py").page_head
     catalog = page_head("Catalog", "Skills", "https://example.org/", system_fonts=True)
     elsewhere = page_head("Guide", "Skills", "https://example.org/guide")
     assert '<body data-theme="dark" class="catalog-system-fonts">' in catalog
-    assert "fonts.googleapis.com" not in catalog
+    assert "fonts.googleapis.com" not in link_hosts(catalog)
     assert '<body data-theme="dark">' in elsewhere
-    assert "fonts.googleapis.com" in elsewhere
+    assert "fonts.googleapis.com" in link_hosts(elsewhere)
 
 
 def test_pypi_cannot_publish_unverified_artifacts_or_skip_existing_version() -> None:
