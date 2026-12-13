@@ -9,115 +9,96 @@ language: ru
 original: argocd
 author: ssrjkk
 ---
-# Argo CD (АргоСэДи)
+# Argo CD
 
-> GitOps-деплои на Kubernetes через Argo CD.
+> Управляйте синхронизацией осознанно и заранее проверяйте способ восстановления.
 
 ## Быстрый старт
+
+Сохраните полный блок Python ниже как `demo.py` и запустите. Пример использует только синтетические данные.
+
 ```bash
-kubectl create namespace argocd
-kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+python3 -I -S demo.py
 ```
 
 ## Когда использовать
-- Декларативные GitOps-деплои
-- Консистентность мульти-окружений
-- Self-healing состояние кластера
-- Аудируемость через git-историю
 
-## Лучшие практики
+- Используйте, если контроллер должен приводить Kubernetes к версионируемому состоянию.
+- Начните с ручной синхронизации для критичных сервисов и сложных миграций.
 
-### Git как источник правды
-- Манифесты в git; никогда не применяйте напрямую
-- Kustomize/Helm для темплейтов
-- Один репо на приложение или monorepo с путями
-- Теги версий для трассируемости
+## Практики
 
-### Приложения
-- Application на сервис
-- App-of-apps для больших флотов
-- Sync policy (manual/automated) осознанно
-- Health checks через CRD
-
-### Sync и self-healing
-- Автоматический sync с prune для CI-репо
-- `selfHeal` аккуратно с PR-ревью
-- Sync waves для порядка зависимостей
-- Мониторинг статуса и истории
-
-### Безопасность
-- Ограничьте, кто может синкать (RBAC)
-- SSO (dex/okta) для auth
-- Креды репо в secrets
-- Апрув разрушительных синков
+- Закрепляйте версию Argo CD и проверяйте установочные манифесты; не применяйте непроверенный плавающий URL stable.
+- Автосинхронизация, удаление ресурсов и self-heal — отдельные решения; allowEmpty задавайте явно и осторожно.
+- Ограничьте источники, пространства имён и типы ресурсов в AppProject; проверяйте список отрендеренных ресурсов перед prune.
 
 ## Зависимости
-```bash
-kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-argocd login <server>
-```
+
+Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.
 
 ## Примеры
+
+```python
+def preview(
+    desired: set[str], tracked_live: set[str], *, prune: bool = False,
+    allow_empty: bool = False,
+) -> dict[str, list[str]]:
+    stale = tracked_live - desired
+    if prune and stale and not desired and not allow_empty:
+        raise ValueError("refusing an empty desired inventory")
+    return {
+        "add": sorted(desired - tracked_live),
+        "stale": sorted(stale),
+        "delete": sorted(stale) if prune else [],
+    }
+
+tracked = {"Deployment/web", "ConfigMap/old"}
+want = {"Deployment/web", "Service/web"}
+assert preview(want, tracked) == {
+    "add": ["Service/web"], "stale": ["ConfigMap/old"], "delete": [],
+}
+assert preview(want, tracked, prune=True)["delete"] == ["ConfigMap/old"]
+assert preview(set(), tracked)["delete"] == []
+try:
+    preview(set(), tracked, prune=True)
+except ValueError:
+    pass
+else:
+    raise AssertionError("dangerous empty desired state was accepted")
+print("GitOps inventory preview: PASS")
+```
+
+## Пошагово
+
+1. Зарегистрируйте ограниченный проект и пространство имён; для репетиции закрепите проверенную ревизию.
+2. Сравните желаемые и фактические ресурсы: добавления, изменения, удаления. Начните с ручной синхронизации.
+3. Не путайте Synced и Healthy; проверьте нагрузку и зависимости после применения.
+4. При автосинхронизации используйте проверенный revert в Git: Argo CD rollback недоступен, пока автоматическая синхронизация включена.
+
+## Проверка
+
+- Пример только сравнивает ID отслеживаемых ресурсов: удаление выключено, prune требует явного решения, пустое состояние защищено.
+- Пример не реализует контроллер Argo, владение ресурсами, порядок waves, каскадное удаление или проверку здоровья.
+
+## Диагностика
+
+- Если ручная правка неожиданно исчезает, проверьте self-heal, Git-источник и события контроллера вместо повторной правки ресурса.
+
+## Нативная sync policy для Application
+
+Частичная спецификация Application оставляет автосинхронизацию выключенной в поддерживающих поле версиях Argo CD. Включайте автоматический режим только после ревью prune и self-heal.
+
 ```yaml
-# Манифест Application
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: web
-  namespace: argocd
 spec:
-  project: default
-  source:
-    repoURL: https://github.com/org/app-config
-    path: overlays/prod
-    targetRevision: main
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: prod
   syncPolicy:
     automated:
-      prune: true
-      selfHeal: true
-```
-```yaml
-# Паттерн app-of-apps
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: apps
-  namespace: argocd
-spec:
-  source:
-    repoURL: https://github.com/org/apps
-    path: apps
-    directory:
-      recurse: true
-```
-```bash
-# CLI sync и rollback
-argocd app sync web
-argocd app rollback web <revision>
-argocd app get web
+      enabled: false
+      prune: false
+      selfHeal: false
+      allowEmpty: false
 ```
 
-## Пошаговое руководство
-1. Установите Argo CD и откройте сервер.
-2. Подключите git-репо (с кредами).
-3. Создайте Application на сервис.
-4. Определите sync policy и health checks.
-5. Включите автоматический sync с prune, где безопасно.
-6. Добавьте RBAC и SSO для контроля доступа.
-7. Мониторьте статус sync и историю.
-8. Откат через git revert или argocd rollback.
+## Источники
 
-## Валидация
-1. Apps синкаются из git в желаемое состояние
-2. Статус sync Healthy/Synced
-3. Self-heal исправляет дрейф
-4. Rollback возвращает прошлую ревизию
-5. RBAC ограничивает, кто может синкать
-
-## Устранение неполадок
-- OutOfSync: обнаружен дрейф — просмотрите и синкните.
-- Sync failed: проверьте манифесты и права.
-- Health degraded: исправьте пробы ворклоада.
+- [Argo CD: Automated sync policy](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)
+- [Argo CD: Projects](https://argo-cd.readthedocs.io/en/stable/user-guide/projects/)

@@ -1,115 +1,74 @@
 ---
 name: claude-code-commands
-description: "Use Claude Code effectively: slash commands, context management, hooks, MCP, permissions, and workflows. Use for agentic coding with Claude Code."
+description: "Различайте shell-флаги, команды сессии Claude Code и явно вызываемый скилл без изменений."
 category: engineering
 tags: [claude-code-commands, engineering, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1
 language: ru
 original: claude-code-commands
 author: ssrjkk
 ---
-# Claude Code Commands (Команды Клод-Код)
 
-> Максимальная польза от Claude Code: команды, хуки и скиллы.
+# Claude Code Commands
+
+> Отделите локальную проверку CLI от работы с моделью.
 
 ## Быстрый старт
+Возьмите установленный CLI или поставьте фиксированную версию в отдельный каталог. Для двух проверок вход не нужен.
+
 ```bash
-# Установка и запуск
-npm install -g @anthropic-ai/claude-code
-cd your-project
-claude
-# в REPL: /help, /clear, /add <file>, /model sonnet
+mkdir claude-cli-lab
+cd claude-cli-lab
+npm install --save-exact @anthropic-ai/claude-code@2.1.346
+./node_modules/.bin/claude --version
+./node_modules/.bin/claude --help
 ```
 
 ## Когда использовать
-- Повседневное agentic-кодирование в терминале
-- Мультифайловые рефакторинги и фичи
-- Ревью кода и прогон тестов с агентом
-- Расширение агента скиллами и MCP
+- Когда нужно различить команды терминала и действия внутри сессии.
+- Когда в проект нужен небольшой скилл, который человек вызывает явно.
 
 ## Лучшие практики
-
-### Slash-команды
-- `/init` — создание AGENTS.md в начале проекта
-- `/add` и `/drop` — управление контекстными файлами
-- `/compact` — сжатие длинных диалогов
-- `/status` — обзор правок и стоимости
-
-### Управление контекстом
-- Держите `AGENTS.md` с конвенциями проекта
-- Загружайте только нужные файлы; выкидывайте шум
-- Ссылайтесь на файлы через `@path/to/file`
-- `/clear` между несвязанными задачами
-
-### Хуки и права
-- Добавляйте хуки на форматирование и линтинг до/после правок
-- Правила permissions — меньше промптов для рутины
-- Ревью апрувов для разрушительных команд
-- Настройки на проект или пользователя
-
-### Скиллы и MCP
-- Ставьте скиллы в `.claude/skills/`
-- Подключайте MCP-серверы для внешних инструментов
-- Держите скиллы короткими и сфокусированными
-- Тестируйте скилл на репрезентативной задаче
+- `/init` создаёт `CLAUDE.md`, а не `AGENTS.md`. Проверьте содержимое. Ссылайтесь на реальные файлы через `@relative/path`, смотрите использование контекста в `/context`, сокращайте историю через `/compact`; для другой задачи используйте `/clear`.
+- Изменения смотрите через `/diff` или Git, не через `/status`. Доступные команды подскажет `/help`.
+- Хуки запускают команды, MCP даёт дополнительный доступ. Перед включением прочитайте конфигурацию и ограничьте разрешения.
 
 ## Зависимости
-```bash
-npm install -g @anthropic-ai/claude-code
-claude --version
-```
+Версия для упражнения — CLI 2.1.346. Интерактивные и print-запросы к модели требуют собственную поддерживаемую учётную запись или настройку провайдера.
 
 ## Примеры
-```bash
-# Настройка проекта
-claude
-> /init            # создание AGENTS.md
-> /model sonnet    # выбор модели
-> /permissions     # настройка правил
-```
-```bash
-# Работа с файлами
-> /add src/core.py tests/test_core.py
-> /status
-> /compact
-> /clear
-```
-```bash
-# Одноразовый неинтерактивный режим
-claude -p "Run the tests and fix failures"
-claude -p "Explain the architecture of this repo" --output-format json
-```
-```bash
-# Пример хука (форматирование до правки)
-# .claude/settings.json
-{
-  "hooks": {
-    "PostToolUse": [
-      { "matcher": "Edit|Write", "hooks": [{ "type": "command", "command": "ruff format ." }] }
-    ]
-  }
-}
+В проекте с разрешённой сессией сохраните `.claude/skills/docs-check/SKILL.md`. Запрет записи в шаблоне — инструкция, а не песочница. Используйте plan mode и настраивайте права отдельно.
+
+`.claude/skills/docs-check/SKILL.md`
+
+```markdown
+---
+name: docs-check
+description: Review one documentation file for inaccurate setup instructions.
+disable-model-invocation: true
+---
+
+Read the documentation file specified by $ARGUMENTS and cite any mismatch as
+file:line, expected result, and evidence. Return "No verified mismatch" when
+evidence is insufficient. Do not edit files or run the documented commands.
 ```
 
-## Пошаговое руководство
-1. Установите Claude Code и запустите сессию в проекте.
-2. Выполните `/init` для контекста и конвенций.
-3. Загрузите нужные файлы через `/add`; уберите шум.
-4. Работайте итеративно; смотрите `/status`.
-5. Компактизируйте длинные сессии; чистите между задачами.
-6. Добавьте хуки на линтинг и форматирование.
-7. Установите скиллы и MCP-серверы под ваш стек.
-8. Настройте permissions для скорости и безопасности.
+## По шагам
+1. Проверьте CLI без входа.
+2. В проекте, где у вас уже есть разрешённый доступ, начните сессию и откройте `/help`.
+3. Запустите `/docs-check` для одного реального файла, сверьте строки и проверьте, что рабочее дерево не изменилось.
 
-## Валидация
-1. AGENTS.md фиксирует конвенции проекта
-2. Контекст сфокусирован (нет устаревших файлов)
-3. Хуки работают и держат код отформатированным
-4. Разрушительные действия требуют апрува
-5. Скиллы/MCP работают на репрезентативной задаче
+```text
+/help
+/docs-check README.md
+/diff
+```
 
-## Устранение неполадок
-- Неверный контекст: `/add` нужные файлы, `/clear` устаревшее.
-- Слишком много промптов: ужесточите правила permissions.
-- Медленный агент: уменьшите размер контекста и число файлов.
+## Проверка
+Ожидайте номер установленной версии и строку Usage. Команды сессии сверены с документацией; локальная проверка не входит в аккаунт и не выполняет скилл с моделью.
+
+## Решение проблем
+Если команда не находится, проверьте, где вы её вводите: в shell или в сессии. Сверьте версию и `/help`, прежде чем копировать пример другого агента.
+
+[CLI reference](https://code.claude.com/docs/en/cli-reference) · [Commands](https://code.claude.com/docs/en/commands) · [Skills](https://code.claude.com/docs/en/skills) · [Permissions](https://code.claude.com/docs/en/permissions)

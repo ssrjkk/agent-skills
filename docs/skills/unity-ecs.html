@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>unity-ecs — Agent Skills Library</title>
-  <meta name="description" content="Build scalable Unity games with Entity Component System (ECS): systems, queries, jobs, burst compilation, and DOTS patterns. Use for high-performance Unity.">
+  <meta name="description" content="Use Unity Entities when profiling shows a repeated data-driven workload where a compact component layout and batch processing are useful.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/unity-ecs.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="unity-ecs — Agent Skills Library">
-  <meta property="og:description" content="Build scalable Unity games with Entity Component System (ECS): systems, queries, jobs, burst compilation, and DOTS patterns. Use for high-performance Unity.">
+  <meta property="og:description" content="Use Unity Entities when profiling shows a repeated data-driven workload where a compact component layout and batch processing are useful.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/unity-ecs.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="unity-ecs — Agent Skills Library">
-  <meta name="twitter:description" content="Build scalable Unity games with Entity Component System (ECS): systems, queries, jobs, burst compilation, and DOTS patterns. Use for high-performance Unity.">
+  <meta name="twitter:description" content="Use Unity Entities when profiling shows a repeated data-driven workload where a compact component layout and batch processing are useful.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">unity</span><span class="tag">ecs</span><span class="tag">dots</span><span class="tag">jobs</span><span class="tag">burst</span><span class="tag">game-dev</span><span class="tag">performance</span><span class="tag">csharp</span>
         </div>
         <h1 class="skill-page-title">unity-ecs</h1>
-        <p class="skill-page-desc">Build scalable Unity games with Entity Component System (ECS): systems, queries, jobs, burst compilation, and DOTS patterns. Use for high-performance Unity.</p>
+        <p class="skill-page-desc">Use Unity Entities when profiling shows a repeated data-driven workload where a compact component layout and batch processing are useful.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>9</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>250</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>66</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,398 +75,92 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Unity ECS</h1>
-<blockquote>Building high-performance Unity games with Entity Component System and DOTS.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>using Unity.Entities;
-using Unity.Transforms;
-using Unity.Mathematics;
-
-// Define a component
-public struct Health : IComponentData
-{
-    public float Current;
-    public float Max;
-}
-
-// Define a system
-public partial class DamageSystem : SystemBase
-{
-    protected override void OnUpdate()
-    {
-        float dt = SystemAPI.Time.DeltaTime;
-
-        foreach (var (health, transform) in
-            SystemAPI.Query&lt;RefRW&lt;Health&gt;, RefRO&lt;LocalTransform&gt;&gt;())
-        {
-            if (health.ValueRO.Current &lt;= 0)
-                continue;
-
-            // Example: regenerate health over time
-            health.ValueRW.Current = math.min(
-                health.ValueRO.Current + dt * 5f,
-                health.ValueRO.Max
-            );
-        }
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use a Unity version supported by the Entities 1.4 package. The bundled editor exercise bakes a data component on an empty GameObject inside a SubScene and updates its entity&#x27;s local X coordinate.</p>
+<div class="codeblock"><pre class="code"><code># Copy this file into an existing Unity project with Entities 1.4.
+# Run from the project root; the source file must retain its name.
+mkdir -p Assets/SkillExamples
+cp /path/to/DriftExercise.cs Assets/SkillExamples/</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
-<ul>
-<li>Building games with thousands of similar entities (bullets, particles, NPCs)</li>
-<li>When MonoBehaviour performance is not enough</li>
-<li>Need for data-oriented design and cache-friendly code</li>
-<li>Large-scale simulations or strategy games</li>
-</ul>
+<p>Use Unity Entities when profiling shows a repeated data-driven workload where a compact component layout and batch processing are useful.</p>
 <h2>Step-by-Step</h2>
-<h3>1. Design Components (Data)</h3>
-<p>Keep components small and focused:</p>
-<div class="codeblock"><pre class="code"><code>public struct MovementSpeed : IComponentData { public float Value; }
-public struct TargetPosition : IComponentData { public float3 Value; }
-public struct DamageOnContact : IComponentData { public float Amount; }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>2. Create Systems (Logic)</h3>
-<p>Systems operate on entities with specific component combinations:</p>
-<div class="codeblock"><pre class="code"><code>public partial class MovementSystem : SystemBase
-{
-    protected override void OnUpdate()
-    {
-        float dt = SystemAPI.Time.DeltaTime;
-
-        foreach (var (transform, speed) in
-            SystemAPI.Query&lt;RefRW&lt;LocalTransform&gt;, RefRO&lt;MovementSpeed&gt;&gt;())
-        {
-            var pos = transform.ValueRO.Position;
-            pos.z += speed.ValueRO.Value * dt;
-            transform.ValueRW.Position = pos;
-        }
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>3. Use Jobs for Parallelism</h3>
-<div class="codeblock"><pre class="code"><code>[BurstCompile]
-public partial struct CalculateDamageJob : IJobEntity
-{
-    public float DeltaTime;
-
-    void Execute(ref Health health, in DamageOverTime dot)
-    {
-        health.Current -= dot.DamagePerSecond * DeltaTime;
-        health.Current = math.max(0, health.Current);
-    }
-}
-
-public partial class DamageOverTimeSystem : SystemBase
-{
-    protected override void OnUpdate()
-    {
-        var job = new CalculateDamageJob
-        {
-            DeltaTime = SystemAPI.Time.DeltaTime
-        };
-        job.ScheduleParallel();
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>4. Entity Queries</h3>
-<div class="codeblock"><pre class="code"><code>partial class TargetingSystem : SystemBase
-{
-    private EntityQuery _enemyQuery;
-
-    protected override void OnCreate()
-    {
-        _enemyQuery = new EntityQueryBuilder(Allocator.Temp)
-            .WithAll&lt;Health, EnemyTag&gt;()
-            .WithNone&lt;DeadTag&gt;()
-            .Build(this);
-    }
-
-    protected override void OnUpdate()
-    {
-        var enemies = _enemyQuery.ToEntityArray(Allocator.Temp);
-        // Process enemies...
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>5. Shared Components (Rendering)</h3>
-<div class="codeblock"><pre class="code"><code>public struct SpriteRenderer : ISharedComponentData
-{
-    public Texture2D Texture;
-    public Material Material;
-}
-
-// Entities with same shared component are grouped together</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Best Practices</h2>
-<ul>
-<li><strong>Keep components small</strong> — single responsibility</li>
-<li><strong>Avoid managed references</strong> in components (use Entity references)</li>
-<li><strong>Use Burst</strong> for math-heavy jobs</li>
-<li><strong>Batch entities</strong> by shared components for rendering</li>
-<li><strong>Profile with Unity Profiler</strong> — measure before optimizing</li>
-</ul>
-<h2>Common Pitfalls</h2>
-<ul>
-<li>Forgetting to mark jobs with <code>[BurstCompile]</code></li>
-<li>Using <code>foreach</code> instead of <code>IJobEntity</code> for large datasets</li>
-<li>Creating too many systems — group related logic</li>
-<li>Not disposing NativeArrays and other native containers</li>
-</ul>
+<ol>
+<li>Install Entities in Package Manager and keep package resolution locked in your project. Create and save a SubScene, add an empty object to it, and attach DriftExercise. Leave the field at 2 m/s.</li>
+</ol>
+<ol start="2">
+<li>Request Dynamic transform usage in the baker and write LocalTransform in the main-thread system. For parented entities, this is local motion, not movement along global X.</li>
+</ol>
+<ol start="3">
+<li>Use RefRO for data you only read and RefRW for mutations; walk only the component set you need. The simple query synchronizes relevant dependencies; profile before moving it to IJobEntity.</li>
+</ol>
+<ol start="4">
+<li>When adding jobs, preserve dependencies and use command buffers for structural changes at a clear playback boundary. Adding/removing components inside the query loop can invalidate iteration.</li>
+</ol>
 <h2>Examples</h2>
-<h3>Spawning Entities</h3>
-<div class="codeblock"><pre class="code"><code>public partial class SpawnerSystem : SystemBase
+<ul>
+<li><a href="https://github.com/ssrjkk/agent-skills/blob/main/.claude/skills/gamedev/unity-ecs/examples/DriftExercise.cs" rel="noopener">DriftExercise.cs</a></li>
+</ul>
+<div class="codeblock"><pre class="code"><code>// ISystem.OnUpdate: read velocity and update the local transform.
+foreach (var (transform, rate) in SystemAPI.Query&lt;RefRW&lt;LocalTransform&gt;, RefRO&lt;DriftRate&gt;&gt;())
 {
-    protected override void OnUpdate()
-    {
-        var ecb = new EntityCommandBuffer(Allocator.TempJob);
-
-        foreach (var (spawner, transform) in
-            SystemAPI.Query&lt;RefRO&lt;Spawner&gt;, RefRO&lt;LocalTransform&gt;&gt;())
-        {
-            if (spawner.ValueRO.CanSpawn)
-            {
-                var entity = ecb.Instantiate(spawner.ValueRO.Prefab);
-                ecb.SetComponent(entity, new LocalTransform
-                {
-                    Position = transform.ValueRO.Position
-                });
-            }
-        }
-
-        ecb.Playback(SystemAPI.GetSingleton&lt;EntityManager&gt;());
-        ecb.Dispose();
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>Health and Death</h3>
-<div class="codeblock"><pre class="code"><code>public partial class DeathSystem : SystemBase
-{
-    protected override void OnUpdate()
-    {
-        var ecb = new EntityCommandBuffer(Allocator.TempJob);
-
-        foreach (var (health, entity) in
-            SystemAPI.Query&lt;RefRO&lt;Health&gt;&gt;().WithEntityAccess())
-        {
-            if (health.ValueRO.Current &lt;= 0)
-            {
-                ecb.AddComponent&lt;DeadTag&gt;(entity);
-                ecb.RemoveComponent&lt;Health&gt;(entity);
-            }
-        }
-
-        ecb.Playback(SystemAPI.GetSingleton&lt;EntityManager&gt;());
-        ecb.Dispose();
-    }
+    float3 pos = transform.ValueRO.Position;
+    pos.x += rate.ValueRO.MetresPerSecond * SystemAPI.Time.DeltaTime;
+    transform.ValueRW.Position = pos;
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Validation</h2>
-<div class="codeblock"><pre class="code"><code>[Test]
-public void MovementSystem_UpdatesPosition()
-{
-    using var world = new World(&quot;Test&quot;);
-    var system = world.GetOrCreateSystemManaged&lt;MovementSystem&gt;();
-
-    var entity = world.EntityManager.CreateEntity();
-    world.EntityManager.AddComponentData(entity, new LocalTransform
-    {
-        Position = new float3(0, 0, 0)
-    });
-    world.EntityManager.AddComponentData(entity, new MovementSpeed { Value = 10f });
-
-    system.Update();
-
-    var transform = world.EntityManager.GetComponentData&lt;LocalTransform&gt;(entity);
-    Assert.Greater(transform.Position.z, 0);
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Enter Play mode and inspect the baked entity in Entities Hierarchy/Inspector in the active World. Compare its X position over game time: at 2 m/s, half a simulation second adds about one unit. Change the field to zero and check that it stops after rebake/restart.</p>
+<h2>Troubleshooting</h2>
+<p>Source and package APIs were reviewed; Unity Editor, baking, Burst and profiler were not run here. If nothing moves, check the active World, SubScene load state and presence of both components before tuning performance.</p>
+<h2>Sources</h2>
+<ul>
+<li><a href="https://docs.unity3d.com/Packages/com.unity.entities@1.4/manual/index.html" rel="noopener">Unity Entities 1.4</a></li>
+<li><a href="https://docs.unity3d.com/Packages/com.unity.entities@1.4/manual/systems-systemapi-query.html" rel="noopener">SystemAPI.Query</a></li>
+<li><a href="https://docs.unity3d.com/Packages/com.unity.entities@1.4/manual/baking-baker-overview.html" rel="noopener">Baker overview</a></li>
+</ul>
       </div>
       <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Unity ECS</h1>
-<blockquote>Создание высокопроизводительных игр на Unity с Entity Component System и DOTS.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>using Unity.Entities;
-using Unity.Transforms;
-using Unity.Mathematics;
-
-// Определение компонента
-public struct Health : IComponentData
-{
-    public float Current;
-    public float Max;
-}
-
-// Определение системы
-public partial class DamageSystem : SystemBase
-{
-    protected override void OnUpdate()
-    {
-        float dt = SystemAPI.Time.DeltaTime;
-
-        foreach (var (health, transform) in
-            SystemAPI.Query&lt;RefRW&lt;Health&gt;, RefRO&lt;LocalTransform&gt;&gt;())
-        {
-            if (health.ValueRO.Current &lt;= 0)
-                continue;
-
-            // Пример: регенерация здоровья со временем
-            health.ValueRW.Current = math.min(
-                health.ValueRO.Current + dt * 5f,
-                health.ValueRO.Max
-            );
-        }
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Используйте версию Unity, которую поддерживает пакет Entities 1.4. Пример в редакторе запекает компонент на пустом GameObject внутри SubScene и обновляет локальную X-координату сущности.</p>
+<div class="codeblock"><pre class="code"><code># Скопируйте файл в проект Unity с Entities 1.4.
+# Запускайте из корня проекта и не меняйте имя файла.
+mkdir -p Assets/SkillExamples
+cp /path/to/DriftExercise.cs Assets/SkillExamples/</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
-<ul>
-<li>Создание игр с тысячами однотипных сущностей (пули, частицы, NPC)</li>
-<li>Когда производительности MonoBehaviour недостаточно</li>
-<li>Необходимость data-oriented дизайна и cache-friendly кода</li>
-<li>Масштабные симуляции или стратегические игры</li>
-</ul>
+<p>Используйте Unity Entities, когда профилирование показывает повторяющуюся нагрузку, где полезны компактные компоненты и пакетная обработка.</p>
 <h2>Пошагово</h2>
-<h3>1. Проектирование компонентов (данные)</h3>
-<p>Держите компоненты маленькими и сфокусированными:</p>
-<div class="codeblock"><pre class="code"><code>public struct MovementSpeed : IComponentData { public float Value; }
-public struct TargetPosition : IComponentData { public float3 Value; }
-public struct DamageOnContact : IComponentData { public float Amount; }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>2. Создание систем (логика)</h3>
-<p>Системы работают с сущностями, имеющими определённые комбинации компонентов:</p>
-<div class="codeblock"><pre class="code"><code>public partial class MovementSystem : SystemBase
-{
-    protected override void OnUpdate()
-    {
-        float dt = SystemAPI.Time.DeltaTime;
-
-        foreach (var (transform, speed) in
-            SystemAPI.Query&lt;RefRW&lt;LocalTransform&gt;, RefRO&lt;MovementSpeed&gt;&gt;())
-        {
-            var pos = transform.ValueRO.Position;
-            pos.z += speed.ValueRO.Value * dt;
-            transform.ValueRW.Position = pos;
-        }
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>3. Использование Jobs для параллелизма</h3>
-<div class="codeblock"><pre class="code"><code>[BurstCompile]
-public partial struct CalculateDamageJob : IJobEntity
-{
-    public float DeltaTime;
-
-    void Execute(ref Health health, in DamageOverTime dot)
-    {
-        health.Current -= dot.DamagePerSecond * DeltaTime;
-        health.Current = math.max(0, health.Current);
-    }
-}
-
-public partial class DamageOverTimeSystem : SystemBase
-{
-    protected override void OnUpdate()
-    {
-        var job = new CalculateDamageJob
-        {
-            DeltaTime = SystemAPI.Time.DeltaTime
-        };
-        job.ScheduleParallel();
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>4. Запросы сущностей</h3>
-<div class="codeblock"><pre class="code"><code>partial class TargetingSystem : SystemBase
-{
-    private EntityQuery _enemyQuery;
-
-    protected override void OnCreate()
-    {
-        _enemyQuery = new EntityQueryBuilder(Allocator.Temp)
-            .WithAll&lt;Health, EnemyTag&gt;()
-            .WithNone&lt;DeadTag&gt;()
-            .Build(this);
-    }
-
-    protected override void OnUpdate()
-    {
-        var enemies = _enemyQuery.ToEntityArray(Allocator.Temp);
-        // Обработка врагов...
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>5. Общие компоненты (рендеринг)</h3>
-<div class="codeblock"><pre class="code"><code>public struct SpriteRenderer : ISharedComponentData
-{
-    public Texture2D Texture;
-    public Material Material;
-}
-
-// Сущности с одинаковыми общими компонентами группируются вместе</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Лучшие практики</h2>
-<ul>
-<li><strong>Держите компоненты маленькими</strong> — единственная ответственность</li>
-<li><strong>Избегайте управляемых ссылок</strong> в компонентах (используйте ссылки Entity)</li>
-<li><strong>Используйте Burst</strong> для математически тяжёлых jobs</li>
-<li><strong>Группируйте сущности</strong> по общим компонентам для рендеринга</li>
-<li><strong>Профилируйте с Unity Profiler</strong> — измеряйте перед оптимизацией</li>
-</ul>
-<h2>Типичные ошибки</h2>
-<ul>
-<li>Забыли пометить job атрибутом <code>[BurstCompile]</code></li>
-<li>Использование <code>foreach</code> вместо <code>IJobEntity</code> для больших наборов данных</li>
-<li>Создание слишком большого количества систем — группируйте связанную логику</li>
-<li>Не освобождают NativeArrays и другие нативные контейнеры</li>
-</ul>
+<ol>
+<li>Установите Entities через Package Manager и зафиксируйте версии пакетов в проекте. Создайте и сохраните SubScene, добавьте пустой объект, подключите DriftExercise и оставьте скорость 2 м/с.</li>
+</ol>
+<ol start="2">
+<li>В Baker запросите Dynamic для трансформации и обновляйте LocalTransform в системе главного потока. При наличии родителя это локальное движение, а не движение по мировой X.</li>
+</ol>
+<ol start="3">
+<li>Используйте RefRO для чтения и RefRW для изменений, выбирайте только нужные компоненты. Простой запрос синхронизирует нужные зависимости; профилируйте перед переходом на IJobEntity.</li>
+</ol>
+<ol start="4">
+<li>При добавлении задач сохраняйте зависимости. Для структурных изменений используйте буфер команд с чёткой точкой воспроизведения; добавление или удаление компонентов внутри обхода может нарушить итерацию.</li>
+</ol>
 <h2>Примеры</h2>
-<h3>Создание сущностей</h3>
-<div class="codeblock"><pre class="code"><code>public partial class SpawnerSystem : SystemBase
+<ul>
+<li><a href="https://github.com/ssrjkk/agent-skills/blob/main/.claude/skills/gamedev/unity-ecs/examples/DriftExercise.cs" rel="noopener">DriftExercise.cs</a></li>
+</ul>
+<div class="codeblock"><pre class="code"><code>// ISystem.OnUpdate: чтение скорости и обновление локальной трансформации.
+foreach (var (transform, rate) in SystemAPI.Query&lt;RefRW&lt;LocalTransform&gt;, RefRO&lt;DriftRate&gt;&gt;())
 {
-    protected override void OnUpdate()
-    {
-        var ecb = new EntityCommandBuffer(Allocator.TempJob);
-
-        foreach (var (spawner, transform) in
-            SystemAPI.Query&lt;RefRO&lt;Spawner&gt;, RefRO&lt;LocalTransform&gt;&gt;())
-        {
-            if (spawner.ValueRO.CanSpawn)
-            {
-                var entity = ecb.Instantiate(spawner.ValueRO.Prefab);
-                ecb.SetComponent(entity, new LocalTransform
-                {
-                    Position = transform.ValueRO.Position
-                });
-            }
-        }
-
-        ecb.Playback(SystemAPI.GetSingleton&lt;EntityManager&gt;());
-        ecb.Dispose();
-    }
+    float3 pos = transform.ValueRO.Position;
+    pos.x += rate.ValueRO.MetresPerSecond * SystemAPI.Time.DeltaTime;
+    transform.ValueRW.Position = pos;
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>Здоровье и смерть</h3>
-<div class="codeblock"><pre class="code"><code>public partial class DeathSystem : SystemBase
-{
-    protected override void OnUpdate()
-    {
-        var ecb = new EntityCommandBuffer(Allocator.TempJob);
-
-        foreach (var (health, entity) in
-            SystemAPI.Query&lt;RefRO&lt;Health&gt;&gt;().WithEntityAccess())
-        {
-            if (health.ValueRO.Current &lt;= 0)
-            {
-                ecb.AddComponent&lt;DeadTag&gt;(entity);
-                ecb.RemoveComponent&lt;Health&gt;(entity);
-            }
-        }
-
-        ecb.Playback(SystemAPI.GetSingleton&lt;EntityManager&gt;());
-        ecb.Dispose();
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Валидация</h2>
-<div class="codeblock"><pre class="code"><code>[Test]
-public void MovementSystem_UpdatesPosition()
-{
-    using var world = new World(&quot;Test&quot;);
-    var system = world.GetOrCreateSystemManaged&lt;MovementSystem&gt;();
-
-    var entity = world.EntityManager.CreateEntity();
-    world.EntityManager.AddComponentData(entity, new LocalTransform
-    {
-        Position = new float3(0, 0, 0)
-    });
-    world.EntityManager.AddComponentData(entity, new MovementSpeed { Value = 10f });
-
-    system.Update();
-
-    var transform = world.EntityManager.GetComponentData&lt;LocalTransform&gt;(entity);
-    Assert.Greater(transform.Position.z, 0);
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div></div>
+<h2>Проверка</h2>
+<p>В режиме Play найдите запечённую сущность в Entities Hierarchy/Inspector активного World. За полсекунды игрового времени скорость 2 м/с даст примерно одну единицу по X. После смены скорости на ноль и повторного запекания или запуска позиция перестанет расти.</p>
+<h2>Диагностика</h2>
+<p>Исходник и API пакета сверены; Unity Editor, запекание, Burst и профилирование здесь не запускались. Если движения нет, сначала проверьте активный World, загрузку SubScene и наличие обоих компонентов.</p>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://docs.unity3d.com/Packages/com.unity.entities@1.4/manual/index.html" rel="noopener">Unity Entities 1.4</a></li>
+<li><a href="https://docs.unity3d.com/Packages/com.unity.entities@1.4/manual/systems-systemapi-query.html" rel="noopener">SystemAPI.Query</a></li>
+<li><a href="https://docs.unity3d.com/Packages/com.unity.entities@1.4/manual/baking-baker-overview.html" rel="noopener">Baker overview</a></li>
+</ul></div>
       <div class="page-nav"><a class="page-nav-link" href="game-physics.html">← game-physics</a></div>
     </article>
   </div>

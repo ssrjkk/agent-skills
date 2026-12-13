@@ -4,298 +4,85 @@ description: "Реализация соответствия HIPAA в прогр�
 category: healthcare
 tags: [hipaa, compliance, healthcare, security, phi, encryption, audit, access-control]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: "1.1.0"
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-13
 author: ssrjkk
 ---
+# HIPAA: технические меры и доказательства
 
-# Соответствие HIPAA
-
-> Реализация соответствия HIPAA в программном обеспечении здравоохранения с защитой PHI и аудит-логированием.
+Материал помогает планировать инженерные меры и проверки, но не заменяет юридическую оценку и не подтверждает соответствие HIPAA. Применимость зависит от роли организации, отношений с другими сторонами и потоков данных. В примере только вымышленные идентификаторы и нет медицинских сведений.
 
 ## Быстрый старт
 
-```python
-import hashlib
-import hmac
-import json
-import logging
-from datetime import datetime
-from functools import wraps
-
-class HIPAACompliance:
-    """Основные утилиты соответствия HIPAA для медицинских приложений."""
-
-    def __init__(self, organization_id: str):
-        self.organization_id = organization_id
-        self.audit_logger = logging.getLogger('hipaa.audit')
-
-    def hash_phi(self, value: str, salt: str = "") -> str:
-        """Односторонний хеш для PHI (полезно для аналитики без раскрытия данных)."""
-        return hashlib.sha256(f"{salt}{value}".encode()).hexdigest()
-
-    def mask_phi(self, value: str, visible_chars: int = 4) -> str:
-        """Маскировка PHI для отображения (например, SSN: ***-**-1234)."""
-        if len(value) <= visible_chars:
-            return '*' * len(value)
-        return '*' * (len(value) - visible_chars) + value[-visible_chars:]
-```
+Нарисуйте потоки данных и сверьтесь с применимыми правилами HHS. Определите, где системы и подрядчики обрабатывают ePHI, кто имеет доступ и как проверяются права и решения. Подтвердите область работ с ответственными за конфиденциальность и безопасность.
 
 ## Когда использовать
 
-- Создание медицинских приложений, работающих с защищённой медицинской информацией (PHI)
-- Когда нужно соответствие Privacy и Security Rules HIPAA
-- Реализация контроля доступа и аудит-логирования для медицинских данных
-- Подготовка к аудитам HIPAA или оценкам рисков
+- При планировании защиты электронных охраняемых медицинских сведений (ePHI) и сборе технических подтверждений.
+- Для теста решения по конкретному объекту и формирования события без чувствительного содержимого, но не для подтверждения работы мониторинга или реагирования.
 
-## Пошагово
+## Порядок работы
 
-### 1. Контроль доступа
-
-```python
-from enum import Enum
-from dataclasses import dataclass
-
-class Role(Enum):
-    PHYSICIAN = "physician"
-    NURSE = "nurse"
-    ADMIN = "admin"
-    BILLING = "billing"
-    PATIENT = "patient"
-
-@dataclass
-class AccessPolicy:
-    allowed_roles: set[Role]
-    requires_break_glass: bool = False
-    max_access_duration_minutes: int = 480
-
-class AccessControl:
-    def __init__(self):
-        self.policies: dict[str, AccessPolicy] = {}
-
-    def define_policy(self, resource_type: str, policy: AccessPolicy):
-        self.policies[resource_type] = policy
-
-    def check_access(self, user_role: Role, resource_type: str, patient_id: str) -> bool:
-        policy = self.policies.get(resource_type)
-        if not policy:
-            return False
-
-        if user_role not in policy.allowed_roles:
-            self._log_access_denied(user_role, resource_type, patient_id)
-            return False
-
-        return True
-
-    def _log_access_denied(self, role: Role, resource: str, patient_id: str):
-        self.audit_logger.warning(
-            f"ACCESS_DENIED: role={role.value} resource={resource} patient={patient_id}"
-        )
-```
-
-### 2. Аудит-логирование
-
-```python
-class AuditLogger:
-    """Аудит-логирование PHI в соответствии с HIPAA."""
-
-    def __init__(self, log_path: str = "audit.log"):
-        self.logger = logging.getLogger('hipaa.audit')
-        handler = logging.FileHandler(log_path)
-        handler.setFormatter(logging.Formatter(
-            '%(asctime)s | %(message)s'
-        ))
-        self.logger.addHandler(handler)
-        self.logger.setLevel(logging.INFO)
-
-    def log_access(self, user_id: str, action: str, resource_type: str,
-                   resource_id: str, patient_id: str, reason: str = ""):
-        entry = {
-            'timestamp': datetime.utcnow().isoformat(),
-            'user_id': user_id,
-            'action': action,
-            'resource_type': resource_type,
-            'resource_id': resource_id,
-            'patient_id': patient_id,
-            'reason': reason,
-        }
-        self.logger.info(json.dumps(entry))
-
-    def log_modification(self, user_id: str, resource_type: str,
-                         resource_id: str, changes: dict):
-        entry = {
-            'timestamp': datetime.utcnow().isoformat(),
-            'user_id': user_id,
-            'action': 'MODIFY',
-            'resource_type': resource_type,
-            'resource_id': resource_id,
-            'changes': list(changes.keys()),
-        }
-        self.logger.info(json.dumps(entry))
-```
-
-### 3. Шифрование
-
-```python
-from cryptography.fernet import Fernet
-import base64
-import os
-
-class PHIEncryption:
-    """Шифрование PHI в покое и при передаче."""
-
-    def __init__(self, key: bytes = None):
-        if key is None:
-            key = Fernet.generate_key()
-        self.cipher = Fernet(key)
-
-    def encrypt(self, data: str) -> bytes:
-        return self.cipher.encrypt(data.encode())
-
-    def decrypt(self, encrypted: bytes) -> str:
-        return self.cipher.decrypt(encrypted).decode()
-
-    @staticmethod
-    def generate_key() -> bytes:
-        return Fernet.generate_key()
-
-class DatabaseEncryption:
-    """Шифрование на уровне столбцов для PHI в базах данных."""
-
-    def __init__(self, encryption_key: bytes):
-        self.cipher = Fernet(encryption_key)
-
-    def encrypt_column(self, value: str) -> str:
-        encrypted = self.cipher.encrypt(value.encode())
-        return base64.b64encode(encrypted).decode()
-
-    def decrypt_column(self, encrypted_b64: str) -> str:
-        encrypted = base64.b64decode(encrypted_b64)
-        return self.cipher.decrypt(encrypted).decode()
-```
-
-### 4. Управление сессиями
-
-```python
-import secrets
-from datetime import datetime, timedelta
-
-class SecureSession:
-    """Управление сессиями в соответствии с HIPAA с автотаймаутом."""
-
-    MAX_SESSION_DURATION = timedelta(hours=8)
-    IDLE_TIMEOUT = timedelta(minutes=15)
-
-    def __init__(self, user_id: str):
-        self.user_id = user_id
-        self.session_id = secrets.token_urlsafe(32)
-        self.created_at = datetime.utcnow()
-        self.last_activity = datetime.utcnow()
-
-    def is_valid(self) -> bool:
-        now = datetime.utcnow()
-        if now - self.created_at > self.MAX_SESSION_DURATION:
-            return False
-        if now - self.last_activity > self.IDLE_TIMEOUT:
-            return False
-        return True
-
-    def touch(self):
-        self.last_activity = datetime.utcnow()
-
-    def require_reauth(self) -> bool:
-        """Чувствительные операции требуют повторной аутентификации."""
-        return (datetime.utcnow() - self.last_activity) > timedelta(minutes=5)
-```
-
-### 5. Обнаружение нарушений
-
-```python
-class BreachDetector:
-    """Обнаружение потенциальных нарушений PHI по паттернам доступа."""
-
-    def __init__(self, audit_logger: AuditLogger):
-        self.audit_logger = audit_logger
-        self.access_counts: dict[str, int] = {}
-        self.threshold = 50  # Доступов в час перед оповещением
-
-    def record_access(self, user_id: str):
-        self.access_counts[user_id] = self.access_counts.get(user_id, 0) + 1
-
-    def check_for_breach(self, user_id: str) -> bool:
-        if self.access_counts.get(user_id, 0) > self.threshold:
-            self.audit_logger.logger.error(
-                f"POTENTIAL_BREACH: user={user_id} "
-                f"access_count={self.access_counts[user_id]}"
-            )
-            return True
-        return False
-```
-
-## Лучшие практики
-
-- **Минимально необходимый доступ** — предоставляйте доступ к PHI только по необходимости для роли
-- **Шифруйте PHI в покое и при передаче** — используйте минимум AES-256
-- **Логируйте весь доступ к PHI** — кто, что, когда, почему
-- **Автотаймаут сессий** — 15 мин простоя, 8 часов максимум
-- **Реализуйте break-glass** — экстренный доступ с расширенным логированием
-- **Регулярные оценки рисков** — минимум ежегодно
-- **Обучайте весь персонал** — обучение HIPAA в течение 30 дней после найма
-
-## Типичные ошибки
-
-- Хранение PHI в логах или сообщениях об ошибках
-- Отсутствие шифрования резервных копий базы данных
-- Передача PHI по незашифрованным каналам (email, чат)
-- Отсутствие правильных таймаутов сессий
-- Недокументирование политик доступа
-- Отсутствие плана уведомления о нарушениях
+1. Учтите системы, журналы, трассировку, выгрузки, резервные копии и подрядчиков. Определите участников и необходимые соглашения вместе со специалистами по конфиденциальности.
+2. Документируйте анализ рисков и владельцев мер: идентификация, доступ к конкретным объектам, шифрование и управление ключами, восстановление и пересмотр прав. Не принимайте алгоритмы и интервалы из учебного примера за универсальную норму.
+3. Применяйте minimum necessary там, где требуется. HHS описывает исключения, включая некоторые запросы и раскрытия для лечения; не превращайте правовую оценку в обход по одному признаку роли.
+4. Защищайте журнал, ограничивайте доступ и определяйте порядок проверки, хранения и эскалации. Сигнал безопасности не равен юридическому выводу об утечке.
+5. Хеширование и маскирование идентификаторов не равнозначны обезличиванию по HIPAA. Сверьте два подхода HHS: Expert Determination и Safe Harbor с его условиями.
 
 ## Примеры
 
-### Декоратор для доступа к PHI
+Сохраните как `audit_policy.py` и `check_policy.py`. В настоящем приложении список разрешений формируется доверенным слоем после аутентификации. В учебном событии только общие поля; атрибуция и проверка производственного аудита требуют отдельной защиты. Пример не заменяет настоящий аудит.
 
 ```python
-def require_phi_access(resource_type: str):
-    """Декоратор для принудительного контроля доступа HIPAA."""
-    def decorator(func):
-        @wraps(func)
-        def wrapper(user, patient_id, *args, **kwargs):
-            acl = AccessControl()
-            if not acl.check_access(user.role, resource_type, patient_id):
-                raise PermissionError("Доступ запрещён")
+# audit_policy.py
+from dataclasses import dataclass
 
-            audit = AuditLogger()
-            audit.log_access(
-                user_id=user.id,
-                action='READ',
-                resource_type=resource_type,
-                resource_id=patient_id,
-                patient_id=patient_id,
-            )
 
-            return func(user, patient_id, *args, **kwargs)
-        return wrapper
-    return decorator
+@dataclass(frozen=True)
+class AuditDecision:
+    operation: str
+    allowed: bool
+    reason: str
 
-@require_phi_access('PatientRecord')
-def get_patient_record(user, patient_id):
-    # Выполняется только если доступ предоставлен и залогирован
-    return fetch_record(patient_id)
+
+def decide(operation: str, resource: str, grants: frozenset[str]) -> AuditDecision:
+    if operation != "read":
+        return AuditDecision("unsupported", False, "unsupported-operation")
+    if resource not in grants:
+        return AuditDecision("read", False, "not-assigned")
+    return AuditDecision("read", True, "assigned")
 ```
-
-## Валидация
 
 ```python
-def test_phi_masking():
-    compliance = HIPAACompliance("test-org")
-    assert compliance.mask_phi("123-45-6789") == "*****6789"
-    assert compliance.mask_phi("John") == "****"
+# check_policy.py
+from dataclasses import asdict
+from audit_policy import decide
 
-def test_session_timeout():
-    session = SecureSession("user123")
-    assert session.is_valid()
-    session.last_activity = datetime.utcnow() - timedelta(hours=9)
-    assert not session.is_valid()
+grants = frozenset({"synthetic-a"})
+assert asdict(decide("read", "synthetic-a", grants)) == {
+    "operation": "read", "allowed": True, "reason": "assigned",
+}
+assert decide("read", "synthetic-b", grants).reason == "not-assigned"
+assert not decide("read", "synthetic-b", grants).allowed
+assert not decide("write", "synthetic-a", grants).allowed
+assert not decide("read", "synthetic-a", frozenset()).allowed
 ```
+
+## Проверка
+
+- Запустите `python check_policy.py`. Разрешённое чтение проходит, другой объект или операция отклоняются. В событии нет идентификаторов и свободного текста.
+- На развёрнутой системе отдельно проверьте успешный и отклонённый доступ, отзыв прав, лишние разрешения, видимость журналов, восстановление и уведомления. Успешный тест не подтверждает соответствие правилам.
+
+## Диагностика
+
+- Доступ определяется только ролью: проверяйте объект, контекст, операцию и подтверждённую связь с объектом.
+- Исходные данные оказались в журнале: проверьте не только приложение, но и прокси, трассировку, отчёты о сбоях и подрядчиков.
+- Появилось предупреждение: сохраните доказательства и передайте уполномоченным специалистам. Само предупреждение не устанавливает факт утечки.
+
+## Источники
+
+- [HHS: обзор Security Rule](https://www.hhs.gov/hipaa/for-professionals/security/laws-regulations/index.html)
+- [HHS: принцип minimum necessary](https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/minimum-necessary-requirement/index.html)
+- [HHS: методы обезличивания](https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html)
+- [HHS: правила уведомления об утечках](https://www.hhs.gov/hipaa/for-professionals/breach-notification/index.html)

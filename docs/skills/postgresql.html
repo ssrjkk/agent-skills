@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>postgresql — Agent Skills Library</title>
-  <meta name="description" content="Design and operate PostgreSQL databases: schema design, indexing, query optimization, transactions, and migrations. Use for any relational data layer.">
+  <meta name="description" content="Use PostgreSQL for relational data with integrity constraints, cross-table transactions and richer querying. The exercise needs no extensions.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/postgresql.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="postgresql — Agent Skills Library">
-  <meta property="og:description" content="Design and operate PostgreSQL databases: schema design, indexing, query optimization, transactions, and migrations. Use for any relational data layer.">
+  <meta property="og:description" content="Use PostgreSQL for relational data with integrity constraints, cross-table transactions and richer querying. The exercise needs no extensions.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/postgresql.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="postgresql — Agent Skills Library">
-  <meta name="twitter:description" content="Design and operate PostgreSQL databases: schema design, indexing, query optimization, transactions, and migrations. Use for any relational data layer.">
+  <meta name="twitter:description" content="Use PostgreSQL for relational data with integrity constraints, cross-table transactions and richer querying. The exercise needs no extensions.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">postgresql</span><span class="tag">sql</span><span class="tag">database</span><span class="tag">indexing</span><span class="tag">transactions</span><span class="tag">migrations</span><span class="tag">relational</span>
         </div>
         <h1 class="skill-page-title">postgresql</h1>
-        <p class="skill-page-desc">Design and operate PostgreSQL databases: schema design, indexing, query optimization, transactions, and migrations. Use for any relational data layer.</p>
+        <p class="skill-page-desc">Use PostgreSQL for relational data with integrity constraints, cross-table transactions and richer querying. The exercise needs no extensions.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>109</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>65</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,181 +75,83 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>PostgreSQL</h1>
-<blockquote>Designing and operating reliable PostgreSQL databases.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>docker run --name pg -e POSTGRES_PASSWORD=secret -p 5432:5432 -d postgres:17
-psql -h localhost -U postgres
-# CREATE DATABASE app;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Run with PostgreSQL 17 or 18 and a scratch database where the role has <code>TEMP</code> privileges. <code>-X</code> skips user startup config; <code>ON_ERROR_STOP</code> turns failed assertions into a failing exit status.</p>
+<div class="codeblock"><pre class="code"><code>psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U skill_user -d skill_audit -f examples/orders.sql</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
-<ul>
-<li>Relational data with strong consistency needs</li>
-<li>Transactions and complex joins</li>
-<li>Full-text search, JSONB, and geospatial (PostGIS)</li>
-<li>Analytics via materialized views and window functions</li>
-</ul>
-<h2>Best Practices</h2>
-<h3>Schema Design</h3>
-<ul>
-<li>Use proper types (uuid, timestamptz, jsonb) — avoid text-only columns</li>
-<li>Add foreign keys and constraints to enforce integrity</li>
-<li>Prefer normalized core; denormalize only for known hot reads</li>
-<li>Name tables in plural or singular consistently; use snake_case</li>
-</ul>
-<h3>Indexing</h3>
-<ul>
-<li>Index columns used in WHERE, JOIN, ORDER BY</li>
-<li>Prefer B-tree for equality/range; GIN for JSONB/arrays; BRIN for huge tables</li>
-<li>Create composite indexes matching query column order</li>
-<li>Remove unused indexes; analyze with <code>pg_stat_user_indexes</code></li>
-</ul>
-<h3>Performance</h3>
-<ul>
-<li>Use <code>EXPLAIN (ANALYZE, BUFFERS)</code> to read plans</li>
-<li>Avoid <code>SELECT *</code>; fetch only needed columns</li>
-<li>Batch inserts with <code>COPY</code> or multi-row VALUES</li>
-<li>Use connection pooling (PgBouncer) in production</li>
-</ul>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>docker run --name pg -e POSTGRES_PASSWORD=secret -p 5432:5432 -d postgres:17
-# psql client:  psql -h localhost -U postgres</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>-- Schema with types, constraints, and indexes
-CREATE TABLE users (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  email text NOT NULL UNIQUE,
-  role text NOT NULL DEFAULT &#x27;member&#x27;,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-
-CREATE INDEX idx_users_created ON users (created_at DESC);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- Query optimization with EXPLAIN
-EXPLAIN (ANALYZE, BUFFERS)
-SELECT id, email FROM users
-WHERE created_at &gt; now() - interval &#x27;7 days&#x27;
-ORDER BY created_at DESC
-LIMIT 50;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- Window function for analytics
-SELECT
-  category,
-  revenue,
-  RANK() OVER (PARTITION BY category ORDER BY revenue DESC) AS rnk
-FROM monthly_sales;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- JSONB querying with GIN index
-CREATE INDEX idx_meta ON orders USING gin (meta);
-SELECT id FROM orders WHERE meta @&gt; &#x27;{&quot;status&quot;: &quot;paid&quot;}&#x27;;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use PostgreSQL for relational data with integrity constraints, cross-table transactions and richer querying. The exercise needs no extensions.</p>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Model entities and relationships; decide types for each column.</li>
-<li>Write the DDL with constraints (PK, FK, UNIQUE, NOT NULL).</li>
-<li>Add indexes for the query patterns you actually use.</li>
-<li>Write migrations (Alembic/Prisma/Flyway) and version them.</li>
-<li>Load representative data and run <code>EXPLAIN (ANALYZE)</code> on hot queries.</li>
-<li>Tune indexes and queries; add pooling for production.</li>
-<li>Set up backups (pg_dump/WAL archiving) and a restore drill.</li>
-<li>Monitor slow queries via <code>pg_stat_statements</code> and set alerts.</li>
+<li>Use declarative constraints for invariants; favor normalized data for frequently updated entities. Use <code>timestamptz</code> for instants and store integer cents for this example.</li>
 </ol>
+<ol start="2">
+<li>Design a B-tree around common equality predicates and sort order. Use GIN for selected JSONB containment or search operators and BRIN for physically correlated large tables; benchmark against the actual operators and workload.</li>
+</ol>
+<ol start="3">
+<li>Add an explicit tiebreaker when sorting by timestamp. For deep pages use keyset pagination and verify ordering under concurrent writes rather than assuming offset pages stay stable.</li>
+</ol>
+<ol start="4">
+<li>Review migration locks and compatibility between deployed app versions. <code>CREATE INDEX CONCURRENTLY</code> cannot run in a transaction block; handle incomplete/invalid indexes after failure before retrying.</li>
+</ol>
+<ol start="5">
+<li>Remember <code>EXPLAIN ANALYZE</code> executes the query; do not run it on production-changing statements as if it were free. Read actual/estimated rows, loops and buffer statistics together.</li>
+</ol>
+<h2>Examples</h2>
+<p><a href="https://github.com/ssrjkk/agent-skills/blob/main/.claude/skills/database/postgresql/examples/orders.sql" rel="noopener">Runnable fixture</a></p>
+<p>The fixture also includes this plan inspection:</p>
+<div class="codeblock"><pre class="code"><code>EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, total_cents FROM skill_orders
+WHERE account_id = 1 ORDER BY created_at DESC, id DESC LIMIT 20;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Validation</h2>
-<ol>
-<li>Schema applies cleanly via migrations</li>
-<li>Constraints reject invalid data</li>
-<li>Hot queries run within target latency</li>
-<li><code>EXPLAIN</code> shows index usage on large tables</li>
-<li>Backup and restore verified in staging</li>
-</ol>
+<p>The fixture checks account 1 returns 700 then 250, rejects negative cents and rolls back. Expect two rows in the plan; a sequential scan on three rows is acceptable.</p>
+<p>The SQL fixture was executed by PostgreSQL 17.5 in PGlite 0.4.3. That validates SQL and assertions, not psql networking, auth, concurrency or server tuning.</p>
 <h2>Troubleshooting</h2>
+<p>If estimates are poor, refresh statistics and try representative data before forcing a plan. Reserve role-specific timeouts and connection budget. Back up and test restore rather than relying on replica availability.</p>
+<h2>Sources</h2>
 <ul>
-<li>Slow query despite index: check composite index column order and <code>= NULL</code>.</li>
-<li>Lock waits: long transactions hold locks — keep them short.</li>
-<li>High memory: raise <code>shared_buffers</code> and <code>effective_cache_size</code> carefully.</li>
+<li><a href="https://www.postgresql.org/docs/18/using-explain.html" rel="noopener">EXPLAIN</a></li>
+<li><a href="https://www.postgresql.org/docs/18/indexes-multicolumn.html" rel="noopener">Multicolumn indexes</a></li>
+<li><a href="https://www.postgresql.org/docs/18/sql-createindex.html" rel="noopener">CREATE INDEX</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>PostgreSQL (ПостгреСкуэл)</h1>
-<blockquote>Проектирование и эксплуатация надёжных баз данных PostgreSQL.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>PostgreSQL</h1>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>docker run --name pg -e POSTGRES_PASSWORD=secret -p 5432:5432 -d postgres:17
-psql -h localhost -U postgres
-# CREATE DATABASE app;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Запускайте в PostgreSQL 17 или 18 на тестовой БД с правом <code>TEMP</code> для роли. <code>-X</code> отключает пользовательский startup-файл, а <code>ON_ERROR_STOP</code> превращает ошибку проверки в ненулевой код выхода.</p>
+<div class="codeblock"><pre class="code"><code>psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U skill_user -d skill_audit -f examples/orders.sql</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
-<ul>
-<li>Реляционные данные с высокими требованиями к консистентности</li>
-<li>Транзакции и сложные JOIN</li>
-<li>Полнотекстовый поиск, JSONB и геоданные (PostGIS)</li>
-<li>Аналитика через materialized views и оконные функции</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Дизайн схемы</h3>
-<ul>
-<li>Используйте корректные типы (uuid, timestamptz, jsonb) — не только text</li>
-<li>Добавляйте внешние ключи и ограничения для целостности</li>
-<li>Предпочитайте нормализованное ядро; денормализуйте только для горячих чтений</li>
-<li>Именуйте таблицы консистентно; используйте snake_case</li>
-</ul>
-<h3>Индексы</h3>
-<ul>
-<li>Индексируйте колонки из WHERE, JOIN, ORDER BY</li>
-<li>B-tree — для равенства/диапазонов; GIN — для JSONB/массивов; BRIN — для огромных таблиц</li>
-<li>Составные индексы должны совпадать с порядком колонок запроса</li>
-<li>Удаляйте неиспользуемые индексы; анализируйте через <code>pg_stat_user_indexes</code></li>
-</ul>
-<h3>Производительность</h3>
-<ul>
-<li>Используйте <code>EXPLAIN (ANALYZE, BUFFERS)</code> для чтения планов</li>
-<li>Избегайте <code>SELECT *</code>; берите только нужные колонки</li>
-<li>Пакетные вставки через <code>COPY</code> или multi-row VALUES</li>
-<li>В проде используйте пул соединений (PgBouncer)</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>docker run --name pg -e POSTGRES_PASSWORD=secret -p 5432:5432 -d postgres:17
-# psql клиент:  psql -h localhost -U postgres</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Используйте PostgreSQL для реляционных данных с ограничениями целостности, транзакциями между таблицами и сложными запросами. В упражнении не нужны расширения.</p>
+<h2>Пошагово</h2>
+<ol>
+<li>Закрепляйте инварианты ограничениями, часто обновляемые сущности нормализуйте. Для моментов времени используйте <code>timestamptz</code>; в примере суммы в целых копейках.</li>
+</ol>
+<ol start="2">
+<li>Создавайте B-tree под частые фильтры равенства и сортировку. Используйте GIN под выбранные операторы JSONB или поиска, BRIN — для больших физически упорядоченных таблиц. Сравнивайте на реальных операторах и нагрузке.</li>
+</ol>
+<ol start="3">
+<li>Добавьте явный второй ключ при сортировке по времени. Для глубоких страниц используйте курсор по ключу и проверяйте порядок при параллельной записи, а не стабильность смещения на глаз.</li>
+</ol>
+<ol start="4">
+<li>При миграциях проверяйте блокировки и совместимость версий приложения. <code>CREATE INDEX CONCURRENTLY</code> нельзя запускать в транзакционном блоке; после сбоя проверьте невалидные индексы перед повтором.</li>
+</ol>
+<ol start="5">
+<li>Помните, что <code>EXPLAIN ANALYZE</code> выполняет запрос. Не запускайте его для производственных изменений как безопасный прогноз. Читайте фактические и оценочные строки, циклы и буферы вместе.</li>
+</ol>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>-- Схема с типами, ограничениями и индексами
-CREATE TABLE users (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  email text NOT NULL UNIQUE,
-  role text NOT NULL DEFAULT &#x27;member&#x27;,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-
-CREATE INDEX idx_users_created ON users (created_at DESC);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- Оптимизация запроса через EXPLAIN
-EXPLAIN (ANALYZE, BUFFERS)
-SELECT id, email FROM users
-WHERE created_at &gt; now() - interval &#x27;7 days&#x27;
-ORDER BY created_at DESC
-LIMIT 50;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- Оконная функция для аналитики
-SELECT
-  category,
-  revenue,
-  RANK() OVER (PARTITION BY category ORDER BY revenue DESC) AS rnk
-FROM monthly_sales;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- JSONB-запросы с GIN индексом
-CREATE INDEX idx_meta ON orders USING gin (meta);
-SELECT id FROM orders WHERE meta @&gt; &#x27;{&quot;status&quot;: &quot;paid&quot;}&#x27;;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
-<ol>
-<li>Смоделируйте сущности и связи; выберите тип для каждой колонки.</li>
-<li>Напишите DDL с ограничениями (PK, FK, UNIQUE, NOT NULL).</li>
-<li>Добавьте индексы под реальные паттерны запросов.</li>
-<li>Пишите миграции (Alembic/Prisma/Flyway) и версионируйте их.</li>
-<li>Загрузите репрезентативные данные и прогоните <code>EXPLAIN (ANALYZE)</code> на горячих запросах.</li>
-<li>Настройте индексы и запросы; в проде добавьте пул соединений.</li>
-<li>Настройте бэкапы (pg_dump/WAL archiving) и протестируйте восстановление.</li>
-<li>Мониторьте медленные запросы через <code>pg_stat_statements</code> и ставьте алерты.</li>
-</ol>
-<h2>Валидация</h2>
-<ol>
-<li>Схема применяется чисто через миграции</li>
-<li>Ограничения отклоняют невалидные данные</li>
-<li>Горячие запросы укладываются в целевые задержки</li>
-<li><code>EXPLAIN</code> показывает использование индексов на больших таблицах</li>
-<li>Бэкап и восстановление проверены на стейджинге</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<p><a href="https://github.com/ssrjkk/agent-skills/blob/main/.claude/skills/database/postgresql/examples/orders.sql" rel="noopener">Исполняемая фикстура</a></p>
+<p>Фикстура включает разбор плана:</p>
+<div class="codeblock"><pre class="code"><code>EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, total_cents FROM skill_orders
+WHERE account_id = 1 ORDER BY created_at DESC, id DESC LIMIT 20;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Проверка</h2>
+<p>Фикстура проверяет суммы 700 и 250 аккаунта 1, ошибку на отрицательной сумме и выполняет откат. В плане ожидаются две строки; последовательное сканирование трёх строк допустимо.</p>
+<p>SQL-фикстура выполнена PostgreSQL 17.5 в PGlite 0.4.3. Это проверяет SQL и условия теста, а не сетевой запуск psql, авторизацию, конкуренцию и настройки сервера.</p>
+<h2>Диагностика</h2>
+<p>При неточных оценках обновите статистику и повторите на типичных данных, не навязывая план. Назначьте таймауты и бюджет подключений; проверяйте восстановление из копии независимо от реплики.</p>
+<h2>Источники</h2>
 <ul>
-<li>Медленный запрос несмотря на индекс: проверьте порядок колонок составного индекса и <code>= NULL</code>.</li>
-<li>Lock waits: длинные транзакции держат блокировки — держите их короткими.</li>
-<li>Высокая память: аккуратно поднимите <code>shared_buffers</code> и <code>effective_cache_size</code>.</li>
+<li><a href="https://www.postgresql.org/docs/18/using-explain.html" rel="noopener">EXPLAIN</a></li>
+<li><a href="https://www.postgresql.org/docs/18/indexes-multicolumn.html" rel="noopener">Multicolumn indexes</a></li>
+<li><a href="https://www.postgresql.org/docs/18/sql-createindex.html" rel="noopener">CREATE INDEX</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="mysql.html">← mysql</a><a class="page-nav-link" href="prisma-orm.html">prisma-orm →</a></div>
     </article>

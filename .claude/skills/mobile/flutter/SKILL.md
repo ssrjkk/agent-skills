@@ -1,144 +1,120 @@
 ---
 name: flutter
-description: "Build cross-platform mobile apps with Flutter: widgets, state management, navigation, platform channels, and release builds. Use for iOS/Android/desktop."
+description: "Build a bounded Flutter counter and distinguish pure Dart from widget and device testing."
 category: mobile
 tags: [flutter, dart, mobile, cross-platform, widgets, state, ios, android]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-26
-updated: 2026-09-28
+updated: 2026-12-13
 author: ssrjkk
 ---
+
 # Flutter
 
-> Building beautiful cross-platform apps with Flutter and Dart.
+> Exercise one transition in a Flutter widget and in ordinary Dart.
 
 ## Quick Start
+Start a fresh app using the stable Flutter channel. The empty template avoids unused demo code.
+
 ```bash
-flutter create my_app
-cd my_app
-flutter run
-# builds for your connected device or emulator
+flutter create --empty counter_lab
+cd counter_lab
+mkdir -p test
 ```
 
 ## When to Use
-- Cross-platform mobile apps (iOS + Android)
-- Desktop and web from one codebase
-- Rich custom UI without platform views
-- Fast iteration with hot reload
+- When local widget state is enough to implement an interaction.
+- When extracting logic makes boundary cases independent of rendering.
 
 ## Best Practices
-
-### Widgets
-- Compose small widgets over large ones
-- Use `StatelessWidget` unless state is needed
-- Extract reusable widgets into the widget tree
-- Follow Material/Cupertino design tokens
-
-### State Management
-- Use `setState` for local state only
-- Adopt Provider/Riverpod for shared state
-- Keep state logic out of widgets (controllers)
-- Use immutable state and explicit rebuilds
-
-### Navigation & Lifecycle
-- Use named routes or go_router
-- Dispose controllers and subscriptions
-- Handle app lifecycle (background/foreground)
-- Avoid context across async gaps (use mounted)
-
-### Performance
-- Use `const` constructors where possible
-- Avoid rebuilding large subtrees
-- Use `ListView.builder` for long lists
-- Profile with the Flutter DevTools
+- Use setState for local sync changes; keep I/O outside its callback.
+- Widget tests trigger frames with pump/pumpAndSettle. They don't verify device plugins.
 
 ## Dependencies
-```bash
-flutter create my_app --platforms=android,ios
-# state: flutter pub add provider
-# navigation: flutter pub add go_router
-```
+Flutter stable SDK (bundles Dart); Android/iOS device smoke tests need their platform toolchain.
 
 ## Examples
+Save the main app, one pure transition, and the widget test in the generated project.
+
+`lib/counter.dart`
+
+```dart
+int increment(int count) => count < 3 ? count + 1 : 3;
+```
+
+`lib/main.dart`
+
 ```dart
 import 'package:flutter/material.dart';
+import 'counter.dart';
 
-void main() => runApp(const MyApp());
+void main() => runApp(const MaterialApp(home: CounterScreen()));
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class CounterScreen extends StatefulWidget {
+  const CounterScreen({super.key});
+
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(home: const CounterPage());
-  }
+  State<CounterScreen> createState() => _CounterScreenState();
 }
 
-class CounterPage extends StatefulWidget {
-  const CounterPage({super.key});
-  @override
-  State<CounterPage> createState() => _CounterPageState();
-}
+class _CounterScreenState extends State<CounterScreen> {
+  int count = 0;
 
-class _CounterPageState extends State<CounterPage> {
-  int _count = 0;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(child: Text('Count: $_count', style: const TextStyle(fontSize: 32))),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => setState(() => _count++),
-        child: const Icon(Icons.add),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Count: $count'),
+            ElevatedButton(
+              onPressed: count >= 3 ? null : () => setState(() => count = increment(count)),
+              child: const Text('Add'),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 ```
-```dart
-// State management with Provider
-class CounterController extends ChangeNotifier {
-  int _value = 0;
-  int get value => _value;
-  void increment() { _value++; notifyListeners(); }
-}
-```
-```dart
-// go_router navigation
-final router = GoRouter(
-  routes: [
-    GoRoute(path: "/", builder: (_, __) => const HomeScreen()),
-    GoRoute(path: "/detail/:id", builder: (_, s) => DetailScreen(id: s.pathParameters["id"]!)),
-  ],
-);
-```
-```dart
-// Platform channel (calling native code)
-import 'package:flutter/services.dart';
 
-final channel = const MethodChannel("app/battery");
-Future<int> getBattery() async {
-  return await channel.invokeMethod("getBatteryLevel") as int;
+`test/counter_test.dart`
+
+```dart
+import 'package:counter_lab/main.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('caps count and disables the button', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: CounterScreen()));
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('Add'));
+      await tester.pump();
+    }
+    expect(find.text('Count: 3'), findsOneWidget);
+    expect(tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed, isNull);
+  });
 }
 ```
 
 ## Step-by-Step
-1. Create the project with `flutter create`.
-2. Set up app structure (features, theme, routes).
-3. Build the UI with small composable widgets.
-4. Add state management for shared data.
-5. Wire navigation with go_router or named routes.
-6. Add platform channels for native features.
-7. Test with widget tests and integration tests.
-8. Build release artifacts for store submission.
+1. Run the widget test.
+2. Launch on a configured emulator/device and compare behavior.
+3. Keep application build checks separate from plugin/integration checks.
+
+```bash
+flutter test test/counter_test.dart
+flutter run
+```
 
 ## Validation
-1. `flutter analyze` is clean
-2. `flutter test` passes
-3. App runs on emulator and device
-4. No provider leaks or lifecycle errors
-5. Release build succeeds for target platforms
+Three taps reach Count: 3, with Add disabled. Only the full widget test checks Flutter interaction. A Dart-only check covers the state transition, not the widget.
 
 ## Troubleshooting
-- "use_build_context_synchronously": check `mounted` before async context use.
-- Slow first frame: reduce work in build; lazy-load heavy data.
-- Platform channel errors: match method names and types across sides.
+Target this test file if the generator left an unrelated demo test. Check `flutter doctor` for missing platform tooling.
+
+[Widget testing](https://docs.flutter.dev/cookbook/testing/widget/introduction) · [Testing levels](https://docs.flutter.dev/testing/overview)

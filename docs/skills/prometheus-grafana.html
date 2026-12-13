@@ -60,9 +60,9 @@
         <p class="skill-page-desc">Set up monitoring with Prometheus and Grafana: metrics, exporters, alerting rules, dashboards, and SLO tracking. Use for observability.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>125</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>11</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>126</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,216 +74,190 @@
       <div class="page-nav"><a class="page-nav-link" href="platform-engineering.html">← platform-engineering</a><a class="page-nav-link" href="serverless-ai.html">serverless-ai →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>Prometheus &amp; Grafana</h1>
-<blockquote>Monitoring systems with Prometheus metrics and Grafana dashboards.</blockquote>
+        <h1>Prometheus and Grafana</h1>
+<blockquote>Check alert semantics before graphing and paging on them.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>docker run -p 9090:9090 -v prometheus.yml:/etc/prometheus/prometheus.yml -d prom/prometheus
-docker run -p 3000:3000 -d grafana/grafana
-# Grafana: localhost:3000 admin/admin</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save the complete Python block below as <code>demo.py</code> and run it. The fixture uses only synthetic data.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Collecting time-series metrics from services</li>
-<li>Dashboards for latency, errors, and saturation</li>
-<li>Alerting on thresholds and SLO burn</li>
-<li>Kubernetes and infra monitoring</li>
+<li>Use Prometheus for bounded time-series metrics and Grafana for inspection and dashboards.</li>
+<li>Choose one routing owner per alert; avoid duplicating identical alerts in multiple rulers.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Instrumentation</h3>
 <ul>
-<li>Expose <code>/metrics</code> in Prometheus format</li>
-<li>Use counters (increasing), gauges, histograms</li>
-<li>Label metrics moderately (avoid cardinality explosion)</li>
-<li>Use client libraries for the language</li>
-</ul>
-<h3>Scraping &amp; Storage</h3>
-<ul>
-<li>Set sane scrape intervals (15-60s)</li>
-<li>Use <code>service_discovery</code> or static targets</li>
-<li>Limit retention and use TSDB best practices</li>
-<li>Configure recording rules for hot queries</li>
-</ul>
-<h3>Alerting</h3>
-<ul>
-<li>Define alerts with PromQL thresholds</li>
-<li>Use Alertmanager for routing and dedup</li>
-<li>Alert on symptoms (SLOs), not just metrics</li>
-<li>Set for, <code>pending</code>, and proper severity</li>
-</ul>
-<h3>Dashboards</h3>
-<ul>
-<li>Build focused dashboards per service</li>
-<li>Use RED (Rate, Errors, Duration) and USE patterns</li>
-<li>Add panels with meaningful units</li>
-<li>Track SLOs with burn-rate panels</li>
+<li>For counters, apply rate before aggregation so instance resets remain visible.</li>
+<li>Distinguish missing series, zero denominators and zero errors. Test alert expression and No Data behavior separately.</li>
+<li>Do not expose stock Grafana credentials or publish unpinned/demo container commands as production setup.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code># Python client
-pip install prometheus-client
-# or Node:
-npm i prom-client</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ and its standard library; no downloads, credentials, or network.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># prometheus.yml
-global:
-  scrape_interval: 15s
-scrape_configs:
-  - job_name: app
-    static_configs:
-      - targets: [&quot;app:8080&quot;]
-rule_files:
-  - alerts.yml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># alerts.yml
-groups:
-  - name: app
-    rules:
-      - alert: HighErrorRate
-        expr: rate(http_requests_total{status=~&quot;5..&quot;}[5m]) / rate(http_requests_total[5m]) &gt; 0.05
-        for: 10m
-        labels: { severity: critical }
-        annotations: { summary: &quot;Error rate above 5%&quot; }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>from prometheus_client import Counter, Histogram, start_http_server
-import random, time
+<div class="codeblock"><pre class="code"><code>from math import isfinite
 
-REQUESTS = Counter(&quot;http_requests_total&quot;, &quot;Total HTTP requests&quot;, [&quot;status&quot;])
-LATENCY = Histogram(&quot;http_request_duration_seconds&quot;, &quot;Request latency&quot;)
+def threshold(samples: list[float | None], bound: float, periods: int) -&gt; list[str]:
+    if periods &lt; 1 or not isfinite(bound):
+        raise ValueError(&quot;invalid threshold configuration&quot;)
+    streak = 0
+    states = []
+    for sample in samples:
+        if sample is None or not isfinite(sample):
+            streak = 0
+            states.append(&quot;no_data&quot;)
+        elif sample &gt; bound:
+            streak += 1
+            states.append(&quot;firing&quot; if streak &gt;= periods else &quot;pending&quot;)
+        else:
+            streak = 0
+            states.append(&quot;normal&quot;)
+    return states
 
-start_http_server(8080)
-while True:
-    REQUESTS.labels(status=&quot;200&quot;).inc()
-    with LATENCY.time():
-        time.sleep(random.uniform(0.01, 0.2))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># PromQL: error ratio per service
-sum(rate(http_requests_total{status=~&quot;5..&quot;}[5m]))
-  / sum(rate(http_requests_total[5m]))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+assert threshold([1.0, 1.01, 1.02, None, 2.0, 3.0, 0.0], 1.0, 2) == [
+    &quot;normal&quot;, &quot;pending&quot;, &quot;firing&quot;, &quot;no_data&quot;, &quot;pending&quot;, &quot;firing&quot;, &quot;normal&quot;,
+]
+assert threshold([float(&quot;nan&quot;)], 1.0, 1) == [&quot;no_data&quot;]
+print(&quot;alert threshold and no-data fixture: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Instrument services to expose <code>/metrics</code>.</li>
-<li>Configure Prometheus scraping and storage.</li>
-<li>Add alerting rules and Alertmanager.</li>
-<li>Connect Grafana as the data source.</li>
-<li>Build dashboards with RED/USE patterns.</li>
-<li>Track SLOs with burn-rate alerts.</li>
-<li>Secure with auth and TLS.</li>
-<li>Monitor the monitor: alert on Prometheus itself.</li>
+<li>Use recording rules for repeated queries and keep compatible labels on both sides of a division.</li>
+<li>Run promtool check rules and promtool test rules with a version matching the deployed Prometheus.</li>
+<li>Include rule tests for threshold, persistence, recovery and missing targets.</li>
+<li>Set an explicit Grafana no-data/error behavior and verify notification routing separately.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li><code>/metrics</code> exposed and scraped successfully</li>
-<li>Dashboards show correct metrics and units</li>
-<li>Alerts fire and route correctly</li>
-<li>Cardinality stays within limits</li>
-<li>Retention matches your needs</li>
-</ol>
+<ul>
+<li>The toy threshold uses consecutive observations, not Prometheus evaluation timestamps or Grafana state transitions; use native test files for those.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Missing metrics: check the scrape target and path.</li>
-<li>High cardinality: reduce dynamic label values.</li>
-<li>No data in Grafana: verify the data source and time range.</li>
+<li>If a dashboard shows zero while alerts report no data, inspect null transforms, scraper health, and query label matching.</li>
+</ul>
+<h2>Native alerts.yml</h2>
+<p>A simple queue-depth alert for a single service. Use a separate missing-series rule scoped by expected target inventory.</p>
+<div class="codeblock"><pre class="code"><code>groups:
+  - name: demo
+    rules:
+      - alert: QueueDeep
+        expr: demo_queue_depth &gt; 10
+        for: 2m</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Native alerts.test.yml</h2>
+<p>Save beside alerts.yml. Run promtool check rules alerts.yml and promtool test rules alerts.test.yml.</p>
+<div class="codeblock"><pre class="code"><code>rule_files: [alerts.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: &#x27;demo_queue_depth{job=&quot;demo&quot;}&#x27;
+        values: &#x27;10 11 12 13 9&#x27;
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: QueueDeep
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: QueueDeep
+        exp_alerts:
+          - exp_labels:
+              job: demo
+      - eval_time: 4m
+        alertname: QueueDeep
+        exp_alerts: []</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Resources</h2>
+<ul>
+<li><a href="https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/" rel="noopener">Prometheus: Unit testing rules</a></li>
+<li><a href="https://grafana.com/docs/grafana/latest/alerting/fundamentals/alert-rule-evaluation/nodata-and-error-states/" rel="noopener">Grafana: No Data and Error states</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Prometheus &amp; Grafana (Прометей и Графана)</h1>
-<blockquote>Мониторинг систем через метрики Prometheus и дашборды Grafana.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Prometheus и Grafana</h1>
+<blockquote>Проверяйте семантику алертов до использования в графиках и пейджинге.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>docker run -p 9090:9090 -v prometheus.yml:/etc/prometheus/prometheus.yml -d prom/prometheus
-docker run -p 3000:3000 -d grafana/grafana
-# Grafana: localhost:3000 admin/admin</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Сохраните полный блок Python ниже как <code>demo.py</code> и запустите. Пример использует только синтетические данные.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Сбор time-series метрик с сервисов</li>
-<li>Дашборды задержек, ошибок и насыщения</li>
-<li>Алерты по порогам и SLO burn</li>
-<li>Мониторинг Kubernetes и инфраструктуры</li>
+<li>Используйте Prometheus для метрик с ограниченным числом рядов, Grafana для анализа и графиков.</li>
+<li>Назначьте одного владельца маршрутизации на алерт и не дублируйте его в разных rulers.</li>
 </ul>
-<h2>Лучшие практики</h2>
-<h3>Инструментация</h3>
+<h2>Практики</h2>
 <ul>
-<li>Отдавайте <code>/metrics</code> в формате Prometheus</li>
-<li>Counters (растущие), gauges, histograms</li>
-<li>Метки умеренно (без cardinality explosion)</li>
-<li>Клиентские библиотеки под язык</li>
-</ul>
-<h3>Scrape и хранение</h3>
-<ul>
-<li>Разумные интервалы (15-60s)</li>
-<li><code>service_discovery</code> или статические targets</li>
-<li>Ограничьте retention; используйте best practices TSDB</li>
-<li>Recording rules для горячих запросов</li>
-</ul>
-<h3>Алерты</h3>
-<ul>
-<li>Правила с порогами PromQL</li>
-<li>Alertmanager для маршрутизации и дедупликации</li>
-<li>Алертьте на симптомы (SLO), а не только метрики</li>
-<li><code>for</code>, pending и корректная серьёзность</li>
-</ul>
-<h3>Дашборды</h3>
-<ul>
-<li>Сфокусированные дашборды на сервис</li>
-<li>Паттерны RED (Rate, Errors, Duration) и USE</li>
-<li>Панели с понятными единицами</li>
-<li>SLO-трекинг через burn-rate панели</li>
+<li>Для счётчиков применяйте rate до агрегации, чтобы учитывать сбросы отдельных инстансов.</li>
+<li>Различайте пропажу рядов, нулевой знаменатель и ноль ошибок. Отдельно тестируйте выражение и поведение No Data.</li>
+<li>Не выставляйте стандартные данные входа Grafana наружу и не подавайте неприкреплённые demo-образы как production.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code># Python клиент
-pip install prometheus-client
-# или Node:
-npm i prom-client</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># prometheus.yml
-global:
-  scrape_interval: 15s
-scrape_configs:
-  - job_name: app
-    static_configs:
-      - targets: [&quot;app:8080&quot;]
-rule_files:
-  - alerts.yml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># alerts.yml
-groups:
-  - name: app
-    rules:
-      - alert: HighErrorRate
-        expr: rate(http_requests_total{status=~&quot;5..&quot;}[5m]) / rate(http_requests_total[5m]) &gt; 0.05
-        for: 10m
-        labels: { severity: critical }
-        annotations: { summary: &quot;Error rate above 5%&quot; }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>from prometheus_client import Counter, Histogram, start_http_server
-import random, time
+<div class="codeblock"><pre class="code"><code>from math import isfinite
 
-REQUESTS = Counter(&quot;http_requests_total&quot;, &quot;Total HTTP requests&quot;, [&quot;status&quot;])
-LATENCY = Histogram(&quot;http_request_duration_seconds&quot;, &quot;Request latency&quot;)
+def threshold(samples: list[float | None], bound: float, periods: int) -&gt; list[str]:
+    if periods &lt; 1 or not isfinite(bound):
+        raise ValueError(&quot;invalid threshold configuration&quot;)
+    streak = 0
+    states = []
+    for sample in samples:
+        if sample is None or not isfinite(sample):
+            streak = 0
+            states.append(&quot;no_data&quot;)
+        elif sample &gt; bound:
+            streak += 1
+            states.append(&quot;firing&quot; if streak &gt;= periods else &quot;pending&quot;)
+        else:
+            streak = 0
+            states.append(&quot;normal&quot;)
+    return states
 
-start_http_server(8080)
-while True:
-    REQUESTS.labels(status=&quot;200&quot;).inc()
-    with LATENCY.time():
-        time.sleep(random.uniform(0.01, 0.2))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># PromQL: доля ошибок по сервису
-sum(rate(http_requests_total{status=~&quot;5..&quot;}[5m]))
-  / sum(rate(http_requests_total[5m]))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+assert threshold([1.0, 1.01, 1.02, None, 2.0, 3.0, 0.0], 1.0, 2) == [
+    &quot;normal&quot;, &quot;pending&quot;, &quot;firing&quot;, &quot;no_data&quot;, &quot;pending&quot;, &quot;firing&quot;, &quot;normal&quot;,
+]
+assert threshold([float(&quot;nan&quot;)], 1.0, 1) == [&quot;no_data&quot;]
+print(&quot;alert threshold and no-data fixture: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Инструментируйте сервисы: отдавайте <code>/metrics</code>.</li>
-<li>Настройте scrape и хранение Prometheus.</li>
-<li>Добавьте правила алертов и Alertmanager.</li>
-<li>Подключите Grafana как источник данных.</li>
-<li>Соберите дашборды по RED/USE паттернам.</li>
-<li>Трекайте SLO через burn-rate алерты.</li>
-<li>Обеспечьте auth и TLS.</li>
-<li>Мониторьте сам монитор: алерты на сам Prometheus.</li>
+<li>Вынесите повторяемые запросы в recording rules и согласуйте наборы меток по обе стороны деления.</li>
+<li>Запустите promtool check rules и promtool test rules версией, соответствующей установленному Prometheus.</li>
+<li>Проверьте порог, длительность, восстановление и отсутствие targets.</li>
+<li>Явно настройте No Data/Error в Grafana и отдельно проверьте отправку уведомлений.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li><code>/metrics</code> отдаётся и скрейпится успешно</li>
-<li>Дашборды показывают корректные метрики и единицы</li>
-<li>Алерты срабатывают и маршрутизируются корректно</li>
-<li>Кардинальность в пределах лимитов</li>
-<li>Retention соответствует потребностям</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<h2>Проверка</h2>
 <ul>
-<li>Метрик нет: проверьте scrape target и путь.</li>
-<li>Высокая кардинальность: уменьшайте динамические значения меток.</li>
-<li>Нет данных в Grafana: проверьте источник данных и временной диапазон.</li>
+<li>Учебный порог использует последовательные наблюдения, не времена вычисления Prometheus или переходы состояний Grafana; для них используйте нативные тесты.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Если дашборд показывает ноль, а алерт сообщает No Data, проверьте преобразование null, сбор метрик и совпадение меток.</li>
+</ul>
+<h2>Нативный alerts.yml</h2>
+<p>Простой алерт глубины очереди. Для пропавших рядов нужна отдельная проверка по перечню ожидаемых targets.</p>
+<div class="codeblock"><pre class="code"><code>groups:
+  - name: demo
+    rules:
+      - alert: QueueDeep
+        expr: demo_queue_depth &gt; 10
+        for: 2m</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Нативный alerts.test.yml</h2>
+<p>Сохраните рядом с alerts.yml. Запустите promtool check rules alerts.yml и promtool test rules alerts.test.yml.</p>
+<div class="codeblock"><pre class="code"><code>rule_files: [alerts.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: &#x27;demo_queue_depth{job=&quot;demo&quot;}&#x27;
+        values: &#x27;10 11 12 13 9&#x27;
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: QueueDeep
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: QueueDeep
+        exp_alerts:
+          - exp_labels:
+              job: demo
+      - eval_time: 4m
+        alertname: QueueDeep
+        exp_alerts: []</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/" rel="noopener">Prometheus: Unit testing rules</a></li>
+<li><a href="https://grafana.com/docs/grafana/latest/alerting/fundamentals/alert-rule-evaluation/nodata-and-error-states/" rel="noopener">Grafana: No Data and Error states</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="platform-engineering.html">← platform-engineering</a><a class="page-nav-link" href="serverless-ai.html">serverless-ai →</a></div>
     </article>

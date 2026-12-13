@@ -60,9 +60,9 @@
         <p class="skill-page-desc">Integrate and evaluate caller-side agent optimization without rewriting native cache prefixes; use for context budgets, recoverable logs, tool loops and paired usage measurement.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>104</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>136</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -112,6 +112,25 @@ agent-skills margins record .private/margins pair.json</code></pre><button class
 <p>Do not re-run a mutating call just because its result was ambiguous.</p>
 <p>Inspect state or ask for the decision instead.</p>
 <h2>Examples</h2>
+<h3>Recoverable calibration</h3>
+<p>In an offline rehearsal, opt in with a known-successful log stream and an explicit allowlist of duplicate lines. Calibration can demonstrate the transformation but cannot justify turning it on in production.</p>
+<div class="codeblock"><pre class="code"><code>from claude_skills.margins import Block, Capabilities, plan
+
+line = &quot;background heartbeat received&quot;
+prefix = Block(&quot;Stable instruction&quot;)
+log = Block((line + &quot;\n&quot;) * 30 + &quot;test: 10 passed\n&quot;, &quot;log&quot;, True, 0)
+result = plan(
+    [prefix, log],
+    Capabilities(model=&quot;explicit-model-id&quot;, client=&quot;my-client&quot;),
+    pinned_prefix=1,
+    workload=&quot;example-fixture&quot;,
+    calibrate=True,
+    safe_duplicate_lines=frozenset({line}),
+)
+assert result.blocks[0] is prefix
+assert &quot;test: 10 passed&quot; in result.blocks[1].text
+assert result.blocks[1].text != log.text
+assert result.originals[1] is log</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>from claude_skills.margins import ToolCall, ToolHistory
 
 history = ToolHistory()
@@ -142,6 +161,12 @@ agent-skills margins --help</code></pre><button class="copy-btn code-copy" type=
 <p>Do not send raw logs with the numeric measurements.</p>
 <p>Compare against both the unchanged host and a concise-instruction baseline.</p>
 <p>Open the library documentation for the pinned upstream comparator protocol.</p>
+<h2>References</h2>
+<ul>
+<li><a href="https://github.com/ssrjkk/agent-skills/blob/main/docs/MARGINS-BENCHMARK.md" rel="noopener">Repository Margins SDK and evaluation guide</a></li>
+<li><a href="https://developers.openai.com/api/docs/guides/prompt-caching" rel="noopener">OpenAI prompt caching and usage</a></li>
+</ul>
+<p>Treat result reuse as advice, not execution. Reauthorize reference access and invalidate stale references if the permission scope or data changes. Observing an unchanged Python string does not prove cache reuse: inspect provider-reported usage with the actual request, tools, and endpoint.</p>
       </div>
       <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>На полях</h1>
 <blockquote>Оптимизирует работу агента, а не обедняет язык. Без прокси, ключей и телеметрии.</blockquote>
@@ -181,6 +206,25 @@ agent-skills margins record .private/margins pair.json</code></pre><button class
 <p>Не повторяйте изменяющий инструмент после неоднозначного результата.</p>
 <p>Сначала проверьте состояние или запросите решение.</p>
 <h2>Примеры</h2>
+<h3>Обратимая калибровка</h3>
+<p>В локальной проверке явно включите калибровку только для известного успешного журнала и укажите разрешённые повторяющиеся строки. Калибровка показывает преобразование, но не доказывает, что его стоит включать в продакшене.</p>
+<div class="codeblock"><pre class="code"><code>from claude_skills.margins import Block, Capabilities, plan
+
+line = &quot;background heartbeat received&quot;
+prefix = Block(&quot;Stable instruction&quot;)
+log = Block((line + &quot;\n&quot;) * 30 + &quot;test: 10 passed\n&quot;, &quot;log&quot;, True, 0)
+result = plan(
+    [prefix, log],
+    Capabilities(model=&quot;explicit-model-id&quot;, client=&quot;my-client&quot;),
+    pinned_prefix=1,
+    workload=&quot;example-fixture&quot;,
+    calibrate=True,
+    safe_duplicate_lines=frozenset({line}),
+)
+assert result.blocks[0] is prefix
+assert &quot;test: 10 passed&quot; in result.blocks[1].text
+assert result.blocks[1].text != log.text
+assert result.originals[1] is log</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>from claude_skills.margins import ToolCall, ToolHistory
 
 history = ToolHistory()
@@ -210,7 +254,13 @@ agent-skills margins --help</code></pre><button class="copy-btn code-copy" type=
 <p>Тестовый прогон проверяет стенд, но не экономию на живой модели.</p>
 <p>Не отправляйте исходные журналы вместе с числовыми метриками.</p>
 <p>Сравнивайте и с исходным клиентом, и с одной краткой инструкцией.</p>
-<p>Точная версия внешнего инструмента и протокол даны в документации.</p></div>
+<p>Точная версия внешнего инструмента и протокол даны в документации.</p>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://github.com/ssrjkk/agent-skills/blob/main/docs/MARGINS-BENCHMARK.md" rel="noopener">Руководство по SDK Margins и оценке</a></li>
+<li><a href="https://developers.openai.com/api/docs/guides/prompt-caching" rel="noopener">Кеширование промптов и измерения OpenAI</a></li>
+</ul>
+<p>Повторное использование результата остаётся рекомендацией, а не действием. Заново проверяйте права на доступ и сбрасывайте ссылки при изменении данных или области доступа. Неизменная строка Python не доказывает попадание в кеш: проверяйте метрики самого провайдера для реального запроса, набора инструментов и API.</p></div>
       <div class="page-nav"><a class="page-nav-link" href="llm-guardrails.html">← llm-guardrails</a><a class="page-nav-link" href="mcp-servers.html">mcp-servers →</a></div>
     </article>
   </div>

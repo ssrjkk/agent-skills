@@ -148,18 +148,18 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 
 | Domain | Skill | Description |
 |--------|-------|-------------|
-| `ai` | `agent-development` | Build reliable LLM agents and agentic workflows: tool use, memory, loops, guardrails, and evaluation. Use for autonomous AI systems. |
+| `ai` | `agent-development` | Build bounded agents with explicit tool validation, stopping rules and repeatable offline evaluations. |
 | `ai` | `context-engineering` | Curate LLM context windows for quality and cost: system prompts, compaction, just-in-time retrieval, progressive disclosure, and token budgets. Use for effective agent context. |
 | `ai` | `embeddings` | Work with text embeddings: model selection, vectorization, similarity, clustering, and caching for search and retrieval. Use for semantic representation of text. |
 | `ai` | `few-shot-learning` | Designs and curates few-shot examples to guide LLM behavior, including example selection, formatting, and ordering. Use for task specification without fine-tuning. |
 | `ai` | `function-calling` | Implement LLM function/tool calling: schemas, multi-call handling, validation, error recovery, and structured execution. Use for agent tool use. |
 | `ai` | `llm-evals` | Build evaluation suites for LLM applications: golden datasets, metrics, LLM-as-judge, regression gates, and CI integration. Use for trustworthy model behavior. |
-| `ai` | `llm-finetuning` | Fine-tunes open-source LLMs (Llama, Mistral, Qwen) using LoRA/QLoRA with HuggingFace and Unsloth. Use for domain-specific model adaptation. |
+| `ai` | `llm-finetuning` | Prepare and evaluate supervised LLM fine-tuning with conversational data, Hugging Face TRL and LoRA or QLoRA. Use for task-specific model adaptation. |
 | `ai` | `llm-guardrails` | Add safety guardrails to LLM apps: prompt injection defense, content filtering, PII protection, policy enforcement, and red-teaming. Use for safe production AI. |
 | `ai` | `margins` | Integrate and evaluate caller-side agent optimization without rewriting native cache prefixes; use for context budgets, recoverable logs, tool loops and paired usage measurement. |
-| `ai` | `mcp-servers` | Build Model Context Protocol servers and clients: tools, resources, prompts, transport, and secure agent integration. Use for connecting agents to external systems. |
+| `ai` | `mcp-servers` | Build and test a local MCP server, separating tools, resources and transport from any remote deployment. |
 | `ai` | `mlops` | Operate machine learning in production: experiment tracking, pipelines, model registry, serving, monitoring, and CI/CD for ML. Use for ML lifecycle. |
-| `ai` | `multi-agent-orchestration` | Design and run multi-agent systems: orchestrator-worker, routing, handoffs, shared state, and coordination patterns. Use for complex agent teams. |
+| `ai` | `multi-agent-orchestration` | Route independent tasks to bounded workers with typed handoffs and explicit partial failures. |
 | `ai` | `prompt-caching` | Optimize LLM cost and latency with prompt caching: cacheable prefixes, provider-specific settings, context layout, and cache-aware prompting. Use for high-volume apps. |
 | `ai` | `prompt-engineering` | Design effective prompts for LLMs: role framing, structured output, chain-of-thought, few-shot, and evaluation. Use to get reliable model behavior. |
 | `ai` | `rag-pipeline` | Build retrieval-augmented generation pipelines: chunking, embeddings, vector search, hybrid retrieval, and citation. Use for grounded LLM answers over your data. |
@@ -178,9 +178,9 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 | `backend` | `rust-tokio` | Build and test bounded async Rust tasks with Tokio channels, explicit shutdown, and cancellation semantics. |
 | `backend` | `spring-boot` | Build and check Spring Boot HTTP endpoints with explicit status codes and isolated JVM examples. Use for Java web backends. |
 | `backend` | `websockets` | Build bounded WebSocket message handling with ws and verify echo, rejection, reconnect, and cleanup through a local real connection. |
-| `blockchain` | `zk-proofs` | Develop zero-knowledge proofs: private voting and identity, zk-rollups, verifiable computation, and compliance without exposing data. Use for privacy-preserving apps. |
-| `communications` | `humanize-copy-pro` | Rewrites stiff, robotic AI-generated text into natural, rhythmic, concrete human copywriting in English and Russian. Use for technical articles, product pages, documentation, release notes, and developer communications. |
-| `communications` | `no-slop-writing` | Eliminates AI slop, corporate buzzwords, filler transitions, and ungrounded claims from technical documents, PRDs, and agent outputs. Use as a strict quality gate for high-density engineering and product writing. |
+| `blockchain` | `zk-proofs` | Use audited proof systems to verify a precisely specified statement without revealing all inputs. This toy Groth16 puzzle runs completely locally after installing dependencies. |
+| `communications` | `humanize-copy-pro` | Edit stiff product, engineering or release copy into a voice that fits the reader, without changing source facts or claiming to detect authorship. |
+| `communications` | `no-slop-writing` | Use an evidence-focused editing pass on RFCs, PRDs, release notes and reviews where readers must distinguish an observation from a target or open question. |
 | `data` | `airflow` | Build Apache Airflow 3 DAGs with TaskFlow, explicit data intervals, and safe retries. Use for scheduled workflows and reproducible partition replays. |
 | `data` | `apache-spark` | Build and verify Apache Spark DataFrame transformations. Includes a runnable local PySpark fixture for joins, grain, and query plans. |
 | `data` | `data-visualization` | Create accessible static Matplotlib charts and standalone Plotly HTML. Use for honest, reproducible reporting and chart selection. |
@@ -188,39 +188,39 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 | `data` | `elasticsearch` | Define Elasticsearch mappings and verify text search plus exact filters. Includes a secure loopback lab with TLS, a scoped role, and a known result. |
 | `data` | `pandas` | Validate joins and compute exact tabular totals without multiplying rows in pandas. |
 | `data` | `sql-querying` | Build and verify SQLite joins and aggregates without multiplying independent facts. |
-| `database` | `clickhouse` | Design and operate ClickHouse for OLAP analytics: columnar tables, engines, aggregations, partitioning, and performance. Use for analytics workloads. |
-| `database` | `mongodb` | Design and operate MongoDB: document modeling, queries, indexes, aggregation, replication, and sharding. Use for flexible NoSQL data. |
-| `database` | `mysql` | Design and operate MySQL: schema, InnoDB tuning, indexing, transactions, replication, and query optimization. Use for relational workloads. |
-| `database` | `postgresql` | Design and operate PostgreSQL databases: schema design, indexing, query optimization, transactions, and migrations. Use for any relational data layer. |
-| `database` | `prisma-orm` | Models databases and writes type-safe queries with Prisma ORM. Use for modern Node.js/TypeScript database access. |
+| `database` | `clickhouse` | Use ClickHouse for read-heavy OLAP over large append-oriented fact tables. Do not substitute it for a transactional ledger or request-time row updates. |
+| `database` | `mongodb` | Use MongoDB when aggregates are naturally documents and the access patterns justify embedding. Use references for unbounded or independently updated relations. |
+| `database` | `mysql` | Use MySQL/InnoDB for relational workloads with transactions, indexed reads and database-enforced constraints. This recipe targets the MySQL 8.4 LTS line, not MariaDB. |
+| `database` | `postgresql` | Use PostgreSQL for relational data with integrity constraints, cross-table transactions and richer querying. The exercise needs no extensions. |
+| `database` | `prisma-orm` | Use Prisma ORM when the generated client, typed queries and migration history fit a TypeScript app. Keep parameterized SQL available for operations the ORM cannot express efficiently. |
 | `database` | `redis` | Design Redis caches with atomic expiry, invalidation, and a verified local lab. Use for cache hits, TTLs, and eviction decisions. |
 | `database` | `sqlite` | Use SQLite for embedded relational storage: schema, WAL mode, transactions, indexing, and performance. Use for local and mobile data layers. |
-| `database` | `vector-databases` | Design and operate vector databases for semantic search and RAG: embeddings, indexes (HNSW), filtering, hybrid search, and scaling. Use for AI retrieval. |
+| `database` | `vector-databases` | Use vector retrieval for semantic matching when a lexical or exact lookup baseline cannot meet your relevance goals. Use the simplest approach that meets measured recall and latency. |
 | `design` | `design-spec-md` | Write verifiable Markdown design handoffs with scenarios, states, tokens, and accessibility acceptance criteria. |
 | `design` | `design-taste-direction` | Develop a distinct visual direction from a real product interaction, then check layout, contrast, and keyboard using a working specimen. |
 | `design` | `diagram-as-code` | Write and render small Mermaid workflow and sequence diagrams with reproducible local validation. |
 | `design` | `landing-page-pro` | Design landing pages around a clear offer, verifiable evidence, usable actions, and measurable hypotheses. |
 | `design` | `ui-polish-audit` | Audit visual hierarchy, alignment, stable sizing, focus, and UI states with reproducible browser checks. |
 | `design` | `ui-ux-system-pro` | Build a token-driven UI system with measurable color pairs, responsive sizing, and states that match component behavior. |
-| `desktop` | `electron` | Builds cross-platform desktop applications with Electron, React, and IPC communication. Use for native desktop apps with web tech. |
+| `desktop` | `electron` | Build a local Electron window with isolated rendering and one narrow read-only IPC function. |
 | `devops` | `ai-gpu-infra-llmops` | Deploys and scales production AI/LLM and GPU infrastructure in Kubernetes using NVIDIA GPU Operator, DRA/MIG, vLLM tensor parallelism, KEDA scale-to-zero, Karpenter GPU nodes, Envoy AI Gateway, and LiteLLM. Use for self-hosted LLM serving and token cost governance. |
 | `devops` | `ansible` | Automate infrastructure with Ansible: playbooks, roles, inventory, modules, and idempotency. Use for config management and provisioning. |
 | `devops` | `argocd` | Deploy applications on Kubernetes with Argo CD: GitOps, applications, sync policies, health checks, and rollbacks. Use for declarative deployments. |
 | `devops` | `aws-lambda` | Builds and deploys serverless functions with AWS Lambda, API Gateway, and SAM/CDK. Use for event-driven architectures. |
 | `devops` | `ci-cd-gitops-iac` | Builds secure CI/CD pipelines (GitHub Actions, GitLab CI, Dagger Go SDK, rootless BuildKit/Kaniko), OIDC tokenless cloud auth, OpenTofu/Terraform with Terragrunt, Supply Chain security (SBOM, Cosign, Kyverno), and ArgoCD GitOps with Canary rollouts. Use for end-to-end delivery automation. |
-| `devops` | `cloud-native-ai` | Run production AI on cloud-native stacks: HA serving, multi-model infrastructure, ML canary deploys, and GPU scheduling. Use for ML platforms. |
-| `devops` | `devops-sre-portal-architect` | Designs and generates 2026-2027 DevOps, SRE, Platform Engineering, and AI/GPU infrastructure roadmaps, production Kubernetes/bare-metal manifests, chaos troubleshooting labs, and AI-Coder learning-to-career portal modules. Use for curriculum design, platform blueprints, and SRE competency matrices. |
-| `devops` | `docker` | Containerize applications with Docker: Dockerfiles, images, networking, volumes, compose, and production hardening. Use for any deployable service. |
-| `devops` | `github-actions` | Automate CI/CD with GitHub Actions: workflows, jobs, matrices, caching, artifacts, and reusable workflows. Use for build, test, and deploy pipelines. |
-| `devops` | `gitlab-ci` | Configures GitLab CI/CD pipelines with stages, jobs, and GitLab Runner. Use for Git-native automation and deployment. |
-| `devops` | `istio` | Operate a service mesh with Istio: sidecars, traffic routing, mTLS, observability, and resiliency. Use for Kubernetes service management. |
-| `devops` | `jenkins` | Operate Jenkins CI/CD: pipelines as code, agents, shared libraries, credentials, and plugins. Use for build and release automation. |
-| `devops` | `k8s-baremetal-multicluster` | Architects bare-metal and multi-cluster Kubernetes platforms using immutable Talos Linux, Cilium eBPF and BGP Control Plane, Rook-Ceph vs TopoLVM storage, Kubebuilder Go Operators, Backstage IDP, Cluster API, and vCluster. Use for platform engineering at scale. |
-| `devops` | `kafka` | Design and operate Kafka event streaming: topics, producers, consumers, consumer groups, partitioning, and exactly-once. Use for event-driven systems. |
-| `devops` | `kubernetes` | Deploy and operate applications on Kubernetes: workloads, services, config, scaling, and GitOps. Use for container orchestration at scale. |
-| `devops` | `linux-ebpf-troubleshooting` | Diagnoses and resolves production Linux kernel, cgroups v2, network conntrack, deleted file descriptor leaks, and Kubernetes pod incidents using USE/RED methods, eBPF tools, and chaos drill labs. Use for 5-minute incident triage and root-cause isolation. |
-| `devops` | `loki` | Operate log aggregation with Grafana Loki: agents, labels, queries (LogQL), retention, and dashboards. Use for log observability. |
-| `devops` | `nginx` | Configure and operate Nginx: reverse proxy, load balancing, TLS, caching, and security headers. Use for web serving and proxying. |
+| `devops` | `cloud-native-ai` | Design Kubernetes inference serving and validate a minimal deployment and readiness contract before benchmarking models or GPUs. |
+| `devops` | `devops-sre-portal-architect` | Design an evidence-driven bilingual DevOps/SRE curriculum and validate stage IDs, prerequisite order and assessment requirements. |
+| `devops` | `docker` | Build and verify small least-privilege Docker images for predictable local and release behavior. |
+| `devops` | `github-actions` | Design and statically validate least-privilege GitHub Actions workflows; replay harmless steps locally before remote CI. |
+| `devops` | `gitlab-ci` | Write minimal GitLab jobs and distinguish runner execution, CI Lint, caches and artifacts. |
+| `devops` | `istio` | Configure Istio routing and verify that canary routes refer to the expected Service and DestinationRule subsets. |
+| `devops` | `jenkins` | Use Declarative Jenkins stages with bounded jobs and intentionally archived artifacts. |
+| `devops` | `k8s-baremetal-multicluster` | Plan bare-metal and multi-cluster Kubernetes address space, Service IP allocation, routing, and migration checks. |
+| `devops` | `kafka` | Review Kafka partition ordering, producer delivery, consumer offsets, and durability contracts. |
+| `devops` | `kubernetes` | Deploy and review Kubernetes workloads with explicit probe, selector, resource, and staging checks. |
+| `devops` | `linux-ebpf-troubleshooting` | Diagnose Linux workload contention with PSI, scoped read-only metrics, and approved eBPF observability. |
+| `devops` | `loki` | Plan Grafana Loki stream labels, collect with supported agents, and design bounded LogQL queries. |
+| `devops` | `nginx` | Configure and verify an Nginx HTTP reverse proxy, including upstream health, timeouts and trusted headers. |
 | `devops` | `observability-llm` | LLM observability with Langfuse/LangSmith |
 | `devops` | `observability-sre-highload` | Implements full-stack Observability (VictoriaMetrics, Loki, Vector, OpenTelemetry, Beyla eBPF, Pyroscope), SRE SLI/SLO/Error Budgets, and Highload Stateful clusters (CloudNativePG, Kafka KRaft Strimzi, ClickHouse Keeper). Use for resilient high-throughput production systems. |
 | `devops` | `platform-engineering` | Platform engineering with Backstage/Port |
@@ -228,13 +228,13 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 | `devops` | `serverless-ai` | Serverless AI inference (Cloudflare Workers, Lambda) |
 | `devops` | `sre-slos` | Define reliability with SRE practices: SLIs, SLOs, error budgets, and data-driven deploy decisions. Use for balancing features with reliability. |
 | `devops` | `terraform` | Provision infrastructure as code with Terraform: resources, modules, state, workspaces, and remote backends. Use for cloud resource management. |
-| `education` | `ai-coder-career-architect` | Accelerates AI-Native Developer, DevOps, and Platform Engineer careers with XYZ-formula resumes, production pet-project blueprints, Senior/Staff System Design (10k+ RPS, Multi-AZ), and technical interview prep. Use for portfolio packaging, resume rewriting, and interview readiness. |
-| `education` | `explain-anything` | Deconstructs complex algorithms, distributed systems, research papers, and unfamiliar codebases using the Feynman method, progressive 3-layer depth, ASCII mental models, and runnable micro-examples. Use for technical teaching, onboarding, and deep comprehension. |
-| `embedded` | `rust-embedded` | Write embedded firmware in Rust: ARM Cortex-M and RISC-V, no-std, HALs, and memory safety over C/C++. Use for IoT and safety-critical devices. |
+| `education` | `ai-coder-career-architect` | Build an engineering portfolio and evidence-backed resume; rehearse system-design tradeoffs without invented claims. |
+| `education` | `explain-anything` | Teach a technical concept with a concrete trace, a runnable invariant, and transfer questions. |
+| `embedded` | `rust-embedded` | Use a no_std library and hardware abstraction when separating small device logic from board-specific startup, clocks, pins and timers. |
 | `engineering` | `ai-testing` | Review AI-assisted test proposals against independent expectations and deliberate local regressions. |
-| `engineering` | `claude-code-commands` | Use Claude Code effectively: slash commands, context management, hooks, MCP, permissions, and workflows. Use for agentic coding with Claude Code. |
+| `engineering` | `claude-code-commands` | Use verified Claude Code shell flags, session commands, and an explicitly invoked read-only skill. |
 | `engineering` | `clean-architecture` | Structure codebases with clean architecture: layers, dependency rule, use cases, ports and adapters. Use for maintainable large codebases. |
-| `engineering` | `code-review` | Conduct effective code reviews: correctness, security, performance, style, and actionable feedback. Use for reviewing any pull request or diff. |
+| `engineering` | `code-review` | Review a diff against its behavior using prioritized, evidence-based findings and local regression checks. |
 | `engineering` | `git-workflow` | Use Git effectively: branching, commits, rebase vs merge, history hygiene, conflict resolution, and collaboration workflows. Use for any git-based project. |
 | `engineering` | `system-design` | Design scalable systems: requirements, architecture, data models, trade-offs, and scaling strategies. Use for architecture and interviews. |
 | `engineering` | `test-driven-development` | Drive a behavior change with a red-green-refactor loop and a reproducible boundary regression. |
@@ -253,22 +253,22 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 | `frontend` | `vibe-seo-audit` | Audits initial HTML, indexability signals, Open Graph and local performance workflows without promising search indexing or ranking. |
 | `frontend` | `vibe-shop-normalizer` | Cleans up storefront markup and measures layout regressions with responsive, accessible product cards; avoids blanket zero-CLS guarantees. |
 | `frontend` | `vue` | Build reactive user interfaces with Vue 3: Composition API, reactivity, components, state, and tooling. Use for any Vue-based UI work. |
-| `gamedev` | `game-physics` | Implement 2D/3D game physics: rigid bodies, collisions, constraints, raycasting, and performance optimization. Use for realistic game mechanics. |
-| `gamedev` | `unity-ecs` | Build scalable Unity games with Entity Component System (ECS): systems, queries, jobs, burst compilation, and DOTS patterns. Use for high-performance Unity. |
+| `gamedev` | `game-physics` | Use fixed-step simulation for puzzle games, platformers and other games where motion and collision should not depend on render cadence. |
+| `gamedev` | `unity-ecs` | Use Unity Entities when profiling shows a repeated data-driven workload where a compact component layout and batch processing are useful. |
 | `healthcare` | `hipaa-compliance` | Implement HIPAA compliance in healthcare software: PHI protection, access controls, audit logging, encryption, and breach notification. Use for health IT security. |
 | `healthcare` | `hl7-fhir` | Build healthcare integrations with HL7 FHIR: resources, operations, SMART on FHIR apps, and clinical data exchange. Use for health IT interoperability. |
-| `media` | `frontend-slides-code` | Creates interactive, keyboard-navigable HTML/CSS/JS slide decks and technical presentations as code with zero external dependencies, live code blocks, SVG architecture diagrams, and PDF print export. Use for engineering talks, pitch decks, and interactive workshops. |
-| `mobile` | `expo-rn` | Ship iOS and Android from one codebase with Expo: native features, OTA updates, EAS build, and no native tooling setup. Use for cross-platform MVPs. |
-| `mobile` | `flutter` | Build cross-platform mobile apps with Flutter: widgets, state management, navigation, platform channels, and release builds. Use for iOS/Android/desktop. |
-| `mobile` | `kotlin-android` | Build Android apps with Kotlin: Compose UI, coroutines, architecture components, and Gradle. Use for modern native Android development. |
-| `mobile` | `swift-ios` | Build iOS apps with Swift and SwiftUI: views, state, navigation, concurrency, and Combine. Use for native Apple platforms. |
+| `media` | `frontend-slides-code` | Build a self-contained keyboard-ready HTML deck with working navigation and print layout. |
+| `mobile` | `expo-rn` | Build a small Expo screen and distinguish pure logic checks, development builds, and compatible over-the-air updates. |
+| `mobile` | `flutter` | Build a bounded Flutter counter and distinguish pure Dart from widget and device testing. |
+| `mobile` | `kotlin-android` | Build a bounded counter in Jetpack Compose; separate JVM checks, APK builds, and Android device validation. |
+| `mobile` | `swift-ios` | Build a small stateful SwiftUI screen and separate pure Swift tests from iOS simulator checks. |
 | `qa` | `browser-automation` | Verify browser UI with Playwright: accessible locators, explicit assertions, controlled network fixtures, and CI. |
 | `qa` | `jest` | Write reliable JavaScript tests with Jest: unit tests, mocking, snapshots, coverage, and CI integration. Use for JS/TS testing. |
 | `qa` | `pytest` | Test observable Python behavior with pytest: boundary cases, isolated fixtures, async results, and mocked dependencies. Start with examples that run without a service. |
-| `security` | `api-security` | Secure web APIs: authentication, authorization, rate limiting, input validation, and abuse protection. Use for hardening any API. |
-| `security` | `oauth2-jwt` | Implements OAuth 2.0 authentication and JWT-based authorization with refresh tokens. Use for secure API access. |
-| `security` | `owasp-web-security` | Harden web applications against the OWASP Top 10: injection, XSS, auth flaws, CSRF, SSRF, and insecure dependencies. Use for any web app security review. |
-| `security` | `secrets-management` | Manage secrets safely: vaults, rotation, environment variables, scanning, and least privilege. Use for protecting credentials and keys. |
+| `security` | `api-security` | Harden APIs with explicit authorization, bounded input and resource use, and observable policy decisions. |
+| `security` | `oauth2-jwt` | Use an established identity provider and verify the API access-token contract locally with a maintained library. |
+| `security` | `owasp-web-security` | Use OWASP Top 10:2025 for risk awareness and trace concrete defensive controls to verification evidence. |
+| `security` | `secrets-management` | Handle credentials with scoped identities, verifiable rotation, and redaction-aware configuration. |
 
 ## SDK
 

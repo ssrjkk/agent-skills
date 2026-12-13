@@ -4,223 +4,89 @@ description: "Создание финансовых моделей рисков:
 category: finance
 tags: [risk-modeling, var, cvar, monte-carlo, stress-testing, portfolio, quantitative, finance]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: "1.1.0"
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-13
 author: ssrjkk
 ---
+# Моделирование риска
 
-# Моделирование рисков
-
-> Создание финансовых моделей рисков с VaR, симуляцией Монте-Карло и стресс-тестированием.
+Рассчитывайте эмпирические Value at Risk (VaR) и Expected Shortfall (ES) по **убыткам** на вымышленных сценариях. Это учебный расчёт, не прогноз, не рекомендация лимита и не расчёт требуемого капитала.
 
 ## Быстрый старт
 
-```python
-import numpy as np
-import pandas as pd
-
-def calculate_var(returns: pd.Series, confidence: float = 0.95) -> float:
-    """Исторический Value at Risk."""
-    return np.percentile(returns, (1 - confidence) * 100)
-
-def calculate_cvar(returns: pd.Series, confidence: float = 0.95) -> float:
-    """Conditional VaR (Expected Shortfall)."""
-    var = calculate_var(returns, confidence)
-    return returns[returns <= var].mean()
-
-# Пример использования
-returns = pd.Series(np.random.randn(1000) * 0.02)
-print(f"VaR (95%): {calculate_var(returns):.4f}")
-print(f"CVaR (95%): {calculate_cvar(returns):.4f}")
-```
+Укажите единый горизонт и единицы. Из прибыли/убытка получайте потери со сменой знака: `-P&L`. У прибыльного сценария потери могут быть отрицательными. Не смешивайте проценты и валюту и не сравнивайте разные горизонты как одинаковые.
 
 ## Когда использовать
 
-- Измерение рисков портфеля для регуляторного соответствия (Базель III/IV)
-- Установка лимитов риска для торговых подразделений
-- Стресс-тестирование портфелей против рыночных шоков
-- Когда нужно количественно оценить потенциальные убытки
+- Для сверки квантилей и оценки учебных сценариев.
+- Отдельно моделируйте стресс, которого нет в выборке. Ни одна метрика не описывает все возможные потери и не ограничивает худший исход.
 
-## Пошагово
+## Порядок работы
 
-### 1. Историческая симуляция VaR
-
-```python
-class HistoricalVaR:
-    def __init__(self, confidence=0.95, horizon_days=1):
-        self.confidence = confidence
-        self.horizon_days = horizon_days
-
-    def calculate(self, returns: pd.DataFrame, portfolio_weights: np.ndarray) -> dict:
-        portfolio_returns = returns.dot(portfolio_weights)
-
-        var = np.percentile(portfolio_returns, (1 - self.confidence) * 100)
-        cvar = portfolio_returns[portfolio_returns <= var].mean()
-
-        return {
-            'var': var * np.sqrt(self.horizon_days),
-            'cvar': cvar * np.sqrt(self.horizon_days),
-            'confidence': self.confidence,
-        }
-```
-
-### 2. Симуляция Монте-Карло
-
-```python
-def monte_carlo_var(
-    mean_returns: np.ndarray,
-    cov_matrix: np.ndarray,
-    weights: np.ndarray,
-    simulations: int = 10000,
-    horizon_days: int = 10,
-    confidence: float = 0.95
-) -> dict:
-    """Параметрический VaR с использованием симуляции Монте-Карло."""
-    daily_returns = np.random.multivariate_normal(
-        mean_returns, cov_matrix * horizon_days, simulations
-    )
-
-    portfolio_returns = daily_returns.dot(weights)
-
-    var = np.percentile(portfolio_returns, (1 - confidence) * 100)
-    cvar = portfolio_returns[portfolio_returns <= var].mean()
-
-    return {
-        'var': var,
-        'cvar': cvar,
-        'mean_loss': -portfolio_returns.mean(),
-        'worst_case': portfolio_returns.min(),
-    }
-```
-
-### 3. Стресс-тестирование
-
-```python
-class StressTest:
-    SCENARIOS = {
-        'market_crash': {'equities': -0.30, 'bonds': 0.05, 'commodities': -0.20},
-        'rate_shock': {'equities': -0.10, 'bonds': -0.15, 'commodities': 0.05},
-        'credit_crisis': {'equities': -0.25, 'bonds': -0.10, 'commodities': -0.15},
-        'pandemic': {'equities': -0.35, 'bonds': 0.10, 'commodities': -0.30},
-    }
-
-    def run_scenario(self, portfolio: dict, scenario: str) -> dict:
-        if scenario not in self.SCENARIOS:
-            raise ValueError(f"Неизвестный сценарий: {scenario}")
-
-        shocks = self.SCENARIOS[scenario]
-        total_loss = 0
-        results = {}
-
-        for asset_class, value in portfolio.items():
-            if asset_class in shocks:
-                loss = value * shocks[asset_class]
-                total_loss += loss
-                results[asset_class] = {'value': value, 'shock': shocks[asset_class], 'loss': loss}
-
-        return {
-            'scenario': scenario,
-            'total_loss': total_loss,
-            'details': results,
-        }
-```
-
-### 4. Декомпозиция рисков
-
-```python
-def risk_decomposition(returns: pd.DataFrame, weights: np.ndarray) -> pd.DataFrame:
-    """Декомпозиция рисков портфеля по активам."""
-    cov = returns.cov()
-    portfolio_var = weights.dot(cov).dot(weights)
-    marginal_contrib = cov.dot(weights)
-    component_contrib = weights * marginal_contrib
-    pct_contrib = component_contrib / portfolio_var
-
-    return pd.DataFrame({
-        'weight': weights,
-        'marginal_contrib': marginal_contrib,
-        'component_contrib': component_contrib,
-        'pct_contrib': pct_contrib,
-    }, index=returns.columns)
-```
-
-### 5. Стресс-тест корреляций
-
-```python
-def correlation_stress_test(
-    returns: pd.DataFrame,
-    weights: np.ndarray,
-    correlation_multiplier: float = 1.5
-) -> dict:
-    """Тестирование портфеля в режиме повышенных корреляций."""
-    normal_corr = returns.corr()
-    stressed_corr = normal_corr * correlation_multiplier
-    np.fill_diagonal(stressed_corr.values, 1.0)
-
-    normal_vol = returns.std()
-    stressed_cov = np.outer(normal_vol, normal_vol) * stressed_corr
-
-    normal_var = weights.dot(returns.cov()).dot(weights)
-    stressed_var = weights.dot(stressed_cov).dot(weights)
-
-    return {
-        'normal_var': normal_var,
-        'stressed_var': stressed_var,
-        'var_increase': (stressed_var - normal_var) / normal_var,
-    }
-```
-
-## Лучшие практики
-
-- **Используйте несколько методов** — исторический, параметрический и Монте-Карло
-- **Бэктестите модели рисков** против фактических убытков
-- **Обновляйте матрицы корреляций** регулярно — они меняются в кризисах
-- **Включайте хвостовые риски** — нормальные распределения недооценивают экстремальные события
-- **Документируйте допущения** — все модели неверны, некоторые полезны
-
-## Типичные ошибки
-
-- Предположение о нормальных распределениях (тяжёлые хвосты важны)
-- Использование устаревших матриц корреляций
-- Игнорирование риска ликвидности
-- Отсутствие стресс-тестирования против беспрецедентных сценариев
-- Рассмотрение VaR как единственной меры риска
+1. До сравнения зафиксируйте горизонт, портфель, единицы, построение сценариев и уровень доверия.
+2. При равных весах VaR здесь — наименьший наблюдаемый убыток, для которого эмпирическая функция распределения достигает уровня доверия. Другие способы расчёта квантилей могут дать иной ответ.
+3. ES — средние потери ровно на худшей доле вероятности `1 - confidence`. Если число наблюдений на этом участке дробное, учитывайте часть веса пограничного сценария. При одинаковых значениях простой отбор всех потерь от VaR может захватить лишние наблюдения.
+4. Используйте данные или симуляцию для нужного горизонта. Масштабирование по квадратному корню времени требует явной и проверенной модели доходностей, а не применяется автоматически.
+5. Отдельно стрессируйте ликвидность и корреляции. Ковариационная матрица должна быть симметричной и положительно полуопределённой; умножение всех внедиагональных корреляций может это нарушить.
 
 ## Примеры
 
-### Отчёт о рисках портфеля
+Сохраните код как `tail_risk.py` и `check_tail.py`. Точная дробная арифметика Python явно задаёт веса сценариев.
 
 ```python
-def generate_risk_report(portfolio_returns: pd.DataFrame, weights: np.ndarray) -> dict:
-    var_95 = calculate_var(portfolio_returns.dot(weights), 0.95)
-    var_99 = calculate_var(portfolio_returns.dot(weights), 0.99)
-    cvar_95 = calculate_cvar(portfolio_returns.dot(weights), 0.95)
+# tail_risk.py
+from fractions import Fraction
+from math import ceil
 
-    decomposition = risk_decomposition(portfolio_returns, weights)
 
-    return {
-        'var_95': var_95,
-        'var_99': var_99,
-        'cvar_95': cvar_95,
-        'max_drawdown': (portfolio_returns.dot(weights).cumsum().cummax() -
-                        portfolio_returns.dot(weights).cumsum()).max(),
-        'risk_contributions': decomposition['pct_contrib'].to_dict(),
-    }
+def empirical_tail(losses: list[int], confidence: Fraction) -> tuple[int, Fraction]:
+    if not losses or not 0 < confidence < 1:
+        raise ValueError("need losses and confidence strictly between 0 and 1")
+    ordered = sorted(losses)
+    var = ordered[ceil(confidence * len(ordered)) - 1]
+    count = (1 - confidence) * len(ordered)
+    remaining = count
+    weighted = Fraction(0)
+    for loss in reversed(ordered):
+        weight = min(remaining, 1)
+        weighted += weight * loss
+        remaining -= weight
+        if remaining == 0:
+            break
+    return var, weighted / count
 ```
-
-## Валидация
 
 ```python
-def test_var_calculation():
-    returns = pd.Series(np.random.randn(10000) * 0.01)
-    var = calculate_var(returns, 0.95)
-    assert var < 0  # VaR должен быть отрицательным (убыток)
-    assert abs(var) < 0.05  # Проверка здравого смысла
+# check_tail.py
+from fractions import Fraction
+from tail_risk import empirical_tail
 
-def test_stress_test():
-    portfolio = {'equities': 1000000, 'bonds': 500000}
-    st = StressTest()
-    result = st.run_scenario(portfolio, 'market_crash')
-    assert result['total_loss'] < 0
+assert empirical_tail([-4, 0, 6, 12], Fraction(3, 4)) == (6, 12)
+assert empirical_tail([12, 6, -4, 0], Fraction(5, 8)) == (6, 10)
+assert empirical_tail([-2, 4, 4, 8], Fraction(1, 2)) == (4, 6)
+assert empirical_tail([-4, -2], Fraction(1, 2)) == (-4, -2)
+
+for losses, level in (([], Fraction(3, 4)), ([4], Fraction(1))):
+    try:
+        empirical_tail(losses, level)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("invalid input was accepted")
 ```
+
+## Проверка
+
+- Запустите `python check_tail.py`. Проверяются знаки, выбранное определение квантиля, дробная граница, совпавшие значения и некорректный вход.
+- В десяти равновероятных наблюдениях при 95% в хвост попадает лишь половина веса одного наблюдения. Это учебный результат, а не надёжная оценка. Указывайте неопределённость и проверяйте на будущих потерях только в контролируемом процессе.
+- Для регуляторной модели действуют отдельные требования к методике и проверке. Сверяйтесь с применимыми нормами и специалистами.
+
+## Диагностика
+
+- На шкале убытков ES ниже VaR: проверьте единицы, знак, порядок и веса хвоста.
+- Риск неожиданно изменился: проверьте экспозиции, отсутствующие индексы и совпадение сценариев.
+
+## Источники
+
+- [Базельский комитет, BIS: термины рыночного риска](https://www.bis.org/committees/bcbs/basel-framework/standard/mar/10/inforce/2023-01-01/published/2020-03-27)

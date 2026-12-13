@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>rust-embedded — Agent Skills Library</title>
-  <meta name="description" content="Write embedded firmware in Rust: ARM Cortex-M and RISC-V, no-std, HALs, and memory safety over C/C++. Use for IoT and safety-critical devices.">
+  <meta name="description" content="Use a no_std library and hardware abstraction when separating small device logic from board-specific startup, clocks, pins and timers.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/rust-embedded.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="rust-embedded — Agent Skills Library">
-  <meta property="og:description" content="Write embedded firmware in Rust: ARM Cortex-M and RISC-V, no-std, HALs, and memory safety over C/C++. Use for IoT and safety-critical devices.">
+  <meta property="og:description" content="Use a no_std library and hardware abstraction when separating small device logic from board-specific startup, clocks, pins and timers.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/rust-embedded.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="rust-embedded — Agent Skills Library">
-  <meta name="twitter:description" content="Write embedded firmware in Rust: ARM Cortex-M and RISC-V, no-std, HALs, and memory safety over C/C++. Use for IoT and safety-critical devices.">
+  <meta name="twitter:description" content="Use a no_std library and hardware abstraction when separating small device logic from board-specific startup, clocks, pins and timers.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">rust</span><span class="tag">embedded</span><span class="tag">microcontroller</span><span class="tag">no-std</span><span class="tag">arm</span><span class="tag">risc-v</span>
         </div>
         <h1 class="skill-page-title">rust-embedded</h1>
-        <p class="skill-page-desc">Write embedded firmware in Rust: ARM Cortex-M and RISC-V, no-std, HALs, and memory safety over C/C++. Use for IoT and safety-critical devices.</p>
+        <p class="skill-page-desc">Use a no_std library and hardware abstraction when separating small device logic from board-specific startup, clocks, pins and timers.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>160</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>63</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,278 +75,86 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Rust Embedded</h1>
-<blockquote>Develop embedded systems firmware with Rust for safety, performance, and modern tooling.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>//! Blinky example for STM32 microcontroller
-#![no_std]
-#![no_main]
-
-use cortex_m_rt::entry;
-use panic_halt as _;
-use stm32f4xx_hal::{
-    pac,
-    prelude::*,
-    timer::Timer,
-};
-use embedded_hal::digital::OutputPin;
-
-#[entry]
-fn main() -&gt; ! {
-    // Get peripherals
-    let dp = pac::Peripherals::take().unwrap();
-    let cp = cortex_m::Peripherals::take().unwrap();
-
-    // Configure clocks
-    let rcc = dp.RCC.constrain();
-    let clocks = rcc.cfgr.sysclk(48.MHz()).freeze();
-
-    // Configure LED pin (PC13 on many STM32 boards)
-    let gpioc = dp.GPIOC.split();
-    let mut led = gpioc.pc13.into_push_pull_output();
-
-    // Configure timer
-    let mut timer = Timer::syst(cp.SYST, 1.Hz(), &amp;clocks);
-
-    // Blink loop
-    loop {
-        led.set_high().unwrap();
-        timer.wait(); // 1 second delay
-        led.set_low().unwrap();
-        timer.wait();
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># .cargo/config.toml — Cross-compilation target
-[target.thumbv7em-none-eabihf]
-runner = &quot;gdb-multiarch&quot;
-rustflags = [&quot;-C&quot;, &quot;link-arg=-Tlink.x&quot;, &quot;-C&quot;, &quot;linker=arm-none-eabi-gcc&quot;]
-
-[build]
-target = &quot;thumbv7em-none-eabihf&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Embedded HAL traits — abstraction for portability
-use embedded_hal::{
-    blocking::delay::DelayMs,
-    digital::OutputPin,
-    spi::SpiDevice,
-};
-
-fn control_display&lt;D: DelayMs&lt;u32&gt;, P: OutputPin&gt;(
-    delay: &amp;mut D,
-    reset: &amp;mut P,
-) {
-    reset.set_low().unwrap();
-    delay.delay_ms(10);
-    reset.set_high().unwrap();
-    delay.delay_ms(100);
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Key Concepts</h2>
-<p><code>#![no_std]</code> enables bare-metal code without the standard library. The Embedded HAL provides portable hardware abstraction. <code>cortex-m-rt</code> handles vector table and startup. Use probe-rs for flashing and debugging.</p>
+<p>The crate debounces a benign active-low pushbutton using embedded-hal 1.0.0. It needs no linker script, startup code or connected board for the host test.</p>
+<div class="codeblock"><pre class="code"><code>cd examples
+cargo test --locked
+rustup target add thumbv7em-none-eabihf
+cargo check --locked --target thumbv7em-none-eabihf</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
-<ul>
-<li>Firmware for ARM Cortex-M, RISC-V microcontrollers</li>
-<li>IoT sensor nodes and actuators</li>
-<li>Safety-critical embedded systems</li>
-<li>Replacing C/C++ with memory-safe Rust</li>
-</ul>
+<p>Use a no_std library and hardware abstraction when separating small device logic from board-specific startup, clocks, pins and timers.</p>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Pick the board/target: install <code>rustup target add thumbv7em-none-eabihf</code> for Cortex-M4F or the RISC-V equivalent.</li>
-<li>Configure the linker: add <code>.cargo/config.toml</code> with <code>rustflags</code> (link.x) and default build target.</li>
-<li>Scaffold a <code>no_std</code> crate: use <code>#![no_std]</code> + <code>#![no_main]</code>, add <code>cortex-m-rt</code> for startup and a panic handler.</li>
-<li>Get a HAL: enable <code>stm32f4xx_hal</code> (or <code>nrf-hal</code>, <code>esp-hal</code>) peripheral features matching the chip.</li>
-<li>Flash &amp; debug: use <code>probe-rs</code>/<code>cargo embed</code> (or <code>openocd + gdb-multiarch</code>) with the target config.</li>
-<li>Verify on device: blink an LED, then exercise a sensor/UART; check binary size with <code>cargo size</code>.</li>
+<li>Use no_std for the reusable logic and keep board-specific setup in its firmware crate. Start from the board&#x27;s datasheet and HAL example rather than guessing MCU part, pin polarity or clock tree.</li>
+</ol>
+<ol start="2">
+<li>Pick a sample period the application can sustain; three consecutive readings at that cadence are a policy, not a duration guarantee. Do not call this in a busy loop and assume it rejects real switch chatter.</li>
+</ol>
+<ol start="3">
+<li>Propagate pin errors explicitly; the sample does not count a failed read toward an edge. Decide whether the application must reset debounce state after a long gap.</li>
+</ol>
+<ol start="4">
+<li>Cross-check one appropriate compilation target as an early gate; choose the actual board&#x27;s target and memory layout for integration. This Cortex-M target example is not valid for every Cortex-M or RISC-V chip.</li>
 </ol>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>// Read a button and toggle an LED via embedded-hal traits
-#![no_std]
-#![no_main]
-use cortex_m_rt::entry;
-use panic_halt as _;
-use stm32f4xx_hal::{pac, prelude::*, gpio::Edge};
-use embedded_hal::digital::{InputPin, OutputPin};
-
-#[entry]
-fn main() -&gt; ! {
-    let dp = pac::Peripherals::take().unwrap();
-    let rcc = dp.RCC.constrain();
-    let clocks = rcc.cfgr.sysclk(48.MHz()).freeze();
-    let gpioa = dp.GPIOA.split(&amp;clocks);
-    let gpioc = dp.GPIOC.split();
-
-    let mut led = gpioc.pc13.into_push_pull_output();
-    let btn = gpioa.pa0.into_pull_up_input();
-
-    loop {
-        if btn.is_low().unwrap() {
-            led.set_high().unwrap();
-        } else {
-            led.set_low().unwrap();
-        }
-        cortex_m::asm::delay(100_000);
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Build, flash, and inspect the binary
-cargo build --release
-cargo size --release
-cargo embed --release   # flashes via probe-rs using the target config</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Best Practices</h2>
 <ul>
-<li>Use <code>no_std</code> crates for bare-metal targets.</li>
-<li>Keep memory and stack usage bounded and profiled.</li>
-<li>Use interrupts and DMA for I/O; avoid busy polling.</li>
-<li>Pin toolchain and target for reproducible builds.</li>
-<li>Test on hardware with a CI runner or QEMU.</li>
-<li>Use a RTOS (RTIC/embassy) for concurrency.</li>
+<li><a href="https://github.com/ssrjkk/agent-skills/blob/main/.claude/skills/embedded/rust-embedded/examples/src/lib.rs" rel="noopener">src/lib.rs</a></li>
+<li><a href="https://github.com/ssrjkk/agent-skills/blob/main/.claude/skills/embedded/rust-embedded/examples/Cargo.toml" rel="noopener">Cargo.toml</a></li>
 </ul>
-<h2>Troubleshooting</h2>
-<ul>
-<li>Link errors: check target triple and memory layout.</li>
-<li>Stack overflow: increase stack or profile usage.</li>
-<li>Flaky interrupts: check priorities and critical sections.</li>
-<li>No output: verify the UART config and baud rate.</li>
-</ul>
+<div class="codeblock"><pre class="code"><code>// The board chooses and configures the pin and calls this at a fixed cadence.
+let event = debouncer.sample_active_low(&amp;mut pin)?;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Validation</h2>
-<ol>
-<li><code>cargo build --target thumbv7em-none-eabihf</code> compiles without std</li>
-<li>Firmware flashes to device and runs (LED blinks)</li>
-<li>UART/sensor output matches expected values</li>
-<li>Binary size fits within target flash memory</li>
-</ol>
-      </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Rust Embedded</h1>
-<blockquote>Разрабатывайте прошивки для встраиваемых систем на Rust: безопасность, производительность, современный инструментарий.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>//! Blinky для микроконтроллера STM32
-#![no_std]
-#![no_main]
-
-use cortex_m_rt::entry;
-use panic_halt as _;
-use stm32f4xx_hal::{
-    pac,
-    prelude::*,
-    timer::Timer,
-};
-use embedded_hal::digital::OutputPin;
-
-#[entry]
-fn main() -&gt; ! {
-    let dp = pac::Peripherals::take().unwrap();
-    let cp = cortex_m::Peripherals::take().unwrap();
-
-    let rcc = dp.RCC.constrain();
-    let clocks = rcc.cfgr.sysclk(48.MHz()).freeze();
-
-    // Настройка пина LED (PC13 на многих платах STM32)
-    let gpioc = dp.GPIOC.split();
-    let mut led = gpioc.pc13.into_push_pull_output();
-
-    let mut timer = Timer::syst(cp.SYST, 1.Hz(), &amp;clocks);
-
-    loop {
-        led.set_high().unwrap();
-        timer.wait(); // задержка 1 секунда
-        led.set_low().unwrap();
-        timer.wait();
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># .cargo/config.toml — кросс-компиляция
-[target.thumbv7em-none-eabihf]
-runner = &quot;gdb-multiarch&quot;
-rustflags = [&quot;-C&quot;, &quot;link-arg=-Tlink.x&quot;, &quot;-C&quot;, &quot;linker=arm-none-eabi-gcc&quot;]
-
-[build]
-target = &quot;thumbv7em-none-eabihf&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Embedded HAL — абстракции для переносимости
-use embedded_hal::{
-    blocking::delay::DelayMs,
-    digital::OutputPin,
-    spi::SpiDevice,
-};
-
-fn control_display&lt;D: DelayMs&lt;u32&gt;, P: OutputPin&gt;(
-    delay: &amp;mut D,
-    reset: &amp;mut P,
-) {
-    reset.set_low().unwrap();
-    delay.delay_ms(10);
-    reset.set_high().unwrap();
-    delay.delay_ms(100);
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Ключевые концепции</h2>
-<p><code>#![no_std]</code> даёт bare-metal код без стандартной библиотеки. Embedded HAL — переносимые абстракции железа. <code>cortex-m-rt</code> берёт на себя vector table и startup. Для прошивки и отладки — probe-rs.</p>
-<h2>Когда использовать</h2>
+<p>Host tests assert chatter rejection, press/release and propagation of a fake input-pin failure. Cargo check on the bare-metal target checks dependencies and types without linking a complete image.</p>
+<p>Verified with Rust 1.85.1 and embedded-hal 1.0.0: two host tests passed and the thumbv7em-none-eabihf target check succeeded.</p>
+<h2>Troubleshooting</h2>
+<p>A pass is not proof of working GPIO, interrupt timing, firmware size or board behavior. Check the physical signal and poll cadence in the actual device before relying on the sample.</p>
+<h2>Sources</h2>
 <ul>
-<li>Прошивки для ARM Cortex-M, RISC-V микроконтроллеров</li>
-<li>IoT сенсорные узлы и приводы</li>
-<li>Безопасные встраиваемые системы (safety-critical)</li>
-<li>Замена C/C++ на memory-safe Rust</li>
+<li><a href="https://docs.rust-embedded.org/book/" rel="noopener">The Embedded Rust Book</a></li>
+<li><a href="https://docs.rs/embedded-hal/1.0.0/embedded_hal/digital/index.html" rel="noopener">embedded-hal 1.0.0 digital traits</a></li>
+<li><a href="https://doc.rust-lang.org/rustc/platform-support/thumbv7em-none-eabi.html" rel="noopener">Rust ARM embedded targets</a></li>
 </ul>
-<h2>Пошаговое руководство</h2>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Встраиваемый Rust</h1>
+<h2>Быстрый старт</h2>
+<p>Модуль подавляет дребезг обычной кнопки с активным низким уровнем через embedded-hal 1.0.0. Хостовый тест не требует линкер-скрипта, стартового кода или платы.</p>
+<div class="codeblock"><pre class="code"><code>cd examples
+cargo test --locked
+rustup target add thumbv7em-none-eabihf
+cargo check --locked --target thumbv7em-none-eabihf</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Когда использовать</h2>
+<p>Используйте библиотеку no_std и аппаратную абстракцию, чтобы отделить логику устройства от запуска платы, тактирования, выводов и таймеров.</p>
+<h2>Пошагово</h2>
 <ol>
-<li>Выберите плату/таргет: <code>rustup target add thumbv7em-none-eabihf</code> для Cortex-M4F или аналог для RISC-V.</li>
-<li>Настройте линкер: <code>.cargo/config.toml</code> с <code>rustflags</code> (link.x) и таргетом по умолчанию.</li>
-<li>Скаффолд <code>no_std</code> крейта: <code>#![no_std]</code> + <code>#![no_main]</code>, добавьте <code>cortex-m-rt</code> для startup и panic handler.</li>
-<li>Подключите HAL: включите фичи периферии <code>stm32f4xx_hal</code> (или <code>nrf-hal</code>, <code>esp-hal</code>) под чип.</li>
-<li>Прошивка и отладка: используйте <code>probe-rs</code>/<code>cargo embed</code> (или <code>openocd + gdb-multiarch</code>) с конфигом таргета.</li>
-<li>Проверка на устройстве: замигайте LED, затем проверьте сенсор/UART; контроль размера через <code>cargo size</code>.</li>
+<li>Храните переиспользуемую логику в no_std, настройки платы — в отдельном firmware-крейте. Начинайте с даташита и примера HAL для платы, не угадывайте модель MCU, полярность вывода или тактирование.</li>
+</ol>
+<ol start="2">
+<li>Выберите измеримый период опроса; три чтения подряд при таком периоде — правило, а не гарантия длительности. Не вызывайте код в tight loop в надежде подавить реальный дребезг.</li>
+</ol>
+<ol start="3">
+<li>Явно передавайте ошибку чтения: пример не учитывает её при смене состояния. Решите, должен ли код сбрасывать состояние после длительного перерыва в опросе.</li>
+</ol>
+<ol start="4">
+<li>Проверяйте компиляцию под один подходящий таргет на раннем этапе; для интеграции выберите таргет и карту памяти конкретной платы. Этот Cortex-M таргет не подходит всем Cortex-M и RISC-V.</li>
 </ol>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>// Чтение кнопки и переключение LED через embedded-hal
-#![no_std]
-#![no_main]
-use cortex_m_rt::entry;
-use panic_halt as _;
-use stm32f4xx_hal::{pac, prelude::*, gpio::Edge};
-use embedded_hal::digital::{InputPin, OutputPin};
-
-#[entry]
-fn main() -&gt; ! {
-    let dp = pac::Peripherals::take().unwrap();
-    let rcc = dp.RCC.constrain();
-    let clocks = rcc.cfgr.sysclk(48.MHz()).freeze();
-    let gpioa = dp.GPIOA.split(&amp;clocks);
-    let gpioc = dp.GPIOC.split();
-
-    let mut led = gpioc.pc13.into_push_pull_output();
-    let btn = gpioa.pa0.into_pull_up_input();
-
-    loop {
-        if btn.is_low().unwrap() {
-            led.set_high().unwrap();
-        } else {
-            led.set_low().unwrap();
-        }
-        cortex_m::asm::delay(100_000);
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Сборка, прошивка и анализ бинарника
-cargo build --release
-cargo size --release
-cargo embed --release   # прошивка через probe-rs по конфигу таргета</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Лучшие практики</h2>
 <ul>
-<li><code>no_std</code> крейты для bare-metal таргетов.</li>
-<li>Память и стек ограничены и профилированы.</li>
-<li>Прерывания и DMA для I/O; без busy polling.</li>
-<li>Зафиксируйте toolchain и target для воспроизводимых сборок.</li>
-<li>Тестируйте на железе через CI-runner или QEMU.</li>
-<li>RTOS (RTIC/embassy) для конкурентности.</li>
+<li><a href="https://github.com/ssrjkk/agent-skills/blob/main/.claude/skills/embedded/rust-embedded/examples/src/lib.rs" rel="noopener">src/lib.rs</a></li>
+<li><a href="https://github.com/ssrjkk/agent-skills/blob/main/.claude/skills/embedded/rust-embedded/examples/Cargo.toml" rel="noopener">Cargo.toml</a></li>
 </ul>
-<h2>Устранение неполадок</h2>
+<div class="codeblock"><pre class="code"><code>// Код платы настраивает вывод и вызывает метод с фиксированным периодом.
+let event = debouncer.sample_active_low(&amp;mut pin)?;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Проверка</h2>
+<p>Хостовые тесты проверяют дребезг, нажатие/отпускание и передачу искусственной ошибки входного вывода. Cargo check для bare-metal проверяет типы и зависимости без линковки образа.</p>
+<p>Проверено на Rust 1.85.1 и embedded-hal 1.0.0: два хостовых теста прошли, как и проверка таргета thumbv7em-none-eabihf.</p>
+<h2>Диагностика</h2>
+<p>Успешная проверка не доказывает работу GPIO, тайминги прерываний, размер прошивки или поведение платы. Перед использованием измерьте физический сигнал и период опроса на устройстве.</p>
+<h2>Источники</h2>
 <ul>
-<li>Ошибки линковки: проверьте target triple и layout памяти.</li>
-<li>Переполнение стека: увеличьте стек или профилируйте.</li>
-<li>Флаки прерываний: приоритеты и critical sections.</li>
-<li>Нет вывода: проверьте конфиг UART и baud rate.</li>
-</ul>
-<h2>Валидация</h2>
-<ol>
-<li><code>cargo build --target thumbv7em-none-eabihf</code> компилируется без std</li>
-<li>Прошивка загружается в устройство и работает (LED мигает)</li>
-<li>Вывод UART/сенсора соответствует ожиданиям</li>
-<li>Бинарник умещается во flash таргета</li>
-</ol></div>
+<li><a href="https://docs.rust-embedded.org/book/" rel="noopener">The Embedded Rust Book</a></li>
+<li><a href="https://docs.rs/embedded-hal/1.0.0/embedded_hal/digital/index.html" rel="noopener">embedded-hal 1.0.0 digital traits</a></li>
+<li><a href="https://doc.rust-lang.org/rustc/platform-support/thumbv7em-none-eabi.html" rel="noopener">Rust ARM embedded targets</a></li>
+</ul></div>
       
     </article>
   </div>

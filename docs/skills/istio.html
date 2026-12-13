@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>istio — Agent Skills Library</title>
-  <meta name="description" content="Operate a service mesh with Istio: sidecars, traffic routing, mTLS, observability, and resiliency. Use for Kubernetes service management.">
+  <meta name="description" content="Configure Istio routing and verify that canary routes refer to the expected Service and DestinationRule subsets.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/istio.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="istio — Agent Skills Library">
-  <meta property="og:description" content="Operate a service mesh with Istio: sidecars, traffic routing, mTLS, observability, and resiliency. Use for Kubernetes service management.">
+  <meta property="og:description" content="Configure Istio routing and verify that canary routes refer to the expected Service and DestinationRule subsets.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/istio.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="istio — Agent Skills Library">
-  <meta name="twitter:description" content="Operate a service mesh with Istio: sidecars, traffic routing, mTLS, observability, and resiliency. Use for Kubernetes service management.">
+  <meta name="twitter:description" content="Configure Istio routing and verify that canary routes refer to the expected Service and DestinationRule subsets.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">istio</span><span class="tag">service-mesh</span><span class="tag">kubernetes</span><span class="tag">mTLS</span><span class="tag">traffic-routing</span><span class="tag">observability</span>
         </div>
         <h1 class="skill-page-title">istio</h1>
-        <p class="skill-page-desc">Operate a service mesh with Istio: sidecars, traffic routing, mTLS, observability, and resiliency. Use for Kubernetes service management.</p>
+        <p class="skill-page-desc">Configure Istio routing and verify that canary routes refer to the expected Service and DestinationRule subsets.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>134</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>82</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,234 +74,112 @@
       <div class="page-nav"><a class="page-nav-link" href="gitlab-ci.html">← gitlab-ci</a><a class="page-nav-link" href="jenkins.html">jenkins →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>Istio</h1>
-<blockquote>Running a service mesh on Kubernetes with Istio.</blockquote>
-<h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>istioctl install --set profile=default
-kubectl label namespace default istio-injection=enabled</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        <h1>Istio Traffic Routing</h1>
 <h2>When to Use</h2>
-<ul>
-<li>Mutual TLS across services</li>
-<li>Fine-grained traffic routing and canaries</li>
-<li>Uniform telemetry (metrics, traces, logs)</li>
-<li>Resilience policies (timeouts, retries, circuit breakers)</li>
-</ul>
-<h2>Best Practices</h2>
-<h3>Traffic Management</h3>
-<ul>
-<li>Define VirtualServices for routing rules</li>
-<li>Use DestinationRules for subsets and load balancing</li>
-<li>Prefer canary via weight splits</li>
-<li>Keep rules explicit and reviewable</li>
-</ul>
-<h3>Security</h3>
-<ul>
-<li>Enable mTLS across the mesh</li>
-<li>Use PeerAuthentication for encryption</li>
-<li>Authorize with AuthorizationPolicy</li>
-<li>Use SPIFFE identities for services</li>
-</ul>
-<h3>Observability</h3>
-<ul>
-<li>Enable Prometheus metrics via sidecars</li>
-<li>Use Kiali for topology</li>
-<li>Add distributed tracing (Jaeger/Tempo)</li>
-<li>Monitor request volume, latency, and errors</li>
-</ul>
-<h3>Resiliency</h3>
-<ul>
-<li>Set timeouts and retries in VirtualServices</li>
-<li>Add circuit breakers via DestinationRules</li>
-<li>Test failure with fault injection</li>
-<li>Keep fail-open defaults for low-risk paths</li>
-</ul>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>istioctl install --set profile=default
-kubectl label namespace default istio-injection=enabled</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use mesh routing when you need service-to-service policy or a measured canary. First verify the Kubernetes Service and version labels without mesh features.</p>
+<h2>Quick Start</h2>
+<p>Save as <code>reports.yaml</code>. The sample assumes a demo namespace, a reports Service and ready matching pods with version labels. Offline analysis of these two resources alone can warn about the omitted Service; use an approved complete fixture for semantic analysis.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># VirtualService with canary split
-apiVersion: networking.istio.io/v1beta1
-kind: VirtualService
-metadata: { name: web }
-spec:
-  hosts: [web]
-  http:
-    - route:
-        - destination: { host: web, subset: stable }
-          weight: 90
-        - destination: { host: web, subset: canary }
-          weight: 10</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># DestinationRule subsets + circuit breaker
-apiVersion: networking.istio.io/v1beta1
+<p>&lt;!-- devops-contract-smoke --&gt;</p>
+<div class="codeblock"><pre class="code"><code>apiVersion: networking.istio.io/v1
 kind: DestinationRule
-metadata: { name: web }
+metadata:
+  name: reports
+  namespace: demo
 spec:
-  host: web
+  host: reports.demo.svc.cluster.local
   subsets:
     - name: stable
-      labels: { version: v1 }
-    - name: canary
-      labels: { version: v2 }
-  trafficPolicy:
-    connectionPool:
-      tcp: { maxConnections: 100 }
-    outlierDetection:
-      consecutive5xxErrors: 5</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># AuthorizationPolicy
-apiVersion: security.istio.io/v1beta1
-kind: AuthorizationPolicy
-metadata: { name: require-jwt }
+      labels:
+        version: stable
+    - name: candidate
+      labels:
+        version: candidate
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: reports
+  namespace: demo
 spec:
-  action: ALLOW
-  rules:
-    - from:
-        - source: { requestPrincipals: [&quot;*&quot;] }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># mTLS peer authentication
-apiVersion: security.istio.io/v1beta1
-kind: PeerAuthentication
-metadata: { name: default }
-spec:
-  mtls:
-    mode: STRICT</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+  hosts:
+    - reports.demo.svc.cluster.local
+  http:
+    - route:
+        - destination:
+            host: reports.demo.svc.cluster.local
+            subset: stable
+          weight: 90
+        - destination:
+            host: reports.demo.svc.cluster.local
+            subset: candidate
+          weight: 10</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>istioctl analyze --use-kube=false reports.yaml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<ol>
-<li>Install Istio and enable sidecar injection.</li>
-<li>Label namespaces for injection.</li>
-<li>Add DestinationRules with subsets.</li>
-<li>Create VirtualServices for routing/canaries.</li>
-<li>Enable mTLS and AuthorizationPolicies.</li>
-<li>Turn on telemetry and tracing.</li>
-<li>Add timeouts, retries, and circuit breakers.</li>
-<li>Monitor with Kiali and dashboards.</li>
-</ol>
+<p>Use the same fully qualified host for both routing policy and subset definition. Read the supported API versions for your installed mesh. Combine telemetry and enough sample requests before comparing 90/10 outcomes; weights are not per-client guarantees.</p>
 <h2>Validation</h2>
-<ol>
-<li>Sidecars are injected and healthy</li>
-<li>mTLS encrypts service-to-service traffic</li>
-<li>Canary splits route the correct weight</li>
-<li>AuthorizationPolicy blocks unauthorized calls</li>
-<li>Metrics/traces flow for all services</li>
-</ol>
-<h2>Troubleshooting</h2>
+<p>Check host/subset equality, version labels and weights totaling 100. In a disposable mesh, confirm both subsets have ready endpoints and compare measured split with the configuration; a selector match alone is not delivery proof.</p>
+<h2>Limits and Troubleshooting</h2>
+<p>The fixture does not configure authorization or mTLS and does not validate live routing. Roll back routing independently from pod rollout as appropriate. Avoid stacking retries across layers; measure effects and align timeout budgets.</p>
+<h2>References</h2>
 <ul>
-<li>Sidecar not injected: check namespace label and restart pods.</li>
-<li>Routing wrong: review VirtualService host and subset labels.</li>
-<li>mTLS issues: check PeerAuthentication mode and certs.</li>
+<li><a href="https://istio.io/latest/docs/reference/config/networking/virtual-service/" rel="noopener">VirtualService</a></li>
+<li><a href="https://istio.io/latest/docs/reference/config/networking/destination-rule/" rel="noopener">DestinationRule</a></li>
+<li><a href="https://istio.io/latest/docs/ops/diagnostic-tools/istioctl-analyze/" rel="noopener">Istio analyze</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Istio (Истио)</h1>
-<blockquote>Service mesh на Kubernetes через Istio.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>istioctl install --set profile=default
-kubectl label namespace default istio-injection=enabled</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Istio Traffic Routing</h1>
 <h2>Когда использовать</h2>
-<ul>
-<li>Mutual TLS между сервисами</li>
-<li>Точный роутинг трафика и canary</li>
-<li>Единая телеметрия (метрики, трейсы, логи)</li>
-<li>Политики устойчивости (таймауты, retries, circuit breakers)</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Управление трафиком</h3>
-<ul>
-<li>VirtualServices для правил роутинга</li>
-<li>DestinationRules для subsets и балансировки</li>
-<li>Canary через весовые сплиты</li>
-<li>Правила явные и проверяемые</li>
-</ul>
-<h3>Безопасность</h3>
-<ul>
-<li>mTLS по всему mesh</li>
-<li>PeerAuthentication для шифрования</li>
-<li>AuthorizationPolicy для авторизации</li>
-<li>SPIFFE-идентичности сервисов</li>
-</ul>
-<h3>Наблюдаемость</h3>
-<ul>
-<li>Prometheus-метрики через сайдкары</li>
-<li>Kiali для топологии</li>
-<li>Распределённый трейсинг (Jaeger/Tempo)</li>
-<li>Мониторинг объёма, задержки и ошибок</li>
-</ul>
-<h3>Устойчивость</h3>
-<ul>
-<li>Таймауты и retries в VirtualServices</li>
-<li>Circuit breakers через DestinationRules</li>
-<li>Тест фейлов через fault injection</li>
-<li>Fail-open дефолты для низкорисковых путей</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>istioctl install --set profile=default
-kubectl label namespace default istio-injection=enabled</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Используйте маршрутизацию mesh для межсервисной политики или измеряемого canary. Сначала проверьте Kubernetes Service и метки версий без функций mesh.</p>
+<h2>Быстрый старт</h2>
+<p>Сохраните как <code>reports.yaml</code>. Пример ожидает namespace demo, Service reports и готовые pod с метками версий. Офлайн-анализ только двух ресурсов может предупредить об отсутствующем Service; полный анализ проводите на разрешённом комплекте манифестов.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># VirtualService с canary-сплитом
-apiVersion: networking.istio.io/v1beta1
-kind: VirtualService
-metadata: { name: web }
-spec:
-  hosts: [web]
-  http:
-    - route:
-        - destination: { host: web, subset: stable }
-          weight: 90
-        - destination: { host: web, subset: canary }
-          weight: 10</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># DestinationRule subsets + circuit breaker
-apiVersion: networking.istio.io/v1beta1
+<p>&lt;!-- devops-contract-smoke --&gt;</p>
+<div class="codeblock"><pre class="code"><code>apiVersion: networking.istio.io/v1
 kind: DestinationRule
-metadata: { name: web }
+metadata:
+  name: reports
+  namespace: demo
 spec:
-  host: web
+  host: reports.demo.svc.cluster.local
   subsets:
     - name: stable
-      labels: { version: v1 }
-    - name: canary
-      labels: { version: v2 }
-  trafficPolicy:
-    connectionPool:
-      tcp: { maxConnections: 100 }
-    outlierDetection:
-      consecutive5xxErrors: 5</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># AuthorizationPolicy
-apiVersion: security.istio.io/v1beta1
-kind: AuthorizationPolicy
-metadata: { name: require-jwt }
+      labels:
+        version: stable
+    - name: candidate
+      labels:
+        version: candidate
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: reports
+  namespace: demo
 spec:
-  action: ALLOW
-  rules:
-    - from:
-        - source: { requestPrincipals: [&quot;*&quot;] }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># mTLS peer authentication
-apiVersion: security.istio.io/v1beta1
-kind: PeerAuthentication
-metadata: { name: default }
-spec:
-  mtls:
-    mode: STRICT</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
-<ol>
-<li>Установите Istio и включите sidecar-инъекцию.</li>
-<li>Пометьте namespace для инъекции.</li>
-<li>Добавьте DestinationRules с subsets.</li>
-<li>Создайте VirtualServices для роутинга/canary.</li>
-<li>Включите mTLS и AuthorizationPolicies.</li>
-<li>Включите телеметрию и трейсинг.</li>
-<li>Добавьте таймауты, retries и circuit breakers.</li>
-<li>Мониторьте через Kiali и дашборды.</li>
-</ol>
+  hosts:
+    - reports.demo.svc.cluster.local
+  http:
+    - route:
+        - destination:
+            host: reports.demo.svc.cluster.local
+            subset: stable
+          weight: 90
+        - destination:
+            host: reports.demo.svc.cluster.local
+            subset: candidate
+          weight: 10</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>istioctl analyze --use-kube=false reports.yaml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошаговая проверка</h2>
+<p>Повторяйте полное имя хоста в политике маршрутизации и описании subset. Сверьтесь с версиями API установленной mesh. Проверяйте результат 90/10 на достаточной выборке и по телеметрии; веса не дают гарантии для одного клиента.</p>
 <h2>Валидация</h2>
-<ol>
-<li>Сайдкары инжектированы и здоровы</li>
-<li>mTLS шифрует трафик сервис-к-сервису</li>
-<li>Canary-сплиты роутят корректные веса</li>
-<li>AuthorizationPolicy блокирует неавторизованные вызовы</li>
-<li>Метрики/трейсы идут для всех сервисов</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<p>Проверьте совпадение host/subset, метки версий и сумму весов 100. Во временной mesh убедитесь, что есть готовые endpoints обоих subset, и сравните замеры с настройкой: совпадение селектора не доказывает доставку трафика.</p>
+<h2>Ограничения</h2>
+<p>Пример не настраивает авторизацию или mTLS и не проверяет живую маршрутизацию. При необходимости откатывайте маршрутизацию независимо от выкатов pod. Не дублируйте повторы на нескольких уровнях; измеряйте эффект и согласуйте тайм-ауты.</p>
+<h2>Источники</h2>
 <ul>
-<li>Сайдкар не инжектирован: проверьте label namespace и перезапуск подов.</li>
-<li>Неверный роутинг: просмотрите host VirtualService и labels subsets.</li>
-<li>Проблемы mTLS: проверьте PeerAuthentication mode и серты.</li>
+<li><a href="https://istio.io/latest/docs/reference/config/networking/virtual-service/" rel="noopener">VirtualService</a></li>
+<li><a href="https://istio.io/latest/docs/reference/config/networking/destination-rule/" rel="noopener">DestinationRule</a></li>
+<li><a href="https://istio.io/latest/docs/ops/diagnostic-tools/istioctl-analyze/" rel="noopener">Istio analyze</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="gitlab-ci.html">← gitlab-ci</a><a class="page-nav-link" href="jenkins.html">jenkins →</a></div>
     </article>

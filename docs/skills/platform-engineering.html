@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">platform-engineering</h1>
         <p class="skill-page-desc">Platform engineering with Backstage/Port</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>145</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>3</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>10</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>99</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,255 +75,148 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Platform Engineering</h1>
-<blockquote>Build internal developer platforms with Backstage and Port for streamlined developer workflows.</blockquote>
+<blockquote>Make the paved road self-service, owned and independently verifiable.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code># app-config.yaml — Backstage configuration
-app:
-  title: Internal Developer Platform
-  baseUrl: https://developer.example.com
-
-backend:
-  baseUrl: https://developer.example.com
-  listen:
-    port: 7007
-
-organization:
-  name: My Company
-
-integrations:
-  github:
-    - host: github.com
-      token: ${GITHUB_TOKEN}
-
-techdocs:
-  builder: &#x27;local&#x27;
-  generators:
-    techdocs: &#x27;docker&#x27;
-
-catalog:
-  rules:
-    - allow: [Component, API, Resource, System, Domain]
-  locations:
-    - type: url
-      target: https://github.com/org/service-catalog/blob/main/catalog-info.yaml
-      rules:
-        - allow: [Component, API]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># catalog-info.yaml — Service entity definition
-apiVersion: backstage.io/v1alpha1
-kind: Component
-metadata:
-  name: payment-service
-  description: Payment processing service
-  annotations:
-    github.com/project-slug: org/payment-service
-    backstage.io/techdocs-ref: dir:.
-    jenkins.io/github-folder: org/payment-service
-spec:
-  type: service
-  lifecycle: production
-  owner: platform-team
-  system: payment-platform
-  dependsOn:
-    - resource:default/postgres-main
-    - api:default/payment-api
-  providesApis:
-    - payment-api
-  consumedApis:
-    - fraud-detection-api</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Key Concepts</h2>
-<p>Platform engineering treats the developer platform as a product. Backstage/Port provide service catalogs, software templates, tech docs, and scorecards. Golden paths reduce cognitive load on developers.</p>
+<p>Save the complete Python block below as <code>demo.py</code> and run it. The fixture uses only synthetic data.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Organizations with 10+ microservices needing standardized management</li>
-<li>Teams spending too much time on infrastructure configuration</li>
-<li>Standardizing deployment workflows and environments</li>
-<li>Improving developer experience and reducing onboarding time</li>
+<li>Use when teams repeatedly solve the same delivery, discovery or ownership problems.</li>
+<li>A portal is optional; start with a working developer flow and explicit ownership.</li>
 </ul>
-<h2>Step-by-Step</h2>
-<ol>
-<li>Bootstrap a developer portal: scaffold Backstage (<code>npx @backstage/create-app</code>) or create a Port blueprint with service metadata fields.</li>
-<li>Model the golden path: define service templates for standard components (API, service, worker) using software templates / Port self-service actions.</li>
-<li>Register the catalog: commit <code>catalog-info.yaml</code> for each service with owner, system, dependencies, and API boundaries.</li>
-<li>Wire CI/CD: connect the SCM integration, add repository-backend events so new repos auto-register.</li>
-<li>Publish docs: enable TechDocs from repo markdown with cookstyle/plugins to render living documentation.</li>
-<li>Add governance: create scorecards with maturity checks (SLO covered, dependency updates, cost tags) and report in the portal.</li>
-</ol>
-<h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># catalog-info.yaml — full entity with relations
-apiVersion: backstage.io/v1alpha1
-kind: System
-metadata:
-  name: payment-platform
-  description: Core payments system
-spec:
-  owner: platform-team
----
-apiVersion: backstage.io/v1alpha1
-kind: Component
-metadata:
-  name: payment-service
-  annotations:
-    github.com/project-slug: org/payment-service
-    backstage.io/techdocs-ref: dir:.
-spec:
-  type: service
-  lifecycle: production
-  owner: platform-team
-  system: payment-platform
-  dependsOn:
-    - resource:default/postgres-main
-  providesApis: [payment-api]
-  consumedApis: [fraud-detection-api]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Add the entity to catalog locations, then push to trigger sync
-kubectl port-forward svc/backstage-backend 7007:7007
-curl http://localhost:7007/api/catalog/entities?filter=kind=component</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Best Practices</h2>
 <ul>
-<li>Define golden paths with self-service templates and guardrails.</li>
-<li>Use Backstage or Port for a developer portal and catalog.</li>
-<li>Standardize CI/CD, environments, and secrets across teams.</li>
-<li>Measure adoption and feedback; iterate on the platform.</li>
-<li>Automate provisioning with IaC and approval workflows.</li>
-<li>Keep platform teams accountable via SLOs for golden paths.</li>
+<li>Offer a supported default and a documented opt-out. Treat templates as versioned products.</li>
+<li>Make ownership routable at incident time. Catalog metadata is descriptive, not authentication or authorization.</li>
+<li>Do not make success equal adoption alone; measure time to first successful change and support burden.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.11+ and its standard library; no downloads, credentials, or network.</p>
+<h2>Examples</h2>
+<div class="codeblock"><pre class="code"><code>TEAM = {&quot;group:default/delivery&quot;, &quot;group:default/payments&quot;}
+
+def problems(entity: dict[str, object]) -&gt; list[str]:
+    spec = entity.get(&quot;spec&quot;)
+    if entity.get(&quot;kind&quot;) != &quot;Component&quot; or not isinstance(spec, dict):
+        return [&quot;expected Component/spec&quot;]
+    failures = []
+    owner = spec.get(&quot;owner&quot;)
+    if not isinstance(owner, str) or owner not in TEAM:
+        failures.append(&quot;unknown owner&quot;)
+    if spec.get(&quot;lifecycle&quot;) not in (&quot;experimental&quot;, &quot;production&quot;, &quot;deprecated&quot;):
+        failures.append(&quot;unknown lifecycle&quot;)
+    return failures
+
+assert problems({&quot;kind&quot;: &quot;Component&quot;, &quot;spec&quot;: {
+    &quot;owner&quot;: &quot;group:default/payments&quot;, &quot;lifecycle&quot;: &quot;production&quot;,
+}}) == []
+assert problems({&quot;kind&quot;: &quot;Component&quot;, &quot;spec&quot;: {
+    &quot;owner&quot;: &quot;group:default/ghost&quot;, &quot;lifecycle&quot;: &quot;prodution&quot;,
+}}) == [&quot;unknown owner&quot;, &quot;unknown lifecycle&quot;]
+assert problems({&quot;kind&quot;: &quot;Component&quot;, &quot;spec&quot;: []}) == [&quot;expected Component/spec&quot;]
+print(&quot;platform catalog contract: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Interview two teams and choose one recurring workflow.</li>
+<li>Write a contract with ownership, lifecycle, docs and a validation step; pilot before onboarding more teams.</li>
+<li>For Backstage, validate against its descriptor and namespace rules as well as your local policies.</li>
+<li>Document upgrades and handoff; test a failure and a recovery from a fresh checkout.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li>The example is a local catalog contract, not full Backstage validation or group authorization. Unknown owners and lifecycle typos fail.</li>
 </ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Low adoption: reduce friction and document the golden path.</li>
-<li>Drift: enforce policies and templates in CI.</li>
-<li>Access issues: audit RBAC and portal roles.</li>
-<li>Slow onboarding: automate scaffolding end to end.</li>
+<li>If developers avoid the golden path, observe a real onboarding or migration before adding more mandatory portal fields.</li>
 </ul>
-<h2>Validation</h2>
-<ol>
-<li>Backstage/Port starts and renders the service catalog</li>
-<li>Software templates create repositories with correct scaffolding</li>
-<li>TechDocs renders documentation from code repositories</li>
-<li>Scorecards track service maturity metrics</li>
-</ol>
-      </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Platform Engineering</h1>
-<blockquote>Стройте внутренние developer-платформы на Backstage и Port для удобных процессов разработки.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code># app-config.yaml — конфигурация Backstage
-app:
-  title: Internal Developer Platform
-  baseUrl: https://developer.example.com
-
-backend:
-  baseUrl: https://developer.example.com
-  listen: { port: 7007 }
-
-organization:
-  name: My Company
-
-integrations:
-  github:
-    - host: github.com
-      token: ${GITHUB_TOKEN}
-
-techdocs:
-  builder: &#x27;local&#x27;
-  generators:
-    techdocs: &#x27;docker&#x27;
-
-catalog:
-  rules:
-    - allow: [Component, API, Resource, System, Domain]
-  locations:
-    - type: url
-      target: https://github.com/org/service-catalog/blob/main/catalog-info.yaml
-      rules:
-        - allow: [Component, API]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># catalog-info.yaml — определение сущности сервиса
-apiVersion: backstage.io/v1alpha1
+<h2>Native Backstage catalog descriptor</h2>
+<p>This descriptor requires the owning Group to exist in the target catalog.</p>
+<div class="codeblock"><pre class="code"><code>apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
-  name: payment-service
-  description: Payment processing service
-  annotations:
-    github.com/project-slug: org/payment-service
-    backstage.io/techdocs-ref: dir:.
-    jenkins.io/github-folder: org/payment-service
+  name: demo-service
 spec:
   type: service
   lifecycle: production
-  owner: platform-team
-  system: payment-platform
-  dependsOn:
-    - resource:default/postgres-main
-    - api:default/payment-api
-  providesApis: [payment-api]
-  consumedApis: [fraud-detection-api]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Ключевые концепции</h2>
-<p>Platform engineering рассматривает платформу как продукт. Backstage/Port дают service catalog, software templates, tech docs и scorecards. Golden paths снижают когнитивную нагрузку на разработчиков.</p>
+  owner: group:default/payments</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Resources</h2>
+<ul>
+<li><a href="https://tag-app-delivery.cncf.io/whitepapers/platforms/" rel="noopener">CNCF: Platforms white paper</a></li>
+<li><a href="https://backstage.io/docs/features/software-catalog/descriptor-format/" rel="noopener">Backstage: Catalog descriptor format</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Платформенная инженерия</h1>
+<blockquote>Сделайте типовой путь самообслуживаемым, с владельцем и проверяемыми результатами.</blockquote>
+<h2>Быстрый старт</h2>
+<p>Сохраните полный блок Python ниже как <code>demo.py</code> и запустите. Пример использует только синтетические данные.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Организации с 10+ микросервисами, которым нужна стандартизация</li>
-<li>Команды, тратящие слишком много времени на конфигурацию инфраструктуры</li>
-<li>Стандартизация деплоя и окружений</li>
-<li>Улучшение developer experience и сокращение onboarding</li>
+<li>Используйте, если команды повторно решают одни и те же задачи доставки, каталога и владения.</li>
+<li>Портал необязателен; начните с рабочего сценария разработчика и явного владельца.</li>
 </ul>
-<h2>Пошаговое руководство</h2>
-<ol>
-<li>Запустите developer-портал: скаффолд Backstage (<code>npx @backstage/create-app</code>) или blueprint в Port с полями метаданных сервиса.</li>
-<li>Смоделируйте golden path: определите шаблоны сервисов (API, service, worker) через software templates / self-service actions Port.</li>
-<li>Зарегистрируйте каталог: закоммитьте <code>catalog-info.yaml</code> для каждого сервиса с owner, system, зависимостями и API-границами.</li>
-<li>Подключите CI/CD: настройте SCM-интеграцию и repository-backend события для авторегистрации новых репозиториев.</li>
-<li>Опубликуйте документацию: включите TechDocs из markdown репозитория — живая документация из кода.</li>
-<li>Добавьте governance: scorecards с проверками зрелости (покрытие SLO, обновление зависимостей, cost tags) и отчёты в портале.</li>
-</ol>
+<h2>Практики</h2>
+<ul>
+<li>Дайте поддерживаемый вариант по умолчанию и документированный выход. Относитесь к шаблонам как к версионируемым продуктам.</li>
+<li>В инциденте владелец должен находиться быстро. Метаданные каталога описательные, не аутентификация и не авторизация.</li>
+<li>Не подменяйте успех внедрением: измеряйте время до первого успешного изменения и нагрузку на поддержку.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># catalog-info.yaml — полная сущность со связями
-apiVersion: backstage.io/v1alpha1
-kind: System
-metadata:
-  name: payment-platform
-  description: Core payments system
-spec:
-  owner: platform-team
----
-apiVersion: backstage.io/v1alpha1
+<div class="codeblock"><pre class="code"><code>TEAM = {&quot;group:default/delivery&quot;, &quot;group:default/payments&quot;}
+
+def problems(entity: dict[str, object]) -&gt; list[str]:
+    spec = entity.get(&quot;spec&quot;)
+    if entity.get(&quot;kind&quot;) != &quot;Component&quot; or not isinstance(spec, dict):
+        return [&quot;expected Component/spec&quot;]
+    failures = []
+    owner = spec.get(&quot;owner&quot;)
+    if not isinstance(owner, str) or owner not in TEAM:
+        failures.append(&quot;unknown owner&quot;)
+    if spec.get(&quot;lifecycle&quot;) not in (&quot;experimental&quot;, &quot;production&quot;, &quot;deprecated&quot;):
+        failures.append(&quot;unknown lifecycle&quot;)
+    return failures
+
+assert problems({&quot;kind&quot;: &quot;Component&quot;, &quot;spec&quot;: {
+    &quot;owner&quot;: &quot;group:default/payments&quot;, &quot;lifecycle&quot;: &quot;production&quot;,
+}}) == []
+assert problems({&quot;kind&quot;: &quot;Component&quot;, &quot;spec&quot;: {
+    &quot;owner&quot;: &quot;group:default/ghost&quot;, &quot;lifecycle&quot;: &quot;prodution&quot;,
+}}) == [&quot;unknown owner&quot;, &quot;unknown lifecycle&quot;]
+assert problems({&quot;kind&quot;: &quot;Component&quot;, &quot;spec&quot;: []}) == [&quot;expected Component/spec&quot;]
+print(&quot;platform catalog contract: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
+<ol>
+<li>Опросите две команды и выберите один повторяемый сценарий.</li>
+<li>Опишите контракт с владельцем, жизненным циклом, документацией и проверкой; запустите пилот.</li>
+<li>Для Backstage сверьте формат дескриптора, правила namespace и локальные политики.</li>
+<li>Опишите обновления и передачу ответственности; в свежем checkout проверьте сбой и восстановление.</li>
+</ol>
+<h2>Проверка</h2>
+<ul>
+<li>Пример проверяет локальный контракт каталога, не полный формат Backstage и не права группы. Неизвестные владельцы и опечатки вызывают ошибку.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Если разработчики обходят типовой путь, понаблюдайте за реальным онбордингом или миграцией, прежде чем добавлять обязательные поля.</li>
+</ul>
+<h2>Нативный дескриптор Backstage</h2>
+<p>Группа-владелец должна существовать в целевом каталоге.</p>
+<div class="codeblock"><pre class="code"><code>apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
-  name: payment-service
-  annotations:
-    github.com/project-slug: org/payment-service
-    backstage.io/techdocs-ref: dir:.
+  name: demo-service
 spec:
   type: service
   lifecycle: production
-  owner: platform-team
-  system: payment-platform
-  dependsOn:
-    - resource:default/postgres-main
-  providesApis: [payment-api]
-  consumedApis: [fraud-detection-api]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Добавьте сущность в catalog locations, затем запушьте для синхронизации
-kubectl port-forward svc/backstage-backend 7007:7007
-curl http://localhost:7007/api/catalog/entities?filter=kind=component</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Лучшие практики</h2>
+  owner: group:default/payments</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Источники</h2>
 <ul>
-<li>Golden paths с self-service шаблонами и guardrails.</li>
-<li>Backstage или Port для портала разработчика и каталога.</li>
-<li>Стандартизируйте CI/CD, окружения и секреты между командами.</li>
-<li>Меряйте принятие и фидбек; итерируйте платформу.</li>
-<li>Автоматизируйте провижининг через IaC и апрув-воркфлоу.</li>
-<li>Платформенные команды подотчётны через SLO на golden paths.</li>
-</ul>
-<h2>Устранение неполадок</h2>
-<ul>
-<li>Низкое принятие: снизьте трение и документируйте golden path.</li>
-<li>Дрейф: энфорсьте политики и шаблоны в CI.</li>
-<li>Проблемы доступа: аудит RBAC и ролей портала.</li>
-<li>Медленный онбординг: автоматизируйте скаффолдинг end to end.</li>
-</ul>
-<h2>Валидация</h2>
-<ol>
-<li>Backstage/Port стартует и рендерит service catalog</li>
-<li>Software templates создают репозитории с корректным скаффолдом</li>
-<li>TechDocs рендерит документацию из репозиториев кода</li>
-<li>Scorecards отслеживают метрики зрелости сервисов</li>
-</ol></div>
+<li><a href="https://tag-app-delivery.cncf.io/whitepapers/platforms/" rel="noopener">CNCF: Platforms white paper</a></li>
+<li><a href="https://backstage.io/docs/features/software-catalog/descriptor-format/" rel="noopener">Backstage: Catalog descriptor format</a></li>
+</ul></div>
       <div class="page-nav"><a class="page-nav-link" href="observability-sre-highload.html">← observability-sre-highload</a><a class="page-nav-link" href="prometheus-grafana.html">prometheus-grafana →</a></div>
     </article>
   </div>

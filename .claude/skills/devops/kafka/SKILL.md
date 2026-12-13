@@ -1,134 +1,68 @@
 ---
 name: kafka
-description: "Design and operate Kafka event streaming: topics, producers, consumers, consumer groups, partitioning, and exactly-once. Use for event-driven systems."
+description: "Review Kafka partition ordering, producer delivery, consumer offsets, and durability contracts."
 category: devops
 tags: [kafka, event-streaming, message-queue, topics, consumers, partitioning, streaming]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-26
-updated: 2026-09-28
+updated: 2026-12-13
 author: ssrjkk
 ---
-# Kafka
-
-> Building reliable event streaming with Apache Kafka.
-
-## Quick Start
-```bash
-docker compose up -d  # single-node kafka
-kafka-topics --bootstrap-server localhost:9092 --create --topic events --partitions 3
-kafka-console-producer --bootstrap-server localhost:9092 --topic events
-```
+# Kafka producer and consumer contracts
 
 ## When to Use
-- Event-driven architecture and decoupling
-- High-throughput log ingestion and analytics
-- Stream processing (join, aggregate, window)
-- Durable message replay for consumers
 
-## Best Practices
-
-### Topics & Partitioning
-- Model topics by event type, not by consumer
-- Partition by key for ordering within a key
-- Choose partition count based on throughput
-- Set retention per topic (time and size)
-
-### Producers
-- Use a key for order/co-partitioning needs
-- Set acks (all) for durability; tune batching
-- Handle retries and idempotence (enable idempotent producer)
-- Monitor `record-error-rate` and latency
-
-### Consumers
-- Use consumer groups for scale
-- Handle rebalance gracefully
-- Commit offsets after processing (at-least-once)
-- Make consumption idempotent for exactly-once semantics
-
-### Operations
-- Run at least 3 brokers with replication factor 3
-- Monitor lag, under-replicated partitions, and disk
-- Use Schema Registry for schema evolution
-- Set alerts on consumer lag
+Use for durable streams whose partitioning, retries, and replay must be explicit.
 
 ## Dependencies
+
 ```bash
-# Python client
-pip install confluent-kafka
-# or Java:
-# org.apache.kafka:kafka-clients
+python -m pip install confluent-kafka==2.14.2
 ```
 
-## Examples
+## Quick Start
+
+Save as `demo.py` and run `python demo.py`. The loopback placeholder is not an operating broker and no records are sent.
+
 ```python
 from confluent_kafka import Producer
 
-p = Producer({"bootstrap.servers": "localhost:9092"})
-
-def acked(err, msg):
-    if err is not None:
-        print(f"failed: {err}")
-
-p.produce("events", key="user-42", value=b'{"action":"login"}', callback=acked)
-p.flush()
-```
-```python
-from confluent_kafka import Consumer, KafkaError
-
-c = Consumer({
-    "bootstrap.servers": "localhost:9092",
-    "group.id": "analytics",
-    "auto.offset.reset": "earliest",
+client = Producer({
+    "enable.idempotence": True,
+    "acks": "all",
+    "max.in.flight.requests.per.connection": 5,
+    "log_level": 0,
 })
-c.subscribe(["events"])
+# No bootstrap addresses, publish call, consumer, or broker.
+assert isinstance(client, Producer)
+print("Kafka producer configuration accepted")
+```
 
-while True:
-    msg = c.poll(1.0)
-    if msg is None:
-        continue
-    if msg.error():
-        if msg.error().code() == KafkaError._PARTITION_EOF:
-            continue
-        break
-    process(msg.value())        # idempotent processing
-    c.commit(asynchronous=False)  # commit after processing
-```
-```java
-// Java producer with acks and idempotence
-Properties props = new Properties();
-props.put("bootstrap.servers", "localhost:9092");
-props.put("key.serializer", "org.apache.kafka.common.serialization.StringSerializer");
-props.put("value.serializer", "org.apache.kafka.common.serialization.StringSerializer");
-props.put("acks", "all");
-props.put("enable.idempotence", "true");
-KafkaProducer<String, String> producer = new KafkaProducer<>(props);
-producer.send(new ProducerRecord<>("events", "user-42", "login"));
-```
-```bash
-# Monitor consumer lag
-kafka-consumer-groups --bootstrap-server localhost:9092 \
-  --describe --group analytics
+## Examples
+
+```text
+Delivery callback -> successful broker acknowledgment or classified error.
+Consumer -> finish durable effect before advancing the committed offset.
 ```
 
 ## Step-by-Step
-1. Define event types and topic names up front.
-2. Choose partitioning strategy per key.
-3. Set replication factor and retention.
-4. Implement producers with acks and idempotence.
-5. Implement consumers with graceful rebalance and offsets.
-6. Make processing idempotent for safe replays.
-7. Use Schema Registry for contract evolution.
-8. Monitor lag, disk, and error rates.
+
+1. Choose a stable key where per-key order matters; Kafka only orders records within a partition.
+2. Review producer idempotence, acknowledgments, retries, replication, and broker min ISR together. None is a universal loss-prevention guarantee.
+3. Expose delivery errors through callbacks and handle unsent messages returned by a bounded flush.
+4. For at-least-once processing, commit only through contiguous completed offsets and make external effects idempotent. A duplicate-safe effect alone is not exactly-once. For Kafka-to-Kafka transactions, wire offsets and output into the same transaction and use read_committed. External sinks need separate guarantees.
 
 ## Validation
-1. Producers send without errors under load
-2. Consumers process in order within a key
-3. Consumer lag stays near zero at steady state
-4. Rebalances don't lose or duplicate processed events
-5. Replaying from an offset produces identical results
+
+The offline Python client accepts the demonstrated producer options. This does not verify delivery, broker durability, offset commits, transactions, rebalance, or throughput.
 
 ## Troubleshooting
-- High lag: scale consumers or optimize processing.
-- Out-of-order: partition by key and check single-consumer-per-partition.
-- Duplicates: make processing idempotent or use exactly-once.
+
+Lag grows: inspect processing duration, available consumers relative to partition count, retries and rebalance. Do not reset offsets without an approved replay plan.
+
+## Primary Sources
+
+- [Apache Kafka producer configs](https://kafka.apache.org/documentation/#producerconfigs)
+- [Apache Kafka design and guarantees](https://kafka.apache.org/documentation/#semantics)
+- [Confluent Python API](https://docs.confluent.io/platform/current/clients/confluent-kafka-python/html/index.html)

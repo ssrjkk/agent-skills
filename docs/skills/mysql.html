@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>mysql — Agent Skills Library</title>
-  <meta name="description" content="Design and operate MySQL: schema, InnoDB tuning, indexing, transactions, replication, and query optimization. Use for relational workloads.">
+  <meta name="description" content="Use MySQL/InnoDB for relational workloads with transactions, indexed reads and database-enforced constraints. This recipe targets the MySQL 8.4 LTS line, not MariaDB.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/mysql.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="mysql — Agent Skills Library">
-  <meta property="og:description" content="Design and operate MySQL: schema, InnoDB tuning, indexing, transactions, replication, and query optimization. Use for relational workloads.">
+  <meta property="og:description" content="Use MySQL/InnoDB for relational workloads with transactions, indexed reads and database-enforced constraints. This recipe targets the MySQL 8.4 LTS line, not MariaDB.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/mysql.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="mysql — Agent Skills Library">
-  <meta name="twitter:description" content="Design and operate MySQL: schema, InnoDB tuning, indexing, transactions, replication, and query optimization. Use for relational workloads.">
+  <meta name="twitter:description" content="Use MySQL/InnoDB for relational workloads with transactions, indexed reads and database-enforced constraints. This recipe targets the MySQL 8.4 LTS line, not MariaDB.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">mysql</span><span class="tag">database</span><span class="tag">innodb</span><span class="tag">indexing</span><span class="tag">transactions</span><span class="tag">replication</span><span class="tag">sql</span>
         </div>
         <h1 class="skill-page-title">mysql</h1>
-        <p class="skill-page-desc">Design and operate MySQL: schema, InnoDB tuning, indexing, transactions, replication, and query optimization. Use for relational workloads.</p>
+        <p class="skill-page-desc">Use MySQL/InnoDB for relational workloads with transactions, indexed reads and database-enforced constraints. This recipe targets the MySQL 8.4 LTS line, not MariaDB.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>111</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>64</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,187 +75,81 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>MySQL</h1>
-<blockquote>Designing and operating MySQL databases.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>docker run --name mysql -e MYSQL_ROOT_PASSWORD=secret -p 3306:3306 -d mysql:8
-mysql -h 127.0.0.1 -u root -p</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Run against an existing disposable MySQL 8.4 instance bound to loopback and a scratch database. Give the exercise user access only to that database and permission for temporary tables. The client prompts for the password; keep it out of shell history.</p>
+<div class="codeblock"><pre class="code"><code>mysql --protocol=TCP -h 127.0.0.1 -u skill_user -p --batch --skip-column-names skill_audit &lt; examples/orders.sql</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
-<ul>
-<li>Relational data with strong consistency</li>
-<li>Web application backends (read-heavy)</li>
-<li>Transactions and standard SQL</li>
-<li>Proven operational tooling</li>
-</ul>
-<h2>Best Practices</h2>
-<h3>Schema</h3>
-<ul>
-<li>Use InnoDB (default) for transactions and FK</li>
-<li>Choose column types deliberately (INT, VARCHAR, DATETIME)</li>
-<li>Use utf8mb4 for full Unicode</li>
-<li>Normalize core; denormalize for hot reads</li>
-</ul>
-<h3>Indexing</h3>
-<ul>
-<li>Index columns used in WHERE/JOIN/ORDER BY</li>
-<li>Leftmost-prefix rule for composite indexes</li>
-<li>Cover frequently used columns to avoid lookups</li>
-<li>Avoid functions on indexed columns in WHERE</li>
-</ul>
-<h3>Performance</h3>
-<ul>
-<li>Use <code>EXPLAIN</code> to read query plans</li>
-<li>Batch inserts; avoid row-by-row in loops</li>
-<li>Set <code>innodb_buffer_pool_size</code> for cache</li>
-<li>Use connection pooling in apps</li>
-</ul>
-<h3>Operations</h3>
-<ul>
-<li>Enable binary logging for replication/backup</li>
-<li>Use a replica for reads when needed</li>
-<li>Set <code>max_connections</code> and monitor slow queries</li>
-<li>Back up with mysqldump or Percona tools</li>
-</ul>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>docker run --name mysql -e MYSQL_ROOT_PASSWORD=secret -p 3306:3306 -d mysql:8
-# client: mysql -h 127.0.0.1 -u root -p</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>-- Schema with types and indexes
-CREATE TABLE users (
-  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  email VARCHAR(255) NOT NULL,
-  role VARCHAR(20) NOT NULL DEFAULT &#x27;member&#x27;,
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_email (email),
-  KEY idx_created (created_at)
-) ENGINE=InnoDB;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- Transaction with rollback safety
-START TRANSACTION;
-INSERT INTO orders (user_id, amount) VALUES (1, 99.99);
-UPDATE users SET balance = balance - 99.99 WHERE id = 1;
-COMMIT; -- or ROLLBACK on error</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- EXPLAIN to verify index usage
-EXPLAIN SELECT id, email FROM users
-WHERE created_at &gt;= &#x27;2026-01-01&#x27; ORDER BY created_at LIMIT 50;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- Batch insert
-INSERT INTO logs (ts, level, msg) VALUES
-  (&#x27;2026-09-01&#x27;, &#x27;info&#x27;, &#x27;a&#x27;),
-  (&#x27;2026-09-01&#x27;, &#x27;warn&#x27;, &#x27;b&#x27;);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use MySQL/InnoDB for relational workloads with transactions, indexed reads and database-enforced constraints. This recipe targets the MySQL 8.4 LTS line, not MariaDB.</p>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Model entities; choose column types and charset.</li>
-<li>Write DDL with keys, indexes, and constraints.</li>
-<li>Migrate with a versioned tool (Flyway/Alembic).</li>
-<li>Add indexes for real query patterns.</li>
-<li>Run <code>EXPLAIN</code> on hot queries.</li>
-<li>Tune InnoDB and connection pooling.</li>
-<li>Set up replication and backups.</li>
-<li>Monitor slow queries and lock waits.</li>
+<li>Keep the table InnoDB and choose types that reflect the domain: integer cents or <code>DECIMAL</code> for money, never floating point. Use <code>utf8mb4</code> for text and decide whether comparisons must be accent/case-sensitive.</li>
 </ol>
+<ol start="2">
+<li>Design composite indexes around equality filters, range scans and sorting; the leading prefix matters. Measure write overhead and plan changes before adding another index.</li>
+</ol>
+<ol start="3">
+<li>Keep transactions short and lock rows in a consistent order. Retry the entire idempotent transaction after a deadlock with bounded backoff; do not retry an unknown commit outcome indiscriminately.</li>
+</ol>
+<ol start="4">
+<li>Do not put production DDL inside a DML rollback plan: many MySQL DDL statements commit implicitly. Review how migration algorithms and metadata locks behave before deploying a large change.</li>
+</ol>
+<ol start="5">
+<li>Compare optimizer estimates with real timings on representative data. <code>EXPLAIN ANALYZE</code> executes the statement; use bounded reads in a safe environment and do not treat it as a dry run.</li>
+</ol>
+<h2>Examples</h2>
+<p><a href="https://github.com/ssrjkk/agent-skills/blob/main/.claude/skills/database/mysql/examples/orders.sql" rel="noopener">Runnable fixture</a></p>
+<p>The fixture also includes this plan inspection:</p>
+<div class="codeblock"><pre class="code"><code>EXPLAIN SELECT id, total_cents FROM skill_orders
+WHERE account_id = 1 ORDER BY created_at DESC, id DESC LIMIT 20;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Validation</h2>
-<ol>
-<li>Schema applies cleanly via migrations</li>
-<li><code>EXPLAIN</code> shows index usage</li>
-<li>Transactions roll back on failure</li>
-<li>Replica is in sync (for read scaling)</li>
-<li>Backup/restore tested</li>
-</ol>
+<p>The first two output lines must be ID 2 with 700, then ID 1 with 250 separated by tabs. A value of 999 means the rollback check failed. No row from account 2 should appear.</p>
+<p>The exact script reproduced these rows on MySQL Community 8.4.13 with InnoDB. For this fixture, the plan reported type <code>ref</code> and key <code>skill_orders_account_created_idx</code>; that plan choice does not generalize to every data distribution.</p>
 <h2>Troubleshooting</h2>
+<p>A tiny table need not use the index. On application copies, check rows examined, index choice, sorts, lock waits, and replica lag. Replicas are not backups and can return stale reads.</p>
+<h2>Sources</h2>
 <ul>
-<li>Slow query: check EXPLAIN and composite index order.</li>
-<li>Deadlocks: keep transactions short; consistent lock order.</li>
-<li>High load: buffer pool, connection pool, read replicas.</li>
+<li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-model.html" rel="noopener">InnoDB transaction model</a></li>
+<li><a href="https://dev.mysql.com/doc/refman/8.4/en/multiple-column-indexes.html" rel="noopener">Multiple-column indexes</a></li>
+<li><a href="https://dev.mysql.com/doc/refman/8.4/en/implicit-commit.html" rel="noopener">Implicit commits</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>MySQL (МайСэсКьюЭл)</h1>
-<blockquote>Проектирование и эксплуатация баз MySQL.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>MySQL</h1>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>docker run --name mysql -e MYSQL_ROOT_PASSWORD=secret -p 3306:3306 -d mysql:8
-mysql -h 127.0.0.1 -u root -p</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Нужен одноразовый MySQL 8.4 на loopback и тестовая БД. Дайте пользователю доступ только к ней и разрешение на временные таблицы. Клиент запросит пароль; не вводите его в командной строке.</p>
+<div class="codeblock"><pre class="code"><code>mysql --protocol=TCP -h 127.0.0.1 -u skill_user -p --batch --skip-column-names skill_audit &lt; examples/orders.sql</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
-<ul>
-<li>Реляционные данные с сильной консистентностью</li>
-<li>Веб-бэкенды (read-heavy)</li>
-<li>Транзакции и стандартный SQL</li>
-<li>Проверенный операционный тулинг</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Схема</h3>
-<ul>
-<li>InnoDB (дефолт) для транзакций и FK</li>
-<li>Типы колонок осознанно (INT, VARCHAR, DATETIME)</li>
-<li>utf8mb4 для полного Unicode</li>
-<li>Нормализуйте ядро; денормализуйте для горячих чтений</li>
-</ul>
-<h3>Индексы</h3>
-<ul>
-<li>Индексы под WHERE/JOIN/ORDER BY</li>
-<li>Правило левого префикса для составных</li>
-<li>Покрывающие колонки против lookups</li>
-<li>Без функций на индексированных колонках в WHERE</li>
-</ul>
-<h3>Производительность</h3>
-<ul>
-<li><code>EXPLAIN</code> для чтения планов</li>
-<li>Батч-вставки; не по строкам в циклах</li>
-<li><code>innodb_buffer_pool_size</code> под кэш</li>
-<li>Пул соединений в приложениях</li>
-</ul>
-<h3>Операции</h3>
-<ul>
-<li>Binary logging для репликации/бэкапа</li>
-<li>Реплика для чтений при необходимости</li>
-<li><code>max_connections</code> и мониторинг медленных запросов</li>
-<li>Бэкапы через mysqldump или Percona tools</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>docker run --name mysql -e MYSQL_ROOT_PASSWORD=secret -p 3306:3306 -d mysql:8
-# клиент: mysql -h 127.0.0.1 -u root -p</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Используйте MySQL/InnoDB для реляционных задач с транзакциями, индексированными выборками и ограничениями на стороне БД. Упражнение нацелено на MySQL 8.4 LTS, не MariaDB.</p>
+<h2>Пошагово</h2>
+<ol>
+<li>Оставляйте InnoDB и выбирайте типы по смыслу: целые копейки или <code>DECIMAL</code> для денег, не типы с плавающей точкой. Для текста используйте <code>utf8mb4</code> и осознанно решайте, важны ли регистр и диакритика.</li>
+</ol>
+<ol start="2">
+<li>Проектируйте составные индексы под условия равенства, диапазоны и сортировку; важен левый префикс. Измеряйте стоимость записи и изменения плана перед добавлением индекса.</li>
+</ol>
+<ol start="3">
+<li>Делайте транзакции короткими и блокируйте строки в одинаковом порядке. После взаимоблокировки повторяйте всю идемпотентную транзакцию с ограниченным backoff; не повторяйте вслепую при неизвестном результате COMMIT.</li>
+</ol>
+<ol start="4">
+<li>Не рассчитывайте откатить производственный DDL вместе с DML: многие DDL в MySQL неявно фиксируют транзакцию. Перед большим изменением проверьте алгоритм миграции и блокировки метаданных.</li>
+</ol>
+<ol start="5">
+<li>Сравнивайте оценки оптимизатора с реальным временем на типичных данных. <code>EXPLAIN ANALYZE</code> выполняет запрос: ограничивайте чтение в безопасной среде, это не предварительная симуляция.</li>
+</ol>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>-- Схема с типами и индексами
-CREATE TABLE users (
-  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  email VARCHAR(255) NOT NULL,
-  role VARCHAR(20) NOT NULL DEFAULT &#x27;member&#x27;,
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_email (email),
-  KEY idx_created (created_at)
-) ENGINE=InnoDB;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- Транзакция с откатом
-START TRANSACTION;
-INSERT INTO orders (user_id, amount) VALUES (1, 99.99);
-UPDATE users SET balance = balance - 99.99 WHERE id = 1;
-COMMIT; -- или ROLLBACK при ошибке</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- EXPLAIN для проверки индексов
-EXPLAIN SELECT id, email FROM users
-WHERE created_at &gt;= &#x27;2026-01-01&#x27; ORDER BY created_at LIMIT 50;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- Батч-вставка
-INSERT INTO logs (ts, level, msg) VALUES
-  (&#x27;2026-09-01&#x27;, &#x27;info&#x27;, &#x27;a&#x27;),
-  (&#x27;2026-09-01&#x27;, &#x27;warn&#x27;, &#x27;b&#x27;);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
-<ol>
-<li>Смоделируйте сущности; выберите типы и charset.</li>
-<li>Напишите DDL с ключами, индексами и ограничениями.</li>
-<li>Мигрируйте версионированным инструментом (Flyway/Alembic).</li>
-<li>Добавьте индексы под реальные паттерны.</li>
-<li>Прогоните <code>EXPLAIN</code> на горячих запросах.</li>
-<li>Настройте InnoDB и пул соединений.</li>
-<li>Настройте репликацию и бэкапы.</li>
-<li>Мониторьте медленные запросы и lock waits.</li>
-</ol>
-<h2>Валидация</h2>
-<ol>
-<li>Схема применяется чисто через миграции</li>
-<li><code>EXPLAIN</code> показывает использование индексов</li>
-<li>Транзакции откатываются при фейле</li>
-<li>Реплика синхронизирована (для read scaling)</li>
-<li>Бэкап/восстановление протестированы</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<p><a href="https://github.com/ssrjkk/agent-skills/blob/main/.claude/skills/database/mysql/examples/orders.sql" rel="noopener">Исполняемая фикстура</a></p>
+<p>Фикстура включает разбор плана:</p>
+<div class="codeblock"><pre class="code"><code>EXPLAIN SELECT id, total_cents FROM skill_orders
+WHERE account_id = 1 ORDER BY created_at DESC, id DESC LIMIT 20;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Проверка</h2>
+<p>Первые две строки должны показать ID 2 и 700, затем ID 1 и 250 с табуляцией. Значение 999 означает провал проверки отката. Строки аккаунта 2 быть не должно.</p>
+<p>Точный скрипт вернул эти строки в MySQL Community 8.4.13 на InnoDB. План примера показал тип <code>ref</code> и ключ <code>skill_orders_account_created_idx</code>; на других распределениях данных выбор плана может измениться.</p>
+<h2>Диагностика</h2>
+<p>На маленькой таблице индекс может не использоваться. На копии приложения проверяйте просмотренные строки, выбор индекса, сортировки, ожидание блокировок и lag реплики. Реплика не заменяет бэкап и может читать устаревшее.</p>
+<h2>Источники</h2>
 <ul>
-<li>Медленный запрос: проверьте EXPLAIN и порядок составного индекса.</li>
-<li>Deadlock: короткие транзакции; консистентный порядок блокировок.</li>
-<li>Высокая нагрузка: buffer pool, пул соединений, read-реплики.</li>
+<li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-model.html" rel="noopener">InnoDB transaction model</a></li>
+<li><a href="https://dev.mysql.com/doc/refman/8.4/en/multiple-column-indexes.html" rel="noopener">Multiple-column indexes</a></li>
+<li><a href="https://dev.mysql.com/doc/refman/8.4/en/implicit-commit.html" rel="noopener">Implicit commits</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="mongodb.html">← mongodb</a><a class="page-nav-link" href="postgresql.html">postgresql →</a></div>
     </article>

@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">observability-sre-highload</h1>
         <p class="skill-page-desc">Implements full-stack Observability (VictoriaMetrics, Loki, Vector, OpenTelemetry, Beyla eBPF, Pyroscope), SRE SLI/SLO/Error Budgets, and Highload Stateful clusters (CloudNativePG, Kafka KRaft Strimzi, ClickHouse Keeper). Use for resilient high-throughput production systems.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>101</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>83</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,162 +74,124 @@
       <div class="page-nav"><a class="page-nav-link" href="observability-llm.html">← observability-llm</a><a class="page-nav-link" href="platform-engineering.html">platform-engineering →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>Observability, SRE &amp; Highload Stateful Infrastructure</h1>
-<blockquote>Unified metrics, logs, traces, and eBPF FlameGraphs paired with SLO burn-rate alerts and HA PostgreSQL, Kafka KRaft, and ClickHouse.</blockquote>
+        <h1>High-load SRE Observability</h1>
+<blockquote>Build trustworthy service symptoms before adding telemetry infrastructure.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code># Deploy OpenTelemetry + Pyroscope eBPF profiler, HA CloudNativePG, and Kafka KRaft
-kubectl apply -f labs/nextgen_2027_pack/otel-collector-and-pyroscope.yaml
-kubectl apply -f labs/baremetal_and_ha_db_pack/cloudnativepg-ha-cluster.yaml
-kubectl apply -f labs/baremetal_and_ha_db_pack/kafka-kraft-strimzi.yaml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Multi-window RED 5xx error percentage over 5 minutes
-sum(rate(http_requests_total{job=&quot;backend-api&quot;,status=~&quot;5..&quot;}[5m]))
-/
-sum(rate(http_requests_total{job=&quot;backend-api&quot;}[5m])) * 100</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save the complete Python block below as <code>demo.py</code> and run it. The fixture uses only synthetic data.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Building a unified observability stack correlating Prometheus/VictoriaMetrics, Loki/Vector JSON logs, Tempo traces, and Pyroscope eBPF profiles</li>
-<li>Instrumenting legacy or polyglot services without code changes using Grafana Beyla eBPF auto-instrumentation</li>
-<li>Defining SLIs, SLOs (99.9% / 99.95%), Error Budget burn-rate alerts, and Blameless Postmortems</li>
-<li>Operating HA PostgreSQL (CloudNativePG + PgBouncer + WAL-G), ZooKeeper-less Apache Kafka (KRaft on Strimzi), and ClickHouse clusters</li>
+<li>Use when request traffic or saturation varies and single-host averages hide user impact.</li>
+<li>Separate observations from rollout, failover and capacity changes.</li>
 </ul>
 <h2>Best Practices</h2>
 <ul>
-<li>Never put high-cardinality fields (user_id, email, request_id, IP) into Prometheus or Loki labels; keep them inside structured JSON log fields.</li>
-<li>Include trace_id and span_id in every JSON log line so engineers jump directly from a Loki log entry to a Tempo trace and Pyroscope FlameGraph.</li>
-<li>Alert on symptoms and SLO Error Budget burn rates rather than noisy single-node CPU spikes.</li>
-<li>Deploy CloudNativePG with at least 3 instances spread across availability zones, transaction-mode PgBouncer, and continuous WAL archiving to S3.</li>
-<li>Run Apache Kafka strictly in KRaft mode (no ZooKeeper) with dedicated controller and broker KafkaNodePools and S3 Tiered Storage.</li>
-<li>Use lightweight C++ ClickHouse Keeper instead of ZooKeeper for ReplicatedMergeTree coordination in ClickHouse clusters.</li>
+<li>Use request, error, latency and saturation signals, with bounded labels and explicit windows.</li>
+<li>Aggregate request/error counts before division. No traffic is not evidence of zero errors or success.</li>
+<li>Use sampling and retention that match the investigation; do not publish user IDs, paths with IDs or arbitrary query strings as labels.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code># Install VictoriaMetrics, Loki, OpenTelemetry Operator, and CloudNativePG Helm charts
-helm repo add cnpg https://cloudnative-pg.github.io/charts
-helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ and its standard library; no downloads, credentials, or network.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Compute monthly SLO downtime budget in minutes and allowed 5xx error count
-def calc_error_budget(slo_percent: float, monthly_requests: int) -&gt; dict:
-    error_fraction = (100.0 - slo_percent) / 100.0
-    downtime_minutes = round(30 * 24 * 60 * error_fraction, 2)
-    allowed_failures = int(monthly_requests * error_fraction)
-    return {&quot;slo&quot;: slo_percent, &quot;downtime_min&quot;: downtime_minutes, &quot;allowed_5xx&quot;: allowed_failures}
+<div class="codeblock"><pre class="code"><code>from math import isclose
 
-assert calc_error_budget(99.9, 100_000_000) == {&quot;slo&quot;: 99.9, &quot;downtime_min&quot;: 43.2, &quot;allowed_5xx&quot;: 100000}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># CloudNativePG 3-node HA PostgreSQL 16 cluster with S3 WAL backup and Prometheus monitoring
-apiVersion: postgresql.cnpg.io/v1
-kind: Cluster
-metadata:
-  name: pg-production-ha
-  namespace: databases
-spec:
-  instances: 3
-  imageName: ghcr.io/cloudnative-pg/postgresql:16.4
-  storage:
-    storageClass: local-nvme-topolvm
-    size: 200Gi
-  monitoring:
-    enablePodMonitor: true</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+def ratio(shards: list[tuple[int, int]]) -&gt; float | None:
+    for bad, total in shards:
+        if type(bad) is not int or type(total) is not int or not 0 &lt;= bad &lt;= total:
+            raise ValueError(&quot;invalid event counts&quot;)
+    all_events = sum(total for _, total in shards)
+    return sum(bad for bad, _ in shards) / all_events if all_events else None
+
+combined = ratio([(1, 1), (1, 999), (0, 0)])
+assert combined is not None and isclose(combined, 0.002)
+assert ratio([(0, 0)]) is None
+assert ratio([(0, 100)]) == 0.0
+try:
+    ratio([(3, 2)])
+except ValueError:
+    pass
+else:
+    raise AssertionError(&quot;errors cannot exceed total&quot;)
+print(&quot;weighted service signal: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Deploy OpenTelemetry Collector with batch and memory_limiter processors to receive OTLP traces and metrics.</li>
-<li>Run Grafana Beyla and Pyroscope eBPF DaemonSets for zero-code RED telemetry and continuous CPU/memory FlameGraphs.</li>
-<li>Ship container JSON logs via Vector into Grafana Loki, stripping high-cardinality attributes from index labels.</li>
-<li>Define Availability and Latency SLIs/SLOs and configure multi-window burn-rate alerts in Alertmanager.</li>
-<li>Deploy a 3-instance CloudNativePG cluster with synchronous quorum replication, PgBouncer Pooler, and S3 PITR backups.</li>
-<li>Deploy a Strimzi Kafka cluster with kraft: enabled and separate controller/broker KafkaNodePools.</li>
-<li>Validate failover RTO (&lt; 10 seconds for CloudNativePG primary promotion) using Chaos Mesh pod-kill experiments.</li>
+<li>Define one user-facing signal with an owner and expected traffic.</li>
+<li>Validate service and shard aggregation with unequal traffic and idle intervals.</li>
+<li>Graph volume beside error ratio and alert on missing telemetry separately.</li>
+<li>Correlate with release and trace data before attributing cause; capture what detection missed in the incident review.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Grafana correlates metrics, Loki JSON logs, Tempo traces, and Pyroscope profiles via shared trace_id</li>
-<li>Prometheus cardinality audit confirms zero unbounded labels (user_id, ip, request_id) in time-series indexes</li>
-<li>Deleting the CloudNativePG primary pod promotes a standby automatically in under 10 seconds with zero data loss</li>
-<li>Strimzi Kafka KRaft cluster operates with zero ZooKeeper pods and maintains healthy under-replicated partition count (0)</li>
-</ol>
+<ul>
+<li>The fixture uses already-windowed synthetic counts. It proves traffic-weighting and no-data handling, not PromQL or load performance.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Prometheus or Loki OOM due to cardinality explosion — drop dynamic labels (user_id, path with UUIDs) in Vector/RelabelConfig.</li>
-<li>PostgreSQL max_connections exhausted during traffic spike — route application traffic through the CloudNativePG PgBouncer Pooler in transaction mode.</li>
-<li>ALTER TABLE hangs all concurrent SELECTs on PostgreSQL — set lock_timeout = &#x27;2s&#x27; in migrations so DDL fails fast instead of queuing behind long queries.</li>
-<li>Kafka consumer lag growing steadily — verify partition count matches or exceeds consumer pod count in the consumer group.</li>
+<li>If a low-traffic zone dominates a chart, check whether a dashboard averaged percentages rather than combining counts.</li>
+</ul>
+<h2>Resources</h2>
+<ul>
+<li><a href="https://sre.google/sre-book/monitoring-distributed-systems/" rel="noopener">Google SRE: Monitoring distributed systems</a></li>
+<li><a href="https://prometheus.io/docs/prometheus/latest/querying/functions/#rate" rel="noopener">Prometheus: The rate function</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Observability, SRE &amp; Highload Stateful Infrastructure (Наблюдаемость, SRE и Highload БД)</h1>
-<blockquote>Четыре столпа телеметрии (метрики, логи, трейсы, eBPF-профилирование), контроль Error Budget и отказоустойчивые кластеры БД.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>SRE-наблюдаемость под нагрузкой</h1>
+<blockquote>Сначала сделайте надёжные сигналы о состоянии сервиса, затем наращивайте инфраструктуру.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code># Deploy OpenTelemetry + Pyroscope eBPF profiler, HA CloudNativePG, and Kafka KRaft
-kubectl apply -f labs/nextgen_2027_pack/otel-collector-and-pyroscope.yaml
-kubectl apply -f labs/baremetal_and_ha_db_pack/cloudnativepg-ha-cluster.yaml
-kubectl apply -f labs/baremetal_and_ha_db_pack/kafka-kraft-strimzi.yaml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Multi-window RED 5xx error percentage over 5 minutes
-sum(rate(http_requests_total{job=&quot;backend-api&quot;,status=~&quot;5..&quot;}[5m]))
-/
-sum(rate(http_requests_total{job=&quot;backend-api&quot;}[5m])) * 100</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Сохраните полный блок Python ниже как <code>demo.py</code> и запустите. Пример использует только синтетические данные.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Построение единого контура наблюдаемости со связкой метрик VictoriaMetrics, логов Vector/Loki, трейсов Tempo и профилей Pyroscope по trace_id</li>
-<li>Автоматический сбор RED-метрик и распределенных трейсов без правок кода через eBPF-агент Grafana Beyla</li>
-<li>Внедрение SRE-процессов: расчет SLI/SLO, контроль выгорания Error Budget и проведение Blameless Postmortems</li>
-<li>Эксплуатация отказоустойчивых кластеров PostgreSQL 16 (CloudNativePG), Apache Kafka в режиме KRaft (Strimzi) и аналитических витрин ClickHouse</li>
+<li>Используйте, если трафик или насыщение меняются, а средние по узлам скрывают влияние на пользователей.</li>
+<li>Отделяйте наблюдение от релизов, переключений и изменения ёмкости.</li>
 </ul>
-<h2>Лучшие практики</h2>
+<h2>Практики</h2>
 <ul>
-<li>Никогда не добавляйте высококардинальные поля (user_id, email, request_id, IP) в лейблы Prometheus или Loki — храните их в теле JSON-лога.</li>
-<li>Прокидывайте trace_id в каждую строку JSON-лога для мгновенного перехода из лога Loki в трейс Tempo и профиль CPU Pyroscope.</li>
-<li>Настраивайте пейджинг дежурного по скорости выгорания Error Budget (Burn Rate) и симптомам деградации, а не по разовым всплескам CPU.</li>
-<li>Разворачивайте CloudNativePG минимум на 3 реплики в разных зонах доступности с пулером PgBouncer (transaction mode) и архивацией WAL в S3.</li>
-<li>Запускайте новые кластеры Apache Kafka исключительно в режиме KRaft (без ZooKeeper) через оператор Strimzi с выгрузкой холодных сегментов в S3.</li>
-<li>Используйте легковесный ClickHouse Keeper на C++ вместо тяжелого JVM ZooKeeper для координации таблиц ReplicatedMergeTree.</li>
+<li>Используйте трафик, ошибки, задержку и насыщение с ограниченными метками и окнами.</li>
+<li>Сначала суммируйте запросы и ошибки, затем делите. Отсутствие трафика не доказывает отсутствие ошибок или успех.</li>
+<li>Выбирайте семплинг и хранение под задачу; не публикуйте ID пользователей, путей и произвольные запросы как метки.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code># Install VictoriaMetrics, Loki, OpenTelemetry Operator, and CloudNativePG Helm charts
-helm repo add cnpg https://cloudnative-pg.github.io/charts
-helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Compute monthly SLO downtime budget in minutes and allowed 5xx error count
-def calc_error_budget(slo_percent: float, monthly_requests: int) -&gt; dict:
-    error_fraction = (100.0 - slo_percent) / 100.0
-    downtime_minutes = round(30 * 24 * 60 * error_fraction, 2)
-    allowed_failures = int(monthly_requests * error_fraction)
-    return {&quot;slo&quot;: slo_percent, &quot;downtime_min&quot;: downtime_minutes, &quot;allowed_5xx&quot;: allowed_failures}
+<div class="codeblock"><pre class="code"><code>from math import isclose
 
-assert calc_error_budget(99.9, 100_000_000) == {&quot;slo&quot;: 99.9, &quot;downtime_min&quot;: 43.2, &quot;allowed_5xx&quot;: 100000}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># CloudNativePG 3-node HA PostgreSQL 16 cluster with S3 WAL backup and Prometheus monitoring
-apiVersion: postgresql.cnpg.io/v1
-kind: Cluster
-metadata:
-  name: pg-production-ha
-  namespace: databases
-spec:
-  instances: 3
-  imageName: ghcr.io/cloudnative-pg/postgresql:16.4
-  storage:
-    storageClass: local-nvme-topolvm
-    size: 200Gi
-  monitoring:
-    enablePodMonitor: true</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+def ratio(shards: list[tuple[int, int]]) -&gt; float | None:
+    for bad, total in shards:
+        if type(bad) is not int or type(total) is not int or not 0 &lt;= bad &lt;= total:
+            raise ValueError(&quot;invalid event counts&quot;)
+    all_events = sum(total for _, total in shards)
+    return sum(bad for bad, _ in shards) / all_events if all_events else None
+
+combined = ratio([(1, 1), (1, 999), (0, 0)])
+assert combined is not None and isclose(combined, 0.002)
+assert ratio([(0, 0)]) is None
+assert ratio([(0, 100)]) == 0.0
+try:
+    ratio([(3, 2)])
+except ValueError:
+    pass
+else:
+    raise AssertionError(&quot;errors cannot exceed total&quot;)
+print(&quot;weighted service signal: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Разверните OpenTelemetry Collector с процессорами memory_limiter и batch для приема OTLP-метрик и трейсов.</li>
-<li>Поднимите DaemonSet-агенты Grafana Beyla и Pyroscope для eBPF-трассировки без правок кода и построения FlameGraph-профилей.</li>
-<li>Настройте сбор JSON-логов через Vector в Grafana Loki с очисткой высококардинальных меток.</li>
-<li>Зафиксируйте целевые SLI/SLO и настройте многооконные алерты на выгорание Error Budget в Alertmanager.</li>
-<li>Разверните кластер PostgreSQL 16 из 3 узлов под управлением CloudNativePG с пулером PgBouncer и непрерывным бэкапом WAL в S3.</li>
-<li>Запустите кластер Apache Kafka в режиме KRaft через оператор Strimzi с разделением пулов controller и broker.</li>
-<li>Проверьте время автоматического переключения мастера (RTO &lt; 10 с) через эксперимент pod-kill в Chaos Mesh.</li>
+<li>Определите пользовательский сигнал, владельца и ожидаемый трафик.</li>
+<li>Проверьте агрегацию сервиса и шардов с разным трафиком и пустыми интервалами.</li>
+<li>Показывайте объём рядом с долей ошибок, отсутствие телеметрии сигнализируйте отдельно.</li>
+<li>Сверьте релизы и трассы до вывода о причине; запишите, чего не поймал мониторинг.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li>В Grafana работает сквозной переход от метрик и логов Loki к трейсам Tempo и профилям Pyroscope по общему trace_id</li>
-<li>Аудит кардинальности Prometheus подтверждает отсутствие безразмерных меток (user_id, ip, request_id) в индексах</li>
-<li>При удалении мастер-пода CloudNativePG реплика автоматически становится новым мастером быстрее чем за 10 секунд без потери данных</li>
-<li>Кластер Strimzi Kafka работает в режиме KRaft без подов ZooKeeper при нулевом количестве недореплицированных партиций</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<h2>Проверка</h2>
 <ul>
-<li>Падение Prometheus или Loki по OOM из-за взрыва кардинальности — удалите динамические поля (UUID в URL, user_id) из labels через relabel_configs.</li>
-<li>Исчерпание max_connections в PostgreSQL на пике нагрузки — переключите сервисы на подключение через пулер PgBouncer в режиме transaction.</li>
-<li>Миграция ALTER TABLE заблокировала все чтение таблицы — всегда задавайте SET lock_timeout = &#x27;2s&#x27; перед выполнением DDL-миграций.</li>
-<li>Постоянный рост Consumer Lag в Kafka — убедитесь, что число партиций топика не меньше числа подов-консьюмеров в группе.</li>
+<li>Пример берёт синтетические счётчики по готовым окнам и проверяет взвешивание по трафику и отсутствие данных, а не PromQL или производительность.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Если малонагруженная зона определяет график, проверьте, не усреднены ли проценты вместо объединения счётчиков.</li>
+</ul>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://sre.google/sre-book/monitoring-distributed-systems/" rel="noopener">Google SRE: Monitoring distributed systems</a></li>
+<li><a href="https://prometheus.io/docs/prometheus/latest/querying/functions/#rate" rel="noopener">Prometheus: The rate function</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="observability-llm.html">← observability-llm</a><a class="page-nav-link" href="platform-engineering.html">platform-engineering →</a></div>
     </article>

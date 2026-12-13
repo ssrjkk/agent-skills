@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>claude-code-commands — Agent Skills Library</title>
-  <meta name="description" content="Use Claude Code effectively: slash commands, context management, hooks, MCP, permissions, and workflows. Use for agentic coding with Claude Code.">
+  <meta name="description" content="Use verified Claude Code shell flags, session commands, and an explicitly invoked read-only skill.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/claude-code-commands.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="claude-code-commands — Agent Skills Library">
-  <meta property="og:description" content="Use Claude Code effectively: slash commands, context management, hooks, MCP, permissions, and workflows. Use for agentic coding with Claude Code.">
+  <meta property="og:description" content="Use verified Claude Code shell flags, session commands, and an explicitly invoked read-only skill.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/claude-code-commands.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="claude-code-commands — Agent Skills Library">
-  <meta name="twitter:description" content="Use Claude Code effectively: slash commands, context management, hooks, MCP, permissions, and workflows. Use for agentic coding with Claude Code.">
+  <meta name="twitter:description" content="Use verified Claude Code shell flags, session commands, and an explicitly invoked read-only skill.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">claude-code</span><span class="tag">claude</span><span class="tag">commands</span><span class="tag">agent</span><span class="tag">cli</span><span class="tag">workflow</span><span class="tag">skills</span>
         </div>
         <h1 class="skill-page-title">claude-code-commands</h1>
-        <p class="skill-page-desc">Use Claude Code effectively: slash commands, context management, hooks, MCP, permissions, and workflows. Use for agentic coding with Claude Code.</p>
+        <p class="skill-page-desc">Use verified Claude Code shell flags, session commands, and an explicitly invoked read-only skill.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>3</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>115</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>75</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,196 +75,102 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Claude Code Commands</h1>
-<blockquote>Getting the most out of Claude Code with commands, hooks, and skills.</blockquote>
+<blockquote>Separate a local CLI smoke check from model-backed work.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code># Install and start
-npm install -g @anthropic-ai/claude-code
-cd your-project
-claude
-# then in the REPL: /help, /clear, /add &lt;file&gt;, /model sonnet</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use an existing supported installation or install the pinned CLI in a disposable directory. These two checks do not need login.</p>
+<div class="codeblock"><pre class="code"><code>mkdir claude-cli-lab
+cd claude-cli-lab
+npm install --save-exact @anthropic-ai/claude-code@2.1.346
+./node_modules/.bin/claude --version
+./node_modules/.bin/claude --help</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Everyday agentic coding in the terminal</li>
-<li>Multi-file refactors and feature work</li>
-<li>Reviewing code and running tests with the agent</li>
-<li>Extending the agent with skills and MCP</li>
+<li>When learning the interactive session and what belongs in the shell.</li>
+<li>When adding a small project-specific instruction that a person invokes explicitly.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Slash Commands</h3>
 <ul>
-<li>Use <code>/init</code> to create an AGENTS.md at project start</li>
-<li>Use <code>/add</code> and <code>/drop</code> to manage context files</li>
-<li>Use <code>/compact</code> to summarize long conversations</li>
-<li>Use <code>/status</code> to review pending edits and costs</li>
-</ul>
-<h3>Context Management</h3>
-<ul>
-<li>Keep an <code>AGENTS.md</code> with project conventions</li>
-<li>Load only relevant files; drop noise</li>
-<li>Use <code>@path/to/file</code> to reference specific files</li>
-<li><code>/clear</code> between unrelated tasks</li>
-</ul>
-<h3>Hooks &amp; Permissions</h3>
-<ul>
-<li>Add hooks for formatting and linting before/after edits</li>
-<li>Use permission rules to avoid prompts for routine actions</li>
-<li>Review approvals for destructive commands</li>
-<li>Configure settings per project or user</li>
-</ul>
-<h3>Skills &amp; MCP</h3>
-<ul>
-<li>Install skills into <code>.claude/skills/</code></li>
-<li>Connect MCP servers for external tools</li>
-<li>Keep skill files short and focused</li>
-<li>Test skills with a representative task</li>
+<li><code>/init</code> creates a starter <code>CLAUDE.md</code>, not <code>AGENTS.md</code>. Review it as code. Reference a real file with <code>@relative/path</code>; use <code>/context</code> for usage, <code>/compact</code> for summarization, and <code>/clear</code> for a separate thread of work.</li>
+<li>Use <code>/diff</code> or Git to see edits, not <code>/status</code> as an edit audit. Check what your version offers via <code>/help</code>.</li>
+<li>Treat hooks as executable commands, and MCP as additional access: inspect configuration before enabling and keep permissions narrow.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>npm install -g @anthropic-ai/claude-code
-claude --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>CLI 2.1.346 is the lab baseline. Interactive and print-mode model requests require the user&#x27;s own supported account or provider configuration.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Project setup
-claude
-&gt; /init            # create AGENTS.md
-&gt; /model sonnet    # pick the model
-&gt; /permissions     # configure permission rules</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Working with files
-&gt; /add src/core.py tests/test_core.py
-&gt; /status
-&gt; /compact
-&gt; /clear</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># One-shot non-interactive
-claude -p &quot;Run the tests and fix failures&quot;
-claude -p &quot;Explain the architecture of this repo&quot; --output-format json</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Hooks example (pre-edit formatting)
-# .claude/settings.json
-{
-  &quot;hooks&quot;: {
-    &quot;PostToolUse&quot;: [
-      { &quot;matcher&quot;: &quot;Edit|Write&quot;, &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;ruff format .&quot; }] }
-    ]
-  }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>For an authorized session, save this file in an existing project&#x27;s <code>.claude/skills/docs-check/SKILL.md</code>. This template is no-write by instruction, not a sandbox. Use plan mode and enforce permissions separately.</p>
+<p><code>.claude/skills/docs-check/SKILL.md</code></p>
+<div class="codeblock"><pre class="code"><code>---
+name: docs-check
+description: Review one documentation file for inaccurate setup instructions.
+disable-model-invocation: true
+---
+
+Read the documentation file specified by $ARGUMENTS and cite any mismatch as
+file:line, expected result, and evidence. Return &quot;No verified mismatch&quot; when
+evidence is insufficient. Do not edit files or run the documented commands.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Install Claude Code and start a session in your project.</li>
-<li>Run <code>/init</code> to establish project context and conventions.</li>
-<li>Load relevant files with <code>/add</code>; drop noise.</li>
-<li>Work iteratively; review with <code>/status</code>.</li>
-<li>Compact long sessions; clear between tasks.</li>
-<li>Add hooks for linting and formatting.</li>
-<li>Install skills and MCP servers for your stack.</li>
-<li>Configure permissions to keep the flow fast and safe.</li>
+<li>Run the offline flag check.</li>
+<li>In a project where you already have authorized access, start a session and open <code>/help</code>.</li>
+<li>Run <code>/docs-check</code> against one real file, check the cited lines and verify the working tree did not change.</li>
 </ol>
+<div class="codeblock"><pre class="code"><code>/help
+/docs-check README.md
+/diff</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Validation</h2>
-<ol>
-<li>AGENTS.md captures project conventions</li>
-<li>Context is focused (no stale files loaded)</li>
-<li>Hooks run and keep code formatted</li>
-<li>Destructive actions require approval</li>
-<li>Skills/MCP work on a representative task</li>
-</ol>
+<p>Expect the installed version and usage line. Session commands come from the official reference; the local smoke check does not authenticate or execute the skill with a model.</p>
 <h2>Troubleshooting</h2>
-<ul>
-<li>Wrong context: <code>/add</code> the right files, <code>/clear</code> stale state.</li>
-<li>Too many prompts: tighten permission rules.</li>
-<li>Slow agent: reduce context size and file count.</li>
-</ul>
+<p>If a command isn&#x27;t found, distinguish shell syntax from session commands. Check the current CLI version and <code>/help</code> before copying examples for other agents.</p>
+<p><a href="https://code.claude.com/docs/en/cli-reference" rel="noopener">CLI reference</a> · <a href="https://code.claude.com/docs/en/commands" rel="noopener">Commands</a> · <a href="https://code.claude.com/docs/en/skills" rel="noopener">Skills</a> · <a href="https://code.claude.com/docs/en/permissions" rel="noopener">Permissions</a></p>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Claude Code Commands (Команды Клод-Код)</h1>
-<blockquote>Максимальная польза от Claude Code: команды, хуки и скиллы.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Claude Code Commands</h1>
+<blockquote>Отделите локальную проверку CLI от работы с моделью.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code># Установка и запуск
-npm install -g @anthropic-ai/claude-code
-cd your-project
-claude
-# в REPL: /help, /clear, /add &lt;file&gt;, /model sonnet</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Возьмите установленный CLI или поставьте фиксированную версию в отдельный каталог. Для двух проверок вход не нужен.</p>
+<div class="codeblock"><pre class="code"><code>mkdir claude-cli-lab
+cd claude-cli-lab
+npm install --save-exact @anthropic-ai/claude-code@2.1.346
+./node_modules/.bin/claude --version
+./node_modules/.bin/claude --help</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Повседневное agentic-кодирование в терминале</li>
-<li>Мультифайловые рефакторинги и фичи</li>
-<li>Ревью кода и прогон тестов с агентом</li>
-<li>Расширение агента скиллами и MCP</li>
+<li>Когда нужно различить команды терминала и действия внутри сессии.</li>
+<li>Когда в проект нужен небольшой скилл, который человек вызывает явно.</li>
 </ul>
 <h2>Лучшие практики</h2>
-<h3>Slash-команды</h3>
 <ul>
-<li><code>/init</code> — создание AGENTS.md в начале проекта</li>
-<li><code>/add</code> и <code>/drop</code> — управление контекстными файлами</li>
-<li><code>/compact</code> — сжатие длинных диалогов</li>
-<li><code>/status</code> — обзор правок и стоимости</li>
-</ul>
-<h3>Управление контекстом</h3>
-<ul>
-<li>Держите <code>AGENTS.md</code> с конвенциями проекта</li>
-<li>Загружайте только нужные файлы; выкидывайте шум</li>
-<li>Ссылайтесь на файлы через <code>@path/to/file</code></li>
-<li><code>/clear</code> между несвязанными задачами</li>
-</ul>
-<h3>Хуки и права</h3>
-<ul>
-<li>Добавляйте хуки на форматирование и линтинг до/после правок</li>
-<li>Правила permissions — меньше промптов для рутины</li>
-<li>Ревью апрувов для разрушительных команд</li>
-<li>Настройки на проект или пользователя</li>
-</ul>
-<h3>Скиллы и MCP</h3>
-<ul>
-<li>Ставьте скиллы в <code>.claude/skills/</code></li>
-<li>Подключайте MCP-серверы для внешних инструментов</li>
-<li>Держите скиллы короткими и сфокусированными</li>
-<li>Тестируйте скилл на репрезентативной задаче</li>
+<li><code>/init</code> создаёт <code>CLAUDE.md</code>, а не <code>AGENTS.md</code>. Проверьте содержимое. Ссылайтесь на реальные файлы через <code>@relative/path</code>, смотрите использование контекста в <code>/context</code>, сокращайте историю через <code>/compact</code>; для другой задачи используйте <code>/clear</code>.</li>
+<li>Изменения смотрите через <code>/diff</code> или Git, не через <code>/status</code>. Доступные команды подскажет <code>/help</code>.</li>
+<li>Хуки запускают команды, MCP даёт дополнительный доступ. Перед включением прочитайте конфигурацию и ограничьте разрешения.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>npm install -g @anthropic-ai/claude-code
-claude --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Версия для упражнения — CLI 2.1.346. Интерактивные и print-запросы к модели требуют собственную поддерживаемую учётную запись или настройку провайдера.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Настройка проекта
-claude
-&gt; /init            # создание AGENTS.md
-&gt; /model sonnet    # выбор модели
-&gt; /permissions     # настройка правил</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Работа с файлами
-&gt; /add src/core.py tests/test_core.py
-&gt; /status
-&gt; /compact
-&gt; /clear</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Одноразовый неинтерактивный режим
-claude -p &quot;Run the tests and fix failures&quot;
-claude -p &quot;Explain the architecture of this repo&quot; --output-format json</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Пример хука (форматирование до правки)
-# .claude/settings.json
-{
-  &quot;hooks&quot;: {
-    &quot;PostToolUse&quot;: [
-      { &quot;matcher&quot;: &quot;Edit|Write&quot;, &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;ruff format .&quot; }] }
-    ]
-  }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+<p>В проекте с разрешённой сессией сохраните <code>.claude/skills/docs-check/SKILL.md</code>. Запрет записи в шаблоне — инструкция, а не песочница. Используйте plan mode и настраивайте права отдельно.</p>
+<p><code>.claude/skills/docs-check/SKILL.md</code></p>
+<div class="codeblock"><pre class="code"><code>---
+name: docs-check
+description: Review one documentation file for inaccurate setup instructions.
+disable-model-invocation: true
+---
+
+Read the documentation file specified by $ARGUMENTS and cite any mismatch as
+file:line, expected result, and evidence. Return &quot;No verified mismatch&quot; when
+evidence is insufficient. Do not edit files or run the documented commands.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
 <ol>
-<li>Установите Claude Code и запустите сессию в проекте.</li>
-<li>Выполните <code>/init</code> для контекста и конвенций.</li>
-<li>Загрузите нужные файлы через <code>/add</code>; уберите шум.</li>
-<li>Работайте итеративно; смотрите <code>/status</code>.</li>
-<li>Компактизируйте длинные сессии; чистите между задачами.</li>
-<li>Добавьте хуки на линтинг и форматирование.</li>
-<li>Установите скиллы и MCP-серверы под ваш стек.</li>
-<li>Настройте permissions для скорости и безопасности.</li>
+<li>Проверьте CLI без входа.</li>
+<li>В проекте, где у вас уже есть разрешённый доступ, начните сессию и откройте <code>/help</code>.</li>
+<li>Запустите <code>/docs-check</code> для одного реального файла, сверьте строки и проверьте, что рабочее дерево не изменилось.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li>AGENTS.md фиксирует конвенции проекта</li>
-<li>Контекст сфокусирован (нет устаревших файлов)</li>
-<li>Хуки работают и держат код отформатированным</li>
-<li>Разрушительные действия требуют апрува</li>
-<li>Скиллы/MCP работают на репрезентативной задаче</li>
-</ol>
-<h2>Устранение неполадок</h2>
-<ul>
-<li>Неверный контекст: <code>/add</code> нужные файлы, <code>/clear</code> устаревшее.</li>
-<li>Слишком много промптов: ужесточите правила permissions.</li>
-<li>Медленный агент: уменьшите размер контекста и число файлов.</li>
-</ul></div>
+<div class="codeblock"><pre class="code"><code>/help
+/docs-check README.md
+/diff</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Проверка</h2>
+<p>Ожидайте номер установленной версии и строку Usage. Команды сессии сверены с документацией; локальная проверка не входит в аккаунт и не выполняет скилл с моделью.</p>
+<h2>Решение проблем</h2>
+<p>Если команда не находится, проверьте, где вы её вводите: в shell или в сессии. Сверьте версию и <code>/help</code>, прежде чем копировать пример другого агента.</p>
+<p><a href="https://code.claude.com/docs/en/cli-reference" rel="noopener">CLI reference</a> · <a href="https://code.claude.com/docs/en/commands" rel="noopener">Commands</a> · <a href="https://code.claude.com/docs/en/skills" rel="noopener">Skills</a> · <a href="https://code.claude.com/docs/en/permissions" rel="noopener">Permissions</a></p></div>
       <div class="page-nav"><a class="page-nav-link" href="ai-testing.html">← ai-testing</a><a class="page-nav-link" href="clean-architecture.html">clean-architecture →</a></div>
     </article>
   </div>

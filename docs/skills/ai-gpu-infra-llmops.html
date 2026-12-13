@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">ai-gpu-infra-llmops</h1>
         <p class="skill-page-desc">Deploys and scales production AI/LLM and GPU infrastructure in Kubernetes using NVIDIA GPU Operator, DRA/MIG, vLLM tensor parallelism, KEDA scale-to-zero, Karpenter GPU nodes, Envoy AI Gateway, and LiteLLM. Use for self-hosted LLM serving and token cost governance.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>99</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>3</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>10</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>104</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,158 +74,156 @@
       <div class="page-nav"><span></span><a class="page-nav-link" href="ansible.html">ansible →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>AI/GPU Infrastructure &amp; LLMOps in Kubernetes</h1>
-<blockquote>High-throughput vLLM GPU serving, MIG/DRA hardware partitioning, KEDA scale-to-zero, and LiteLLM/Envoy AI Gateway routing.</blockquote>
+        <h1>GPU Infrastructure for LLMOps</h1>
+<blockquote>Schedule inference capacity and measure actual service behavior before optimizing it.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code># Deploy vLLM multi-GPU inference server and LiteLLM AI Gateway in Kubernetes
-kubectl apply -f labs/nextgen_2027_pack/k8s-gpu-vllm-inference.yaml
-kubectl apply -f labs/nextgen_2027_pack/envoy-ai-gateway-litellm.yaml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Shared memory /dev/shm volume required for multi-GPU PyTorch NCCL tensor parallelism
-volumes:
-  - name: dshm
-    emptyDir:
-      medium: Memory
-      sizeLimit: 16Gi</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save the complete Python block below as <code>demo.py</code> and run it. The fixture uses only synthetic data.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Running open-weights LLMs (Qwen, Llama, DeepSeek, Mistral) on NVIDIA GPUs in Kubernetes with vLLM continuous batching and PagedAttention</li>
-<li>Partitioning A100/H100 GPUs via Multi-Instance GPU (MIG), Dynamic Resource Allocation (DRA), or Time-Slicing</li>
-<li>Scaling idle GPU inference pods down to zero with KEDA and provisioning spot/on-demand GPU nodes with Karpenter</li>
-<li>Routing, rate-limiting by tokens, semantic caching, and setting per-team budgets across local vLLM and cloud APIs via LiteLLM or Envoy AI Gateway</li>
+<li>Use for GPU-serving workloads whose memory, topology or availability differ from CPU applications.</li>
+<li>Skip a GPU platform when a managed API or CPU inference meets privacy, latency and budget needs.</li>
 </ul>
 <h2>Best Practices</h2>
 <ul>
-<li>Always mount an in-memory emptyDir (medium: Memory, sizeLimit: 16Gi) at /dev/shm when tensor-parallel-size &gt;= 2 so NCCL never crashes on Linux&#x27;s default 64MB shm.</li>
-<li>Store HuggingFace model weights on a persistent PVC or pre-baked node snapshot so pod restarts do not re-download 60GB+ weights over the network.</li>
-<li>Enable --enable-prefix-caching and tune --gpu-memory-utilization 0.92 in vLLM to maximize KV-cache throughput for system prompts.</li>
-<li>Use hardware MIG profiles in production for strict VRAM/compute isolation and Time-Slicing only in non-critical dev/staging clusters.</li>
-<li>Place LiteLLM or Envoy AI Gateway in front of all model endpoints to enforce token-per-minute limits, budget caps, and automatic cloud failover.</li>
-<li>Enable Redis semantic caching on the AI Gateway to serve repeated or near-identical prompts in &lt;15ms at zero GPU compute cost.</li>
+<li>Kubernetes extended GPU resources come from a device plugin; a GPU limit can imply the request, or request and limit may both be set to the same quantity.</li>
+<li>A memory-backed /dev/shm is not VRAM and its size is workload-specific. A pod memory limit still matters.</li>
+<li>Do not copy GPU-memory-utilization, prefix caching or semantic-cache latency promises. Benchmark with representative input/output lengths, concurrency and isolation requirements.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code># Install NVIDIA GPU Operator via Helm in Kubernetes
-helm repo add nvidia https://helm.ngc.nvidia.com/nvidia &amp;&amp; helm repo update
-helm install gpu-operator nvidia/gpu-operator -n gpu-operator --create-namespace</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ and its standard library; no downloads, credentials, or network.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Estimate vLLM VRAM requirement (GB) for FP16/BF16 vs AWQ/GPTQ 4-bit quantization with KV cache overhead
-def estimate_vram_gb(params_b: float, bits: int = 16, kv_overhead: float = 1.25) -&gt; float:
-    bytes_per_param = bits / 8.0
-    return round(params_b * bytes_per_param * kv_overhead, 2)
+<div class="codeblock"><pre class="code"><code>GPU = &quot;nvidia.com/gpu&quot;
 
-assert estimate_vram_gb(32, bits=16) == 80.0
-assert estimate_vram_gb(32, bits=4) == 20.0</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># LiteLLM Gateway configuration with local vLLM primary, Claude fallback, and Redis semantic cache
-model_list:
-  - model_name: coding-assistant
-    litellm_params:
-      model: openai/Qwen/Qwen2.5-Coder-32B-Instruct
-      api_base: http://vllm-inference-svc.ai-inference.svc:8000/v1
-      api_key: internal-k8s-key
-litellm_settings:
-  fallbacks: [{&quot;coding-assistant&quot;: [&quot;claude-sonnet-fallback&quot;]}]
-  cache: true
-  cache_params:
-    type: redis-semantic</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+def gpu_count(resources: dict[str, dict[str, int]]) -&gt; int:
+    limits = resources.get(&quot;limits&quot;, {})
+    requests = resources.get(&quot;requests&quot;, {})
+    if GPU not in limits:
+        if GPU in requests:
+            raise ValueError(&quot;GPU request requires a matching limit&quot;)
+        return 0
+    limit = limits[GPU]
+    if type(limit) is not int or limit &lt; 1:
+        raise ValueError(&quot;demo expects a positive integer count&quot;)
+    if GPU in requests and (type(requests[GPU]) is not int or requests[GPU] != limit):
+        raise ValueError(&quot;GPU request must match limit&quot;)
+    return limit
+
+def candidates(count: int, free_by_node: dict[str, int]) -&gt; list[str]:
+    return [name for name, free in sorted(free_by_node.items()) if free &gt;= count]
+
+want = gpu_count({&quot;limits&quot;: {GPU: 2}})
+assert candidates(want, {&quot;node-a&quot;: 1, &quot;node-b&quot;: 1}) == []
+assert candidates(want, {&quot;node-a&quot;: 1, &quot;node-b&quot;: 2}) == [&quot;node-b&quot;]
+for bad in ({&quot;requests&quot;: {GPU: 1}}, {&quot;requests&quot;: {GPU: 1}, &quot;limits&quot;: {GPU: 2}}):
+    try:
+        gpu_count(bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(&quot;invalid GPU request/limit admitted&quot;)
+print(&quot;GPU scheduling precheck: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Deploy NVIDIA GPU Operator in Kubernetes and verify nvidia.com/gpu allocatable resources on GPU worker nodes.</li>
-<li>Configure Karpenter NodePool with node.kubernetes.io/instance-type GPU families and consolidation policies.</li>
-<li>Create a PersistentVolumeClaim for /root/.cache/huggingface and an in-memory emptyDir volume for /dev/shm.</li>
-<li>Deploy vLLM with --tensor-parallel-size, --max-model-len, --enable-prefix-caching, and readiness probes on /health.</li>
-<li>Configure a KEDA ScaledObject watching vllm:num_requests_waiting in Prometheus to scale GPU replicas between 0/1 and N.</li>
-<li>Deploy LiteLLM / Envoy AI Gateway with virtual keys, per-team max_budget limits, and Redis semantic caching.</li>
-<li>Monitor time-to-first-token (TTFT), inter-token latency (ITL), KV-cache usage, and GPU DCGM temperature/power metrics in Grafana.</li>
+<li>Check the node&#x27;s allocatable extended resource and actual topology.</li>
+<li>Declare the resource for the workload and verify image, driver and model versions together.</li>
+<li>Start with one pinned model/engine and a small load test including a cold start.</li>
+<li>Record time to first token, output tokens per second and p95 latency under load; keep cost and utilization per workload.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>kubectl get nodes -o json confirms allocatable nvidia.com/gpu capacity on GPU nodes</li>
-<li>vLLM /v1/chat/completions responds with streaming tokens and prefix-cache hit rate &gt; 0%</li>
-<li>LiteLLM gateway enforces token rate limits and seamlessly fails over when primary vLLM pod is cordoned</li>
-<li>Prometheus scrapes both vLLM queue metrics and NVIDIA DCGM GPU utilization metrics</li>
-</ol>
+<ul>
+<li>The preview calculates per-Pod admission against a single node&#x27;s free GPU counts and models the simple request/limit relation.</li>
+<li>It does not simulate Kubernetes, actual device allocation, fabric bandwidth, MIG scheduling, VRAM or throughput.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>PyTorch NCCL error: unhandled system error / shm exhausted — mount emptyDir with medium: Memory and sizeLimit: 16Gi at /dev/shm.</li>
-<li>vLLM pod killed by livenessProbe during weight loading — add a startupProbe allowing up to 10 minutes (failureThreshold: 60, periodSeconds: 10).</li>
-<li>CUDA OutOfMemoryError on startup — lower --max-model-len or use AWQ/FP8 quantized weights to leave headroom for the KV cache.</li>
-<li>GPU pod stuck in Pending — ensure spec.tolerations includes key: nvidia.com/gpu, operator: Exists, effect: NoSchedule.</li>
+<li>For a Pending pod, start with its scheduler events and allocatable quantities; two GPUs on different nodes cannot satisfy a single pod requesting two GPUs.</li>
+</ul>
+<h2>Native Pod container fragment</h2>
+<p>Merge the fragment into a container specification only after deciding the engine&#x27;s runtime configuration and observing allocatable resources. It does not deploy anything.</p>
+<div class="codeblock"><pre class="code"><code>resources:
+  limits:
+    nvidia.com/gpu: 2</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Resources</h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/" rel="noopener">Kubernetes: Schedule GPUs</a></li>
+<li><a href="https://kubernetes.io/docs/concepts/storage/volumes/#emptydir" rel="noopener">Kubernetes: Volumes and emptyDir</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>AI/GPU Infrastructure &amp; LLMOps in Kubernetes (Сервинг LLM и GPU в K8s)</h1>
-<blockquote>Высокопроизводительный сервинг LLM через vLLM на GPU в Kubernetes, разделение карт MIG/DRA, автоскейлинг KEDA и шлюз LiteLLM.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>GPU-инфраструктура для LLMOps</h1>
+<blockquote>Планируйте GPU-ёмкость и измеряйте поведение сервиса до оптимизации.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code># Deploy vLLM multi-GPU inference server and LiteLLM AI Gateway in Kubernetes
-kubectl apply -f labs/nextgen_2027_pack/k8s-gpu-vllm-inference.yaml
-kubectl apply -f labs/nextgen_2027_pack/envoy-ai-gateway-litellm.yaml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Shared memory /dev/shm volume required for multi-GPU PyTorch NCCL tensor parallelism
-volumes:
-  - name: dshm
-    emptyDir:
-      medium: Memory
-      sizeLimit: 16Gi</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Сохраните полный блок Python ниже как <code>demo.py</code> и запустите. Пример использует только синтетические данные.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Запуск локальных LLM (Qwen, Llama, DeepSeek, Mistral) на картах NVIDIA в Kubernetes через движок vLLM (PagedAttention, Continuous Batching)</li>
-<li>Аппаратная нарезка дорогих GPU A100/H100 через профили MIG, драйверы DRA или разделение времени Time-Slicing</li>
-<li>Масштабирование простаивающих GPU-подов в ноль через KEDA и быстрый заказ GPU-нод через Karpenter</li>
-<li>Единый шлюз LiteLLM / Envoy AI Gateway для учета токенов, бюджетов по командам, семантического кэша в Redis и фоллбэка в облачные API</li>
+<li>Используйте для сервинга, где память, топология и доступность GPU отличаются от CPU.</li>
+<li>Не стройте GPU-платформу, если API или CPU-инференс удовлетворяют требованиям приватности, задержки и бюджета.</li>
 </ul>
-<h2>Лучшие практики</h2>
+<h2>Практики</h2>
 <ul>
-<li>Обязательно монтируйте emptyDir в RAM (medium: Memory, sizeLimit: 16Gi) в /dev/shm при tensor-parallel-size &gt;= 2, иначе PyTorch NCCL упадет из-за лимита в 64 МБ.</li>
-<li>Кэшируйте веса моделей HuggingFace на постоянном томе PVC или локальном NVMe, чтобы при рестарте пода не качать по 60+ ГБ из сети.</li>
-<li>Включайте --enable-prefix-caching и --gpu-memory-utilization 0.92 в vLLM для переиспользования KV-кэша системных промптов.</li>
-<li>Применяйте аппаратный MIG в продакшене для жесткой изоляции видеопамяти, а Time-Slicing — только для тестовых и dev-стендов.</li>
-<li>Ставьте шлюз LiteLLM / Envoy AI Gateway перед всеми LLM для лимитирования токенов в минуту, контроля бюджетов и автопереключения при сбоях.</li>
-<li>Включайте семантический кэш в Redis/Valkey на уровне AI-шлюза, чтобы отдавать типовые ответы за 15 мс без нагрузки на GPU.</li>
+<li>Расширенные GPU-ресурсы предоставляет device plugin; GPU limit может определять request, либо оба значения должны совпадать.</li>
+<li>/dev/shm в оперативной памяти не является VRAM. Его размер зависит от задачи; лимит памяти Pod всё ещё важен.</li>
+<li>Не переносите настройки GPU-памяти, prefix cache и обещания задержки semantic cache как готовый рецепт; измеряйте на реальных длинах, конкуренции и требованиях изоляции.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code># Install NVIDIA GPU Operator via Helm in Kubernetes
-helm repo add nvidia https://helm.ngc.nvidia.com/nvidia &amp;&amp; helm repo update
-helm install gpu-operator nvidia/gpu-operator -n gpu-operator --create-namespace</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Estimate vLLM VRAM requirement (GB) for FP16/BF16 vs AWQ/GPTQ 4-bit quantization with KV cache overhead
-def estimate_vram_gb(params_b: float, bits: int = 16, kv_overhead: float = 1.25) -&gt; float:
-    bytes_per_param = bits / 8.0
-    return round(params_b * bytes_per_param * kv_overhead, 2)
+<div class="codeblock"><pre class="code"><code>GPU = &quot;nvidia.com/gpu&quot;
 
-assert estimate_vram_gb(32, bits=16) == 80.0
-assert estimate_vram_gb(32, bits=4) == 20.0</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># LiteLLM Gateway configuration with local vLLM primary, Claude fallback, and Redis semantic cache
-model_list:
-  - model_name: coding-assistant
-    litellm_params:
-      model: openai/Qwen/Qwen2.5-Coder-32B-Instruct
-      api_base: http://vllm-inference-svc.ai-inference.svc:8000/v1
-      api_key: internal-k8s-key
-litellm_settings:
-  fallbacks: [{&quot;coding-assistant&quot;: [&quot;claude-sonnet-fallback&quot;]}]
-  cache: true
-  cache_params:
-    type: redis-semantic</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+def gpu_count(resources: dict[str, dict[str, int]]) -&gt; int:
+    limits = resources.get(&quot;limits&quot;, {})
+    requests = resources.get(&quot;requests&quot;, {})
+    if GPU not in limits:
+        if GPU in requests:
+            raise ValueError(&quot;GPU request requires a matching limit&quot;)
+        return 0
+    limit = limits[GPU]
+    if type(limit) is not int or limit &lt; 1:
+        raise ValueError(&quot;demo expects a positive integer count&quot;)
+    if GPU in requests and (type(requests[GPU]) is not int or requests[GPU] != limit):
+        raise ValueError(&quot;GPU request must match limit&quot;)
+    return limit
+
+def candidates(count: int, free_by_node: dict[str, int]) -&gt; list[str]:
+    return [name for name, free in sorted(free_by_node.items()) if free &gt;= count]
+
+want = gpu_count({&quot;limits&quot;: {GPU: 2}})
+assert candidates(want, {&quot;node-a&quot;: 1, &quot;node-b&quot;: 1}) == []
+assert candidates(want, {&quot;node-a&quot;: 1, &quot;node-b&quot;: 2}) == [&quot;node-b&quot;]
+for bad in ({&quot;requests&quot;: {GPU: 1}}, {&quot;requests&quot;: {GPU: 1}, &quot;limits&quot;: {GPU: 2}}):
+    try:
+        gpu_count(bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(&quot;invalid GPU request/limit admitted&quot;)
+print(&quot;GPU scheduling precheck: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Установите NVIDIA GPU Operator в кластер и проверьте появление ресурсов nvidia.com/gpu в описании GPU-узлов.</li>
-<li>Опишите Karpenter NodePool с фильтрацией по GPU-инстансам, толерациями nvidia.com/gpu и политикой консолидации.</li>
-<li>Создайте том PVC для кэша весов /root/.cache/huggingface и том emptyDir в памяти (Memory) для /dev/shm.</li>
-<li>Разверните Deployment с vLLM, указав --tensor-parallel-size, --max-model-len, --enable-prefix-caching и пробу готовности /health.</li>
-<li>Настройте KEDA ScaledObject по метрике очереди запросов vllm:num_requests_waiting для автоскейлинга реплик.</li>
-<li>Поднимите шлюз LiteLLM / Envoy AI Gateway с виртуальными ключами команд, лимитами бюджетов и семантическим кэшем в Redis.</li>
-<li>Выведите на дашборд Grafana метрики TTFT (время первого токена), заполнение KV-cache и телеметрию карт DCGM Exporter.</li>
+<li>Проверьте доступный расширенный ресурс узла и физическую топологию.</li>
+<li>Задайте ресурс для нагрузки, сверив версии образа, драйвера и модели.</li>
+<li>Начните с одной зафиксированной модели и движка; включите холодный старт в небольшой нагрузочный тест.</li>
+<li>Запишите время до первого токена, скорость выдачи и p95 под нагрузкой, отдельно стоимость и загрузку.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li>Узлы кластера отображают доступные ресурсы nvidia.com/gpu в выводе kubectl describe node</li>
-<li>Эндпоинт vLLM /v1/chat/completions отдает поток токенов и фиксирует попадания в prefix-cache</li>
-<li>Шлюз LiteLLM контролирует квоты токенов и прозрачно переключает запросы на резервную модель при остановке пода vLLM</li>
-<li>В Prometheus поступают метрики очереди vLLM и аппаратная телеметрия видеокарт из DCGM Exporter</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<h2>Проверка</h2>
 <ul>
-<li>Ошибка PyTorch NCCL: unhandled system error при старте на нескольких GPU — примонтируйте emptyDir (medium: Memory, 16Gi) в /dev/shm.</li>
-<li>Под vLLM перезапускается во время загрузки тяжелых весов — добавьте startupProbe с запасом до 10 минут (failureThreshold: 60, periodSeconds: 10).</li>
-<li>Ошибка CUDA OutOfMemoryError при инициализации KV-кэша — уменьшите --max-model-len или перейдите на квантованные веса AWQ/FP8.</li>
-<li>GPU-под висит в статусе Pending — проверьте наличие toleration для ключа nvidia.com/gpu:NoSchedule в манифесте пода.</li>
+<li>Пример оценивает один Pod на одном узле по свободным GPU и проверяет простое соотношение request/limit.</li>
+<li>Это не симуляция Kubernetes, выделения устройств, пропускной способности, MIG, VRAM или производительности.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Для Pod в Pending начните с событий планировщика и доступных ресурсов: два GPU на разных узлах не удовлетворяют запрос одного Pod на два GPU.</li>
+</ul>
+<h2>Нативный фрагмент контейнера Pod</h2>
+<p>Включайте фрагмент в спецификацию контейнера только после выбора настроек движка и проверки доступных ресурсов узлов. Он ничего не развёртывает сам.</p>
+<div class="codeblock"><pre class="code"><code>resources:
+  limits:
+    nvidia.com/gpu: 2</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/" rel="noopener">Kubernetes: Schedule GPUs</a></li>
+<li><a href="https://kubernetes.io/docs/concepts/storage/volumes/#emptydir" rel="noopener">Kubernetes: Volumes and emptyDir</a></li>
 </ul></div>
       <div class="page-nav"><span></span><a class="page-nav-link" href="ansible.html">ansible →</a></div>
     </article>

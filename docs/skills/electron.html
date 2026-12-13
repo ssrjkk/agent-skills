@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>electron — Agent Skills Library</title>
-  <meta name="description" content="Builds cross-platform desktop applications with Electron, React, and IPC communication. Use for native desktop apps with web tech.">
+  <meta name="description" content="Build a local Electron window with isolated rendering and one narrow read-only IPC function.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/electron.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="electron — Agent Skills Library">
-  <meta property="og:description" content="Builds cross-platform desktop applications with Electron, React, and IPC communication. Use for native desktop apps with web tech.">
+  <meta property="og:description" content="Build a local Electron window with isolated rendering and one narrow read-only IPC function.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/electron.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="electron — Agent Skills Library">
-  <meta name="twitter:description" content="Builds cross-platform desktop applications with Electron, React, and IPC communication. Use for native desktop apps with web tech.">
+  <meta name="twitter:description" content="Build a local Electron window with isolated rendering and one narrow read-only IPC function.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">electron</span><span class="tag">desktop</span><span class="tag">react</span><span class="tag">native</span><span class="tag">cross-platform</span>
         </div>
         <h1 class="skill-page-title">electron</h1>
-        <p class="skill-page-desc">Builds cross-platform desktop applications with Electron, React, and IPC communication. Use for native desktop apps with web tech.</p>
+        <p class="skill-page-desc">Build a local Electron window with isolated rendering and one narrow read-only IPC function.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>124</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>128</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,224 +75,186 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Electron</h1>
-<blockquote>Cross-platform desktop apps with JavaScript, HTML, and CSS.</blockquote>
+<blockquote>Use static local content for the first window and expose one purpose-specific method.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>// main.js
-const { app, BrowserWindow, ipcMain } = require(&#x27;electron&#x27;);
-
-function createWindow() {
-  const win = new BrowserWindow({
-    width: 1200,
-    height: 800,
-    webPreferences: {
-      nodeIntegration: false,
-      contextIsolation: true,
-      preload: __dirname + &#x27;/preload.js&#x27;,
-    },
-  });
-  win.loadURL(&#x27;http://localhost:5173&#x27;); // or loadFile(&#x27;dist/index.html&#x27;)
-}
-
-app.whenReady().then(createWindow);
-
-// IPC handler
-ipcMain.handle(&#x27;get-user-data&#x27;, async () =&gt; {
-  return { name: &#x27;Alice&#x27;, role: &#x27;admin&#x27; };
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// preload.js
-const { contextBridge, ipcRenderer } = require(&#x27;electron&#x27;);
-contextBridge.exposeInMainWorld(&#x27;electronAPI&#x27;, {
-  getUserData: () =&gt; ipcRenderer.invoke(&#x27;get-user-data&#x27;),
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use a disposable directory and install a supported stable Electron release. Save the lockfile in a real app; keep Electron updated.</p>
+<div class="codeblock"><pre class="code"><code>mkdir electron-version-lab
+cd electron-version-lab
+npm init -y
+npm install --save-dev --save-exact electron@latest
+npm pkg set main=main.cjs scripts.start=&quot;electron .&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Cross-platform desktop apps (Windows, Mac, Linux)</li>
-<li>Apps built with web frameworks (React, Vue, Svelte)</li>
-<li>Not for lightweight apps (better Tauri)</li>
+<li>When desktop packaging and controlled native integration justify an Electron app.</li>
+<li>To check the separation between main, preload and renderer.</li>
 </ul>
 <h2>Best Practices</h2>
 <ul>
-<li>Keep the main process thin; renderer owns the UI.</li>
-<li>Use <code>contextIsolation: true</code> and a minimal preload for IPC.</li>
-<li>Communicate via <code>ipcMain</code>/<code>ipcRenderer</code> with validated payloads.</li>
-<li>Use <code>asar</code> packaging and exclude dev dependencies.</li>
-<li>Handle window lifecycle across platforms.</li>
-<li>Sign and notarize for production distribution.</li>
+<li>Disable Node integration in the renderer; keep sandboxing and context isolation enabled.</li>
+<li>Verify IPC sender and frame, expose one method per capability, and don&#x27;t forward arbitrary channel names.</li>
+<li>Keep the lab local; suppress navigation/popups and use a narrow content policy.</li>
 </ul>
-<h2>Step-by-Step Instructions</h2>
-<ol>
-<li>Init: <code>npm init; npm install electron --save-dev</code></li>
-<li>Create <code>main.js</code> with window creation</li>
-<li>Create <code>preload.js</code> for secure IPC</li>
-<li>Build and package: <code>npx electron-builder</code></li>
-<li>Sign/notarize for release</li>
-</ol>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>npm install electron --save-dev
-npm install electron-builder --save-dev</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Node.js LTS/npm for installation and a graphical session supported by Electron to launch the window.</p>
 <h2>Examples</h2>
-<p>Input: <code>npm run start</code> → Output: Native desktop window with web app</p>
-<div class="codeblock"><pre class="code"><code>// Secure main process with contextIsolation
-const { app, BrowserWindow, ipcMain } = require(&quot;electron&quot;);
+<p>Save these four files in the app directory. Only a version string crosses IPC; no files or secrets are read by the renderer.</p>
+<p><code>main.cjs</code></p>
+<div class="codeblock"><pre class="code"><code>const { app, BrowserWindow, ipcMain } = require(&quot;electron&quot;);
+const path = require(&quot;node:path&quot;);
+const { pathToFileURL } = require(&quot;node:url&quot;);
 
-function createWindow() {
+app.whenReady().then(() =&gt; {
+  const page = path.join(__dirname, &quot;index.html&quot;);
+  const pageUrl = pathToFileURL(page).href;
   const win = new BrowserWindow({
-    width: 1024,
-    height: 768,
     webPreferences: {
-      preload: path.join(__dirname, &quot;preload.js&quot;),
+      preload: path.join(__dirname, &quot;preload.cjs&quot;),
       contextIsolation: true,
+      sandbox: true,
       nodeIntegration: false,
     },
   });
-  win.loadURL(&quot;http://localhost:3000&quot;);
-}
-
-app.whenReady().then(createWindow);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// preload.js — safe IPC bridge
-const { contextBridge, ipcRenderer } = require(&quot;electron&quot;);
-
-contextBridge.exposeInMainWorld(&quot;api&quot;, {
-  getData: () =&gt; ipcRenderer.invoke(&quot;data:get&quot;),
+  win.webContents.setWindowOpenHandler(() =&gt; ({ action: &quot;deny&quot; }));
+  win.webContents.on(&quot;will-navigate&quot;, (event) =&gt; event.preventDefault());
+  ipcMain.handle(&quot;lab:version&quot;, (event) =&gt; {
+    if (event.sender !== win.webContents ||
+        event.senderFrame !== win.webContents.mainFrame ||
+        event.senderFrame?.url !== pageUrl) {
+      throw new Error(&quot;Unexpected sender&quot;);
+    }
+    return app.getVersion();
+  });
+  win.loadFile(page).catch((error) =&gt; {
+    console.error(error);
+    app.quit();
+  });
+});
+app.on(&quot;window-all-closed&quot;, () =&gt; app.quit());</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p><code>preload.cjs</code></p>
+<div class="codeblock"><pre class="code"><code>const { contextBridge, ipcRenderer } = require(&quot;electron&quot;);
+contextBridge.exposeInMainWorld(&quot;lab&quot;, {
+  getVersion: () =&gt; ipcRenderer.invoke(&quot;lab:version&quot;),
 });</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Resources</h2>
-<ul>
-<li><a href="https://www.electronjs.org/docs" rel="noopener">Electron Docs</a></li>
-<li>[Examples](./examples/)</li>
-</ul>
-<h2>Troubleshooting</h2>
-<ul>
-<li><strong>App bloat from `node_modules`</strong> — the build packed everything.</li>
-</ul>
-<p>Use <code>electron-builder</code> <code>files</code>/<code>asar</code> and exclude dev dependencies.</p>
-<ul>
-<li><strong>Blank white screen</strong> — renderer crashed. Check DevTools console and</li>
-</ul>
-<p>verify the preload script has <code>contextIsolation</code>-safe IPC wiring.</p>
-<ul>
-<li><strong>App not restarting</strong> — main window destroys on close. Prevent <code>window-all-closed</code></li>
-</ul>
-<p>quit on macOS, or attach the <code>before-quit</code> lifecycle hook.</p>
-<ul>
-<li><strong>Native modules fail to load</strong> — ABI mismatch after a Node upgrade.</li>
-</ul>
-<p>Rebuild with <code>electron-rebuild</code> and pin the Electron ABI version.</p>
-<h2>Validation</h2>
+<p><code>renderer.js</code></p>
+<div class="codeblock"><pre class="code"><code>const value = document.querySelector(&quot;#version&quot;);
+window.lab.getVersion().then((version) =&gt; {
+  value.textContent = version;
+}).catch(() =&gt; {
+  value.textContent = &quot;Unavailable&quot;;
+});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p><code>index.html</code></p>
+<div class="codeblock"><pre class="code"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; script-src &#x27;self&#x27;&quot;&gt;
+&lt;title&gt;Version lab&lt;/title&gt;
+&lt;h1&gt;Version lab&lt;/h1&gt;
+&lt;p&gt;Application version: &lt;output id=&quot;version&quot;&gt;Loading…&lt;/output&gt;&lt;/p&gt;
+&lt;script src=&quot;./renderer.js&quot; defer&gt;&lt;/script&gt;
+&lt;/html&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
 <ol>
-<li>App window opens correctly</li>
-<li>IPC communication works</li>
-<li>App packages for target OS</li>
+<li>Launch the window.</li>
+<li>Verify the version appears and console has no errors.</li>
+<li>Check signing, OS lifecycle, updates and app-specific permissions separately.</li>
 </ol>
+<div class="codeblock"><pre class="code"><code>npm start</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Validation</h2>
+<p>A Node test with mocked Electron objects can verify intended configuration and method wiring only. Actual renderer isolation needs an Electron runtime. This is not a packaged application or a security audit.</p>
+<h2>Troubleshooting</h2>
+<p>Check the absolute preload path and CSP before loosening preferences if the display says Unavailable.</p>
+<p><a href="https://www.electronjs.org/docs/latest/tutorial/security" rel="noopener">Security</a> · <a href="https://www.electronjs.org/docs/latest/tutorial/ipc" rel="noopener">IPC</a> · <a href="https://www.electronjs.org/docs/latest/api/context-bridge" rel="noopener">Context bridge</a></p>
       </div>
       <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Electron</h1>
-<blockquote>Кросс-платформенные десктоп-приложения на JavaScript, HTML и CSS.</blockquote>
+<blockquote>Используйте локальный статический интерфейс и откройте ровно один метод.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>// main.js
-const { app, BrowserWindow, ipcMain } = require(&#x27;electron&#x27;);
-
-function createWindow() {
-  const win = new BrowserWindow({
-    width: 1200,
-    height: 800,
-    webPreferences: {
-      nodeIntegration: false,
-      contextIsolation: true,
-      preload: __dirname + &#x27;/preload.js&#x27;,
-    },
-  });
-  win.loadURL(&#x27;http://localhost:5173&#x27;); // или loadFile(&#x27;dist/index.html&#x27;)
-}
-
-app.whenReady().then(createWindow);
-
-// IPC-обработчик
-ipcMain.handle(&#x27;get-user-data&#x27;, async () =&gt; {
-  return { name: &#x27;Alice&#x27;, role: &#x27;admin&#x27; };
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// preload.js
-const { contextBridge, ipcRenderer } = require(&#x27;electron&#x27;);
-contextBridge.exposeInMainWorld(&#x27;electronAPI&#x27;, {
-  getUserData: () =&gt; ipcRenderer.invoke(&#x27;get-user-data&#x27;),
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Начните в отдельном каталоге и установите поддерживаемый стабильный Electron. В реальном проекте сохраните lockfile и обновляйте Electron.</p>
+<div class="codeblock"><pre class="code"><code>mkdir electron-version-lab
+cd electron-version-lab
+npm init -y
+npm install --save-dev --save-exact electron@latest
+npm pkg set main=main.cjs scripts.start=&quot;electron .&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Кросс-платформенные десктоп-приложения (Windows, Mac, Linux)</li>
-<li>Приложения на веб-фреймворках (React, Vue, Svelte)</li>
-<li>Не для лёгких приложений (лучше Tauri)</li>
+<li>Когда нужна настольная упаковка и контролируемая нативная интеграция.</li>
+<li>Чтобы проверить границы main, preload и renderer.</li>
 </ul>
 <h2>Лучшие практики</h2>
 <ul>
-<li>Держите main-процесс тонким; UI — в renderer.</li>
-<li><code>contextIsolation: true</code> и минимальный preload для IPC.</li>
-<li>Общение через <code>ipcMain</code>/<code>ipcRenderer</code> с валидацией пейлоадов.</li>
-<li>Упаковка через <code>asar</code>; исключайте dev-зависимости.</li>
-<li>Обрабатывайте жизненный цикл окон на разных платформах.</li>
-<li>Подписывайте и нотаризуйте для продакшн-дистрибуции.</li>
+<li>Отключайте Node integration в renderer; оставляйте sandbox и context isolation включёнными.</li>
+<li>Проверяйте отправителя и фрейм IPC; не разрешайте произвольные имена каналов.</li>
+<li>Оставляйте пример локальным, запрещайте навигацию и всплывающие окна, применяйте узкую CSP.</li>
 </ul>
-<h2>Пошаговые инструкции</h2>
-<ol>
-<li>Инициализация: <code>npm init; npm install electron --save-dev</code></li>
-<li>Создайте <code>main.js</code> с созданием окна</li>
-<li>Создайте <code>preload.js</code> для безопасного IPC</li>
-<li>Сборка и упаковка: <code>npx electron-builder</code></li>
-<li>Подпись/нотаризация для релиза</li>
-</ol>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>npm install electron --save-dev
-npm install electron-builder --save-dev</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Для установки нужны Node.js LTS/npm; для запуска окна — графическая сессия, которую поддерживает Electron.</p>
 <h2>Примеры</h2>
-<p>Вход: <code>npm run start</code> → Выход: нативное десктоп-окно с веб-приложением</p>
-<div class="codeblock"><pre class="code"><code>// Безопасный main-процесс с contextIsolation
-const { app, BrowserWindow, ipcMain } = require(&quot;electron&quot;);
+<p>Сохраните четыре файла в каталоге проекта. По IPC проходит только строка версии; renderer не читает файлы или секреты.</p>
+<p><code>main.cjs</code></p>
+<div class="codeblock"><pre class="code"><code>const { app, BrowserWindow, ipcMain } = require(&quot;electron&quot;);
+const path = require(&quot;node:path&quot;);
+const { pathToFileURL } = require(&quot;node:url&quot;);
 
-function createWindow() {
+app.whenReady().then(() =&gt; {
+  const page = path.join(__dirname, &quot;index.html&quot;);
+  const pageUrl = pathToFileURL(page).href;
   const win = new BrowserWindow({
-    width: 1024,
-    height: 768,
     webPreferences: {
-      preload: path.join(__dirname, &quot;preload.js&quot;),
+      preload: path.join(__dirname, &quot;preload.cjs&quot;),
       contextIsolation: true,
+      sandbox: true,
       nodeIntegration: false,
     },
   });
-  win.loadURL(&quot;http://localhost:3000&quot;);
-}
-
-app.whenReady().then(createWindow);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// preload.js — безопасный IPC-мост
-const { contextBridge, ipcRenderer } = require(&quot;electron&quot;);
-
-contextBridge.exposeInMainWorld(&quot;api&quot;, {
-  getData: () =&gt; ipcRenderer.invoke(&quot;data:get&quot;),
+  win.webContents.setWindowOpenHandler(() =&gt; ({ action: &quot;deny&quot; }));
+  win.webContents.on(&quot;will-navigate&quot;, (event) =&gt; event.preventDefault());
+  ipcMain.handle(&quot;lab:version&quot;, (event) =&gt; {
+    if (event.sender !== win.webContents ||
+        event.senderFrame !== win.webContents.mainFrame ||
+        event.senderFrame?.url !== pageUrl) {
+      throw new Error(&quot;Unexpected sender&quot;);
+    }
+    return app.getVersion();
+  });
+  win.loadFile(page).catch((error) =&gt; {
+    console.error(error);
+    app.quit();
+  });
+});
+app.on(&quot;window-all-closed&quot;, () =&gt; app.quit());</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p><code>preload.cjs</code></p>
+<div class="codeblock"><pre class="code"><code>const { contextBridge, ipcRenderer } = require(&quot;electron&quot;);
+contextBridge.exposeInMainWorld(&quot;lab&quot;, {
+  getVersion: () =&gt; ipcRenderer.invoke(&quot;lab:version&quot;),
 });</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Ресурсы</h2>
-<ul>
-<li><a href="https://www.electronjs.org/docs" rel="noopener">Electron Docs</a></li>
-<li>[Examples](./examples/)</li>
-</ul>
-<h2>Устранение неполадок</h2>
-<ul>
-<li><strong>Раздувание из-за `node_modules`</strong> — в сборку попало всё подряд.</li>
-</ul>
-<p>Используйте <code>files</code>/<code>asar</code> в <code>electron-builder</code> и исключите dev-зависимости.</p>
-<ul>
-<li><strong>Белый экран</strong> — упал renderer. Откройте консоль DevTools и проверьте,</li>
-</ul>
-<p>что preload-скрипт безопасно работает с IPC при <code>contextIsolation</code>.</p>
-<ul>
-<li><strong>Приложение не перезапускается</strong> — главное окно уничтожается при закрытии.</li>
-</ul>
-<p>Отключите выход по <code>window-all-closed</code> на macOS или повесьте <code>before-quit</code>.</p>
-<ul>
-<li><strong>Нативные модули не грузятся</strong> — рассинхрон ABI после апгрейда Node.</li>
-</ul>
-<p>Пересоберите через <code>electron-rebuild</code> и зафиксируйте версию ABI.</p>
-<h2>Валидация</h2>
+<p><code>renderer.js</code></p>
+<div class="codeblock"><pre class="code"><code>const value = document.querySelector(&quot;#version&quot;);
+window.lab.getVersion().then((version) =&gt; {
+  value.textContent = version;
+}).catch(() =&gt; {
+  value.textContent = &quot;Unavailable&quot;;
+});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p><code>index.html</code></p>
+<div class="codeblock"><pre class="code"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; script-src &#x27;self&#x27;&quot;&gt;
+&lt;title&gt;Version lab&lt;/title&gt;
+&lt;h1&gt;Version lab&lt;/h1&gt;
+&lt;p&gt;Application version: &lt;output id=&quot;version&quot;&gt;Loading…&lt;/output&gt;&lt;/p&gt;
+&lt;script src=&quot;./renderer.js&quot; defer&gt;&lt;/script&gt;
+&lt;/html&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
 <ol>
-<li>Окно приложения открывается корректно</li>
-<li>IPC-коммуникация работает</li>
-<li>Приложение упаковывается под целевую ОС</li>
-</ol></div>
+<li>Запустите окно.</li>
+<li>Убедитесь, что показана версия и в консоли нет ошибок.</li>
+<li>Отдельно проверьте подпись, жизненный цикл ОС, обновления и права приложения.</li>
+</ol>
+<div class="codeblock"><pre class="code"><code>npm start</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Проверка</h2>
+<p>Node-тест с подменёнными объектами Electron проверяет только конфигурацию и вызовы. Реальная изоляция требует работающего Electron. Это не упакованное приложение и не аудит безопасности.</p>
+<h2>Решение проблем</h2>
+<p>Если экран пишет Unavailable, проверьте абсолютный путь preload и CSP, а не ослабляйте настройки.</p>
+<p><a href="https://www.electronjs.org/docs/latest/tutorial/security" rel="noopener">Security</a> · <a href="https://www.electronjs.org/docs/latest/tutorial/ipc" rel="noopener">IPC</a> · <a href="https://www.electronjs.org/docs/latest/api/context-bridge" rel="noopener">Context bridge</a></p></div>
       
     </article>
   </div>

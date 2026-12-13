@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>docker — Agent Skills Library</title>
-  <meta name="description" content="Containerize applications with Docker: Dockerfiles, images, networking, volumes, compose, and production hardening. Use for any deployable service.">
+  <meta name="description" content="Build and verify small least-privilege Docker images for predictable local and release behavior.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/docker.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="docker — Agent Skills Library">
-  <meta property="og:description" content="Containerize applications with Docker: Dockerfiles, images, networking, volumes, compose, and production hardening. Use for any deployable service.">
+  <meta property="og:description" content="Build and verify small least-privilege Docker images for predictable local and release behavior.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/docker.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="docker — Agent Skills Library">
-  <meta name="twitter:description" content="Containerize applications with Docker: Dockerfiles, images, networking, volumes, compose, and production hardening. Use for any deployable service.">
+  <meta name="twitter:description" content="Build and verify small least-privilege Docker images for predictable local and release behavior.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">docker</span><span class="tag">containers</span><span class="tag">images</span><span class="tag">dockerfile</span><span class="tag">compose</span><span class="tag">deployment</span><span class="tag">devops</span>
         </div>
         <h1 class="skill-page-title">docker</h1>
-        <p class="skill-page-desc">Containerize applications with Docker: Dockerfiles, images, networking, volumes, compose, and production hardening. Use for any deployable service.</p>
+        <p class="skill-page-desc">Build and verify small least-privilege Docker images for predictable local and release behavior.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>132</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>67</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,228 +74,82 @@
       <div class="page-nav"><a class="page-nav-link" href="devops-sre-portal-architect.html">← devops-sre-portal-architect</a><a class="page-nav-link" href="github-actions.html">github-actions →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>Docker</h1>
-<blockquote>Containerizing applications with Docker for consistent deployment.</blockquote>
-<h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>docker build -t myapp .
-docker run -p 8080:8080 myapp
-docker compose up -d</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        <h1>Docker Images &amp; Runtime</h1>
 <h2>When to Use</h2>
-<ul>
-<li>Consistent environments across dev, test, and prod</li>
-<li>Microservices and isolated dependencies</li>
-<li>CI/CD artifacts that are identical everywhere</li>
-<li>Local development with databases and services</li>
-</ul>
-<h2>Best Practices</h2>
-<h3>Dockerfiles</h3>
-<ul>
-<li>Use multi-stage builds to slim images</li>
-<li>Prefer official and pinned base images (<code>alpine:3.20</code>)</li>
-<li>Run as non-root; copy only what is needed</li>
-<li>Layer ordering: dependencies first, code last (better caching)</li>
-</ul>
-<h3>Images</h3>
-<ul>
-<li>Keep images small: distroless or alpine when possible</li>
-<li>Tag with commit SHA and semver; avoid <code>latest</code> for prod</li>
-<li>Scan images with <code>docker scout</code> or Trivy</li>
-<li>Use <code>--platform</code> for multi-arch builds</li>
-</ul>
-<h3>Runtime</h3>
-<ul>
-<li>Set resource limits (<code>--memory</code>, <code>--cpus</code>)</li>
-<li>Use volumes for persistent data; anonymous volumes are ephemeral</li>
-<li>Prefer <code>init: true</code> or <code>tini</code> to reap zombies</li>
-<li>Add healthchecks so orchestrators can manage lifecycle</li>
-</ul>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code># Docker Desktop or docker engine + compose plugin
-docker --version
-docker compose version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use Docker to package reproducible application files and runtime dependencies, not to make unsafe code trusted. This sample serves only the synthetic <code>public</code> directory and publishes the port on loopback.</p>
+<h2>Quick Start</h2>
+<p>Save as <code>Dockerfile</code>, create the fixture and build from its directory. Use Docker Engine or Desktop with a working daemon; pulling the base image may require Internet. The demo uses a readable release tag; for reviewed immutable releases pin a digest and automate updates.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Multi-stage Node build
-FROM node:22-alpine AS build
+<p>&lt;!-- devops-contract-smoke --&gt;</p>
+<div class="codeblock"><pre class="code"><code>FROM python:3.12-slim
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
-
-FROM node:22-alpine AS runtime
-ENV NODE_ENV=production
-WORKDIR /app
-COPY --from=build /app/dist ./dist
-COPY --from=build /app/node_modules ./node_modules
-USER node
-EXPOSE 3000
-CMD [&quot;node&quot;, &quot;dist/server.js&quot;]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># docker-compose.yml
-services:
-  web:
-    build: .
-    ports:
-      - &quot;8080:8080&quot;
-    depends_on:
-      db:
-        condition: service_healthy
-    healthcheck:
-      test: [&quot;CMD&quot;, &quot;wget&quot;, &quot;-qO-&quot;, &quot;http://localhost:8080/health&quot;]
-      interval: 10s
-      retries: 3
-  db:
-    image: postgres:17-alpine
-    environment:
-      POSTGRES_PASSWORD: secret
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U postgres&quot;]
-volumes:
-  pgdata:</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Build and push with metadata
-docker build -t ghcr.io/org/myapp:${GITHUB_SHA} .
-docker push ghcr.io/org/myapp:${GITHUB_SHA}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Inspect and debug
-docker exec -it myapp sh
-docker logs --follow myapp
-docker image prune -f</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+COPY --chown=10001:10001 public/ /app/public/
+USER 10001:10001
+EXPOSE 8080
+CMD [&quot;python&quot;, &quot;-m&quot;, &quot;http.server&quot;, &quot;8080&quot;, &quot;--bind&quot;, &quot;0.0.0.0&quot;, &quot;--directory&quot;, &quot;/app/public&quot;]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>mkdir -p public
+printf &#x27;fixture OK\n&#x27; &gt; public/index.html
+docker build -t catalog-fixture .
+docker run --rm -p 127.0.0.1:8080:8080 catalog-fixture
+# In a second terminal: curl --fail http://127.0.0.1:8080/</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<ol>
-<li>Write a multi-stage Dockerfile with pinned base images.</li>
-<li>Order layers for cache efficiency (deps before code).</li>
-<li>Run as non-root; add a healthcheck.</li>
-<li>Build and test locally with <code>docker build</code> and <code>docker run</code>.</li>
-<li>Compose services for local integration (app + db + cache).</li>
-<li>Tag images with the commit SHA; push to a registry.</li>
-<li>Scan for vulnerabilities before deploy.</li>
-<li>Pin resource limits and set up log rotation.</li>
-</ol>
+<p>Keep a small build context and exclude credentials through <code>.dockerignore</code>. Use exec-form CMD, explicit WORKDIR and a non-root user when compatible. Use BuildKit secrets for authorized build-time credentials; do not bake secrets into layers, ARGs or environment metadata.</p>
 <h2>Validation</h2>
-<ol>
-<li><code>docker build</code> succeeds with no warnings</li>
-<li><code>docker run</code> starts and responds to healthcheck</li>
-<li>Image scan reports no critical vulnerabilities</li>
-<li>Compose stack starts cleanly with <code>docker compose up</code></li>
-<li>Non-root container cannot write to protected paths</li>
-</ol>
-<h2>Troubleshooting</h2>
+<p>Check HTTP body and process identity using an approved local container. A linter can check Dockerfile syntax and common pitfalls, but cannot demonstrate daemon behavior, mounts, kernel isolation or network reachability.</p>
+<h2>Limits and Troubleshooting</h2>
+<p>If the container stops immediately, inspect its exit status and logs before changing CMD. Avoid broad pruning as troubleshooting: first identify the intended image/container. Python’s demo HTTP server is not a production web server.</p>
+<h2>Build checks</h2>
 <ul>
-<li>&quot;Cannot connect to the Docker daemon&quot;: start Docker Desktop/engine.</li>
-<li>Image too large: switch to multi-stage and slimmer base.</li>
-<li>&quot;Address already in use&quot;: change host port mapping or stop the conflicting container.</li>
+<li>Keep editable application files separate from the generated image.</li>
+<li>Ensure <code>EXPOSE</code> matches the process port; that instruction does not publish a port by itself.</li>
+<li>Loopback publishing restricts host access; inside the container the process listens on its container interfaces.</li>
+<li>After changing the base image, repeat lint, build and the HTTP smoke request with the same fixture.</li>
+<li>Remove only this exercise&#x27;s temporary container and image when finished.</li>
+</ul>
+<h2>References</h2>
+<ul>
+<li><a href="https://docs.docker.com/reference/dockerfile/" rel="noopener">Dockerfile reference</a></li>
+<li><a href="https://docs.docker.com/build/building/best-practices/" rel="noopener">Build best practices</a></li>
+<li><a href="https://docs.docker.com/engine/network/port-publishing/" rel="noopener">Port publishing</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Docker (Докер)</h1>
-<blockquote>Контейнеризация приложений через Docker для консистентного деплоя.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>docker build -t myapp .
-docker run -p 8080:8080 myapp
-docker compose up -d</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Docker Images &amp; Runtime</h1>
 <h2>Когда использовать</h2>
-<ul>
-<li>Консистентные окружения между dev, test и prod</li>
-<li>Микросервисы и изолированные зависимости</li>
-<li>CI/CD артефакты, одинаковые везде</li>
-<li>Локальная разработка с базами данных и сервисами</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Dockerfile</h3>
-<ul>
-<li>Используйте multi-stage сборки для лёгких образов</li>
-<li>Предпочитайте официальные и закреплённые базовые образы (<code>alpine:3.20</code>)</li>
-<li>Запускайте от non-root; копируйте только нужное</li>
-<li>Порядок слоёв: зависимости сначала, код последним (лучше кэш)</li>
-</ul>
-<h3>Образы</h3>
-<ul>
-<li>Держите образы маленькими: distroless или alpine, если можно</li>
-<li>Тегируйте по SHA коммита и semver; избегайте <code>latest</code> в проде</li>
-<li>Сканируйте образы через <code>docker scout</code> или Trivy</li>
-<li>Используйте <code>--platform</code> для multi-arch сборок</li>
-</ul>
-<h3>Рантайм</h3>
-<ul>
-<li>Задавайте лимиты ресурсов (<code>--memory</code>, <code>--cpus</code>)</li>
-<li>Для персистентных данных используйте volumes</li>
-<li>Предпочитайте <code>init: true</code> или <code>tini</code> для переработки зомби</li>
-<li>Добавляйте healthcheck, чтобы оркестраторы управляли жизненным циклом</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code># Docker Desktop или docker engine + compose plugin
-docker --version
-docker compose version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Используйте Docker для воспроизводимой упаковки приложения и зависимостей, а не для установления доверия к небезопасному коду. Пример отдаёт только тестовую папку <code>public</code> и публикует порт на loopback.</p>
+<h2>Быстрый старт</h2>
+<p>Сохраните как <code>Dockerfile</code>, создайте тестовый файл и соберите образ из рабочей папки. Нужен Docker Engine или Desktop с активным демоном; загрузке базового образа может понадобиться Интернет. Для неизменяемого релиза закрепите проверенный digest и автоматизируйте обновления.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Multi-stage Node сборка
-FROM node:22-alpine AS build
+<p>&lt;!-- devops-contract-smoke --&gt;</p>
+<div class="codeblock"><pre class="code"><code>FROM python:3.12-slim
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
-
-FROM node:22-alpine AS runtime
-ENV NODE_ENV=production
-WORKDIR /app
-COPY --from=build /app/dist ./dist
-COPY --from=build /app/node_modules ./node_modules
-USER node
-EXPOSE 3000
-CMD [&quot;node&quot;, &quot;dist/server.js&quot;]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># docker-compose.yml
-services:
-  web:
-    build: .
-    ports:
-      - &quot;8080:8080&quot;
-    depends_on:
-      db:
-        condition: service_healthy
-    healthcheck:
-      test: [&quot;CMD&quot;, &quot;wget&quot;, &quot;-qO-&quot;, &quot;http://localhost:8080/health&quot;]
-      interval: 10s
-      retries: 3
-  db:
-    image: postgres:17-alpine
-    environment:
-      POSTGRES_PASSWORD: secret
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U postgres&quot;]
-volumes:
-  pgdata:</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Сборка и пуш с метаданными
-docker build -t ghcr.io/org/myapp:${GITHUB_SHA} .
-docker push ghcr.io/org/myapp:${GITHUB_SHA}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Инспекция и отладка
-docker exec -it myapp sh
-docker logs --follow myapp
-docker image prune -f</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
-<ol>
-<li>Напишите multi-stage Dockerfile с закреплёнными базовыми образами.</li>
-<li>Упорядочьте слои для эффективного кэша (зависимости до кода).</li>
-<li>Запускайте от non-root; добавьте healthcheck.</li>
-<li>Собирайте и тестируйте локально через <code>docker build</code> и <code>docker run</code>.</li>
-<li>Соберите сервисы через Compose для локальной интеграции (app + db + cache).</li>
-<li>Тегируйте образы по SHA коммита; пушите в registry.</li>
-<li>Сканируйте на уязвимости перед деплоем.</li>
-<li>Задайте лимиты ресурсов и настройте ротацию логов.</li>
-</ol>
+COPY --chown=10001:10001 public/ /app/public/
+USER 10001:10001
+EXPOSE 8080
+CMD [&quot;python&quot;, &quot;-m&quot;, &quot;http.server&quot;, &quot;8080&quot;, &quot;--bind&quot;, &quot;0.0.0.0&quot;, &quot;--directory&quot;, &quot;/app/public&quot;]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>mkdir -p public
+printf &#x27;fixture OK\n&#x27; &gt; public/index.html
+docker build -t catalog-fixture .
+docker run --rm -p 127.0.0.1:8080:8080 catalog-fixture
+# In a second terminal: curl --fail http://127.0.0.1:8080/</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошаговая проверка</h2>
+<p>Сократите контекст сборки и исключите секреты через <code>.dockerignore</code>. Используйте exec-форму CMD, WORKDIR и непривилегированного пользователя, если приложение это допускает. Для согласованных build-секретов используйте механизм BuildKit, не записывайте их в слои, ARG или метаданные окружения.</p>
 <h2>Валидация</h2>
-<ol>
-<li><code>docker build</code> проходит без предупреждений</li>
-<li><code>docker run</code> стартует и отвечает на healthcheck</li>
-<li>Скан образа не показывает критических уязвимостей</li>
-<li>Compose-стек стартует чисто через <code>docker compose up</code></li>
-<li>Non-root контейнер не может писать в защищённые пути</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<p>Проверьте ответ HTTP и пользователя процесса в разрешённом локальном контейнере. Линтер проверяет Dockerfile и частые ошибки, но не доказывает работу демона, монтирование, изоляцию ядра и сетевую доступность.</p>
+<h2>Ограничения</h2>
+<p>Если контейнер сразу завершился, сначала посмотрите код возврата и логи. Не очищайте все ресурсы ради диагностики: определите нужный образ или контейнер. Демонстрационный HTTP-сервер Python не предназначен для продакшена.</p>
+<h2>Контроль сборки</h2>
 <ul>
-<li>&quot;Cannot connect to the Docker daemon&quot;: запустите Docker Desktop/engine.</li>
-<li>Образ слишком большой: перейдите на multi-stage и более лёгкий базовый образ.</li>
-<li>&quot;Address already in use&quot;: смените маппинг порта или остановите конфликтующий контейнер.</li>
+<li>Храните редактируемые файлы приложения отдельно от сгенерированного образа.</li>
+<li>Проверьте, что <code>EXPOSE</code> соответствует порту процесса; сам по себе он не публикует порт.</li>
+<li>Привязка к <code>127.0.0.1</code> ограничивает доступ с хоста; внутри контейнера приложение слушает все его интерфейсы.</li>
+<li>После изменения базового образа повторите lint, сборку и запрос на том же тестовом наборе.</li>
+<li>Удаляйте только временный контейнер и образ этого упражнения, когда они больше не нужны.</li>
+</ul>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://docs.docker.com/reference/dockerfile/" rel="noopener">Dockerfile reference</a></li>
+<li><a href="https://docs.docker.com/build/building/best-practices/" rel="noopener">Build best practices</a></li>
+<li><a href="https://docs.docker.com/engine/network/port-publishing/" rel="noopener">Port publishing</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="devops-sre-portal-architect.html">← devops-sre-portal-architect</a><a class="page-nav-link" href="github-actions.html">github-actions →</a></div>
     </article>

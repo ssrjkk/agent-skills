@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">argocd</h1>
         <p class="skill-page-desc">Deploy applications on Kubernetes with Argo CD: GitOps, applications, sync policies, health checks, and rollbacks. Use for declarative deployments.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>123</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>3</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>10</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>105</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,215 +75,157 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Argo CD</h1>
-<blockquote>GitOps deployments on Kubernetes with Argo CD.</blockquote>
+<blockquote>Introduce reconciliation deliberately and verify how you intend to recover.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>kubectl create namespace argocd
-kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save the complete Python block below as <code>demo.py</code> and run it. The fixture uses only synthetic data.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Declarative GitOps deployments</li>
-<li>Multi-environment consistency</li>
-<li>Self-healing cluster state</li>
-<li>Auditability via git history</li>
+<li>Use when a controller should reconcile versioned Kubernetes desired state.</li>
+<li>Start with manual sync for critical or migration-heavy applications.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Git as Source of Truth</h3>
 <ul>
-<li>Keep manifests in git; never apply directly</li>
-<li>Use Kustomize/Helm for templating</li>
-<li>One repo per app or a monorepo with paths</li>
-<li>Tag versions for traceability</li>
-</ul>
-<h3>Applications</h3>
-<ul>
-<li>Define an Application per service</li>
-<li>Use app-of-apps for large fleets</li>
-<li>Set sync policy (manual/automated) deliberately</li>
-<li>Add health checks via CRDs</li>
-</ul>
-<h3>Sync &amp; Self-Healing</h3>
-<ul>
-<li>Enable automated sync with prune for CI repos</li>
-<li>Use <code>selfHeal</code> carefully with PR review</li>
-<li>Add sync waves for dependency order</li>
-<li>Monitor sync status and history</li>
-</ul>
-<h3>Security</h3>
-<ul>
-<li>Restrict who can sync (RBAC)</li>
-<li>Use SSO (dex/okta) for auth</li>
-<li>Keep repo credentials in secrets</li>
-<li>Approve destructive syncs</li>
+<li>Pin the version of Argo CD and inspect its install manifests; do not apply an unreviewed moving stable URL.</li>
+<li>Automated sync, pruning and self-healing are separate decisions; allowEmpty should be explicit and conservative.</li>
+<li>Restrict AppProject sources, namespaces and kinds; inspect the rendered resource list before authorizing prune.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-argocd login &lt;server&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ and its standard library; no downloads, credentials, or network.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Application manifest
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: web
-  namespace: argocd
-spec:
-  project: default
-  source:
-    repoURL: https://github.com/org/app-config
-    path: overlays/prod
-    targetRevision: main
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: prod
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># App-of-apps pattern
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: apps
-  namespace: argocd
-spec:
-  source:
-    repoURL: https://github.com/org/apps
-    path: apps
-    directory:
-      recurse: true</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># CLI sync and rollback
-argocd app sync web
-argocd app rollback web &lt;revision&gt;
-argocd app get web</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>def preview(
+    desired: set[str], tracked_live: set[str], *, prune: bool = False,
+    allow_empty: bool = False,
+) -&gt; dict[str, list[str]]:
+    stale = tracked_live - desired
+    if prune and stale and not desired and not allow_empty:
+        raise ValueError(&quot;refusing an empty desired inventory&quot;)
+    return {
+        &quot;add&quot;: sorted(desired - tracked_live),
+        &quot;stale&quot;: sorted(stale),
+        &quot;delete&quot;: sorted(stale) if prune else [],
+    }
+
+tracked = {&quot;Deployment/web&quot;, &quot;ConfigMap/old&quot;}
+want = {&quot;Deployment/web&quot;, &quot;Service/web&quot;}
+assert preview(want, tracked) == {
+    &quot;add&quot;: [&quot;Service/web&quot;], &quot;stale&quot;: [&quot;ConfigMap/old&quot;], &quot;delete&quot;: [],
+}
+assert preview(want, tracked, prune=True)[&quot;delete&quot;] == [&quot;ConfigMap/old&quot;]
+assert preview(set(), tracked)[&quot;delete&quot;] == []
+try:
+    preview(set(), tracked, prune=True)
+except ValueError:
+    pass
+else:
+    raise AssertionError(&quot;dangerous empty desired state was accepted&quot;)
+print(&quot;GitOps inventory preview: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Install Argo CD and expose the server.</li>
-<li>Connect the git repo (with credentials).</li>
-<li>Create an Application per service.</li>
-<li>Define sync policy and health checks.</li>
-<li>Enable automated sync with pruning where safe.</li>
-<li>Add RBAC and SSO for access control.</li>
-<li>Monitor sync status and history.</li>
-<li>Roll back via git revert or argocd rollback.</li>
+<li>Register a restricted project and namespace; pin a reviewed revision for the first rehearsal.</li>
+<li>Compare desired against live resources and inspect additions, updates and removals. Sync manually before enabling automation.</li>
+<li>Separate synced status from health; verify the workload and its dependencies after sync.</li>
+<li>Prefer a reviewed Git revert under automated sync; Argo CD rollback is not available while automated sync is enabled.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Apps sync from git to the desired state</li>
-<li>Sync status is Healthy/Synced</li>
-<li>Self-heal corrects drift</li>
-<li>Rollback restores a prior revision</li>
-<li>RBAC restricts who can sync</li>
-</ol>
+<ul>
+<li>The fixture previews tracked ID differences only. It verifies no deletions by default, explicit prune intent and a guard for empty desired state.</li>
+<li>It does not implement Argo&#x27;s controller, resource ownership/adoption, wave ordering, cascading deletion or health.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>OutOfSync: drift detected — review and sync.</li>
-<li>Sync failed: check manifests and permissions.</li>
-<li>Health degraded: fix the workload probes.</li>
+<li>A manual edit reverting unexpectedly may be self-heal; review the Git source and controller events rather than repeatedly editing live state.</li>
 </ul>
-      </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Argo CD (АргоСэДи)</h1>
-<blockquote>GitOps-деплои на Kubernetes через Argo CD.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>kubectl create namespace argocd
-kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Когда использовать</h2>
-<ul>
-<li>Декларативные GitOps-деплои</li>
-<li>Консистентность мульти-окружений</li>
-<li>Self-healing состояние кластера</li>
-<li>Аудируемость через git-историю</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Git как источник правды</h3>
-<ul>
-<li>Манифесты в git; никогда не применяйте напрямую</li>
-<li>Kustomize/Helm для темплейтов</li>
-<li>Один репо на приложение или monorepo с путями</li>
-<li>Теги версий для трассируемости</li>
-</ul>
-<h3>Приложения</h3>
-<ul>
-<li>Application на сервис</li>
-<li>App-of-apps для больших флотов</li>
-<li>Sync policy (manual/automated) осознанно</li>
-<li>Health checks через CRD</li>
-</ul>
-<h3>Sync и self-healing</h3>
-<ul>
-<li>Автоматический sync с prune для CI-репо</li>
-<li><code>selfHeal</code> аккуратно с PR-ревью</li>
-<li>Sync waves для порядка зависимостей</li>
-<li>Мониторинг статуса и истории</li>
-</ul>
-<h3>Безопасность</h3>
-<ul>
-<li>Ограничьте, кто может синкать (RBAC)</li>
-<li>SSO (dex/okta) для auth</li>
-<li>Креды репо в secrets</li>
-<li>Апрув разрушительных синков</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-argocd login &lt;server&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Манифест Application
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: web
-  namespace: argocd
-spec:
-  project: default
-  source:
-    repoURL: https://github.com/org/app-config
-    path: overlays/prod
-    targetRevision: main
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: prod
+<h2>Native Application sync policy</h2>
+<p>This partial Application spec leaves automated sync off with supported Argo CD versions. Switch to automated mode only after reviewing the specific prune/self-heal policy.</p>
+<div class="codeblock"><pre class="code"><code>spec:
   syncPolicy:
     automated:
-      prune: true
-      selfHeal: true</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Паттерн app-of-apps
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: apps
-  namespace: argocd
-spec:
-  source:
-    repoURL: https://github.com/org/apps
-    path: apps
-    directory:
-      recurse: true</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># CLI sync и rollback
-argocd app sync web
-argocd app rollback web &lt;revision&gt;
-argocd app get web</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
-<ol>
-<li>Установите Argo CD и откройте сервер.</li>
-<li>Подключите git-репо (с кредами).</li>
-<li>Создайте Application на сервис.</li>
-<li>Определите sync policy и health checks.</li>
-<li>Включите автоматический sync с prune, где безопасно.</li>
-<li>Добавьте RBAC и SSO для контроля доступа.</li>
-<li>Мониторьте статус sync и историю.</li>
-<li>Откат через git revert или argocd rollback.</li>
-</ol>
-<h2>Валидация</h2>
-<ol>
-<li>Apps синкаются из git в желаемое состояние</li>
-<li>Статус sync Healthy/Synced</li>
-<li>Self-heal исправляет дрейф</li>
-<li>Rollback возвращает прошлую ревизию</li>
-<li>RBAC ограничивает, кто может синкать</li>
-</ol>
-<h2>Устранение неполадок</h2>
+      enabled: false
+      prune: false
+      selfHeal: false
+      allowEmpty: false</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Resources</h2>
 <ul>
-<li>OutOfSync: обнаружен дрейф — просмотрите и синкните.</li>
-<li>Sync failed: проверьте манифесты и права.</li>
-<li>Health degraded: исправьте пробы ворклоада.</li>
+<li><a href="https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/" rel="noopener">Argo CD: Automated sync policy</a></li>
+<li><a href="https://argo-cd.readthedocs.io/en/stable/user-guide/projects/" rel="noopener">Argo CD: Projects</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Argo CD</h1>
+<blockquote>Управляйте синхронизацией осознанно и заранее проверяйте способ восстановления.</blockquote>
+<h2>Быстрый старт</h2>
+<p>Сохраните полный блок Python ниже как <code>demo.py</code> и запустите. Пример использует только синтетические данные.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Когда использовать</h2>
+<ul>
+<li>Используйте, если контроллер должен приводить Kubernetes к версионируемому состоянию.</li>
+<li>Начните с ручной синхронизации для критичных сервисов и сложных миграций.</li>
+</ul>
+<h2>Практики</h2>
+<ul>
+<li>Закрепляйте версию Argo CD и проверяйте установочные манифесты; не применяйте непроверенный плавающий URL stable.</li>
+<li>Автосинхронизация, удаление ресурсов и self-heal — отдельные решения; allowEmpty задавайте явно и осторожно.</li>
+<li>Ограничьте источники, пространства имён и типы ресурсов в AppProject; проверяйте список отрендеренных ресурсов перед prune.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.</p>
+<h2>Примеры</h2>
+<div class="codeblock"><pre class="code"><code>def preview(
+    desired: set[str], tracked_live: set[str], *, prune: bool = False,
+    allow_empty: bool = False,
+) -&gt; dict[str, list[str]]:
+    stale = tracked_live - desired
+    if prune and stale and not desired and not allow_empty:
+        raise ValueError(&quot;refusing an empty desired inventory&quot;)
+    return {
+        &quot;add&quot;: sorted(desired - tracked_live),
+        &quot;stale&quot;: sorted(stale),
+        &quot;delete&quot;: sorted(stale) if prune else [],
+    }
+
+tracked = {&quot;Deployment/web&quot;, &quot;ConfigMap/old&quot;}
+want = {&quot;Deployment/web&quot;, &quot;Service/web&quot;}
+assert preview(want, tracked) == {
+    &quot;add&quot;: [&quot;Service/web&quot;], &quot;stale&quot;: [&quot;ConfigMap/old&quot;], &quot;delete&quot;: [],
+}
+assert preview(want, tracked, prune=True)[&quot;delete&quot;] == [&quot;ConfigMap/old&quot;]
+assert preview(set(), tracked)[&quot;delete&quot;] == []
+try:
+    preview(set(), tracked, prune=True)
+except ValueError:
+    pass
+else:
+    raise AssertionError(&quot;dangerous empty desired state was accepted&quot;)
+print(&quot;GitOps inventory preview: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
+<ol>
+<li>Зарегистрируйте ограниченный проект и пространство имён; для репетиции закрепите проверенную ревизию.</li>
+<li>Сравните желаемые и фактические ресурсы: добавления, изменения, удаления. Начните с ручной синхронизации.</li>
+<li>Не путайте Synced и Healthy; проверьте нагрузку и зависимости после применения.</li>
+<li>При автосинхронизации используйте проверенный revert в Git: Argo CD rollback недоступен, пока автоматическая синхронизация включена.</li>
+</ol>
+<h2>Проверка</h2>
+<ul>
+<li>Пример только сравнивает ID отслеживаемых ресурсов: удаление выключено, prune требует явного решения, пустое состояние защищено.</li>
+<li>Пример не реализует контроллер Argo, владение ресурсами, порядок waves, каскадное удаление или проверку здоровья.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Если ручная правка неожиданно исчезает, проверьте self-heal, Git-источник и события контроллера вместо повторной правки ресурса.</li>
+</ul>
+<h2>Нативная sync policy для Application</h2>
+<p>Частичная спецификация Application оставляет автосинхронизацию выключенной в поддерживающих поле версиях Argo CD. Включайте автоматический режим только после ревью prune и self-heal.</p>
+<div class="codeblock"><pre class="code"><code>spec:
+  syncPolicy:
+    automated:
+      enabled: false
+      prune: false
+      selfHeal: false
+      allowEmpty: false</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/" rel="noopener">Argo CD: Automated sync policy</a></li>
+<li><a href="https://argo-cd.readthedocs.io/en/stable/user-guide/projects/" rel="noopener">Argo CD: Projects</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="ansible.html">← ansible</a><a class="page-nav-link" href="aws-lambda.html">aws-lambda →</a></div>
     </article>

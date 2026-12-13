@@ -1,6 +1,6 @@
 ---
 name: docker
-description: "Containerize applications with Docker: Dockerfiles, images, networking, volumes, compose, and production hardening. Use for any deployable service."
+description: "Build and verify small least-privilege Docker images for predictable local and release behavior."
 category: devops
 tags: [docker, containers, images, dockerfile, compose, deployment, devops]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
@@ -9,124 +9,58 @@ created: 2026-09-20
 updated: 2026-09-28
 author: ssrjkk
 ---
-# Docker
-
-> Containerizing applications with Docker for consistent deployment.
-
-## Quick Start
-```bash
-docker build -t myapp .
-docker run -p 8080:8080 myapp
-docker compose up -d
-```
+# Docker Images & Runtime
 
 ## When to Use
-- Consistent environments across dev, test, and prod
-- Microservices and isolated dependencies
-- CI/CD artifacts that are identical everywhere
-- Local development with databases and services
 
-## Best Practices
+Use Docker to package reproducible application files and runtime dependencies, not to make unsafe code trusted. This sample serves only the synthetic `public` directory and publishes the port on loopback.
 
-### Dockerfiles
-- Use multi-stage builds to slim images
-- Prefer official and pinned base images (`alpine:3.20`)
-- Run as non-root; copy only what is needed
-- Layer ordering: dependencies first, code last (better caching)
+## Quick Start
 
-### Images
-- Keep images small: distroless or alpine when possible
-- Tag with commit SHA and semver; avoid `latest` for prod
-- Scan images with `docker scout` or Trivy
-- Use `--platform` for multi-arch builds
-
-### Runtime
-- Set resource limits (`--memory`, `--cpus`)
-- Use volumes for persistent data; anonymous volumes are ephemeral
-- Prefer `init: true` or `tini` to reap zombies
-- Add healthchecks so orchestrators can manage lifecycle
-
-## Dependencies
-```bash
-# Docker Desktop or docker engine + compose plugin
-docker --version
-docker compose version
-```
+Save as `Dockerfile`, create the fixture and build from its directory. Use Docker Engine or Desktop with a working daemon; pulling the base image may require Internet. The demo uses a readable release tag; for reviewed immutable releases pin a digest and automate updates.
 
 ## Examples
-```dockerfile
-# Multi-stage Node build
-FROM node:22-alpine AS build
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
 
-FROM node:22-alpine AS runtime
-ENV NODE_ENV=production
+<!-- devops-contract-smoke -->
+```dockerfile
+FROM python:3.12-slim
 WORKDIR /app
-COPY --from=build /app/dist ./dist
-COPY --from=build /app/node_modules ./node_modules
-USER node
-EXPOSE 3000
-CMD ["node", "dist/server.js"]
+COPY --chown=10001:10001 public/ /app/public/
+USER 10001:10001
+EXPOSE 8080
+CMD ["python", "-m", "http.server", "8080", "--bind", "0.0.0.0", "--directory", "/app/public"]
 ```
-```yaml
-# docker-compose.yml
-services:
-  web:
-    build: .
-    ports:
-      - "8080:8080"
-    depends_on:
-      db:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
-      interval: 10s
-      retries: 3
-  db:
-    image: postgres:17-alpine
-    environment:
-      POSTGRES_PASSWORD: secret
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-volumes:
-  pgdata:
-```
+
 ```bash
-# Build and push with metadata
-docker build -t ghcr.io/org/myapp:${GITHUB_SHA} .
-docker push ghcr.io/org/myapp:${GITHUB_SHA}
-```
-```bash
-# Inspect and debug
-docker exec -it myapp sh
-docker logs --follow myapp
-docker image prune -f
+mkdir -p public
+printf 'fixture OK\n' > public/index.html
+docker build -t catalog-fixture .
+docker run --rm -p 127.0.0.1:8080:8080 catalog-fixture
+# In a second terminal: curl --fail http://127.0.0.1:8080/
 ```
 
 ## Step-by-Step
-1. Write a multi-stage Dockerfile with pinned base images.
-2. Order layers for cache efficiency (deps before code).
-3. Run as non-root; add a healthcheck.
-4. Build and test locally with `docker build` and `docker run`.
-5. Compose services for local integration (app + db + cache).
-6. Tag images with the commit SHA; push to a registry.
-7. Scan for vulnerabilities before deploy.
-8. Pin resource limits and set up log rotation.
+
+Keep a small build context and exclude credentials through `.dockerignore`. Use exec-form CMD, explicit WORKDIR and a non-root user when compatible. Use BuildKit secrets for authorized build-time credentials; do not bake secrets into layers, ARGs or environment metadata.
 
 ## Validation
-1. `docker build` succeeds with no warnings
-2. `docker run` starts and responds to healthcheck
-3. Image scan reports no critical vulnerabilities
-4. Compose stack starts cleanly with `docker compose up`
-5. Non-root container cannot write to protected paths
 
-## Troubleshooting
-- "Cannot connect to the Docker daemon": start Docker Desktop/engine.
-- Image too large: switch to multi-stage and slimmer base.
-- "Address already in use": change host port mapping or stop the conflicting container.
+Check HTTP body and process identity using an approved local container. A linter can check Dockerfile syntax and common pitfalls, but cannot demonstrate daemon behavior, mounts, kernel isolation or network reachability.
+
+## Limits and Troubleshooting
+
+If the container stops immediately, inspect its exit status and logs before changing CMD. Avoid broad pruning as troubleshooting: first identify the intended image/container. Python’s demo HTTP server is not a production web server.
+
+## Build checks
+
+- Keep editable application files separate from the generated image.
+- Ensure `EXPOSE` matches the process port; that instruction does not publish a port by itself.
+- Loopback publishing restricts host access; inside the container the process listens on its container interfaces.
+- After changing the base image, repeat lint, build and the HTTP smoke request with the same fixture.
+- Remove only this exercise's temporary container and image when finished.
+
+## References
+
+- [Dockerfile reference](https://docs.docker.com/reference/dockerfile/)
+- [Build best practices](https://docs.docker.com/build/building/best-practices/)
+- [Port publishing](https://docs.docker.com/engine/network/port-publishing/)

@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 import venv
 from pathlib import Path
+from runpy import run_path
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -44,8 +45,18 @@ def check_distribution(archive: Path) -> None:
 
         bundled = installed.parent / "_bundled_skills"
         source = ROOT / ".claude" / "skills"
-        expected = {file.relative_to(source): file for file in source.glob("*/*/SKILL*.md") if file.name in {"SKILL.md", "SKILL.ru.md"}}
-        actual = {file.relative_to(bundled) for file in bundled.glob("*/*/SKILL*.md")}
+        primary = list(source.glob("*/*/SKILL.md"))
+        expected = {file.relative_to(source): file for main in primary for file in (main, main.with_name("SKILL.ru.md"))}
+        skill_count = len(primary)
+        example_files = run_path(str(ROOT / "src/claude_skills/skill_assets.py"))["example_files"]
+        for main in primary:
+            for asset in example_files(main.parent):
+                expected[asset.relative_to(source)] = asset
+        # pip compiles the bundled example .py files when installing the wheel.
+        actual = {
+            relative for file in bundled.rglob("*") if file.is_file()
+            and "__pycache__" not in (relative := file.relative_to(bundled)).parts
+        }
         if not expected or actual != set(expected):
             raise RuntimeError(f"Bundled skills differ: {len(actual)} files, expected {len(expected)}")
         for relative, original in expected.items():
@@ -56,7 +67,7 @@ def check_distribution(archive: Path) -> None:
         target = work / "demo skills"
         run(agent, "stats", "--json", "stats.json")
         stats = json.loads((work / "stats.json").read_text(encoding="utf-8"))
-        if stats["total_skills"] * 2 != len(expected) or stats["total_ru"] != stats["total_skills"]:
+        if stats["total_skills"] != skill_count or stats["total_ru"] != stats["total_skills"]:
             raise RuntimeError(f"Installed catalog statistics are incomplete: {stats}")
 
         run(agent, "catalog", "--output", "catalog.json")
@@ -89,6 +100,17 @@ def check_distribution(archive: Path) -> None:
                 relative = Path(category, name, file)
                 if (target / relative).read_bytes() != (bundled / relative).read_bytes():
                     raise RuntimeError(f"CLI installed the wrong asset: {relative}")
+        if (bundled / "database/prisma-orm/examples/manifest.txt").exists():
+            run(agent, "install", "prisma-orm", "--target", target)
+            exercise_export = work / "portable-exercise"
+            run(agent, "export", "--name", "prisma-orm", "--target", exercise_export, "--language", "ru")
+            for asset in example_files(bundled / "database/prisma-orm"):
+                relative = asset.relative_to(bundled / "database/prisma-orm")
+                content = asset.read_bytes()
+                if (target / "database/prisma-orm" / relative).read_bytes() != content:
+                    raise RuntimeError(f"Installer omitted or changed exercise: {relative}")
+                if (exercise_export / "prisma-orm" / relative).read_bytes() != content:
+                    raise RuntimeError(f"Portable export omitted or changed exercise: {relative}")
         run(bins / f"margins{suffix}", "--help")
         if (home / ".claude").exists() or (work / ".claude").exists():
             raise RuntimeError("Explicit install target unexpectedly wrote to a default agent directory")

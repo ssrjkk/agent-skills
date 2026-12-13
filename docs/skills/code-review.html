@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>code-review — Agent Skills Library</title>
-  <meta name="description" content="Conduct effective code reviews: correctness, security, performance, style, and actionable feedback. Use for reviewing any pull request or diff.">
+  <meta name="description" content="Review a diff against its behavior using prioritized, evidence-based findings and local regression checks.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/code-review.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="code-review — Agent Skills Library">
-  <meta property="og:description" content="Conduct effective code reviews: correctness, security, performance, style, and actionable feedback. Use for reviewing any pull request or diff.">
+  <meta property="og:description" content="Review a diff against its behavior using prioritized, evidence-based findings and local regression checks.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/code-review.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="code-review — Agent Skills Library">
-  <meta name="twitter:description" content="Conduct effective code reviews: correctness, security, performance, style, and actionable feedback. Use for reviewing any pull request or diff.">
+  <meta name="twitter:description" content="Review a diff against its behavior using prioritized, evidence-based findings and local regression checks.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">code-review</span><span class="tag">quality</span><span class="tag">pull-request</span><span class="tag">best-practices</span><span class="tag">review</span><span class="tag">engineering</span>
         </div>
         <h1 class="skill-page-title">code-review</h1>
-        <p class="skill-page-desc">Conduct effective code reviews: correctness, security, performance, style, and actionable feedback. Use for reviewing any pull request or diff.</p>
+        <p class="skill-page-desc">Review a diff against its behavior using prioritized, evidence-based findings and local regression checks.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>109</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>76</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,184 +75,96 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Code Review</h1>
-<blockquote>Conducting thorough, actionable code reviews.</blockquote>
+<blockquote>Review what changes for users, not just what changes in a diff.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code># Review a diff systematically
-git diff main...HEAD
-# check correctness, security, performance, and readability</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Choose the intended base and inspect the diff from the merge base. Run the branch&#x27;s genuine tests only after reading what they execute.</p>
+<div class="codeblock"><pre class="code"><code>git diff origin/main...HEAD
+git diff --check origin/main...HEAD</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Every pull request before merge</li>
-<li>Security-sensitive changes (auth, payments, data)</li>
-<li>Refactors and large diffs</li>
-<li>Onboarding and knowledge sharing</li>
+<li>Before merging a change, especially when inputs, invariants, or output contracts change.</li>
+<li>When separating verified defects from questions and cleanup.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Prioritize</h3>
 <ul>
-<li>Review correctness and security first, style last</li>
-<li>Separate blocking issues from nits</li>
-<li>Focus on the diff, not the whole codebase</li>
-<li>Read tests: do they cover the change?</li>
-</ul>
-<h3>Feedback Quality</h3>
-<ul>
-<li>Ask questions instead of demanding changes</li>
-<li>Explain the &quot;why&quot; behind each suggestion</li>
-<li>Suggest concrete fixes with examples</li>
-<li>Acknowledge what is done well</li>
-</ul>
-<h3>Security &amp; Performance</h3>
-<ul>
-<li>Look for injection, secrets, and unsafe deserialization</li>
-<li>Check authz on every endpoint</li>
-<li>Flag N+1 queries and O(n^2) patterns</li>
-<li>Watch for unbounded inputs and resource leaks</li>
-</ul>
-<h3>Scope</h3>
-<ul>
-<li>Review the intent: does it solve the stated problem?</li>
-<li>Check for dead code, leftovers, and debug output</li>
-<li>Verify tests, docs, and migrations are included</li>
-<li>Respect scope: propose follow-ups for large refactors</li>
+<li>Check changed behavior, tests and affected call sites. Use a severity label, file/line, reproducible condition, impact and suggested direction.</li>
+<li>Assess defensive boundaries such as access control and resource limits without assuming a clean scanner proves safety.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code># Tools that help: ruff, mypy, eslint, golangci-lint
-# Static security scanning: bandit, semgrep, gitleaks</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Git and Python 3.10+. No server, dependencies, or production data for this fixture.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Risk: user-supplied value in SQL query
-query = f&quot;SELECT * FROM users WHERE id = {request.user_id}&quot;  # SQL injection
-# Fix: parameterize
-cursor.execute(&quot;SELECT * FROM users WHERE id = %s&quot;, (request.user_id,))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Risk: N+1 queries in a loop
-for order in user.orders:           # 1 query per order
-    items += order.items.all()
-# Fix: eager load
-from django.db.models import Prefetch
-user.orders.prefetch_related(Prefetch(&quot;items&quot;))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Risk: missing authorization check
-@app.route(&quot;/admin/users/&lt;uid&gt;&quot;)
-def delete_user(uid):
-    User.objects.get(id=uid).delete()   # no authz check
-# Fix: verify the caller is an admin first</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Risk: secrets in code
-API_KEY = &quot;sk-live-abc123...&quot;   # leaked secret
-# Fix: use environment variables / secret manager</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save both files locally. The finding is a report bug, not a security exploit. Intended contract: a missing observation and an observed zero are distinct.</p>
+<p><code>report.py</code></p>
+<div class="codeblock"><pre class="code"><code>def average(total: float, sample_count: int) -&gt; float | None:
+    &quot;&quot;&quot;Return None for no observations, or the measured average.&quot;&quot;&quot;
+    if sample_count == 0:
+        return None
+    return total / sample_count</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p><code>check_report.py</code></p>
+<div class="codeblock"><pre class="code"><code>from report import average
+
+assert average(0, 0) is None
+assert average(0, 2) == 0, &quot;Measured zero must remain a number&quot;
+assert average(15, 3) == 5
+print(&quot;Report contract OK&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Read the PR description and understand the intent.</li>
-<li>Scan the diff for obvious correctness and security issues.</li>
-<li>Read tests; check they assert real behavior.</li>
-<li>Review each file in order of risk (backend, auth, data).</li>
-<li>Run static analysis if not already in CI.</li>
-<li>Write feedback: blocking issues, questions, nits.</li>
-<li>Approve only when blockers are resolved.</li>
-<li>Follow up on deferred suggestions as issues.</li>
+<li>Capture the buggy zero branch: change <code>sample_count == 0</code> temporarily to <code>total == 0</code>.</li>
+<li>Run the fixture and check that the measured-zero assertion fails.</li>
+<li>Revert the temporary change and confirm all assertions pass.</li>
 </ol>
+<div class="codeblock"><pre class="code"><code>python3 check_report.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Validation</h2>
-<ol>
-<li>No injection, broken authz, or leaked secrets</li>
-<li>Tests cover the new behavior including edge cases</li>
-<li>No N+1 queries or obvious performance regressions</li>
-<li>Code matches project style and conventions</li>
-<li>Every blocking comment addressed or justified</li>
-</ol>
+<p>A good finding: <code>report.py:3 [blocking]</code> returns no observation when two measurements sum to zero; callers hide a valid report. Branch on count instead, and add the boundary test. These assertions cover this contract only.</p>
 <h2>Troubleshooting</h2>
-<ul>
-<li>Large PR: request splitting or review by commits.</li>
-<li>Missing tests: ask for tests on the changed paths.</li>
-<li>Style bikeshedding: defer to the project linter/config.</li>
-</ul>
+<p>If you can&#x27;t run the tests, name the reason and describe the reading-only evidence without presenting an unverified suspicion as fact.</p>
+<p><a href="https://google.github.io/eng-practices/review/reviewer/looking-for.html" rel="noopener">Google review guidance</a> · <a href="https://git-scm.com/docs/git-diff" rel="noopener">Git diff</a></p>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Code Review (Ревью кода)</h1>
-<blockquote>Проведение тщательных, практичных ревью кода.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Code Review</h1>
+<blockquote>Проверяйте изменения для пользователя, а не только строки diff.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code># Систематически просмотрите diff
-git diff main...HEAD
-# проверьте корректность, безопасность, производительность и читаемость</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Выберите базу и смотрите diff от точки расхождения. Перед запуском тестов из ветки прочитайте, что они выполняют.</p>
+<div class="codeblock"><pre class="code"><code>git diff origin/main...HEAD
+git diff --check origin/main...HEAD</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Каждый pull request до мержа</li>
-<li>Security-sensitive изменения (auth, платежи, данные)</li>
-<li>Рефакторинги и большие diff</li>
-<li>Онбординг и обмен знаниями</li>
+<li>Перед слиянием, особенно если меняются входные данные, инварианты или контракт.</li>
+<li>Чтобы отделить подтверждённые дефекты от вопросов и уборки.</li>
 </ul>
 <h2>Лучшие практики</h2>
-<h3>Приоритеты</h3>
 <ul>
-<li>Сначала корректность и безопасность, стиль — в последнюю очередь</li>
-<li>Отделяйте блокирующие проблемы от мелочей</li>
-<li>Фокусируйтесь на diff, а не на всей кодовой базе</li>
-<li>Читайте тесты: покрывают ли они изменение?</li>
-</ul>
-<h3>Качество фидбека</h3>
-<ul>
-<li>Задавайте вопросы вместо требования изменений</li>
-<li>Объясняйте &quot;почему&quot; за каждой рекомендацией</li>
-<li>Предлагайте конкретные исправления с примерами</li>
-<li>Отмечайте, что сделано хорошо</li>
-</ul>
-<h3>Безопасность и производительность</h3>
-<ul>
-<li>Ищите injection, секреты и небезопасную десериализацию</li>
-<li>Проверяйте authz на каждом эндпоинте</li>
-<li>Отмечайте N+1 запросы и O(n^2) паттерны</li>
-<li>Следите за неограниченными входами и утечками ресурсов</li>
-</ul>
-<h3>Объём</h3>
-<ul>
-<li>Оценивайте намерение: решает ли это заявленную проблему?</li>
-<li>Проверяйте мёртвый код, остатки и debug-вывод</li>
-<li>Убедитесь, что тесты, доки и миграции включены</li>
-<li>Уважайте скоуп: для больших рефакторингов предлагайте follow-up</li>
+<li>Сверяйте поведение, тесты и зависимые вызовы. Укажите серьёзность, строку, воспроизводимое условие, эффект и направление правки.</li>
+<li>Проверяйте защитные границы, включая права и ограничения ресурсов. Чистый скан не доказывает безопасность.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code># Инструменты: ruff, mypy, eslint, golangci-lint
-# Сканеры безопасности: bandit, semgrep, gitleaks</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Git и Python 3.10+. Для примера не нужны сервер, зависимости или рабочие данные.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Риск: пользовательский ввод в SQL-запросе
-query = f&quot;SELECT * FROM users WHERE id = {request.user_id}&quot;  # SQL injection
-# Фикс: параметризация
-cursor.execute(&quot;SELECT * FROM users WHERE id = %s&quot;, (request.user_id,))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Риск: N+1 запросы в цикле
-for order in user.orders:           # 1 запрос на заказ
-    items += order.items.all()
-# Фикс: eager load
-from django.db.models import Prefetch
-user.orders.prefetch_related(Prefetch(&quot;items&quot;))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Риск: отсутствие проверки авторизации
-@app.route(&quot;/admin/users/&lt;uid&gt;&quot;)
-def delete_user(uid):
-    User.objects.get(id=uid).delete()   # нет проверки authz
-# Фикс: сначала убедитесь, что вызывающий — админ</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Риск: секреты в коде
-API_KEY = &quot;sk-live-abc123...&quot;   # утёкший секрет
-# Фикс: используйте переменные окружения / secret manager</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+<p>Сохраните оба файла локально. Это ошибка отчётности, а не уязвимость. Контракт: отсутствие наблюдений и измеренный ноль различаются.</p>
+<p><code>report.py</code></p>
+<div class="codeblock"><pre class="code"><code>def average(total: float, sample_count: int) -&gt; float | None:
+    &quot;&quot;&quot;Return None for no observations, or the measured average.&quot;&quot;&quot;
+    if sample_count == 0:
+        return None
+    return total / sample_count</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p><code>check_report.py</code></p>
+<div class="codeblock"><pre class="code"><code>from report import average
+
+assert average(0, 0) is None
+assert average(0, 2) == 0, &quot;Measured zero must remain a number&quot;
+assert average(15, 3) == 5
+print(&quot;Report contract OK&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
 <ol>
-<li>Прочитайте описание PR и поймите намерение.</li>
-<li>Просмотрите diff на явные проблемы корректности и безопасности.</li>
-<li>Читайте тесты; проверяйте, что они проверяют реальное поведение.</li>
-<li>Ревьюйте файлы по порядку риска (backend, auth, данные).</li>
-<li>Запустите статический анализ, если его нет в CI.</li>
-<li>Напишите фидбек: блокирующие проблемы, вопросы, мелочи.</li>
-<li>Аппрувьте только после решения блокеров.</li>
-<li>Отложенные предложения выносите в issues.</li>
+<li>Временно замените <code>sample_count == 0</code> на <code>total == 0</code>: это дефект.</li>
+<li>Запустите пример: проверка измеренного нуля должна упасть.</li>
+<li>Верните исходную проверку: все условия должны пройти.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li>Нет injection, сломанной authz или утёкших секретов</li>
-<li>Тесты покрывают новое поведение, включая edge cases</li>
-<li>Нет N+1 запросов или явных регрессий производительности</li>
-<li>Код соответствует стилю и конвенциям проекта</li>
-<li>Каждый блокирующий комментарий решён или обоснован</li>
-</ol>
-<h2>Устранение неполадок</h2>
-<ul>
-<li>Большой PR: просите разбить или ревьюить по коммитам.</li>
-<li>Нет тестов: просите тесты на изменённых путях.</li>
-<li>Споры о стиле: отсылайте к линтеру/конфигу проекта.</li>
-</ul></div>
+<div class="codeblock"><pre class="code"><code>python3 check_report.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Проверка</h2>
+<p>Пример замечания: <code>report.py:3 [блокирует]</code> считает нулевую сумму двух измерений отсутствием наблюдений, и вызывающий код скрывает корректный отчёт. Ветвитесь по числу измерений и добавьте граничный тест. Проверки относятся только к этому контракту.</p>
+<h2>Решение проблем</h2>
+<p>Если тесты не запустились, укажите причину и доступные статические факты. Не выдавайте подозрение за подтверждённый дефект.</p>
+<p><a href="https://google.github.io/eng-practices/review/reviewer/looking-for.html" rel="noopener">Google review guidance</a> · <a href="https://git-scm.com/docs/git-diff" rel="noopener">Git diff</a></p></div>
       <div class="page-nav"><a class="page-nav-link" href="clean-architecture.html">← clean-architecture</a><a class="page-nav-link" href="git-workflow.html">git-workflow →</a></div>
     </article>
   </div>

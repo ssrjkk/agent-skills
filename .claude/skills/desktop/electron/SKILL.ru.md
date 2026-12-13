@@ -1,123 +1,127 @@
 ---
 name: electron
-description: "Builds cross-platform desktop applications with Electron, React, and IPC communication. Use for native desktop apps with web tech."
+description: "Соберите локальное окно Electron с изоляцией рендера и одной узкой функцией IPC на чтение."
 category: desktop
 tags: [electron, desktop, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1
 language: ru
 original: electron
 ---
+
 # Electron
 
-> Кросс-платформенные десктоп-приложения на JavaScript, HTML и CSS.
+> Используйте локальный статический интерфейс и откройте ровно один метод.
 
 ## Быстрый старт
-```javascript
-// main.js
-const { app, BrowserWindow, ipcMain } = require('electron');
+Начните в отдельном каталоге и установите поддерживаемый стабильный Electron. В реальном проекте сохраните lockfile и обновляйте Electron.
 
-function createWindow() {
-  const win = new BrowserWindow({
-    width: 1200,
-    height: 800,
-    webPreferences: {
-      nodeIntegration: false,
-      contextIsolation: true,
-      preload: __dirname + '/preload.js',
-    },
-  });
-  win.loadURL('http://localhost:5173'); // или loadFile('dist/index.html')
-}
-
-app.whenReady().then(createWindow);
-
-// IPC-обработчик
-ipcMain.handle('get-user-data', async () => {
-  return { name: 'Alice', role: 'admin' };
-});
-```
-
-```javascript
-// preload.js
-const { contextBridge, ipcRenderer } = require('electron');
-contextBridge.exposeInMainWorld('electronAPI', {
-  getUserData: () => ipcRenderer.invoke('get-user-data'),
-});
+```bash
+mkdir electron-version-lab
+cd electron-version-lab
+npm init -y
+npm install --save-dev --save-exact electron@latest
+npm pkg set main=main.cjs scripts.start="electron ."
 ```
 
 ## Когда использовать
-- Кросс-платформенные десктоп-приложения (Windows, Mac, Linux)
-- Приложения на веб-фреймворках (React, Vue, Svelte)
-- Не для лёгких приложений (лучше Tauri)
+- Когда нужна настольная упаковка и контролируемая нативная интеграция.
+- Чтобы проверить границы main, preload и renderer.
 
 ## Лучшие практики
-- Держите main-процесс тонким; UI — в renderer.
-- `contextIsolation: true` и минимальный preload для IPC.
-- Общение через `ipcMain`/`ipcRenderer` с валидацией пейлоадов.
-- Упаковка через `asar`; исключайте dev-зависимости.
-- Обрабатывайте жизненный цикл окон на разных платформах.
-- Подписывайте и нотаризуйте для продакшн-дистрибуции.
-
-## Пошаговые инструкции
-1. Инициализация: `npm init; npm install electron --save-dev`
-2. Создайте `main.js` с созданием окна
-3. Создайте `preload.js` для безопасного IPC
-4. Сборка и упаковка: `npx electron-builder`
-5. Подпись/нотаризация для релиза
+- Отключайте Node integration в renderer; оставляйте sandbox и context isolation включёнными.
+- Проверяйте отправителя и фрейм IPC; не разрешайте произвольные имена каналов.
+- Оставляйте пример локальным, запрещайте навигацию и всплывающие окна, применяйте узкую CSP.
 
 ## Зависимости
-```bash
-npm install electron --save-dev
-npm install electron-builder --save-dev
-```
+Для установки нужны Node.js LTS/npm; для запуска окна — графическая сессия, которую поддерживает Electron.
 
 ## Примеры
-Вход: `npm run start` → Выход: нативное десктоп-окно с веб-приложением
+Сохраните четыре файла в каталоге проекта. По IPC проходит только строка версии; renderer не читает файлы или секреты.
+
+`main.cjs`
 
 ```javascript
-// Безопасный main-процесс с contextIsolation
 const { app, BrowserWindow, ipcMain } = require("electron");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
 
-function createWindow() {
+app.whenReady().then(() => {
+  const page = path.join(__dirname, "index.html");
+  const pageUrl = pathToFileURL(page).href;
   const win = new BrowserWindow({
-    width: 1024,
-    height: 768,
     webPreferences: {
-      preload: path.join(__dirname, "preload.js"),
+      preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,
+      sandbox: true,
       nodeIntegration: false,
     },
   });
-  win.loadURL("http://localhost:3000");
-}
-
-app.whenReady().then(createWindow);
+  win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  win.webContents.on("will-navigate", (event) => event.preventDefault());
+  ipcMain.handle("lab:version", (event) => {
+    if (event.sender !== win.webContents ||
+        event.senderFrame !== win.webContents.mainFrame ||
+        event.senderFrame?.url !== pageUrl) {
+      throw new Error("Unexpected sender");
+    }
+    return app.getVersion();
+  });
+  win.loadFile(page).catch((error) => {
+    console.error(error);
+    app.quit();
+  });
+});
+app.on("window-all-closed", () => app.quit());
 ```
-```javascript
-// preload.js — безопасный IPC-мост
-const { contextBridge, ipcRenderer } = require("electron");
 
-contextBridge.exposeInMainWorld("api", {
-  getData: () => ipcRenderer.invoke("data:get"),
+`preload.cjs`
+
+```javascript
+const { contextBridge, ipcRenderer } = require("electron");
+contextBridge.exposeInMainWorld("lab", {
+  getVersion: () => ipcRenderer.invoke("lab:version"),
 });
 ```
 
-## Ресурсы
-- [Electron Docs](https://www.electronjs.org/docs)
-- [Examples](./examples/)
+`renderer.js`
 
-## Устранение неполадок
-- **Раздувание из-за `node_modules`** — в сборку попало всё подряд.
-  Используйте `files`/`asar` в `electron-builder` и исключите dev-зависимости.
-- **Белый экран** — упал renderer. Откройте консоль DevTools и проверьте,
-  что preload-скрипт безопасно работает с IPC при `contextIsolation`.
-- **Приложение не перезапускается** — главное окно уничтожается при закрытии.
-  Отключите выход по `window-all-closed` на macOS или повесьте `before-quit`.
-- **Нативные модули не грузятся** — рассинхрон ABI после апгрейда Node.
-  Пересоберите через `electron-rebuild` и зафиксируйте версию ABI.
+```javascript
+const value = document.querySelector("#version");
+window.lab.getVersion().then((version) => {
+  value.textContent = version;
+}).catch(() => {
+  value.textContent = "Unavailable";
+});
+```
 
-## Валидация
-1. Окно приложения открывается корректно
-2. IPC-коммуникация работает
-3. Приложение упаковывается под целевую ОС
+`index.html`
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'">
+<title>Version lab</title>
+<h1>Version lab</h1>
+<p>Application version: <output id="version">Loading…</output></p>
+<script src="./renderer.js" defer></script>
+</html>
+```
+
+## По шагам
+1. Запустите окно.
+2. Убедитесь, что показана версия и в консоли нет ошибок.
+3. Отдельно проверьте подпись, жизненный цикл ОС, обновления и права приложения.
+
+```bash
+npm start
+```
+
+## Проверка
+Node-тест с подменёнными объектами Electron проверяет только конфигурацию и вызовы. Реальная изоляция требует работающего Electron. Это не упакованное приложение и не аудит безопасности.
+
+## Решение проблем
+Если экран пишет Unavailable, проверьте абсолютный путь preload и CSP, а не ослабляйте настройки.
+
+[Security](https://www.electronjs.org/docs/latest/tutorial/security) · [IPC](https://www.electronjs.org/docs/latest/tutorial/ipc) · [Context bridge](https://www.electronjs.org/docs/latest/api/context-bridge)

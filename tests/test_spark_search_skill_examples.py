@@ -104,3 +104,49 @@ def test_elasticsearch_client_matches_scoped_https_fixture(lang: str, tmp_path: 
         "query": {"bool": {"must": [{"match": {"description": "tea"}}],
                            "filter": [{"term": {"category": "drink"}}]}}
     })
+
+
+@pytest.mark.parametrize("lang", ["en", "ru"])
+def test_elasticsearch_native_search_requires_tls_and_scoped_login(
+    lang: str, tmp_path: Path
+) -> None:
+    """Exercise a pre-started, isolated native server, never a remote service."""
+    if os.environ.get("ELASTIC_SKILL_NATIVE") != "1":
+        pytest.skip("Start the dedicated Elasticsearch lab and set ELASTIC_SKILL_NATIVE=1.")
+    from urllib.error import HTTPError
+    from urllib.request import HTTPRedirectHandler, HTTPSHandler, ProxyHandler, Request, build_opener
+
+    class NoRedirect(HTTPRedirectHandler):
+        def redirect_request(self, _req, _fp, _code, _msg, _headers, _newurl):
+            return None
+
+    cafile = os.environ["ELASTIC_LAB_CA"]
+    password = os.environ["ELASTIC_LAB_PASSWORD"]
+    if not password:
+        pytest.fail("Set a unique disposable ELASTIC_LAB_PASSWORD")
+    context = ssl.create_default_context(cafile=cafile)
+    opener = build_opener(ProxyHandler({}), HTTPSHandler(context=context), NoRedirect())
+    auth_url = "https://127.0.0.1:19200/_security/_authenticate"
+    with pytest.raises(HTTPError) as unauthorized:
+        opener.open(Request(auth_url), timeout=5)
+    with unauthorized.value as response:
+        assert response.code == 401
+    token = base64.b64encode(f"skill_lab_user:{password}".encode()).decode()
+    request = Request(auth_url, headers={"Authorization": f"Basic {token}"})
+    with opener.open(request, timeout=5) as response:
+        assert response.headers.get("X-Elastic-Product") == "Elasticsearch"
+        identity = json.load(response)
+    assert identity["username"] == "skill_lab_user"
+    assert set(identity["roles"]) == {"skill_lab"}
+    assert identity["authentication_realm"]["type"] == "file"
+
+    run = subprocess.run(
+        [sys.executable, "-c", _example("elasticsearch", lang)],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
+        env={**os.environ, "ELASTIC_LAB_CA": str(Path(cafile).resolve())},
+    )
+    assert run.stdout.strip() == "['mint']"

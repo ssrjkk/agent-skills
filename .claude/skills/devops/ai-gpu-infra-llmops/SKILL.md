@@ -9,90 +9,95 @@ created: 2026-10-28
 updated: 2026-10-28
 author: ssrjkk
 ---
-# AI/GPU Infrastructure & LLMOps in Kubernetes
+# GPU Infrastructure for LLMOps
 
-> High-throughput vLLM GPU serving, MIG/DRA hardware partitioning, KEDA scale-to-zero, and LiteLLM/Envoy AI Gateway routing.
+> Schedule inference capacity and measure actual service behavior before optimizing it.
 
 ## Quick Start
-```bash
-# Deploy vLLM multi-GPU inference server and LiteLLM AI Gateway in Kubernetes
-kubectl apply -f labs/nextgen_2027_pack/k8s-gpu-vllm-inference.yaml
-kubectl apply -f labs/nextgen_2027_pack/envoy-ai-gateway-litellm.yaml
-```
 
-```yaml
-# Shared memory /dev/shm volume required for multi-GPU PyTorch NCCL tensor parallelism
-volumes:
-  - name: dshm
-    emptyDir:
-      medium: Memory
-      sizeLimit: 16Gi
+Save the complete Python block below as `demo.py` and run it. The fixture uses only synthetic data.
+
+```bash
+python3 -I -S demo.py
 ```
 
 ## When to Use
-- Running open-weights LLMs (Qwen, Llama, DeepSeek, Mistral) on NVIDIA GPUs in Kubernetes with vLLM continuous batching and PagedAttention
-- Partitioning A100/H100 GPUs via Multi-Instance GPU (MIG), Dynamic Resource Allocation (DRA), or Time-Slicing
-- Scaling idle GPU inference pods down to zero with KEDA and provisioning spot/on-demand GPU nodes with Karpenter
-- Routing, rate-limiting by tokens, semantic caching, and setting per-team budgets across local vLLM and cloud APIs via LiteLLM or Envoy AI Gateway
+
+- Use for GPU-serving workloads whose memory, topology or availability differ from CPU applications.
+- Skip a GPU platform when a managed API or CPU inference meets privacy, latency and budget needs.
 
 ## Best Practices
-- Always mount an in-memory emptyDir (medium: Memory, sizeLimit: 16Gi) at /dev/shm when tensor-parallel-size >= 2 so NCCL never crashes on Linux's default 64MB shm.
-- Store HuggingFace model weights on a persistent PVC or pre-baked node snapshot so pod restarts do not re-download 60GB+ weights over the network.
-- Enable --enable-prefix-caching and tune --gpu-memory-utilization 0.92 in vLLM to maximize KV-cache throughput for system prompts.
-- Use hardware MIG profiles in production for strict VRAM/compute isolation and Time-Slicing only in non-critical dev/staging clusters.
-- Place LiteLLM or Envoy AI Gateway in front of all model endpoints to enforce token-per-minute limits, budget caps, and automatic cloud failover.
-- Enable Redis semantic caching on the AI Gateway to serve repeated or near-identical prompts in <15ms at zero GPU compute cost.
+
+- Kubernetes extended GPU resources come from a device plugin; a GPU limit can imply the request, or request and limit may both be set to the same quantity.
+- A memory-backed /dev/shm is not VRAM and its size is workload-specific. A pod memory limit still matters.
+- Do not copy GPU-memory-utilization, prefix caching or semantic-cache latency promises. Benchmark with representative input/output lengths, concurrency and isolation requirements.
 
 ## Dependencies
-```bash
-# Install NVIDIA GPU Operator via Helm in Kubernetes
-helm repo add nvidia https://helm.ngc.nvidia.com/nvidia && helm repo update
-helm install gpu-operator nvidia/gpu-operator -n gpu-operator --create-namespace
-```
+
+Python 3.11+ and its standard library; no downloads, credentials, or network.
 
 ## Examples
+
 ```python
-# Estimate vLLM VRAM requirement (GB) for FP16/BF16 vs AWQ/GPTQ 4-bit quantization with KV cache overhead
-def estimate_vram_gb(params_b: float, bits: int = 16, kv_overhead: float = 1.25) -> float:
-    bytes_per_param = bits / 8.0
-    return round(params_b * bytes_per_param * kv_overhead, 2)
+GPU = "nvidia.com/gpu"
 
-assert estimate_vram_gb(32, bits=16) == 80.0
-assert estimate_vram_gb(32, bits=4) == 20.0
-```
+def gpu_count(resources: dict[str, dict[str, int]]) -> int:
+    limits = resources.get("limits", {})
+    requests = resources.get("requests", {})
+    if GPU not in limits:
+        if GPU in requests:
+            raise ValueError("GPU request requires a matching limit")
+        return 0
+    limit = limits[GPU]
+    if type(limit) is not int or limit < 1:
+        raise ValueError("demo expects a positive integer count")
+    if GPU in requests and (type(requests[GPU]) is not int or requests[GPU] != limit):
+        raise ValueError("GPU request must match limit")
+    return limit
 
-```yaml
-# LiteLLM Gateway configuration with local vLLM primary, Claude fallback, and Redis semantic cache
-model_list:
-  - model_name: coding-assistant
-    litellm_params:
-      model: openai/Qwen/Qwen2.5-Coder-32B-Instruct
-      api_base: http://vllm-inference-svc.ai-inference.svc:8000/v1
-      api_key: internal-k8s-key
-litellm_settings:
-  fallbacks: [{"coding-assistant": ["claude-sonnet-fallback"]}]
-  cache: true
-  cache_params:
-    type: redis-semantic
+def candidates(count: int, free_by_node: dict[str, int]) -> list[str]:
+    return [name for name, free in sorted(free_by_node.items()) if free >= count]
+
+want = gpu_count({"limits": {GPU: 2}})
+assert candidates(want, {"node-a": 1, "node-b": 1}) == []
+assert candidates(want, {"node-a": 1, "node-b": 2}) == ["node-b"]
+for bad in ({"requests": {GPU: 1}}, {"requests": {GPU: 1}, "limits": {GPU: 2}}):
+    try:
+        gpu_count(bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("invalid GPU request/limit admitted")
+print("GPU scheduling precheck: PASS")
 ```
 
 ## Step-by-Step
-1. Deploy NVIDIA GPU Operator in Kubernetes and verify nvidia.com/gpu allocatable resources on GPU worker nodes.
-2. Configure Karpenter NodePool with node.kubernetes.io/instance-type GPU families and consolidation policies.
-3. Create a PersistentVolumeClaim for /root/.cache/huggingface and an in-memory emptyDir volume for /dev/shm.
-4. Deploy vLLM with --tensor-parallel-size, --max-model-len, --enable-prefix-caching, and readiness probes on /health.
-5. Configure a KEDA ScaledObject watching vllm:num_requests_waiting in Prometheus to scale GPU replicas between 0/1 and N.
-6. Deploy LiteLLM / Envoy AI Gateway with virtual keys, per-team max_budget limits, and Redis semantic caching.
-7. Monitor time-to-first-token (TTFT), inter-token latency (ITL), KV-cache usage, and GPU DCGM temperature/power metrics in Grafana.
+
+1. Check the node's allocatable extended resource and actual topology.
+2. Declare the resource for the workload and verify image, driver and model versions together.
+3. Start with one pinned model/engine and a small load test including a cold start.
+4. Record time to first token, output tokens per second and p95 latency under load; keep cost and utilization per workload.
 
 ## Validation
-1. kubectl get nodes -o json confirms allocatable nvidia.com/gpu capacity on GPU nodes
-2. vLLM /v1/chat/completions responds with streaming tokens and prefix-cache hit rate > 0%
-3. LiteLLM gateway enforces token rate limits and seamlessly fails over when primary vLLM pod is cordoned
-4. Prometheus scrapes both vLLM queue metrics and NVIDIA DCGM GPU utilization metrics
+
+- The preview calculates per-Pod admission against a single node's free GPU counts and models the simple request/limit relation.
+- It does not simulate Kubernetes, actual device allocation, fabric bandwidth, MIG scheduling, VRAM or throughput.
 
 ## Troubleshooting
-- PyTorch NCCL error: unhandled system error / shm exhausted — mount emptyDir with medium: Memory and sizeLimit: 16Gi at /dev/shm.
-- vLLM pod killed by livenessProbe during weight loading — add a startupProbe allowing up to 10 minutes (failureThreshold: 60, periodSeconds: 10).
-- CUDA OutOfMemoryError on startup — lower --max-model-len or use AWQ/FP8 quantized weights to leave headroom for the KV cache.
-- GPU pod stuck in Pending — ensure spec.tolerations includes key: nvidia.com/gpu, operator: Exists, effect: NoSchedule.
+
+- For a Pending pod, start with its scheduler events and allocatable quantities; two GPUs on different nodes cannot satisfy a single pod requesting two GPUs.
+
+## Native Pod container fragment
+
+Merge the fragment into a container specification only after deciding the engine's runtime configuration and observing allocatable resources. It does not deploy anything.
+
+```yaml
+resources:
+  limits:
+    nvidia.com/gpu: 2
+```
+
+## Resources
+
+- [Kubernetes: Schedule GPUs](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/)
+- [Kubernetes: Volumes and emptyDir](https://kubernetes.io/docs/concepts/storage/volumes/#emptydir)

@@ -1,134 +1,77 @@
 ---
 name: swift-ios
-description: "Build iOS apps with Swift and SwiftUI: views, state, navigation, concurrency, and Combine. Use for native Apple platforms."
+description: "Build a small stateful SwiftUI screen and separate pure Swift tests from iOS simulator checks."
 category: mobile
 tags: [swift, ios, swiftui, combine, concurrency, xcode, mobile]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-13
 author: ssrjkk
 ---
-# Swift iOS
 
-> Building native iOS apps with Swift and SwiftUI.
+# SwiftUI for iOS
+
+> Use the iOS App template for a UI target, not Swift Package Manager alone.
 
 ## Quick Start
+On macOS create an iOS App in Xcode, interface SwiftUI, language Swift. Keep the generated App entry point.
+
 ```bash
-# Xcode -> New Project -> SwiftUI App
-# or: swift package init
+xcodebuild -version
+xcrun simctl list devices available
 ```
 
 ## When to Use
-- Native iOS/macOS/watchOS apps
-- Modern SwiftUI interfaces
-- Teams using Swift concurrency
-- Apps for the App Store
+- For a screen with a simple interaction and view-owned state.
+- To separate UI state from persistent model or app services.
 
 ## Best Practices
-
-### SwiftUI Views
-- Build declarative views from state
-- Use `@State`, `@Binding`, `@Observable`
-- Keep views small and composable
-- Use SwiftUI navigation and sheets
-
-### State Management
-- Model state with `@Observable` classes
-- Derive views from published state
-- Use environment for shared objects
-- Avoid storing derived data
-
-### Concurrency
-- Use async/await and actors
-- Scope tasks to view lifecycle
-- Use `Task` and `MainActor` for UI
-- Avoid data races with actors
-
-### Networking & Persistence
-- Fetch with async/await
-- Decode with Codable
-- Cache with SwiftData or Core Data
-- Handle errors and retries
+- Use private `@State` for view-owned data and derive button state; state does not persist across app relaunches.
+- Don't mix a local state check, simulator build, and signed device deployment.
 
 ## Dependencies
-```bash
-# Swift Package Manager
-swift package init
-```
+A supported macOS/Xcode combination with an installed iOS Simulator runtime; the pure function requires only the Swift compiler.
 
 ## Examples
+Replace ContentView.swift and add Counter.swift to the same app target. The fixture does not use device services or signing.
+
+`Counter.swift`
+
+```swift
+func increment(_ count: Int) -> Int {
+    count < 3 ? count + 1 : 3
+}
+```
+
+`ContentView.swift`
+
 ```swift
 import SwiftUI
 
-struct CounterView: View {
+struct ContentView: View {
     @State private var count = 0
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 16) {
             Text("Count: \(count)")
-                .font(.headline)
-            Button("Add") { count += 1 }
-                .buttonStyle(.borderedProminent)
+            Button("Add") { count = increment(count) }
+                .disabled(count >= 3)
         }
-    }
-}
-```
-```swift
-// Observable model
-import Observation
-
-@Observable
-final class UserStore {
-    var users: [User] = []
-    var isLoading = false
-
-    func load() async {
-        isLoading = true
-        defer { isLoading = false }
-        users = try! await api.fetchUsers()
-    }
-}
-```
-```swift
-// Async networking with Codable
-struct User: Codable, Identifiable {
-    let id: Int
-    let name: String
-}
-
-func fetchUsers() async throws -> [User] {
-    let (data, _) = try await URLSession.shared.data(from: url)
-    return try JSONDecoder().decode([User].self, from: data)
-}
-```
-```swift
-// Navigation
-NavigationStack {
-    List(store.users) { user in
-        NavigationLink(user.name) { UserDetailView(user: user) }
+        .padding()
     }
 }
 ```
 
 ## Step-by-Step
-1. Create a SwiftUI project.
-2. Model the domain with Codable types.
-3. Build views from `@Observable` state.
-4. Add navigation and sheets.
-5. Fetch data with async/await.
-6. Persist with SwiftData when needed.
-7. Handle errors and loading states.
-8. Test with XCTest/XCUITest.
+1. Select an installed iOS simulator.
+2. Run the app and activate Add four times.
+3. Validate VoiceOver and Dynamic Type in a separate simulator/device pass.
 
 ## Validation
-1. Project builds without errors
-2. Views react to state changes
-3. Async work is scoped and safe
-4. Navigation works end to end
-5. Unit/UI tests pass
+Expect Count: 3 and Add disabled. A pure Swift check cannot validate SwiftUI, simulator behavior, signing, or release.
 
 ## Troubleshooting
-- Main actor errors: mark UI code @MainActor.
-- Data races: use actors for shared state.
-- Broken decoding: align Codable with the API shape.
+If the counter is unresolved, check target membership for Counter.swift. If there are two entry points, keep only the generated App's @main.
+
+[Create an app project](https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app) · [State](https://developer.apple.com/documentation/swiftui/state)

@@ -1,140 +1,87 @@
 ---
 name: expo-rn
-description: "Ship iOS and Android from one codebase with Expo: native features, OTA updates, EAS build, and no native tooling setup. Use for cross-platform MVPs."
+description: "Соберите небольшой экран Expo и различайте проверку логики, development build и совместимые обновления."
 category: mobile
 tags: [expo-rn, mobile, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1
 language: ru
 original: expo-rn
 ---
-# Expo SDK
 
-> Создавайте кросс-платформенные мобильные приложения с Expo SDK и React Native.
+# Expo and React Native
+
+> Начните с обычного экрана React Native без скрытой зависимости от роутера или стилей.
 
 ## Быстрый старт
-```tsx
-// app/index.tsx — file-based роутинг Expo Router
-import { router } from 'expo-router';
-import { View, Text, FlatList, TouchableOpacity } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
-
-export default function HomeScreen() {
-  const db = useSQLiteContext();
-
-  const [items, setItems] = useState<Todo[]>([]);
-
-  useEffect(() => {
-    db.getAllAsync('SELECT * FROM todos ORDER BY created_at DESC')
-      .then(setItems);
-  }, []);
-
-  return (
-    <View className="flex-1 p-4">
-      <FlatList
-        data={items}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            onPress={() => router.push(`/todo/${item.id}`)}
-            className="p-3 bg-white rounded-lg mb-2 shadow"
-          >
-            <Text className={`text-lg ${item.completed ? 'line-through text-gray-400' : ''}`}>
-              {item.title}
-            </Text>
-          </TouchableOpacity>
-        )}
-      />
-      <TouchableOpacity
-        onPress={() => router.push('/todo/new')}
-        className="bg-blue-500 p-4 rounded-full absolute bottom-8 right-8 shadow-lg"
-      >
-        <Text className="text-white text-2xl text-center">+</Text>
-      </TouchableOpacity>
-    </View>
-  );
-}
-```
+Создайте пустой проект с SDK, совместимым с вашим клиентом; корневой файл blank-шаблона — App.js, не app/index.tsx.
 
 ```bash
-# Создание и разработка
-npx create-expo-app my-app --template blank-typescript
-cd my-app
-npx expo start
-
-# Нативные сборки
-npx expo run:ios    # iOS-симулятор
-npx expo run:android  # Android-эмулятор
-
-# Продакшн-сборки
-eas build --platform all
-eas submit --platform ios
-eas submit --platform android
-
-# OTA-обновления
-npx expo update
+npx create-expo-app@latest expo-counter --template blank
+cd expo-counter
 ```
-
-## Ключевые концепции
-Expo даёт managed workflow со встроенными API (камера, геолокация, SQLite, уведомления, auth). Expo Router — file-based навигация. EAS Build делает нативную компиляцию. OTA-обновления минуют ревью в сторах.
 
 ## Когда использовать
-- Кросс-платформенные iOS + Android из одной кодовой базы
-- Приложения с нативными фичами (камера, GPS, биометрия)
-- MVP с быстрой итерацией и OTA-обновлениями
-- Команды без настройки нативной сборки
+- Для быстрых итераций над общим интерфейсом iOS/Android.
+- Для нативных библиотек, отсутствующих в Expo Go, используйте development build.
 
-## Пошаговое руководство
-1. Скаффолд: `npx create-expo-app my-app --template blank-typescript`, затем `cd my-app && npx expo start`.
-2. Роутинг: установите `expo-router` и используйте file-based маршруты в `app/`.
-3. Нативные API: `npx expo install expo-camera expo-location expo-sqlite` и плагин-конфиг в `app.json`.
-4. Разработка на устройстве: откройте в Expo Go или `npx expo run:ios`/`run:android` для нативного dev-билда.
-5. Локальные данные: `expo-sqlite` (SQL через `db.getAllAsync`) или AsyncStorage для key-value состояния.
-6. Релиз: `eas build --platform all`, затем `eas submit`; итерации через `npx expo update` (OTA).
+## Лучшие практики
+- Явно описывайте разрешения и поведение платформ. Используйте StyleSheet, если проект не настраивал утилитарную библиотеку.
+- Устанавливайте SDK-пакеты через `npx expo install`. Не выпускайте JS-бандл против другой версии нативной среды.
+
+## Зависимости
+Нужен Node.js LTS, совместимый с выбранным Expo SDK. В реальном приложении сохраните lockfile; `@latest` выбирает генератор, но не описывает версии в вашем проекте.
 
 ## Примеры
-```tsx
-// app/todo/[id].tsx — динамический маршрут с локальным SQLite
-import { useLocalSearchParams } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import { View, Text } from 'react-native';
+Поместите оба файла в корень blank-проекта. Один переход состояния используется экраном и переносимым тестом.
 
-export default function TodoDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const db = useSQLiteContext();
-  const todo = db.getFirstSync('SELECT * FROM todos WHERE id = ?', [id]);
+`counter.js`
 
+```javascript
+function increment(count) {
+  return Math.min(count + 1, 3);
+}
+
+module.exports = { increment };
+```
+
+`App.js`
+
+```jsx
+import { useState } from "react";
+import { Button, StyleSheet, Text, View } from "react-native";
+
+const { increment } = require("./counter.js");
+
+export default function App() {
+  const [count, setCount] = useState(0);
   return (
-    <View className="p-4">
-      <Text className="text-xl">{todo?.title}</Text>
-      <Text>{todo?.completed ? 'Done' : 'Pending'}</Text>
+    <View style={styles.screen}>
+      <Text>Count: {count}</Text>
+      <Button title="Add" disabled={count >= 3} onPress={() => setCount(increment)} />
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, justifyContent: "center", alignItems: "center", gap: 12 },
+});
 ```
+
+## По шагам
+1. Проверьте состояние через Node.
+2. Запустите Metro, откройте совместимый клиент, нажмите Add четыре раза.
+3. Отдельно проверьте доступность и раскладку на платформе.
+
 ```bash
-# Нативная сборка и OTA
-npx expo prebuild
-eas build --platform android --profile preview
-npx expo update
+node -e 'const assert = require("node:assert/strict"); const { increment } = require("./counter.js"); assert.equal(increment(0), 1); assert.equal(increment(3), 3);'
+npx expo start
 ```
 
-## Лучшие практики
-- Expo SDK с Expo Go для быстрой итерации.
-- Зависимости через `expo install` для совместимых версий.
-- Типизированные компоненты и хуки для общей логики.
-- Deep links и навигация через expo-router.
-- Оптимизация изображений; expo-av аккуратно.
-- Тестируйте на обеих платформах; сборки через EAS.
+## Проверка
+Значение ограничено 3, Add отключается. Node проверяет только переход, не Metro, устройство, подпись или выпуск EAS.
 
-## Устранение неполадок
-- Несовпадение версий: `npx expo install --fix`.
-- Фейлы сборки: проверьте EAS-креды и app config.
-- Нет нативного модуля: prebuild и config plugin.
-- Медленный reload: разбейте бандл и уберите тяжёлые импорты.
+## Решение проблем
+Нативная несовместимость: подберите Expo Go под SDK или пересоберите development client. Новый нативный модуль требует совместимой сборки, а не только OTA.
 
-## Валидация
-1. `npx expo start` запускает Metro Bundler успешно
-2. Приложение рендерится на iOS-симуляторе и Android-эмуляторе
-3. Нативные фичи (камера, SQLite) работают на обеих платформах
-4. `eas build` собирает устанавливаемые бинарники
+[create-expo-app](https://docs.expo.dev/more/create-expo/) · [SDK reference](https://docs.expo.dev/versions/latest/) · [Runtime versions](https://docs.expo.dev/eas-update/runtime-versions/)

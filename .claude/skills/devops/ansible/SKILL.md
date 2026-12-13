@@ -11,109 +11,98 @@ author: ssrjkk
 ---
 # Ansible
 
-> Automating servers with Ansible playbooks and roles.
+> Verify local convergence and understand what check mode can and cannot predict.
 
 ## Quick Start
+
+Save the complete Python block below as `demo.py` and run it. The fixture uses only synthetic data.
+
 ```bash
-pip install ansible
-ansible -i hosts all -m ping
+python3 -I -S demo.py
 ```
 
 ## When to Use
-- Configuration management across servers
-- Repeatable provisioning and deploys
-- Orchestrating multi-host tasks
-- Idempotent server setup
+
+- Use for repeatable configuration with an explicit inventory and desired state.
+- Start with one disposable host or localhost before a fleet rollout.
 
 ## Best Practices
 
-### Playbooks & Roles
-- Structure with roles (tasks, handlers, vars, templates)
-- Keep playbooks thin; logic in roles
-- Use handlers for service reloads
-- Name every task for readable output
-
-### Idempotency
-- Write tasks that converge to the desired state
-- Avoid commands with side effects; prefer modules
-- Use `creates`/`when` guards where needed
-- Re-running playbooks should be safe
-
-### Inventory & Variables
-- Use group_vars and host_vars for config
-- Encrypt secrets with ansible-vault
-- Use inventory plugins for dynamic hosts
-- Prefer variables over hardcoding
-
-### Safety
-- Run `--check` before applying
-- Limit blast radius with `--limit` and serial
-- Use become carefully and scoped
-- Version control playbooks and roles
+- Use stateful modules such as ansible.builtin.copy instead of imperative shell where possible.
+- Check mode is a forecast only for supporting modules; tasks can explicitly opt out. Inspect the playbook and roles before assuming no changes.
+- Use --diff only on non-sensitive files, and review privilege and host scope. Ansible Vault protects data at rest, not live logs.
 
 ## Dependencies
-```bash
-pip install ansible
-ansible --version
-```
+
+Python 3.11+ and its standard library; no downloads, credentials, or network.
 
 ## Examples
-```yaml
-# Playbook with a role
-- hosts: webservers
-  become: true
-  roles:
-    - nginx
-```
-```yaml
-# Simple playbook
-- hosts: all
-  tasks:
-    - name: Ensure nginx installed
-      apt:
-        name: nginx
-        state: present
-    - name: Start nginx
-      service:
-        name: nginx
-        state: started
-        enabled: true
-```
-```yaml
-# Role structure
-# roles/nginx/tasks/main.yml
-- name: Install nginx
-  apt: { name: nginx, state: present }
-  notify: reload nginx
 
-# roles/nginx/handlers/main.yml
-- name: reload nginx
-  service: { name: nginx, state: reloaded }
-```
-```bash
-# Check mode + apply
-ansible-playbook site.yml --check
-ansible-playbook site.yml --limit web-01
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+def converge(path: Path, desired: bytes, *, check: bool = False) -> bool:
+    current = path.read_bytes() if path.exists() else None
+    changed = current != desired
+    if changed and not check:
+        path.write_bytes(desired)
+    return changed
+
+with TemporaryDirectory() as scratch:
+    local = Path(scratch) / "demo-config.txt"
+    example = b"mode=demo\n"
+    assert converge(local, example, check=True)
+    assert not local.exists()
+    assert converge(local, example)
+    assert not converge(local, example)
+    local.write_bytes(b"mode=drift\n")
+    assert converge(local, example, check=True)
+    assert local.read_bytes() == b"mode=drift\n"
+    assert converge(local, example)
+    assert local.read_bytes() == example
+print("local desired-state convergence: PASS")
 ```
 
 ## Step-by-Step
-1. Define the inventory and group_vars.
-2. Structure logic into roles.
-3. Write idempotent tasks using modules.
-4. Add handlers for reloads.
-5. Encrypt secrets with ansible-vault.
-6. Run `--check` then apply with limits.
-7. Version control playbooks and roles.
-8. Schedule with AWX/Ansible Tower or CI.
+
+1. In an empty local temp directory, save the shown play as play.yml and use explicit localhost inventory and local connection.
+2. For an actual controller, pin ansible-core in a virtualenv and run the shown syntax, check, apply and repeat sequence.
+3. Compare first and second recaps: changed=1 then changed=0 for this standalone copy task.
+4. Before fleet rollout validate the target pattern, limit to a canary and verify application state separately.
 
 ## Validation
-1. Playbooks are idempotent (re-run changes nothing)
-2. `--check` reports expected changes
-3. Secrets are encrypted in vault
-4. Handlers fire on changes only
-5. Deploys succeed across the inventory
+
+- The Python fixture is a local desired-state analogue and checks the no-write contract in check mode, convergence and repair after drift.
+- The Ansible CLI and remote rollout are not exercised by the fixture.
 
 ## Troubleshooting
-- Changed on every run: find non-idempotent task.
-- Become errors: check sudo rules and become_method.
-- Unreachable: verify SSH keys and inventory addresses.
+
+- If the second run changes files again, inspect timestamps, formatting, nondeterministic templating, and explicit changed_when reports.
+
+## Native localhost playbook
+
+Save as `play.yml` in a disposable directory. It writes only a demo file beside the playbook.
+
+```yaml
+- hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Converge example configuration
+      ansible.builtin.copy:
+        dest: "{{ playbook_dir }}/demo-config.txt"
+        content: "mode=demo\n"
+        mode: "0600"
+```
+
+## Resources
+
+- [Ansible: Validating tasks in check and diff mode](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_checkmode.html)
+- [Ansible: Built-in copy module](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/copy_module.html)
+
+```bash
+ansible-playbook -i localhost, -c local --syntax-check play.yml
+ansible-playbook -i localhost, -c local --check --diff play.yml
+ansible-playbook -i localhost, -c local play.yml
+ansible-playbook -i localhost, -c local play.yml
+```

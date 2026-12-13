@@ -1,119 +1,69 @@
 ---
 name: clickhouse
-description: "Design and operate ClickHouse for OLAP analytics: columnar tables, engines, aggregations, partitioning, and performance. Use for analytics workloads."
+description: "Use ClickHouse for read-heavy OLAP over large append-oriented fact tables. Do not substitute it for a transactional ledger or request-time row updates."
 category: database
 tags: [clickhouse, olap, columnar, analytics, aggregations, partitioning]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
 created: 2026-09-29
-updated: 2026-09-29
 author: ssrjkk
+version: 1.1.0
+updated: 2026-12-13
 ---
 # ClickHouse
 
-> Columnar OLAP analytics with ClickHouse.
-
 ## Quick Start
+
+Run from this skill directory in a fresh workspace with **ClickHouse Local** installed. Choose a new state path for each run. No service, credentials, or published ports are needed.
+
 ```bash
-docker run -p 8123:8123 -d clickhouse/clickhouse-server
-clickhouse-client
+clickhouse local --path ./clickhouse-exercise --multiquery < examples/events.sql
+```
+
+Alternative using the embedded chDB engine, without a server:
+
+```bash
+python -m pip install 'chdb==4.5.1'
+python examples/run_embedded.py
 ```
 
 ## When to Use
-- High-volume analytics and reporting
-- Aggregations over large event datasets
-- Timeseries and log analysis
-- Dashboards and BI backends
 
-## Best Practices
-
-### Schema
-- Use columnar MergeTree engines
-- Choose the right engine (MergeTree, Replacing, Summing)
-- Use LowCardinality for low-cardinality strings
-- Pick types deliberately (DateTime, UInt, Float64)
-
-### Partitioning & Order
-- Partition by time for retention and scans
-- Set ORDER BY to match filter/sort patterns
-- Use TTL for data lifecycle
-- Keep partitions balanced in size
-
-### Querying
-- Aggregate with GROUP BY; use materialized views
-- Filter early; avoid SELECT * on wide tables
-- Use sampling for very large results
-- Leverage `argMax`, `uniq`, and `quantile` functions
-
-### Operations
-- Monitor disk, CPU, and query performance
-- Use `system.query_log` for diagnostics
-- Back up parts and metadata
-- Distribute with Distributed tables when needed
-
-## Dependencies
-```bash
-docker run -p 8123:8123 -d clickhouse/clickhouse-server
-# Python: pip install clickhouse-connect
-```
-
-## Examples
-```sql
--- Columnar table with TTL and partition
-CREATE TABLE events (
-  ts DateTime,
-  user_id UInt64,
-  action LowCardinality(String),
-  value Float64
-) ENGINE = MergeTree
-PARTITION BY toYYYYMM(ts)
-ORDER BY (user_id, ts)
-TTL toDateTime(ts) + INTERVAL 90 DAY;
-```
-```sql
--- Aggregation query
-SELECT
-  toDate(ts) AS day,
-  uniq(user_id) AS active_users,
-  sum(value) AS total
-FROM events
-WHERE ts >= now() - INTERVAL 7 DAY
-GROUP BY day
-ORDER BY day;
-```
-```sql
--- Quantiles and argMax
-SELECT
-  quantile(0.95)(value) AS p95,
-  argMax(action, ts) AS last_action
-FROM events;
-```
-```python
-import clickhouse_connect
-
-client = clickhouse_connect.get_client(host="localhost", port=8123)
-rows = client.query("SELECT count() FROM events").result_rows
-print(rows)
-```
+Use ClickHouse for read-heavy OLAP over large append-oriented fact tables. Do not substitute it for a transactional ledger or request-time row updates.
 
 ## Step-by-Step
-1. Choose the MergeTree engine and table layout.
-2. Set partitioning and ORDER BY for access patterns.
-3. Add TTL for retention.
-4. Write aggregations with the right functions.
-5. Add materialized views for hot aggregations.
-6. Monitor query_log and disk.
-7. Tune max_threads and memory.
-8. Back up and plan scaling.
+
+1. Start with `MergeTree`. Its sorting key clusters related rows; a ClickHouse primary key is a sparse index, not a uniqueness constraint. Put commonly filtered columns early, and check the resulting granule pruning.
+
+2. Begin without partitions unless lifecycle operations require them. Monthly partitions can suit time-based retention if they remain large enough; do not partition by customer or another high-cardinality key by default.
+
+3. Batch inserts to avoid excessive small parts. Use explicit UTC timestamps and integers for cents or counters; benchmark `LowCardinality` on repeated labels before applying it broadly.
+
+4. Choose exact versus approximate deliberately: `uniqExact` trades memory for exactness, while `uniq` is approximate. If using `argMax`, resolve equal timestamps with a stable tie-breaker rather than relying on merge order.
+
+5. Treat TTL and ReplacingMergeTree deduplication as merge-driven, not immediate guarantees. Avoid deploying retention or engine changes without a rollback plan and a restore rehearsal.
+
+## Examples
+
+[Runnable fixture](./examples/events.sql) · [Embedded chDB runner](./examples/run_embedded.py)
+
+The fixture also includes this plan inspection:
+
+```sql
+EXPLAIN indexes = 1
+SELECT sum(units) FROM skill_events WHERE account_id = 1;
+```
 
 ## Validation
-1. Aggregations return correct results
-2. Queries scan minimal partitions
-3. TTL removes expired data
-4. Query latency within budget at scale
-5. Backups restore correctly
+
+The fixture asserts two account-1 events totaling five. `EXPLAIN` prints index/granule information; these three rows are not a performance benchmark.
+
+Embedded verification used chDB 4.5.1 (ClickHouse engine 26.11.1.1). It is not a server acceptance test: check replication, auth, backup and distributed execution separately.
 
 ## Troubleshooting
-- Slow queries: check partitions scanned and ORDER BY.
-- High disk: adjust TTL and partition size.
-- Memory errors: lower max_memory_usage or optimize queries.
+
+If reads remain high, inspect `read_rows`, `read_bytes`, and memory in server query logs at representative volume. If parts grow faster than merges, inspect insertion batch size and partition cardinality first.
+
+## Sources
+
+- [MergeTree](https://clickhouse.com/docs/reference/engines/table-engines/mergetree-family/mergetree)
+- [ClickHouse Local](https://clickhouse.com/docs/operations/utilities/clickhouse-local)

@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">serverless-ai</h1>
         <p class="skill-page-desc">Serverless AI inference (Cloudflare Workers, Lambda)</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>148</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>92</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,257 +75,144 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Serverless AI</h1>
-<blockquote>Run AI inference at the edge with serverless platforms like Cloudflare Workers and AWS Lambda.</blockquote>
+<blockquote>Put a bounded, authenticated application contract in front of inference.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>// Cloudflare Workers AI — edge inference
-export default {
-  async fetch(request: Request, env: Env): Promise&lt;Response&gt; {
-    const { pathname } = new URL(request.url);
-
-    if (pathname === &quot;/generate&quot;) {
-      const { prompt } = await request.json() as { prompt: string };
-      
-      const response = await env.AI.run(&quot;@cf/meta/llama-3.2-3b-instruct&quot;, {
-        prompt: prompt,
-        max_tokens: 500,
-        temperature: 0.7
-      });
-
-      return Response.json(response);
-    }
-
-    // Text embeddings
-    if (pathname === &quot;/embed&quot;) {
-      const { text } = await request.json() as { text: string | string[] };
-      const embeddings = await env.AI.run(&quot;@cf/baai/bge-base-en-v1.5&quot;, {
-        text: Array.isArray(text) ? text : [text]
-      });
-      return Response.json(embeddings);
-    }
-
-    return new Response(&quot;Not found&quot;, { status: 404 });
-  }
-};</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># AWS Lambda with SageMaker
-import boto3
-import json
-import os
-
-sagemaker = boto3.client(&quot;sagemaker-runtime&quot;)
-ENDPOINT_NAME = os.environ[&quot;ENDPOINT_NAME&quot;]
-
-def lambda_handler(event, context):
-    body = json.loads(event[&quot;body&quot;])
-    
-    response = sagemaker.invoke_endpoint(
-        EndpointName=ENDPOINT_NAME,
-        ContentType=&quot;application/json&quot;,
-        Body=json.dumps({
-            &quot;inputs&quot;: body[&quot;prompt&quot;],
-            &quot;parameters&quot;: {
-                &quot;max_new_tokens&quot;: 200,
-                &quot;temperature&quot;: 0.7
-            }
-        })
-    )
-    
-    result = json.loads(response[&quot;Body&quot;].read().decode())
-    return {
-        &quot;statusCode&quot;: 200,
-        &quot;body&quot;: json.dumps({&quot;response&quot;: result})
-    }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Key Concepts</h2>
-<p>Serverless AI trades cold starts for zero idle cost. Cloudflare Workers run inference at the edge (near users). Lambda with SageMaker provides scalable GPU inference. Best for lightweight models and on-demand workloads.</p>
+<p>Save the complete Python block below as <code>demo.py</code> and run it. The fixture uses only synthetic data.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Lightweight inference (&lt; 3B parameter models)</li>
-<li>Variable workloads with unpredictable traffic</li>
-<li>Edge-based applications (low latency requirements)</li>
-<li>Prototyping and low-cost deployments</li>
+<li>Use for intermittent requests and isolated asynchronous jobs; measure cold starts and queue delay.</li>
+<li>Use a durable job path when inference can outlive the client connection.</li>
 </ul>
-<h2>Step-by-Step</h2>
-<ol>
-<li>Pick the platform: Workers AI for near-user edge inference, Lambda + SageMaker endpoint for heavier GPU models, or a hybrid split by route.</li>
-<li>Design stateless handlers: keep model/prompt logic in code, put embedding/retrieval state in external storage (KV, S3, DB).</li>
-<li>Add concurrency and size limits: Workers <code>wait</code>/<code>event.waitUntil</code>, Lambda <code>maxBatchSize</code>, and enforce memory/timeout budgets.</li>
-<li>Handle cold starts: pre-warm critical path (WarmPool / cron ping), keep payloads small to reduce transfer time.</li>
-<li>Instrument: log latency, tokens, cost, and errors; set alarms on P95 above budget.</li>
-<li>Cut cold-start cost for spikes: rely on provider auto-scaling and cache; A/B test model size vs latency.</li>
-</ol>
-<h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>// Workers AI with caching and embeddings lookup
-export default {
-  async fetch(request: Request, env: Env): Promise&lt;Response&gt; {
-    const cache = caches.default;
-    const url = new URL(request.url);
-    const cached = await cache.match(request);
-    if (cached) return cached;
-
-    if (url.pathname === &quot;/summarize&quot;) {
-      const { text } = await request.json() as { text: string };
-      const out = await env.AI.run(&quot;@cf/meta/llama-3.2-3b-instruct&quot;, {
-        prompt: `Summarize in one sentence:\n${text}`,
-        max_tokens: 120,
-      });
-      const json = Response.json(out);
-      json.headers.set(&quot;Cache-Control&quot;, &quot;max-age=300&quot;);
-      // store in Cache API only if deterministic
-      await cache.put(request, json.clone());
-      return json;
-    }
-    return Response.json({ ok: false, reason: &quot;not found&quot; }, { status: 404 });
-  },
-};</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Measure cold starts over time
-curl -w &quot;@dns_time=%{time_starttransfer}\n&quot; https://edge.example.com/summarize
-# lambda load test
-hey -n 1000 -c 50 -m POST https://api-aws.example.com/generate</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Best Practices</h2>
 <ul>
-<li>Keep cold-start low: smaller models, warmers, and minimal deps.</li>
-<li>Use GPU/CPU-appropriate runtimes; batch when possible.</li>
-<li>Cache model weights in layer or shared storage.</li>
-<li>Set timeouts and memory to match the workload.</li>
-<li>Monitor invocations, duration, and cold-start rate.</li>
-<li>Fall back to a dedicated endpoint for long requests.</li>
+<li>Authenticate and enforce tenant quotas before work. Limit request bytes before JSON parse and apply model-specific input/output tokens separately.</li>
+<li>Distinguish throttling/timeouts from invalid inputs; cap retries across all components. Use idempotency for duplicate jobs.</li>
+<li>Check model, region and service integration capabilities against provider docs; do not hardcode a universal runtime/model or promise latency.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.11+ and its standard library; no downloads, credentials, or network.</p>
+<h2>Examples</h2>
+<div class="codeblock"><pre class="code"><code>import json
+from collections.abc import Callable
+
+def run_demo(body: bytes, infer: Callable[[str, int], str]) -&gt; tuple[int, str]:
+    if len(body) &gt; 256:
+        return 413, &quot;body too large&quot;
+    try:
+        payload = json.loads(body.decode(&quot;utf-8&quot;))
+    except ValueError:
+        return 400, &quot;invalid JSON&quot;
+    if not isinstance(payload, dict) or set(payload) != {&quot;prompt&quot;, &quot;max_output&quot;}:
+        return 400, &quot;invalid request&quot;
+    prompt, cap = payload[&quot;prompt&quot;], payload[&quot;max_output&quot;]
+    if not isinstance(prompt, str) or not prompt.strip() or type(cap) is not int or not 1 &lt;= cap &lt;= 80:
+        return 400, &quot;invalid request&quot;
+    return 200, infer(prompt, cap)
+
+calls: list[tuple[str, int]] = []
+
+def sample(prompt: str, cap: int) -&gt; str:
+    calls.append((prompt, cap))
+    return &quot;synthetic result&quot;
+
+assert run_demo(b&quot;x&quot; * 257, sample)[0] == 413
+assert run_demo(b&#x27;{&quot;prompt&quot;:&quot;demo&quot;,&quot;max_output&quot;:true}&#x27;, sample)[0] == 400
+assert run_demo(b&quot;bad json&quot;, sample)[0] == 400
+assert not calls
+assert run_demo(b&#x27;{&quot;prompt&quot;:&quot;demo&quot;,&quot;max_output&quot;:20}&#x27;, sample) == (200, &quot;synthetic result&quot;)
+assert calls == [(&quot;demo&quot;, 20)]
+print(&quot;bounded inference ingress: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Set a cap at the gateway and validate the same contract at the application boundary.</li>
+<li>Wrap provider-specific calls in a narrow adapter with explicit timeouts and measured usage.</li>
+<li>Return a job ID for async flows, and authorize status and result reads separately.</li>
+<li>Exercise timeout, throttling, retry, cancellation and data deletion in a disposable integration environment.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li>The fixture tests byte limits, accepted shape, bool rejection and provider stub call counts. Bytes do not measure model tokens.</li>
 </ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Cold starts high: use provisioned concurrency or a warmer.</li>
-<li>Timeout: split work or raise the function timeout.</li>
-<li>Memory errors: right-size the allocation for the model.</li>
-<li>Cost spikes: review invocation patterns and caching.</li>
+<li>If cost rises while gateway traffic is flat, separate queue retries, provider retries and cached responses in telemetry.</li>
 </ul>
-<h2>Validation</h2>
-<ol>
-<li>Function deploys and responds to requests</li>
-<li>Cold start latency is acceptable for the use case</li>
-<li>Inference quality matches expectations for the model size</li>
-<li>Cost is lower than always-on GPU instances for variable traffic</li>
-</ol>
+<h2>Resources</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/step-functions/latest/dg/connect-bedrock.html" rel="noopener">AWS: Invoke Bedrock models with Step Functions</a></li>
+<li><a href="https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html" rel="noopener">AWS: Lambda best practices</a></li>
+</ul>
       </div>
       <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Serverless AI</h1>
-<blockquote>Запускайте AI-инференс на edge с serverless-платформами: Cloudflare Workers и AWS Lambda.</blockquote>
+<blockquote>Поставьте перед инференсом ограниченный и аутентифицированный контракт приложения.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>// Cloudflare Workers AI — edge-инференс
-export default {
-  async fetch(request: Request, env: Env): Promise&lt;Response&gt; {
-    const { pathname } = new URL(request.url);
-
-    if (pathname === &quot;/generate&quot;) {
-      const { prompt } = await request.json() as { prompt: string };
-
-      const response = await env.AI.run(&quot;@cf/meta/llama-3.2-3b-instruct&quot;, {
-        prompt: prompt,
-        max_tokens: 500,
-        temperature: 0.7
-      });
-
-      return Response.json(response);
-    }
-
-    // Текстовые эмбеддинги
-    if (pathname === &quot;/embed&quot;) {
-      const { text } = await request.json() as { text: string | string[] };
-      const embeddings = await env.AI.run(&quot;@cf/baai/bge-base-en-v1.5&quot;, {
-        text: Array.isArray(text) ? text : [text]
-      });
-      return Response.json(embeddings);
-    }
-
-    return new Response(&quot;Not found&quot;, { status: 404 });
-  }
-};</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># AWS Lambda с SageMaker
-import boto3
-import json
-import os
-
-sagemaker = boto3.client(&quot;sagemaker-runtime&quot;)
-ENDPOINT_NAME = os.environ[&quot;ENDPOINT_NAME&quot;]
-
-def lambda_handler(event, context):
-    body = json.loads(event[&quot;body&quot;])
-
-    response = sagemaker.invoke_endpoint(
-        EndpointName=ENDPOINT_NAME,
-        ContentType=&quot;application/json&quot;,
-        Body=json.dumps({
-            &quot;inputs&quot;: body[&quot;prompt&quot;],
-            &quot;parameters&quot;: {&quot;max_new_tokens&quot;: 200, &quot;temperature&quot;: 0.7}
-        })
-    )
-
-    result = json.loads(response[&quot;Body&quot;].read().decode())
-    return {&quot;statusCode&quot;: 200, &quot;body&quot;: json.dumps({&quot;response&quot;: result})}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Ключевые концепции</h2>
-<p>Serverless AI меняет холодные старты на нулевые затраты в простое. Cloudflare Workers запускают инференс у пользователя (edge). Lambda с SageMaker даёт масштабируемый GPU-инференс. Лучше всего подходит для лёгких моделей и нагрузок по требованию.</p>
+<p>Сохраните полный блок Python ниже как <code>demo.py</code> и запустите. Пример использует только синтетические данные.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Лёгкий инференс (модели &lt; 3B параметров)</li>
-<li>Переменная нагрузка с непредсказуемым трафиком</li>
-<li>Edge-приложения (требования к низкой задержке)</li>
-<li>Прототипы и недорогие деплои</li>
+<li>Подходит для нерегулярных запросов и отдельных фоновых задач; измеряйте холодный старт и задержку очереди.</li>
+<li>Для инференса дольше клиентского соединения нужен долговечный путь выполнения задачи.</li>
 </ul>
-<h2>Пошаговое руководство</h2>
-<ol>
-<li>Выберите платформу: Workers AI для edge-инференса у пользователя, Lambda + SageMaker endpoint для более тяжёлых GPU-моделей или гибрид по маршрутам.</li>
-<li>Проектируйте stateless-обработчики: логика модели и промптов в коде, состояние (эмбеддинги/поиск) во внешнем хранилище — KV, S3, БД.</li>
-<li>Добавьте ограничения: Workers <code>wait</code>/<code>event.waitUntil</code>, Lambda <code>maxBatchSize</code>, строгие бюджеты памяти и таймаутов.</li>
-<li>Боритесь с холодными стартами: прогревайте критичный путь (WarmPool / cron ping), держите payload небольшим.</li>
-<li>Инструментируйте: логируйте задержку, токены, стоимость и ошибки; алармы на P95 выше бюджета.</li>
-<li>Срезайте затраты на пиках: полагайтесь на автоскейлинг провайдера и кэш; A/B-тестируйте размер модели против задержки.</li>
-</ol>
+<h2>Практики</h2>
+<ul>
+<li>Проверяйте личность и квоту арендатора до начала работы. Ограничивайте байты до JSON и отдельно лимиты токенов конкретной модели.</li>
+<li>Различайте throttling/таймаут и неверный ввод; ограничивайте повторения всех компонентов. Для повторов задач нужна идемпотентность.</li>
+<li>Сверяйте модель, регион и интеграцию по документации провайдера; не обещайте универсальные модель, runtime и задержку.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>// Workers AI с кэшем и lookup эмбеддингов
-export default {
-  async fetch(request: Request, env: Env): Promise&lt;Response&gt; {
-    const cache = caches.default;
-    const url = new URL(request.url);
-    const cached = await cache.match(request);
-    if (cached) return cached;
+<div class="codeblock"><pre class="code"><code>import json
+from collections.abc import Callable
 
-    if (url.pathname === &quot;/summarize&quot;) {
-      const { text } = await request.json() as { text: string };
-      const out = await env.AI.run(&quot;@cf/meta/llama-3.2-3b-instruct&quot;, {
-        prompt: `Summarize in one sentence:\n${text}`,
-        max_tokens: 120,
-      });
-      const json = Response.json(out);
-      json.headers.set(&quot;Cache-Control&quot;, &quot;max-age=300&quot;);
-      await cache.put(request, json.clone());
-      return json;
-    }
-    return Response.json({ ok: false, reason: &quot;not found&quot; }, { status: 404 });
-  },
-};</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Замер холодных стартов во времени
-curl -w &quot;@dns_time=%{time_starttransfer}\n&quot; https://edge.example.com/summarize
-# нагрузочный тест Lambda
-hey -n 1000 -c 50 -m POST https://api-aws.example.com/generate</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Лучшие практики</h2>
-<ul>
-<li>Низкий cold-start: модели меньше, warmers, минимум зависимостей.</li>
-<li>Рантаймы под CPU/GPU; батчинг где можно.</li>
-<li>Кэш весов моделей в слое или общем хранилище.</li>
-<li>Таймауты и память под ворклоад.</li>
-<li>Мониторинг invocations, длительности и cold-start rate.</li>
-<li>Для длинных запросов — выделенный эндпоинт.</li>
-</ul>
-<h2>Устранение неполадок</h2>
-<ul>
-<li>Высокие cold start: provisioned concurrency или warmer.</li>
-<li>Таймаут: разбейте работу или поднимите лимит функции.</li>
-<li>Ошибки памяти: правильно выделите под модель.</li>
-<li>Спайки стоимости: просмотрите паттерны invocations и кэш.</li>
-</ul>
-<h2>Валидация</h2>
+def run_demo(body: bytes, infer: Callable[[str, int], str]) -&gt; tuple[int, str]:
+    if len(body) &gt; 256:
+        return 413, &quot;body too large&quot;
+    try:
+        payload = json.loads(body.decode(&quot;utf-8&quot;))
+    except ValueError:
+        return 400, &quot;invalid JSON&quot;
+    if not isinstance(payload, dict) or set(payload) != {&quot;prompt&quot;, &quot;max_output&quot;}:
+        return 400, &quot;invalid request&quot;
+    prompt, cap = payload[&quot;prompt&quot;], payload[&quot;max_output&quot;]
+    if not isinstance(prompt, str) or not prompt.strip() or type(cap) is not int or not 1 &lt;= cap &lt;= 80:
+        return 400, &quot;invalid request&quot;
+    return 200, infer(prompt, cap)
+
+calls: list[tuple[str, int]] = []
+
+def sample(prompt: str, cap: int) -&gt; str:
+    calls.append((prompt, cap))
+    return &quot;synthetic result&quot;
+
+assert run_demo(b&quot;x&quot; * 257, sample)[0] == 413
+assert run_demo(b&#x27;{&quot;prompt&quot;:&quot;demo&quot;,&quot;max_output&quot;:true}&#x27;, sample)[0] == 400
+assert run_demo(b&quot;bad json&quot;, sample)[0] == 400
+assert not calls
+assert run_demo(b&#x27;{&quot;prompt&quot;:&quot;demo&quot;,&quot;max_output&quot;:20}&#x27;, sample) == (200, &quot;synthetic result&quot;)
+assert calls == [(&quot;demo&quot;, 20)]
+print(&quot;bounded inference ingress: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Функция деплоится и отвечает на запросы</li>
-<li>Задержка холодного старта приемлема для кейса</li>
-<li>Качество инференса соответствует ожиданиям для размера модели</li>
-<li>Стоимость ниже always-on GPU-инстансов при переменном трафике</li>
-</ol></div>
+<li>Задайте ограничение на шлюзе и проверьте контракт на входе приложения.</li>
+<li>Оборачивайте провайдерский вызов узким адаптером с явными таймаутами и измеренным использованием.</li>
+<li>Для фоновых задач возвращайте ID; отдельно проверяйте доступ к статусу и результату.</li>
+<li>Проверьте таймауты, throttling, повтор, отмену и удаление данных в отдельной тестовой среде.</li>
+</ol>
+<h2>Проверка</h2>
+<ul>
+<li>Пример проверяет лимит байтов, форму запроса, отказ на bool и число вызовов заглушки. Байты не измеряют токены.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>При росте расходов без роста трафика разделите в данных повторы очереди, повторы провайдера и ответы из кэша.</li>
+</ul>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/step-functions/latest/dg/connect-bedrock.html" rel="noopener">AWS: Invoke Bedrock models with Step Functions</a></li>
+<li><a href="https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html" rel="noopener">AWS: Lambda best practices</a></li>
+</ul></div>
       <div class="page-nav"><a class="page-nav-link" href="prometheus-grafana.html">← prometheus-grafana</a><a class="page-nav-link" href="sre-slos.html">sre-slos →</a></div>
     </article>
   </div>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>loki — Agent Skills Library</title>
-  <meta name="description" content="Operate log aggregation with Grafana Loki: agents, labels, queries (LogQL), retention, and dashboards. Use for log observability.">
+  <meta name="description" content="Plan Grafana Loki stream labels, collect with supported agents, and design bounded LogQL queries.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/loki.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="loki — Agent Skills Library">
-  <meta property="og:description" content="Operate log aggregation with Grafana Loki: agents, labels, queries (LogQL), retention, and dashboards. Use for log observability.">
+  <meta property="og:description" content="Plan Grafana Loki stream labels, collect with supported agents, and design bounded LogQL queries.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/loki.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="loki — Agent Skills Library">
-  <meta name="twitter:description" content="Operate log aggregation with Grafana Loki: agents, labels, queries (LogQL), retention, and dashboards. Use for log observability.">
+  <meta name="twitter:description" content="Plan Grafana Loki stream labels, collect with supported agents, and design bounded LogQL queries.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">loki</span><span class="tag">logging</span><span class="tag">logql</span><span class="tag">grafana</span><span class="tag">log-aggregation</span><span class="tag">retention</span>
         </div>
         <h1 class="skill-page-title">loki</h1>
-        <p class="skill-page-desc">Operate log aggregation with Grafana Loki: agents, labels, queries (LogQL), retention, and dashboards. Use for log observability.</p>
+        <p class="skill-page-desc">Plan Grafana Loki stream labels, collect with supported agents, and design bounded LogQL queries.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>107</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>73</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,180 +74,84 @@
       <div class="page-nav"><a class="page-nav-link" href="linux-ebpf-troubleshooting.html">← linux-ebpf-troubleshooting</a><a class="page-nav-link" href="nginx.html">nginx →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>Grafana Loki</h1>
-<blockquote>Log aggregation and querying with Loki.</blockquote>
-<h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code># single binary or docker compose with promtail + loki
-docker run -p 3100:3100 -d grafana/loki:latest -config.file=/etc/loki/local-config.yaml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        <h1>Loki log labels and queries</h1>
 <h2>When to Use</h2>
-<ul>
-<li>Centralized log storage and querying</li>
-<li>Correlation with Prometheus metrics</li>
-<li>Log-based alerting</li>
-<li>Kubernetes pod logs at scale</li>
-</ul>
-<h2>Best Practices</h2>
-<h3>Agents &amp; Shipping</h3>
-<ul>
-<li>Use Promtail or Alloy to ship logs</li>
-<li>Add structured labels (app, namespace, level)</li>
-<li>Keep label cardinality low</li>
-<li>Parse log lines into fields with pipelines</li>
-</ul>
-<h3>Labels &amp; Indexing</h3>
-<ul>
-<li>Label by identifiers, not values (avoid explosion)</li>
-<li>Store high-cardinality fields as log content</li>
-<li>Use structured parsing (json, logfmt) in pipelines</li>
-<li>Streams keyed by label sets</li>
-</ul>
-<h3>Querying (LogQL)</h3>
-<ul>
-<li>Filter with <code>|=</code>, <code>|~</code>, <code>|json</code>, <code>|logfmt</code></li>
-<li>Aggregate with range functions (<code>rate</code>, <code>count_over_time</code>)</li>
-<li>Use <code>{app=&quot;api&quot;} |= &quot;error&quot; | json</code></li>
-<li>Combine with PromQL metrics for correlation</li>
-</ul>
-<h3>Operations</h3>
-<ul>
-<li>Set retention and enforce limits</li>
-<li>Monitor ingestion and query latency</li>
-<li>Configure storage (filesystem/object store)</li>
-<li>Back up configuration and dashboards</li>
-</ul>
+<p>Plan Loki streams and keep log queries useful under realistic cardinality. Use Grafana Alloy or a supported collector for new deployments; Promtail reached EOL March 2, 2026.</p>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>docker run -p 3100:3100 -d grafana/loki:latest -config.file=/etc/loki/local-config.yaml
-# agent: promtail / alloy</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Quick Start</h2>
+<p>Save as <code>demo.py</code> and run <code>python demo.py</code>. This dry run groups synthetic events by planned index labels; nothing is shipped.</p>
+<div class="codeblock"><pre class="code"><code>def index_labels(event: dict[str, str]) -&gt; dict[str, str]:
+    return {name: event[name] for name in (&quot;service_name&quot;, &quot;environment&quot;)}
+
+events = [
+    {&quot;service_name&quot;: &quot;reports&quot;, &quot;environment&quot;: &quot;demo&quot;, &quot;request_id&quot;: &quot;r1&quot;, &quot;level&quot;: &quot;error&quot;},
+    {&quot;service_name&quot;: &quot;reports&quot;, &quot;environment&quot;: &quot;demo&quot;, &quot;request_id&quot;: &quot;r2&quot;, &quot;level&quot;: &quot;info&quot;},
+]
+streams = {tuple(sorted(index_labels(event).items())) for event in events}
+assert len(streams) == 1
+assert all(&quot;request_id&quot; not in index_labels(event) for event in events)
+print(&quot;Loki stream label plan OK&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Promtail config
-scrape_configs:
-  - job_name: app
-    static_configs:
-      - targets: [localhost]
-        labels:
-          job: app
-          __path__: /var/log/app/*.log</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Filter and count errors per minute
-sum(rate({job=&quot;app&quot;} |= &quot;error&quot; [1m])) by (level)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Parse JSON and filter by field
-{job=&quot;api&quot;} | json | level=&quot;error&quot; | message=~&quot;timeout.*&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Loki limits
-limits_config:
-  retention_period: 720h
-  max_query_lookback: 720h
-  ingestion_rate_mb: 8</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>Index: predictable service and environment labels.
+Body/approved structured metadata: request identifiers and other fields unsuitable for the index.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>{service_name=&quot;reports&quot;,environment=&quot;demo&quot;} | json | __error__=&quot;&quot; | level=&quot;error&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Deploy Loki (single binary or HA).</li>
-<li>Configure Promtail/Alloy to ship logs.</li>
-<li>Set low-cardinality labels.</li>
-<li>Add structured parsing pipelines.</li>
-<li>Write LogQL queries for debugging and dashboards.</li>
-<li>Add log-based alerts.</li>
-<li>Set retention and limits.</li>
-<li>Correlate logs with metrics in Grafana.</li>
+<li>Define allowlisted low-cardinality labels. Review combinations, not just counts of individual values; do not index request IDs.</li>
+<li>Before collection, minimize or redact sensitive data. Structured metadata is not a secret store.</li>
+<li>Query by a selective stream and bounded time range. Use parser stages and apply an error filter after the parsing stage if necessary.</li>
+<li>Set tenant retention, storage, compactor behavior and query limits according to the deployed Loki version. Verify the log pipeline and retention with staging data.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Logs appear in Loki within expected latency</li>
-<li>LogQL returns correct filtered results</li>
-<li>Label cardinality stays low</li>
-<li>Retention enforces the policy</li>
-<li>Dashboards render logs with metrics</li>
-</ol>
+<p>The local plan groups two request IDs into one stream and excludes the IDs from the label set. It does not validate Loki, LogQL execution, retention or performance.</p>
 <h2>Troubleshooting</h2>
+<p>Missing logs: check collector source, tenant routing, timestamps, labels and ingestion errors. Many small streams: review labels that vary per instance, request or user.</p>
+<h2>Primary Sources</h2>
 <ul>
-<li>No logs: check Promtail targets and paths.</li>
-<li>Cardinality explosion: move high-cardinality values into log content.</li>
-<li>Slow queries: narrow label sets and time ranges.</li>
+<li><a href="https://grafana.com/docs/loki/latest/get-started/labels/" rel="noopener">Grafana Loki labels</a></li>
+<li><a href="https://grafana.com/docs/loki/latest/query/log_queries/" rel="noopener">LogQL log queries</a></li>
+<li><a href="https://grafana.com/docs/grafana-cloud/send-data/alloy/set-up/migrate/from-promtail/" rel="noopener">Promtail migration to Alloy</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Grafana Loki (Локи)</h1>
-<blockquote>Агрегация и запросы логов через Loki.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code># одиночный бинарь или docker compose с promtail + loki
-docker run -p 3100:3100 -d grafana/loki:latest -config.file=/etc/loki/local-config.yaml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Метки и запросы Grafana Loki</h1>
 <h2>Когда использовать</h2>
-<ul>
-<li>Централизованное хранение и запрос логов</li>
-<li>Корреляция с Prometheus-метриками</li>
-<li>Алерты на основе логов</li>
-<li>Логи подов Kubernetes в масштабе</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Агенты и доставка</h3>
-<ul>
-<li>Promtail или Alloy для доставки</li>
-<li>Структурированные labels (app, namespace, level)</li>
-<li>Низкая кардинальность labels</li>
-<li>Парсинг строк логов в поля через pipelines</li>
-</ul>
-<h3>Labels и индексация</h3>
-<ul>
-<li>Labels по идентификаторам, не по значениям</li>
-<li>High-cardinality поля — в контент лога</li>
-<li>Структурированный парсинг (json, logfmt) в pipelines</li>
-<li>Стримы по наборам labels</li>
-</ul>
-<h3>Запросы (LogQL)</h3>
-<ul>
-<li>Фильтры <code>|=</code>, <code>|~</code>, <code>|json</code>, <code>|logfmt</code></li>
-<li>Агрегации range-функциями (<code>rate</code>, <code>count_over_time</code>)</li>
-<li><code>{app=&quot;api&quot;} |= &quot;error&quot; | json</code></li>
-<li>Корреляция с PromQL-метриками</li>
-</ul>
-<h3>Операции</h3>
-<ul>
-<li>Retention и лимиты</li>
-<li>Мониторинг ingestion и задержки запросов</li>
-<li>Хранилище (filesystem/object store)</li>
-<li>Бэкап конфига и дашбордов</li>
-</ul>
+<p>Спроектируйте потоки и запросы при реальной кардинальности. Для новых установок используйте Alloy или поддерживаемый сборщик: жизненный цикл Promtail завершился 2 марта 2026 года.</p>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>docker run -p 3100:3100 -d grafana/loki:latest -config.file=/etc/loki/local-config.yaml
-# агент: promtail / alloy</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Быстрый старт</h2>
+<p>Сохраните как <code>demo.py</code> и запустите <code>python demo.py</code>. Тест только группирует синтетические записи по плану индексных меток.</p>
+<div class="codeblock"><pre class="code"><code>def index_labels(event: dict[str, str]) -&gt; dict[str, str]:
+    return {name: event[name] for name in (&quot;service_name&quot;, &quot;environment&quot;)}
+
+events = [
+    {&quot;service_name&quot;: &quot;reports&quot;, &quot;environment&quot;: &quot;demo&quot;, &quot;request_id&quot;: &quot;r1&quot;, &quot;level&quot;: &quot;error&quot;},
+    {&quot;service_name&quot;: &quot;reports&quot;, &quot;environment&quot;: &quot;demo&quot;, &quot;request_id&quot;: &quot;r2&quot;, &quot;level&quot;: &quot;info&quot;},
+]
+streams = {tuple(sorted(index_labels(event).items())) for event in events}
+assert len(streams) == 1
+assert all(&quot;request_id&quot; not in index_labels(event) for event in events)
+print(&quot;Loki stream label plan OK&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Promtail конфиг
-scrape_configs:
-  - job_name: app
-    static_configs:
-      - targets: [localhost]
-        labels:
-          job: app
-          __path__: /var/log/app/*.log</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Подсчёт ошибок в минуту
-sum(rate({job=&quot;app&quot;} |= &quot;error&quot; [1m])) by (level)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Парсинг JSON и фильтр по полю
-{job=&quot;api&quot;} | json | level=&quot;error&quot; | message=~&quot;timeout.*&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Loki лимиты
-limits_config:
-  retention_period: 720h
-  max_query_lookback: 720h
-  ingestion_rate_mb: 8</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+<div class="codeblock"><pre class="code"><code>В индексе: предсказуемые метки сервиса и окружения.
+В теле или согласованных структурированных метаданных: request id и другие поля, неподходящие для индекса.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>{service_name=&quot;reports&quot;,environment=&quot;demo&quot;} | json | __error__=&quot;&quot; | level=&quot;error&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Задеплойте Loki (single binary или HA).</li>
-<li>Настройте Promtail/Alloy для доставки логов.</li>
-<li>Задайте low-cardinality labels.</li>
-<li>Добавьте pipelines структурированного парсинга.</li>
-<li>Пишите LogQL-запросы для отладки и дашбордов.</li>
-<li>Добавьте алерты на основе логов.</li>
-<li>Задайте retention и лимиты.</li>
-<li>Коррелируйте логи с метриками в Grafana.</li>
+<li>Разрешите ограниченный набор меток с низкой кардинальностью. Считайте комбинации, а не только значения каждой метки; не индексируйте request id.</li>
+<li>До сбора удаляйте лишние и чувствительные данные. Структурированные метаданные не заменяют хранилище секретов.</li>
+<li>Ограничьте запрос потоком и интервалом времени. Используйте парсер и, если нужно, фильтр ошибок после парсинга.</li>
+<li>Настройте хранение, компактор и лимиты по версии Loki; проверьте журналирование и ретенцию на тестовых данных.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li>Логи появляются в Loki с ожидаемой задержкой</li>
-<li>LogQL возвращает корректные отфильтрованные результаты</li>
-<li>Кардинальность labels низкая</li>
-<li>Retention соблюдается</li>
-<li>Дашборды показывают логи с метриками</li>
-</ol>
+<h2>Проверка</h2>
+<p>Локальный план относит два request id к одному потоку и исключает их из меток. Loki, выполнение LogQL, хранение и производительность не проверяются.</p>
 <h2>Устранение неполадок</h2>
+<p>Нет журналов: проверьте источник, tenant, время, метки и ошибки приёма. Много мелких потоков: найдите метки, меняющиеся на каждом экземпляре, запросе или пользователе.</p>
+<h2>Первоисточники</h2>
 <ul>
-<li>Нет логов: проверьте targets и пути Promtail.</li>
-<li>Взрыв кардинальности: перенесите high-cardinality значения в контент лога.</li>
-<li>Медленные запросы: сузьте наборы labels и временные диапазоны.</li>
+<li><a href="https://grafana.com/docs/loki/latest/get-started/labels/" rel="noopener">Grafana Loki labels</a></li>
+<li><a href="https://grafana.com/docs/loki/latest/query/log_queries/" rel="noopener">LogQL log queries</a></li>
+<li><a href="https://grafana.com/docs/grafana-cloud/send-data/alloy/set-up/migrate/from-promtail/" rel="noopener">Promtail migration to Alloy</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="linux-ebpf-troubleshooting.html">← linux-ebpf-troubleshooting</a><a class="page-nav-link" href="nginx.html">nginx →</a></div>
     </article>

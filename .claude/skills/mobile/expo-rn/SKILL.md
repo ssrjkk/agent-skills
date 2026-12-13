@@ -1,140 +1,87 @@
 ---
 name: expo-rn
-description: "Ship iOS and Android from one codebase with Expo: native features, OTA updates, EAS build, and no native tooling setup. Use for cross-platform MVPs."
+description: "Build a small Expo screen and distinguish pure logic checks, development builds, and compatible over-the-air updates."
 category: mobile
 tags: [expo, react-native, mobile, ios, android, cross-platform]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-05-14
-updated: 2026-09-29
+updated: 2026-12-13
 ---
-# Expo SDK
 
-> Build cross-platform mobile apps with Expo SDK and React Native.
+# Expo and React Native
+
+> Start with a plain React Native screen, not an implied Router or styling dependency.
 
 ## Quick Start
-```tsx
-// app/index.tsx — Expo Router file-based routing
-import { router } from 'expo-router';
-import { View, Text, FlatList, TouchableOpacity } from 'react-native';
-import { useSQLiteContext } from 'expo-sqlite';
-
-export default function HomeScreen() {
-  const db = useSQLiteContext();
-
-  const [items, setItems] = useState<Todo[]>([]);
-
-  useEffect(() => {
-    db.getAllAsync('SELECT * FROM todos ORDER BY created_at DESC')
-      .then(setItems);
-  }, []);
-
-  return (
-    <View className="flex-1 p-4">
-      <FlatList
-        data={items}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            onPress={() => router.push(`/todo/${item.id}`)}
-            className="p-3 bg-white rounded-lg mb-2 shadow"
-          >
-            <Text className={`text-lg ${item.completed ? 'line-through text-gray-400' : ''}`}>
-              {item.title}
-            </Text>
-          </TouchableOpacity>
-        )}
-      />
-      <TouchableOpacity
-        onPress={() => router.push('/todo/new')}
-        className="bg-blue-500 p-4 rounded-full absolute bottom-8 right-8 shadow-lg"
-      >
-        <Text className="text-white text-2xl text-center">+</Text>
-      </TouchableOpacity>
-    </View>
-  );
-}
-```
+Use a fresh blank template with the CLI choice compatible with your client; the blank root is App.js, not app/index.tsx.
 
 ```bash
-# Create and develop
-npx create-expo-app my-app --template blank-typescript
-cd my-app
-npx expo start
-
-# Native builds
-npx expo run:ios    # iOS simulator
-npx expo run:android  # Android emulator
-
-# Production builds
-eas build --platform all
-eas submit --platform ios
-eas submit --platform android
-
-# OTA updates
-npx expo update
+npx create-expo-app@latest expo-counter --template blank
+cd expo-counter
 ```
-
-## Key Concepts
-Expo provides a managed workflow with built-in APIs (camera, location, SQLite, notifications, auth). Expo Router provides file-based navigation. EAS Build handles native compilation. OTA updates skip app store review.
 
 ## When to Use
-- Cross-platform iOS + Android apps from one codebase
-- Apps needing native features (camera, GPS, biometrics)
-- MVPs requiring fast iteration with OTA updates
-- Teams wanting to avoid native build tooling setup
+- For short iterations on a shared iOS/Android UI.
+- Use a development build for native dependencies Expo Go does not bundle.
 
-## Step-by-Step
-1. Scaffold: `npx create-expo-app my-app --template blank-typescript`, then `cd my-app && npx expo start`.
-2. Add routing: install `expo-router` and use file-based routes under `app/` (or run with the default router template).
-3. Configure native APIs: run `npx expo install expo-camera expo-location expo-sqlite` and add the plugin config in `app.json`.
-4. Develop on device: open in Expo Go or run `npx expo run:ios`/`run:android` for a native dev build.
-5. Store data locally: use `expo-sqlite` (SQL via `db.getAllAsync`) or AsyncStorage for key-value state.
-6. Ship: `eas build --platform all`, then `eas submit`; iterate with `npx expo update` (OTA).
+## Best Practices
+- Keep device permissions and platform-specific behavior explicit. Use ordinary StyleSheet styles unless the project configures a utility library.
+- Install SDK packages with `npx expo install`. Do not update JavaScript against a different native runtime version.
+
+## Dependencies
+Node.js LTS compatible with the selected Expo SDK. Commit the generated lockfile in a real app; this template's `@latest` is a scaffold selector, not an assertion about your installed versions.
 
 ## Examples
-```tsx
-// app/todo/[id].tsx — dynamic route with local SQLite
-import { useLocalSearchParams } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import { View, Text } from 'react-native';
+Place both files in the blank app root. The same transition supports the screen and a portable test.
 
-export default function TodoDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const db = useSQLiteContext();
-  const todo = db.getFirstSync('SELECT * FROM todos WHERE id = ?', [id]);
+`counter.js`
 
+```javascript
+function increment(count) {
+  return Math.min(count + 1, 3);
+}
+
+module.exports = { increment };
+```
+
+`App.js`
+
+```jsx
+import { useState } from "react";
+import { Button, StyleSheet, Text, View } from "react-native";
+
+const { increment } = require("./counter.js");
+
+export default function App() {
+  const [count, setCount] = useState(0);
   return (
-    <View className="p-4">
-      <Text className="text-xl">{todo?.title}</Text>
-      <Text>{todo?.completed ? 'Done' : 'Pending'}</Text>
+    <View style={styles.screen}>
+      <Text>Count: {count}</Text>
+      <Button title="Add" disabled={count >= 3} onPress={() => setCount(increment)} />
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, justifyContent: "center", alignItems: "center", gap: 12 },
+});
 ```
+
+## Step-by-Step
+1. Test state with Node.
+2. Start Metro and open a compatible client; tap Add four times.
+3. Verify accessibility and platform layout separately.
+
 ```bash
-# Native build & OTA
-npx expo prebuild
-eas build --platform android --profile preview
-npx expo update
+node -e 'const assert = require("node:assert/strict"); const { increment } = require("./counter.js"); assert.equal(increment(0), 1); assert.equal(increment(3), 3);'
+npx expo start
 ```
-
-## Best Practices
-- Use Expo SDK with Expo Go for fast development iteration.
-- Manage dependencies with `expo install` for compatible versions.
-- Structure with typed components and hooks for shared logic.
-- Handle deep links and navigation with expo-router.
-- Optimize images and use expo-av for media carefully.
-- Test on both platforms; use EAS for builds.
-
-## Troubleshooting
-- Version mismatch: run `npx expo install --fix`.
-- Build failures: check EAS credentials and app config.
-- Native module missing: prebuild and add the config plugin.
-- Slow reload: split the bundle and avoid heavy imports.
 
 ## Validation
-1. `npx expo start` launches Metro bundler successfully
-2. App renders on both iOS simulator and Android emulator
-3. Native features (camera, SQLite) work on both platforms
-4. `eas build` produces installable binaries
+The value caps at 3 and Add disables. Node only proves the transition, not Metro, device rendering, signing, or EAS releases.
+
+## Troubleshooting
+Native dependency mismatch: match Expo Go to the SDK or rebuild the development client. A new native module requires a compatible binary, not just an OTA update.
+
+[create-expo-app](https://docs.expo.dev/more/create-expo/) · [SDK reference](https://docs.expo.dev/versions/latest/) · [Runtime versions](https://docs.expo.dev/eas-update/runtime-versions/)

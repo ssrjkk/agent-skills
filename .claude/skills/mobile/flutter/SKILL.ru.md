@@ -1,144 +1,120 @@
 ---
 name: flutter
-description: "Build cross-platform mobile apps with Flutter: widgets, state management, navigation, platform channels, and release builds. Use for iOS/Android/desktop."
+description: "Соберите счётчик Flutter с границей и разделите проверки Dart, виджета и устройства."
 category: mobile
 tags: [flutter, mobile, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1
 language: ru
 original: flutter
 author: ssrjkk
 ---
-# Flutter (Флаттер)
 
-> Красивые кросс-платформенные приложения на Flutter и Dart.
+# Flutter
+
+> Проверьте один переход в виджете Flutter и в обычном Dart.
 
 ## Быстрый старт
+Создайте проект на стабильном Flutter. Пустой шаблон не добавляет лишнее демо.
+
 ```bash
-flutter create my_app
-cd my_app
-flutter run
-# сборка для подключённого устройства или эмулятора
+flutter create --empty counter_lab
+cd counter_lab
+mkdir -p test
 ```
 
 ## Когда использовать
-- Кросс-платформенные мобильные приложения (iOS + Android)
-- Desktop и web из одной кодовой базы
-- Богатый кастомный UI без платформенных вьюх
-- Быстрая итерация с hot reload
+- Когда для взаимодействия достаточно состояния виджета.
+- Когда выделенная логика позволяет проверить границы без отрисовки.
 
 ## Лучшие практики
-
-### Виджеты
-- Компонуйте мелкие виджеты, а не большие
-- `StatelessWidget` — если состояние не нужно
-- Переиспользуемые виджеты выносите в дерево
-- Следуйте Material/Cupertino design-токенам
-
-### Управление состоянием
-- `setState` — только для локального состояния
-- Для общего состояния — Provider/Riverpod
-- Логику состояния держите вне виджетов (контроллеры)
-- Иммутабельное состояние и явные пересборки
-
-### Навигация и жизненный цикл
-- Named routes или go_router
-- Dispose контроллеров и подписок
-- Обрабатывайте lifecycle (background/foreground)
-- Не используйте context через async-промежутки (используйте mounted)
-
-### Производительность
-- `const`-конструкторы где можно
-- Не пересобирайте большие поддеревья
-- Для длинных списков — `ListView.builder`
-- Профилируйте через Flutter DevTools
+- Используйте setState для локальных синхронных изменений; I/O оставляйте снаружи.
+- Виджет-тесты рисуют кадры через pump/pumpAndSettle и не проверяют нативные плагины.
 
 ## Зависимости
-```bash
-flutter create my_app --platforms=android,ios
-# состояние: flutter pub add provider
-# навигация: flutter pub add go_router
-```
+Стабильный Flutter SDK включает Dart; для проверок на Android/iOS нужен набор инструментов платформы.
 
 ## Примеры
+Сохраните главное приложение, чистый переход и виджет-тест в созданном проекте.
+
+`lib/counter.dart`
+
+```dart
+int increment(int count) => count < 3 ? count + 1 : 3;
+```
+
+`lib/main.dart`
+
 ```dart
 import 'package:flutter/material.dart';
+import 'counter.dart';
 
-void main() => runApp(const MyApp());
+void main() => runApp(const MaterialApp(home: CounterScreen()));
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class CounterScreen extends StatefulWidget {
+  const CounterScreen({super.key});
+
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(home: const CounterPage());
-  }
+  State<CounterScreen> createState() => _CounterScreenState();
 }
 
-class CounterPage extends StatefulWidget {
-  const CounterPage({super.key});
-  @override
-  State<CounterPage> createState() => _CounterPageState();
-}
+class _CounterScreenState extends State<CounterScreen> {
+  int count = 0;
 
-class _CounterPageState extends State<CounterPage> {
-  int _count = 0;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(child: Text('Count: $_count', style: const TextStyle(fontSize: 32))),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => setState(() => _count++),
-        child: const Icon(Icons.add),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Count: $count'),
+            ElevatedButton(
+              onPressed: count >= 3 ? null : () => setState(() => count = increment(count)),
+              child: const Text('Add'),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 ```
-```dart
-// Состояние через Provider
-class CounterController extends ChangeNotifier {
-  int _value = 0;
-  int get value => _value;
-  void increment() { _value++; notifyListeners(); }
-}
-```
-```dart
-// Навигация go_router
-final router = GoRouter(
-  routes: [
-    GoRoute(path: "/", builder: (_, __) => const HomeScreen()),
-    GoRoute(path: "/detail/:id", builder: (_, s) => DetailScreen(id: s.pathParameters["id"]!)),
-  ],
-);
-```
-```dart
-// Platform channel (вызов нативного кода)
-import 'package:flutter/services.dart';
 
-final channel = const MethodChannel("app/battery");
-Future<int> getBattery() async {
-  return await channel.invokeMethod("getBatteryLevel") as int;
+`test/counter_test.dart`
+
+```dart
+import 'package:counter_lab/main.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('caps count and disables the button', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: CounterScreen()));
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('Add'));
+      await tester.pump();
+    }
+    expect(find.text('Count: 3'), findsOneWidget);
+    expect(tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed, isNull);
+  });
 }
 ```
 
-## Пошаговое руководство
-1. Создайте проект через `flutter create`.
-2. Настройте структуру (features, theme, routes).
-3. Соберите UI из мелких компонуемых виджетов.
-4. Добавьте управление состоянием для общих данных.
-5. Подключите навигацию через go_router или named routes.
-6. Добавьте platform channels для нативных фич.
-7. Тестируйте: widget tests и integration tests.
-8. Соберите release-артефакты для публикации в сторы.
+## По шагам
+1. Запустите виджет-тест.
+2. Запустите приложение на настроенном эмуляторе или устройстве.
+3. Отдельно проверяйте сборку и плагины/интеграции.
 
-## Валидация
-1. `flutter analyze` чисто
-2. `flutter test` проходит
-3. Приложение работает на эмуляторе и устройстве
-4. Нет утечек провайдеров или ошибок жизненного цикла
-5. Release-сборка проходит для целевых платформ
+```bash
+flutter test test/counter_test.dart
+flutter run
+```
 
-## Устранение неполадок
-- "use_build_context_synchronously": проверяйте `mounted` перед async-использованием контекста.
-- Медленный первый кадр: уменьшайте работу в build; лениво грузите тяжёлые данные.
-- Ошибки platform channel: сверяйте имена методов и типы с обеих сторон.
+## Проверка
+Три нажатия дают Count: 3 и отключают Add. Взаимодействие Flutter проверяет виджет-тест; чистый Dart проверяет только переход.
+
+## Решение проблем
+Запускайте конкретный файл, если генератор оставил посторонний демо-тест. Инструменты платформы проверяйте через `flutter doctor`.
+
+[Widget testing](https://docs.flutter.dev/cookbook/testing/widget/introduction) · [Testing levels](https://docs.flutter.dev/testing/overview)

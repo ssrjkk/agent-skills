@@ -1,6 +1,6 @@
 ---
 name: gitlab-ci
-description: "Configures GitLab CI/CD pipelines with stages, jobs, and GitLab Runner. Use for Git-native automation and deployment."
+description: "Write minimal GitLab jobs and distinguish runner execution, CI Lint, caches and artifacts."
 category: devops
 tags: [gitlab-ci, devops, russian]
 models: [sonnet, opus]
@@ -10,106 +10,55 @@ original: gitlab-ci
 ---
 # GitLab CI/CD
 
-> Git-интегрированный CI/CD с мощной оркестрацией пайплайнов.
+## Когда использовать
+
+Перед созданием деплоя проверьте контракт runner на небольшом задании. Оно работает только с синтетическим текстом и не требует секретов или артефактов другого проекта.
 
 ## Быстрый старт
+
+Сохраните как `.gitlab-ci.yml`. Поле image предполагает runner с контейнерным executor; shell executor работает на хосте runner. Скопируйте многострочный script в `smoke.sh` и запустите из временной папки в POSIX shell. Для разрешённого проекта отдельно используйте CI Lint.
+
+## Примеры
+
+<!-- devops-contract-smoke -->
 ```yaml
 stages:
   - test
-  - build
-  - deploy
 
-test:
+smoke:
   stage: test
-  image: node:20
+  image: alpine:3.22
+  timeout: 5 minutes
   script:
-    - npm ci
-    - npm test
-
-build:
-  stage: build
-  script:
-    - npm run build
+    - |
+      printf '%s\n' alpha beta > sample.txt
+      test "$(wc -l < sample.txt)" -eq 2 || exit 1
+      printf 'fixture OK\n' > result.txt
   artifacts:
     paths:
-      - dist/
+      - result.txt
+    expire_in: 1 day
 ```
 
-## Когда использовать
-- Репозитории на GitLab
-- Auto DevOps деплой
-- Мультипроектные пайплайны
-- Интеграция с Container Registry
-
-## Лучшие практики
-- Ясные имена jobs; одна задача на стадию.
-- Кэшируйте зависимости и используйте `needs` для скорости.
-- Секреты в CI/CD variables, masked и scoped.
-- `rules` вместо only/except для триггеров по веткам.
-- Загружайте артефакты и отчёты для видимости.
-- Переиспользуйте логику через `include` и шаблоны.
-
-## Пошаговое руководство
-1. Добавьте `.gitlab-ci.yml` в корень репозитория
-2. Настройте стадии и jobs
-3. Настройте GitLab Runner
-4. Запушьте, чтобы запустить пайплайн
-5. Добавьте кэш и rules
-6. Обезопасьте переменные и деплой
-
-## Зависимости
 ```bash
-# Локальный runner
-gitlab-runner register
+sh -eu smoke.sh
+cat result.txt
 ```
 
-## Примеры
-```yaml
-# Job с кэшем и rules
-test:
-  stage: test
-  image: node:20
-  cache:
-    key: npm
-    paths: [node_modules/]
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-  script:
-    - npm ci
-    - npm test
-```
-```yaml
-# Переиспользуемый шаблон через include
-include:
-  - template: Security/SAST.gitlab-ci.yml
-  - local: /ci/deploy.gitlab-ci.yml
+## Пошаговая проверка
 
-deploy:
-  stage: deploy
-  image: docker:24
-  services: [docker:24-dind]
-  only:
-    - main
-  script:
-    - docker build -t $CI_REGISTRY_IMAGE .
-    - docker push $CI_REGISTRY_IMAGE
-  environment: production
-```
-
-## Ресурсы
-- [GitLab CI Docs](https://docs.gitlab.com/ee/ci)
-
-## Устранение неполадок
-- **Job завис в статусе pending** — у runner не совпали теги. Добавьте
-  `tags: [docker]` в job или зарегистрируйте runner с нужными тегами.
-- **Падение на `npm ci`** — устаревший кэш. Очистите кэш через
-  *CI/CD → Pipelines → Run pipeline* или обновите `key` у кэша.
-- **Deploy-стадия пропущена** — `only: [main]` блокирует ветки;
-  используйте `rules: [if: '$CI_COMMIT_BRANCH == "main"']` для гибкости.
-- **Runner работает на `sh`, а не `bash`** — задайте `image` каждому job
-  или пишите POSIX-совместимые команды (`|| true`, без `set -o pipefail`).
+Начните с одного этапа test. Кэшируйте переиспользуемые зависимости, а артефакты сохраняйте для людей или следующих задач. До добавления workflow rules определите правила для MR и веток. Ограничивайте доступ к учётным данным будущего деплоя.
 
 ## Валидация
-1. Пайплайн стартует на коммит
-2. Все стадии выполняются по порядку
-3. Деплой проходит успешно
+
+Ожидайте файл из двух строк и `result.txt` с `fixture OK`. В разрешённом проекте проверьте загрузку и хранение артефакта настоящим runner. `expire_in` не гарантирует мгновенного удаления.
+
+## Ограничения
+
+Запуск sh не проверяет схему GitLab, объединённые include, загрузку образа, подбор runner или отправку артефактов. Если job ждёт, проверьте назначение runner, executor, теги и настройки защиты до правки скрипта.
+
+## Источники
+
+- [CI YAML reference](https://docs.gitlab.com/ci/yaml/)
+- [CI Lint](https://docs.gitlab.com/ci/yaml/lint/)
+- [Job artifacts](https://docs.gitlab.com/ci/jobs/job_artifacts/)

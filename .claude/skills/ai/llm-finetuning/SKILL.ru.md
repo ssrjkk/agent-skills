@@ -1,125 +1,98 @@
 ---
 name: llm-finetuning
-description: "Fine-tunes open-source LLMs (Llama, Mistral, Qwen) using LoRA/QLoRA with HuggingFace and Unsloth. Use for domain-specific model adaptation."
+description: "Prepare and evaluate supervised LLM fine-tuning with conversational data, Hugging Face TRL and LoRA or QLoRA. Use for task-specific model adaptation."
 category: ai
 tags: [llm-finetuning, ai, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: "1.1.0"
 language: ru
 original: llm-finetuning
 ---
-# LLM Fine-Tuning (Тонкая настройка LLM)
+# Тонкая настройка LLM
 
-> Дообучивайте open-source LLM через LoRA/QLoRA под доменные задачи.
+Дообучение с учителем меняет поведение, но не заменяет обновляемый источник знаний. LoRA обучает небольшой набор параметров адаптера; QLoRA сочетает адаптеры с замороженной квантованной основой. Размер адаптера, расход памяти и скорость зависят от модели и окружения.
 
 ## Быстрый старт
-```python
-from unsloth import FastLanguageModel
-from datasets import load_dataset
-from trl import SFTTrainer
 
-# Загрузка модели с LoRA
-model, tokenizer = FastLanguageModel.from_pretrained(
-    model_name="unsloth/Meta-Llama-3.1-8B",
-    max_seq_length=2048,
-    load_in_4bit=True,  # QLoRA
-)
-
-model = FastLanguageModel.get_peft_model(
-    model,
-    r=16,
-    target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
-    lora_alpha=16,
-    lora_dropout=0,
-)
-
-# Обучение
-dataset = load_dataset("json", data_files="training_data.json")
-trainer = SFTTrainer(
-    model=model,
-    tokenizer=tokenizer,
-    train_dataset=dataset,
-    dataset_text_field="text",
-    max_seq_length=2048,
-)
-trainer.train()
-```
+Начните с проверки данных без внешних зависимостей. В примере у каждого одноходового диалога есть стабильный идентификатор исходного документа. Если одному источнику соответствует несколько строк, делите данные по источникам или разговорам до применения шаблона.
 
 ## Когда использовать
-- Доменная адаптация моделей
-- Задача-специфичное дообучение (чат, код, классификация)
-- Не для простых задач prompt engineering
 
-## Лучшие практики
-- Начните с небольшого LoRA-адаптера (r=16) на способной базовой модели.
-- QLoRA (4-bit) для более крупных моделей на потребительских GPU.
-- Чистый, отформатированный датасет с валидационным сплитом.
-- Отслеживайте loss и метрику на отложенной выборке по эпохам; early stop.
-- Базовая модель заморожена; адаптируем, а не переобучаем.
-- Версионируйте датасет, базовую модель и адаптер вместе.
+- Применяйте SFT, если простой промпт не обеспечивает нужный формат, стиль или поведение на повторяющихся задачах.
+- Для свежих фактов и ссылок используйте поиск по источникам. Сравнивайте результат с недообученной базовой моделью.
+- Проверьте лицензии весов и данных. Не экспортируйте секреты пользователей и ненужные персональные данные.
 
-## Пошаговые инструкции
-1. Выберите базовую модель (Llama 3, Mistral, Qwen)
-2. Подготовьте обучающий датасет в chat-формате
-3. Настройте параметры LoRA/QLoRA
-4. Обучите и сохраните адаптер
-5. Оцените на отложенной выборке
-6. Мёрджите или сервите адаптер
+## Порядок работы
 
-## Зависимости
-```bash
-pip install unsloth transformers datasets trl accelerate
-```
+1. Зафиксируйте тестовую выборку, версии данных, основы, токенизатора, шаблона и пакетов.
+2. Просмотрите примеры, обработанные родным чат-шаблоном. Проверьте EOS и обрезание после токенизации.
+3. Перед LoRA проверьте названия целевых модулей и число обучаемых параметров. Для QLoRA отдельно подтвердите поддержку оборудования и бэкенда квантования.
+4. Кроме loss, измеряйте целевой результат. Перед выпуском проверьте отложенные, посторонние и проблемные сценарии.
+5. Загружайте адаптер на совместимую версию основы. Объединяйте веса, только если это поддерживают модель, способ квантования и среда запуска; снова оцените итоговый артефакт.
 
 ## Примеры
-Вход: обучающий датасет из 1000 примеров → Выход: дообученный LoRA-адаптер (50MB)
+
+Сохраните как `preflight.py` и запустите `python preflight.py`. Проверка должна отклонить пересечение выборок. Возвращаемые записи используют разговорный формат `messages` для TRL без предположений о шаблоне модели.
 
 ```python
-# Инференс с дообученным адаптером
-from unsloth import FastLanguageModel
+def prepare(train, validation):
+    if not train or not validation:
+        raise ValueError("both splits need examples")
+    if {row[0] for row in train} & {row[0] for row in validation}:
+        raise ValueError("source appears in both splits")
 
-model, tokenizer = FastLanguageModel.from_pretrained(
-    model_name="unsloth/Meta-Llama-3.1-8B",
-    load_in_4bit=True,
-)
-model.load_adapter("lora-adapters/my-domain")
+    def convert(rows):
+        for source_id, prompt, answer in rows:
+            if not all(s.strip() for s in (source_id, prompt, answer)):
+                raise ValueError("blank field")
+        return [{"messages": [
+            {"role": "user", "content": prompt},
+            {"role": "assistant", "content": answer},
+        ]} for _, prompt, answer in rows]
 
-FastLanguageModel.for_inference(model)
-output = model.generate(
-    tokenizer(["Explain the domain rule:"], return_tensors="pt")["input_ids"],
-    max_new_tokens=128,
-)
-print(tokenizer.batch_decode(output))
+    return convert(train), convert(validation)
+
+
+train = [("guide-a", "Name a spring month.", "April.")]
+valid = [("guide-b", "Name a summer month.", "July.")]
+train_rows, valid_rows = prepare(train, valid)
+assert [m["role"] for m in train_rows[0]["messages"]] == ["user", "assistant"]
+assert valid_rows[0]["messages"][1]["content"] == "July."
+try:
+    prepare(train, train)
+except ValueError as exc:
+    assert str(exc) == "source appears in both splits"
+else:
+    raise AssertionError("split contamination was accepted")
 ```
+
+В актуальном [API TRL](https://huggingface.co/docs/trl/en/sft_trainer) токенизатор задаётся через `processing_class`, длина последовательности — в `SFTConfig`. Второй фрагмент предполагает уже загруженные `model`, `tokenizer`, `train_dataset` и `eval_dataset`; локальная проверка не запускает обучение.
 
 ```python
-# Форматирование датасета для chat-дообучения
-def format_example(example):
-    return {
-        "text": "### User: {}\n### Assistant: {}".format(
-            example["prompt"], example["completion"]
-        )
-    }
+from trl import SFTConfig, SFTTrainer
 
-dataset = dataset.map(format_example)
+trainer = SFTTrainer(
+    model=model,
+    processing_class=tokenizer,
+    args=SFTConfig(output_dir="./reviewed-adapter-run", max_length=1024),
+    train_dataset=train_dataset,
+    eval_dataset=eval_dataset,
+)
 ```
 
-## Ресурсы
-- [Unsloth](https://github.com/unslothai/unsloth)
-- [HuggingFace SFT](https://huggingface.co/docs/trl/sft_trainer)
-- [Examples](./examples/)
+## Проверка
 
-## Устранение неполадок
-- **Потери рано выходят на плато** — слишком высокий learning rate.
-  Уменьшите его в 10 раз и снизьте batch size, пока валидация не падает.
-- **Катастрофическое забывание** — подмешивайте 5–10% исходного датасета
-  в каждую эпоху или заморозьте первую треть модели через LoRA.
-- **OOM при обучении** — используйте накопление градиентов,
-  `gradient_checkpointing` (при обучении) и 4-битную QLoRA для GPU.
-- **Модель повторяет обучающие данные** — переобучение. Увеличьте dropout,
-  сократите число эпох и добавьте валидационный сплит с early stopping.
+- Проверьте отсутствие общих источников, порядок ролей и непустой текст. На реальных данных ищите близкие дубликаты и пересечения связанных источников.
+- До длинного обучения проверьте токенизацию и маску loss на одном батче. Loss только на ответах ассистента требует совместимого шаблона и проверки маски.
+- Сравните основу и адаптер на одинаковых отложенных задачах. Снижение training loss не является основанием для выпуска.
 
-## Валидация
-1. Loss стабильно снижается
-2. Модель генерирует связные ответы после обучения
-3. Адаптер успешно мёрджится (при необходимости)
+## Диагностика
+
+- OOM: проверьте длину последовательности, батч на устройство, состояние оптимизатора и пик памяти. Накопление градиента не уменьшает память одного примера.
+- Модель повторяет промпт или завершает ответ раньше: сначала проверьте шаблон, EOS и маску loss, а не коэффициент обучения.
+
+## Источники
+
+- [Hugging Face TRL: SFTTrainer](https://huggingface.co/docs/trl/en/sft_trainer)
+- [Hugging Face PEFT: LoRA](https://huggingface.co/docs/peft/en/developer_guides/lora)
+- [Hugging Face PEFT: квантование](https://huggingface.co/docs/peft/en/developer_guides/quantization)

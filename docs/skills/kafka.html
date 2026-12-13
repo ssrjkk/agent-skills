@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>kafka — Agent Skills Library</title>
-  <meta name="description" content="Design and operate Kafka event streaming: topics, producers, consumers, consumer groups, partitioning, and exactly-once. Use for event-driven systems.">
+  <meta name="description" content="Review Kafka partition ordering, producer delivery, consumer offsets, and durability contracts.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/kafka.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="kafka — Agent Skills Library">
-  <meta property="og:description" content="Design and operate Kafka event streaming: topics, producers, consumers, consumer groups, partitioning, and exactly-once. Use for event-driven systems.">
+  <meta property="og:description" content="Review Kafka partition ordering, producer delivery, consumer offsets, and durability contracts.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/kafka.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="kafka — Agent Skills Library">
-  <meta name="twitter:description" content="Design and operate Kafka event streaming: topics, producers, consumers, consumer groups, partitioning, and exactly-once. Use for event-driven systems.">
+  <meta name="twitter:description" content="Review Kafka partition ordering, producer delivery, consumer offsets, and durability contracts.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">kafka</span><span class="tag">event-streaming</span><span class="tag">message-queue</span><span class="tag">topics</span><span class="tag">consumers</span><span class="tag">partitioning</span><span class="tag">streaming</span>
         </div>
         <h1 class="skill-page-title">kafka</h1>
-        <p class="skill-page-desc">Design and operate Kafka event streaming: topics, producers, consumers, consumer groups, partitioning, and exactly-once. Use for event-driven systems.</p>
+        <p class="skill-page-desc">Review Kafka partition ordering, producer delivery, consumer offsets, and durability contracts.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>3</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>134</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>69</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,234 +74,82 @@
       <div class="page-nav"><a class="page-nav-link" href="k8s-baremetal-multicluster.html">← k8s-baremetal-multicluster</a><a class="page-nav-link" href="kubernetes.html">kubernetes →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>Kafka</h1>
-<blockquote>Building reliable event streaming with Apache Kafka.</blockquote>
-<h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>docker compose up -d  # single-node kafka
-kafka-topics --bootstrap-server localhost:9092 --create --topic events --partitions 3
-kafka-console-producer --bootstrap-server localhost:9092 --topic events</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        <h1>Kafka producer and consumer contracts</h1>
 <h2>When to Use</h2>
-<ul>
-<li>Event-driven architecture and decoupling</li>
-<li>High-throughput log ingestion and analytics</li>
-<li>Stream processing (join, aggregate, window)</li>
-<li>Durable message replay for consumers</li>
-</ul>
-<h2>Best Practices</h2>
-<h3>Topics &amp; Partitioning</h3>
-<ul>
-<li>Model topics by event type, not by consumer</li>
-<li>Partition by key for ordering within a key</li>
-<li>Choose partition count based on throughput</li>
-<li>Set retention per topic (time and size)</li>
-</ul>
-<h3>Producers</h3>
-<ul>
-<li>Use a key for order/co-partitioning needs</li>
-<li>Set acks (all) for durability; tune batching</li>
-<li>Handle retries and idempotence (enable idempotent producer)</li>
-<li>Monitor <code>record-error-rate</code> and latency</li>
-</ul>
-<h3>Consumers</h3>
-<ul>
-<li>Use consumer groups for scale</li>
-<li>Handle rebalance gracefully</li>
-<li>Commit offsets after processing (at-least-once)</li>
-<li>Make consumption idempotent for exactly-once semantics</li>
-</ul>
-<h3>Operations</h3>
-<ul>
-<li>Run at least 3 brokers with replication factor 3</li>
-<li>Monitor lag, under-replicated partitions, and disk</li>
-<li>Use Schema Registry for schema evolution</li>
-<li>Set alerts on consumer lag</li>
-</ul>
+<p>Use for durable streams whose partitioning, retries, and replay must be explicit.</p>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code># Python client
-pip install confluent-kafka
-# or Java:
-# org.apache.kafka:kafka-clients</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Examples</h2>
+<div class="codeblock"><pre class="code"><code>python -m pip install confluent-kafka==2.14.2</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Quick Start</h2>
+<p>Save as <code>demo.py</code> and run <code>python demo.py</code>. The loopback placeholder is not an operating broker and no records are sent.</p>
 <div class="codeblock"><pre class="code"><code>from confluent_kafka import Producer
 
-p = Producer({&quot;bootstrap.servers&quot;: &quot;localhost:9092&quot;})
-
-def acked(err, msg):
-    if err is not None:
-        print(f&quot;failed: {err}&quot;)
-
-p.produce(&quot;events&quot;, key=&quot;user-42&quot;, value=b&#x27;{&quot;action&quot;:&quot;login&quot;}&#x27;, callback=acked)
-p.flush()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>from confluent_kafka import Consumer, KafkaError
-
-c = Consumer({
-    &quot;bootstrap.servers&quot;: &quot;localhost:9092&quot;,
-    &quot;group.id&quot;: &quot;analytics&quot;,
-    &quot;auto.offset.reset&quot;: &quot;earliest&quot;,
+client = Producer({
+    &quot;enable.idempotence&quot;: True,
+    &quot;acks&quot;: &quot;all&quot;,
+    &quot;max.in.flight.requests.per.connection&quot;: 5,
+    &quot;log_level&quot;: 0,
 })
-c.subscribe([&quot;events&quot;])
-
-while True:
-    msg = c.poll(1.0)
-    if msg is None:
-        continue
-    if msg.error():
-        if msg.error().code() == KafkaError._PARTITION_EOF:
-            continue
-        break
-    process(msg.value())        # idempotent processing
-    c.commit(asynchronous=False)  # commit after processing</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Java producer with acks and idempotence
-Properties props = new Properties();
-props.put(&quot;bootstrap.servers&quot;, &quot;localhost:9092&quot;);
-props.put(&quot;key.serializer&quot;, &quot;org.apache.kafka.common.serialization.StringSerializer&quot;);
-props.put(&quot;value.serializer&quot;, &quot;org.apache.kafka.common.serialization.StringSerializer&quot;);
-props.put(&quot;acks&quot;, &quot;all&quot;);
-props.put(&quot;enable.idempotence&quot;, &quot;true&quot;);
-KafkaProducer&lt;String, String&gt; producer = new KafkaProducer&lt;&gt;(props);
-producer.send(new ProducerRecord&lt;&gt;(&quot;events&quot;, &quot;user-42&quot;, &quot;login&quot;));</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Monitor consumer lag
-kafka-consumer-groups --bootstrap-server localhost:9092 \
-  --describe --group analytics</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+# No bootstrap addresses, publish call, consumer, or broker.
+assert isinstance(client, Producer)
+print(&quot;Kafka producer configuration accepted&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Examples</h2>
+<div class="codeblock"><pre class="code"><code>Delivery callback -&gt; successful broker acknowledgment or classified error.
+Consumer -&gt; finish durable effect before advancing the committed offset.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Define event types and topic names up front.</li>
-<li>Choose partitioning strategy per key.</li>
-<li>Set replication factor and retention.</li>
-<li>Implement producers with acks and idempotence.</li>
-<li>Implement consumers with graceful rebalance and offsets.</li>
-<li>Make processing idempotent for safe replays.</li>
-<li>Use Schema Registry for contract evolution.</li>
-<li>Monitor lag, disk, and error rates.</li>
+<li>Choose a stable key where per-key order matters; Kafka only orders records within a partition.</li>
+<li>Review producer idempotence, acknowledgments, retries, replication, and broker min ISR together. None is a universal loss-prevention guarantee.</li>
+<li>Expose delivery errors through callbacks and handle unsent messages returned by a bounded flush.</li>
+<li>For at-least-once processing, commit only through contiguous completed offsets and make external effects idempotent. A duplicate-safe effect alone is not exactly-once. For Kafka-to-Kafka transactions, wire offsets and output into the same transaction and use read_committed. External sinks need separate guarantees.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Producers send without errors under load</li>
-<li>Consumers process in order within a key</li>
-<li>Consumer lag stays near zero at steady state</li>
-<li>Rebalances don&#x27;t lose or duplicate processed events</li>
-<li>Replaying from an offset produces identical results</li>
-</ol>
+<p>The offline Python client accepts the demonstrated producer options. This does not verify delivery, broker durability, offset commits, transactions, rebalance, or throughput.</p>
 <h2>Troubleshooting</h2>
+<p>Lag grows: inspect processing duration, available consumers relative to partition count, retries and rebalance. Do not reset offsets without an approved replay plan.</p>
+<h2>Primary Sources</h2>
 <ul>
-<li>High lag: scale consumers or optimize processing.</li>
-<li>Out-of-order: partition by key and check single-consumer-per-partition.</li>
-<li>Duplicates: make processing idempotent or use exactly-once.</li>
+<li><a href="https://kafka.apache.org/documentation/#producerconfigs" rel="noopener">Apache Kafka producer configs</a></li>
+<li><a href="https://kafka.apache.org/documentation/#semantics" rel="noopener">Apache Kafka design and guarantees</a></li>
+<li><a href="https://docs.confluent.io/platform/current/clients/confluent-kafka-python/html/index.html" rel="noopener">Confluent Python API</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Kafka (Кафка)</h1>
-<blockquote>Построение надёжного event streaming на Apache Kafka.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>docker compose up -d  # однонодовый kafka
-kafka-topics --bootstrap-server localhost:9092 --create --topic events --partitions 3
-kafka-console-producer --bootstrap-server localhost:9092 --topic events</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Контракты producer и consumer в Kafka</h1>
 <h2>Когда использовать</h2>
-<ul>
-<li>Event-driven архитектура и развязка</li>
-<li>Высокопропускная обработка логов и аналитика</li>
-<li>Stream processing (join, aggregate, window)</li>
-<li>Надёжный replay событий для консьюмеров</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Топики и партиции</h3>
-<ul>
-<li>Моделируйте топики по типу события, а не по консьюмеру</li>
-<li>Партиционируйте по ключу для порядка внутри ключа</li>
-<li>Число партиций — под пропускную способность</li>
-<li>Задавайте retention на топик (по времени и размеру)</li>
-</ul>
-<h3>Продюсеры</h3>
-<ul>
-<li>Ключ — для порядка и co-partitioning</li>
-<li>acks (all) для надёжности; настройте batching</li>
-<li>Обрабатывайте retries и идемпотентность</li>
-<li>Мониторьте <code>record-error-rate</code> и задержку</li>
-</ul>
-<h3>Консьюмеры</h3>
-<ul>
-<li>Для масштаба — consumer groups</li>
-<li>Корректно обрабатывайте rebalance</li>
-<li>Коммитьте offsets после обработки (at-least-once)</li>
-<li>Идемпотентная обработка для exactly-once семантики</li>
-</ul>
-<h3>Операции</h3>
-<ul>
-<li>Минимум 3 брокера с replication factor 3</li>
-<li>Мониторьте lag, under-replicated partitions и диск</li>
-<li>Для эволюции схем — Schema Registry</li>
-<li>Алерты на consumer lag</li>
-</ul>
+<p>Для потоков, где важны явные правила порядка, повторной доставки и воспроизведения.</p>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code># Python клиент
-pip install confluent-kafka
-# или Java:
-# org.apache.kafka:kafka-clients</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Примеры</h2>
+<div class="codeblock"><pre class="code"><code>python -m pip install confluent-kafka==2.14.2</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Быстрый старт</h2>
+<p>Сохраните как <code>demo.py</code> и запустите <code>python demo.py</code>. Локальный адрес служит заглушкой; реальные сообщения не отправляются.</p>
 <div class="codeblock"><pre class="code"><code>from confluent_kafka import Producer
 
-p = Producer({&quot;bootstrap.servers&quot;: &quot;localhost:9092&quot;})
-
-def acked(err, msg):
-    if err is not None:
-        print(f&quot;failed: {err}&quot;)
-
-p.produce(&quot;events&quot;, key=&quot;user-42&quot;, value=b&#x27;{&quot;action&quot;:&quot;login&quot;}&#x27;, callback=acked)
-p.flush()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>from confluent_kafka import Consumer, KafkaError
-
-c = Consumer({
-    &quot;bootstrap.servers&quot;: &quot;localhost:9092&quot;,
-    &quot;group.id&quot;: &quot;analytics&quot;,
-    &quot;auto.offset.reset&quot;: &quot;earliest&quot;,
+client = Producer({
+    &quot;enable.idempotence&quot;: True,
+    &quot;acks&quot;: &quot;all&quot;,
+    &quot;max.in.flight.requests.per.connection&quot;: 5,
+    &quot;log_level&quot;: 0,
 })
-c.subscribe([&quot;events&quot;])
-
-while True:
-    msg = c.poll(1.0)
-    if msg is None:
-        continue
-    if msg.error():
-        if msg.error().code() == KafkaError._PARTITION_EOF:
-            continue
-        break
-    process(msg.value())        # идемпотентная обработка
-    c.commit(asynchronous=False)  # коммит после обработки</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Java producer с acks и идемпотентностью
-Properties props = new Properties();
-props.put(&quot;bootstrap.servers&quot;, &quot;localhost:9092&quot;);
-props.put(&quot;key.serializer&quot;, &quot;org.apache.kafka.common.serialization.StringSerializer&quot;);
-props.put(&quot;value.serializer&quot;, &quot;org.apache.kafka.common.serialization.StringSerializer&quot;);
-props.put(&quot;acks&quot;, &quot;all&quot;);
-props.put(&quot;enable.idempotence&quot;, &quot;true&quot;);
-KafkaProducer&lt;String, String&gt; producer = new KafkaProducer&lt;&gt;(props);
-producer.send(new ProducerRecord&lt;&gt;(&quot;events&quot;, &quot;user-42&quot;, &quot;login&quot;));</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Мониторинг consumer lag
-kafka-consumer-groups --bootstrap-server localhost:9092 \
-  --describe --group analytics</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+# No bootstrap addresses, publish call, consumer, or broker.
+assert isinstance(client, Producer)
+print(&quot;Kafka producer configuration accepted&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Примеры</h2>
+<div class="codeblock"><pre class="code"><code>Callback доставки: подтверждение брокера или классифицированная ошибка.
+Consumer: закончить надёжную запись результата до продвижения сохранённого offset.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Определите типы событий и имена топиков заранее.</li>
-<li>Выберите стратегию партиционирования по ключу.</li>
-<li>Задайте replication factor и retention.</li>
-<li>Реализуйте продюсеров с acks и идемпотентностью.</li>
-<li>Реализуйте консьюмеров с аккуратным rebalance и offsets.</li>
-<li>Сделайте обработку идемпотентной для безопасных реплеев.</li>
-<li>Для эволюции контракта — Schema Registry.</li>
-<li>Мониторьте lag, диск и error rates.</li>
+<li>Выберите устойчивый ключ там, где нужен порядок по ключу. Kafka упорядочивает записи только внутри партиции.</li>
+<li>Рассматривайте идемпотентность producer, acks, повторы, репликацию и min ISR вместе. Ни одна настройка не гарантирует отсутствие потерь.</li>
+<li>Обрабатывайте ошибки callback и сообщения, оставшиеся после flush с таймаутом.</li>
+<li>Для at-least-once фиксируйте только непрерывный обработанный диапазон и делайте внешние эффекты идемпотентными. Это не exactly-once. Для Kafka-to-Kafka объедините выходные события и offsets в транзакции и включите read_committed. Внешнему хранилищу нужны отдельные гарантии.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li>Продюсеры шлют без ошибок под нагрузкой</li>
-<li>Консьюмеры обрабатывают по порядку внутри ключа</li>
-<li>Consumer lag около нуля в стабильном состоянии</li>
-<li>Rebalance не теряет и не дублирует события</li>
-<li>Реплей с offset даёт идентичные результаты</li>
-</ol>
+<h2>Проверка</h2>
+<p>Локальный Python-клиент принимает параметры. Доставка, надёжность брокера, commit, транзакции, ребалансировка и пропускная способность не проверяются.</p>
 <h2>Устранение неполадок</h2>
+<p>При росте lag проверьте время обработки, число consumers и партиций, повторы и ребалансировку. Не сбрасывайте offsets без согласованного плана воспроизведения.</p>
+<h2>Первоисточники</h2>
 <ul>
-<li>Высокий lag: масштабируйте консьюмеров или оптимизируйте обработку.</li>
-<li>Нарушен порядок: партиционируйте по ключу, один консьюмер на партицию.</li>
-<li>Дубликаты: сделайте обработку идемпотентной или используйте exactly-once.</li>
+<li><a href="https://kafka.apache.org/documentation/#producerconfigs" rel="noopener">Apache Kafka producer configs</a></li>
+<li><a href="https://kafka.apache.org/documentation/#semantics" rel="noopener">Apache Kafka design and guarantees</a></li>
+<li><a href="https://docs.confluent.io/platform/current/clients/confluent-kafka-python/html/index.html" rel="noopener">Confluent Python API</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="k8s-baremetal-multicluster.html">← k8s-baremetal-multicluster</a><a class="page-nav-link" href="kubernetes.html">kubernetes →</a></div>
     </article>

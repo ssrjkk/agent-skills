@@ -11,101 +11,108 @@ language: ru
 original: ci-cd-gitops-iac
 author: ssrjkk
 ---
-# CI/CD, GitOps & Infrastructure as Code (Пайплайны, IaC и GitOps)
+# CI/CD, GitOps и IaC
 
-> Конвейеры доставки без статических ключей (OIDC), rootless-сборка образов, пайплайны как код на Dagger, модули OpenTofu и канарки Argo Rollouts.
+> Разделяйте проверку, ревью инфраструктурных изменений и продвижение по средам.
 
 ## Быстрый старт
-```bash
-# Format, validate, and security-scan OpenTofu/Terraform modules before commit
-tofu fmt -check && tofu validate
-trivy config . --severity HIGH,CRITICAL
-```
 
-```yaml
-# GitHub Actions OIDC tokenless role assumption (no static AWS keys in secrets)
-permissions:
-  id-token: write
-  contents: read
-steps:
-  - uses: aws-actions/configure-aws-credentials@v4
-    with:
-      role-to-assume: arn:aws:iam::123456789012:role/github-ci-oidc
-      aws-region: eu-central-1
+Сохраните полный блок Python ниже как `demo.py` и запустите. Пример использует только синтетические данные.
+
+```bash
+python3 -I -S demo.py
 ```
 
 ## Когда использовать
-- Переход от небезопасного Docker-in-Docker (DinD) и вечных облачных ключей к rootless BuildKit/Kaniko и временным OIDC-токенам
-- Разработка переносимых пайплайнов на Go через Dagger SDK для 100% идентичности локального и CI-прогона
-- Организация стейта OpenTofu/Terraform для dev/stage/prod с блокировками в S3 и обертками Terragrunt
-- Защита цепочки поставки (SBOM через Syft, бесключевая подпись Cosign, проверка в Kyverno) и канареечный деплой через Argo Rollouts
 
-## Лучшие практики
-- Используйте multi-stage сборку с финальным образом gcr.io/distroless/static-debian12:nonroot (UID 65532), исключая shell и пакетные менеджеры из продакшена.
-- Фиксируйте внешние GitHub Actions и базовые образы по SHA256-хэшу для защиты от подмены тегов (Supply Chain атак).
-- Никогда не храните terraform.tfstate или секреты в Git; включайте блокировку стейта в S3 и проверку gitleaks на каждом PR.
-- Разделяйте CI (сборка, тесты, скан Trivy, подпись Cosign, коммит тега в GitOps-репо) и CD (pull-синхронизация через ArgoCD внутри кластера).
-- Автоматизируйте откат канареечных релизов в Argo Rollouts по метрикам Prometheus (доля 5xx ошибок < 1% и латентность p99 < 300 мс).
-- Применяйте ArgoCD ApplicationSet с генераторами по папкам Git для автоматического подключения новых микросервисов.
+- Используйте для сборки неизменяемых артефактов и контролируемых инфраструктурных изменений.
+- Не запускайте инфраструктурный apply на каждый pull request.
+
+## Практики
+
+- Для Terraform инициализируйте валидацию без backend в чистом окружении. План по реальному состоянию — отдельная операция с ограниченными правами.
+- Разделяйте непривилегированную сборку и защищённое продвижение; закрепляйте сторонние actions полным commit SHA, а образы — digest.
+- Сохранённый план и state могут содержать приватные значения. Ограничьте доступ и срок хранения; не публикуйте исходный план, JSON или state в логах.
 
 ## Зависимости
-```bash
-# Install OpenTofu, Trivy, Cosign, and Gitleaks CLI tools
-brew install opentofu trivy cosign gitleaks
-```
+
+Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.
 
 ## Примеры
+
 ```python
-# Verify that all container images in a Kubernetes manifest pin an immutable @sha256 digest or semantic tag
-import re
-from pathlib import Path
+import json
 
-def audit_k8s_images(manifest_path: str) -> list[str]:
-    text = Path(manifest_path).read_text(encoding="utf-8")
-    images = re.findall(r"image:\s*([^\s#]+)", text)
-    bad = [img for img in images if img.endswith(":latest") or (":" not in img and "@sha256:" not in img)]
-    return bad
+KNOWN = {
+    ("no-op",), ("create",), ("read",), ("update",), ("delete",),
+    ("delete", "create"), ("create", "delete"),
+}
+
+def deletions(raw: str) -> list[str]:
+    plan = json.loads(raw)
+    if not isinstance(plan, dict) or not isinstance(plan.get("resource_changes"), list):
+        raise ValueError("explicit resource_changes list required")
+    flagged = set()
+    for item in plan["resource_changes"]:
+        if not isinstance(item, dict) or not isinstance(item.get("address"), str):
+            raise ValueError("invalid resource address")
+        change = item.get("change")
+        actions = change.get("actions") if isinstance(change, dict) else None
+        if not isinstance(actions, list) or not all(isinstance(a, str) for a in actions):
+            raise ValueError("invalid action sequence")
+        if tuple(actions) not in KNOWN:
+            raise ValueError("unrecognized action sequence; require manual review")
+        if "delete" in actions:
+            flagged.add(item["address"])
+    return sorted(flagged)
+
+def fixture(*actions: list[str]) -> str:
+    return json.dumps({"resource_changes": [
+        {"address": f"demo.{i}", "change": {"actions": a}} for i, a in enumerate(actions)
+    ]})
+
+assert deletions(fixture(["create"], ["update"])) == []
+assert deletions(fixture(["read"], ["delete", "create"], ["create", "delete"], ["delete"])) == [
+    "demo.1", "demo.2", "demo.3",
+]
+for bad in ("{}", fixture(["unrecognized"])):
+    try:
+        deletions(bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("unknown plan shape was accepted")
+print("Terraform plan removal precheck: PASS")
 ```
 
-```yaml
-# Kyverno ClusterPolicy blocking :latest tags and requiring runAsNonRoot
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
-metadata:
-  name: enforce-supply-chain-baseline
-spec:
-  validationFailureAction: Enforce
-  rules:
-    - name: disallow-latest-tag
-      match:
-        any:
-          - resources:
-              kinds: [Pod]
-      validate:
-        message: "Mutable :latest tag is forbidden; use a semantic version or @sha256 digest."
-        pattern:
-          spec:
-            containers:
-              - image: "!*:latest"
+## Пошагово
+
+1. Запустите форматирование, init без backend и validate, закрепив CLI и добавив lockfile зависимостей, где применимо.
+2. Стройте план в защищённой среде с нужным workspace и state. Требуйте ревью для любого delete, включая замены.
+3. Привязывайте подтверждение к конкретному плану, workspace и коммиту. Применяйте только одобренный план; при дрейфе пересоберите его.
+4. Продвигайте проверенный digest образа через GitOps-источник и проверьте здоровье после синхронизации.
+
+## Проверка
+
+- Пример проверяет массивы действий синтетического Terraform JSON и обе последовательности замены; незнакомая форма не получает пропуск.
+- Это не полноценный policy engine: он не оценивает безопасность create/update, полноту реального плана или подлинность подтверждения.
+
+## Диагностика
+
+- Если продвижение отличается от проверенного плана, сверьте коммит, lockfile, workspace и сам артефакт; отправьте новый план на ревью.
+
+## Нативное форматирование и валидация
+
+Запускайте только проверенный код в чистой задаче валидации. Init может загружать модули и провайдеры, но не должен читать backend реальной среды.
+
+```bash
+terraform fmt -check -recursive
+terraform init -backend=false -input=false
+terraform validate
 ```
 
-## Пошаговое руководство
-1. Напишите multi-stage Dockerfile со сборкой в первом слое и копированием статики в минимальный образ distroless:nonroot.
-2. Настройте доверие OIDC между GitHub Actions / GitLab CI и облачным IAM-провайдером (без сохранения статических ключей).
-3. Соберите конвейер CI: линтеры, юнит-тесты, поиск секретов Gitleaks, сборка образа через BuildKit rootless и гейт уязвимостей Trivy.
-4. Сгенерируйте SBOM-паспорт через syft и подпишите дайджест образа в реестре через cosign sign --yes.
-5. Опишите облачную инфраструктуру в модулях OpenTofu с обертками Terragrunt и удаленным стейтом в S3.
-6. Разверните ArgoCD по паттерну App-of-Apps или ApplicationSet с включенными политиками selfHeal и prune.
-7. Настройте канареечный выкат Argo Rollouts с автоматической проверкой метрик Prometheus (AnalysisTemplate) на каждом шаге трафика.
+## Источники
 
-## Валидация
-1. Пайплайн CI авторизуется в облаке по OIDC без единого статического ключа в секретах репозитория
-2. Сканирование trivy image --severity HIGH,CRITICAL --exit-code 1 проходит без критических уязвимостей
-3. Проверка cosign verify подтверждает валидность криптографической подписи дайджеста образа
-4. Argo Rollouts автоматически прерывает релиз и откатывает трафик при превышении порога 5xx ошибок в Prometheus
-
-## Устранение неполадок
-- Ошибка AccessDenied при OIDC-авторизации — проверьте совпадение поля sub (repo:<org>/<repo>:ref:refs/heads/main) в Trust Policy IAM-роли.
-- Зависла блокировка стейта OpenTofu после обрыва CI — убедитесь в отсутствии параллельных джобов и выполните tofu force-unlock <LOCK_ID>.
-- Вечный статус OutOfSync в ArgoCD при работе HPA — удалите поле spec.replicas из Deployment в Git и добавьте /spec/replicas в ignoreDifferences.
-- Ошибка exec format error при старте distroless-контейнера — собирайте Go-бинарник с флагами CGO_ENABLED=0 GOOS=linux GOARCH=amd64.
+- [HashiCorp: Plan command](https://developer.hashicorp.com/terraform/cli/commands/plan)
+- [HashiCorp: JSON output format](https://developer.hashicorp.com/terraform/internals/json-format)
+- [GitHub: Secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use)

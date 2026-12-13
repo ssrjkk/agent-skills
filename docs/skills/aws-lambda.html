@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">aws-lambda</h1>
         <p class="skill-page-desc">Builds and deploys serverless functions with AWS Lambda, API Gateway, and SAM/CDK. Use for event-driven architectures.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>130</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>3</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>10</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>105</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,236 +75,160 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>AWS Lambda</h1>
-<blockquote>Serverless functions with AWS Lambda, API Gateway, and event triggers.</blockquote>
+<blockquote>Handle standard Amazon SQS batch events without silently acknowledging failed work.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>import { Handler, APIGatewayProxyEvent, APIGatewayProxyResult } from &#x27;aws-lambda&#x27;;
-
-export const handler: Handler = async (event: APIGatewayProxyEvent): Promise&lt;APIGatewayProxyResult&gt; =&gt; {
-  return {
-    statusCode: 200,
-    headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; },
-    body: JSON.stringify({
-      message: &#x27;Hello from Lambda!&#x27;,
-      path: event.path,
-      method: event.httpMethod,
-    }),
-  };
-};</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># template.yaml (SAM)
-AWSTemplateFormatVersion: &#x27;2010-09-09&#x27;
-Resources:
-  HelloFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: src/
-      Handler: index.handler
-      Runtime: nodejs20.x
-      Events:
-        Api:
-          Type: Api
-          Properties:
-            Path: /hello
-            Method: GET</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save the complete Python block below as <code>demo.py</code> and run it. The fixture uses only synthetic data.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Event-driven serverless APIs</li>
-<li>Background processing (resize images, send emails)</li>
-<li>Not for long-running processes (&gt;15 min)</li>
+<li>Use for event-driven work within Lambda&#x27;s limits; the fixture assumes a standard SQS queue, not FIFO.</li>
+<li>Review concurrency, visibility timeout and redrive behavior before attaching a function to an existing queue.</li>
 </ul>
 <h2>Best Practices</h2>
 <ul>
-<li>Keep handlers small and idempotent for retries.</li>
-<li>Set memory/timeout to match the workload and cost.</li>
-<li>Use environment variables for config, not secrets in code.</li>
-<li>Use Lambda Powertools for logging, tracing, and metrics.</li>
-<li>Keep cold starts low: minimal deps and a lean runtime.</li>
-<li>Handle errors and dead-letter queues for async invocations.</li>
+<li>Enable ReportBatchItemFailures on the event source mapping or partial failure responses will not have the intended behavior.</li>
+<li>Make the business operation idempotent, because SQS deliveries can repeat. Replace the fixture&#x27;s status function with a real idempotent operation keyed by its business identifier.</li>
+<li>For FIFO queues, stop after the first failure and return failed plus unprocessed IDs to preserve ordering.</li>
 </ul>
-<h2>Step-by-Step Instructions</h2>
-<ol>
-<li>Install AWS SAM CLI</li>
-<li>Create SAM template with Lambda functions</li>
-<li>Write handler code</li>
-<li>Deploy: <code>sam deploy --guided</code></li>
-<li>Add observability and alerts</li>
-</ol>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code># Install AWS SAM CLI
-# https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html
-npm install aws-lambda @types/aws-lambda</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ and its standard library; no downloads, credentials, or network.</p>
 <h2>Examples</h2>
-<p>Input: GET /hello → Output: <code>{ &quot;message&quot;: &quot;Hello from Lambda!&quot; }</code></p>
-<div class="codeblock"><pre class="code"><code>// Idempotent handler with error handling
-import { APIGatewayProxyEvent, APIGatewayProxyResult } from &quot;aws-lambda&quot;;
+<div class="codeblock"><pre class="code"><code>import json
 
-export async function handler(event: APIGatewayProxyEvent): Promise&lt;APIGatewayProxyResult&gt; {
-  try {
-    const id = event.pathParameters?.id;
-    const data = await getItem(id);
-    return { statusCode: 200, body: JSON.stringify(data) };
-  } catch (err) {
-    console.error(err);
-    return { statusCode: 500, body: JSON.stringify({ error: &quot;internal&quot; }) };
-  }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># SAM template with env config
-Resources:
-  ApiFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: src/
-      Handler: index.handler
-      Runtime: nodejs20.x
-      Environment:
-        Variables:
-          TABLE_NAME: !Ref ItemsTable
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref ItemsTable</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Resources</h2>
+
+def process_demo(body: str) -&gt; None:
+    obj = json.loads(body)
+    if not isinstance(obj, dict) or obj.get(&quot;state&quot;) != &quot;ready&quot;:
+        raise ValueError(&quot;invalid demo job&quot;)
+
+
+def lambda_handler(
+    event: dict[str, list[dict[str, str]]], context: object,
+) -&gt; dict[str, list[dict[str, str]]]:
+    failures: list[dict[str, str]] = []
+    for record in event[&quot;Records&quot;]:
+        try:
+            process_demo(record[&quot;body&quot;])
+        except ValueError:
+            failures.append({&quot;itemIdentifier&quot;: record[&quot;messageId&quot;]})
+    return {&quot;batchItemFailures&quot;: failures}
+
+
+if __name__ == &quot;__main__&quot;:
+    assert lambda_handler({&quot;Records&quot;: [
+        {&quot;messageId&quot;: &quot;a&quot;, &quot;body&quot;: &#x27;{&quot;state&quot;:&quot;ready&quot;}&#x27;},
+        {&quot;messageId&quot;: &quot;b&quot;, &quot;body&quot;: &quot;not json&quot;},
+        {&quot;messageId&quot;: &quot;c&quot;, &quot;body&quot;: &#x27;{&quot;state&quot;:&quot;ready&quot;}&#x27;},
+        {&quot;messageId&quot;: &quot;d&quot;, &quot;body&quot;: &#x27;{&quot;state&quot;:&quot;blocked&quot;}&#x27;},
+    ]}, None) == {&quot;batchItemFailures&quot;: [
+        {&quot;itemIdentifier&quot;: &quot;b&quot;}, {&quot;itemIdentifier&quot;: &quot;d&quot;},
+    ]}
+    assert lambda_handler({&quot;Records&quot;: []}, None) == {&quot;batchItemFailures&quot;: []}
+    print(&quot;standard SQS partial batch: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Check the chosen language runtime against AWS&#x27;s support table and pin deployment dependencies where reproducibility matters.</li>
+<li>Verify event-source mapping, SQS permissions and DLQ/redrive on a disposable queue.</li>
+<li>Set the queue visibility timeout at least six times the function timeout, plus batching window, per AWS guidance.</li>
+<li>Test partial successes, repeat delivery and timeouts; alarm on age of oldest message and the DLQ.</li>
+</ol>
+<h2>Validation</h2>
 <ul>
-<li><a href="https://docs.aws.amazon.com/lambda/" rel="noopener">AWS Lambda Docs</a></li>
-<li>[Examples](./examples/)</li>
+<li>The local fixture asserts response shape, standard-queue continuation after one failure and an empty batch. No AWS API is called.</li>
+<li>The fixture does not provide durable idempotency, queue delivery semantics, runtime availability or cloud integrations.</li>
 </ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li><strong>Cold start spikes</strong> — keep dependencies lean, enable provisioned</li>
+<li>If successful items are retried after a partial failure, verify the event-source mapping flag and that the handler did not raise out of the batch loop.</li>
 </ul>
-<p>concurrency for hot paths, and prefer lighter runtimes (Node/Go).</p>
+<h2>Native event-source mapping property</h2>
+<p>Add this property to the AWS::Lambda::EventSourceMapping Properties for your standard SQS trigger; review permissions and queue settings separately.</p>
+<div class="codeblock"><pre class="code"><code>FunctionResponseTypes:
+  - ReportBatchItemFailures</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Resources</h2>
 <ul>
-<li><strong>Timeouts at 6s in VPC</strong> — the default Lambda timeout is too low.</li>
+<li><a href="https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html" rel="noopener">AWS: Lambda with Amazon SQS</a></li>
+<li><a href="https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html" rel="noopener">AWS: Handling SQS errors and partial batch responses</a></li>
+<li><a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html" rel="noopener">AWS: Lambda runtimes</a></li>
 </ul>
-<p>Raise the timeout and check NAT gateway routes to private subnets.</p>
-<ul>
-<li><strong>Permission denied on SDK calls</strong> — the execution role lacks policy.</li>
-</ul>
-<p>Attach the least-privilege IAM policy and re-test with <code>--no-sign-request</code>.</p>
-<ul>
-<li><strong>`/tmp` fills up</strong> — the 512MB scratch space is shared between invokes.</li>
-</ul>
-<p>Clean it in a finally block or use <code>/tmp</code> only for small artifacts.</p>
-<h2>Validation</h2>
-<ol>
-<li>Function deploys successfully</li>
-<li>API Gateway endpoint responds</li>
-<li>CloudWatch logs show execution</li>
-</ol>
       </div>
       <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>AWS Lambda</h1>
-<blockquote>Серверные функции на AWS Lambda, API Gateway и событийные триггеры.</blockquote>
+<blockquote>Обрабатывайте пакеты стандартной очереди Amazon SQS без потери неуспешных сообщений.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>import { Handler, APIGatewayProxyEvent, APIGatewayProxyResult } from &#x27;aws-lambda&#x27;;
-
-export const handler: Handler = async (event: APIGatewayProxyEvent): Promise&lt;APIGatewayProxyResult&gt; =&gt; {
-  return {
-    statusCode: 200,
-    headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; },
-    body: JSON.stringify({
-      message: &#x27;Hello from Lambda!&#x27;,
-      path: event.path,
-      method: event.httpMethod,
-    }),
-  };
-};</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># template.yaml (SAM)
-AWSTemplateFormatVersion: &#x27;2010-09-09&#x27;
-Resources:
-  HelloFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: src/
-      Handler: index.handler
-      Runtime: nodejs20.x
-      Events:
-        Api:
-          Type: Api
-          Properties:
-            Path: /hello
-            Method: GET</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Сохраните полный блок Python ниже как <code>demo.py</code> и запустите. Пример использует только синтетические данные.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Событийно-ориентированные serverless API</li>
-<li>Фоновая обработка (ресайз изображений, отправка email)</li>
-<li>Не для длительных процессов (&gt; 15 минут)</li>
+<li>Используйте для событийных задач в пределах лимитов Lambda; пример для стандартной SQS, не FIFO.</li>
+<li>До подключения существующей очереди проверьте параллелизм, visibility timeout и redrive.</li>
 </ul>
-<h2>Лучшие практики</h2>
+<h2>Практики</h2>
 <ul>
-<li>Обработчики мелкие и идемпотентные для retries.</li>
-<li>Память/таймаут под ворклоад и стоимость.</li>
-<li>Конфиг через переменные окружения, не секреты в коде.</li>
-<li>Lambda Powertools для логов, трейсинга и метрик.</li>
-<li>Низкий cold start: минимум зависимостей и лёгкий рантайм.</li>
-<li>Ошибки и dead-letter queues для async-инвокаций.</li>
+<li>Включите ReportBatchItemFailures в сопоставлении источника событий, иначе частичные ошибки не будут обработаны как задумано.</li>
+<li>Операция должна быть идемпотентной: доставки SQS повторяются. Вместо учебной операции используйте реальное действие с бизнес-ключом идемпотентности.</li>
+<li>Для FIFO остановитесь на первой ошибке и верните ID неуспешных и необработанных сообщений, чтобы сохранить порядок.</li>
 </ul>
-<h2>Пошаговые инструкции</h2>
-<ol>
-<li>Установите AWS SAM CLI</li>
-<li>Создайте SAM-шаблон с Lambda-функциями</li>
-<li>Напишите Handler-код</li>
-<li>Деплой: <code>sam deploy --guided</code></li>
-<li>Добавьте наблюдаемость и алерты</li>
-</ol>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code># Установка AWS SAM CLI
-# https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html
-npm install aws-lambda @types/aws-lambda</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>// Идемпотентный handler с обработкой ошибок
-import { APIGatewayProxyEvent, APIGatewayProxyResult } from &quot;aws-lambda&quot;;
+<div class="codeblock"><pre class="code"><code>import json
 
-export async function handler(event: APIGatewayProxyEvent): Promise&lt;APIGatewayProxyResult&gt; {
-  try {
-    const id = event.pathParameters?.id;
-    const data = await getItem(id);
-    return { statusCode: 200, body: JSON.stringify(data) };
-  } catch (err) {
-    console.error(err);
-    return { statusCode: 500, body: JSON.stringify({ error: &quot;internal&quot; }) };
-  }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># SAM-шаблон с env-конфигом
-Resources:
-  ApiFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: src/
-      Handler: index.handler
-      Runtime: nodejs20.x
-      Environment:
-        Variables:
-          TABLE_NAME: !Ref ItemsTable
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref ItemsTable</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<p>Вход: GET /hello → Выход: <code>{ &quot;message&quot;: &quot;Hello from Lambda!&quot; }</code></p>
-<h2>Ресурсы</h2>
-<ul>
-<li><a href="https://docs.aws.amazon.com/lambda/" rel="noopener">AWS Lambda Docs</a></li>
-<li>[Examples](./examples/)</li>
-</ul>
-<h2>Устранение неполадок</h2>
-<ul>
-<li><strong>Всплески cold start</strong> — не раздувайте зависимости, включите provisioned</li>
-</ul>
-<p>concurrency для горячих путей и выбирайте лёгкие рантаймы (Node/Go).</p>
-<ul>
-<li><strong>Таймауты на 6s в VPC</strong> — дефолтное время Lambda слишком мало.</li>
-</ul>
-<p>Увеличьте таймаут и проверьте маршруты NAT-шлюза в приватные подсети.</p>
-<ul>
-<li><strong>SDK отвечает Permission denied</strong> — у execution role нет политик.</li>
-</ul>
-<p>Выдайте least-privilege IAM-политику и повторите запрос без них.</p>
-<ul>
-<li><strong>`/tmp` переполняется</strong> — 512MB общего хранилища между вызовами.</li>
-</ul>
-<p>Очищайте его в finally-блоке или храните там только мелкие файлы.</p>
-<h2>Валидация</h2>
+
+def process_demo(body: str) -&gt; None:
+    obj = json.loads(body)
+    if not isinstance(obj, dict) or obj.get(&quot;state&quot;) != &quot;ready&quot;:
+        raise ValueError(&quot;invalid demo job&quot;)
+
+
+def lambda_handler(
+    event: dict[str, list[dict[str, str]]], context: object,
+) -&gt; dict[str, list[dict[str, str]]]:
+    failures: list[dict[str, str]] = []
+    for record in event[&quot;Records&quot;]:
+        try:
+            process_demo(record[&quot;body&quot;])
+        except ValueError:
+            failures.append({&quot;itemIdentifier&quot;: record[&quot;messageId&quot;]})
+    return {&quot;batchItemFailures&quot;: failures}
+
+
+if __name__ == &quot;__main__&quot;:
+    assert lambda_handler({&quot;Records&quot;: [
+        {&quot;messageId&quot;: &quot;a&quot;, &quot;body&quot;: &#x27;{&quot;state&quot;:&quot;ready&quot;}&#x27;},
+        {&quot;messageId&quot;: &quot;b&quot;, &quot;body&quot;: &quot;not json&quot;},
+        {&quot;messageId&quot;: &quot;c&quot;, &quot;body&quot;: &#x27;{&quot;state&quot;:&quot;ready&quot;}&#x27;},
+        {&quot;messageId&quot;: &quot;d&quot;, &quot;body&quot;: &#x27;{&quot;state&quot;:&quot;blocked&quot;}&#x27;},
+    ]}, None) == {&quot;batchItemFailures&quot;: [
+        {&quot;itemIdentifier&quot;: &quot;b&quot;}, {&quot;itemIdentifier&quot;: &quot;d&quot;},
+    ]}
+    assert lambda_handler({&quot;Records&quot;: []}, None) == {&quot;batchItemFailures&quot;: []}
+    print(&quot;standard SQS partial batch: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Функция успешно деплоится</li>
-<li>Endpoint API Gateway отвечает</li>
-<li>CloudWatch логи показывают выполнение</li>
-</ol></div>
+<li>Проверьте выбранный runtime в таблице поддержки AWS и закрепите зависимости для воспроизводимости.</li>
+<li>На временной очереди проверьте mapping, права SQS и DLQ/redrive.</li>
+<li>Задайте visibility timeout минимум в шесть раз больше таймаута функции плюс окно пакетирования, по рекомендациям AWS.</li>
+<li>Проверьте частичный успех, повтор и таймаут; настройте алармы на возраст старейшего сообщения и DLQ.</li>
+</ol>
+<h2>Проверка</h2>
+<ul>
+<li>Локальный пример проверяет форму ответа, продолжение после ошибки в стандартной очереди и пустой пакет. AWS API не вызывается.</li>
+<li>Пример не проверяет долговременную идемпотентность, доставку очередью, доступность runtime или облачные интеграции.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Если успешные сообщения доставляются заново после частичной ошибки, проверьте флаг mapping и что обработчик не выбросил исключение за пределами обработки пакета.</li>
+</ul>
+<h2>Нативное свойство event-source mapping</h2>
+<p>Добавьте свойство в Properties ресурса AWS::Lambda::EventSourceMapping для стандартной SQS; права и настройки очереди проверьте отдельно.</p>
+<div class="codeblock"><pre class="code"><code>FunctionResponseTypes:
+  - ReportBatchItemFailures</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html" rel="noopener">AWS: Lambda with Amazon SQS</a></li>
+<li><a href="https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html" rel="noopener">AWS: Handling SQS errors and partial batch responses</a></li>
+<li><a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html" rel="noopener">AWS: Lambda runtimes</a></li>
+</ul></div>
       <div class="page-nav"><a class="page-nav-link" href="argocd.html">← argocd</a><a class="page-nav-link" href="ci-cd-gitops-iac.html">ci-cd-gitops-iac →</a></div>
     </article>
   </div>

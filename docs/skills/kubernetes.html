@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>kubernetes — Agent Skills Library</title>
-  <meta name="description" content="Deploy and operate applications on Kubernetes: workloads, services, config, scaling, and GitOps. Use for container orchestration at scale.">
+  <meta name="description" content="Deploy and review Kubernetes workloads with explicit probe, selector, resource, and staging checks.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/kubernetes.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="kubernetes — Agent Skills Library">
-  <meta property="og:description" content="Deploy and operate applications on Kubernetes: workloads, services, config, scaling, and GitOps. Use for container orchestration at scale.">
+  <meta property="og:description" content="Deploy and review Kubernetes workloads with explicit probe, selector, resource, and staging checks.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/kubernetes.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="kubernetes — Agent Skills Library">
-  <meta name="twitter:description" content="Deploy and operate applications on Kubernetes: workloads, services, config, scaling, and GitOps. Use for container orchestration at scale.">
+  <meta name="twitter:description" content="Deploy and review Kubernetes workloads with explicit probe, selector, resource, and staging checks.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">kubernetes</span><span class="tag">k8s</span><span class="tag">containers</span><span class="tag">orchestration</span><span class="tag">deployment</span><span class="tag">gitops</span><span class="tag">helm</span>
         </div>
         <h1 class="skill-page-title">kubernetes</h1>
-        <p class="skill-page-desc">Deploy and operate applications on Kubernetes: workloads, services, config, scaling, and GitOps. Use for container orchestration at scale.</p>
+        <p class="skill-page-desc">Deploy and review Kubernetes workloads with explicit probe, selector, resource, and staging checks.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>3</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>151</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>82</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,267 +74,108 @@
       <div class="page-nav"><a class="page-nav-link" href="kafka.html">← kafka</a><a class="page-nav-link" href="linux-ebpf-troubleshooting.html">linux-ebpf-troubleshooting →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>Kubernetes</h1>
-<blockquote>Deploying and operating containerized applications with Kubernetes.</blockquote>
-<h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code># Local cluster (kind or minikube)
-kind create cluster
-kubectl apply -f deploy.yaml
-kubectl get pods</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        <h1>Kubernetes workload operation</h1>
 <h2>When to Use</h2>
-<ul>
-<li>Running many services that need automated scaling</li>
-<li>Self-healing workloads (restarts, rescheduling)</li>
-<li>Rolling deployments and canaries</li>
-<li>Multi-environment consistency at scale</li>
-</ul>
-<h2>Best Practices</h2>
-<h3>Workloads</h3>
-<ul>
-<li>Prefer Deployments (stateless); StatefulSets for databases</li>
-<li>Define resources (requests/limits) on every container</li>
-<li>Add liveness and readiness probes</li>
-<li>Use ReplicaSets with at least 2 replicas for prod</li>
-</ul>
-<h3>Configuration</h3>
-<ul>
-<li>Put config in ConfigMaps; secrets in Secrets (base64, external for real secrets)</li>
-<li>Inject via env, mounted volumes, or external secret operators</li>
-<li>Use Helm for packaging; chart versioning matches app version</li>
-<li>Never hardcode config in images</li>
-</ul>
-<h3>Networking &amp; Security</h3>
-<ul>
-<li>Expose via Services (ClusterIP/NodePort/LoadBalancer)</li>
-<li>Use Ingress for HTTP routing with TLS; for new L7-heavy setups prefer</li>
-</ul>
-<p>the Gateway API (HTTPRoute) - the modern successor to Ingress</p>
-<ul>
-<li>Apply RBAC with least privilege; use NetworkPolicies</li>
-<li>Set resource quotas and limits per namespace</li>
-</ul>
+<p>Deploying and verifying application workloads. The local check reads a manifest only; use your own staging context for API and runtime checks.</p>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code># kubectl + a cluster (kind/minikube/cloud)
-kubectl version --client
-# Helm (optional)
-helm version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Quick Start</h2>
+<p>Save as <code>deployment.json</code>. Validate JSON with <code>python -m json.tool deployment.json</code>. The example uses a static nginx index for both probes, not a real business dependency check.</p>
+<div class="codeblock"><pre class="code"><code>{
+  &quot;apiVersion&quot;: &quot;apps/v1&quot;,
+  &quot;kind&quot;: &quot;Deployment&quot;,
+  &quot;metadata&quot;: {&quot;name&quot;: &quot;status-page&quot;},
+  &quot;spec&quot;: {
+    &quot;replicas&quot;: 1,
+    &quot;selector&quot;: {&quot;matchLabels&quot;: {&quot;app&quot;: &quot;status-page&quot;}},
+    &quot;template&quot;: {
+      &quot;metadata&quot;: {&quot;labels&quot;: {&quot;app&quot;: &quot;status-page&quot;}},
+      &quot;spec&quot;: {
+        &quot;automountServiceAccountToken&quot;: false,
+        &quot;containers&quot;: [{
+          &quot;name&quot;: &quot;status&quot;,
+          &quot;image&quot;: &quot;nginx:1.30.0&quot;,
+          &quot;ports&quot;: [{&quot;name&quot;: &quot;http&quot;, &quot;containerPort&quot;: 80}],
+          &quot;startupProbe&quot;: {&quot;httpGet&quot;: {&quot;path&quot;: &quot;/&quot;, &quot;port&quot;: &quot;http&quot;}, &quot;periodSeconds&quot;: 2, &quot;failureThreshold&quot;: 30},
+          &quot;readinessProbe&quot;: {&quot;httpGet&quot;: {&quot;path&quot;: &quot;/&quot;, &quot;port&quot;: &quot;http&quot;}, &quot;periodSeconds&quot;: 5},
+          &quot;resources&quot;: {&quot;requests&quot;: {&quot;cpu&quot;: &quot;25m&quot;, &quot;memory&quot;: &quot;32Mi&quot;}, &quot;limits&quot;: {&quot;memory&quot;: &quot;128Mi&quot;}}
+        }]
+      }
+    }
+  }
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Deployment with probes, resources, and replicas
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: web
-spec:
-  replicas: 3
-  selector:
-    matchLabels: { app: web }
-  template:
-    metadata:
-      labels: { app: web }
-    spec:
-      containers:
-        - name: web
-          image: ghcr.io/org/myapp:1.0.0
-          ports: [{ containerPort: 8080 }]
-          resources:
-            requests: { cpu: 100m, memory: 128Mi }
-            limits: { cpu: 500m, memory: 512Mi }
-          readinessProbe:
-            httpGet: { path: /health, port: 8080 }
-          livenessProbe:
-            httpGet: { path: /health, port: 8080 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Service + Ingress
-apiVersion: v1
-kind: Service
-metadata: { name: web }
-spec:
-  selector: { app: web }
-  ports:
-    - { port: 80, targetPort: 8080 }
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata: { name: web }
-spec:
-  rules:
-    - host: app.example.com
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service: { name: web, port: { number: 80 } }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># ConfigMap + Secret
-apiVersion: v1
-kind: ConfigMap
-metadata: { name: app-config }
-data:
-  LOG_LEVEL: info
----
-apiVersion: v1
-kind: Secret
-metadata: { name: app-secret }
-type: Opaque
-stringData:
-  API_KEY: change-me</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Rolling update and rollback
-kubectl set image deploy/web web=ghcr.io/org/myapp:1.1.0
-kubectl rollout status deploy/web
-kubectl rollout undo deploy/web</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>Startup: delay other probes until initial success.
+Readiness: control whether a Pod receives new Service traffic.
+Liveness: restart when the process cannot make progress; not included here.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Define the Deployment with resources, probes, and replicas.</li>
-<li>Add a Service and Ingress for traffic routing.</li>
-<li>Externalize config into ConfigMaps and Secrets.</li>
-<li>Apply to a dev cluster first; validate with <code>kubectl get</code> and logs.</li>
-<li>Add autoscaling (HPA) based on CPU/memory.</li>
-<li>Package with Helm for reusable charts.</li>
-<li>Adopt GitOps (ArgoCD/Flux) for declarative deploys.</li>
-<li>Add NetworkPolicies, RBAC, and resource quotas before prod.</li>
+<li>Choose Deployment for a replaceable stateless workload and a controller appropriate to other cases. Match selectors to labels and set resources from measurements.</li>
+<li>Choose a startup probe for slow starts and a readiness check that represents serving traffic. Do not make liveness depend on unrelated remote outages.</li>
+<li>Apply least privilege, disable unused service credentials, and verify network policy enforcement and secret handling.</li>
+<li>Review the context and namespace first, then use server-side dry run to validate admission in an approved staging context. Observe rollout status, endpoints and application metrics after delivery.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li><code>kubectl apply</code> succeeds; pods reach Ready</li>
-<li>Probes pass; rolling updates complete without downtime</li>
-<li><code>kubectl rollout status</code> shows fully available</li>
-<li>Ingress routes to the service over HTTPS</li>
-<li><code>kubectl describe</code> shows no crash loops or OOMKills</li>
-</ol>
+<p>The offline check verifies JSON, selector/labels, probe port reference and expected startup/readiness shapes only. No API server, image, Service or rollout tested.</p>
 <h2>Troubleshooting</h2>
+<p>Ready replicas are zero: inspect Pod events, probe status and EndpointSlices. Separate failed scheduling, failed initialization and probe rejection.</p>
+<h2>Primary Sources</h2>
 <ul>
-<li>CrashLoopBackOff: check logs and image tag.</li>
-<li>ImagePullBackOff: verify image name, tag, and registry credentials.</li>
-<li>Pending pods: insufficient resources or node pressure — check events.</li>
+<li><a href="https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/" rel="noopener">Kubernetes probe semantics</a></li>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/" rel="noopener">Deployment and Pod selectors</a></li>
+<li><a href="https://kubernetes.io/docs/reference/using-api/api-concepts/#dry-run" rel="noopener">Server-side dry run</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Kubernetes (Кубернетес)</h1>
-<blockquote>Деплой и эксплуатация контейнерных приложений на Kubernetes.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code># Локальный кластер (kind или minikube)
-kind create cluster
-kubectl apply -f deploy.yaml
-kubectl get pods</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Эксплуатация приложений в Kubernetes</h1>
 <h2>Когда использовать</h2>
-<ul>
-<li>Много сервисов, которым нужен автоматический скейлинг</li>
-<li>Self-healing нагрузки (рестарты, перепланирование)</li>
-<li>Rolling-деплои и canary</li>
-<li>Консистентность мульти-окружений в масштабе</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Нагрузки</h3>
-<ul>
-<li>Предпочитайте Deployments (stateless); StatefulSets — для БД</li>
-<li>Определяйте resources (requests/limits) на каждом контейнере</li>
-<li>Добавляйте liveness и readiness пробы</li>
-<li>В проде минимум 2 реплики</li>
-</ul>
-<h3>Конфигурация</h3>
-<ul>
-<li>Конфиг — в ConfigMaps; секреты — в Secrets (base64; для реальных секретов — внешние)</li>
-<li>Инжектируйте через env, смонтированные volumes или external secret operators</li>
-<li>Для упаковки используйте Helm; версия чарта совпадает с версией приложения</li>
-<li>Никогда не зашивайте конфиг в образы</li>
-</ul>
-<h3>Сеть и безопасность</h3>
-<ul>
-<li>Экспонируйте через Services (ClusterIP/NodePort/LoadBalancer)</li>
-<li>Для HTTP-маршрутизации используйте Ingress с TLS</li>
-<li>Применяйте RBAC с минимальными правами; используйте NetworkPolicies</li>
-<li>Ставьте quotas и limits на namespace</li>
-</ul>
+<p>Для развёртывания и проверки приложений. Локальный тест читает манифест. Запросы API и работу приложения проверяйте в своём тестовом контексте.</p>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code># kubectl + кластер (kind/minikube/cloud)
-kubectl version --client
-# Helm (опционально)
-helm version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Быстрый старт</h2>
+<p>Сохраните как <code>deployment.json</code>. Проверьте JSON: <code>python -m json.tool deployment.json</code>. Обе пробы читают статическую страницу nginx, а не проверяют бизнес-зависимости.</p>
+<div class="codeblock"><pre class="code"><code>{
+  &quot;apiVersion&quot;: &quot;apps/v1&quot;,
+  &quot;kind&quot;: &quot;Deployment&quot;,
+  &quot;metadata&quot;: {&quot;name&quot;: &quot;status-page&quot;},
+  &quot;spec&quot;: {
+    &quot;replicas&quot;: 1,
+    &quot;selector&quot;: {&quot;matchLabels&quot;: {&quot;app&quot;: &quot;status-page&quot;}},
+    &quot;template&quot;: {
+      &quot;metadata&quot;: {&quot;labels&quot;: {&quot;app&quot;: &quot;status-page&quot;}},
+      &quot;spec&quot;: {
+        &quot;automountServiceAccountToken&quot;: false,
+        &quot;containers&quot;: [{
+          &quot;name&quot;: &quot;status&quot;,
+          &quot;image&quot;: &quot;nginx:1.30.0&quot;,
+          &quot;ports&quot;: [{&quot;name&quot;: &quot;http&quot;, &quot;containerPort&quot;: 80}],
+          &quot;startupProbe&quot;: {&quot;httpGet&quot;: {&quot;path&quot;: &quot;/&quot;, &quot;port&quot;: &quot;http&quot;}, &quot;periodSeconds&quot;: 2, &quot;failureThreshold&quot;: 30},
+          &quot;readinessProbe&quot;: {&quot;httpGet&quot;: {&quot;path&quot;: &quot;/&quot;, &quot;port&quot;: &quot;http&quot;}, &quot;periodSeconds&quot;: 5},
+          &quot;resources&quot;: {&quot;requests&quot;: {&quot;cpu&quot;: &quot;25m&quot;, &quot;memory&quot;: &quot;32Mi&quot;}, &quot;limits&quot;: {&quot;memory&quot;: &quot;128Mi&quot;}}
+        }]
+      }
+    }
+  }
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Deployment с пробами, ресурсами и репликами
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: web
-spec:
-  replicas: 3
-  selector:
-    matchLabels: { app: web }
-  template:
-    metadata:
-      labels: { app: web }
-    spec:
-      containers:
-        - name: web
-          image: ghcr.io/org/myapp:1.0.0
-          ports: [{ containerPort: 8080 }]
-          resources:
-            requests: { cpu: 100m, memory: 128Mi }
-            limits: { cpu: 500m, memory: 512Mi }
-          readinessProbe:
-            httpGet: { path: /health, port: 8080 }
-          livenessProbe:
-            httpGet: { path: /health, port: 8080 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Service + Ingress
-apiVersion: v1
-kind: Service
-metadata: { name: web }
-spec:
-  selector: { app: web }
-  ports:
-    - { port: 80, targetPort: 8080 }
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata: { name: web }
-spec:
-  rules:
-    - host: app.example.com
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service: { name: web, port: { number: 80 } }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># ConfigMap + Secret
-apiVersion: v1
-kind: ConfigMap
-metadata: { name: app-config }
-data:
-  LOG_LEVEL: info
----
-apiVersion: v1
-kind: Secret
-metadata: { name: app-secret }
-type: Opaque
-stringData:
-  API_KEY: change-me</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Rolling update и откат
-kubectl set image deploy/web web=ghcr.io/org/myapp:1.1.0
-kubectl rollout status deploy/web
-kubectl rollout undo deploy/web</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+<div class="codeblock"><pre class="code"><code>Startup: откладывает другие пробы до первого успеха.
+Readiness: определяет готовность к трафику Service.
+Liveness: перезапускает зависший процесс; в примере не задана.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Определите Deployment с ресурсами, пробами и репликами.</li>
-<li>Добавьте Service и Ingress для маршрутизации трафика.</li>
-<li>Вынесите конфиг в ConfigMaps и Secrets.</li>
-<li>Сначала применяйте в dev-кластер; валидируйте через <code>kubectl get</code> и логи.</li>
-<li>Добавьте автопскейлинг (HPA) по CPU/памяти.</li>
-<li>Упакуйте в Helm-чарты для переиспользования.</li>
-<li>Внедрите GitOps (ArgoCD/Flux) для декларативных деплоев.</li>
-<li>Добавьте NetworkPolicies, RBAC и quotas до прода.</li>
+<li>Для взаимозаменяемого stateless-приложения используйте Deployment, для других задач выберите подходящий контроллер. Согласуйте селекторы и метки, замерьте ресурсы.</li>
+<li>Для медленного старта задайте startup probe; readiness должна отражать готовность обслуживать запросы. Не привязывайте liveness к несвязанным внешним сбоям.</li>
+<li>Ограничьте права, уберите ненужные учётные данные ServiceAccount, проверьте сетевые политики и секреты.</li>
+<li>Проверьте контекст и namespace. Используйте серверный dry run для проверки admission в согласованной среде; после доставки наблюдайте rollout, endpoints и метрики.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li><code>kubectl apply</code> проходит; поды достигают Ready</li>
-<li>Пробы проходят; rolling-обновления без downtime</li>
-<li><code>kubectl rollout status</code> показывает fully available</li>
-<li>Ingress маршрутизирует на сервис по HTTPS</li>
-<li><code>kubectl describe</code> не показывает crash loops или OOMKills</li>
-</ol>
+<h2>Проверка</h2>
+<p>Офлайн-проверка покрывает JSON, метки, ссылку на порт и структуру проб. API-сервер, образ, Service и rollout не запускаются.</p>
 <h2>Устранение неполадок</h2>
+<p>Нет готовых реплик: проверьте события Pod, состояние проб и EndpointSlices. Разделите сбой планирования, инициализации и самой пробы.</p>
+<h2>Первоисточники</h2>
 <ul>
-<li>CrashLoopBackOff: проверьте логи и тег образа.</li>
-<li>ImagePullBackOff: проверьте имя/тег образа и креды реестра.</li>
-<li>Pending поды: нехватка ресурсов или node pressure — проверьте события.</li>
+<li><a href="https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/" rel="noopener">Kubernetes probe semantics</a></li>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/" rel="noopener">Deployment and Pod selectors</a></li>
+<li><a href="https://kubernetes.io/docs/reference/using-api/api-concepts/#dry-run" rel="noopener">Server-side dry run</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="kafka.html">← kafka</a><a class="page-nav-link" href="linux-ebpf-troubleshooting.html">linux-ebpf-troubleshooting →</a></div>
     </article>

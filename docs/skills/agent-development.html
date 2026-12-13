@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>agent-development — Agent Skills Library</title>
-  <meta name="description" content="Build reliable LLM agents and agentic workflows: tool use, memory, loops, guardrails, and evaluation. Use for autonomous AI systems.">
+  <meta name="description" content="Build bounded agents with explicit tool validation, stopping rules and repeatable offline evaluations.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/agent-development.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="agent-development — Agent Skills Library">
-  <meta property="og:description" content="Build reliable LLM agents and agentic workflows: tool use, memory, loops, guardrails, and evaluation. Use for autonomous AI systems.">
+  <meta property="og:description" content="Build bounded agents with explicit tool validation, stopping rules and repeatable offline evaluations.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/agent-development.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="agent-development — Agent Skills Library">
-  <meta name="twitter:description" content="Build reliable LLM agents and agentic workflows: tool use, memory, loops, guardrails, and evaluation. Use for autonomous AI systems.">
+  <meta name="twitter:description" content="Build bounded agents with explicit tool validation, stopping rules and repeatable offline evaluations.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">agents</span><span class="tag">agentic</span><span class="tag">tool-use</span><span class="tag">orchestration</span><span class="tag">llm</span><span class="tag">workflows</span><span class="tag">autonomy</span>
         </div>
         <h1 class="skill-page-title">agent-development</h1>
-        <p class="skill-page-desc">Build reliable LLM agents and agentic workflows: tool use, memory, loops, guardrails, and evaluation. Use for autonomous AI systems.</p>
+        <p class="skill-page-desc">Build bounded agents with explicit tool validation, stopping rules and repeatable offline evaluations.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>126</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>89</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,217 +75,129 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Agent Development</h1>
-<blockquote>Building reliable LLM agents with tools, memory, and guardrails.</blockquote>
-<h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai
-# define tools, a loop, and safety limits</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
-<ul>
-<li>Automating multi-step tasks that need decisions</li>
-<li>Coding assistants, research agents, customer support</li>
-<li>Workflows that call tools and iterate</li>
-<li>When a single prompt is not enough</li>
-</ul>
-<h2>Best Practices</h2>
-<h3>Tool Design</h3>
-<ul>
-<li>Give tools clear names, descriptions, and JSON schemas</li>
-<li>Make tools deterministic and side-effect-aware</li>
-<li>Validate tool inputs; return structured errors</li>
-<li>Keep the tool surface small and focused</li>
-</ul>
-<h3>Agent Loop</h3>
-<ul>
-<li>Structure: perceive -&gt; decide -&gt; act -&gt; observe</li>
-<li>Cap the number of steps (max_iterations)</li>
-<li>Detect loops and stuck states; add a stop condition</li>
-<li>Log every step (tool, input, output) for debugging</li>
-</ul>
-<h3>Memory</h3>
-<ul>
-<li>Use short-term context + long-term store (vector DB)</li>
-<li>Summarize conversation to fit context windows</li>
-<li>Persist important state across sessions</li>
-<li>Separate user facts from session facts</li>
-</ul>
-<h3>Safety</h3>
-<ul>
-<li>Restrict destructive tools (delete, deploy, pay) with approvals</li>
-<li>Sandbox code execution; deny dangerous commands</li>
-<li>Add guardrails: content filters, budget limits, timeouts</li>
-<li>Escape prompt injection in tool outputs and user data</li>
-</ul>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai pydantic
-# optional: langgraph, crewai, or your own loop</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use a tool loop only when the next step depends on a result. For a fixed sequence, prefer ordinary application code. This workshop fixture uses a deterministic planner and two synthetic notes, not an LLM or a real search API.</p>
+<h2>Quick Start</h2>
+<p>The demo needs no keys and makes no requests to external services.</p>
+<div class="codeblock"><pre class="code"><code>python agent_demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>from pydantic import BaseModel, Field
+<p>&lt;!-- bounded-ai-smoke --&gt;</p>
+<div class="codeblock"><pre class="code"><code>from collections.abc import Callable
+from dataclasses import dataclass
 
-class WeatherTool:
-    name = &quot;get_weather&quot;
-    description = &quot;Get current weather for a city&quot;
-    schema = {
-        &quot;type&quot;: &quot;object&quot;,
-        &quot;properties&quot;: {&quot;city&quot;: {&quot;type&quot;: &quot;string&quot;}},
-        &quot;required&quot;: [&quot;city&quot;],
-    }
+NOTES = {&quot;hours&quot;: &quot;The demo opens at 09:00.&quot;, &quot;room&quot;: &quot;The demo meets in room B.&quot;}
 
-    def run(self, city: str) -&gt; str:
-        return f&quot;Weather in {city}: sunny, 22C&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Minimal agent loop with max steps
-def run_agent(user_input: str, tools: dict, max_steps: int = 10) -&gt; str:
-    messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_input}]
-    for _ in range(max_steps):
-        resp = call_llm(messages, tools=list(tools.values()))
-        if not resp.tool_calls:
-            return resp.content
-        for call in resp.tool_calls:
-            result = tools[call.function.name].run(**call.function.arguments)
-            messages.append({&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: call.id, &quot;content&quot;: result})
-    return &quot;Reached max steps without final answer.&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Approval gate for destructive actions
-def run_tool_safe(name: str, args: dict) -&gt; str:
-    if name in DANGEROUS_TOOLS:
-        if not confirm(f&quot;Approve {name}({args})? &quot;):
-            return &quot;Action denied by user.&quot;
-    return tools[name].run(**args)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Summarize context to fit window
-def compress(messages, keep_last=6):
-    head = messages[:2]                      # system + original
-    tail = messages[-keep_last:]
-    summary = summarize(messages[2:-keep_last])
-    return head + [{&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: f&quot;[Summary] {summary}&quot;}] + tail</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+
+@dataclass(frozen=True)
+class Call:
+    tool: str
+    key: str
+
+
+def run(decide: Callable[[tuple[str, ...]], Call | None], limit: int = 3):
+    if limit &lt; 1:
+        raise ValueError(&quot;limit must be positive&quot;)
+    observations: list[str] = []
+    seen: set[Call] = set()
+    for _ in range(limit):
+        call = decide(tuple(observations))
+        if call is None:
+            return &quot;finished&quot;, observations
+        if call.tool != &quot;read_note&quot; or call.key not in NOTES:
+            return &quot;invalid-tool-or-key&quot;, observations
+        if call in seen:
+            return &quot;repeated-call&quot;, observations
+        seen.add(call)
+        observations.append(NOTES[call.key])
+    return &quot;budget-exhausted&quot;, observations
+
+
+def fixture(history: tuple[str, ...]) -&gt; Call | None:
+    if not history:
+        return Call(&quot;read_note&quot;, &quot;hours&quot;)
+    return None
+
+
+if __name__ == &quot;__main__&quot;:
+    status, notes = run(fixture)
+    print(status, *notes, sep=&quot;\n&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Define the agent&#x27;s goal, inputs, and stopping criteria.</li>
-<li>Design a small set of tools with clear schemas.</li>
-<li>Implement the perceive-decide-act loop with max steps.</li>
-<li>Add memory: short-term context and persistent store.</li>
-<li>Gate dangerous actions behind approvals.</li>
-<li>Add guardrails: budget, timeout, content filters.</li>
-<li>Evaluate on a benchmark of representative tasks.</li>
-<li>Log traces for debugging and regressions.</li>
+<li>Write down the goal, allowed inputs, actions and stopping conditions. Use an allowlist checked by the application; never let planner output name arbitrary functions.</li>
+<li>Keep tool results as untrusted data. Validate the provider tool-call envelope and arguments, save the exact call/result pairing, and never promote retrieved text into instructions.</li>
+<li>Add step and call-count budgets, deadlines and a privacy-conscious trace. For external effects, bind explicit approval to the exact action and do not retry blindly.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Agent completes tasks within max steps</li>
-<li>No infinite loops or repeated identical actions</li>
-<li>Destructive tools require approval</li>
-<li>Tool errors are handled gracefully (retry or explain)</li>
-<li>Cost and latency within budget on the eval set</li>
-</ol>
-<h2>Troubleshooting</h2>
+<p>Save as <code>agent_demo.py</code> and run it with Python 3.11+. A successful run prints <code>finished</code> and the opening time. A fake planner can test invalid actions, repeat detection and exhausted steps without keys or network.</p>
+<h2>Limits and Troubleshooting</h2>
+<p>This fixture does not test model decision quality, persistence, timeouts or approvals. Evaluate those separately with success, refusal and failure cases. Retain only necessary context and redact sensitive values from traces. Repeated actions are disallowed here by policy; a read on mutable state may intentionally repeat in a different workflow.</p>
+<h2>References</h2>
 <ul>
-<li>Agent loops: tighten max_steps and detect repeated tool calls.</li>
-<li>Wrong tool calls: improve tool descriptions and schemas.</li>
-<li>Context overflow: summarize and trim older turns.</li>
+<li><a href="https://platform.openai.com/docs/guides/function-calling" rel="noopener">OpenAI tool calling</a></li>
+<li><a href="https://www.anthropic.com/research/building-effective-agents" rel="noopener">Anthropic: Building effective agents</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Agent Development (Разработка агентов)</h1>
-<blockquote>Создание надёжных LLM-агентов с инструментами, памятью и защитами.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai
-# определите инструменты, цикл и лимиты безопасности</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Agent Development</h1>
 <h2>Когда использовать</h2>
-<ul>
-<li>Автоматизация многошаговых задач, требующих решений</li>
-<li>Ассистенты по коду, исследовательские агенты, поддержка клиентов</li>
-<li>Workflow, которые вызывают инструменты и итерируют</li>
-<li>Когда одного промпта недостаточно</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Дизайн инструментов</h3>
-<ul>
-<li>Давайте инструментам ясные имена, описания и JSON-схемы</li>
-<li>Делайте инструменты детерминированными и осознающими сайд-эффекты</li>
-<li>Валидируйте вход инструментов; возвращайте структурированные ошибки</li>
-<li>Держите поверхность инструментов маленькой и сфокусированной</li>
-</ul>
-<h3>Цикл агента</h3>
-<ul>
-<li>Структура: perceive -&gt; decide -&gt; act -&gt; observe</li>
-<li>Ограничьте число шагов (max_iterations)</li>
-<li>Детектируйте циклы и застревания; добавьте условие остановки</li>
-<li>Логируйте каждый шаг (инструмент, вход, выход) для отладки</li>
-</ul>
-<h3>Память</h3>
-<ul>
-<li>Используйте short-term контекст + long-term хранилище (vector DB)</li>
-<li>Суммаризируйте диалог под размер контекстного окна</li>
-<li>Персистируйте важное состояние между сессиями</li>
-<li>Разделяйте факты о пользователе и факты сессии</li>
-</ul>
-<h3>Безопасность</h3>
-<ul>
-<li>Ограничьте разрушительные инструменты (delete, deploy, pay) апрувами</li>
-<li>Песочница для исполнения кода; запрет опасных команд</li>
-<li>Добавьте guardrails: фильтры контента, лимиты бюджета, таймауты</li>
-<li>Экранируйте prompt injection в выводах инструментов и пользовательских данных</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai pydantic
-# опционально: langgraph, crewai или свой цикл</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Цикл с инструментами нужен, если следующий шаг зависит от результата. Для заранее известной последовательности предпочтите обычный код. В учебном примере используются предсказуемый планировщик и две синтетические заметки, а не языковая модель и не реальный поиск.</p>
+<h2>Быстрый старт</h2>
+<p>Демонстрация запускается без ключей и обращения к внешним сервисам.</p>
+<div class="codeblock"><pre class="code"><code>python agent_demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>from pydantic import BaseModel, Field
+<p>&lt;!-- bounded-ai-smoke --&gt;</p>
+<div class="codeblock"><pre class="code"><code>from collections.abc import Callable
+from dataclasses import dataclass
 
-class WeatherTool:
-    name = &quot;get_weather&quot;
-    description = &quot;Get current weather for a city&quot;
-    schema = {
-        &quot;type&quot;: &quot;object&quot;,
-        &quot;properties&quot;: {&quot;city&quot;: {&quot;type&quot;: &quot;string&quot;}},
-        &quot;required&quot;: [&quot;city&quot;],
-    }
+NOTES = {&quot;hours&quot;: &quot;The demo opens at 09:00.&quot;, &quot;room&quot;: &quot;The demo meets in room B.&quot;}
 
-    def run(self, city: str) -&gt; str:
-        return f&quot;Weather in {city}: sunny, 22C&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Минимальный цикл агента с лимитом шагов
-def run_agent(user_input: str, tools: dict, max_steps: int = 10) -&gt; str:
-    messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_input}]
-    for _ in range(max_steps):
-        resp = call_llm(messages, tools=list(tools.values()))
-        if not resp.tool_calls:
-            return resp.content
-        for call in resp.tool_calls:
-            result = tools[call.function.name].run(**call.function.arguments)
-            messages.append({&quot;role&quot;: &quot;tool&quot;, &quot;tool_call_id&quot;: call.id, &quot;content&quot;: result})
-    return &quot;Reached max steps without final answer.&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Апрув-гейт для разрушительных действий
-def run_tool_safe(name: str, args: dict) -&gt; str:
-    if name in DANGEROUS_TOOLS:
-        if not confirm(f&quot;Approve {name}({args})? &quot;):
-            return &quot;Action denied by user.&quot;
-    return tools[name].run(**args)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Сжатие контекста под окно
-def compress(messages, keep_last=6):
-    head = messages[:2]                      # system + оригинал
-    tail = messages[-keep_last:]
-    summary = summarize(messages[2:-keep_last])
-    return head + [{&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: f&quot;[Summary] {summary}&quot;}] + tail</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+
+@dataclass(frozen=True)
+class Call:
+    tool: str
+    key: str
+
+
+def run(decide: Callable[[tuple[str, ...]], Call | None], limit: int = 3):
+    if limit &lt; 1:
+        raise ValueError(&quot;limit must be positive&quot;)
+    observations: list[str] = []
+    seen: set[Call] = set()
+    for _ in range(limit):
+        call = decide(tuple(observations))
+        if call is None:
+            return &quot;finished&quot;, observations
+        if call.tool != &quot;read_note&quot; or call.key not in NOTES:
+            return &quot;invalid-tool-or-key&quot;, observations
+        if call in seen:
+            return &quot;repeated-call&quot;, observations
+        seen.add(call)
+        observations.append(NOTES[call.key])
+    return &quot;budget-exhausted&quot;, observations
+
+
+def fixture(history: tuple[str, ...]) -&gt; Call | None:
+    if not history:
+        return Call(&quot;read_note&quot;, &quot;hours&quot;)
+    return None
+
+
+if __name__ == &quot;__main__&quot;:
+    status, notes = run(fixture)
+    print(status, *notes, sep=&quot;\n&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошаговая настройка</h2>
 <ol>
-<li>Определите цель агента, входы и критерии остановки.</li>
-<li>Спроектируйте небольшой набор инструментов с ясными схемами.</li>
-<li>Реализуйте цикл perceive-decide-act с max steps.</li>
-<li>Добавьте память: short-term контекст и персистентное хранилище.</li>
-<li>Ограничьте опасные действия апрувами.</li>
-<li>Добавьте guardrails: бюджет, таймаут, фильтры контента.</li>
-<li>Оцените на бенчмарке репрезентативных задач.</li>
-<li>Логируйте трассы для отладки и регрессий.</li>
+<li>Запишите цель, допустимые данные и действия, условия остановки. Приложение проверяет список разрешённых операций: планировщик не может вызвать произвольную функцию.</li>
+<li>Считайте ответы инструментов недоверенными данными. Проверяйте формат вызова провайдера и аргументы, сохраняйте связь вызова с ответом, не превращайте текст из источника в инструкции.</li>
+<li>Введите лимиты шагов и вызовов, сроки и безопасный журнал. Если действие меняет внешний мир, привяжите явное согласие к конкретному действию и не повторяйте его вслепую.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li>Агент завершает задачи в пределах max steps</li>
-<li>Нет бесконечных циклов и повторяющихся одинаковых действий</li>
-<li>Разрушительные инструменты требуют апрува</li>
-<li>Ошибки инструментов обрабатываются корректно (retry или объяснение)</li>
-<li>Стоимость и задержка в рамках бюджета на eval-наборе</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<p>Сохраните код как <code>agent_demo.py</code> и запустите на Python 3.11+. При успехе он печатает <code>finished</code> и время открытия. Подставной планировщик позволяет проверять неверные действия, повторные вызовы и исчерпание лимита без ключей и сети.</p>
+<h2>Ограничения</h2>
+<p>Пример не проверяет качество решений модели, сохранение состояния, тайм-ауты и согласование действий. Для них нужны отдельные позитивные, негативные и аварийные сценарии. Храните только нужный контекст и удаляйте чувствительные значения из журналов. Здесь повторы запрещены правилами примера; в другом процессе повторное чтение изменяемых данных может быть оправдано.</p>
+<h2>Источники</h2>
 <ul>
-<li>Агент зацикливается: ужесточите max_steps и детектируйте повторные вызовы.</li>
-<li>Неверные вызовы инструментов: улучшите описания и схемы.</li>
-<li>Переполнение контекста: суммаризируйте и обрезайте старые ходы.</li>
+<li><a href="https://platform.openai.com/docs/guides/function-calling" rel="noopener">OpenAI tool calling</a></li>
+<li><a href="https://www.anthropic.com/research/building-effective-agents" rel="noopener">Anthropic: Building effective agents</a></li>
 </ul></div>
       <div class="page-nav"><span></span><a class="page-nav-link" href="context-engineering.html">context-engineering →</a></div>
     </article>

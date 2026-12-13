@@ -1,109 +1,65 @@
 ---
 name: postgresql
-description: "Design and operate PostgreSQL databases: schema design, indexing, query optimization, transactions, and migrations. Use for any relational data layer."
+description: "Используйте PostgreSQL для реляционных данных с ограничениями целостности, транзакциями между таблицами и сложными запросами. В упражнении не нужны расширения."
 category: database
 tags: [postgresql, database, russian]
 models: [sonnet, opus]
-version: "1.0"
 language: ru
 original: postgresql
 author: ssrjkk
+version: 1.1.0
+updated: 2026-12-13
 ---
-# PostgreSQL (ПостгреСкуэл)
-
-> Проектирование и эксплуатация надёжных баз данных PostgreSQL.
+# PostgreSQL
 
 ## Быстрый старт
+
+Запускайте в PostgreSQL 17 или 18 на тестовой БД с правом `TEMP` для роли. `-X` отключает пользовательский startup-файл, а `ON_ERROR_STOP` превращает ошибку проверки в ненулевой код выхода.
+
 ```bash
-docker run --name pg -e POSTGRES_PASSWORD=secret -p 5432:5432 -d postgres:17
-psql -h localhost -U postgres
-# CREATE DATABASE app;
+psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U skill_user -d skill_audit -f examples/orders.sql
 ```
 
 ## Когда использовать
-- Реляционные данные с высокими требованиями к консистентности
-- Транзакции и сложные JOIN
-- Полнотекстовый поиск, JSONB и геоданные (PostGIS)
-- Аналитика через materialized views и оконные функции
 
-## Лучшие практики
+Используйте PostgreSQL для реляционных данных с ограничениями целостности, транзакциями между таблицами и сложными запросами. В упражнении не нужны расширения.
 
-### Дизайн схемы
-- Используйте корректные типы (uuid, timestamptz, jsonb) — не только text
-- Добавляйте внешние ключи и ограничения для целостности
-- Предпочитайте нормализованное ядро; денормализуйте только для горячих чтений
-- Именуйте таблицы консистентно; используйте snake_case
+## Пошагово
 
-### Индексы
-- Индексируйте колонки из WHERE, JOIN, ORDER BY
-- B-tree — для равенства/диапазонов; GIN — для JSONB/массивов; BRIN — для огромных таблиц
-- Составные индексы должны совпадать с порядком колонок запроса
-- Удаляйте неиспользуемые индексы; анализируйте через `pg_stat_user_indexes`
+1. Закрепляйте инварианты ограничениями, часто обновляемые сущности нормализуйте. Для моментов времени используйте `timestamptz`; в примере суммы в целых копейках.
 
-### Производительность
-- Используйте `EXPLAIN (ANALYZE, BUFFERS)` для чтения планов
-- Избегайте `SELECT *`; берите только нужные колонки
-- Пакетные вставки через `COPY` или multi-row VALUES
-- В проде используйте пул соединений (PgBouncer)
+2. Создавайте B-tree под частые фильтры равенства и сортировку. Используйте GIN под выбранные операторы JSONB или поиска, BRIN — для больших физически упорядоченных таблиц. Сравнивайте на реальных операторах и нагрузке.
 
-## Зависимости
-```bash
-docker run --name pg -e POSTGRES_PASSWORD=secret -p 5432:5432 -d postgres:17
-# psql клиент:  psql -h localhost -U postgres
-```
+3. Добавьте явный второй ключ при сортировке по времени. Для глубоких страниц используйте курсор по ключу и проверяйте порядок при параллельной записи, а не стабильность смещения на глаз.
+
+4. При миграциях проверяйте блокировки и совместимость версий приложения. `CREATE INDEX CONCURRENTLY` нельзя запускать в транзакционном блоке; после сбоя проверьте невалидные индексы перед повтором.
+
+5. Помните, что `EXPLAIN ANALYZE` выполняет запрос. Не запускайте его для производственных изменений как безопасный прогноз. Читайте фактические и оценочные строки, циклы и буферы вместе.
 
 ## Примеры
-```sql
--- Схема с типами, ограничениями и индексами
-CREATE TABLE users (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  email text NOT NULL UNIQUE,
-  role text NOT NULL DEFAULT 'member',
-  created_at timestamptz NOT NULL DEFAULT now()
-);
 
-CREATE INDEX idx_users_created ON users (created_at DESC);
-```
+[Исполняемая фикстура](./examples/orders.sql)
+
+Фикстура включает разбор плана:
+
 ```sql
--- Оптимизация запроса через EXPLAIN
 EXPLAIN (ANALYZE, BUFFERS)
-SELECT id, email FROM users
-WHERE created_at > now() - interval '7 days'
-ORDER BY created_at DESC
-LIMIT 50;
-```
-```sql
--- Оконная функция для аналитики
-SELECT
-  category,
-  revenue,
-  RANK() OVER (PARTITION BY category ORDER BY revenue DESC) AS rnk
-FROM monthly_sales;
-```
-```sql
--- JSONB-запросы с GIN индексом
-CREATE INDEX idx_meta ON orders USING gin (meta);
-SELECT id FROM orders WHERE meta @> '{"status": "paid"}';
+SELECT id, total_cents FROM skill_orders
+WHERE account_id = 1 ORDER BY created_at DESC, id DESC LIMIT 20;
 ```
 
-## Пошаговое руководство
-1. Смоделируйте сущности и связи; выберите тип для каждой колонки.
-2. Напишите DDL с ограничениями (PK, FK, UNIQUE, NOT NULL).
-3. Добавьте индексы под реальные паттерны запросов.
-4. Пишите миграции (Alembic/Prisma/Flyway) и версионируйте их.
-5. Загрузите репрезентативные данные и прогоните `EXPLAIN (ANALYZE)` на горячих запросах.
-6. Настройте индексы и запросы; в проде добавьте пул соединений.
-7. Настройте бэкапы (pg_dump/WAL archiving) и протестируйте восстановление.
-8. Мониторьте медленные запросы через `pg_stat_statements` и ставьте алерты.
+## Проверка
 
-## Валидация
-1. Схема применяется чисто через миграции
-2. Ограничения отклоняют невалидные данные
-3. Горячие запросы укладываются в целевые задержки
-4. `EXPLAIN` показывает использование индексов на больших таблицах
-5. Бэкап и восстановление проверены на стейджинге
+Фикстура проверяет суммы 700 и 250 аккаунта 1, ошибку на отрицательной сумме и выполняет откат. В плане ожидаются две строки; последовательное сканирование трёх строк допустимо.
 
-## Устранение неполадок
-- Медленный запрос несмотря на индекс: проверьте порядок колонок составного индекса и `= NULL`.
-- Lock waits: длинные транзакции держат блокировки — держите их короткими.
-- Высокая память: аккуратно поднимите `shared_buffers` и `effective_cache_size`.
+SQL-фикстура выполнена PostgreSQL 17.5 в PGlite 0.4.3. Это проверяет SQL и условия теста, а не сетевой запуск psql, авторизацию, конкуренцию и настройки сервера.
+
+## Диагностика
+
+При неточных оценках обновите статистику и повторите на типичных данных, не навязывая план. Назначьте таймауты и бюджет подключений; проверяйте восстановление из копии независимо от реплики.
+
+## Источники
+
+- [EXPLAIN](https://www.postgresql.org/docs/18/using-explain.html)
+- [Multicolumn indexes](https://www.postgresql.org/docs/18/indexes-multicolumn.html)
+- [CREATE INDEX](https://www.postgresql.org/docs/18/sql-createindex.html)

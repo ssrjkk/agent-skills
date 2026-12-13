@@ -10,120 +10,95 @@ updated: 2026-09-29
 ---
 # AWS Lambda
 
-> Serverless functions with AWS Lambda, API Gateway, and event triggers.
+> Handle standard Amazon SQS batch events without silently acknowledging failed work.
 
 ## Quick Start
-```typescript
-import { Handler, APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 
-export const handler: Handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
-  return {
-    statusCode: 200,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      message: 'Hello from Lambda!',
-      path: event.path,
-      method: event.httpMethod,
-    }),
-  };
-};
-```
+Save the complete Python block below as `demo.py` and run it. The fixture uses only synthetic data.
 
-```yaml
-# template.yaml (SAM)
-AWSTemplateFormatVersion: '2010-09-09'
-Resources:
-  HelloFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: src/
-      Handler: index.handler
-      Runtime: nodejs20.x
-      Events:
-        Api:
-          Type: Api
-          Properties:
-            Path: /hello
-            Method: GET
+```bash
+python3 -I -S demo.py
 ```
 
 ## When to Use
-- Event-driven serverless APIs
-- Background processing (resize images, send emails)
-- Not for long-running processes (>15 min)
+
+- Use for event-driven work within Lambda's limits; the fixture assumes a standard SQS queue, not FIFO.
+- Review concurrency, visibility timeout and redrive behavior before attaching a function to an existing queue.
 
 ## Best Practices
-- Keep handlers small and idempotent for retries.
-- Set memory/timeout to match the workload and cost.
-- Use environment variables for config, not secrets in code.
-- Use Lambda Powertools for logging, tracing, and metrics.
-- Keep cold starts low: minimal deps and a lean runtime.
-- Handle errors and dead-letter queues for async invocations.
 
-## Step-by-Step Instructions
-1. Install AWS SAM CLI
-2. Create SAM template with Lambda functions
-3. Write handler code
-4. Deploy: `sam deploy --guided`
-5. Add observability and alerts
+- Enable ReportBatchItemFailures on the event source mapping or partial failure responses will not have the intended behavior.
+- Make the business operation idempotent, because SQS deliveries can repeat. Replace the fixture's status function with a real idempotent operation keyed by its business identifier.
+- For FIFO queues, stop after the first failure and return failed plus unprocessed IDs to preserve ordering.
 
 ## Dependencies
-```bash
-# Install AWS SAM CLI
-# https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html
-npm install aws-lambda @types/aws-lambda
-```
+
+Python 3.11+ and its standard library; no downloads, credentials, or network.
 
 ## Examples
-Input: GET /hello → Output: `{ "message": "Hello from Lambda!" }`
 
-```typescript
-// Idempotent handler with error handling
-import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
+```python
+import json
 
-export async function handler(event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> {
-  try {
-    const id = event.pathParameters?.id;
-    const data = await getItem(id);
-    return { statusCode: 200, body: JSON.stringify(data) };
-  } catch (err) {
-    console.error(err);
-    return { statusCode: 500, body: JSON.stringify({ error: "internal" }) };
-  }
-}
+
+def process_demo(body: str) -> None:
+    obj = json.loads(body)
+    if not isinstance(obj, dict) or obj.get("state") != "ready":
+        raise ValueError("invalid demo job")
+
+
+def lambda_handler(
+    event: dict[str, list[dict[str, str]]], context: object,
+) -> dict[str, list[dict[str, str]]]:
+    failures: list[dict[str, str]] = []
+    for record in event["Records"]:
+        try:
+            process_demo(record["body"])
+        except ValueError:
+            failures.append({"itemIdentifier": record["messageId"]})
+    return {"batchItemFailures": failures}
+
+
+if __name__ == "__main__":
+    assert lambda_handler({"Records": [
+        {"messageId": "a", "body": '{"state":"ready"}'},
+        {"messageId": "b", "body": "not json"},
+        {"messageId": "c", "body": '{"state":"ready"}'},
+        {"messageId": "d", "body": '{"state":"blocked"}'},
+    ]}, None) == {"batchItemFailures": [
+        {"itemIdentifier": "b"}, {"itemIdentifier": "d"},
+    ]}
+    assert lambda_handler({"Records": []}, None) == {"batchItemFailures": []}
+    print("standard SQS partial batch: PASS")
 ```
+
+## Step-by-Step
+
+1. Check the chosen language runtime against AWS's support table and pin deployment dependencies where reproducibility matters.
+2. Verify event-source mapping, SQS permissions and DLQ/redrive on a disposable queue.
+3. Set the queue visibility timeout at least six times the function timeout, plus batching window, per AWS guidance.
+4. Test partial successes, repeat delivery and timeouts; alarm on age of oldest message and the DLQ.
+
+## Validation
+
+- The local fixture asserts response shape, standard-queue continuation after one failure and an empty batch. No AWS API is called.
+- The fixture does not provide durable idempotency, queue delivery semantics, runtime availability or cloud integrations.
+
+## Troubleshooting
+
+- If successful items are retried after a partial failure, verify the event-source mapping flag and that the handler did not raise out of the batch loop.
+
+## Native event-source mapping property
+
+Add this property to the AWS::Lambda::EventSourceMapping Properties for your standard SQS trigger; review permissions and queue settings separately.
+
 ```yaml
-# SAM template with env config
-Resources:
-  ApiFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      CodeUri: src/
-      Handler: index.handler
-      Runtime: nodejs20.x
-      Environment:
-        Variables:
-          TABLE_NAME: !Ref ItemsTable
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref ItemsTable
+FunctionResponseTypes:
+  - ReportBatchItemFailures
 ```
 
 ## Resources
-- [AWS Lambda Docs](https://docs.aws.amazon.com/lambda/)
-- [Examples](./examples/)
 
-## Troubleshooting
-- **Cold start spikes** — keep dependencies lean, enable provisioned
-  concurrency for hot paths, and prefer lighter runtimes (Node/Go).
-- **Timeouts at 6s in VPC** — the default Lambda timeout is too low.
-  Raise the timeout and check NAT gateway routes to private subnets.
-- **Permission denied on SDK calls** — the execution role lacks policy.
-  Attach the least-privilege IAM policy and re-test with `--no-sign-request`.
-- **`/tmp` fills up** — the 512MB scratch space is shared between invokes.
-  Clean it in a finally block or use `/tmp` only for small artifacts.
-
-## Validation
-1. Function deploys successfully
-2. API Gateway endpoint responds
-3. CloudWatch logs show execution
+- [AWS: Lambda with Amazon SQS](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html)
+- [AWS: Handling SQS errors and partial batch responses](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html)
+- [AWS: Lambda runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html)

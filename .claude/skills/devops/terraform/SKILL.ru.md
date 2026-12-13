@@ -9,129 +9,135 @@ language: ru
 original: terraform
 author: ssrjkk
 ---
-# Terraform (Терраформ)
+# Terraform
 
-> Провижининг облачной инфраструктуры как кода через Terraform.
+> Проверяйте конфигурацию без доступа к облаку и production state.
 
 ## Быстрый старт
+
+Сохраните полный блок Python ниже как `demo.py` и запустите. Пример использует только синтетические данные.
+
 ```bash
-terraform init
-terraform plan
-terraform apply
-terraform destroy  # когда закончили
+python3 -I -S demo.py
 ```
 
 ## Когда использовать
-- Воспроизводимая облачная инфраструктура
-- Управление AWS/GCP/Azure ресурсами как кодом
-- Окружения, которые должны быть идентичны
-- Командные изменения инфраструктуры с ревью
 
-## Лучшие практики
+- Используйте для декларативных ресурсов с понятной границей state, ревью и восстановлением.
+- Для локальной практики возьмите terraform_data из встроенного провайдера вместо облачного ресурса.
 
-### Конфигурация
-- Организуйте по окружению и компоненту
-- Переменные — для конфига; locals — для производных значений
-- Outputs — для ссылок между модулями
-- Пините версии провайдеров и модулей
+## Практики
 
-### Модули
-- Переиспользуемые блоки выносите в модули
-- Держите модули небольшими и сфокусированными
-- Валидируйте входы через variables
-- Документируйте входы/выходы
-
-### State
-- Используйте remote backend (S3/OSS/Terraform Cloud)
-- Включайте state locking против конфликтов
-- Никогда не редактируйте state руками; используйте `terraform state`
-- Защищайте state правами и версионированием
-
-### Workflow
-- Plan перед apply; ревью диффа
-- Workspaces или отдельные папки на окружение
-- В CI с апрувом для продакшена
-- Убирайте неиспользуемые ресурсы через destroy
+- Закрепляйте Terraform и поставщиков; проверяйте lockfile. Init без backend не гарантирует офлайн для внешних модулей и провайдеров.
+- State и сохранённые планы чувствительны. Разделяйте доступ, блокировки и хранение по средам; не коммитьте state.
+- Проверяйте модуль и план до apply. План без изменений не является аудитом безопасности или доступности.
 
 ## Зависимости
-```bash
-# Terraform CLI
-terraform version
-# провайдеры настраиваются в коде
-```
+
+Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.
 
 ## Примеры
+
+```python
+def valid_replicas(value: object) -> bool:
+    return type(value) is int and 1 <= value <= 3
+
+assert all(valid_replicas(n) for n in (1, 2, 3))
+assert not any(valid_replicas(n) for n in (0, 4, True, 2.5))
+
+def desired_local_resource(replicas: int) -> dict[str, int]:
+    if not valid_replicas(replicas):
+        raise ValueError("replicas must be an integer from 1 to 3")
+    return {"replicas": replicas}
+
+assert desired_local_resource(2) == {"replicas": 2}
+for invalid in (0, 4):
+    try:
+        desired_local_resource(invalid)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("out-of-bounds replicas")
+print("local Terraform input precheck: PASS")
+```
+
+## Пошагово
+
+1. Для нативного примера возьмите Terraform 1.6 или новее и пустой временный каталог без облачных ключей.
+2. Сохраните main.tf и main.tftest.hcl, затем запустите fmt, init без backend, validate и test.
+3. В тесте command=plan и нет облачного провайдера. Production state и apply/destroy не участвуют.
+4. Для боевой среды сверяйте область плана и применяйте точный проверенный артефакт в защищённом окружении.
+
+## Проверка
+
+- Пример Python проверяет включительные границы входной переменной. Нативные команды приведены отдельно и требуют закреплённого Terraform.
+
+## Диагностика
+
+- Если validate проходит, а plan нет, проверьте входы, возможности провайдера и доступ к state. Проверьте блокировки и защищённую среду, прежде чем менять синтаксис.
+
+## Нативный main.tf
+
+Создайте файл во временном каталоге.
+
 ```hcl
-# Провайдер + ресурс
 terraform {
-  required_version = ">= 1.5"
-  backend "s3" {
-    bucket = "my-tf-state"
-    key    = "prod/terraform.tfstate"
-    region = "us-east-1"
+  required_version = ">= 1.6.0"
+}
+
+variable "replicas" {
+  type    = number
+  default = 2
+
+  validation {
+    condition     = var.replicas >= 1 && var.replicas <= 3 && floor(var.replicas) == var.replicas
+    error_message = "replicas must be an integer from 1 to 3."
   }
 }
 
-provider "aws" {
-  region = var.region
-}
-
-resource "aws_s3_bucket" "app" {
-  bucket = "my-app-bucket"
-  tags   = { Environment = var.environment }
+resource "terraform_data" "local" {
+  input = var.replicas
 }
 ```
+
+## Нативный main.tftest.hcl
+
+Сохраните тест рядом с main.tf.
+
 ```hcl
-# Variable + output
-variable "region" {
-  type    = string
-  default = "us-east-1"
+run "check_input" {
+  command = plan
+
+  assert {
+    condition     = terraform_data.local.input == 2
+    error_message = "the expected local input is 2."
+  }
 }
 
-variable "environment" {
-  type        = string
-  description = "Deployment environment"
-}
+run "reject_invalid_input" {
+  command = plan
 
-output "bucket_id" {
-  value = aws_s3_bucket.app.id
+  variables {
+    replicas = 0
+  }
+
+  expect_failures = [var.replicas]
 }
 ```
-```hcl
-# Простое использование модуля
-module "vpc" {
-  source = "./modules/vpc"
-  cidr   = "10.0.0.0/16"
-  name   = var.environment
-}
-```
+
+## Нативные команды теста
+
+Выполните во временном каталоге с обоими файлами.
+
 ```bash
-# Стандартный workflow
-terraform init
-terraform fmt
+terraform fmt -check
+terraform init -backend=false -input=false
 terraform validate
-terraform plan -out=plan.tfplan
-terraform apply plan.tfplan
+terraform test
 ```
 
-## Пошаговое руководство
-1. Инициализируйте проект и настройте провайдера.
-2. Настройте remote backend с locking.
-3. Напишите ресурсы для базовой инфраструктуры.
-4. Повторяющуюся логику вынесите в модули.
-5. Параметризуйте через variables; задайте outputs.
-6. Перед apply — `fmt`, `validate` и `plan`.
-7. В CI apply с апрувом для прод-окружений.
-8. Держите state защищённым и проверяемым.
+## Источники
 
-## Валидация
-1. `terraform validate` проходит
-2. `terraform plan` показывает только намеренные изменения
-3. State согласован с реальными ресурсами (`refresh`)
-4. Destroy удаляет все созданные ресурсы
-5. Plan diff просмотрен до apply
-
-## Устранение неполадок
-- State lock: снимите устаревшие блокировки через backend или force-unlock.
-- Drift: запустите `terraform plan` для детекции и сверки.
-- "Provider not found": запустите `terraform init` для загрузки провайдеров.
+- [HashiCorp: Terraform tests](https://developer.hashicorp.com/terraform/language/tests)
+- [HashiCorp: terraform_data](https://developer.hashicorp.com/terraform/language/resources/terraform-data)
+- [HashiCorp: Validate](https://developer.hashicorp.com/terraform/cli/commands/validate)

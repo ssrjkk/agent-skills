@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>oauth2-jwt — Agent Skills Library</title>
-  <meta name="description" content="Implements OAuth 2.0 authentication and JWT-based authorization with refresh tokens. Use for secure API access.">
+  <meta name="description" content="Use an established identity provider and verify the API access-token contract locally with a maintained library.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/oauth2-jwt.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="oauth2-jwt — Agent Skills Library">
-  <meta property="og:description" content="Implements OAuth 2.0 authentication and JWT-based authorization with refresh tokens. Use for secure API access.">
+  <meta property="og:description" content="Use an established identity provider and verify the API access-token contract locally with a maintained library.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/oauth2-jwt.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="oauth2-jwt — Agent Skills Library">
-  <meta name="twitter:description" content="Implements OAuth 2.0 authentication and JWT-based authorization with refresh tokens. Use for secure API access.">
+  <meta name="twitter:description" content="Use an established identity provider and verify the API access-token contract locally with a maintained library.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">oauth2</span><span class="tag">jwt</span><span class="tag">auth</span><span class="tag">security</span><span class="tag">authentication</span>
         </div>
         <h1 class="skill-page-title">oauth2-jwt</h1>
-        <p class="skill-page-desc">Implements OAuth 2.0 authentication and JWT-based authorization with refresh tokens. Use for secure API access.</p>
+        <p class="skill-page-desc">Use an established identity provider and verify the API access-token contract locally with a maintained library.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>127</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>94</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,237 +74,141 @@
       <div class="page-nav"><a class="page-nav-link" href="api-security.html">← api-security</a><a class="page-nav-link" href="owasp-web-security.html">owasp-web-security →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>OAuth2 &amp; JWT</h1>
-<blockquote>Secure API authentication with OAuth 2.0 and JSON Web Tokens.</blockquote>
-<h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>import jwt from &#x27;jsonwebtoken&#x27;;
-import bcrypt from &#x27;bcrypt&#x27;;
-
-// Login
-const user = await db.user.findUnique({ where: { email } });
-const valid = await bcrypt.compare(password, user.password);
-if (!valid) throw new Error(&#x27;Invalid credentials&#x27;);
-
-// Generate tokens
-const accessToken = jwt.sign(
-  { userId: user.id, role: user.role },
-  process.env.JWT_SECRET!,
-  { expiresIn: &#x27;15m&#x27; }
-);
-const refreshToken = jwt.sign(
-  { userId: user.id },
-  process.env.JWT_REFRESH_SECRET!,
-  { expiresIn: &#x27;7d&#x27; }
-);
-
-// Middleware
-function authMiddleware(req, res, next) {
-  const token = req.headers.authorization?.split(&#x27; &#x27;)[1];
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET!);
-    req.user = decoded;
-    next();
-  } catch {
-    res.status(401).json({ error: &#x27;Invalid token&#x27; });
-  }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        <h1>OAuth 2.0, OpenID Connect and JWT</h1>
 <h2>When to Use</h2>
 <ul>
-<li>API authentication and authorization</li>
-<li>Single sign-on (SSO) with OAuth providers</li>
-<li>Not for server-to-server with API keys</li>
+<li>Use for delegated API authorization with OAuth 2.0 or sign-in with OpenID Connect. OAuth itself is not an identity protocol.</li>
+<li>Access tokens may be opaque. Verify the format and validation contract of your provider before choosing JWT code.</li>
 </ul>
-<h2>Best Practices</h2>
-<ul>
-<li>Store passwords hashed (bcrypt/argon2), never plaintext.</li>
-<li>Use short-lived access tokens (15m) and rotating refresh tokens.</li>
-<li>Store refresh tokens server-side or in httpOnly cookies.</li>
-<li>Verify signature, expiry, issuer, and audience on every token.</li>
-<li>Use the Authorization Code + PKCE flow for browser clients.</li>
-<li>Rotate signing keys and support JWKS with caching.</li>
-</ul>
-<h2>Step-by-Step Instructions</h2>
-<ol>
-<li>Install packages: <code>npm install jsonwebtoken bcrypt</code></li>
-<li>Set up user model with hashed passwords</li>
-<li>Create login endpoint returning access + refresh tokens</li>
-<li>Add auth middleware to protected routes</li>
-<li>Implement token refresh with rotation</li>
-<li>Add scopes and audience checks</li>
-</ol>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>npm install jsonwebtoken bcrypt
-# For OAuth providers: passport, passport-google-oauth20, etc.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python -m pip install PyJWT==2.15.1</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Quick Start</h2>
+<p>Save as <code>demo.py</code> and use the command below.</p>
+<div class="codeblock"><pre class="code"><code>from datetime import datetime, timedelta, timezone
+from secrets import token_bytes
+
+import jwt
+
+# Offline fixture only: production verifiers use issuer-managed trust material.
+key = token_bytes(32)
+issuer = &quot;https://issuer.example&quot;
+audience = &quot;reports-api&quot;
+now = datetime.now(timezone.utc)
+token = jwt.encode(
+    {&quot;iss&quot;: issuer, &quot;aud&quot;: audience, &quot;sub&quot;: &quot;user-42&quot;,
+     &quot;iat&quot;: now, &quot;exp&quot;: now + timedelta(minutes=5)},
+    key,
+    algorithm=&quot;HS256&quot;,
+)
+
+claims = jwt.decode(
+    token,
+    key,
+    algorithms=[&quot;HS256&quot;],
+    issuer=issuer,
+    audience=audience,
+    options={&quot;require&quot;: [&quot;iss&quot;, &quot;aud&quot;, &quot;sub&quot;, &quot;iat&quot;, &quot;exp&quot;]},
+)
+assert claims[&quot;sub&quot;] == &quot;user-42&quot;
+assert jwt.__version__ == &quot;2.15.1&quot;
+print(&quot;JWT verification OK&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<p>Input: Login with email/password → Output: <code>{ accessToken, refreshToken, expiresIn }</code></p>
-<div class="codeblock"><pre class="code"><code>// Refresh with rotation
-router.post(&quot;/refresh&quot;, async (req, res) =&gt; {
-  const old = req.body.refreshToken;
-  const decoded = jwt.verify(old, process.env.JWT_REFRESH_SECRET!);
-  if (!isStored(old)) return res.status(401).json({ error: &quot;revoked&quot; });
-  revoke(old);
-  const accessToken = jwt.sign(
-    { userId: decoded.userId },
-    process.env.JWT_SECRET!,
-    { expiresIn: &quot;15m&quot; }
-  );
-  const refreshToken = jwt.sign({ userId: decoded.userId }, process.env.JWT_REFRESH_SECRET!, { expiresIn: &quot;7d&quot; });
-  res.json({ accessToken, refreshToken });
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Authorization check with scopes
-function requireScope(scope: string) {
-  return (req, res, next) =&gt; {
-    if (!req.user?.scopes?.includes(scope)) {
-      return res.status(403).json({ error: &quot;insufficient_scope&quot; });
-    }
-    next();
-  };
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Resources</h2>
+<div class="codeblock"><pre class="code"><code>API: validate the access token for this issuer and this API before enforcing local policy.
+Client: use the provider&#x27;s OpenID Connect integration for user identity.
+Offline demo: HS256 with a random process-local key, not a recommendation to share a production symmetric key.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Use the provider SDK and authorization code flow with PKCE (S256); register exact redirect URIs. Use mature libraries for browser transaction checks and OIDC validation.</li>
+<li>Keep ID tokens for the client identity flow, not as API credentials. For JWT access tokens, configure trusted issuer, key source, allowed algorithms, audience, and the provider&#x27;s required claims and token-profile rules.</li>
+<li>Use the provider&#x27;s trusted key metadata and follow its rollover behavior. Never choose the algorithm or trust source from token input. For opaque access tokens use the provider&#x27;s supported validation mechanism.</li>
+<li>Plan refresh lifetime and revocation. RFC 9700 requires public-client refresh tokens to be sender-constrained or use rotation. Perform resource authorization independently of token validation.</li>
+</ol>
+<h2>Validation</h2>
 <ul>
-<li><a href="https://jwt.io/" rel="noopener">JWT.io</a></li>
-<li><a href="https://oauth.net/2/" rel="noopener">OAuth 2.0 Spec</a></li>
-<li>[Examples](./examples/)</li>
+<li>Demo checks offline signature/claim validation on a short-lived local fixture, with PyJWT 2.15.1.</li>
+<li>Before release exercise provider integration, environment-specific keys, expiry handling, key rotation and downstream object permissions. No OAuth or network flow is run here.</li>
 </ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li><strong>JWT `kid` mismatch</strong> — the signing key rotated but the client cached</li>
+<li>Valid provider tokens fail: compare token type, issuer, audience and key environment against the registered API contract.</li>
+<li>Do not relax verification to silence a configuration failure.</li>
 </ul>
-<p>the old JWKS. Refresh the key set and honor <code>cache-control</code> on the JWKS.</p>
+<h2>Primary Sources</h2>
 <ul>
-<li><strong>`exp` claims rejected after a clock skew</strong> — allow leeway (~30s) on</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9700.html" rel="noopener">IETF RFC 9700: OAuth 2.0 Security BCP</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8725.html" rel="noopener">IETF RFC 8725: JWT Security BCP</a></li>
+<li><a href="https://openid.net/specs/openid-connect-core-1_0.html" rel="noopener">OpenID Connect Core</a></li>
+<li><a href="https://pyjwt.readthedocs.io/en/stable/api.html" rel="noopener">PyJWT API</a></li>
 </ul>
-<p>verification and compare with the issuer&#x27;s <code>nbf</code>/<code>iat</code>, not wall time.</p>
-<ul>
-<li><strong>Audience leaks cross-app</strong> — tokens minted for one audience validate</li>
-</ul>
-<p>elsewhere. Pin <code>aud</code> per client and reject tokens without an <code>aud</code> claim.</p>
-<ul>
-<li><strong>Refresh tokens stolen in localStorage</strong> — never store them in the</li>
-</ul>
-<p>browser. Use httpOnly, SameSite cookies or a backend session.</p>
-<h2>Validation</h2>
-<ol>
-<li>Tokens sign and verify correctly</li>
-<li>Expired tokens are rejected</li>
-<li>Refresh tokens issue new access tokens</li>
-</ol>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>OAuth2 &amp; JWT</h1>
-<blockquote>Безопасная аутентификация API с OAuth 2.0 и JSON Web Tokens.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>import jwt from &#x27;jsonwebtoken&#x27;;
-import bcrypt from &#x27;bcrypt&#x27;;
-
-// Логин
-const user = await db.user.findUnique({ where: { email } });
-const valid = await bcrypt.compare(password, user.password);
-if (!valid) throw new Error(&#x27;Invalid credentials&#x27;);
-
-// Генерация токенов
-const accessToken = jwt.sign(
-  { userId: user.id, role: user.role },
-  process.env.JWT_SECRET!,
-  { expiresIn: &#x27;15m&#x27; }
-);
-const refreshToken = jwt.sign(
-  { userId: user.id },
-  process.env.JWT_REFRESH_SECRET!,
-  { expiresIn: &#x27;7d&#x27; }
-);
-
-// Middleware
-function authMiddleware(req, res, next) {
-  const token = req.headers.authorization?.split(&#x27; &#x27;)[1];
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET!);
-    req.user = decoded;
-    next();
-  } catch {
-    res.status(401).json({ error: &#x27;Invalid token&#x27; });
-  }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>OAuth 2.0, OpenID Connect и JWT</h1>
 <h2>Когда использовать</h2>
 <ul>
-<li>Аутентификация и авторизация API</li>
-<li>Single sign-on (SSO) c OAuth-провайдерами</li>
-<li>Не для server-to-server с API-ключами</li>
+<li>Делегированный доступ к API через OAuth 2.0 и вход через OpenID Connect. Сам OAuth не протокол идентификации.</li>
+<li>Токен доступа может быть непрозрачным. Сверьте формат и контракт поставщика до выбора JWT.</li>
 </ul>
-<h2>Лучшие практики</h2>
-<ul>
-<li>Пароли хэшированы (bcrypt/argon2), никогда в открытом виде.</li>
-<li>Короткоживущие access-токены (15m) и ротация refresh.</li>
-<li>Refresh-токены на сервере или в httpOnly cookies.</li>
-<li>Проверяйте сигнатуру, expiry, issuer и audience на каждом токене.</li>
-<li>Для браузерных клиентов — Authorization Code + PKCE.</li>
-<li>Ротация подписывающих ключей с JWKS и кэшированием.</li>
-</ul>
-<h2>Пошаговые инструкции</h2>
-<ol>
-<li>Установите пакеты: <code>npm install jsonwebtoken bcrypt</code></li>
-<li>Настройте модель пользователя с хэшированными паролями</li>
-<li>Создайте login-эндпоинт с access + refresh токенами</li>
-<li>Добавьте auth middleware на защищённые маршруты</li>
-<li>Реализуйте refresh с ротацией</li>
-<li>Добавьте scopes и проверку audience</li>
-</ol>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>npm install jsonwebtoken bcrypt
-# Для OAuth-провайдеров: passport, passport-google-oauth20 и др.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python -m pip install PyJWT==2.15.1</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Быстрый старт</h2>
+<p>Сохраните как <code>demo.py</code> и запустите команду ниже.</p>
+<div class="codeblock"><pre class="code"><code>from datetime import datetime, timedelta, timezone
+from secrets import token_bytes
+
+import jwt
+
+# Offline fixture only: production verifiers use issuer-managed trust material.
+key = token_bytes(32)
+issuer = &quot;https://issuer.example&quot;
+audience = &quot;reports-api&quot;
+now = datetime.now(timezone.utc)
+token = jwt.encode(
+    {&quot;iss&quot;: issuer, &quot;aud&quot;: audience, &quot;sub&quot;: &quot;user-42&quot;,
+     &quot;iat&quot;: now, &quot;exp&quot;: now + timedelta(minutes=5)},
+    key,
+    algorithm=&quot;HS256&quot;,
+)
+
+claims = jwt.decode(
+    token,
+    key,
+    algorithms=[&quot;HS256&quot;],
+    issuer=issuer,
+    audience=audience,
+    options={&quot;require&quot;: [&quot;iss&quot;, &quot;aud&quot;, &quot;sub&quot;, &quot;iat&quot;, &quot;exp&quot;]},
+)
+assert claims[&quot;sub&quot;] == &quot;user-42&quot;
+assert jwt.__version__ == &quot;2.15.1&quot;
+print(&quot;JWT verification OK&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<p>Вход: логин email/password → Выход: <code>{ accessToken, refreshToken, expiresIn }</code></p>
-<div class="codeblock"><pre class="code"><code>// Refresh с ротацией
-router.post(&quot;/refresh&quot;, async (req, res) =&gt; {
-  const old = req.body.refreshToken;
-  const decoded = jwt.verify(old, process.env.JWT_REFRESH_SECRET!);
-  if (!isStored(old)) return res.status(401).json({ error: &quot;revoked&quot; });
-  revoke(old);
-  const accessToken = jwt.sign(
-    { userId: decoded.userId },
-    process.env.JWT_SECRET!,
-    { expiresIn: &quot;15m&quot; }
-  );
-  const refreshToken = jwt.sign({ userId: decoded.userId }, process.env.JWT_REFRESH_SECRET!, { expiresIn: &quot;7d&quot; });
-  res.json({ accessToken, refreshToken });
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Проверка авторизации со scopes
-function requireScope(scope: string) {
-  return (req, res, next) =&gt; {
-    if (!req.user?.scopes?.includes(scope)) {
-      return res.status(403).json({ error: &quot;insufficient_scope&quot; });
-    }
-    next();
-  };
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Ресурсы</h2>
+<div class="codeblock"><pre class="code"><code>API: проверяет токен доступа для установленного издателя и этого API, затем применяет свою политику.
+Клиент: получает идентичность через OpenID Connect.
+Локально: HS256 со случайным ключом процесса, не рекомендация общего симметричного ключа для продакшена.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
+<ol>
+<li>Используйте SDK поставщика и authorization code flow с PKCE (S256). Зарегистрируйте точные redirect URI. Проверки транзакции и OIDC делегируйте зрелой библиотеке.</li>
+<li>ID-токен предназначен для идентификации в клиенте, не для доступа к API. Для JWT настройте доверенного издателя, источник ключей, разрешённые алгоритмы, аудиторию и требования профиля токена.</li>
+<li>Получайте ключи из доверенной конфигурации издателя и соблюдайте правила их смены. Не выбирайте алгоритм или источник доверия из входного токена. Непрозрачные токены проверяйте способом поставщика.</li>
+<li>Спланируйте срок и отзыв refresh-токенов. RFC 9700 требует для публичных клиентов sender-constrained refresh tokens или их ротацию. Проверяйте право на конкретный ресурс отдельно.</li>
+</ol>
+<h2>Проверка</h2>
 <ul>
-<li><a href="https://jwt.io/" rel="noopener">JWT.io</a></li>
-<li><a href="https://oauth.net/2/" rel="noopener">OAuth 2.0 Spec</a></li>
-<li>[Examples](./examples/)</li>
+<li>Локальный пример проверяет подпись и claims краткоживущего токена с PyJWT 2.15.1.</li>
+<li>Отдельно испытайте реального поставщика, ключи окружений, сроки, ротацию и права на объекты. Сетевой OAuth-процесс не запускается.</li>
 </ul>
 <h2>Устранение неполадок</h2>
 <ul>
-<li><strong>Не совпадает `kid` в JWT</strong> — ротация ключей подписи, а клиент кэшировал</li>
+<li>Токен не принимается: сравните тип, issuer, audience и окружение ключей с контрактом API.</li>
+<li>Не ослабляйте проверку, чтобы скрыть ошибку конфигурации.</li>
 </ul>
-<p>старый JWKS. Обновите набор ключей и уважайте <code>cache-control</code> на JWKS.</p>
+<h2>Первоисточники</h2>
 <ul>
-<li><strong>Ревью `exp` после рассинхрона часов</strong> — дайте допуск (~30s) при</li>
-</ul>
-<p>верификации и сравнивайте с <code>nbf</code>/<code>iat</code> эмитента, а не с локальным временем.</p>
-<ul>
-<li><strong>Audience утекает между приложениями</strong> — токены одного клиента</li>
-</ul>
-<p>валидируются в другом. Привяжите <code>aud</code> на клиента и отклоняйте без него.</p>
-<ul>
-<li><strong>Refresh-токен украден из localStorage</strong> — не храните его в браузере.</li>
-</ul>
-<p>Используйте httpOnly/SameSite-cookie или серверную сессию.</p>
-<h2>Валидация</h2>
-<ol>
-<li>Токены подписываются и верифицируются корректно</li>
-<li>Истёкшие токены отклоняются</li>
-<li>Refresh-токены выдают новые access-токены</li>
-</ol></div>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9700.html" rel="noopener">IETF RFC 9700: OAuth 2.0 Security BCP</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8725.html" rel="noopener">IETF RFC 8725: JWT Security BCP</a></li>
+<li><a href="https://openid.net/specs/openid-connect-core-1_0.html" rel="noopener">OpenID Connect Core</a></li>
+<li><a href="https://pyjwt.readthedocs.io/en/stable/api.html" rel="noopener">PyJWT API</a></li>
+</ul></div>
       <div class="page-nav"><a class="page-nav-link" href="api-security.html">← api-security</a><a class="page-nav-link" href="owasp-web-security.html">owasp-web-security →</a></div>
     </article>
   </div>

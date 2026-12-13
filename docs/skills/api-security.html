@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>api-security — Agent Skills Library</title>
-  <meta name="description" content="Secure web APIs: authentication, authorization, rate limiting, input validation, and abuse protection. Use for hardening any API.">
+  <meta name="description" content="Harden APIs with explicit authorization, bounded input and resource use, and observable policy decisions.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/api-security.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="api-security — Agent Skills Library">
-  <meta property="og:description" content="Secure web APIs: authentication, authorization, rate limiting, input validation, and abuse protection. Use for hardening any API.">
+  <meta property="og:description" content="Harden APIs with explicit authorization, bounded input and resource use, and observable policy decisions.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/api-security.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="api-security — Agent Skills Library">
-  <meta name="twitter:description" content="Secure web APIs: authentication, authorization, rate limiting, input validation, and abuse protection. Use for hardening any API.">
+  <meta name="twitter:description" content="Harden APIs with explicit authorization, bounded input and resource use, and observable policy decisions.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">api-security</span><span class="tag">authentication</span><span class="tag">authorization</span><span class="tag">rate-limiting</span><span class="tag">validation</span>
         </div>
         <h1 class="skill-page-title">api-security</h1>
-        <p class="skill-page-desc">Secure web APIs: authentication, authorization, rate limiting, input validation, and abuse protection. Use for hardening any API.</p>
+        <p class="skill-page-desc">Harden APIs with explicit authorization, bounded input and resource use, and observable policy decisions.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>124</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>88</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,213 +75,125 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>API Security</h1>
-<blockquote>Hardening APIs against common threats.</blockquote>
-<h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>1. Authenticate every request
-2. Authorize every action
-3. Validate all input
-4. Rate-limit abuse</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Public and internal APIs</li>
-<li>Auth, payments, and data endpoints</li>
-<li>Any API exposed to untrusted clients</li>
-<li>Security reviews before release</li>
-</ul>
-<h2>Best Practices</h2>
-<h3>Authentication</h3>
-<ul>
-<li>Use a proven auth scheme (OAuth2, API keys, JWT)</li>
-<li>Never roll your own crypto</li>
-<li>Store tokens hashed, with expiry</li>
-<li>Support key rotation</li>
-</ul>
-<h3>Authorization</h3>
-<ul>
-<li>Check permissions on every endpoint</li>
-<li>Use least privilege scopes</li>
-<li>Never trust the client&#x27;s claims alone</li>
-<li>Enforce ownership checks</li>
-</ul>
-<h3>Input Validation</h3>
-<ul>
-<li>Validate types, lengths, and ranges</li>
-<li>Parameterize all queries</li>
-<li>Reject unexpected fields</li>
-<li>Limit payload sizes</li>
-</ul>
-<h3>Abuse Protection</h3>
-<ul>
-<li>Rate limit per user/IP/key</li>
-<li>Set per-endpoint quotas</li>
-<li>Detect and block anomalies</li>
-<li>Return consistent error responses</li>
+<li>Use for permission boundaries, public endpoint contracts, or reviews of API changes.</li>
+<li>The demo assumes a server-created identity and exercises pure application policy. It does not implement HTTP or authentication.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code># language-agnostic; use the framework&#x27;s security middleware</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Quick Start</h2>
+<p>Save as <code>demo.py</code> and use the command below.</p>
+<div class="codeblock"><pre class="code"><code>from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Principal:
+    tenant_id: str
+    scopes: frozenset[str]
+
+def find_report(principal: Principal, report_id: str) -&gt; tuple[int, str]:
+    records = {(&quot;north&quot;, &quot;weekly&quot;): &quot;North weekly report&quot;}
+    if &quot;reports:read&quot; not in principal.scopes:
+        return 403, &quot;Permission required&quot;
+    title = records.get((principal.tenant_id, report_id))
+    if title is None:
+        return 404, &quot;Report not found&quot;
+    return 200, title
+
+reader = Principal(&quot;north&quot;, frozenset({&quot;reports:read&quot;}))
+viewer = Principal(&quot;north&quot;, frozenset())
+assert find_report(reader, &quot;weekly&quot;) == (200, &quot;North weekly report&quot;)
+assert find_report(reader, &quot;unpublished&quot;) == (404, &quot;Report not found&quot;)
+assert find_report(viewer, &quot;weekly&quot;) == (403, &quot;Permission required&quot;)
+print(&quot;API authorization policy OK&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Rate limiting (pseudo)
-def rate_limit(key: str, limit: int, window: int) -&gt; bool:
-    count = redis.incr(f&quot;rl:{key}&quot;)
-    if count == 1:
-        redis.expire(f&quot;rl:{key}&quot;, window)
-    return count &lt;= limit
-
-@app.route(&quot;/api/login&quot;, methods=[&quot;POST&quot;])
-def login():
-    if not rate_limit(request.remote_addr, limit=10, window=60):
-        return jsonify({&quot;error&quot;: &quot;rate_limited&quot;}), 429
-    ...</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Input validation
-from pydantic import BaseModel, EmailStr
-
-class SignupRequest(BaseModel):
-    email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
-
-    @field_validator(&quot;password&quot;)
-    def _strong(cls, v):
-        if not re.search(r&quot;[A-Za-z]&quot;, v) or not re.search(r&quot;\d&quot;, v):
-            raise ValueError(&quot;password needs letters and digits&quot;)
-        return v</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Ownership check
-def get_order(user_id: int, order_id: int):
-    order = db.get_order(order_id)
-    if order is None or order.user_id != user_id:
-        raise NotFound(&quot;order&quot;)  # no info leak
-    return order</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Consistent errors
-def error(code: str, status: int):
-    return jsonify({&quot;error&quot;: {&quot;code&quot;: code, &quot;status&quot;: status}}), status</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>HTTP boundary: authenticate -&gt; parse and bound input -&gt; authorize -&gt; query in trusted scope.
+Expected route policy: valid read 200; missing permission 403; absent report 404.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Authenticate all endpoints (except public health).</li>
-<li>Enforce authorization per resource and action.</li>
-<li>Validate every input with schemas.</li>
-<li>Parameterize queries; reject extra fields.</li>
-<li>Rate-limit per user/IP and endpoint.</li>
-<li>Set payload and response limits.</li>
-<li>Return consistent, minimal error responses.</li>
-<li>Run a security review before release.</li>
+<li>Derive the principal, tenant, and scopes from trusted server-side authentication, never a claimed tenant in request data.</li>
+<li>Enforce action and object-level access on every path, including alternate reads, writes, and batch operations. Keep database queries scoped.</li>
+<li>Define explicit schemas and size limits for requests, pagination, and query cost. Set quotas and timeouts with the owner of each expensive operation.</li>
+<li>Define HTTP errors and audit denied decisions without logging credentials or sensitive payloads. Separate authentication failure (typically 401) from an authenticated authorization decision.</li>
+<li>Review controllers and storage together. Route tests must exercise the same auth middleware and storage predicates as production.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Unauthenticated requests are rejected</li>
-<li>Unauthorized actions are denied</li>
-<li>Invalid input returns 400/422</li>
-<li>Rate limits trigger under abuse</li>
-<li>Errors don&#x27;t leak internals</li>
-</ol>
+<ul>
+<li>Offline demo checks a normal query, absent resource, and permission policy for a known authenticated role.</li>
+<li>Separately verify auth middleware, tenant isolation across actual storage, consistent HTTP responses, limits, and safe logs before release.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Auth bypass: verify checks run on every endpoint.</li>
-<li>Enumeration: return generic errors for not-found vs forbidden.</li>
-<li>Abuse: tune rate limits and add anomaly detection.</li>
+<li>Inconsistent exceptions: centralize policy decisions and preserve cause in private logs without returning sensitive details.</li>
+<li>Repeated false quota warnings: compare request cost and tenant/user limits before retuning budgets.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://owasp.org/API-Security/editions/2023/en/0x11-t10/" rel="noopener">OWASP API Security Top 10 (2023)</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" rel="noopener">OWASP Authorization Cheat Sheet</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">HTTP semantics</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>API Security (Безопасность API)</h1>
-<blockquote>Укрепление API против типовых угроз.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>1. Аутентифицируйте каждый запрос
-2. Авторизуйте каждое действие
-3. Валидируйте весь ввод
-4. Rate-limit злоупотребления</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Безопасность API</h1>
 <h2>Когда использовать</h2>
 <ul>
-<li>Публичные и внутренние API</li>
-<li>Auth, платежи и эндпоинты данных</li>
-<li>Любой API, доступный недоверенным клиентам</li>
-<li>Ревью безопасности перед релизом</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Аутентификация</h3>
-<ul>
-<li>Проверенная схема (OAuth2, API keys, JWT)</li>
-<li>Никакой самописной криптографии</li>
-<li>Токены захешированы, с expiry</li>
-<li>Ротация ключей</li>
-</ul>
-<h3>Авторизация</h3>
-<ul>
-<li>Проверка прав на каждом эндпоинте</li>
-<li>Минимальные scopes</li>
-<li>Не доверяйте claims клиента сами по себе</li>
-<li>Проверки владения</li>
-</ul>
-<h3>Валидация ввода</h3>
-<ul>
-<li>Типы, длины и диапазоны</li>
-<li>Параметризация всех запросов</li>
-<li>Отклонение лишних полей</li>
-<li>Лимиты размера пейлоадов</li>
-</ul>
-<h3>Защита от злоупотреблений</h3>
-<ul>
-<li>Rate limit на пользователя/IP/ключ</li>
-<li>Квоты на эндпоинт</li>
-<li>Детекция и блокировка аномалий</li>
-<li>Консистентные ошибки</li>
+<li>Проверка границ доступа, контрактов публичных методов или обновлений API.</li>
+<li>Демонстрация получает доверенные данные пользователя и проверяет прикладную политику. HTTP и аутентификация не реализованы.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code># язык-агностик; используйте security middleware фреймворка</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Быстрый старт</h2>
+<p>Сохраните как <code>demo.py</code> и запустите команду ниже.</p>
+<div class="codeblock"><pre class="code"><code>from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Principal:
+    tenant_id: str
+    scopes: frozenset[str]
+
+def find_report(principal: Principal, report_id: str) -&gt; tuple[int, str]:
+    records = {(&quot;north&quot;, &quot;weekly&quot;): &quot;North weekly report&quot;}
+    if &quot;reports:read&quot; not in principal.scopes:
+        return 403, &quot;Permission required&quot;
+    title = records.get((principal.tenant_id, report_id))
+    if title is None:
+        return 404, &quot;Report not found&quot;
+    return 200, title
+
+reader = Principal(&quot;north&quot;, frozenset({&quot;reports:read&quot;}))
+viewer = Principal(&quot;north&quot;, frozenset())
+assert find_report(reader, &quot;weekly&quot;) == (200, &quot;North weekly report&quot;)
+assert find_report(reader, &quot;unpublished&quot;) == (404, &quot;Report not found&quot;)
+assert find_report(viewer, &quot;weekly&quot;) == (403, &quot;Permission required&quot;)
+print(&quot;API authorization policy OK&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Rate limiting (псевдо)
-def rate_limit(key: str, limit: int, window: int) -&gt; bool:
-    count = redis.incr(f&quot;rl:{key}&quot;)
-    if count == 1:
-        redis.expire(f&quot;rl:{key}&quot;, window)
-    return count &lt;= limit
-
-@app.route(&quot;/api/login&quot;, methods=[&quot;POST&quot;])
-def login():
-    if not rate_limit(request.remote_addr, limit=10, window=60):
-        return jsonify({&quot;error&quot;: &quot;rate_limited&quot;}), 429
-    ...</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Валидация ввода
-from pydantic import BaseModel, EmailStr
-
-class SignupRequest(BaseModel):
-    email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
-
-    @field_validator(&quot;password&quot;)
-    def _strong(cls, v):
-        if not re.search(r&quot;[A-Za-z]&quot;, v) or not re.search(r&quot;\d&quot;, v):
-            raise ValueError(&quot;password needs letters and digits&quot;)
-        return v</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Проверка владения
-def get_order(user_id: int, order_id: int):
-    order = db.get_order(order_id)
-    if order is None or order.user_id != user_id:
-        raise NotFound(&quot;order&quot;)  # без утечки информации
-    return order</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Консистентные ошибки
-def error(code: str, status: int):
-    return jsonify({&quot;error&quot;: {&quot;code&quot;: code, &quot;status&quot;: status}}), status</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+<div class="codeblock"><pre class="code"><code>Граница HTTP: аутентификация → разбор и ограничения → авторизация → запрос в доверенной области.
+Ожидание: разрешённое чтение 200, нет права 403, отчёта нет 404.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Аутентифицируйте все эндпоинты (кроме public health).</li>
-<li>Авторизация на каждый ресурс и действие.</li>
-<li>Валидируйте каждый ввод схемами.</li>
-<li>Параметризуйте запросы; отклоняйте лишние поля.</li>
-<li>Rate-limit на пользователя/IP и эндпоинт.</li>
-<li>Лимиты пейлоадов и ответов.</li>
-<li>Консистентные минимальные ошибки.</li>
-<li>Ревью безопасности перед релизом.</li>
+<li>Получайте пользователя, организацию и scopes из доверенной серверной аутентификации, а не из данных запроса.</li>
+<li>Проверяйте доступ к операции и объекту на всех путях, включая пакетные запросы и записи. Ограничивайте выборку на уровне хранилища.</li>
+<li>Задайте схему, предельные размеры, пагинацию и стоимость запросов. Настройте квоты и таймауты дорогих операций.</li>
+<li>Задайте HTTP-ошибки и логируйте решения без учётных данных и чувствительного содержимого. Не смешивайте сбой аутентификации (обычно 401) и решение по правам уже известного пользователя.</li>
+<li>Проверяйте контроллеры вместе с хранилищем и тем же слоем аутентификации, что используется в продакшене.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li>Неаутентифицированные запросы отклоняются</li>
-<li>Неавторизованные действия запрещены</li>
-<li>Невалидный ввод возвращает 400/422</li>
-<li>Rate limits срабатывают при злоупотреблении</li>
-<li>Ошибки не утекают внутренности</li>
-</ol>
+<h2>Проверка</h2>
+<ul>
+<li>Локальный пример покрывает обычное чтение, отсутствие ресурса и отказ роли без права чтения.</li>
+<li>Перед выпуском отдельно проверьте HTTP-слой, изоляцию организаций в реальном хранилище, ответы, лимиты и журналы.</li>
+</ul>
 <h2>Устранение неполадок</h2>
 <ul>
-<li>Обход auth: убедитесь, что проверки на каждом эндпоинте.</li>
-<li>Энумерация: общие ошибки для not-found vs forbidden.</li>
-<li>Злоупотребления: настройте rate limits и добавьте детекцию аномалий.</li>
+<li>Ответы расходятся: централизуйте обработку политики и оставляйте причину только в безопасном журнале.</li>
+<li>Ложные срабатывания квот: сначала проверьте стоимость операции и выбранные границы пользователя и организации.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://owasp.org/API-Security/editions/2023/en/0x11-t10/" rel="noopener">OWASP API Security Top 10 (2023)</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" rel="noopener">OWASP Authorization Cheat Sheet</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">HTTP semantics</a></li>
 </ul></div>
       <div class="page-nav"><span></span><a class="page-nav-link" href="oauth2-jwt.html">oauth2-jwt →</a></div>
     </article>

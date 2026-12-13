@@ -1,6 +1,6 @@
 ---
 name: multi-agent-orchestration
-description: "Design and run multi-agent systems: orchestrator-worker, routing, handoffs, shared state, and coordination patterns. Use for complex agent teams."
+description: "Route independent tasks to bounded workers with typed handoffs and explicit partial failures."
 category: ai
 tags: [multi-agent-orchestration, ai, russian]
 models: [sonnet, opus]
@@ -9,115 +9,108 @@ language: ru
 original: multi-agent-orchestration
 author: ssrjkk
 ---
-# Multi-Agent Orchestration (Оркестрация мультиагентов)
-
-> Координация нескольких специализированных агентов в надёжные системы.
-
-## Быстрый старт
-```python
-# Оркестратор выбирает воркера по задаче; воркеры возвращают результаты
-from dataclasses import dataclass
-
-@dataclass
-class AgentResult:
-    task: str
-    output: str
-```
+# Multi-Agent Orchestration
 
 ## Когда использовать
-- Задачи с разной специализацией (research, код, ревью)
-- Параллелимые независимые подзадачи
-- Длинные workflow, разбитые на надёжные шаги
-- Сложные домены, которые один агент обрабатывает плохо
 
-## Лучшие практики
+Разделяйте работу между исполнителями, если у подзадач понятные входы и независимые результаты. Сначала сравните с одним процессом: вызовы моделей и общее состояние усложняют координацию. В примере две обычные функции считают слова и строки в синтетическом тексте.
 
-### Оркестратор-воркер
-- Оркестратор планирует, делегирует и собирает результаты
-- Воркеры одноцелевые и stateless
-- Ясный контракт передачи задач
-- Лимиты конкурентных воркеров и общих шагов
+## Быстрый старт
 
-### Роутинг и хендоффы
-- Роутите по типу задачи, а не по догадкам
-- Явные handoff-сообщения (намерение + контекст)
-- Валидируйте вывод воркера до передачи
-- При фейле роутинга — дефолтный воркер
+Демонстрация запускается без ключей и обращения к внешним сервисам.
 
-### Общее состояние
-- Общий стор для фактов и артефактов
-- Избегайте дублирования контекста; ссылайтесь по ID
-- Координируйте записи против гонок
-- Логируйте полный трейс выполнения
-
-### Надёжность
-- Retry фейл-воркеров с backoff
-- Таймауты и бюджеты на воркера
-- Детекция циклов и deadlock
-- Агрегация частичных результатов при фейле
-
-## Зависимости
 ```bash
-pip install openai pydantic
-# опционально: langgraph, autogen, crewai
+python orchestration_demo.py
 ```
 
 ## Примеры
-```python
-# Минимальный оркестратор
-def orchestrate(task: str, workers: dict) -> dict:
-    plan = plan_task(task)          # выбирает имена воркеров
-    results = {}
-    for name, sub in plan.items():
-        results[name] = workers[name](sub)
-    return {"plan": plan, "results": results}
-```
-```python
-# Контракт воркера
-def researcher(query: str) -> str:
-    return run_llm(f"Research: {query}")
 
-def reviewer(text: str) -> str:
-    return run_llm(f"Review for correctness and style:\n{text}")
-```
+<!-- bounded-ai-smoke -->
 ```python
-# Роутинг по намерению
-def route(task: str) -> str:
-    intent = classify(task)
-    if intent == "research":
-        return "researcher"
-    if intent == "review":
-        return "reviewer"
-    return "general"
-```
-```python
-# Параллельное выполнение через thread pool
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 
-def run_parallel(workers: dict, tasks: dict) -> dict:
-    with ThreadPoolExecutor(max_workers=3) as ex:
-        futures = {name: ex.submit(workers[name], task) for name, task in tasks.items()}
-        return {name: f.result() for name, f in futures.items()}
+
+@dataclass(frozen=True)
+class Job:
+    id: str
+    kind: str
+    text: str
+
+
+@dataclass(frozen=True)
+class Result:
+    status: str
+    value: int | None = None
+
+
+def word_count(text: str) -> int:
+    return len(text.split())
+
+
+def line_count(text: str) -> int:
+    if not text.strip():
+        raise ValueError("cannot count a blank document")
+    return len(text.splitlines())
+
+
+WORKERS: dict[str, Callable[[str], int]] = {
+    "words": word_count,
+    "lines": line_count,
+}
+
+
+def orchestrate(jobs: list[Job]) -> dict[str, Result]:
+    if len(jobs) > 6 or len({job.id for job in jobs}) != len(jobs):
+        raise ValueError("batch too large or duplicate job ID")
+    if any(len(job.text) > 2000 for job in jobs):
+        raise ValueError("job text too long")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        pending = {
+            job.id: pool.submit(WORKERS[job.kind], job.text)
+            for job in jobs
+            if job.kind in WORKERS
+        }
+        final: dict[str, Result] = {}
+        for job in jobs:
+            future = pending.get(job.id)
+            if future is None:
+                final[job.id] = Result("unsupported-kind")
+                continue
+            try:
+                final[job.id] = Result("ok", future.result())
+            except ValueError:
+                final[job.id] = Result("invalid-input")
+    return final
+
+
+if __name__ == "__main__":
+    jobs = [
+        Job("one", "words", "red blue"),
+        Job("two", "lines", "a\nb"),
+        Job("bad", "lines", " "),
+        Job("other", "unknown", "text"),
+    ]
+    for job_id, result in orchestrate(jobs).items():
+        print(job_id, result.status, result.value)
 ```
 
-## Пошаговое руководство
-1. Разбейте домен на одноцелевые роли воркеров.
-2. Определите контракт хендоффа (задача, контекст, формат вывода).
-3. Постройте оркестратор: планирование и роутинг.
-4. Добавьте стор общего состояния для артефактов.
-5. Запускайте независимые подзадачи параллельно с лимитами.
-6. Добавьте retries, таймауты и бюджеты.
-7. Валидируйте выводы на каждом хендоффе.
-8. Трассируйте и логируйте полное выполнение.
+## Пошаговая настройка
+
+1. Определите типизированные ID, виды работ и статусы результата. Заранее назначьте владельца каждого изменяемого ресурса.
+2. Направляйте задания только зарегистрированным исполнителям, валидируйте передачу и ограничивайте объём пакета. Возвращайте результаты в предсказуемом порядке: по ID или входному порядку.
+3. Для удалённого исполнителя задайте дедлайн транспорта и определите отмену. Повторяйте только временные сбои, ограничивая число попыток; повторяемые операции с эффектами должны быть идемпотентны.
 
 ## Валидация
-1. Оркестратор завершается в рамках бюджета шагов/времени
-2. Воркеры получают корректно сформированные задачи
-3. Хендоффы переносят нужный контекст
-4. Параллельные задачи не портят общее состояние
-5. Фейлы деградируют аккуратно с частичными результатами
 
-## Устранение неполадок
-- Deadlock: уберите циклические хендоффы; добавьте таймауты.
-- Потеря контекста при хендоффе: передавайте намерение + суммари явно.
-- Сбойный воркер: валидируйте выводы и добавьте шаг ревью.
+Сохраните код как `orchestration_demo.py` и запустите на Python 3.11+. Два корректных задания вернут `ok 2`, пустой документ — `invalid-input`, неизвестный тип — `unsupported-kind`. При дублирующихся ID и слишком большом пакете обработка не начнётся.
+
+## Ограничения
+
+Проверяются порядок, маршрутизация, границы и частичные сбои, а не ускорение, удалённая координация, совместная работа моделей, гарантированная доставка или жёсткая отмена. Тайм-аут ожидания future не останавливает исполняющийся поток, а выход из executor ожидает работу. Здесь функции ограничены; для удалённых задач используйте инфраструктуру с дедлайнами. Записывайте в журнал ID и статус, не весь вход.
+
+## Источники
+
+- [Python executors and futures](https://docs.python.org/3/library/concurrent.futures.html)
+- [Anthropic: parallelization and orchestrator-workers](https://www.anthropic.com/research/building-effective-agents)

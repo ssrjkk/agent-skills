@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">sre-slos</h1>
         <p class="skill-page-desc">Define reliability with SRE practices: SLIs, SLOs, error budgets, and data-driven deploy decisions. Use for balancing features with reliability.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>151</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>78</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,270 +74,117 @@
       <div class="page-nav"><a class="page-nav-link" href="serverless-ai.html">← serverless-ai</a><a class="page-nav-link" href="terraform.html">terraform →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>SRE SLOs</h1>
-<blockquote>Implement Service Level Indicators, Objectives, and Agreements following SRE best practices.</blockquote>
+        <h1>Service Level Objectives</h1>
+<blockquote>Define the error budget and alert on its consumption across useful windows.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code># slo-config.yaml — Service level configuration
-apiVersion: sre.google.com/v1
-kind: SLO
-metadata:
-  name: api-availability
-  service: payment-api
-spec:
-  description: &quot;Payment API availability SLO&quot;
-  target: 99.9  # percentage
-  window: 28d   # rolling window
-  
-  indicator:
-    type: availability
-    definition: |
-      # SLI: Ratio of successful requests
-      good_events = count(status_code &lt; 500)
-      valid_events = count(status_code != 0)
-      sli = good_events / valid_events
-  
-  burnRateAlerts:
-    - severity: page
-      threshold: 0.01  # minutes of error budget consumed per minute
-      lookback: 1h
-    - severity: ticket
-      threshold: 0.001
-      lookback: 6h
----
-# Error budget policy
-apiVersion: sre.google.com/v1
-kind: ErrorBudget
-metadata:
-  name: api-error-budget
-spec:
-  sloRef: api-availability
-  policy:
-    # Stop deployments when error budget is depleted
-    deployFreeze:
-      enabled: true
-      remainingBudgetPercent: 20</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># SLO Monitoring with Prometheus
-from prometheus_client import Histogram, Counter
-import time
-
-REQUEST_LATENCY = Histogram(
-    &#x27;http_request_duration_seconds&#x27;,
-    &#x27;HTTP request latency&#x27;,
-    [&#x27;method&#x27;, &#x27;endpoint&#x27;],
-    buckets=[0.01, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0]
-)
-
-REQUEST_COUNT = Counter(
-    &#x27;http_requests_total&#x27;,
-    &#x27;Total HTTP requests&#x27;,
-    [&#x27;method&#x27;, &#x27;endpoint&#x27;, &#x27;status&#x27;]
-)
-
-def track_request(method: str, endpoint: str):
-    def decorator(func):
-        def wrapper(*args, **kwargs):
-            start = time.time()
-            try:
-                result = func(*args, **kwargs)
-                REQUEST_COUNT.labels(method=method, endpoint=endpoint, status=&quot;200&quot;).inc()
-                return result
-            except Exception:
-                REQUEST_COUNT.labels(method=method, endpoint=endpoint, status=&quot;500&quot;).inc()
-                raise
-            finally:
-                REQUEST_LATENCY.labels(method=method, endpoint=endpoint).observe(time.time() - start)
-        return wrapper
-    return decorator</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Key Concepts</h2>
-<p>SLIs measure service reliability (latency, availability, durability). SLOs set targets (e.g., 99.9% availability over 28 days). Error budget = (1 - SLO) × total events. Use burn rate alerts for early detection.</p>
+<p>Save the complete Python block below as <code>demo.py</code> and run it. The fixture uses only synthetic data.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Defining reliability expectations for services</li>
-<li>Making data-driven decisions about deployment velocity</li>
-<li>Balancing feature development with reliability investment</li>
+<li>Use for a user journey with a clear good-event and total-event definition.</li>
+<li>Exclude only explicitly agreed events; missing telemetry needs a separate signal.</li>
 </ul>
-<h2>Step-by-Step</h2>
-<ol>
-<li>Pick service boundaries: define the user-visible promise (e.g., &quot;API replies within 300ms p50, 99.9% available&quot;).</li>
-<li>Define SLIs as ratios: good events / valid events, per endpoint, aggregated over a rolling window.</li>
-<li>Set SLO targets with error budgets: availability = 99.9% over 28 days → budget = 43 min of downtime.</li>
-<li>Wire monitoring: export latency histograms and counters from Prometheus; compute SLIs with recording rules.</li>
-<li>Add burn-rate alerts: page on 2h lookback at 14.4x budget consumption, ticket on 6h/1d windows.</li>
-<li>Gate change velocity: pause deployments when remaining budget crosses the policy threshold (e.g., 20%).</li>
-</ol>
-<h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Multi-window burn-rate alert (two tiers)
-groups:
-  - name: slo-alerts
-    rules:
-      - alert: APIAvailabilityBurnRate
-        expr: |
-          sum(rate(http_requests_total{status=~&quot;5..&quot;}[2h]))
-          / sum(rate(http_requests_total[2h])) &gt; 0.02
-        # 2h window, ~14.4x budget consumption at 99.9% SLO
-        annotations:
-          summary: &quot;API availability error budget burning fast&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Compute SLO compliance from a Prometheus Query API response
-from prometheus_api_client import PrometheusConnect
-p = PrometheusConnect(url=&quot;http://prometheus:9090&quot;)
-sli_good = p.custom_query(&#x27;sum(rate(http_requests_total{status&lt;&quot;500&quot;}[28d]))&#x27;)
-sli_valid = p.custom_query(&#x27;sum(rate(http_requests_total[28d]))&#x27;)
-print(&quot;availability:&quot;, float(sli_good[0][&quot;value&quot;][1]) / float(sli_valid[0][&quot;value&quot;][1]))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Best Practices</h2>
 <ul>
-<li>Define SLIs that measure real user experience, not internals.</li>
-<li>Set SLOs with error budgets and burn-rate alerts.</li>
-<li>Use the four golden signals: latency, traffic, errors, saturation.</li>
-<li>Track availability and latency over rolling windows.</li>
-<li>Review SLO attainment in a monthly review.</li>
-<li>Tie releases to error-budget health.</li>
+<li>Express objectives as fractions in calculation: 99.9% is 0.999. Burn rate is observed bad fraction divided by the allowed bad fraction.</li>
+<li>Apply the same event definition in both short and long windows. A page should require both windows for one alert tier.</li>
+<li>Choose thresholds from tolerated budget consumption and window lengths, not from unrelated example percentages.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.11+ and its standard library; no downloads, credentials, or network.</p>
+<h2>Examples</h2>
+<div class="codeblock"><pre class="code"><code>from math import isclose
+
+def burn(bad: int, total: int, target: float) -&gt; float | None:
+    if not 0 &lt; target &lt; 1 or not 0 &lt;= bad &lt;= total:
+        raise ValueError(&quot;invalid target or counts&quot;)
+    return bad / total / (1 - target) if total else None
+
+def should_page(short: float | None, long: float | None, limit: float) -&gt; bool:
+    return short is not None and long is not None and short &gt; limit and long &gt; limit
+
+rate = burn(20, 1_000, 0.999)
+assert rate is not None and isclose(rate, 20)
+assert should_page(rate, burn(200, 10_000, 0.999), 14.4)
+assert not should_page(rate, burn(5, 10_000, 0.999), 14.4)
+assert not should_page(burn(0, 0, 0.999), rate, 14.4)
+assert isclose(0.02 * 30 * 24 / 1, 14.4)
+print(&quot; multiwindow error-budget burn: PASS&quot;.strip())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Pick a service window and pin eligible-event definitions and source.</li>
+<li>Set severity and window pairs with an on-call owner. For example, 2% budget consumption in one hour of a 30-day window corresponds to 14.4× burn under steady traffic.</li>
+<li>Test threshold and empty/low traffic separately. Use synthetic probes when volume is too small for stable request math.</li>
+<li>Review periods, alert firing and operational response with service owners; record known limitations.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li>The fixture uses synthetic counts; it is not a custom Kubernetes SLO API, live alert configuration, or page-volume prediction.</li>
 </ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Budget exhausted: freeze risky changes and focus on reliability.</li>
-<li>Noisy alerts: tune burn-rate windows and thresholds.</li>
-<li>SLI drift: keep the measurement definition stable and reviewed.</li>
-<li>Unreachable SLO: renegotiate with stakeholders and improve.</li>
+<li>If near-idle traffic pages constantly, inspect denominators and consider a scoped minimum-volume criterion plus independent missing-traffic alerts.</li>
 </ul>
-<h2>Validation</h2>
-<ol>
-<li>SLIs are accurately measured and reported</li>
-<li>SLO compliance dashboard shows current and historical status</li>
-<li>Error budget alerts fire correctly during degradation</li>
-<li>Deployment gates respect error budget policy</li>
-</ol>
+<h2>Resources</h2>
+<ul>
+<li><a href="https://sre.google/workbook/alerting-on-slos/" rel="noopener">Google SRE Workbook: Alerting on SLOs</a></li>
+</ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>SRE SLOs</h1>
-<blockquote>Внедряйте Service Level Indicators, Objectives и Agreements по SRE-практикам.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Цели уровня сервиса (SLO)</h1>
+<blockquote>Определяйте бюджет ошибок и алерты на скорость его расходования в нужных окнах.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code># slo-config.yaml — конфигурация уровня сервиса
-apiVersion: sre.google.com/v1
-kind: SLO
-metadata:
-  name: api-availability
-  service: payment-api
-spec:
-  description: &quot;Payment API availability SLO&quot;
-  target: 99.9  # процент
-  window: 28d   # скользящее окно
-
-  indicator:
-    type: availability
-    definition: |
-      # SLI: доля успешных запросов
-      good_events = count(status_code &lt; 500)
-      valid_events = count(status_code != 0)
-      sli = good_events / valid_events
-
-  burnRateAlerts:
-    - severity: page
-      threshold: 0.01  # минут бюджета ошибок в минуту
-      lookback: 1h
-    - severity: ticket
-      threshold: 0.001
-      lookback: 6h
----
-# Политика error budget
-apiVersion: sre.google.com/v1
-kind: ErrorBudget
-metadata:
-  name: api-error-budget
-spec:
-  sloRef: api-availability
-  policy:
-    deployFreeze:
-      enabled: true
-      remainingBudgetPercent: 20</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Мониторинг SLO с Prometheus
-from prometheus_client import Histogram, Counter
-import time
-
-REQUEST_LATENCY = Histogram(
-    &#x27;http_request_duration_seconds&#x27;,
-    &#x27;HTTP request latency&#x27;,
-    [&#x27;method&#x27;, &#x27;endpoint&#x27;],
-    buckets=[0.01, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0]
-)
-
-REQUEST_COUNT = Counter(
-    &#x27;http_requests_total&#x27;,
-    &#x27;Total HTTP requests&#x27;,
-    [&#x27;method&#x27;, &#x27;endpoint&#x27;, &#x27;status&#x27;]
-)
-
-def track_request(method: str, endpoint: str):
-    def decorator(func):
-        def wrapper(*args, **kwargs):
-            start = time.time()
-            try:
-                result = func(*args, **kwargs)
-                REQUEST_COUNT.labels(method=method, endpoint=endpoint, status=&quot;200&quot;).inc()
-                return result
-            except Exception:
-                REQUEST_COUNT.labels(method=method, endpoint=endpoint, status=&quot;500&quot;).inc()
-                raise
-            finally:
-                REQUEST_LATENCY.labels(method=method, endpoint=endpoint).observe(time.time() - start)
-        return wrapper
-    return decorator</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Ключевые концепции</h2>
-<p>SLI измеряют надёжность сервиса (задержка, доступность, долговечность). SLO задают цели (например, 99.9% доступность за 28 дней). Error budget = (1 - SLO) × всего событий. Burn-rate алармы дают раннее обнаружение.</p>
+<p>Сохраните полный блок Python ниже как <code>demo.py</code> и запустите. Пример использует только синтетические данные.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Определение ожиданий надёжности для сервисов</li>
-<li>Решения на основе данных о скорости деплоя</li>
-<li>Баланс разработки фич и инвестиций в надёжность</li>
+<li>Используйте для пользовательского сценария с явными хорошими и всеми событиями.</li>
+<li>Исключайте только согласованные события; отсутствие телеметрии проверяйте отдельно.</li>
 </ul>
-<h2>Пошаговое руководство</h2>
-<ol>
-<li>Определите границы сервиса: обещание для пользователя (например, «API отвечает за 300мс p50, доступность 99.9%»).</li>
-<li>SLI как отношения: good events / valid events, по endpoint, агрегация в скользящем окне.</li>
-<li>SLO с error budget: доступность 99.9% за 28 дней → бюджет = 43 минуты даунтайма.</li>
-<li>Подключите мониторинг: экспортируйте гистограммы задержек и счётчики в Prometheus; SLI через recording rules.</li>
-<li>Burn-rate алармы: page на 2h окне при 14.4x расходе бюджета, ticket на 6h/1d окнах.</li>
-<li>Гейты изменений: ставьте деплой на паузу, когда остаток бюджета падает ниже порога политики (например, 20%).</li>
-</ol>
+<h2>Практики</h2>
+<ul>
+<li>В формулах цель пишите дробью: 99,9% — это 0,999. Burn rate делит наблюдаемую долю ошибок на допустимую.</li>
+<li>Определение событий одинаково для короткого и длинного окон. Пейдж для одного уровня требует превышения в обоих.</li>
+<li>Выбирайте пороги по допустимому расходу бюджета и длительности окон, а не по случайным процентам из примера.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Burn-rate аларма с двумя окнами
-groups:
-  - name: slo-alerts
-    rules:
-      - alert: APIAvailabilityBurnRate
-        expr: |
-          sum(rate(http_requests_total{status=~&quot;5..&quot;}[2h]))
-          / sum(rate(http_requests_total[2h])) &gt; 0.02
-        # 2h окно, ~14.4x расход бюджета при SLO 99.9%
-        annotations:
-          summary: &quot;burning through API availability budget fast&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Расчёт SLO compliance из ответа Prometheus Query API
-from prometheus_api_client import PrometheusConnect
-p = PrometheusConnect(url=&quot;http://prometheus:9090&quot;)
-sli_good = p.custom_query(&#x27;sum(rate(http_requests_total{status&lt;&quot;500&quot;}[28d]))&#x27;)
-sli_valid = p.custom_query(&#x27;sum(rate(http_requests_total[28d]))&#x27;)
-print(&quot;availability:&quot;, float(sli_good[0][&quot;value&quot;][1]) / float(sli_valid[0][&quot;value&quot;][1]))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Лучшие практики</h2>
-<ul>
-<li>SLI на реальный пользовательский опыт, не внутренности.</li>
-<li>SLO с error budgets и burn-rate алертами.</li>
-<li>Четыре золотых сигнала: задержка, трафик, ошибки, насыщение.</li>
-<li>Доступность и задержка по скользящим окнам.</li>
-<li>Ежемесячный ревью достижения SLO.</li>
-<li>Релизы привязаны к здоровью error budget.</li>
-</ul>
-<h2>Устранение неполадок</h2>
-<ul>
-<li>Бюджет исчерпан: заморозьте рискованные изменения и фокусируйтесь на надёжности.</li>
-<li>Шумные алерты: настройте окна burn-rate и пороги.</li>
-<li>Дрейф SLI: стабильное определение метрики и ревью.</li>
-<li>Недостижимый SLO: пересогласуйте со стейкхолдерами и улучшайте.</li>
-</ul>
-<h2>Валидация</h2>
+<div class="codeblock"><pre class="code"><code>from math import isclose
+
+def burn(bad: int, total: int, target: float) -&gt; float | None:
+    if not 0 &lt; target &lt; 1 or not 0 &lt;= bad &lt;= total:
+        raise ValueError(&quot;invalid target or counts&quot;)
+    return bad / total / (1 - target) if total else None
+
+def should_page(short: float | None, long: float | None, limit: float) -&gt; bool:
+    return short is not None and long is not None and short &gt; limit and long &gt; limit
+
+rate = burn(20, 1_000, 0.999)
+assert rate is not None and isclose(rate, 20)
+assert should_page(rate, burn(200, 10_000, 0.999), 14.4)
+assert not should_page(rate, burn(5, 10_000, 0.999), 14.4)
+assert not should_page(burn(0, 0, 0.999), rate, 14.4)
+assert isclose(0.02 * 30 * 24 / 1, 14.4)
+print(&quot; multiwindow error-budget burn: PASS&quot;.strip())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>SLI точно измеряются и отчёты строятся</li>
-<li>Дашборд SLO compliance показывает текущий и исторический статус</li>
-<li>Error budget алармы срабатывают при деградации</li>
-<li>Деплой-гейты учитывают политику error budget</li>
-</ol></div>
+<li>Выберите период и зафиксируйте допустимые события, источник, владельца.</li>
+<li>Задайте уровни и пары окон. Например, 2% бюджета за час из 30 дней соответствуют burn rate 14,4 при стабильном трафике.</li>
+<li>Отдельно проверьте пороги и малый/нулевой трафик. При малом объёме используйте синтетические проверки.</li>
+<li>Сверьте интервалы, алерты и реакцию с владельцами; запишите ограничения.</li>
+</ol>
+<h2>Проверка</h2>
+<ul>
+<li>Пример работает с синтетическими счётчиками, не изображает Kubernetes SLO API, живой алерт или прогноз числа уведомлений.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Если пейджи постоянно приходят при редких запросах, изучите знаменатели и рассмотрите порог минимального трафика с отдельной проверкой отсутствия данных.</li>
+</ul>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://sre.google/workbook/alerting-on-slos/" rel="noopener">Google SRE Workbook: Alerting on SLOs</a></li>
+</ul></div>
       <div class="page-nav"><a class="page-nav-link" href="serverless-ai.html">← serverless-ai</a><a class="page-nav-link" href="terraform.html">terraform →</a></div>
     </article>
   </div>

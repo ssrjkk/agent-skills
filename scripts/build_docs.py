@@ -206,7 +206,7 @@ _MD_INLINE = re.compile(
 )
 
 
-def md_inline(text: str) -> str:
+def md_inline(text: str, example_links: dict[str, str] | None = None) -> str:
     """Render a small inline Markdown dialect. Escape all user-controlled text once.
 
     Pattern branches cannot re-interpret rendered HTML or format inside inline code.
@@ -217,6 +217,8 @@ def md_inline(text: str) -> str:
     for token in _MD_INLINE.finditer(text):
         parts.append(esc(text[cursor:token.start()]))
         code, bold, label, url = token.group("code", "bold", "label", "url")
+        if url is not None and example_links is not None:
+            url = example_links.get(url, url)
         if code is not None:
             parts.append(f"<code>{esc(code)}</code>")
         elif bold is not None:
@@ -1349,6 +1351,24 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
     return html_doc
 
 
+_SKILL_EXAMPLE_URL = re.compile(r"\./examples/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*")
+
+
+def _skill_example_links(body: str, source: Path, category: str, name: str) -> dict[str, str]:
+    """Resolve local exercise links against their own skill, not the Pages URL."""
+    base = source.parent.resolve()
+    results: dict[str, str] = {}
+    for token in _MD_INLINE.finditer(body):
+        url = token.group("url")
+        if not url or not _SKILL_EXAMPLE_URL.fullmatch(url):
+            continue
+        relative = url.removeprefix("./")
+        target = (base / relative).resolve()
+        if target.is_relative_to(base / "examples") and target.is_file():
+            results[url] = f"{REPO}/blob/main/.claude/skills/{category}/{name}/{relative}"
+    return results
+
+
 def _write_skill_page(s: dict, domain_skills: list, metrics: dict, skills_dir: Path) -> None:
     name = s["name"]
     cat = s["category"]
@@ -1376,6 +1396,7 @@ def _write_skill_page(s: dict, domain_skills: list, metrics: dict, skills_dir: P
             if len(ru_parts) >= 3:
                 ru_body = ru_parts[2].strip()
 
+    link_targets = _skill_example_links(body + "\n" + ru_body, en_path, cat, name)
     if ru_body.strip():
         lang_tabs = (
             '<div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language">'
@@ -1385,7 +1406,7 @@ def _write_skill_page(s: dict, domain_skills: list, metrics: dict, skills_dir: P
             'onclick="showSkillLang(\'ru\')">РУ</button></div>'
         )
         en_open = '<div class="skill-page-body" data-slang-body="en" lang="en">'
-        ru_body_div = f'<div class="skill-page-body" data-slang-body="ru" lang="ru" hidden>{render_skill_body(ru_body)}</div>'
+        ru_body_div = f'<div class="skill-page-body" data-slang-body="ru" lang="ru" hidden>{render_skill_body(ru_body, link_targets)}</div>'
     else:
         lang_tabs = ""
         en_open = '<div class="skill-page-body" lang="en">'
@@ -1414,7 +1435,7 @@ def _write_skill_page(s: dict, domain_skills: list, metrics: dict, skills_dir: P
         nav_html += "</div>"
 
         # render markdown-ish body: code fences, headings, lists, paragraphs
-    rendered = render_skill_body(body)
+    rendered = render_skill_body(body, link_targets)
 
     install_link = (
         '          <a class="btn-ghost" href="../index.html?skill=pytest#install" data-i18n="install_this">Export pytest</a>\n'
@@ -1493,7 +1514,7 @@ def build_skill_pages(catalog_path: Path, output_dir: Path, jobs: int | None = N
     return count
 
 
-def render_skill_body(body: str) -> str:
+def render_skill_body(body: str, example_links: dict[str, str] | None = None) -> str:
     """Render readable lessons while keeping markup and snippets inert by default."""
     out: list[str] = []
     fence: str | None = None
@@ -1538,26 +1559,26 @@ def render_skill_body(body: str) -> str:
         if heading:
             close_list()
             level = len(heading[1])
-            out.append(f"<h{level}>{md_inline(heading[2])}</h{level}>")
+            out.append(f"<h{level}>{md_inline(heading[2], example_links)}</h{level}>")
         elif stripped.startswith("- "):
             if list_mode != "ul":
                 close_list()
                 out.append("<ul>")
                 list_mode = "ul"
-            out.append(f"<li>{md_inline(stripped[2:])}</li>")
+            out.append(f"<li>{md_inline(stripped[2:], example_links)}</li>")
         elif ordered:
             if list_mode != "ol":
                 close_list()
                 ordinal = int(ordered[1])
                 out.append("<ol>" if ordinal == 1 else f'<ol start="{ordinal}">')
                 list_mode = "ol"
-            out.append(f"<li>{md_inline(ordered[2])}</li>")
+            out.append(f"<li>{md_inline(ordered[2], example_links)}</li>")
         elif stripped.startswith(">"):
             close_list()
-            out.append(f'<blockquote>{md_inline(stripped.lstrip("> "))}</blockquote>')
+            out.append(f'<blockquote>{md_inline(stripped.lstrip("> "), example_links)}</blockquote>')
         else:
             close_list()
-            out.append(f"<p>{md_inline(stripped)}</p>")
+            out.append(f"<p>{md_inline(stripped, example_links)}</p>")
     close_list()
     if fence is not None:
         emit_code()

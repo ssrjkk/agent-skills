@@ -1,119 +1,70 @@
 ---
 name: clickhouse
-description: "Design and operate ClickHouse for OLAP analytics: columnar tables, engines, aggregations, partitioning, and performance. Use for analytics workloads."
+description: "Используйте ClickHouse для OLAP над большими таблицами фактов, которые преимущественно пополняются. Не заменяйте им транзакционный журнал или хранилище частых точечных обновлений."
 category: database
 tags: [clickhouse, database, russian]
 models: [sonnet, opus]
-version: "1.0"
 language: ru
 original: clickhouse
 author: ssrjkk
+version: 1.1.0
+updated: 2026-12-13
 ---
-# ClickHouse (КликХаус)
-
-> Колоночная OLAP-аналитика на ClickHouse.
+# ClickHouse
 
 ## Быстрый старт
+
+Установите **ClickHouse Local** и запускайте из каталога скилла в чистой рабочей папке. Для каждого запуска выбирайте новый путь хранения. Сервис, пароль и открытые порты не нужны.
+
 ```bash
-docker run -p 8123:8123 -d clickhouse/clickhouse-server
-clickhouse-client
+clickhouse local --path ./clickhouse-exercise --multiquery < examples/events.sql
+```
+
+Альтернатива на встроенном движке chDB, без сервера:
+
+```bash
+python -m pip install 'chdb==4.5.1'
+python examples/run_embedded.py
 ```
 
 ## Когда использовать
-- Аналитика и отчёты больших объёмов
-- Агрегации по большим event-датасетам
-- Анализ таймсерий и логов
-- Бэкенды дашбордов и BI
 
-## Лучшие практики
+Используйте ClickHouse для OLAP над большими таблицами фактов, которые преимущественно пополняются. Не заменяйте им транзакционный журнал или хранилище частых точечных обновлений.
 
-### Схема
-- Колоночные MergeTree-движки
-- Правильный движок (MergeTree, Replacing, Summing)
-- LowCardinality для строк с низкой кардинальностью
-- Осознанные типы (DateTime, UInt, Float64)
+## Пошагово
 
-### Партиции и порядок
-- Партиции по времени для retention и сканов
-- ORDER BY под фильтры/сортировки
-- TTL для жизненного цикла данных
-- Сбалансированные по размеру партиции
+1. Начинайте с `MergeTree`. Ключ сортировки группирует близкие строки; первичный ключ ClickHouse — разреженный индекс, а не ограничение уникальности. Ставьте частые фильтры ближе к началу ключа и измеряйте отсечение гранул.
 
-### Запросы
-- Агрегация GROUP BY; materialized views
-- Фильтруйте рано; без SELECT * на широких таблицах
-- Сэмплинг для очень больших результатов
-- `argMax`, `uniq`, `quantile` функции
+2. Не добавляйте партиции без требований к жизненному циклу. Месяц подходит для удаления данных по времени, если партиции остаются достаточно крупными; не берите клиента или другой высококардинальный ключ по умолчанию.
 
-### Операции
-- Мониторьте диск, CPU и производительность запросов
-- `system.query_log` для диагностики
-- Бэкапы партов и метаданных
-- Распределение через Distributed tables
+3. Пишите пачками, чтобы не создавать множество мелких частей. Используйте UTC и целые для копеек или счётчиков, а пользу `LowCardinality` проверяйте на повторяющихся метках.
 
-## Зависимости
-```bash
-docker run -p 8123:8123 -d clickhouse/clickhouse-server
-# Python: pip install clickhouse-connect
-```
+4. Отличайте точные и приближённые результаты: `uniqExact` точна ценой памяти, `uniq` — приближённая. Для `argMax` при равных метках задайте устойчивый дополнительный ключ вместо ожидания определённого порядка слияния.
+
+5. TTL и дедупликация ReplacingMergeTree зависят от слияний и не гарантируют мгновенный результат. Не выкатывайте смену политики хранения или движка без плана отката и репетиции восстановления.
 
 ## Примеры
+
+[Исполняемая фикстура](./examples/events.sql) · [Запуск в chDB](./examples/run_embedded.py)
+
+Фикстура включает разбор плана:
+
 ```sql
--- Колоночная таблица с TTL и партициями
-CREATE TABLE events (
-  ts DateTime,
-  user_id UInt64,
-  action LowCardinality(String),
-  value Float64
-) ENGINE = MergeTree
-PARTITION BY toYYYYMM(ts)
-ORDER BY (user_id, ts)
-TTL toDateTime(ts) + INTERVAL 90 DAY;
-```
-```sql
--- Агрегационный запрос
-SELECT
-  toDate(ts) AS day,
-  uniq(user_id) AS active_users,
-  sum(value) AS total
-FROM events
-WHERE ts >= now() - INTERVAL 7 DAY
-GROUP BY day
-ORDER BY day;
-```
-```sql
--- Квантили и argMax
-SELECT
-  quantile(0.95)(value) AS p95,
-  argMax(action, ts) AS last_action
-FROM events;
-```
-```python
-import clickhouse_connect
-
-client = clickhouse_connect.get_client(host="localhost", port=8123)
-rows = client.query("SELECT count() FROM events").result_rows
-print(rows)
+EXPLAIN indexes = 1
+SELECT sum(units) FROM skill_events WHERE account_id = 1;
 ```
 
-## Пошаговое руководство
-1. Выберите MergeTree-движок и layout таблицы.
-2. Задайте партиционирование и ORDER BY под паттерны доступа.
-3. Добавьте TTL для retention.
-4. Пишите агрегации с правильными функциями.
-5. Добавьте materialized views для горячих агрегаций.
-6. Мониторьте query_log и диск.
-7. Настройте max_threads и память.
-8. Бэкапы и план масштабирования.
+## Проверка
 
-## Валидация
-1. Агрегации возвращают корректные результаты
-2. Запросы сканируют минимум партиций
-3. TTL удаляет устаревшие данные
-4. Задержка запросов в рамках бюджета в масштабе
-5. Бэкапы восстанавливаются корректно
+Фикстура проверяет два события аккаунта 1 и сумму 5. `EXPLAIN` показывает сведения об индексах и гранулах, но три строки не измеряют производительность.
 
-## Устранение неполадок
-- Медленные запросы: проверьте сканируемые партиции и ORDER BY.
-- Высокий диск: настройте TTL и размер партиций.
-- Ошибки памяти: снизьте max_memory_usage или оптимизируйте запросы.
+Встроенная проверка выполнена на chDB 4.5.1 (ядро ClickHouse 26.11.1.1). Это не тест сервера: отдельно проверяйте репликацию, авторизацию, резервные копии и распределённое выполнение.
+
+## Диагностика
+
+Если читается много данных, проверяйте `read_rows`, `read_bytes` и память в журнале запросов сервера на реальном объёме. Когда части копятся быстрее слияний, сначала проверьте размер пачек и кардинальность партиций.
+
+## Источники
+
+- [MergeTree](https://clickhouse.com/docs/reference/engines/table-engines/mergetree-family/mergetree)
+- [ClickHouse Local](https://clickhouse.com/docs/operations/utilities/clickhouse-local)

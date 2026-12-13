@@ -1,6 +1,6 @@
 ---
 name: multi-agent-orchestration
-description: "Design and run multi-agent systems: orchestrator-worker, routing, handoffs, shared state, and coordination patterns. Use for complex agent teams."
+description: "Route independent tasks to bounded workers with typed handoffs and explicit partial failures."
 category: ai
 tags: [multi-agent, orchestration, agents, coordination, workflows, teams]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
@@ -11,113 +11,106 @@ author: ssrjkk
 ---
 # Multi-Agent Orchestration
 
-> Coordinating multiple specialized agents into reliable systems.
+## When to Use
+
+Use separate workers when subtasks have clear inputs and independent results. Compare with a single workflow before adding model calls, extra state or coordination. The example counts words and lines in synthetic text; its two workers are ordinary functions.
 
 ## Quick Start
-```python
-# Orchestrator picks a worker per task; workers return results
-from dataclasses import dataclass
 
-@dataclass
-class AgentResult:
-    task: str
-    output: str
-```
+The demo needs no keys and makes no requests to external services.
 
-## When to Use
-- Tasks needing different specializations (research, code, review)
-- Parallelizable independent subtasks
-- Long workflows broken into reliable steps
-- Complex domains a single agent handles poorly
-
-## Best Practices
-
-### Orchestrator-Worker
-- Orchestrator plans, delegates, and collects results
-- Workers are single-purpose and stateless
-- Define a clear task handoff contract
-- Cap concurrent workers and total steps
-
-### Routing & Handoffs
-- Route by task type, not by guesswork
-- Use explicit handoff messages (intent + context)
-- Validate worker outputs before handoff
-- Fall back to a default worker on routing failure
-
-### Shared State
-- Use a shared store for facts and artifacts
-- Avoid duplicated context; reference by ID
-- Coordinate writes to avoid races
-- Log the full execution trace
-
-### Reliability
-- Retry failed workers with backoff
-- Set timeouts and budgets per worker
-- Detect loops and deadlocks
-- Aggregate partial results on failure
-
-## Dependencies
 ```bash
-pip install openai pydantic
-# optional: langgraph, autogen, crewai
+python orchestration_demo.py
 ```
 
 ## Examples
-```python
-# Minimal orchestrator
-def orchestrate(task: str, workers: dict) -> dict:
-    plan = plan_task(task)          # picks worker names
-    results = {}
-    for name, sub in plan.items():
-        results[name] = workers[name](sub)
-    return {"plan": plan, "results": results}
-```
-```python
-# Worker contract
-def researcher(query: str) -> str:
-    return run_llm(f"Research: {query}")
 
-def reviewer(text: str) -> str:
-    return run_llm(f"Review for correctness and style:\n{text}")
-```
+<!-- bounded-ai-smoke -->
 ```python
-# Routing by intent
-def route(task: str) -> str:
-    intent = classify(task)
-    if intent == "research":
-        return "researcher"
-    if intent == "review":
-        return "reviewer"
-    return "general"
-```
-```python
-# Parallel execution with a thread pool
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 
-def run_parallel(workers: dict, tasks: dict) -> dict:
-    with ThreadPoolExecutor(max_workers=3) as ex:
-        futures = {name: ex.submit(workers[name], task) for name, task in tasks.items()}
-        return {name: f.result() for name, f in futures.items()}
+
+@dataclass(frozen=True)
+class Job:
+    id: str
+    kind: str
+    text: str
+
+
+@dataclass(frozen=True)
+class Result:
+    status: str
+    value: int | None = None
+
+
+def word_count(text: str) -> int:
+    return len(text.split())
+
+
+def line_count(text: str) -> int:
+    if not text.strip():
+        raise ValueError("cannot count a blank document")
+    return len(text.splitlines())
+
+
+WORKERS: dict[str, Callable[[str], int]] = {
+    "words": word_count,
+    "lines": line_count,
+}
+
+
+def orchestrate(jobs: list[Job]) -> dict[str, Result]:
+    if len(jobs) > 6 or len({job.id for job in jobs}) != len(jobs):
+        raise ValueError("batch too large or duplicate job ID")
+    if any(len(job.text) > 2000 for job in jobs):
+        raise ValueError("job text too long")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        pending = {
+            job.id: pool.submit(WORKERS[job.kind], job.text)
+            for job in jobs
+            if job.kind in WORKERS
+        }
+        final: dict[str, Result] = {}
+        for job in jobs:
+            future = pending.get(job.id)
+            if future is None:
+                final[job.id] = Result("unsupported-kind")
+                continue
+            try:
+                final[job.id] = Result("ok", future.result())
+            except ValueError:
+                final[job.id] = Result("invalid-input")
+    return final
+
+
+if __name__ == "__main__":
+    jobs = [
+        Job("one", "words", "red blue"),
+        Job("two", "lines", "a\nb"),
+        Job("bad", "lines", " "),
+        Job("other", "unknown", "text"),
+    ]
+    for job_id, result in orchestrate(jobs).items():
+        print(job_id, result.status, result.value)
 ```
 
 ## Step-by-Step
-1. Split the domain into single-purpose worker roles.
-2. Define the handoff contract (task, context, output format).
-3. Build an orchestrator that plans and routes.
-4. Add a shared state store for artifacts.
-5. Run independent subtasks in parallel with limits.
-6. Add retries, timeouts, and budgets.
-7. Validate outputs at each handoff.
-8. Trace and log the full execution.
+
+1. Define typed task IDs, work kinds and output statuses. State who owns each mutable resource before adding concurrent work.
+2. Route only to explicitly registered workers. Validate each handoff and keep work limits per batch. Return results deterministically by job ID or input order.
+3. For a real remote worker, set transport deadlines and make cancellation explicit. Retry only failures you classify as transient, with a bounded policy and idempotency for retriable effects.
 
 ## Validation
-1. Or orchestrator completes within step/time budgets
-2. Workers receive well-formed tasks
-3. Handoffs carry necessary context
-4. Parallel tasks don't corrupt shared state
-5. Failures degrade gracefully with partial results
 
-## Troubleshooting
-- Deadlock: remove circular handoffs; add timeouts.
-- Context loss on handoff: carry intent + summary explicitly.
-- Rogue worker: validate outputs and add a review step.
+Save as `orchestration_demo.py` and run it on Python 3.11+. The two valid jobs report `ok 2`; the blank document reports `invalid-input`; the unknown kind reports `unsupported-kind`. Duplicate IDs and oversized batches raise before any work.
+
+## Limits and Troubleshooting
+
+The test demonstrates deterministic routing, bounds and partial failures, not speedup, remote coordination, model collaboration, robust task delivery or hard cancellation. A future timeout does not terminate a running thread, and exiting this executor waits for work. Keep its tasks bounded or use infrastructure that can safely enforce execution deadlines. Log IDs and outcomes rather than copying full worker inputs.
+
+## References
+
+- [Python executors and futures](https://docs.python.org/3/library/concurrent.futures.html)
+- [Anthropic: parallelization and orchestrator-workers](https://www.anthropic.com/research/building-effective-agents)

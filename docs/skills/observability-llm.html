@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">observability-llm</h1>
         <p class="skill-page-desc">LLM observability with Langfuse/LangSmith</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>130</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>94</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,226 +75,148 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>LLM Observability</h1>
-<blockquote>Monitor, trace, and debug LLM applications with Langfuse and LangSmith.</blockquote>
+<blockquote>Capture useful operational signals without exporting prompts or inventing usage.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code># Langfuse — LLM observability platform
-from langfuse import Langfuse
-from langfuse.decorators import observe, langfuse_context
-
-langfuse = Langfuse(
-    secret_key=&quot;sk-lf-...&quot;,
-    public_key=&quot;pk-lf-...&quot;
-)
-
-@observe(name=&quot;rag-query&quot;, as_type=&quot;generation&quot;)
-def rag_query(question: str, context: str) -&gt; str:
-    # Automatically traces token usage, latency, and metadata
-    langfuse_context.update_current_generation(
-        input=question,
-        output=&quot;generated answer&quot;,
-        usage={&quot;promptTokens&quot;: 150, &quot;completionTokens&quot;: 80, &quot;totalTokens&quot;: 230},
-        metadata={&quot;retrieved_docs&quot;: 3, &quot;model&quot;: &quot;claude-sonnet-5-5&quot;}
-    )
-    return &quot;Generated answer&quot;
-
-# Manual tracing
-trace = langfuse.trace(name=&quot;document-pipeline&quot;)
-span = trace.span(name=&quot;embedding-generation&quot;)
-span.end()
-trace.update(
-    input={&quot;query&quot;: &quot;user question&quot;},
-    output={&quot;answer&quot;: &quot;AI response&quot;}
-)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># LangSmith — LangChain observability
-from langsmith import Client
-from langchain.callbacks.tracers import LangSmithTracer
-
-# Environment setup
-import os
-os.environ[&quot;LANGCHAIN_TRACING_V2&quot;] = &quot;true&quot;
-os.environ[&quot;LANGCHAIN_API_KEY&quot;] = &quot;ls-...&quot;
-os.environ[&quot;LANGCHAIN_PROJECT&quot;] = &quot;my-llm-app&quot;
-
-# Automatic tracing with callback
-tracer = LangSmithTracer()
-llm.invoke(&quot;Hello&quot;, config={&quot;callbacks&quot;: [tracer]})</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Key Concepts</h2>
-<p>Trace every LLM call with latency, tokens, cost, and metadata. Track prompt versions, model parameters, and retrieval context. Debug with full trace visualization. Set up monitoring for cost alerts and quality metrics.</p>
+<p>Save the complete Python block below as <code>demo.py</code> and run it. The fixture uses only synthetic data.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Production LLM applications needing debugging</li>
-<li>Tracking token usage and costs across teams</li>
-<li>A/B testing prompt variations</li>
-<li>Monitoring response quality and latency regressions</li>
+<li>Use for inference and retrieval paths with measurable latency, failures or token usage.</li>
+<li>Treat qualitative output evaluation as a separate concern from operational telemetry.</li>
 </ul>
-<h2>Step-by-Step</h2>
-<ol>
-<li>Install: <code>pip install langfuse</code> and set env keys <code>LANGFUSE_PUBLIC_KEY</code>/<code>LANGFUSE_SECRET_KEY</code>.</li>
-<li>Add decorators: wrap your generation/RAG functions with <code>@observe</code> so the SDK traces latency, tokens, and metadata.</li>
-<li>Add context: capture input/output, usage dict, and retrieval metadata (doc ids, model name, versions).</li>
-<li>Build dashboards: use Langfuse/LangSmith views to group by session, project, or prompt version.</li>
-<li>Set monitoring: alerts for cost spikes, latency regressions, and error rates per prompt/model.</li>
-<li>Iterate on prompts: use trace comparison and prompt playground to A/B versions and pin winners.</li>
-</ol>
-<h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Trace a full RAG pipeline as nested spans
-from langfuse.decorators import observe, langfuse_context
-
-@observe(name=&quot;retrieve&quot;)
-def retrieve(query: str) -&gt; list[str]:
-    return [&quot;doc-1&quot;, &quot;doc-2&quot;]  # from your vector store
-
-@observe(name=&quot;generate&quot;)
-def generate(query: str, docs: list[str]) -&gt; str:
-    langfuse_context.update_current_generation(
-        input=query,
-        output=&quot;answer text&quot;,
-        usage={&quot;promptTokens&quot;: 120, &quot;completionTokens&quot;: 40, &quot;totalTokens&quot;: 160},
-        metadata={&quot;docs&quot;: docs, &quot;model&quot;: &quot;claude-sonnet-5-5&quot;},
-    )
-    return &quot;answer text&quot;
-
-@observe(name=&quot;rag&quot;)
-def rag(question: str) -&gt; str:
-    docs = retrieve(question)
-    return generate(question, docs)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Export traces for offline analysis
-python -m langfuse export-json --project your-project --output ./traces.json
-# or use the CLI dashboard
-langfuse-compose up    # self-hosted Langfuse stack</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Best Practices</h2>
 <ul>
-<li>Trace every LLM call with prompt, model, tokens, and latency.</li>
-<li>Track cost per call and per user to catch abuse.</li>
-<li>Add input/output logging for debugging and evals.</li>
-<li>Alert on error rates, token overruns, and latency.</li>
-<li>Use OpenTelemetry or a vendor like Langfuse/LangSmith.</li>
-<li>Correlate LLM traces with app metrics and logs.</li>
+<li>Use an explicit allowlist of attributes; do not record prompts, completions, credentials or per-user labels by default.</li>
+<li>Record measured usage from the provider when available; omit unknown values rather than reporting zero.</li>
+<li>Pin semantic convention revisions and SDKs; field names in this teaching fixture are local, not an OpenTelemetry protocol.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.11+ and its standard library; no downloads, credentials, or network.</p>
+<h2>Examples</h2>
+<div class="codeblock"><pre class="code"><code>from math import isfinite
+
+def observation(result: dict[str, object], seconds: float) -&gt; dict[str, str | int | float]:
+    if not isfinite(seconds) or seconds &lt; 0:
+        raise ValueError(&quot;invalid elapsed time&quot;)
+    status = result.get(&quot;status&quot;)
+    if status not in (&quot;ok&quot;, &quot;error&quot;, &quot;timeout&quot;):
+        raise ValueError(&quot;invalid status&quot;)
+    exported: dict[str, str | int | float] = {
+        &quot;status&quot;: str(status), &quot;elapsed_seconds&quot;: seconds,
+    }
+    for key in (&quot;input_tokens&quot;, &quot;output_tokens&quot;):
+        value = result.get(key)
+        if value is None:
+            continue
+        if type(value) is not int or value &lt; 0:
+            raise ValueError(&quot;invalid usage&quot;)
+        exported[key] = value
+    return exported
+
+assert observation({&quot;status&quot;: &quot;ok&quot;, &quot;prompt&quot;: &quot;not exported&quot;, &quot;input_tokens&quot;: 0}, 0.2) == {
+    &quot;status&quot;: &quot;ok&quot;, &quot;elapsed_seconds&quot;: 0.2, &quot;input_tokens&quot;: 0,
+}
+assert &quot;input_tokens&quot; not in observation({&quot;status&quot;: &quot;error&quot;}, 0.1)
+try:
+    observation({&quot;status&quot;: &quot;ok&quot;, &quot;output_tokens&quot;: True}, 0.1)
+except ValueError:
+    pass
+else:
+    raise AssertionError(&quot;boolean was accepted as token usage&quot;)
+print(&quot;minimal telemetry contract: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Define signal units and coverage: seconds, counts, fraction of requests with reported usage.</li>
+<li>Emit only bounded operation/model/status families. Keep correlation IDs in access-controlled tracing where needed.</li>
+<li>Check with synthetic records before any real export; configure retention and redaction at collection and export.</li>
+<li>Compare telemetry-enabled and disabled load runs to measure overhead before rollout.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li>The local test verifies omission of synthetic content, honest missing usage, retained zero and invalid measurement rejection.</li>
+<li>It does not test a collector or infer cost from tokens.</li>
 </ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Missing traces: ensure the SDK auto-instruments the provider.</li>
-<li>High cost: review prompts, caching, and model tier.</li>
-<li>Latency spikes: check model load and retries.</li>
-<li>Privacy: redact PII in logged prompts and responses.</li>
+<li>If token counts collapse to zero during an incident, check provider error metadata and the fraction of calls with usage before attributing it to traffic changes.</li>
 </ul>
-<h2>Validation</h2>
-<ol>
-<li>Traces appear in Langfuse/LangSmith dashboard</li>
-<li>Token usage and costs are accurately tracked</li>
-<li>Latency breakdown shows where time is spent</li>
-<li>Search and filter by metadata/tags works correctly</li>
-</ol>
+<h2>Resources</h2>
+<ul>
+<li><a href="https://github.com/open-telemetry/semantic-conventions-genai" rel="noopener">OpenTelemetry: Gen AI semantic conventions repository</a></li>
+<li><a href="https://opentelemetry.io/docs/security/handling-sensitive-data/" rel="noopener">OpenTelemetry: Handling sensitive data</a></li>
+</ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>LLM Observability (Наблюдаемость LLM)</h1>
-<blockquote>Мониторьте, трейсите и отлаживайте LLM-приложения с Langfuse и LangSmith.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Наблюдаемость LLM</h1>
+<blockquote>Собирайте полезные сигналы без экспорта промптов и выдуманных метрик.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code># Langfuse — платформа наблюдаемости LLM
-from langfuse import Langfuse
-from langfuse.decorators import observe, langfuse_context
-
-langfuse = Langfuse(
-    secret_key=&quot;sk-lf-...&quot;,
-    public_key=&quot;pk-lf-...&quot;
-)
-
-@observe(name=&quot;rag-query&quot;, as_type=&quot;generation&quot;)
-def rag_query(question: str, context: str) -&gt; str:
-    # Автоматически трейсит токены, задержку и метаданные
-    langfuse_context.update_current_generation(
-        input=question,
-        output=&quot;generated answer&quot;,
-        usage={&quot;promptTokens&quot;: 150, &quot;completionTokens&quot;: 80, &quot;totalTokens&quot;: 230},
-        metadata={&quot;retrieved_docs&quot;: 3, &quot;model&quot;: &quot;claude-sonnet-5-5&quot;}
-    )
-    return &quot;Generated answer&quot;
-
-# Ручной трейсинг
-trace = langfuse.trace(name=&quot;document-pipeline&quot;)
-span = trace.span(name=&quot;embedding-generation&quot;)
-span.end()
-trace.update(
-    input={&quot;query&quot;: &quot;user question&quot;},
-    output={&quot;answer&quot;: &quot;AI response&quot;}
-)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># LangSmith — наблюдаемость LangChain
-from langsmith import Client
-from langchain.callbacks.tracers import LangSmithTracer
-
-import os
-os.environ[&quot;LANGCHAIN_TRACING_V2&quot;] = &quot;true&quot;
-os.environ[&quot;LANGCHAIN_API_KEY&quot;] = &quot;ls-...&quot;
-os.environ[&quot;LANGCHAIN_PROJECT&quot;] = &quot;my-llm-app&quot;
-
-tracer = LangSmithTracer()
-llm.invoke(&quot;Hello&quot;, config={&quot;callbacks&quot;: [tracer]})</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Ключевые концепции</h2>
-<p>Трейсите каждый LLM-вызов: задержка, токены, стоимость, метаданные. Отслеживайте версии промптов, параметры моделей и retrieval-контекст. Отлаживайте по полному трейс-визуализатору. Настройте мониторинг стоимости и качества.</p>
+<p>Сохраните полный блок Python ниже как <code>demo.py</code> и запустите. Пример использует только синтетические данные.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Продакшн-LLM-приложения, которым нужна отладка</li>
-<li>Контроль токенов и затрат по командам</li>
-<li>A/B-тестирование вариаций промптов</li>
-<li>Мониторинг регрессий качества и задержки</li>
+<li>Используйте для путей инференса и поиска, где измеримы задержка, ошибки и расход токенов.</li>
+<li>Качественную оценку ответа ведите отдельно от эксплуатационной телеметрии.</li>
 </ul>
-<h2>Пошаговое руководство</h2>
-<ol>
-<li>Установите: <code>pip install langfuse</code> и задайте env-ключи <code>LANGFUSE_PUBLIC_KEY</code>/<code>LANGFUSE_SECRET_KEY</code>.</li>
-<li>Декораторы: оберните функции генерации/RAG в <code>@observe</code> — SDK сам трейсит задержку, токены и метаданные.</li>
-<li>Контекст: передавайте input/output, usage dict и retrieval-метаданные (id документов, модель, версии).</li>
-<li>Дашборды: используйте представления Langfuse/LangSmith для группировки по сессии, проекту или версии промпта.</li>
-<li>Мониторинг: алерты на всплеск затрат, регрессии задержки и доли ошибок по промпту/модели.</li>
-<li>Итерации по промптам: сравнение трейсов и prompt-playground для A/B и закрепления победителя.</li>
-</ol>
+<h2>Практики</h2>
+<ul>
+<li>Используйте список разрешённых атрибутов; не записывайте промпты, ответы, ключи и метки пользователей по умолчанию.</li>
+<li>Пишите измеренные провайдером токены; пропускайте неизвестные значения вместо нуля.</li>
+<li>Закрепляйте ревизию конвенций и SDK; поля учебного примера локальные и не являются протоколом OpenTelemetry.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Полный RAG-пайплайн как вложенные спаны
-from langfuse.decorators import observe, langfuse_context
+<div class="codeblock"><pre class="code"><code>from math import isfinite
 
-@observe(name=&quot;retrieve&quot;)
-def retrieve(query: str) -&gt; list[str]:
-    return [&quot;doc-1&quot;, &quot;doc-2&quot;]  # из вашего vector store
+def observation(result: dict[str, object], seconds: float) -&gt; dict[str, str | int | float]:
+    if not isfinite(seconds) or seconds &lt; 0:
+        raise ValueError(&quot;invalid elapsed time&quot;)
+    status = result.get(&quot;status&quot;)
+    if status not in (&quot;ok&quot;, &quot;error&quot;, &quot;timeout&quot;):
+        raise ValueError(&quot;invalid status&quot;)
+    exported: dict[str, str | int | float] = {
+        &quot;status&quot;: str(status), &quot;elapsed_seconds&quot;: seconds,
+    }
+    for key in (&quot;input_tokens&quot;, &quot;output_tokens&quot;):
+        value = result.get(key)
+        if value is None:
+            continue
+        if type(value) is not int or value &lt; 0:
+            raise ValueError(&quot;invalid usage&quot;)
+        exported[key] = value
+    return exported
 
-@observe(name=&quot;generate&quot;)
-def generate(query: str, docs: list[str]) -&gt; str:
-    langfuse_context.update_current_generation(
-        input=query,
-        output=&quot;answer text&quot;,
-        usage={&quot;promptTokens&quot;: 120, &quot;completionTokens&quot;: 40, &quot;totalTokens&quot;: 160},
-        metadata={&quot;docs&quot;: docs, &quot;model&quot;: &quot;claude-sonnet-5-5&quot;},
-    )
-    return &quot;answer text&quot;
-
-@observe(name=&quot;rag&quot;)
-def rag(question: str) -&gt; str:
-    docs = retrieve(question)
-    return generate(question, docs)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Экспорт трейсов для офлайн-анализа
-python -m langfuse export-json --project your-project --output ./traces.json
-# или self-hosted стек
-langfuse-compose up</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Лучшие практики</h2>
-<ul>
-<li>Трейсьте каждый LLM-вызов: промпт, модель, токены, задержку.</li>
-<li>Трекайте стоимость на вызов и пользователя против злоупотреблений.</li>
-<li>Логируйте вход/выход для отладки и evals.</li>
-<li>Алерты на error rates, перерасход токенов и задержку.</li>
-<li>OpenTelemetry или вендор вроде Langfuse/LangSmith.</li>
-<li>Коррелируйте LLM-трейсы с метриками и логами приложения.</li>
-</ul>
-<h2>Устранение неполадок</h2>
-<ul>
-<li>Нет трейсов: проверьте, что SDK авто-инструментирует провайдера.</li>
-<li>Высокая стоимость: просмотрите промпты, кэш и тир модели.</li>
-<li>Спайки задержки: проверьте загрузку модели и retries.</li>
-<li>Приватность: редактируйте PII в логируемых промптах и ответах.</li>
-</ul>
-<h2>Валидация</h2>
+assert observation({&quot;status&quot;: &quot;ok&quot;, &quot;prompt&quot;: &quot;not exported&quot;, &quot;input_tokens&quot;: 0}, 0.2) == {
+    &quot;status&quot;: &quot;ok&quot;, &quot;elapsed_seconds&quot;: 0.2, &quot;input_tokens&quot;: 0,
+}
+assert &quot;input_tokens&quot; not in observation({&quot;status&quot;: &quot;error&quot;}, 0.1)
+try:
+    observation({&quot;status&quot;: &quot;ok&quot;, &quot;output_tokens&quot;: True}, 0.1)
+except ValueError:
+    pass
+else:
+    raise AssertionError(&quot;boolean was accepted as token usage&quot;)
+print(&quot;minimal telemetry contract: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Трейсы появляются в дашборде Langfuse/LangSmith</li>
-<li>Токены и стоимость трекаются точно</li>
-<li>Разбивка задержки показывает, где тратится время</li>
-<li>Поиск и фильтрация по метаданным/тегам работают</li>
-</ol></div>
+<li>Задайте единицы и покрытие сигналов: секунды, счётчики, долю запросов с данными о токенах.</li>
+<li>Публикуйте только ограниченные категории операций, моделей и статусов; корреляционные ID держите в защищённых трассах, где нужны.</li>
+<li>До реального экспорта проверьте синтетические записи и настройте хранение и редактирование в сборщике и экспортёре.</li>
+<li>До выпуска сравните нагрузочные прогоны с телеметрией и без неё.</li>
+</ol>
+<h2>Проверка</h2>
+<ul>
+<li>Локальный тест проверяет исключение учебного содержимого, отсутствие неизвестных данных, сохранение нуля и ошибку на неверных значениях.</li>
+<li>Он не тестирует коллектор и не оценивает стоимость по токенам.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Если токены внезапно упали до нуля, проверьте ошибки провайдера и покрытие usage, прежде чем объяснять это трафиком.</li>
+</ul>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://github.com/open-telemetry/semantic-conventions-genai" rel="noopener">OpenTelemetry: Gen AI semantic conventions repository</a></li>
+<li><a href="https://opentelemetry.io/docs/security/handling-sensitive-data/" rel="noopener">OpenTelemetry: Handling sensitive data</a></li>
+</ul></div>
       <div class="page-nav"><a class="page-nav-link" href="nginx.html">← nginx</a><a class="page-nav-link" href="observability-sre-highload.html">observability-sre-highload →</a></div>
     </article>
   </div>

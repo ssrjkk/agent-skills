@@ -4,9 +4,9 @@ description: "Integrate and evaluate caller-side agent optimization without rewr
 category: ai
 tags: [agents, context, caching, evaluation, reasoning, tools]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-13
 author: ssrjkk
 ---
 # In the Margins
@@ -59,6 +59,31 @@ Inspect state or ask for the decision instead.
 
 ## Examples
 
+### Recoverable calibration
+
+In an offline rehearsal, opt in with a known-successful log stream and an explicit allowlist of duplicate lines. Calibration can demonstrate the transformation but cannot justify turning it on in production.
+```python
+from claude_skills.margins import Block, Capabilities, plan
+
+line = "background heartbeat received"
+prefix = Block("Stable instruction")
+log = Block((line + "\n") * 30 + "test: 10 passed\n", "log", True, 0)
+result = plan(
+    [prefix, log],
+    Capabilities(model="explicit-model-id", client="my-client"),
+    pinned_prefix=1,
+    workload="example-fixture",
+    calibrate=True,
+    safe_duplicate_lines=frozenset({line}),
+)
+assert result.blocks[0] is prefix
+assert "test: 10 passed" in result.blocks[1].text
+assert result.blocks[1].text != log.text
+assert result.originals[1] is log
+```
+
+
+
 ```python
 from claude_skills.margins import ToolCall, ToolHistory
 
@@ -101,3 +126,10 @@ A dry run verifies plumbing; it cannot establish savings on a live model.
 Do not send raw logs with the numeric measurements.
 Compare against both the unchanged host and a concise-instruction baseline.
 Open the library documentation for the pinned upstream comparator protocol.
+
+## References
+
+- [Repository Margins SDK and evaluation guide](https://github.com/ssrjkk/agent-skills/blob/main/docs/MARGINS-BENCHMARK.md)
+- [OpenAI prompt caching and usage](https://developers.openai.com/api/docs/guides/prompt-caching)
+
+Treat result reuse as advice, not execution. Reauthorize reference access and invalidate stale references if the permission scope or data changes. Observing an unchanged Python string does not prove cache reuse: inspect provider-reported usage with the actual request, tools, and endpoint.

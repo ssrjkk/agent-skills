@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>prisma-orm — Agent Skills Library</title>
-  <meta name="description" content="Models databases and writes type-safe queries with Prisma ORM. Use for modern Node.js/TypeScript database access.">
+  <meta name="description" content="Use Prisma ORM when the generated client, typed queries and migration history fit a TypeScript app. Keep parameterized SQL available for operations the ORM cannot express efficiently.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/prisma-orm.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="prisma-orm — Agent Skills Library">
-  <meta property="og:description" content="Models databases and writes type-safe queries with Prisma ORM. Use for modern Node.js/TypeScript database access.">
+  <meta property="og:description" content="Use Prisma ORM when the generated client, typed queries and migration history fit a TypeScript app. Keep parameterized SQL available for operations the ORM cannot express efficiently.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/prisma-orm.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="prisma-orm — Agent Skills Library">
-  <meta name="twitter:description" content="Models databases and writes type-safe queries with Prisma ORM. Use for modern Node.js/TypeScript database access.">
+  <meta name="twitter:description" content="Use Prisma ORM when the generated client, typed queries and migration history fit a TypeScript app. Keep parameterized SQL available for operations the ORM cannot express efficiently.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">prisma</span><span class="tag">orm</span><span class="tag">database</span><span class="tag">typescript</span><span class="tag">postgresql</span>
         </div>
         <h1 class="skill-page-title">prisma-orm</h1>
-        <p class="skill-page-desc">Models databases and writes type-safe queries with Prisma ORM. Use for modern Node.js/TypeScript database access.</p>
+        <p class="skill-page-desc">Use Prisma ORM when the generated client, typed queries and migration history fit a TypeScript app. Keep parameterized SQL available for operations the ORM cannot express efficiently.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>113</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>65</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,202 +75,88 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Prisma ORM</h1>
-<blockquote>Type-safe database access with auto-generated queries.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>// schema.prisma
-model User {
-  id    Int     @id @default(autoincrement())
-  email String  @unique
-  name  String?
-  posts Post[]
-}
-
-model Post {
-  id        Int      @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User     @relation(fields: [authorId], references: [id])
-  authorId  Int
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>import { PrismaClient } from &#x27;@prisma/client&#x27;;
-const prisma = new PrismaClient();
-
-// Type-safe query
-const user = await prisma.user.create({
-  data: {
-    email: &#x27;alice@example.com&#x27;,
-    posts: { create: { title: &#x27;Hello Prisma&#x27; } }
-  },
-  include: { posts: true }
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>This SQLite exercise pins Prisma <strong>7.10.1</strong> with Node.js <strong>24 LTS</strong>; it does not assume the next major has the same API. Run in a fresh directory or the provided examples directory. It writes only the local <code>skill.db</code> and generated files.</p>
+<div class="codeblock"><pre class="code"><code>cd examples
+npm install
+npm run check</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
-<ul>
-<li>Type-safe database access</li>
-<li>Rapid schema evolution with migrations</li>
-<li>Not for complex raw SQL queries</li>
-</ul>
-<h2>Best Practices</h2>
-<ul>
-<li>Define the schema as the single source of truth; generate the client.</li>
-<li>Use migrations for every schema change, committed with the code.</li>
-<li>Select only needed fields (<code>select</code>) to avoid over-fetching.</li>
-<li>Use <code>include</code>/<code>relationLoadStrategy</code> deliberately to prevent N+1.</li>
-<li>Batch writes with <code>createMany</code>/<code>updateMany</code>.</li>
-<li>Use transactions for multi-step consistency.</li>
-</ul>
-<h2>Step-by-Step Instructions</h2>
+<p>Use Prisma ORM when the generated client, typed queries and migration history fit a TypeScript app. Keep parameterized SQL available for operations the ORM cannot express efficiently.</p>
+<h2>Step-by-Step</h2>
 <ol>
-<li>Install: <code>npm install prisma @prisma/client</code></li>
-<li>Init: <code>npx prisma init</code></li>
-<li>Define models in <code>schema.prisma</code></li>
-<li>Migrate: <code>npx prisma migrate dev</code></li>
-<li>Generate client and query with types</li>
+<li>Keep the CLI, generated client dependency and adapter on matching versions. Prisma 7 uses a configured connection URL, an explicit generated client path and a driver adapter for this setup.</li>
 </ol>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>npm install prisma @prisma/client
-npx prisma init</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<ol start="2">
+<li>Commit reviewed SQL migrations alongside schema changes. Use <code>migrate dev</code> on disposable development databases and <code>migrate deploy</code> for reviewed migrations in delivery; generate the client explicitly and separately.</li>
+</ol>
+<ol start="3">
+<li>Use <code>select</code> to restrict response shape, bound pages with a stable sort, and profile generated queries before changing the relation strategy. Index foreign keys used by hot predicates; the engine does not always create them for you.</li>
+</ol>
+<ol start="4">
+<li>Use nested writes for dependent relation writes. Keep interactive transactions short; make retries bounded and idempotent where conflicts are expected.</li>
+</ol>
+<ol start="5">
+<li>Avoid untrusted string concatenation in raw SQL, and configure a least-privilege runtime identity separately from migration credentials outside SQLite.</li>
+</ol>
 <h2>Examples</h2>
-<p>Input: <code>prisma.user.findMany({ where: { email: { contains: &quot;@&quot; } } })</code> → Output: All users with @ in email</p>
-<div class="codeblock"><pre class="code"><code>// Paginated, type-safe query with relations
-const page = await prisma.user.findMany({
-  where: { role: &quot;member&quot; },
-  select: { id: true, email: true, posts: { select: { title: true } } },
-  orderBy: { id: &quot;desc&quot; },
-  take: 20,
-  skip: 40,
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Transaction for consistency
-await prisma.$transaction([
-  prisma.order.create({ data: { userId, amount } }),
-  prisma.user.update({ where: { id: userId }, data: { balance: { decrement: amount } } }),
-]);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Resources</h2>
-<ul>
-<li><a href="https://www.prisma.io/docs" rel="noopener">Prisma Docs</a></li>
-<li>[Examples](./examples/)</li>
-</ul>
-<h2>Troubleshooting</h2>
-<ul>
-<li><strong>`PrismaClientInitializationError`</strong> — the schema is out of sync.</li>
-</ul>
-<p>Re-run <code>npx prisma generate</code> and check the <code>DATABASE_URL</code> is reachable.</p>
-<ul>
-<li><strong>Introspection overwrites custom types</strong> — treat <code>prisma db pull</code> as</li>
-</ul>
-<p>an initial scaffold; re-apply manual types and relations afterwards.</p>
-<ul>
-<li><strong>Relation queries are slow</strong> — missing index. Add <code>@@index</code> on foreign</li>
-</ul>
-<p>keys and use the Prisma Data Platform for query analysis.</p>
-<ul>
-<li><strong>Migrations drift on team branches</strong> — run <code>prisma migrate dev</code> early</li>
-</ul>
-<p>and often; rebase migrations instead of resetting the database.</p>
+<p><a href="https://github.com/ssrjkk/agent-skills/blob/main/.claude/skills/database/prisma-orm/examples/exercise.ts" rel="noopener">Runnable fixture</a></p>
+<div class="codeblock"><pre class="code"><code># From the example directory; npm run check includes both steps.
+npm exec prisma migrate deploy
+npm exec prisma generate</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Validation</h2>
-<ol>
-<li>Schema validates: <code>npx prisma validate</code></li>
-<li>Migration applies successfully</li>
-<li>Generated client is type-safe</li>
-</ol>
+<p>The exercise validates the schema, deploys its initial migration, generates a client, type-checks and asserts nested write output and rollback. A repeat run must succeed without reapplying the migration.</p>
+<p>Verified twice on Node.js 24.24.0 and Prisma 7.10.1: initial migration followed by no pending migrations, with the same rollback assertion both times.</p>
+<h2>Troubleshooting</h2>
+<p>SQLite success is not PostgreSQL/MySQL compatibility proof. Exercise your target provider, connection pooling, concurrent writes and migration locks before release.</p>
+<h2>Sources</h2>
+<ul>
+<li><a href="https://www.prisma.io/docs/orm/quickstart/sqlite" rel="noopener">SQLite quickstart</a></li>
+<li><a href="https://www.prisma.io/docs/orm/more/upgrade-guides/upgrading-versions/upgrading-to-prisma-7" rel="noopener">Prisma 7 upgrade guide</a></li>
+<li><a href="https://www.prisma.io/docs/orm/release-status" rel="noopener">Release status</a></li>
+<li><a href="https://www.prisma.io/docs/orm/reference/prisma-cli-reference#migrate-deploy" rel="noopener">Migrate deploy</a></li>
+</ul>
       </div>
       <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Prisma ORM</h1>
-<blockquote>Type-safe доступ к БД с автоматически генерируемыми запросами.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>// schema.prisma
-model User {
-  id    Int     @id @default(autoincrement())
-  email String  @unique
-  name  String?
-  posts Post[]
-}
-
-model Post {
-  id        Int      @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User     @relation(fields: [authorId], references: [id])
-  authorId  Int
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>import { PrismaClient } from &#x27;@prisma/client&#x27;;
-const prisma = new PrismaClient();
-
-// Type-safe запрос
-const user = await prisma.user.create({
-  data: {
-    email: &#x27;alice@example.com&#x27;,
-    posts: { create: { title: &#x27;Hello Prisma&#x27; } }
-  },
-  include: { posts: true }
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Упражнение SQLite фиксирует Prisma <strong>7.10.1</strong> и Node.js <strong>24 LTS</strong>; API следующего мажора может отличаться. Запускайте в новой папке или в готовом каталоге examples. Оно записывает только локальный <code>skill.db</code> и сгенерированные файлы.</p>
+<div class="codeblock"><pre class="code"><code>cd examples
+npm install
+npm run check</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
-<ul>
-<li>Type-safe доступ к БД</li>
-<li>Быстрая эволюция схемы с миграциями</li>
-<li>Не для сложных сырых SQL-запросов</li>
-</ul>
-<h2>Лучшие практики</h2>
-<ul>
-<li>Схема — единый источник правды; генерируйте клиент.</li>
-<li>Миграции на каждое изменение схемы, коммитьте с кодом.</li>
-<li>Берите только нужные поля (<code>select</code>) против over-fetching.</li>
-<li><code>include</code>/<code>relationLoadStrategy</code> осознанно против N+1.</li>
-<li>Батч-записи через <code>createMany</code>/<code>updateMany</code>.</li>
-<li>Транзакции для многошаговой консистентности.</li>
-</ul>
-<h2>Пошаговые инструкции</h2>
+<p>Выбирайте Prisma ORM, когда приложению на TypeScript подходят генерируемый клиент, типизированные запросы и история миграций. Оставьте параметризованный SQL для операций, которые ORM выражает неэффективно.</p>
+<h2>Пошагово</h2>
 <ol>
-<li>Установка: <code>npm install prisma @prisma/client</code></li>
-<li>Инициализация: <code>npx prisma init</code></li>
-<li>Опишите модели в <code>schema.prisma</code></li>
-<li>Миграция: <code>npx prisma migrate dev</code></li>
-<li>Генерация клиента и запросы с типами</li>
+<li>Согласуйте версии CLI, зависимости сгенерированного клиента и адаптера. В этой конфигурации Prisma 7 нужны URL в конфиге, явный путь к клиенту и адаптер драйвера.</li>
 </ol>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>npm install prisma @prisma/client
-npx prisma init</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<ol start="2">
+<li>Коммитьте проверенные SQL-миграции вместе со схемой. Используйте <code>migrate dev</code> на одноразовых базах разработки, <code>migrate deploy</code> для проверенных миграций при поставке, а клиент генерируйте явно и отдельно.</li>
+</ol>
+<ol start="3">
+<li>Ограничивайте результат через <code>select</code>, задавайте размер страницы и устойчивую сортировку. Перед сменой стратегии связей измерьте SQL. Индексируйте внешние ключи для горячих фильтров: движок делает это не всегда.</li>
+</ol>
+<ol start="4">
+<li>Для зависимых записей используйте nested writes. Держите интерактивные транзакции короткими, а повторы при ожидаемых конфликтах — ограниченными и идемпотентными.</li>
+</ol>
+<ol start="5">
+<li>Не склеивайте SQL из недоверенных строк. Вне SQLite отделяйте учётную запись приложения с минимумом прав от миграционной.</li>
+</ol>
 <h2>Примеры</h2>
-<p>Вход: <code>prisma.user.findMany({ where: { email: { contains: &quot;@&quot; } } })</code> → Выход: все пользователи с @ в email</p>
-<div class="codeblock"><pre class="code"><code>// Пагинированный type-safe запрос со связями
-const page = await prisma.user.findMany({
-  where: { role: &quot;member&quot; },
-  select: { id: true, email: true, posts: { select: { title: true } } },
-  orderBy: { id: &quot;desc&quot; },
-  take: 20,
-  skip: 40,
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Транзакция для консистентности
-await prisma.$transaction([
-  prisma.order.create({ data: { userId, amount } }),
-  prisma.user.update({ where: { id: userId }, data: { balance: { decrement: amount } } }),
-]);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Ресурсы</h2>
+<p><a href="https://github.com/ssrjkk/agent-skills/blob/main/.claude/skills/database/prisma-orm/examples/exercise.ts" rel="noopener">Исполняемая фикстура</a></p>
+<div class="codeblock"><pre class="code"><code># Из каталога примера; npm run check включает оба шага.
+npm exec prisma migrate deploy
+npm exec prisma generate</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Проверка</h2>
+<p>Упражнение валидирует схему, применяет первую миграцию, генерирует клиент, проверяет типы, результат вложенной записи и откат. Повторный запуск должен пройти без повторного применения миграции.</p>
+<p>Два прогона на Node.js 24.24.0 и Prisma 7.10.1: сначала применена первая миграция, затем новых миграций не было; проверка отката прошла оба раза.</p>
+<h2>Диагностика</h2>
+<p>Успех в SQLite не доказывает совместимость с PostgreSQL/MySQL. До релиза проверьте целевой провайдер, пул соединений, параллельные записи и блокировки миграций.</p>
+<h2>Источники</h2>
 <ul>
-<li><a href="https://www.prisma.io/docs" rel="noopener">Prisma Docs</a></li>
-<li>[Examples](./examples/)</li>
-</ul>
-<h2>Устранение неполадок</h2>
-<ul>
-<li><strong>`PrismaClientInitializationError`</strong> — схема не синхронизирована.</li>
-</ul>
-<p>Повторно выполните <code>npx prisma generate</code> и проверьте <code>DATABASE_URL</code>.</p>
-<ul>
-<li><strong>Интроспекция перезаписывает кастомные типы</strong> — <code>prisma db pull</code></li>
-</ul>
-<p>работает как черновик; заново наложите типы и связи вручную.</p>
-<ul>
-<li><strong>Медленные relation-запросы</strong> — не хватает индекса. Добавьте <code>@@index</code></li>
-</ul>
-<p>на внешние ключи и анализируйте запросы через Prisma Data Platform.</p>
-<ul>
-<li><strong>Миграции расходятся на командных ветках</strong> — запускайте</li>
-</ul>
-<p><code>prisma migrate dev</code> чаще и делайте rebase миграций, а не reset БД.</p>
-<h2>Валидация</h2>
-<ol>
-<li>Схема валидна: <code>npx prisma validate</code></li>
-<li>Миграция применяется успешно</li>
-<li>Сгенерированный клиент type-safe</li>
-</ol></div>
+<li><a href="https://www.prisma.io/docs/orm/quickstart/sqlite" rel="noopener">SQLite quickstart</a></li>
+<li><a href="https://www.prisma.io/docs/orm/more/upgrade-guides/upgrading-versions/upgrading-to-prisma-7" rel="noopener">Prisma 7 upgrade guide</a></li>
+<li><a href="https://www.prisma.io/docs/orm/release-status" rel="noopener">Release status</a></li>
+<li><a href="https://www.prisma.io/docs/orm/reference/prisma-cli-reference#migrate-deploy" rel="noopener">Migrate deploy</a></li>
+</ul></div>
       <div class="page-nav"><a class="page-nav-link" href="postgresql.html">← postgresql</a><a class="page-nav-link" href="redis.html">redis →</a></div>
     </article>
   </div>

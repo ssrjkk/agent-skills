@@ -4,9 +4,9 @@ description: "Integrate and evaluate caller-side agent optimization without rewr
 category: ai
 tags: [agents, context, caching, evaluation, reasoning, tools]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-12-12
-updated: 2026-12-12
+updated: 2026-12-13
 author: ssrjkk
 ---
 # На полях
@@ -59,6 +59,31 @@ agent-skills margins record .private/margins pair.json
 
 ## Примеры
 
+### Обратимая калибровка
+
+В локальной проверке явно включите калибровку только для известного успешного журнала и укажите разрешённые повторяющиеся строки. Калибровка показывает преобразование, но не доказывает, что его стоит включать в продакшене.
+```python
+from claude_skills.margins import Block, Capabilities, plan
+
+line = "background heartbeat received"
+prefix = Block("Stable instruction")
+log = Block((line + "\n") * 30 + "test: 10 passed\n", "log", True, 0)
+result = plan(
+    [prefix, log],
+    Capabilities(model="explicit-model-id", client="my-client"),
+    pinned_prefix=1,
+    workload="example-fixture",
+    calibrate=True,
+    safe_duplicate_lines=frozenset({line}),
+)
+assert result.blocks[0] is prefix
+assert "test: 10 passed" in result.blocks[1].text
+assert result.blocks[1].text != log.text
+assert result.originals[1] is log
+```
+
+
+
 ```python
 from claude_skills.margins import ToolCall, ToolHistory
 
@@ -101,3 +126,10 @@ agent-skills margins --help
 Не отправляйте исходные журналы вместе с числовыми метриками.
 Сравнивайте и с исходным клиентом, и с одной краткой инструкцией.
 Точная версия внешнего инструмента и протокол даны в документации.
+
+## Источники
+
+- [Руководство по SDK Margins и оценке](https://github.com/ssrjkk/agent-skills/blob/main/docs/MARGINS-BENCHMARK.md)
+- [Кеширование промптов и измерения OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching)
+
+Повторное использование результата остаётся рекомендацией, а не действием. Заново проверяйте права на доступ и сбрасывайте ссылки при изменении данных или области доступа. Неизменная строка Python не доказывает попадание в кеш: проверяйте метрики самого провайдера для реального запроса, набора инструментов и API.

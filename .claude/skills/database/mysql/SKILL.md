@@ -1,111 +1,63 @@
 ---
 name: mysql
-description: "Design and operate MySQL: schema, InnoDB tuning, indexing, transactions, replication, and query optimization. Use for relational workloads."
+description: "Use MySQL/InnoDB for relational workloads with transactions, indexed reads and database-enforced constraints. This recipe targets the MySQL 8.4 LTS line, not MariaDB."
 category: database
 tags: [mysql, database, innodb, indexing, transactions, replication, sql]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
 created: 2026-09-29
-updated: 2026-09-29
 author: ssrjkk
+version: 1.1.0
+updated: 2026-12-13
 ---
 # MySQL
 
-> Designing and operating MySQL databases.
-
 ## Quick Start
+
+Run against an existing disposable MySQL 8.4 instance bound to loopback and a scratch database. Give the exercise user access only to that database and permission for temporary tables. The client prompts for the password; keep it out of shell history.
+
 ```bash
-docker run --name mysql -e MYSQL_ROOT_PASSWORD=secret -p 3306:3306 -d mysql:8
-mysql -h 127.0.0.1 -u root -p
+mysql --protocol=TCP -h 127.0.0.1 -u skill_user -p --batch --skip-column-names skill_audit < examples/orders.sql
 ```
 
 ## When to Use
-- Relational data with strong consistency
-- Web application backends (read-heavy)
-- Transactions and standard SQL
-- Proven operational tooling
 
-## Best Practices
-
-### Schema
-- Use InnoDB (default) for transactions and FK
-- Choose column types deliberately (INT, VARCHAR, DATETIME)
-- Use utf8mb4 for full Unicode
-- Normalize core; denormalize for hot reads
-
-### Indexing
-- Index columns used in WHERE/JOIN/ORDER BY
-- Leftmost-prefix rule for composite indexes
-- Cover frequently used columns to avoid lookups
-- Avoid functions on indexed columns in WHERE
-
-### Performance
-- Use `EXPLAIN` to read query plans
-- Batch inserts; avoid row-by-row in loops
-- Set `innodb_buffer_pool_size` for cache
-- Use connection pooling in apps
-
-### Operations
-- Enable binary logging for replication/backup
-- Use a replica for reads when needed
-- Set `max_connections` and monitor slow queries
-- Back up with mysqldump or Percona tools
-
-## Dependencies
-```bash
-docker run --name mysql -e MYSQL_ROOT_PASSWORD=secret -p 3306:3306 -d mysql:8
-# client: mysql -h 127.0.0.1 -u root -p
-```
-
-## Examples
-```sql
--- Schema with types and indexes
-CREATE TABLE users (
-  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  email VARCHAR(255) NOT NULL,
-  role VARCHAR(20) NOT NULL DEFAULT 'member',
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_email (email),
-  KEY idx_created (created_at)
-) ENGINE=InnoDB;
-```
-```sql
--- Transaction with rollback safety
-START TRANSACTION;
-INSERT INTO orders (user_id, amount) VALUES (1, 99.99);
-UPDATE users SET balance = balance - 99.99 WHERE id = 1;
-COMMIT; -- or ROLLBACK on error
-```
-```sql
--- EXPLAIN to verify index usage
-EXPLAIN SELECT id, email FROM users
-WHERE created_at >= '2026-01-01' ORDER BY created_at LIMIT 50;
-```
-```sql
--- Batch insert
-INSERT INTO logs (ts, level, msg) VALUES
-  ('2026-09-01', 'info', 'a'),
-  ('2026-09-01', 'warn', 'b');
-```
+Use MySQL/InnoDB for relational workloads with transactions, indexed reads and database-enforced constraints. This recipe targets the MySQL 8.4 LTS line, not MariaDB.
 
 ## Step-by-Step
-1. Model entities; choose column types and charset.
-2. Write DDL with keys, indexes, and constraints.
-3. Migrate with a versioned tool (Flyway/Alembic).
-4. Add indexes for real query patterns.
-5. Run `EXPLAIN` on hot queries.
-6. Tune InnoDB and connection pooling.
-7. Set up replication and backups.
-8. Monitor slow queries and lock waits.
+
+1. Keep the table InnoDB and choose types that reflect the domain: integer cents or `DECIMAL` for money, never floating point. Use `utf8mb4` for text and decide whether comparisons must be accent/case-sensitive.
+
+2. Design composite indexes around equality filters, range scans and sorting; the leading prefix matters. Measure write overhead and plan changes before adding another index.
+
+3. Keep transactions short and lock rows in a consistent order. Retry the entire idempotent transaction after a deadlock with bounded backoff; do not retry an unknown commit outcome indiscriminately.
+
+4. Do not put production DDL inside a DML rollback plan: many MySQL DDL statements commit implicitly. Review how migration algorithms and metadata locks behave before deploying a large change.
+
+5. Compare optimizer estimates with real timings on representative data. `EXPLAIN ANALYZE` executes the statement; use bounded reads in a safe environment and do not treat it as a dry run.
+
+## Examples
+
+[Runnable fixture](./examples/orders.sql)
+
+The fixture also includes this plan inspection:
+
+```sql
+EXPLAIN SELECT id, total_cents FROM skill_orders
+WHERE account_id = 1 ORDER BY created_at DESC, id DESC LIMIT 20;
+```
 
 ## Validation
-1. Schema applies cleanly via migrations
-2. `EXPLAIN` shows index usage
-3. Transactions roll back on failure
-4. Replica is in sync (for read scaling)
-5. Backup/restore tested
+
+The first two output lines must be ID 2 with 700, then ID 1 with 250 separated by tabs. A value of 999 means the rollback check failed. No row from account 2 should appear.
+
+The exact script reproduced these rows on MySQL Community 8.4.13 with InnoDB. For this fixture, the plan reported type `ref` and key `skill_orders_account_created_idx`; that plan choice does not generalize to every data distribution.
 
 ## Troubleshooting
-- Slow query: check EXPLAIN and composite index order.
-- Deadlocks: keep transactions short; consistent lock order.
-- High load: buffer pool, connection pool, read replicas.
+
+A tiny table need not use the index. On application copies, check rows examined, index choice, sorts, lock waits, and replica lag. Replicas are not backups and can return stale reads.
+
+## Sources
+
+- [InnoDB transaction model](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-model.html)
+- [Multiple-column indexes](https://dev.mysql.com/doc/refman/8.4/en/multiple-column-indexes.html)
+- [Implicit commits](https://dev.mysql.com/doc/refman/8.4/en/implicit-commit.html)

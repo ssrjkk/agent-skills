@@ -1,121 +1,70 @@
 ---
 name: linux-ebpf-troubleshooting
-description: "Diagnoses and resolves production Linux kernel, cgroups v2, network conntrack, deleted file descriptor leaks, and Kubernetes pod incidents using USE/RED methods, eBPF tools, and chaos drill labs. Use for 5-minute incident triage and root-cause isolation."
+description: "Разбирайте конкуренцию за ресурсы Linux через PSI, метрики без изменений и согласованную трассировку eBPF."
 category: devops
 tags: [linux, ebpf, troubleshooting, sre, kubernetes, chaos-engineering, networking]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-10-28
-updated: 2026-10-28
+updated: 2026-12-13
 language: ru
 original: linux-ebpf-troubleshooting
 author: ssrjkk
 ---
-# Linux Kernel, eBPF & Kubernetes Troubleshooting (Траблшутинг Linux и K8s)
-
-> Боевая локализация первопричин аварий ядра Linux, утечек диска, сети и подов Kubernetes в первые 5 минут инцидента.
-
-## Быстрый старт
-```bash
-# 10-second USE triage: load average, D-state processes, disk I/O saturation, and deleted open files
-uptime && vmstat 1 3 && iostat -xz 1 2
-lsof +L1 | head -n 20
-ss -tulpan | head -n 20
-```
-
-```bash
-# Launch the 4-scenario Kubernetes Chaos Drill lab and run automated fix verification
-kubectl apply -f labs/troubleshooting_lab/break-my-cluster.yaml
-bash labs/troubleshooting_lab/verify-fixes.sh
-```
+# Диагностика Linux и eBPF
 
 ## Когда использовать
-- Высокий Load Average при низком потреблении CPU из-за блокировки процессов в статусе D (ожидание диска или NFS)
-- Диск заполнен на 100% по df -h при полупустом du -sh из-за удаленных файлов, удерживаемых открытыми дескрипторами
-- Периодические ошибки 502/504 Bad Gateway, сбросы TCP-пакетов или переполнение таблицы состояний nf_conntrack
-- Поды Kubernetes в статусе CrashLoopBackOff (коды 1, 126, 127, 137, 143), OOMKilled или потеря трафика из-за NetworkPolicy
 
-## Лучшие практики
-- Начинайте диагностику узла по методологии USE (Utilization, Saturation, Errors) для CPU, памяти, диска и сети.
-- Очищайте удерживаемые удаленные файлы безопасно через : > /proc/<PID>/fd/<FD> без жесткого убийства рабочего процесса.
-- Используйте tini в качестве PID 1 внутри контейнера для корректной обработки SIGTERM и сборки процессов-зомби (статус Z).
-- Монтируйте том emptyDir в /tmp и /var/run при включении жесткой защиты readOnlyRootFilesystem: true в Kubernetes.
-- Настраивайте startupProbe для долго стартующих сервисов, чтобы livenessProbe не убивал приложение до завершения инициализации.
-- Всегда проверяйте наличие IP-адресов в kubectl get endpoints <svc> перед тем, как искать проблему в балансировщике или CNI.
+Диагностика конкуренции за ресурсы с ограниченными наблюдениями без изменений. Сначала используйте базовые метрики, потом точки трассировки.
 
 ## Зависимости
+
 ```bash
-# Standard Linux triage utilities and eBPF observability tools
-apt-get update && apt-get install -y sysstat lsof iproute2 dnsutils bpfcc-tools
+python --version
+```
+
+## Быстрый старт
+
+Сохраните как `demo.py`, запустите `python demo.py`. Вход имитирует Linux PSI, права ядра не нужны.
+
+```python
+def average_stall(lines: str) -> dict[str, float]:
+    result = {}
+    for line in lines.splitlines():
+        kind, *fields = line.split()
+        data = dict(item.split("=", 1) for item in fields)
+        result[kind] = float(data["avg10"])
+    return result
+
+sample = ("some avg10=1.25 avg60=0.48 avg300=0.09 total=10000\n"
+          "full avg10=0.25 avg60=0.09 avg300=0.02 total=1200")
+assert average_stall(sample) == {"some": 1.25, "full": 0.25}
+print("Linux PSI fixture interpreted")
 ```
 
 ## Примеры
-```python
-# Parse /proc/sys/net/netfilter/nf_conntrack_count vs max to detect firewall table saturation
-from pathlib import Path
 
-def check_conntrack_saturation(threshold: float = 0.85) -> dict:
-    count_p = Path("/proc/sys/net/netfilter/nf_conntrack_count")
-    max_p = Path("/proc/sys/net/netfilter/nf_conntrack_max")
-    if not count_p.exists() or not max_p.exists():
-        return {"status": "not_enabled", "ratio": 0.0}
-    cur = int(count_p.read_text().strip())
-    lim = int(max_p.read_text().strip())
-    ratio = cur / lim if lim else 0.0
-    return {"status": "critical" if ratio >= threshold else "ok", "current": cur, "max": lim, "ratio": round(ratio, 3)}
+```text
+Сопоставляйте одинаковые окно, нагрузку и cgroup.
+PSI some: простаивает хотя бы одна задача; full: все не-бездействующие задачи простаивают из-за ресурса.
 ```
 
-```yaml
-# Fix readOnlyRootFilesystem crash and aggressive liveness probe in Kubernetes
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: resilient-api
-  namespace: chaos-lab
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: resilient-api
-  template:
-    metadata:
-      labels:
-        app: resilient-api
-    spec:
-      containers:
-        - name: api
-          image: nginxinc/nginx-unprivileged:1.27-alpine
-          resources:
-            requests: { cpu: 100m, memory: 128Mi }
-            limits: { cpu: 500m, memory: 256Mi }
-          securityContext:
-            readOnlyRootFilesystem: true
-            runAsNonRoot: true
-            runAsUser: 101
-          volumeMounts:
-            - { name: tmp-vol, mountPath: /tmp }
-      volumes:
-        - name: tmp-vol
-          emptyDir: {}
-```
+## Пошагово
 
-## Пошаговое руководство
-1. Выполните uptime, vmstat 1 3 и поиск процессов в статусе D (ps aux | awk '$8 ~ /D/'), чтобы отделить полку по CPU от зависания диска или NFS.
-2. Проверьте системный журнал dmesg -T | grep -iE 'oom|killed' и счетчики cgroups v2 (memory.events) на предмет срабатывания OOM Killer.
-3. Сверьте df -h и df -i с du -xhd1 /var; при утечке удаленных файлов найдите процесс через lsof +L1 и обнулите дескриптор.
-4. Замерьте фазы сетевого соединения через curl -w 'dns:%{time_namelookup} tcp:%{time_connect} tls:%{time_appconnect} ttfb:%{time_starttransfer}\n' -o /dev/null -s <URL>.
-5. В Kubernetes изучите kubectl describe pod <pod> (код 137 = SIGKILL/OOM, 143 = SIGTERM, 126/127 = ошибка запуска) и логи предыдущего контейнера kubectl logs <pod> --previous.
-6. Проверьте список эндпоинтов kubectl get endpoints <svc> и правила NetworkPolicy (особенно разрешение egress на порт 53 для CoreDNS).
-7. Подтвердите устранение всех поломок автотестом bash labs/troubleshooting_lab/verify-fixes.sh.
+1. Зафиксируйте время и охват симптомов. Сопоставьте частоту, ошибки и задержки приложения с использованием, насыщением и ошибками ресурсов.
+2. Сравните PSI процессора, памяти и I/O с остальными метриками. Для CPU full на уровне системы смысл не определён, а новые ядра показывают ноль для совместимости; проверьте область.
+3. Высокий load average сам по себе не доказывает насыщение CPU. Для выборок используйте согласованный инструмент и область.
+4. Точки наблюдения подключайте с минимальными правами, ограниченным окном и условием остановки. Оцените накладные расходы и чувствительность данных.
 
-## Валидация
-1. В выводе dmesg -T отсутствуют новые срабатывания OOM Killer после корректировки лимитов и проб
-2. Команда lsof +L1 не показывает зависших удаленных лог-файлов, удерживающих место на диске
-3. Эндпоинты сервиса (kubectl get endpoints) содержат IP живых подов и отвечают кодом HTTP 200
-4. Все 4 сценария полигона в скрипте labs/troubleshooting_lab/verify-fixes.sh проходят со статусом [PASS]
+## Проверка
+
+Проверяется разбор avg10 для some/full. Живое ядро, первопричина, программы eBPF, создание сбоев и изменение дескрипторов не проверяются.
 
 ## Устранение неполадок
-- Под падает с кодом 137 при низком потреблении памяти — его убивает kubelet по провалу livenessProbe; добавьте startupProbe или увеличьте таймаут.
-- Таймаут при обращении к Service при живых подах — метки в spec.selector сервиса не совпадают с метками подов.
-- Внутри пода перестает резолвиться DNS после включения NetworkPolicy — добавьте в Egress-правило разрешение на порт 53 (UDP/TCP) до CoreDNS.
-- Высокое потребление sys% CPU на пиках трафика — проверьте лимит nf_conntrack_max и переключите Cilium в режим eBPF kube-proxy replacement.
+
+Проверьте, кто держит удалённый открытый файл, и используйте штатное переоткрытие или перезапуск службы. Не обнуляйте чужие дескрипторы.
+
+## Первоисточники
+
+- [Linux kernel Pressure Stall Information](https://docs.kernel.org/accounting/psi.html)
+- [bpftrace language and probe guides](https://bpftrace.org/docs/latest)

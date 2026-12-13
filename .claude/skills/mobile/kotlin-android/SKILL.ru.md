@@ -1,125 +1,96 @@
 ---
 name: kotlin-android
-description: "Build Android apps with Kotlin: Compose UI, coroutines, architecture components, and Gradle. Use for modern native Android development."
+description: "Соберите счётчик Jetpack Compose и отделите проверку JVM, сборку APK и проверку на Android."
 category: mobile
 tags: [kotlin-android, mobile, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1
 language: ru
 original: kotlin-android
 author: ssrjkk
 ---
-# Kotlin Android (Котлин Андроид)
 
-> Современные Android-приложения на Kotlin и Jetpack Compose.
+# Kotlin Android with Compose
+
+> Оставьте переход чистым, а временное состояние экрана — в Compose.
 
 ## Быстрый старт
+В Android Studio выберите Empty Activity (Compose), пакет `example.counter`. Замените сгенерированный MainActivity в каталоге исходников Kotlin приложения.
+
+## Когда использовать
+- Для нативного Android-интерфейса с одним действием.
+- Чтобы различать состояние при рекомпозиции и долговременные данные.
+
+## Лучшие практики
+- `rememberSaveable` хранит подходящее небольшое состояние через saved instance state. Это не постоянное хранилище.
+- Учитывайте жизненный цикл и системные отступы; доступность кнопки выводите из текущего значения.
+
+## Зависимости
+Нужны Android Studio, сгенерированный Gradle wrapper с зависимостями Compose и настроенный SDK. Чистой проверке Kotlin достаточно совместимых JVM и компилятора.
+
+## Примеры
+Добавьте оба файла в исходники Kotlin. Экран вызывает тот же переход, который независимо проверяется на JVM.
+
+`Counter.kt`
+
+```kotlin
+package example.counter
+
+fun increment(count: Int): Int = if (count < 3) count + 1 else 3
+```
+
+`MainActivity.kt`
+
+```kotlin
+package example.counter
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            MaterialTheme {
+                var count by rememberSaveable { mutableIntStateOf(0) }
+                Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
+                    Text("Count: $count")
+                    Button(enabled = count < 3, onClick = { count = increment(count) }) {
+                        Text("Add")
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+## По шагам
+1. Соберите APK через wrapper.
+2. Запустите из Android Studio на эмуляторе или устройстве.
+3. Нажмите Add три раза и поверните экран; проверьте восстановление состояния.
+
 ```bash
-# Android Studio -> New Project -> Empty Compose Activity
 ./gradlew assembleDebug
 ```
 
-## Когда использовать
-- Нативные Android-приложения
-- Современный UI на Jetpack Compose
-- Команды на Kotlin-корутинах
-- Приложения для Play Store
+## Проверка
+Ожидайте Count: 3 и отключённую кнопку. При пересоздании activity с сохранённым состоянием счётчик остаётся 3. JVM-проверка не подтверждает Compose, сохранение состояния, совместимость API или подпись APK.
 
-## Лучшие практики
+## Решение проблем
+Если нет Material 3, сверьте шаблон Compose. Не копируйте настройки плагинов и версий из проекта с другим AGP.
 
-### UI на Compose
-- Декларативный UI через composables
-- State hoisting; composables stateless
-- `remember`/`derivedStateOf` для состояния
-- Material 3 компоненты
-
-### Архитектура
-- MVVM: ViewModel + StateFlow
-- Repository pattern для источников данных
-- UI без бизнес-логики
-- `collectAsStateWithLifecycle`
-
-### Конкурентность
-- Корутины для async-работы
-- viewModelScope/lifecycleScope
-- Flow для потоков
-- Без блокировки main thread
-
-### Навигация и DI
-- Compose Navigation
-- Hilt для DI
-- Nav graphs по фичам
-- Корректный скоуп зависимостей
-
-## Зависимости
-```bash
-# build.gradle.kts
-implementation("androidx.compose.ui:ui")
-implementation("androidx.lifecycle:lifecycle-viewmodel-compose")
-implementation("com.google.dagger:hilt-android")
-```
-
-## Примеры
-```kotlin
-// Composable UI
-@Composable
-fun CounterScreen(viewModel: CounterViewModel = viewModel()) {
-    val count by viewModel.count.collectAsStateWithLifecycle()
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.padding(24.dp)
-    ) {
-        Text(text = "Count: $count", style = MaterialTheme.typography.headlineMedium)
-        Button(onClick = { viewModel.increment() }) { Text("Add") }
-    }
-}
-```
-```kotlin
-// ViewModel со StateFlow
-class CounterViewModel : ViewModel() {
-    private val _count = MutableStateFlow(0)
-    val count: StateFlow<Int> = _count.asStateFlow()
-    fun increment() { _count.update { it + 1 } }
-}
-```
-```kotlin
-// Корутина + репозиторий
-class UserRepository(private val api: Api) {
-    suspend fun loadUsers(): List<User> = withContext(Dispatchers.IO) {
-        api.fetchUsers()
-    }
-}
-```
-```kotlin
-// Навигация
-@Composable
-fun App() {
-    val nav = rememberNavController()
-    NavHost(navController = nav, startDestination = "home") {
-        composable("home") { HomeScreen(onOpen = { nav.navigate("detail") }) }
-        composable("detail") { DetailScreen() }
-    }
-}
-```
-
-## Пошаговое руководство
-1. Создайте Compose-проект.
-2. Настройте Hilt и навигацию.
-3. Соберите UI на composables и Material 3.
-4. Добавьте ViewModels со StateFlow.
-5. Подключите репозитории на корутинах.
-6. Обработайте состояния loading/error.
-7. Тестируйте Compose UI-тестами.
-8. Собирайте и публикуйте.
-
-## Валидация
-1. `./gradlew build` проходит
-2. UI рендерится и реагирует на состояние
-3. Корутины скоуплены и отменяются
-4. Навигация работает между экранами
-5. Юнит/UI тесты проходят
-
-## Устранение неполадок
-- Блокировка main thread: перенесите работу на Dispatchers.IO.
-- Состояние не обновляется: StateFlow + collectAsStateWithLifecycle.
-- Утечки памяти: скоуп корутин через viewModelScope.
+[Compose state](https://developer.android.com/develop/ui/compose/state) · [State saving](https://developer.android.com/develop/ui/compose/state-saving)

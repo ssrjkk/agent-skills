@@ -1,5 +1,6 @@
 """Setuptools build hook for the reviewed bilingual skill assets."""
 from pathlib import Path
+from runpy import run_path
 from shutil import copyfile
 
 from setuptools import setup
@@ -17,8 +18,9 @@ class BuildWithSkills(build_py):
         primaries = sorted(source.glob("*/*/SKILL.md"))
         if not primaries:
             raise RuntimeError("Skill assets missing from source distribution")
+        example_files = run_path("src/claude_skills/skill_assets.py")["example_files"]
         for primary in primaries:
-            for file in (primary, primary.with_name("SKILL.ru.md")):
+            for file in (primary, primary.with_name("SKILL.ru.md"), *example_files(primary.parent)):
                 if file.is_symlink() or file.resolve() != file or not file.is_file():
                     raise RuntimeError(f"Expected a regular skill file: {file}")
                 target = destination / file.relative_to(source)

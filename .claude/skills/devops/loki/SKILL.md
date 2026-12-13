@@ -1,107 +1,72 @@
 ---
 name: loki
-description: "Operate log aggregation with Grafana Loki: agents, labels, queries (LogQL), retention, and dashboards. Use for log observability."
+description: "Plan Grafana Loki stream labels, collect with supported agents, and design bounded LogQL queries."
 category: devops
 tags: [loki, logging, logql, grafana, log-aggregation, retention]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-13
 author: ssrjkk
 ---
-# Grafana Loki
-
-> Log aggregation and querying with Loki.
-
-## Quick Start
-```bash
-# single binary or docker compose with promtail + loki
-docker run -p 3100:3100 -d grafana/loki:latest -config.file=/etc/loki/local-config.yaml
-```
+# Loki log labels and queries
 
 ## When to Use
-- Centralized log storage and querying
-- Correlation with Prometheus metrics
-- Log-based alerting
-- Kubernetes pod logs at scale
 
-## Best Practices
-
-### Agents & Shipping
-- Use Promtail or Alloy to ship logs
-- Add structured labels (app, namespace, level)
-- Keep label cardinality low
-- Parse log lines into fields with pipelines
-
-### Labels & Indexing
-- Label by identifiers, not values (avoid explosion)
-- Store high-cardinality fields as log content
-- Use structured parsing (json, logfmt) in pipelines
-- Streams keyed by label sets
-
-### Querying (LogQL)
-- Filter with `|=`, `|~`, `|json`, `|logfmt`
-- Aggregate with range functions (`rate`, `count_over_time`)
-- Use `{app="api"} |= "error" | json`
-- Combine with PromQL metrics for correlation
-
-### Operations
-- Set retention and enforce limits
-- Monitor ingestion and query latency
-- Configure storage (filesystem/object store)
-- Back up configuration and dashboards
+Plan Loki streams and keep log queries useful under realistic cardinality. Use Grafana Alloy or a supported collector for new deployments; Promtail reached EOL March 2, 2026.
 
 ## Dependencies
+
 ```bash
-docker run -p 3100:3100 -d grafana/loki:latest -config.file=/etc/loki/local-config.yaml
-# agent: promtail / alloy
+python --version
+```
+
+## Quick Start
+
+Save as `demo.py` and run `python demo.py`. This dry run groups synthetic events by planned index labels; nothing is shipped.
+
+```python
+def index_labels(event: dict[str, str]) -> dict[str, str]:
+    return {name: event[name] for name in ("service_name", "environment")}
+
+events = [
+    {"service_name": "reports", "environment": "demo", "request_id": "r1", "level": "error"},
+    {"service_name": "reports", "environment": "demo", "request_id": "r2", "level": "info"},
+]
+streams = {tuple(sorted(index_labels(event).items())) for event in events}
+assert len(streams) == 1
+assert all("request_id" not in index_labels(event) for event in events)
+print("Loki stream label plan OK")
 ```
 
 ## Examples
-```yaml
-# Promtail config
-scrape_configs:
-  - job_name: app
-    static_configs:
-      - targets: [localhost]
-        labels:
-          job: app
-          __path__: /var/log/app/*.log
+
+```text
+Index: predictable service and environment labels.
+Body/approved structured metadata: request identifiers and other fields unsuitable for the index.
 ```
+
 ```logql
-# Filter and count errors per minute
-sum(rate({job="app"} |= "error" [1m])) by (level)
-```
-```logql
-# Parse JSON and filter by field
-{job="api"} | json | level="error" | message=~"timeout.*"
-```
-```yaml
-# Loki limits
-limits_config:
-  retention_period: 720h
-  max_query_lookback: 720h
-  ingestion_rate_mb: 8
+{service_name="reports",environment="demo"} | json | __error__="" | level="error"
 ```
 
 ## Step-by-Step
-1. Deploy Loki (single binary or HA).
-2. Configure Promtail/Alloy to ship logs.
-3. Set low-cardinality labels.
-4. Add structured parsing pipelines.
-5. Write LogQL queries for debugging and dashboards.
-6. Add log-based alerts.
-7. Set retention and limits.
-8. Correlate logs with metrics in Grafana.
+
+1. Define allowlisted low-cardinality labels. Review combinations, not just counts of individual values; do not index request IDs.
+2. Before collection, minimize or redact sensitive data. Structured metadata is not a secret store.
+3. Query by a selective stream and bounded time range. Use parser stages and apply an error filter after the parsing stage if necessary.
+4. Set tenant retention, storage, compactor behavior and query limits according to the deployed Loki version. Verify the log pipeline and retention with staging data.
 
 ## Validation
-1. Logs appear in Loki within expected latency
-2. LogQL returns correct filtered results
-3. Label cardinality stays low
-4. Retention enforces the policy
-5. Dashboards render logs with metrics
+
+The local plan groups two request IDs into one stream and excludes the IDs from the label set. It does not validate Loki, LogQL execution, retention or performance.
 
 ## Troubleshooting
-- No logs: check Promtail targets and paths.
-- Cardinality explosion: move high-cardinality values into log content.
-- Slow queries: narrow label sets and time ranges.
+
+Missing logs: check collector source, tenant routing, timestamps, labels and ingestion errors. Many small streams: review labels that vary per instance, request or user.
+
+## Primary Sources
+
+- [Grafana Loki labels](https://grafana.com/docs/loki/latest/get-started/labels/)
+- [LogQL log queries](https://grafana.com/docs/loki/latest/query/log_queries/)
+- [Promtail migration to Alloy](https://grafana.com/docs/grafana-cloud/send-data/alloy/set-up/migrate/from-promtail/)

@@ -1,249 +1,65 @@
 ---
 name: unity-ecs
-description: "Build scalable Unity games with Entity Component System (ECS): systems, queries, jobs, burst compilation, and DOTS patterns. Use for high-performance Unity."
+description: "Use Unity Entities when profiling shows a repeated data-driven workload where a compact component layout and batch processing are useful."
 category: gamedev
 tags: [unity, ecs, dots, jobs, burst, game-dev, performance, csharp]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
 created: 2026-09-29
-updated: 2026-09-29
 author: ssrjkk
+version: 1.1.0
+updated: 2026-12-13
 ---
-
 # Unity ECS
-
-> Building high-performance Unity games with Entity Component System and DOTS.
 
 ## Quick Start
 
-```csharp
-using Unity.Entities;
-using Unity.Transforms;
-using Unity.Mathematics;
+Use a Unity version supported by the Entities 1.4 package. The bundled editor exercise bakes a data component on an empty GameObject inside a SubScene and updates its entity's local X coordinate.
 
-// Define a component
-public struct Health : IComponentData
-{
-    public float Current;
-    public float Max;
-}
-
-// Define a system
-public partial class DamageSystem : SystemBase
-{
-    protected override void OnUpdate()
-    {
-        float dt = SystemAPI.Time.DeltaTime;
-
-        foreach (var (health, transform) in
-            SystemAPI.Query<RefRW<Health>, RefRO<LocalTransform>>())
-        {
-            if (health.ValueRO.Current <= 0)
-                continue;
-
-            // Example: regenerate health over time
-            health.ValueRW.Current = math.min(
-                health.ValueRO.Current + dt * 5f,
-                health.ValueRO.Max
-            );
-        }
-    }
-}
+```bash
+# Copy this file into an existing Unity project with Entities 1.4.
+# Run from the project root; the source file must retain its name.
+mkdir -p Assets/SkillExamples
+cp /path/to/DriftExercise.cs Assets/SkillExamples/
 ```
 
 ## When to Use
 
-- Building games with thousands of similar entities (bullets, particles, NPCs)
-- When MonoBehaviour performance is not enough
-- Need for data-oriented design and cache-friendly code
-- Large-scale simulations or strategy games
+Use Unity Entities when profiling shows a repeated data-driven workload where a compact component layout and batch processing are useful.
 
 ## Step-by-Step
 
-### 1. Design Components (Data)
+1. Install Entities in Package Manager and keep package resolution locked in your project. Create and save a SubScene, add an empty object to it, and attach DriftExercise. Leave the field at 2 m/s.
 
-Keep components small and focused:
+2. Request Dynamic transform usage in the baker and write LocalTransform in the main-thread system. For parented entities, this is local motion, not movement along global X.
 
-```csharp
-public struct MovementSpeed : IComponentData { public float Value; }
-public struct TargetPosition : IComponentData { public float3 Value; }
-public struct DamageOnContact : IComponentData { public float Amount; }
-```
+3. Use RefRO for data you only read and RefRW for mutations; walk only the component set you need. The simple query synchronizes relevant dependencies; profile before moving it to IJobEntity.
 
-### 2. Create Systems (Logic)
-
-Systems operate on entities with specific component combinations:
-
-```csharp
-public partial class MovementSystem : SystemBase
-{
-    protected override void OnUpdate()
-    {
-        float dt = SystemAPI.Time.DeltaTime;
-
-        foreach (var (transform, speed) in
-            SystemAPI.Query<RefRW<LocalTransform>, RefRO<MovementSpeed>>())
-        {
-            var pos = transform.ValueRO.Position;
-            pos.z += speed.ValueRO.Value * dt;
-            transform.ValueRW.Position = pos;
-        }
-    }
-}
-```
-
-### 3. Use Jobs for Parallelism
-
-```csharp
-[BurstCompile]
-public partial struct CalculateDamageJob : IJobEntity
-{
-    public float DeltaTime;
-
-    void Execute(ref Health health, in DamageOverTime dot)
-    {
-        health.Current -= dot.DamagePerSecond * DeltaTime;
-        health.Current = math.max(0, health.Current);
-    }
-}
-
-public partial class DamageOverTimeSystem : SystemBase
-{
-    protected override void OnUpdate()
-    {
-        var job = new CalculateDamageJob
-        {
-            DeltaTime = SystemAPI.Time.DeltaTime
-        };
-        job.ScheduleParallel();
-    }
-}
-```
-
-### 4. Entity Queries
-
-```csharp
-partial class TargetingSystem : SystemBase
-{
-    private EntityQuery _enemyQuery;
-
-    protected override void OnCreate()
-    {
-        _enemyQuery = new EntityQueryBuilder(Allocator.Temp)
-            .WithAll<Health, EnemyTag>()
-            .WithNone<DeadTag>()
-            .Build(this);
-    }
-
-    protected override void OnUpdate()
-    {
-        var enemies = _enemyQuery.ToEntityArray(Allocator.Temp);
-        // Process enemies...
-    }
-}
-```
-
-### 5. Shared Components (Rendering)
-
-```csharp
-public struct SpriteRenderer : ISharedComponentData
-{
-    public Texture2D Texture;
-    public Material Material;
-}
-
-// Entities with same shared component are grouped together
-```
-
-## Best Practices
-
-- **Keep components small** — single responsibility
-- **Avoid managed references** in components (use Entity references)
-- **Use Burst** for math-heavy jobs
-- **Batch entities** by shared components for rendering
-- **Profile with Unity Profiler** — measure before optimizing
-
-## Common Pitfalls
-
-- Forgetting to mark jobs with `[BurstCompile]`
-- Using `foreach` instead of `IJobEntity` for large datasets
-- Creating too many systems — group related logic
-- Not disposing NativeArrays and other native containers
+4. When adding jobs, preserve dependencies and use command buffers for structural changes at a clear playback boundary. Adding/removing components inside the query loop can invalidate iteration.
 
 ## Examples
 
-### Spawning Entities
+- [DriftExercise.cs](./examples/DriftExercise.cs)
 
 ```csharp
-public partial class SpawnerSystem : SystemBase
+// ISystem.OnUpdate: read velocity and update the local transform.
+foreach (var (transform, rate) in SystemAPI.Query<RefRW<LocalTransform>, RefRO<DriftRate>>())
 {
-    protected override void OnUpdate()
-    {
-        var ecb = new EntityCommandBuffer(Allocator.TempJob);
-
-        foreach (var (spawner, transform) in
-            SystemAPI.Query<RefRO<Spawner>, RefRO<LocalTransform>>())
-        {
-            if (spawner.ValueRO.CanSpawn)
-            {
-                var entity = ecb.Instantiate(spawner.ValueRO.Prefab);
-                ecb.SetComponent(entity, new LocalTransform
-                {
-                    Position = transform.ValueRO.Position
-                });
-            }
-        }
-
-        ecb.Playback(SystemAPI.GetSingleton<EntityManager>());
-        ecb.Dispose();
-    }
-}
-```
-
-### Health and Death
-
-```csharp
-public partial class DeathSystem : SystemBase
-{
-    protected override void OnUpdate()
-    {
-        var ecb = new EntityCommandBuffer(Allocator.TempJob);
-
-        foreach (var (health, entity) in
-            SystemAPI.Query<RefRO<Health>>().WithEntityAccess())
-        {
-            if (health.ValueRO.Current <= 0)
-            {
-                ecb.AddComponent<DeadTag>(entity);
-                ecb.RemoveComponent<Health>(entity);
-            }
-        }
-
-        ecb.Playback(SystemAPI.GetSingleton<EntityManager>());
-        ecb.Dispose();
-    }
+    float3 pos = transform.ValueRO.Position;
+    pos.x += rate.ValueRO.MetresPerSecond * SystemAPI.Time.DeltaTime;
+    transform.ValueRW.Position = pos;
 }
 ```
 
 ## Validation
 
-```csharp
-[Test]
-public void MovementSystem_UpdatesPosition()
-{
-    using var world = new World("Test");
-    var system = world.GetOrCreateSystemManaged<MovementSystem>();
+Enter Play mode and inspect the baked entity in Entities Hierarchy/Inspector in the active World. Compare its X position over game time: at 2 m/s, half a simulation second adds about one unit. Change the field to zero and check that it stops after rebake/restart.
 
-    var entity = world.EntityManager.CreateEntity();
-    world.EntityManager.AddComponentData(entity, new LocalTransform
-    {
-        Position = new float3(0, 0, 0)
-    });
-    world.EntityManager.AddComponentData(entity, new MovementSpeed { Value = 10f });
+## Troubleshooting
 
-    system.Update();
+Source and package APIs were reviewed; Unity Editor, baking, Burst and profiler were not run here. If nothing moves, check the active World, SubScene load state and presence of both components before tuning performance.
 
-    var transform = world.EntityManager.GetComponentData<LocalTransform>(entity);
-    Assert.Greater(transform.Position.z, 0);
-}
-```
+## Sources
+
+- [Unity Entities 1.4](https://docs.unity3d.com/Packages/com.unity.entities@1.4/manual/index.html)
+- [SystemAPI.Query](https://docs.unity3d.com/Packages/com.unity.entities@1.4/manual/systems-systemapi-query.html)
+- [Baker overview](https://docs.unity3d.com/Packages/com.unity.entities@1.4/manual/baking-baker-overview.html)

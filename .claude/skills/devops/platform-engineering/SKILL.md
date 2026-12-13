@@ -10,135 +10,89 @@ updated: 2026-09-29
 ---
 # Platform Engineering
 
-> Build internal developer platforms with Backstage and Port for streamlined developer workflows.
+> Make the paved road self-service, owned and independently verifiable.
 
 ## Quick Start
-```yaml
-# app-config.yaml — Backstage configuration
-app:
-  title: Internal Developer Platform
-  baseUrl: https://developer.example.com
 
-backend:
-  baseUrl: https://developer.example.com
-  listen:
-    port: 7007
+Save the complete Python block below as `demo.py` and run it. The fixture uses only synthetic data.
 
-organization:
-  name: My Company
-
-integrations:
-  github:
-    - host: github.com
-      token: ${GITHUB_TOKEN}
-
-techdocs:
-  builder: 'local'
-  generators:
-    techdocs: 'docker'
-
-catalog:
-  rules:
-    - allow: [Component, API, Resource, System, Domain]
-  locations:
-    - type: url
-      target: https://github.com/org/service-catalog/blob/main/catalog-info.yaml
-      rules:
-        - allow: [Component, API]
+```bash
+python3 -I -S demo.py
 ```
-
-```yaml
-# catalog-info.yaml — Service entity definition
-apiVersion: backstage.io/v1alpha1
-kind: Component
-metadata:
-  name: payment-service
-  description: Payment processing service
-  annotations:
-    github.com/project-slug: org/payment-service
-    backstage.io/techdocs-ref: dir:.
-    jenkins.io/github-folder: org/payment-service
-spec:
-  type: service
-  lifecycle: production
-  owner: platform-team
-  system: payment-platform
-  dependsOn:
-    - resource:default/postgres-main
-    - api:default/payment-api
-  providesApis:
-    - payment-api
-  consumedApis:
-    - fraud-detection-api
-```
-
-## Key Concepts
-Platform engineering treats the developer platform as a product. Backstage/Port provide service catalogs, software templates, tech docs, and scorecards. Golden paths reduce cognitive load on developers.
 
 ## When to Use
-- Organizations with 10+ microservices needing standardized management
-- Teams spending too much time on infrastructure configuration
-- Standardizing deployment workflows and environments
-- Improving developer experience and reducing onboarding time
 
-## Step-by-Step
-1. Bootstrap a developer portal: scaffold Backstage (`npx @backstage/create-app`) or create a Port blueprint with service metadata fields.
-2. Model the golden path: define service templates for standard components (API, service, worker) using software templates / Port self-service actions.
-3. Register the catalog: commit `catalog-info.yaml` for each service with owner, system, dependencies, and API boundaries.
-4. Wire CI/CD: connect the SCM integration, add repository-backend events so new repos auto-register.
-5. Publish docs: enable TechDocs from repo markdown with cookstyle/plugins to render living documentation.
-6. Add governance: create scorecards with maturity checks (SLO covered, dependency updates, cost tags) and report in the portal.
+- Use when teams repeatedly solve the same delivery, discovery or ownership problems.
+- A portal is optional; start with a working developer flow and explicit ownership.
+
+## Best Practices
+
+- Offer a supported default and a documented opt-out. Treat templates as versioned products.
+- Make ownership routable at incident time. Catalog metadata is descriptive, not authentication or authorization.
+- Do not make success equal adoption alone; measure time to first successful change and support burden.
+
+## Dependencies
+
+Python 3.11+ and its standard library; no downloads, credentials, or network.
 
 ## Examples
+
+```python
+TEAM = {"group:default/delivery", "group:default/payments"}
+
+def problems(entity: dict[str, object]) -> list[str]:
+    spec = entity.get("spec")
+    if entity.get("kind") != "Component" or not isinstance(spec, dict):
+        return ["expected Component/spec"]
+    failures = []
+    owner = spec.get("owner")
+    if not isinstance(owner, str) or owner not in TEAM:
+        failures.append("unknown owner")
+    if spec.get("lifecycle") not in ("experimental", "production", "deprecated"):
+        failures.append("unknown lifecycle")
+    return failures
+
+assert problems({"kind": "Component", "spec": {
+    "owner": "group:default/payments", "lifecycle": "production",
+}}) == []
+assert problems({"kind": "Component", "spec": {
+    "owner": "group:default/ghost", "lifecycle": "prodution",
+}}) == ["unknown owner", "unknown lifecycle"]
+assert problems({"kind": "Component", "spec": []}) == ["expected Component/spec"]
+print("platform catalog contract: PASS")
+```
+
+## Step-by-Step
+
+1. Interview two teams and choose one recurring workflow.
+2. Write a contract with ownership, lifecycle, docs and a validation step; pilot before onboarding more teams.
+3. For Backstage, validate against its descriptor and namespace rules as well as your local policies.
+4. Document upgrades and handoff; test a failure and a recovery from a fresh checkout.
+
+## Validation
+
+- The example is a local catalog contract, not full Backstage validation or group authorization. Unknown owners and lifecycle typos fail.
+
+## Troubleshooting
+
+- If developers avoid the golden path, observe a real onboarding or migration before adding more mandatory portal fields.
+
+## Native Backstage catalog descriptor
+
+This descriptor requires the owning Group to exist in the target catalog.
+
 ```yaml
-# catalog-info.yaml — full entity with relations
-apiVersion: backstage.io/v1alpha1
-kind: System
-metadata:
-  name: payment-platform
-  description: Core payments system
-spec:
-  owner: platform-team
----
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
-  name: payment-service
-  annotations:
-    github.com/project-slug: org/payment-service
-    backstage.io/techdocs-ref: dir:.
+  name: demo-service
 spec:
   type: service
   lifecycle: production
-  owner: platform-team
-  system: payment-platform
-  dependsOn:
-    - resource:default/postgres-main
-  providesApis: [payment-api]
-  consumedApis: [fraud-detection-api]
-```
-```bash
-# Add the entity to catalog locations, then push to trigger sync
-kubectl port-forward svc/backstage-backend 7007:7007
-curl http://localhost:7007/api/catalog/entities?filter=kind=component
+  owner: group:default/payments
 ```
 
-## Best Practices
-- Define golden paths with self-service templates and guardrails.
-- Use Backstage or Port for a developer portal and catalog.
-- Standardize CI/CD, environments, and secrets across teams.
-- Measure adoption and feedback; iterate on the platform.
-- Automate provisioning with IaC and approval workflows.
-- Keep platform teams accountable via SLOs for golden paths.
+## Resources
 
-## Troubleshooting
-- Low adoption: reduce friction and document the golden path.
-- Drift: enforce policies and templates in CI.
-- Access issues: audit RBAC and portal roles.
-- Slow onboarding: automate scaffolding end to end.
-
-## Validation
-1. Backstage/Port starts and renders the service catalog
-2. Software templates create repositories with correct scaffolding
-3. TechDocs renders documentation from code repositories
-4. Scorecards track service maturity metrics
+- [CNCF: Platforms white paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/)
+- [Backstage: Catalog descriptor format](https://backstage.io/docs/features/software-catalog/descriptor-format/)

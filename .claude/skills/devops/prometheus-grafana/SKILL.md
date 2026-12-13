@@ -9,117 +9,117 @@ created: 2026-09-26
 updated: 2026-09-28
 author: ssrjkk
 ---
-# Prometheus & Grafana
+# Prometheus and Grafana
 
-> Monitoring systems with Prometheus metrics and Grafana dashboards.
+> Check alert semantics before graphing and paging on them.
 
 ## Quick Start
+
+Save the complete Python block below as `demo.py` and run it. The fixture uses only synthetic data.
+
 ```bash
-docker run -p 9090:9090 -v prometheus.yml:/etc/prometheus/prometheus.yml -d prom/prometheus
-docker run -p 3000:3000 -d grafana/grafana
-# Grafana: localhost:3000 admin/admin
+python3 -I -S demo.py
 ```
 
 ## When to Use
-- Collecting time-series metrics from services
-- Dashboards for latency, errors, and saturation
-- Alerting on thresholds and SLO burn
-- Kubernetes and infra monitoring
+
+- Use Prometheus for bounded time-series metrics and Grafana for inspection and dashboards.
+- Choose one routing owner per alert; avoid duplicating identical alerts in multiple rulers.
 
 ## Best Practices
 
-### Instrumentation
-- Expose `/metrics` in Prometheus format
-- Use counters (increasing), gauges, histograms
-- Label metrics moderately (avoid cardinality explosion)
-- Use client libraries for the language
-
-### Scraping & Storage
-- Set sane scrape intervals (15-60s)
-- Use `service_discovery` or static targets
-- Limit retention and use TSDB best practices
-- Configure recording rules for hot queries
-
-### Alerting
-- Define alerts with PromQL thresholds
-- Use Alertmanager for routing and dedup
-- Alert on symptoms (SLOs), not just metrics
-- Set for, `pending`, and proper severity
-
-### Dashboards
-- Build focused dashboards per service
-- Use RED (Rate, Errors, Duration) and USE patterns
-- Add panels with meaningful units
-- Track SLOs with burn-rate panels
+- For counters, apply rate before aggregation so instance resets remain visible.
+- Distinguish missing series, zero denominators and zero errors. Test alert expression and No Data behavior separately.
+- Do not expose stock Grafana credentials or publish unpinned/demo container commands as production setup.
 
 ## Dependencies
-```bash
-# Python client
-pip install prometheus-client
-# or Node:
-npm i prom-client
-```
+
+Python 3.11+ and its standard library; no downloads, credentials, or network.
 
 ## Examples
-```yaml
-# prometheus.yml
-global:
-  scrape_interval: 15s
-scrape_configs:
-  - job_name: app
-    static_configs:
-      - targets: ["app:8080"]
-rule_files:
-  - alerts.yml
-```
-```yaml
-# alerts.yml
-groups:
-  - name: app
-    rules:
-      - alert: HighErrorRate
-        expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) > 0.05
-        for: 10m
-        labels: { severity: critical }
-        annotations: { summary: "Error rate above 5%" }
-```
+
 ```python
-from prometheus_client import Counter, Histogram, start_http_server
-import random, time
+from math import isfinite
 
-REQUESTS = Counter("http_requests_total", "Total HTTP requests", ["status"])
-LATENCY = Histogram("http_request_duration_seconds", "Request latency")
+def threshold(samples: list[float | None], bound: float, periods: int) -> list[str]:
+    if periods < 1 or not isfinite(bound):
+        raise ValueError("invalid threshold configuration")
+    streak = 0
+    states = []
+    for sample in samples:
+        if sample is None or not isfinite(sample):
+            streak = 0
+            states.append("no_data")
+        elif sample > bound:
+            streak += 1
+            states.append("firing" if streak >= periods else "pending")
+        else:
+            streak = 0
+            states.append("normal")
+    return states
 
-start_http_server(8080)
-while True:
-    REQUESTS.labels(status="200").inc()
-    with LATENCY.time():
-        time.sleep(random.uniform(0.01, 0.2))
-```
-```promql
-# PromQL: error ratio per service
-sum(rate(http_requests_total{status=~"5.."}[5m]))
-  / sum(rate(http_requests_total[5m]))
+assert threshold([1.0, 1.01, 1.02, None, 2.0, 3.0, 0.0], 1.0, 2) == [
+    "normal", "pending", "firing", "no_data", "pending", "firing", "normal",
+]
+assert threshold([float("nan")], 1.0, 1) == ["no_data"]
+print("alert threshold and no-data fixture: PASS")
 ```
 
 ## Step-by-Step
-1. Instrument services to expose `/metrics`.
-2. Configure Prometheus scraping and storage.
-3. Add alerting rules and Alertmanager.
-4. Connect Grafana as the data source.
-5. Build dashboards with RED/USE patterns.
-6. Track SLOs with burn-rate alerts.
-7. Secure with auth and TLS.
-8. Monitor the monitor: alert on Prometheus itself.
+
+1. Use recording rules for repeated queries and keep compatible labels on both sides of a division.
+2. Run promtool check rules and promtool test rules with a version matching the deployed Prometheus.
+3. Include rule tests for threshold, persistence, recovery and missing targets.
+4. Set an explicit Grafana no-data/error behavior and verify notification routing separately.
 
 ## Validation
-1. `/metrics` exposed and scraped successfully
-2. Dashboards show correct metrics and units
-3. Alerts fire and route correctly
-4. Cardinality stays within limits
-5. Retention matches your needs
+
+- The toy threshold uses consecutive observations, not Prometheus evaluation timestamps or Grafana state transitions; use native test files for those.
 
 ## Troubleshooting
-- Missing metrics: check the scrape target and path.
-- High cardinality: reduce dynamic label values.
-- No data in Grafana: verify the data source and time range.
+
+- If a dashboard shows zero while alerts report no data, inspect null transforms, scraper health, and query label matching.
+
+## Native alerts.yml
+
+A simple queue-depth alert for a single service. Use a separate missing-series rule scoped by expected target inventory.
+
+```yaml
+groups:
+  - name: demo
+    rules:
+      - alert: QueueDeep
+        expr: demo_queue_depth > 10
+        for: 2m
+```
+
+## Native alerts.test.yml
+
+Save beside alerts.yml. Run promtool check rules alerts.yml and promtool test rules alerts.test.yml.
+
+```yaml
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'demo_queue_depth{job="demo"}'
+        values: '10 11 12 13 9'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: QueueDeep
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: QueueDeep
+        exp_alerts:
+          - exp_labels:
+              job: demo
+      - eval_time: 4m
+        alertname: QueueDeep
+        exp_alerts: []
+```
+
+## Resources
+
+- [Prometheus: Unit testing rules](https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/)
+- [Grafana: No Data and Error states](https://grafana.com/docs/grafana/latest/alerting/fundamentals/alert-rule-evaluation/nodata-and-error-states/)

@@ -11,127 +11,133 @@ author: ssrjkk
 ---
 # Terraform
 
-> Provisioning cloud infrastructure as code with Terraform.
+> Practice configuration checks without touching cloud infrastructure or production state.
 
 ## Quick Start
+
+Save the complete Python block below as `demo.py` and run it. The fixture uses only synthetic data.
+
 ```bash
-terraform init
-terraform plan
-terraform apply
-terraform destroy  # when done
+python3 -I -S demo.py
 ```
 
 ## When to Use
-- Reproducible cloud infrastructure
-- Managing AWS/GCP/Azure resources as code
-- Environments that must be identical
-- Team-wide infrastructure changes with review
+
+- Use for declarative resources with a safe state boundary, review and recovery process.
+- For local practice use terraform_data from the builtin provider rather than a cloud resource.
 
 ## Best Practices
 
-### Configuration
-- Organize by environment and component
-- Use variables for config; locals for derived values
-- Define outputs for inter-module references
-- Pin provider and module versions
-
-### Modules
-- Extract reusable units into modules
-- Keep modules small and focused
-- Validate inputs with variables
-- Document inputs/outputs
-
-### State
-- Use a remote backend (S3/OSS/Terraform Cloud)
-- Enable state locking to prevent conflicts
-- Never edit state by hand; use `terraform state`
-- Protect state with permissions and versioning
-
-### Workflow
-- Plan before apply; review the diff
-- Use workspaces or separate dirs per environment
-- Run in CI with approval for production
-- Clean up unused resources with destroy
+- Pin Terraform and provider versions; review the provider lock file. A backend-free init does not guarantee offline operation for external modules or providers.
+- Treat state and saved plans as sensitive. Use separate access, locking and storage for environments; never commit state.
+- Prefer module tests and a reviewed plan before apply. A no-op plan is not a security or availability audit.
 
 ## Dependencies
-```bash
-# Terraform CLI
-terraform version
-# providers configured in code
-```
+
+Python 3.11+ and its standard library; no downloads, credentials, or network.
 
 ## Examples
-```hcl
-# Provider + resource
-terraform {
-  required_version = ">= 1.5"
-  backend "s3" {
-    bucket = "my-tf-state"
-    key    = "prod/terraform.tfstate"
-    region = "us-east-1"
-  }
-}
 
-provider "aws" {
-  region = var.region
-}
+```python
+def valid_replicas(value: object) -> bool:
+    return type(value) is int and 1 <= value <= 3
 
-resource "aws_s3_bucket" "app" {
-  bucket = "my-app-bucket"
-  tags   = { Environment = var.environment }
-}
-```
-```hcl
-# Variable + output
-variable "region" {
-  type    = string
-  default = "us-east-1"
-}
+assert all(valid_replicas(n) for n in (1, 2, 3))
+assert not any(valid_replicas(n) for n in (0, 4, True, 2.5))
 
-variable "environment" {
-  type        = string
-  description = "Deployment environment"
-}
+def desired_local_resource(replicas: int) -> dict[str, int]:
+    if not valid_replicas(replicas):
+        raise ValueError("replicas must be an integer from 1 to 3")
+    return {"replicas": replicas}
 
-output "bucket_id" {
-  value = aws_s3_bucket.app.id
-}
-```
-```hcl
-# Simple module usage
-module "vpc" {
-  source = "./modules/vpc"
-  cidr   = "10.0.0.0/16"
-  name   = var.environment
-}
-```
-```bash
-# Standard workflow
-terraform init
-terraform fmt
-terraform validate
-terraform plan -out=plan.tfplan
-terraform apply plan.tfplan
+assert desired_local_resource(2) == {"replicas": 2}
+for invalid in (0, 4):
+    try:
+        desired_local_resource(invalid)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("out-of-bounds replicas")
+print("local Terraform input precheck: PASS")
 ```
 
 ## Step-by-Step
-1. Initialize the project and configure the provider.
-2. Set up a remote backend with locking.
-3. Write resources for the core infrastructure.
-4. Extract repeated logic into modules.
-5. Parameterize with variables; define outputs.
-6. Run `fmt`, `validate`, and `plan` before apply.
-7. Apply in CI with approval for prod environments.
-8. Keep state secure and reviewed.
+
+1. For the native sandbox below use Terraform 1.6 or newer, and an empty disposable directory with no cloud credentials.
+2. Save main.tf and main.tftest.hcl, then run format check, backend-free init, validate and test.
+3. The test runs command=plan with no cloud provider. Keep production state and real terraform apply/destroy out of this rehearsal.
+4. For real production promotion compare the scoped plan and apply the exact reviewed artifact only in a protected environment.
 
 ## Validation
-1. `terraform validate` passes
-2. `terraform plan` shows the intended changes only
-3. State is consistent with real resources (`refresh`)
-4. Destroy removes all created resources
-5. Plan diff is reviewed before apply
+
+- The local Python fixture documents inclusive input boundaries used by the module. The native commands are separate and should be run with a pinned Terraform binary.
 
 ## Troubleshooting
-- State lock: release stale locks via the backend or force-unlock.
-- Drift: run `terraform plan` to detect and reconcile.
-- "Provider not found": run `terraform init` to fetch providers.
+
+- When validation passes but planning fails, verify actual inputs, provider capabilities and state access. Run lock-aware, protected checks before blaming syntax.
+
+## Native main.tf
+
+Create this file in your disposable directory.
+
+```hcl
+terraform {
+  required_version = ">= 1.6.0"
+}
+
+variable "replicas" {
+  type    = number
+  default = 2
+
+  validation {
+    condition     = var.replicas >= 1 && var.replicas <= 3 && floor(var.replicas) == var.replicas
+    error_message = "replicas must be an integer from 1 to 3."
+  }
+}
+
+resource "terraform_data" "local" {
+  input = var.replicas
+}
+```
+
+## Native main.tftest.hcl
+
+Save this test beside main.tf.
+
+```hcl
+run "check_input" {
+  command = plan
+
+  assert {
+    condition     = terraform_data.local.input == 2
+    error_message = "the expected local input is 2."
+  }
+}
+
+run "reject_invalid_input" {
+  command = plan
+
+  variables {
+    replicas = 0
+  }
+
+  expect_failures = [var.replicas]
+}
+```
+
+## Native test commands
+
+Run inside this disposable directory.
+
+```bash
+terraform fmt -check
+terraform init -backend=false -input=false
+terraform validate
+terraform test
+```
+
+## Resources
+
+- [HashiCorp: Terraform tests](https://developer.hashicorp.com/terraform/language/tests)
+- [HashiCorp: terraform_data](https://developer.hashicorp.com/terraform/language/resources/terraform-data)
+- [HashiCorp: Validate](https://developer.hashicorp.com/terraform/cli/commands/validate)

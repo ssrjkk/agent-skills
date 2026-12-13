@@ -1,130 +1,61 @@
 ---
 name: zk-proofs
-description: "Develop zero-knowledge proofs: private voting and identity, zk-rollups, verifiable computation, and compliance without exposing data. Use for privacy-preserving apps."
+description: "Use audited proof systems to verify a precisely specified statement without revealing all inputs. This toy Groth16 puzzle runs completely locally after installing dependencies."
 category: blockchain
 tags: [zk-proofs, circom, snarkjs, cryptography, blockchain]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
 created: 2026-05-14
-updated: 2026-09-29
+version: 1.1.0
+updated: 2026-12-13
 ---
 # Zero-Knowledge Proofs
 
-> Build zero-knowledge proof circuits with Circom and integrate them into dApps.
-
 ## Quick Start
-```circom
-// age-check.circom — Prove age >= 18 without revealing age
-pragma circom 2.1.0;
 
-include "circomlib/comparators.circom";
+Pin the toolchain and use synthetic values. The provided shell script exercises Circom 2.2.3 via circom2 0.2.23, plus snarkjs 0.7.6 and Node 24. It emits temporary files and no chain transactions.
 
-template AgeCheck(maxAgeBits) {
-    signal input age;
-    signal input threshold;
-    signal output isAdult;
-    
-    component gt = GreaterEqThan(maxAgeBits);
-    gt.in[0] <== age;
-    gt.in[1] <== threshold;
-    isAdult <== gt.out;
-}
-
-component main { public [threshold] } = AgeCheck(8);
+```bash
+cd examples
+npm install
+bash check.sh
 ```
-
-```javascript
-// Generate proof with snarkjs
-import { buildPoseidon } from "circomlibjs";
-
-async function generateProof() {
-    // Compile circuit
-    // circom age-check.circom --r1cs --wasm --sym
-    
-    // Generate proving/verification keys
-    // snarkjs groth16 setup age-check.r1cs pot12_final.ptau circuit.zkey
-    
-    // Generate witness
-    const { proof, publicSignals } = await snarkjs.groth16.fullProve(
-        { age: 25, threshold: 18 },
-        "age-check.wasm",
-        "circuit_final.zkey"
-    );
-    
-    // Verify proof
-    const vKey = JSON.parse(fs.readFileSync("verification_key.json"));
-    const verified = await snarkjs.groth16.verify(
-        vKey,
-        publicSignals,
-        proof
-    );
-    
-    console.log("Proven age >= 18:", verified);
-    return { proof, publicSignals };
-}
-```
-
-## Key Concepts
-ZK proofs let you prove statements without revealing inputs. Circom defines arithmetic circuits. Groth16 produces small, fast-to-verify proofs. Common uses: private transactions, identity verification, and scalability (zk-rollups).
 
 ## When to Use
-- Privacy-preserving applications (private voting, identity)
-- Blockchain scaling (zk-rollups, validiums)
-- Verifiable computation (outsource computation with proof)
-- Compliance (prove age, KYC, credit score without exposing data)
+
+Use audited proof systems to verify a precisely specified statement without revealing all inputs. This toy Groth16 puzzle runs completely locally after installing dependencies.
 
 ## Step-by-Step
-1. Author the circuit in Citcom: `circom age-check.circom --r1cs --wasm --sym` compiles to constraints, wasm, and symbols.
-2. Generate the powers-of-tau ceremony artifact: `snarkjs powersoftau new bn128 12 pot12_0000.ptau` then `snarkjs powersoftau prepare phase2`.
-3. Build proving + verification keys: `snarkjs groth16 setup circuit.r1cs pot12_final.ptau circuit.zkey`.
-4. Export the verification key and solidity verifier: `snarkjs zkey export verificationkey` and `snarkjs zkey export solidityverifier`.
-5. Compute a witness offline with `snarkjs wtns calculate` then generate the proof with `groth16 prove` (timed for tester's threshold).
-6. Verify in the dApp: call the on-chain verifier (or `snarkjs groth16 verify`) with public inputs + proof.
+
+1. Write the exact statement and public-input contract before constructing constraints. The exercise proves existence of a four-bit value with its top bit 1; it proves nothing about identity, ownership or an externally sourced value.
+
+2. Encode range and boolean rules as constraints. Witness calculation is not an independent proof of soundness, and a successful run does not exclude missing constraints.
+
+3. Check negative cases that exercise the actual constraints. The fixture rejects the inconsistent secret 19; the verifier must also reject changing the public input from 1 to 0 on the valid proof.
+
+4. Deploy nothing from this exercise. Its one-party, throwaway ceremony is not an acceptable production trust model. Real use needs independently reviewed circuits, auditable setup, and verification of expected signals, statement identity, and application context.
 
 ## Examples
-```javascript
-// Client-side proof generation for private age check
-import { buildPoseidon } from "circomlibjs";
-import snarkjs from "snarkjs";
-import fs from "fs";
 
-const wc = await snarkjs.wtns.calculate(
-  { age: 25, threshold: 18 },
-  "age-check.wasm",
-  "witness.wtns"
-);
-const { proof, publicSignals } = await snarkjs.groth16.prove(
-  "circuit_final.zkey",
-  "witness.wtns"
-);
+- [range.circom](./examples/range.circom)
+- [check.sh](./examples/check.sh)
 
-const vkey = JSON.parse(fs.readFileSync("verification_key.json", "utf8"));
-const ok = await snarkjs.groth16.verify(vkey, publicSignals, proof);
-console.log("age >= 18 proven:", ok, "public threshold:", publicSignals[0]);
+```circom
+// Four bits constrain the private puzzle value to four-bit integers.
+for (var i = 0; i < 4; i++) {
+    bits[i] * (bits[i] - 1) === 0;
+}
+secret === bits[0] + 2 * bits[1] + 4 * bits[2] + 8 * bits[3];
 ```
-```bash
-# On-chain: deploy Verifier.sol, then verify with the packed call data
-snarkjs zkey export solidityverifier circuit_final.zkey Verifier.sol
-snarkjs generatecall
-# paste the returned inputs into `verifier.verifyProof(...)`
-```
-
-## Best Practices
-- Keep the circuit logic minimal and auditable; reuse audited templates.
-- Use Circom for arithmetic circuits; test with witness generation.
-- Generate and verify proofs with snarkjs; pin the trusted setup.
-- Validate public inputs on-chain before verifying the proof.
-- Keep trusted setup ceremony artifacts versioned and signed.
-- Profile constraint count; simplify to stay within limits.
-
-## Troubleshooting
-- Constraint overflow: refactor or split the circuit.
-- Proof mismatch: ensure the same circuit hash and inputs are used.
-- Trusted setup errors: re-download and verify the ceremony artifacts.
-- Verification fails on-chain: check gas and public input encoding.
 
 ## Validation
-1. Circuit compiles with `circom` without errors
-2. Proof generation completes within acceptable time
-3. Verification passes for valid proofs, fails for invalid
-4. Public inputs are correctly revealed, private inputs are hidden
+
+A correct run accepts the witness and the proof, rejects the wrong witness and altered public signal, and sees exactly one public value. Do not expose witness files in logs, diagnostics or source control.
+
+## Troubleshooting
+
+Privacy covers only what the protocol hides: public inputs, repeated proof metadata and application side channels can reveal information. Nothing here audits production cryptography or measures prover scalability.
+
+## Sources
+
+- [Circom constraint generation](https://github.com/iden3/circom/blob/master/mkdocs/docs/circom-language/constraint-generation.md)
+- [snarkjs Groth16 workflow](https://github.com/iden3/snarkjs)

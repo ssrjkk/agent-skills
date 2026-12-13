@@ -1,109 +1,75 @@
 ---
 name: code-review
-description: "Conduct effective code reviews: correctness, security, performance, style, and actionable feedback. Use for reviewing any pull request or diff."
+description: "Review a diff against its behavior using prioritized, evidence-based findings and local regression checks."
 category: engineering
 tags: [code-review, quality, pull-request, best-practices, review, engineering]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-20
-updated: 2026-09-28
+updated: 2026-12-13
 author: ssrjkk
 ---
+
 # Code Review
 
-> Conducting thorough, actionable code reviews.
+> Review what changes for users, not just what changes in a diff.
 
 ## Quick Start
+Choose the intended base and inspect the diff from the merge base. Run the branch's genuine tests only after reading what they execute.
+
 ```bash
-# Review a diff systematically
-git diff main...HEAD
-# check correctness, security, performance, and readability
+git diff origin/main...HEAD
+git diff --check origin/main...HEAD
 ```
 
 ## When to Use
-- Every pull request before merge
-- Security-sensitive changes (auth, payments, data)
-- Refactors and large diffs
-- Onboarding and knowledge sharing
+- Before merging a change, especially when inputs, invariants, or output contracts change.
+- When separating verified defects from questions and cleanup.
 
 ## Best Practices
-
-### Prioritize
-- Review correctness and security first, style last
-- Separate blocking issues from nits
-- Focus on the diff, not the whole codebase
-- Read tests: do they cover the change?
-
-### Feedback Quality
-- Ask questions instead of demanding changes
-- Explain the "why" behind each suggestion
-- Suggest concrete fixes with examples
-- Acknowledge what is done well
-
-### Security & Performance
-- Look for injection, secrets, and unsafe deserialization
-- Check authz on every endpoint
-- Flag N+1 queries and O(n^2) patterns
-- Watch for unbounded inputs and resource leaks
-
-### Scope
-- Review the intent: does it solve the stated problem?
-- Check for dead code, leftovers, and debug output
-- Verify tests, docs, and migrations are included
-- Respect scope: propose follow-ups for large refactors
+- Check changed behavior, tests and affected call sites. Use a severity label, file/line, reproducible condition, impact and suggested direction.
+- Assess defensive boundaries such as access control and resource limits without assuming a clean scanner proves safety.
 
 ## Dependencies
-```bash
-# Tools that help: ruff, mypy, eslint, golangci-lint
-# Static security scanning: bandit, semgrep, gitleaks
-```
+Git and Python 3.10+. No server, dependencies, or production data for this fixture.
 
 ## Examples
+Save both files locally. The finding is a report bug, not a security exploit. Intended contract: a missing observation and an observed zero are distinct.
+
+`report.py`
+
 ```python
-# Risk: user-supplied value in SQL query
-query = f"SELECT * FROM users WHERE id = {request.user_id}"  # SQL injection
-# Fix: parameterize
-cursor.execute("SELECT * FROM users WHERE id = %s", (request.user_id,))
+def average(total: float, sample_count: int) -> float | None:
+    """Return None for no observations, or the measured average."""
+    if sample_count == 0:
+        return None
+    return total / sample_count
 ```
+
+`check_report.py`
+
 ```python
-# Risk: N+1 queries in a loop
-for order in user.orders:           # 1 query per order
-    items += order.items.all()
-# Fix: eager load
-from django.db.models import Prefetch
-user.orders.prefetch_related(Prefetch("items"))
-```
-```python
-# Risk: missing authorization check
-@app.route("/admin/users/<uid>")
-def delete_user(uid):
-    User.objects.get(id=uid).delete()   # no authz check
-# Fix: verify the caller is an admin first
-```
-```python
-# Risk: secrets in code
-API_KEY = "sk-live-abc123..."   # leaked secret
-# Fix: use environment variables / secret manager
+from report import average
+
+assert average(0, 0) is None
+assert average(0, 2) == 0, "Measured zero must remain a number"
+assert average(15, 3) == 5
+print("Report contract OK")
 ```
 
 ## Step-by-Step
-1. Read the PR description and understand the intent.
-2. Scan the diff for obvious correctness and security issues.
-3. Read tests; check they assert real behavior.
-4. Review each file in order of risk (backend, auth, data).
-5. Run static analysis if not already in CI.
-6. Write feedback: blocking issues, questions, nits.
-7. Approve only when blockers are resolved.
-8. Follow up on deferred suggestions as issues.
+1. Capture the buggy zero branch: change `sample_count == 0` temporarily to `total == 0`.
+2. Run the fixture and check that the measured-zero assertion fails.
+3. Revert the temporary change and confirm all assertions pass.
+
+```bash
+python3 check_report.py
+```
 
 ## Validation
-1. No injection, broken authz, or leaked secrets
-2. Tests cover the new behavior including edge cases
-3. No N+1 queries or obvious performance regressions
-4. Code matches project style and conventions
-5. Every blocking comment addressed or justified
+A good finding: `report.py:3 [blocking]` returns no observation when two measurements sum to zero; callers hide a valid report. Branch on count instead, and add the boundary test. These assertions cover this contract only.
 
 ## Troubleshooting
-- Large PR: request splitting or review by commits.
-- Missing tests: ask for tests on the changed paths.
-- Style bikeshedding: defer to the project linter/config.
+If you can't run the tests, name the reason and describe the reading-only evidence without presenting an unverified suspicion as fact.
+
+[Google review guidance](https://google.github.io/eng-practices/review/reviewer/looking-for.html) · [Git diff](https://git-scm.com/docs/git-diff)

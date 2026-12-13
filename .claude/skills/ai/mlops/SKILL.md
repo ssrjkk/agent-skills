@@ -4,132 +4,101 @@ description: "Operate machine learning in production: experiment tracking, pipel
 category: ai
 tags: [mlops, machine-learning, pipelines, model-registry, serving, monitoring, ml]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: "1.1.0"
 created: 2026-09-26
-updated: 2026-09-28
+updated: 2026-12-13
 author: ssrjkk
 ---
 # MLOps
 
-> Running machine learning reliably in production.
+Promote a verified model artifact, not whichever run finished most recently. Separate evaluation, registry metadata, rollout, and service monitoring.
 
 ## Quick Start
-```bash
-pip install mlflow
-mlflow ui  # experiment tracking UI
-```
+
+Use `mlflow-skinny==3.18.1` plus `sqlalchemy` and `alembic` for the optional local registry exercise. The example uses a temporary SQLite database and synthetic metadata; it starts no tracking server and does not load or execute a model.
 
 ## When to Use
-- Models that need reproducible training
-- Teams shipping models to production repeatedly
-- Data drift and model monitoring
-- Collaboration between data science and engineering
 
-## Best Practices
-
-### Experiments
-- Track every run: params, metrics, artifacts
-- Use MLflow or W&B for tracking
-- Version datasets and code with the run
-- Compare runs systematically
-
-### Pipelines
-- Build reproducible data → train → evaluate pipelines
-- Use orchestrators (Airflow, Prefect, TFX)
-- Cache intermediate artifacts
-- Separate train vs serve code paths
-
-### Model Registry
-- Register candidate models with metadata
-- Stage models: staging → production
-- Store the exact artifact + signature
-- Version and rollback models
-
-### Serving & Monitoring
-- Serve via REST/gRPC or serverless inference
-- Monitor input/output data drift
-- Track latency, throughput, and error rates
-- Set alerts and define rollback triggers
-
-## Dependencies
-```bash
-pip install mlflow scikit-learn
-# orchestrators: airflow / prefect
-# serving: bentoml / triton / fastapi
-```
-
-## Examples
-```python
-import mlflow
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score
-
-mlflow.set_experiment("churn")
-
-with mlflow.start_run():
-    mlflow.log_param("n_estimators", 100)
-    mlflow.log_param("max_depth", 5)
-
-    model = RandomForestClassifier(n_estimators=100, max_depth=5)
-    model.fit(X_train, y_train)
-    acc = accuracy_score(y_test, model.predict(X_test))
-
-    mlflow.log_metric("accuracy", acc)
-    mlflow.sklearn.log_model(model, "model")
-```
-```python
-# Load a registered model for serving
-import mlflow.sklearn
-
-model = mlflow.sklearn.load_model("models:/churn/Production")
-
-def predict(features: dict) -> dict:
-    pred = model.predict([list(features.values())])[0]
-    proba = model.predict_proba([list(features.values())])[0].tolist()
-    return {"prediction": int(pred), "probabilities": proba}
-```
-```yaml
-# CI/CD for ML (pseudo)
-stages:
-  - train:
-      script: python train.py
-      artifacts: [model.pkl, metrics.json]
-  - register:
-      when: metrics.accuracy >= 0.85
-      command: mlflow register -m run/model
-  - deploy:
-      when: stage == register
-      command: deploy_to_prod model
-```
-```python
-# Drift monitoring
-import numpy as np
-
-def drift_score(train_mean: float, live_mean: float, train_std: float) -> float:
-    return abs(live_mean - train_mean) / max(train_std, 1e-9)
-
-def alert_if_drift(score: float, threshold: float = 2.0) -> str:
-    return "ALERT" if score > threshold else "ok"
-```
+- Use tracking and versioned artifacts when models are evaluated or shipped repeatedly.
+- Add full pipelines and automated promotion only when their reproducibility and operational value justify maintaining them.
+- Keep deployment credentials apart from training and prefer a verifiable, immutable version for rollout.
 
 ## Step-by-Step
-1. Set up experiment tracking for all training runs.
-2. Version code, data, and model together.
-3. Build reproducible training pipelines.
-4. Evaluate with a fixed holdout and thresholds.
-5. Register models with metadata and stage promotion.
-6. Serve with a consistent interface and signature.
-7. Monitor drift, latency, and errors.
-8. Define rollback and retraining triggers.
+
+1. Record the source code, dataset snapshot and split, runtime/dependencies, seed, environment and artifact checksum. A seed alone is not reproducibility.
+2. Predeclare promotion criteria: schema and preprocessing parity, required metrics/slices, serving limits, and comparable evaluation data.
+3. Register the resulting artifact and signature. In MLflow use a version alias (e.g. `champion`) or pin the immutable version; do not use deprecated model stages for a new system.
+4. Rehearse rollback and downstream configuration first. Move an alias only after checks; canary the exact artifact on the serving environment and verify the version actually loaded.
+5. Monitor feature quality, drift, service health and delayed labels separately. Drift may be an investigation signal, not proof of accuracy loss or a retraining trigger by itself.
+
+## Examples
+
+Save the first block as `gate.py`. These scalar checks show the decision boundary only; real applications also need model-specific slices and service tests.
+
+```python
+# gate.py
+from math import isfinite
+
+
+def approves(metric: float | None, schema_matches: bool) -> bool:
+    return bool(schema_matches and metric is not None and isfinite(metric) and 0.85 <= metric <= 1.0)
+
+
+assert approves(0.90, True)
+assert not approves(None, True)
+assert not approves(float("nan"), True)
+assert not approves(float("inf"), True)
+assert not approves(0.90, False)
+```
+
+With the optional dependencies installed, save as `registry_lab.py` and run `MLFLOW_DISABLE_TELEMETRY=true python registry_lab.py`. The `source` fields point to local synthetic files, not loadable MLflow model artifacts. The example performs real registry API operations on SQLite.
+
+```python
+# registry_lab.py
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from mlflow import MlflowClient
+
+from gate import approves
+
+with TemporaryDirectory() as directory:
+    root = Path(directory)
+    uri = f"sqlite:///{root / 'registry.db'}"
+    client = MlflowClient(tracking_uri=uri, registry_uri=uri)
+    name = "sample"
+    client.create_registered_model(name)
+    first, second = root / "first.txt", root / "second.txt"
+    first.write_text("synthetic artifact v1", encoding="utf-8")
+    second.write_text("synthetic artifact v2", encoding="utf-8")
+    old = client.create_model_version(name, source=first.as_uri())
+    candidate = client.create_model_version(name, source=second.as_uri())
+
+    client.set_registered_model_alias(name, "champion", old.version)
+    assert not approves(0.79, True)
+    assert client.get_model_version_by_alias(name, "champion").version == old.version
+    if approves(0.90, True):
+        client.set_registered_model_alias(name, "champion", candidate.version)
+    assert client.get_model_version_by_alias(name, "champion").version == candidate.version
+
+    client.set_registered_model_alias(name, "champion", old.version)
+    assert client.get_model_version_by_alias(name, "champion").version == old.version
+    assert client.get_model_version(name, candidate.version).source == second.as_uri()
+```
 
 ## Validation
-1. Every run is reproducible (seed, data, code versions)
-2. Metrics are tracked and comparable
-3. Registered models have a clear stage lifecycle
-4. Serving matches training preprocessing
-5. Drift alerts fire before quality degrades
+
+- A candidate with a missing or nonfinite required metric or a mismatched schema cannot be promoted by the example gate.
+- The registry fixture points `champion` at the approved candidate, then restores the prior version; both versions remain addressable.
+- Before release, verify signature and preprocessing on a pinned candidate, then shadow or canary it. Compare requests and failures with a control; confirm the serving layer has loaded the rollback target.
 
 ## Troubleshooting
-- Train/serve skew: share preprocessing code between both.
-- Model drift: monitor inputs; retrain on schedule or alerts.
-- Slow serving: batch requests and scale the endpoint.
+
+- Training/serving mismatch: compare schema and preprocessing inputs and outputs on the same golden samples, including column order and missing data.
+- Alias was changed but traffic still hits the old model: check serving reload behavior and the immutable version exposed in operational telemetry.
+- Drift alert without current labels: investigate data collection, freshness or upstream schema changes before replacing the model.
+
+## References
+
+- [MLflow model registry workflow](https://www.mlflow.org/docs/latest/ml/model-registry/workflow/)
+- [MLflow model signatures](https://mlflow.org/docs/latest/ml/model/signatures/)

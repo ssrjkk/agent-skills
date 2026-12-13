@@ -1,110 +1,84 @@
 ---
 name: owasp-web-security
-description: "Harden web applications against the OWASP Top 10: injection, XSS, auth flaws, CSRF, SSRF, and insecure dependencies. Use for any web app security review."
+description: "Use OWASP Top 10:2025 for risk awareness and trace concrete defensive controls to verification evidence."
 category: security
 tags: [owasp, security, web, injection, xss, csrf, ssrf, pentest]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-20
-updated: 2026-09-28
+updated: 2026-12-13
 author: ssrjkk
 ---
 # OWASP Web Security
 
-> Hardening web applications against the OWASP Top 10.
-
-## Quick Start
-```bash
-# Scan dependencies for known vulnerabilities
-pip-audit --format full
-npm audit
-# then review the OWASP Top 10 checklist against your app
-```
-
 ## When to Use
-- Before launching or major releases
-- When handling auth, payments, or PII
-- After dependency or framework upgrades
-- Regular security hardening of existing apps
 
-## Best Practices
-
-### Injection
-- Parameterize all SQL/query construction
-- Escape output for the context (HTML, JS, URL)
-- Validate and whitelist inputs server-side
-- Use ORM/query builders; never string-concatenate queries
-
-### Authentication & Authorization
-- Use a proven auth library (not homegrown)
-- Hash passwords with bcrypt/argon2
-- Enforce MFA for sensitive actions
-- Check authorization on every endpoint, not just the UI
-
-### XSS & CSRF
-- Auto-escape template output; sanitize rich content
-- Set CSP headers; use strict `Trusted Types` where possible
-- CSRF tokens on all state-changing requests
-- Set `SameSite=Lax/Strict` on cookies
-
-### Data & Dependencies
-- Encrypt data in transit (TLS) and at rest
-- Keep dependencies updated; scan regularly
-- Restrict SSRF: block private ranges, pin redirects
-- Limit file uploads: type, size, and execution
+- Review a web application's preventative controls before release or when data flows change.
+- Top 10 is an awareness document, not a certification checklist. Choose a risk-appropriate ASVS scope for verification.
 
 ## Dependencies
+
 ```bash
-pip install bandit pip-audit
-npm install -g npm-audit-resolver
-# scanners: semgrep, gitleaks, trivy
+python --version
+```
+
+## Quick Start
+
+Save as `demo.py` and use the command below.
+
+```python
+from contextlib import closing
+import sqlite3
+
+def list_titles(db: sqlite3.Connection, locale: str) -> list[str]:
+    rows = db.execute(
+        "SELECT title FROM guides WHERE locale = ? ORDER BY title",
+        (locale,),
+    )
+    return [title for (title,) in rows]
+
+with closing(sqlite3.connect(":memory:")) as db:
+    db.execute("CREATE TABLE guides (locale TEXT NOT NULL, title TEXT NOT NULL)")
+    db.executemany("INSERT INTO guides VALUES (?, ?)", [
+        ("en", "Getting started"), ("ru", "Начало работы"), ("en", "Reference"),
+    ])
+    assert list_titles(db, "en") == ["Getting started", "Reference"]
+    assert list_titles(db, "ru") == ["Начало работы"]
+    assert list_titles(db, "de") == []
+print("Parameterized data layer OK")
+```
+
+```bash
+python demo.py
 ```
 
 ## Examples
-```python
-# SQL injection safe pattern
-cursor.execute("SELECT * FROM users WHERE email = %s", (email,))
-```
-```python
-# Escape output in templates (Django auto-escapes)
-# context = {"user_input": user_input}
-# Template: {{ user_input }}   # auto-escaped
-```
-```python
-# CSRF protection (Django middleware default)
-from django.views.decorators.csrf import csrf_exempt
-# never use @csrf_exempt on state-changing views
-```
-```python
-# SSRF guard
-import ipaddress, socket
 
-def safe_fetch(url: str) -> str:
-    host = urlparse(url).hostname
-    ip = ipaddress.ip_address(socket.gethostbyname(host))
-    if not ip.is_private:          # block local/private ranges
-        return requests.get(url).text
-    raise ValueError("Blocked private address")
+```text
+Evidence record: requirement, component, owner, review date, positive/boundary checks, remaining risk.
+Local example: library search by locale, with a bound query value.
 ```
 
 ## Step-by-Step
-1. Run dependency scanners (pip-audit/npm audit/trivy).
-2. Review authN/authZ: password storage, sessions, roles.
-3. Check all inputs: validation, escaping, parameterization.
-4. Audit CSRF, XSS, and CSP headers.
-5. Review file uploads, SSRF vectors, and redirect handling.
-6. Check secrets: gitleaks scan and env-based config.
-7. Harden headers: CSP, HSTS, X-Content-Type-Options.
-8. Re-scan after fixes; document residual risks.
+
+1. Map data and trust boundaries. Review server-side access controls, session handling, response rendering, sensitive data and privileged operations.
+2. For persistence, bind values through the database driver and keep permitted identifiers fixed or chosen from a finite trusted map.
+3. Verify standard framework safeguards for template escaping, request integrity and secure session configuration. Define outbound destinations and network policies as reviewed configuration.
+4. Use reviewed dependencies, lockfiles and reproducible release artifacts. Maintain an inventory and a patch process.
+5. Verify policy with normal and boundary tests; record evidence and unresolved risks instead of claiming coverage from a single code sample.
 
 ## Validation
-1. No injection points found in code scan
-2. Passwords stored with a strong hash
-3. Authorization enforced server-side on all endpoints
-4. CSP and security headers present
-5. Dependency scan reports no critical vulnerabilities
+
+- The SQLite example tests ordinary locale filtering, multilingual data and an empty result. It does not enroll a scanner or check a site.
+- Verify actual framework, deployment and operational controls separately against versioned requirements.
 
 ## Troubleshooting
-- Broken auth flows: test with the same browser/network rules users hit.
-- False positives: verify scanners' claims in a safe environment.
-- Legacy code risk: prioritize by exposed attack surface.
+
+- Local test passes but deployment differs: compare configuration, identity, data permissions and dependency versions.
+- A control has no evidence: mark it unverified and assign an owner rather than counting it as passed.
+
+## Primary Sources
+
+- [OWASP Top 10:2025](https://top10.owasp.org/)
+- [OWASP Application Security Verification Standard](https://owasp.org/www-project-application-security-verification-standard/)
+- [Python sqlite3: bind values](https://docs.python.org/3/library/sqlite3.html#how-to-use-placeholders-to-bind-values-in-sql-queries)

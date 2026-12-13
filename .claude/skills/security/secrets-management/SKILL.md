@@ -1,112 +1,84 @@
 ---
 name: secrets-management
-description: "Manage secrets safely: vaults, rotation, environment variables, scanning, and least privilege. Use for protecting credentials and keys."
+description: "Handle credentials with scoped identities, verifiable rotation, and redaction-aware configuration."
 category: security
 tags: [secrets, vault, env-vars, rotation, scanning, credentials]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-13
 author: ssrjkk
 ---
 # Secrets Management
 
-> Storing and rotating secrets safely.
-
-## Quick Start
-```bash
-# Never commit secrets to git
-# Use a vault or environment variables
-export API_KEY="..."
-```
-
 ## When to Use
-- Any app with credentials or keys
-- CI/CD that needs secrets
-- Multi-service environments
-- Compliance (PCI, HIPAA)
 
-## Best Practices
-
-### Storage
-- Use a vault (HashiCorp Vault, cloud KMS)
-- Prefer managed secret managers in the cloud
-- Keep secrets out of config files and images
-- Use environment variables at minimum
-
-### Rotation
-- Rotate secrets on a schedule or on incident
-- Automate rotation where possible
-- Support zero-downtime rotation
-- Revoke compromised secrets immediately
-
-### Scanning
-- Scan repos and images for leaked secrets
-- Block secrets in git pre-commit (gitleaks)
-- Monitor for exposure alerts
-- Rotate anything found in scans
-
-### Least Privilege
-- Grant minimal access per service
-- Scope keys to resources
-- Use short-lived credentials
-- Audit access to secrets
+- Introduce or review API keys, service credentials or deployment identity.
+- This example validates only configuration presence; it never touches a live secret.
 
 ## Dependencies
+
 ```bash
-# gitleaks for git scanning
-go install github.com/gitleaks/gitleaks@latest
-# or: pip install detect-secrets
+python --version
+```
+
+## Quick Start
+
+Save as `demo.py` and use the command below.
+
+```python
+from collections.abc import Mapping
+
+def read_required_secret(settings: Mapping[str, str], name: str) -> str:
+    value = settings.get(name)
+    if value is None or not value.strip():
+        raise RuntimeError(f"Required configuration is missing: {name}")
+    return value
+
+# Test fixtures only; never log the returned value.
+key_name = "REPORTS_SERVICE_TOKEN"
+fixture = "fixture-only"
+assert read_required_secret({key_name: fixture}, key_name) == fixture
+for settings in ({}, {key_name: " "}):
+    try:
+        read_required_secret(settings, key_name)
+    except RuntimeError as error:
+        assert str(error) == f"Required configuration is missing: {key_name}"
+    else:
+        raise AssertionError("Missing configuration should stop startup")
+print("Secret configuration contract OK")
+```
+
+```bash
+python demo.py
 ```
 
 ## Examples
-```bash
-# Run gitleaks to scan for secrets
-gitleaks detect --source . -v
-```
-```python
-# Load secrets from env (never hardcode)
-import os
 
-API_KEY = os.environ.get("API_KEY")
-if not API_KEY:
-    raise RuntimeError("API_KEY not set")
-```
-```yaml
-# GitHub Actions secrets usage
-name: Deploy
-on: [push]
-jobs:
-  deploy:
-    steps:
-      - run: ./deploy.sh
-        env:
-          API_KEY: ${{ secrets.API_KEY }}
-```
-```bash
-# Vault-based fetch (pseudo)
-vault read secret/api_key
-# or cloud: gcloud secrets versions access latest --secret=api-key
+```text
+Inventory fields: owner, service, scope, environment, expiry, rotation process, last verification.
+Record a secret identifier, never its value.
 ```
 
 ## Step-by-Step
-1. Audit current secrets and their storage.
-2. Move secrets to a vault or env vars.
-3. Remove secrets from configs and history.
-4. Set up pre-commit scanning (gitleaks).
-5. Rotate secrets and revoke exposed ones.
-6. Grant least-privilege access per service.
-7. Automate rotation where possible.
-8. Monitor and audit access.
+
+1. Prefer managed workload identity and short-lived credentials when supported. Otherwise use the approved secret store with per-service least privilege and environment separation.
+2. Choose how to inject runtime values based on platform threat model; environment variables are a delivery path, not a vault. Avoid source files, frontend bundles, images, command-line arguments and logs for secret values.
+3. Plan rotation: provision replacement, switch consumers, verify operations, then revoke the previous credential when safe. If compromise is suspected, follow incident response without waiting for routine rotation.
+4. Add secret scanning and redaction. Alert on access or lifecycle metadata, not secret values. Avoid exposing material through error serialization or telemetry.
+5. In CI, constrain federated trust to intended repos, refs/environments, audiences and permissions. Do not use a permissive shared deployment identity.
 
 ## Validation
-1. No secrets in git history or repos
-2. Secrets come from the vault/env only
-3. Rotation works with zero downtime
-4. Scanning is part of CI
-5. Access is scoped and audited
+
+- The demo tests present, missing and blank configuration. Output contains only the contract result.
+- Verify real service access, expiry and revocation with approved staging fixtures. No vault, CI identity or rotation runs here.
 
 ## Troubleshooting
-- Leaked secret: revoke and rotate immediately.
-- Rotation downtime: implement overlapping keys.
-- Scan false positives: use allowlists carefully.
+
+- Startup fails due to missing configuration: verify the secret identifier and workload identity permission, never print the value.
+- Rotation stalls: identify each consumer, check effective credential version with metadata, and follow the rollback or emergency revocation policy.
+
+## Primary Sources
+
+- [OWASP Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
+- [GitHub Actions: OIDC](https://docs.github.com/en/actions/concepts/security/openid-connect)

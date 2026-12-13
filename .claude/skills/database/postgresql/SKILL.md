@@ -1,109 +1,64 @@
 ---
 name: postgresql
-description: "Design and operate PostgreSQL databases: schema design, indexing, query optimization, transactions, and migrations. Use for any relational data layer."
+description: "Use PostgreSQL for relational data with integrity constraints, cross-table transactions and richer querying. The exercise needs no extensions."
 category: database
 tags: [postgresql, sql, database, indexing, transactions, migrations, relational]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
 created: 2026-09-20
-updated: 2026-09-28
 author: ssrjkk
+version: 1.1.0
+updated: 2026-12-13
 ---
 # PostgreSQL
 
-> Designing and operating reliable PostgreSQL databases.
-
 ## Quick Start
+
+Run with PostgreSQL 17 or 18 and a scratch database where the role has `TEMP` privileges. `-X` skips user startup config; `ON_ERROR_STOP` turns failed assertions into a failing exit status.
+
 ```bash
-docker run --name pg -e POSTGRES_PASSWORD=secret -p 5432:5432 -d postgres:17
-psql -h localhost -U postgres
-# CREATE DATABASE app;
+psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U skill_user -d skill_audit -f examples/orders.sql
 ```
 
 ## When to Use
-- Relational data with strong consistency needs
-- Transactions and complex joins
-- Full-text search, JSONB, and geospatial (PostGIS)
-- Analytics via materialized views and window functions
 
-## Best Practices
-
-### Schema Design
-- Use proper types (uuid, timestamptz, jsonb) — avoid text-only columns
-- Add foreign keys and constraints to enforce integrity
-- Prefer normalized core; denormalize only for known hot reads
-- Name tables in plural or singular consistently; use snake_case
-
-### Indexing
-- Index columns used in WHERE, JOIN, ORDER BY
-- Prefer B-tree for equality/range; GIN for JSONB/arrays; BRIN for huge tables
-- Create composite indexes matching query column order
-- Remove unused indexes; analyze with `pg_stat_user_indexes`
-
-### Performance
-- Use `EXPLAIN (ANALYZE, BUFFERS)` to read plans
-- Avoid `SELECT *`; fetch only needed columns
-- Batch inserts with `COPY` or multi-row VALUES
-- Use connection pooling (PgBouncer) in production
-
-## Dependencies
-```bash
-docker run --name pg -e POSTGRES_PASSWORD=secret -p 5432:5432 -d postgres:17
-# psql client:  psql -h localhost -U postgres
-```
-
-## Examples
-```sql
--- Schema with types, constraints, and indexes
-CREATE TABLE users (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  email text NOT NULL UNIQUE,
-  role text NOT NULL DEFAULT 'member',
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-
-CREATE INDEX idx_users_created ON users (created_at DESC);
-```
-```sql
--- Query optimization with EXPLAIN
-EXPLAIN (ANALYZE, BUFFERS)
-SELECT id, email FROM users
-WHERE created_at > now() - interval '7 days'
-ORDER BY created_at DESC
-LIMIT 50;
-```
-```sql
--- Window function for analytics
-SELECT
-  category,
-  revenue,
-  RANK() OVER (PARTITION BY category ORDER BY revenue DESC) AS rnk
-FROM monthly_sales;
-```
-```sql
--- JSONB querying with GIN index
-CREATE INDEX idx_meta ON orders USING gin (meta);
-SELECT id FROM orders WHERE meta @> '{"status": "paid"}';
-```
+Use PostgreSQL for relational data with integrity constraints, cross-table transactions and richer querying. The exercise needs no extensions.
 
 ## Step-by-Step
-1. Model entities and relationships; decide types for each column.
-2. Write the DDL with constraints (PK, FK, UNIQUE, NOT NULL).
-3. Add indexes for the query patterns you actually use.
-4. Write migrations (Alembic/Prisma/Flyway) and version them.
-5. Load representative data and run `EXPLAIN (ANALYZE)` on hot queries.
-6. Tune indexes and queries; add pooling for production.
-7. Set up backups (pg_dump/WAL archiving) and a restore drill.
-8. Monitor slow queries via `pg_stat_statements` and set alerts.
+
+1. Use declarative constraints for invariants; favor normalized data for frequently updated entities. Use `timestamptz` for instants and store integer cents for this example.
+
+2. Design a B-tree around common equality predicates and sort order. Use GIN for selected JSONB containment or search operators and BRIN for physically correlated large tables; benchmark against the actual operators and workload.
+
+3. Add an explicit tiebreaker when sorting by timestamp. For deep pages use keyset pagination and verify ordering under concurrent writes rather than assuming offset pages stay stable.
+
+4. Review migration locks and compatibility between deployed app versions. `CREATE INDEX CONCURRENTLY` cannot run in a transaction block; handle incomplete/invalid indexes after failure before retrying.
+
+5. Remember `EXPLAIN ANALYZE` executes the query; do not run it on production-changing statements as if it were free. Read actual/estimated rows, loops and buffer statistics together.
+
+## Examples
+
+[Runnable fixture](./examples/orders.sql)
+
+The fixture also includes this plan inspection:
+
+```sql
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, total_cents FROM skill_orders
+WHERE account_id = 1 ORDER BY created_at DESC, id DESC LIMIT 20;
+```
 
 ## Validation
-1. Schema applies cleanly via migrations
-2. Constraints reject invalid data
-3. Hot queries run within target latency
-4. `EXPLAIN` shows index usage on large tables
-5. Backup and restore verified in staging
+
+The fixture checks account 1 returns 700 then 250, rejects negative cents and rolls back. Expect two rows in the plan; a sequential scan on three rows is acceptable.
+
+The SQL fixture was executed by PostgreSQL 17.5 in PGlite 0.4.3. That validates SQL and assertions, not psql networking, auth, concurrency or server tuning.
 
 ## Troubleshooting
-- Slow query despite index: check composite index column order and `= NULL`.
-- Lock waits: long transactions hold locks — keep them short.
-- High memory: raise `shared_buffers` and `effective_cache_size` carefully.
+
+If estimates are poor, refresh statistics and try representative data before forcing a plan. Reserve role-specific timeouts and connection budget. Back up and test restore rather than relying on replica availability.
+
+## Sources
+
+- [EXPLAIN](https://www.postgresql.org/docs/18/using-explain.html)
+- [Multicolumn indexes](https://www.postgresql.org/docs/18/indexes-multicolumn.html)
+- [CREATE INDEX](https://www.postgresql.org/docs/18/sql-createindex.html)

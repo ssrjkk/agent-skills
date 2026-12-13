@@ -1,115 +1,74 @@
 ---
 name: claude-code-commands
-description: "Use Claude Code effectively: slash commands, context management, hooks, MCP, permissions, and workflows. Use for agentic coding with Claude Code."
+description: "Use verified Claude Code shell flags, session commands, and an explicitly invoked read-only skill."
 category: engineering
 tags: [claude-code, claude, commands, agent, cli, workflow, skills]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-25
-updated: 2026-09-28
+updated: 2026-12-13
 author: ssrjkk
 ---
+
 # Claude Code Commands
 
-> Getting the most out of Claude Code with commands, hooks, and skills.
+> Separate a local CLI smoke check from model-backed work.
 
 ## Quick Start
+Use an existing supported installation or install the pinned CLI in a disposable directory. These two checks do not need login.
+
 ```bash
-# Install and start
-npm install -g @anthropic-ai/claude-code
-cd your-project
-claude
-# then in the REPL: /help, /clear, /add <file>, /model sonnet
+mkdir claude-cli-lab
+cd claude-cli-lab
+npm install --save-exact @anthropic-ai/claude-code@2.1.346
+./node_modules/.bin/claude --version
+./node_modules/.bin/claude --help
 ```
 
 ## When to Use
-- Everyday agentic coding in the terminal
-- Multi-file refactors and feature work
-- Reviewing code and running tests with the agent
-- Extending the agent with skills and MCP
+- When learning the interactive session and what belongs in the shell.
+- When adding a small project-specific instruction that a person invokes explicitly.
 
 ## Best Practices
-
-### Slash Commands
-- Use `/init` to create an AGENTS.md at project start
-- Use `/add` and `/drop` to manage context files
-- Use `/compact` to summarize long conversations
-- Use `/status` to review pending edits and costs
-
-### Context Management
-- Keep an `AGENTS.md` with project conventions
-- Load only relevant files; drop noise
-- Use `@path/to/file` to reference specific files
-- `/clear` between unrelated tasks
-
-### Hooks & Permissions
-- Add hooks for formatting and linting before/after edits
-- Use permission rules to avoid prompts for routine actions
-- Review approvals for destructive commands
-- Configure settings per project or user
-
-### Skills & MCP
-- Install skills into `.claude/skills/`
-- Connect MCP servers for external tools
-- Keep skill files short and focused
-- Test skills with a representative task
+- `/init` creates a starter `CLAUDE.md`, not `AGENTS.md`. Review it as code. Reference a real file with `@relative/path`; use `/context` for usage, `/compact` for summarization, and `/clear` for a separate thread of work.
+- Use `/diff` or Git to see edits, not `/status` as an edit audit. Check what your version offers via `/help`.
+- Treat hooks as executable commands, and MCP as additional access: inspect configuration before enabling and keep permissions narrow.
 
 ## Dependencies
-```bash
-npm install -g @anthropic-ai/claude-code
-claude --version
-```
+CLI 2.1.346 is the lab baseline. Interactive and print-mode model requests require the user's own supported account or provider configuration.
 
 ## Examples
-```bash
-# Project setup
-claude
-> /init            # create AGENTS.md
-> /model sonnet    # pick the model
-> /permissions     # configure permission rules
-```
-```bash
-# Working with files
-> /add src/core.py tests/test_core.py
-> /status
-> /compact
-> /clear
-```
-```bash
-# One-shot non-interactive
-claude -p "Run the tests and fix failures"
-claude -p "Explain the architecture of this repo" --output-format json
-```
-```bash
-# Hooks example (pre-edit formatting)
-# .claude/settings.json
-{
-  "hooks": {
-    "PostToolUse": [
-      { "matcher": "Edit|Write", "hooks": [{ "type": "command", "command": "ruff format ." }] }
-    ]
-  }
-}
+For an authorized session, save this file in an existing project's `.claude/skills/docs-check/SKILL.md`. This template is no-write by instruction, not a sandbox. Use plan mode and enforce permissions separately.
+
+`.claude/skills/docs-check/SKILL.md`
+
+```markdown
+---
+name: docs-check
+description: Review one documentation file for inaccurate setup instructions.
+disable-model-invocation: true
+---
+
+Read the documentation file specified by $ARGUMENTS and cite any mismatch as
+file:line, expected result, and evidence. Return "No verified mismatch" when
+evidence is insufficient. Do not edit files or run the documented commands.
 ```
 
 ## Step-by-Step
-1. Install Claude Code and start a session in your project.
-2. Run `/init` to establish project context and conventions.
-3. Load relevant files with `/add`; drop noise.
-4. Work iteratively; review with `/status`.
-5. Compact long sessions; clear between tasks.
-6. Add hooks for linting and formatting.
-7. Install skills and MCP servers for your stack.
-8. Configure permissions to keep the flow fast and safe.
+1. Run the offline flag check.
+2. In a project where you already have authorized access, start a session and open `/help`.
+3. Run `/docs-check` against one real file, check the cited lines and verify the working tree did not change.
+
+```text
+/help
+/docs-check README.md
+/diff
+```
 
 ## Validation
-1. AGENTS.md captures project conventions
-2. Context is focused (no stale files loaded)
-3. Hooks run and keep code formatted
-4. Destructive actions require approval
-5. Skills/MCP work on a representative task
+Expect the installed version and usage line. Session commands come from the official reference; the local smoke check does not authenticate or execute the skill with a model.
 
 ## Troubleshooting
-- Wrong context: `/add` the right files, `/clear` stale state.
-- Too many prompts: tighten permission rules.
-- Slow agent: reduce context size and file count.
+If a command isn't found, distinguish shell syntax from session commands. Check the current CLI version and `/help` before copying examples for other agents.
+
+[CLI reference](https://code.claude.com/docs/en/cli-reference) · [Commands](https://code.claude.com/docs/en/commands) · [Skills](https://code.claude.com/docs/en/skills) · [Permissions](https://code.claude.com/docs/en/permissions)

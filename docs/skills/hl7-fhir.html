@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">hl7-fhir</h1>
         <p class="skill-page-desc">Build healthcare integrations with HL7 FHIR: resources, operations, SMART on FHIR apps, and clinical data exchange. Use for health IT interoperability.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>8</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>274</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>119</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,457 +74,199 @@
       <div class="page-nav"><a class="page-nav-link" href="hipaa-compliance.html">← hipaa-compliance</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>HL7 FHIR</h1>
-<blockquote>Building healthcare integrations with HL7 FHIR resources and SMART on FHIR apps.</blockquote>
+        <h1>HL7 FHIR R4: Search and Integration</h1>
+<p>Use this skill to read a synthetic FHIR R4 search result and plan a versioned integration. The example is local, makes no network calls, and contains no patient data or authorization tokens.</p>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>import requests
-
-class FHIRClient:
-    def __init__(self, base_url: str, access_token: str = None):
-        self.base_url = base_url.rstrip(&#x27;/&#x27;)
-        self.headers = {
-            &#x27;Content-Type&#x27;: &#x27;application/fhir+json&#x27;,
-            &#x27;Accept&#x27;: &#x27;application/fhir+json&#x27;,
-        }
-        if access_token:
-            self.headers[&#x27;Authorization&#x27;] = f&#x27;Bearer {access_token}&#x27;
-
-    def read(self, resource_type: str, id: str) -&gt; dict:
-        &quot;&quot;&quot;Read a FHIR resource by ID.&quot;&quot;&quot;
-        resp = requests.get(
-            f&#x27;{self.base_url}/{resource_type}/{id}&#x27;,
-            headers=self.headers
-        )
-        resp.raise_for_status()
-        return resp.json()
-
-    def search(self, resource_type: str, params: dict = None) -&gt; dict:
-        &quot;&quot;&quot;Search FHIR resources.&quot;&quot;&quot;
-        resp = requests.get(
-            f&#x27;{self.base_url}/{resource_type}&#x27;,
-            params=params or {},
-            headers=self.headers
-        )
-        resp.raise_for_status()
-        return resp.json()
-
-    def create(self, resource: dict) -&gt; dict:
-        &quot;&quot;&quot;Create a new FHIR resource.&quot;&quot;&quot;
-        resp = requests.post(
-            f&#x27;{self.base_url}/{resource[&quot;resourceType&quot;]}&#x27;,
-            json=resource,
-            headers=self.headers
-        )
-        resp.raise_for_status()
-        return resp.json()
-
-# Example: fetch a Patient
-client = FHIRClient(&#x27;https://fhir.example.com/fhir&#x27;)
-patient = client.read(&#x27;Patient&#x27;, &#x27;12345&#x27;)
-print(f&quot;Patient: {patient[&#x27;name&#x27;][0][&#x27;family&#x27;]}&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Pin the FHIR version and implementation guide of the system you actually integrate. Discover supported resources, search parameters and profiles from its CapabilityStatement and implementation guide rather than assuming R4 and R5 behavior are interchangeable.</p>
 <h2>When to Use</h2>
 <ul>
-<li>Building EHR integrations (Epic, Cerner, etc.)</li>
-<li>Creating SMART on FHIR apps for clinical workflows</li>
-<li>Exchanging clinical data between systems</li>
-<li>When you need healthcare data interoperability</li>
+<li>Use versioned FHIR resources and profiles to integrate applications and clinical systems.</li>
+<li>Use captured, synthetic response pages to test parsing before enabling a real client.</li>
+<li>A valid resource does not establish clinical accuracy, identity or legal authorization.</li>
 </ul>
 <h2>Step-by-Step</h2>
-<h3>1. Understanding FHIR Resources</h3>
-<p>Common resources you&#x27;ll work with:</p>
-<div class="codeblock"><pre class="code"><code># Patient resource
-patient = {
-    &quot;resourceType&quot;: &quot;Patient&quot;,
-    &quot;id&quot;: &quot;12345&quot;,
-    &quot;name&quot;: [{
-        &quot;family&quot;: &quot;Smith&quot;,
-        &quot;given&quot;: [&quot;John&quot;]
-    }],
-    &quot;gender&quot;: &quot;male&quot;,
-    &quot;birthDate&quot;: &quot;1990-01-15&quot;
-}
-
-# Observation (lab result)
-observation = {
-    &quot;resourceType&quot;: &quot;Observation&quot;,
-    &quot;status&quot;: &quot;final&quot;,
-    &quot;code&quot;: {
-        &quot;coding&quot;: [{
-            &quot;system&quot;: &quot;http://loinc.org&quot;,
-            &quot;code&quot;: &quot;2339-0&quot;,
-            &quot;display&quot;: &quot;Glucose [Mass/volume] in Blood&quot;
-        }]
-    },
-    &quot;subject&quot;: {&quot;reference&quot;: &quot;Patient/12345&quot;},
-    &quot;valueQuantity&quot;: {
-        &quot;value&quot;: 95,
-        &quot;unit&quot;: &quot;mg/dL&quot;
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>2. SMART on FHIR Auth</h3>
-<div class="codeblock"><pre class="code"><code>import secrets
-from urllib.parse import urlencode
-
-class SMARTAuth:
-    def __init__(self, client_id: str, client_secret: str, fhir_url: str):
-        self.client_id = client_id
-        self.client_secret = client_secret
-        self.fhir_url = fhir_url
-
-    def get_auth_url(self, redirect_uri: str, scopes: list[str]) -&gt; str:
-        &quot;&quot;&quot;Generate OAuth2 authorization URL.&quot;&quot;&quot;
-        params = {
-            &#x27;response_type&#x27;: &#x27;code&#x27;,
-            &#x27;client_id&#x27;: self.client_id,
-            &#x27;redirect_uri&#x27;: redirect_uri,
-            &#x27;scope&#x27;: &#x27; &#x27;.join(scopes),
-            &#x27;state&#x27;: secrets.token_urlsafe(32),
-            &#x27;aud&#x27;: self.fhir_url,
-        }
-        return f&#x27;{self.fhir_url}/auth/authorize?{urlencode(params)}&#x27;
-
-    def exchange_code(self, code: str, redirect_uri: str) -&gt; dict:
-        &quot;&quot;&quot;Exchange authorization code for access token.&quot;&quot;&quot;
-        resp = requests.post(f&#x27;{self.fhir_url}/auth/token&#x27;, data={
-            &#x27;grant_type&#x27;: &#x27;authorization_code&#x27;,
-            &#x27;code&#x27;: code,
-            &#x27;redirect_uri&#x27;: redirect_uri,
-            &#x27;client_id&#x27;: self.client_id,
-            &#x27;client_secret&#x27;: self.client_secret,
-        })
-        return resp.json()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>3. Clinical Queries</h3>
-<div class="codeblock"><pre class="code"><code>def get_patient_labs(client: FHIRClient, patient_id: str) -&gt; list[dict]:
-    &quot;&quot;&quot;Fetch all lab results for a patient.&quot;&quot;&quot;
-    bundle = client.search(&#x27;Observation&#x27;, {
-        &#x27;subject&#x27;: f&#x27;Patient/{patient_id}&#x27;,
-        &#x27;category&#x27;: &#x27;laboratory&#x27;,
-        &#x27;_sort&#x27;: &#x27;-date&#x27;,
-    })
-    return bundle.get(&#x27;entry&#x27;, [])
-
-def get_patient_medications(client: FHIRClient, patient_id: str) -&gt; list[dict]:
-    &quot;&quot;&quot;Fetch active medications for a patient.&quot;&quot;&quot;
-    bundle = client.search(&#x27;MedicationRequest&#x27;, {
-        &#x27;subject&#x27;: f&#x27;Patient/{patient_id}&#x27;,
-        &#x27;status&#x27;: &#x27;active&#x27;,
-    })
-    return bundle.get(&#x27;entry&#x27;, [])
-
-def get_patient_conditions(client: FHIRClient, patient_id: str) -&gt; list[dict]:
-    &quot;&quot;&quot;Fetch active conditions (diagnoses) for a patient.&quot;&quot;&quot;
-    bundle = client.search(&#x27;Condition&#x27;, {
-        &#x27;subject&#x27;: f&#x27;Patient/{patient_id}&#x27;,
-        &#x27;clinical-status&#x27;: &#x27;active&#x27;,
-    })
-    return bundle.get(&#x27;entry&#x27;, [])</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>4. FHIR Bulk Data</h3>
-<div class="codeblock"><pre class="code"><code>def kick_off_bulk_export(client: FHIRClient, output_format: str = &#x27;application/fhir+ndjson&#x27;):
-    &quot;&quot;&quot;Initiate FHIR Bulk Data export.&quot;&quot;&quot;
-    resp = requests.get(
-        f&#x27;{client.base_url}/$export&#x27;,
-        headers={
-            **client.headers,
-            &#x27;Accept&#x27;: output_format,
-            &#x27;Prefer&#x27;: &#x27;respond-async&#x27;,
-        }
-    )
-    return resp.headers.get(&#x27;Content-Location&#x27;)  # Poll this URL for status
-
-def check_bulk_status(status_url: str) -&gt; dict:
-    &quot;&quot;&quot;Check status of bulk data export.&quot;&quot;&quot;
-    resp = requests.get(status_url)
-    if resp.status_code == 200:
-        return resp.json()  # Contains download URLs
-    return {&#x27;status&#x27;: &#x27;in-progress&#x27;}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>5. Subscriptions</h3>
-<div class="codeblock"><pre class="code"><code>def create_subscription(client: FHIRClient, criteria: str, endpoint: str) -&gt; dict:
-    &quot;&quot;&quot;Create a FHIR subscription for real-time notifications.&quot;&quot;&quot;
-    subscription = {
-        &quot;resourceType&quot;: &quot;Subscription&quot;,
-        &quot;status&quot;: &quot;requested&quot;,
-        &quot;criteria&quot;: criteria,
-        &quot;channel&quot;: {
-            &quot;type&quot;: &quot;rest-hook&quot;,
-            &quot;endpoint&quot;: endpoint,
-            &quot;payload&quot;: &quot;application/fhir+json&quot;,
-        }
-    }
-    return client.create(subscription)
-
-# Example: subscribe to new Observations for a patient
-create_subscription(
-    client,
-    &quot;Observation?subject=Patient/12345&quot;,
-    &quot;https://myapp.example.com/fhir-webhook&quot;
-)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Best Practices</h2>
-<ul>
-<li><strong>Use official FHIR schemas</strong> for validation</li>
-<li><strong>Handle pagination</strong> in search results (Bundle links)</li>
-<li><strong>Cache resources</strong> when appropriate to reduce server load</li>
-<li><strong>Use _summary and _elements</strong> to reduce payload size</li>
-<li><strong>Implement retry logic</strong> for transient failures</li>
-<li><strong>Validate tokens</strong> on every request in production</li>
-</ul>
-<h2>Common Pitfalls</h2>
-<ul>
-<li>Not handling Bundle pagination (missing results)</li>
-<li>Ignoring FHIR version differences (R4 vs R5)</li>
-<li>Not validating resource references before use</li>
-<li>Forgetting to handle timezone in date/time fields</li>
-<li>Not implementing proper OAuth2 token refresh</li>
-</ul>
+<ol>
+<li>Agree on versions, profiles, terminology, search parameters and available interactions. Treat terminology and reference validation independently of JSON syntax.</li>
+<li>For a SMART App Launch user-facing app, discover authorization configuration at the FHIR server&#x27;s SMART well-known endpoint; use registered redirect URIs, validated state and PKCE according to the guide. Don&#x27;t construct authorization URLs by guessing server paths.</li>
+<li>For a search, distinguish match, include, and outcome entries by search mode. <code>Bundle.total</code> is not the count of entries on one page. Follow the server&#x27;s continuation link as opaque navigation, subject to authorization and a trusted destination policy before attaching credentials.</li>
+<li>Set deadlines and bounded pagination; treat HTTP authorization failures and unexpected operation outcomes as distinct failure modes. Do not log tokens or clinical payloads.</li>
+<li>Validate against the agreed FHIR profiles and terminology with the official validator and synthetic cases before conformance claims.</li>
+</ol>
 <h2>Examples</h2>
-<h3>Patient Summary</h3>
-<div class="codeblock"><pre class="code"><code>def build_patient_summary(client: FHIRClient, patient_id: str) -&gt; dict:
-    &quot;&quot;&quot;Build a comprehensive patient summary.&quot;&quot;&quot;
-    patient = client.read(&#x27;Patient&#x27;, patient_id)
-    labs = get_patient_labs(client, patient_id)
-    meds = get_patient_medications(client, patient_id)
-    conditions = get_patient_conditions(client, patient_id)
+<p>Save as <code>fhir_pages.py</code> and <code>check_pages.py</code>. The function reads pages from an offline dictionary and returns matching Observation IDs only. Its narrow fixture contract requires explicit <code>entry.search.mode</code> and resource IDs and is not a general FHIR validator. The inert <code>urn:fixture:*</code> keys stand in for opaque server links.</p>
+<div class="codeblock"><pre class="code"><code># fhir_pages.py
+def observation_matches(pages, start, max_pages=10):
+    if max_pages &lt; 1:
+        raise ValueError(&quot;page limit must be positive&quot;)
+    url, visited, matches = start, set(), []
+    while url is not None:
+        if url in visited or len(visited) &gt;= max_pages:
+            raise ValueError(&quot;pagination cycle or limit&quot;)
+        if url not in pages:
+            raise ValueError(&quot;missing offline page&quot;)
+        visited.add(url)
+        bundle = pages[url]
+        if bundle.get(&quot;resourceType&quot;) != &quot;Bundle&quot; or bundle.get(&quot;type&quot;) != &quot;searchset&quot;:
+            raise ValueError(&quot;expected searchset Bundle&quot;)
+        for entry in bundle.get(&quot;entry&quot;, []):
+            mode = entry.get(&quot;search&quot;, {}).get(&quot;mode&quot;)
+            if mode not in {&quot;match&quot;, &quot;include&quot;, &quot;outcome&quot;}:
+                raise ValueError(&quot;missing or unsupported search mode&quot;)
+            resource = entry[&quot;resource&quot;]
+            if mode == &quot;match&quot; and resource[&quot;resourceType&quot;] == &quot;Observation&quot;:
+                matches.append(resource[&quot;id&quot;])
+        next_links = [link[&quot;url&quot;] for link in bundle.get(&quot;link&quot;, []) if link[&quot;relation&quot;] == &quot;next&quot;]
+        if len(next_links) &gt; 1:
+            raise ValueError(&quot;multiple continuation links&quot;)
+        url = next_links[0] if next_links else None
+    return matches</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code># check_pages.py
+from fhir_pages import observation_matches
 
-    return {
-        &#x27;patient&#x27;: patient[&#x27;name&#x27;][0],
-        &#x27;recent_labs&#x27;: [e[&#x27;resource&#x27;] for e in labs[:10]],
-        &#x27;active_medications&#x27;: [e[&#x27;resource&#x27;] for e in meds],
-        &#x27;active_conditions&#x27;: [e[&#x27;resource&#x27;] for e in conditions],
-    }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+
+def item(kind, mode, identity):
+    resource = {&quot;resourceType&quot;: kind, &quot;id&quot;: identity}
+    if kind == &quot;Observation&quot;:
+        resource.update(status=&quot;final&quot;, code={&quot;text&quot;: &quot;Synthetic fixture&quot;})
+    elif kind == &quot;OperationOutcome&quot;:
+        resource[&quot;issue&quot;] = [{&quot;severity&quot;: &quot;information&quot;, &quot;code&quot;: &quot;informational&quot;}]
+    return {&quot;resource&quot;: resource, &quot;search&quot;: {&quot;mode&quot;: mode}}
+
+
+def page(entries, links=()):
+    return {&quot;resourceType&quot;: &quot;Bundle&quot;, &quot;type&quot;: &quot;searchset&quot;, &quot;entry&quot;: entries, &quot;link&quot;: links}
+
+
+a, b = &quot;urn:fixture:a&quot;, &quot;urn:fixture:b&quot;
+pages = {
+    a: page([item(&quot;Observation&quot;, &quot;match&quot;, &quot;a&quot;), item(&quot;Observation&quot;, &quot;include&quot;, &quot;related&quot;)],
+            [{&quot;relation&quot;: &quot;next&quot;, &quot;url&quot;: b}]),
+    b: page([item(&quot;OperationOutcome&quot;, &quot;outcome&quot;, &quot;notice&quot;), item(&quot;Observation&quot;, &quot;match&quot;, &quot;b&quot;)]),
+}
+assert observation_matches(pages, a) == [&quot;a&quot;, &quot;b&quot;]
+
+pages[b][&quot;link&quot;] = [{&quot;relation&quot;: &quot;next&quot;, &quot;url&quot;: a}]
+try:
+    observation_matches(pages, a)
+except ValueError as exc:
+    assert str(exc) == &quot;pagination cycle or limit&quot;
+else:
+    raise AssertionError(&quot;cycle was not rejected&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Validation</h2>
-<div class="codeblock"><pre class="code"><code>def test_fhir_client():
-    client = FHIRClient(&#x27;https://hapi.fhir.org/baseR4&#x27;)
-    patient = client.read(&#x27;Patient&#x27;, &#x27;example&#x27;)
-    assert patient[&#x27;resourceType&#x27;] == &#x27;Patient&#x27;
-
-def test_resource_validation():
-    patient = {&quot;resourceType&quot;: &quot;Patient&quot;, &quot;name&quot;: [{&quot;family&quot;: &quot;Test&quot;}]}
-    assert patient[&#x27;resourceType&#x27;] == &#x27;Patient&#x27;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<ul>
+<li>Run <code>python check_pages.py</code>: two pages yield the matching IDs, not included resources or advisory outcomes. A loop in the page links raises an error.</li>
+<li>Evaluate malformed responses and outcome handling against the target interface, separately from profiles, terminology, SMART and uptime. This exercise does not connect to an EHR or verify any of those.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>Missing rows: check <code>next</code> links, authorization scope, supported search parameters and OperationOutcome messages.</li>
+<li>Wrong resource shape: confirm version, profile and media type; avoid moving a payload from one release to another without mapping.</li>
+<li>Authorization succeeds but resources are unavailable: verify scopes, launch context, and server-side access policy instead of assuming access follows from receiving a token.</li>
+</ul>
+<h2>References</h2>
+<ul>
+<li><a href="https://hl7.org/fhir/R4/search.html" rel="noopener">HL7 FHIR R4: Search</a></li>
+<li><a href="https://hl7.org/fhir/R4/capabilitystatement.html" rel="noopener">HL7 FHIR R4: CapabilityStatement</a></li>
+<li><a href="https://hl7.org/fhir/smart-app-launch/app-launch.html" rel="noopener">HL7 SMART App Launch 2.2: Launch and authorization</a></li>
+<li><a href="https://hl7.org/fhir/R4/validation.html" rel="noopener">HL7 FHIR R4: Validation</a></li>
+</ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>HL7 FHIR</h1>
-<blockquote>Создание интеграций в здравоохранении с ресурсами HL7 FHIR и приложениями SMART on FHIR.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>HL7 FHIR R4: поиск и интеграция</h1>
+<p>Материал посвящён чтению синтетического ответа поиска FHIR R4 и планированию интеграции с фиксированной версией. Пример локальный, не обращается к сети и не содержит данных пациентов или токенов.</p>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>import requests
-
-class FHIRClient:
-    def __init__(self, base_url: str, access_token: str = None):
-        self.base_url = base_url.rstrip(&#x27;/&#x27;)
-        self.headers = {
-            &#x27;Content-Type&#x27;: &#x27;application/fhir+json&#x27;,
-            &#x27;Accept&#x27;: &#x27;application/fhir+json&#x27;,
-        }
-        if access_token:
-            self.headers[&#x27;Authorization&#x27;] = f&#x27;Bearer {access_token}&#x27;
-
-    def read(self, resource_type: str, id: str) -&gt; dict:
-        &quot;&quot;&quot;Чтение ресурса FHIR по ID.&quot;&quot;&quot;
-        resp = requests.get(
-            f&#x27;{self.base_url}/{resource_type}/{id}&#x27;,
-            headers=self.headers
-        )
-        resp.raise_for_status()
-        return resp.json()
-
-    def search(self, resource_type: str, params: dict = None) -&gt; dict:
-        &quot;&quot;&quot;Поиск ресурсов FHIR.&quot;&quot;&quot;
-        resp = requests.get(
-            f&#x27;{self.base_url}/{resource_type}&#x27;,
-            params=params or {},
-            headers=self.headers
-        )
-        resp.raise_for_status()
-        return resp.json()
-
-    def create(self, resource: dict) -&gt; dict:
-        &quot;&quot;&quot;Создание нового ресурса FHIR.&quot;&quot;&quot;
-        resp = requests.post(
-            f&#x27;{self.base_url}/{resource[&quot;resourceType&quot;]}&#x27;,
-            json=resource,
-            headers=self.headers
-        )
-        resp.raise_for_status()
-        return resp.json()
-
-# Пример: получение Patient
-client = FHIRClient(&#x27;https://fhir.example.com/fhir&#x27;)
-patient = client.read(&#x27;Patient&#x27;, &#x27;12345&#x27;)
-print(f&quot;Пациент: {patient[&#x27;name&#x27;][0][&#x27;family&#x27;]}&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Зафиксируйте версию FHIR и руководство по реализации целевой системы. Поддерживаемые ресурсы, параметры и профили проверяйте по CapabilityStatement и руководству, а не предполагайте взаимозаменяемость R4 и R5.</p>
 <h2>Когда использовать</h2>
 <ul>
-<li>Создание интеграций с EHR (Epic, Cerner и др.)</li>
-<li>Создание приложений SMART on FHIR для клинических рабочих процессов</li>
-<li>Обмен клиническими данными между системами</li>
-<li>Когда нужна интероперабельность медицинских данных</li>
+<li>Для интеграции приложений и медицинских систем через версионированные ресурсы и профили.</li>
+<li>Для тестирования разбора по искусственным страницам ответа до включения реального клиента.</li>
+<li>Соответствие ресурса формату не устанавливает медицинскую достоверность, личность или полномочия.</li>
 </ul>
-<h2>Пошагово</h2>
-<h3>1. Понимание ресурсов FHIR</h3>
-<p>Основные ресурсы, с которыми вы будете работать:</p>
-<div class="codeblock"><pre class="code"><code># Ресурс Patient
-patient = {
-    &quot;resourceType&quot;: &quot;Patient&quot;,
-    &quot;id&quot;: &quot;12345&quot;,
-    &quot;name&quot;: [{
-        &quot;family&quot;: &quot;Smith&quot;,
-        &quot;given&quot;: [&quot;John&quot;]
-    }],
-    &quot;gender&quot;: &quot;male&quot;,
-    &quot;birthDate&quot;: &quot;1990-01-15&quot;
-}
-
-# Observation (лабораторный результат)
-observation = {
-    &quot;resourceType&quot;: &quot;Observation&quot;,
-    &quot;status&quot;: &quot;final&quot;,
-    &quot;code&quot;: {
-        &quot;coding&quot;: [{
-            &quot;system&quot;: &quot;http://loinc.org&quot;,
-            &quot;code&quot;: &quot;2339-0&quot;,
-            &quot;display&quot;: &quot;Glucose [Mass/volume] in Blood&quot;
-        }]
-    },
-    &quot;subject&quot;: {&quot;reference&quot;: &quot;Patient/12345&quot;},
-    &quot;valueQuantity&quot;: {
-        &quot;value&quot;: 95,
-        &quot;unit&quot;: &quot;mg/dL&quot;
-    }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>2. Авторизация SMART on FHIR</h3>
-<div class="codeblock"><pre class="code"><code>import secrets
-from urllib.parse import urlencode
-
-class SMARTAuth:
-    def __init__(self, client_id: str, client_secret: str, fhir_url: str):
-        self.client_id = client_id
-        self.client_secret = client_secret
-        self.fhir_url = fhir_url
-
-    def get_auth_url(self, redirect_uri: str, scopes: list[str]) -&gt; str:
-        &quot;&quot;&quot;Генерация URL авторизации OAuth2.&quot;&quot;&quot;
-        params = {
-            &#x27;response_type&#x27;: &#x27;code&#x27;,
-            &#x27;client_id&#x27;: self.client_id,
-            &#x27;redirect_uri&#x27;: redirect_uri,
-            &#x27;scope&#x27;: &#x27; &#x27;.join(scopes),
-            &#x27;state&#x27;: secrets.token_urlsafe(32),
-            &#x27;aud&#x27;: self.fhir_url,
-        }
-        return f&#x27;{self.fhir_url}/auth/authorize?{urlencode(params)}&#x27;
-
-    def exchange_code(self, code: str, redirect_uri: str) -&gt; dict:
-        &quot;&quot;&quot;Обмен кода авторизации на токен доступа.&quot;&quot;&quot;
-        resp = requests.post(f&#x27;{self.fhir_url}/auth/token&#x27;, data={
-            &#x27;grant_type&#x27;: &#x27;authorization_code&#x27;,
-            &#x27;code&#x27;: code,
-            &#x27;redirect_uri&#x27;: redirect_uri,
-            &#x27;client_id&#x27;: self.client_id,
-            &#x27;client_secret&#x27;: self.client_secret,
-        })
-        return resp.json()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>3. Клинические запросы</h3>
-<div class="codeblock"><pre class="code"><code>def get_patient_labs(client: FHIRClient, patient_id: str) -&gt; list[dict]:
-    &quot;&quot;&quot;Получение всех лабораторных результатов пациента.&quot;&quot;&quot;
-    bundle = client.search(&#x27;Observation&#x27;, {
-        &#x27;subject&#x27;: f&#x27;Patient/{patient_id}&#x27;,
-        &#x27;category&#x27;: &#x27;laboratory&#x27;,
-        &#x27;_sort&#x27;: &#x27;-date&#x27;,
-    })
-    return bundle.get(&#x27;entry&#x27;, [])
-
-def get_patient_medications(client: FHIRClient, patient_id: str) -&gt; list[dict]:
-    &quot;&quot;&quot;Получение активных назначений пациента.&quot;&quot;&quot;
-    bundle = client.search(&#x27;MedicationRequest&#x27;, {
-        &#x27;subject&#x27;: f&#x27;Patient/{patient_id}&#x27;,
-        &#x27;status&#x27;: &#x27;active&#x27;,
-    })
-    return bundle.get(&#x27;entry&#x27;, [])
-
-def get_patient_conditions(client: FHIRClient, patient_id: str) -&gt; list[dict]:
-    &quot;&quot;&quot;Получение активных состояний (диагнозов) пациента.&quot;&quot;&quot;
-    bundle = client.search(&#x27;Condition&#x27;, {
-        &#x27;subject&#x27;: f&#x27;Patient/{patient_id}&#x27;,
-        &#x27;clinical-status&#x27;: &#x27;active&#x27;,
-    })
-    return bundle.get(&#x27;entry&#x27;, [])</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>4. Массовые данные FHIR</h3>
-<div class="codeblock"><pre class="code"><code>def kick_off_bulk_export(client: FHIRClient, output_format: str = &#x27;application/fhir+ndjson&#x27;):
-    &quot;&quot;&quot;Инициация массового экспорта FHIR Bulk Data.&quot;&quot;&quot;
-    resp = requests.get(
-        f&#x27;{client.base_url}/$export&#x27;,
-        headers={
-            **client.headers,
-            &#x27;Accept&#x27;: output_format,
-            &#x27;Prefer&#x27;: &#x27;respond-async&#x27;,
-        }
-    )
-    return resp.headers.get(&#x27;Content-Location&#x27;)  # Опрос этого URL для статуса
-
-def check_bulk_status(status_url: str) -&gt; dict:
-    &quot;&quot;&quot;Проверка статуса массового экспорта данных.&quot;&quot;&quot;
-    resp = requests.get(status_url)
-    if resp.status_code == 200:
-        return resp.json()  # Содержит URL для скачивания
-    return {&#x27;status&#x27;: &#x27;in-progress&#x27;}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>5. Подписки</h3>
-<div class="codeblock"><pre class="code"><code>def create_subscription(client: FHIRClient, criteria: str, endpoint: str) -&gt; dict:
-    &quot;&quot;&quot;Создание подписки FHIR для уведомлений в реальном времени.&quot;&quot;&quot;
-    subscription = {
-        &quot;resourceType&quot;: &quot;Subscription&quot;,
-        &quot;status&quot;: &quot;requested&quot;,
-        &quot;criteria&quot;: criteria,
-        &quot;channel&quot;: {
-            &quot;type&quot;: &quot;rest-hook&quot;,
-            &quot;endpoint&quot;: endpoint,
-            &quot;payload&quot;: &quot;application/fhir+json&quot;,
-        }
-    }
-    return client.create(subscription)
-
-# Пример: подписка на новые Observation для пациента
-create_subscription(
-    client,
-    &quot;Observation?subject=Patient/12345&quot;,
-    &quot;https://myapp.example.com/fhir-webhook&quot;
-)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Лучшие практики</h2>
-<ul>
-<li><strong>Используйте официальные схемы FHIR</strong> для валидации</li>
-<li><strong>Обрабатывайте пагинацию</strong> в результатах поиска (Bundle links)</li>
-<li><strong>Кэшируйте ресурсы</strong> при необходимости для снижения нагрузки на сервер</li>
-<li><strong>Используйте _summary и _elements</strong> для уменьшения размера payload</li>
-<li><strong>Реализуйте логику повторов</strong> для временных сбоев</li>
-<li><strong>Валидируйте токены</strong> при каждом запросе в production</li>
-</ul>
-<h2>Типичные ошибки</h2>
-<ul>
-<li>Отсутствие обработки пагинации Bundle (пропущенные результаты)</li>
-<li>Игнорирование различий версий FHIR (R4 vs R5)</li>
-<li>Отсутствие валидации ссылок на ресурсы перед использованием</li>
-<li>Забывают учитывать часовой пояс в полях даты/времени</li>
-<li>Отсутствие правильной реализации обновления токенов OAuth2</li>
-</ul>
+<h2>Порядок работы</h2>
+<ol>
+<li>Согласуйте версии, профили, терминологию, параметры поиска и взаимодействия. Проверяйте терминологию и ссылки отдельно от синтаксиса JSON.</li>
+<li>Для пользовательского SMART App Launch получайте настройки из well-known endpoint FHIR-сервера. Используйте зарегистрированные redirect URI, проверку state и PKCE по руководству. Не угадывайте пути авторизации.</li>
+<li>Различайте поисковые совпадения, включённые ресурсы и сообщения результата по search.mode. <code>Bundle.total</code> не равен числу объектов страницы. Ссылку продолжения воспринимайте как непрозрачную, но проверяйте полномочия и доверенность адреса до передачи учётных данных.</li>
+<li>Ограничивайте ожидание и число страниц. Ошибки полномочий HTTP обрабатывайте отдельно от неожиданных OperationOutcome. Не журналируйте токены или медицинские данные.</li>
+<li>Перед заявлением о совместимости проведите проверку официальным валидатором с согласованными профилями, терминологией и синтетическими случаями.</li>
+</ol>
 <h2>Примеры</h2>
-<h3>Сводка по пациенту</h3>
-<div class="codeblock"><pre class="code"><code>def build_patient_summary(client: FHIRClient, patient_id: str) -&gt; dict:
-    &quot;&quot;&quot;Создание комплексной сводки по пациенту.&quot;&quot;&quot;
-    patient = client.read(&#x27;Patient&#x27;, patient_id)
-    labs = get_patient_labs(client, patient_id)
-    meds = get_patient_medications(client, patient_id)
-    conditions = get_patient_conditions(client, patient_id)
+<p>Сохраните как <code>fhir_pages.py</code> и <code>check_pages.py</code>. Функция читает страницы из локального словаря и извлекает ID Observation, совпавших с поиском. Учебный формат требует явных <code>entry.search.mode</code> и идентификаторов; это не универсальный валидатор. Неактивные ключи <code>urn:fixture:*</code> заменяют непрозрачные ссылки сервера.</p>
+<div class="codeblock"><pre class="code"><code># fhir_pages.py
+def observation_matches(pages, start, max_pages=10):
+    if max_pages &lt; 1:
+        raise ValueError(&quot;page limit must be positive&quot;)
+    url, visited, matches = start, set(), []
+    while url is not None:
+        if url in visited or len(visited) &gt;= max_pages:
+            raise ValueError(&quot;pagination cycle or limit&quot;)
+        if url not in pages:
+            raise ValueError(&quot;missing offline page&quot;)
+        visited.add(url)
+        bundle = pages[url]
+        if bundle.get(&quot;resourceType&quot;) != &quot;Bundle&quot; or bundle.get(&quot;type&quot;) != &quot;searchset&quot;:
+            raise ValueError(&quot;expected searchset Bundle&quot;)
+        for entry in bundle.get(&quot;entry&quot;, []):
+            mode = entry.get(&quot;search&quot;, {}).get(&quot;mode&quot;)
+            if mode not in {&quot;match&quot;, &quot;include&quot;, &quot;outcome&quot;}:
+                raise ValueError(&quot;missing or unsupported search mode&quot;)
+            resource = entry[&quot;resource&quot;]
+            if mode == &quot;match&quot; and resource[&quot;resourceType&quot;] == &quot;Observation&quot;:
+                matches.append(resource[&quot;id&quot;])
+        next_links = [link[&quot;url&quot;] for link in bundle.get(&quot;link&quot;, []) if link[&quot;relation&quot;] == &quot;next&quot;]
+        if len(next_links) &gt; 1:
+            raise ValueError(&quot;multiple continuation links&quot;)
+        url = next_links[0] if next_links else None
+    return matches</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code># check_pages.py
+from fhir_pages import observation_matches
 
-    return {
-        &#x27;patient&#x27;: patient[&#x27;name&#x27;][0],
-        &#x27;recent_labs&#x27;: [e[&#x27;resource&#x27;] for e in labs[:10]],
-        &#x27;active_medications&#x27;: [e[&#x27;resource&#x27;] for e in meds],
-        &#x27;active_conditions&#x27;: [e[&#x27;resource&#x27;] for e in conditions],
-    }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Валидация</h2>
-<div class="codeblock"><pre class="code"><code>def test_fhir_client():
-    client = FHIRClient(&#x27;https://hapi.fhir.org/baseR4&#x27;)
-    patient = client.read(&#x27;Patient&#x27;, &#x27;example&#x27;)
-    assert patient[&#x27;resourceType&#x27;] == &#x27;Patient&#x27;
 
-def test_resource_validation():
-    patient = {&quot;resourceType&quot;: &quot;Patient&quot;, &quot;name&quot;: [{&quot;family&quot;: &quot;Test&quot;}]}
-    assert patient[&#x27;resourceType&#x27;] == &#x27;Patient&#x27;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div></div>
+def item(kind, mode, identity):
+    resource = {&quot;resourceType&quot;: kind, &quot;id&quot;: identity}
+    if kind == &quot;Observation&quot;:
+        resource.update(status=&quot;final&quot;, code={&quot;text&quot;: &quot;Synthetic fixture&quot;})
+    elif kind == &quot;OperationOutcome&quot;:
+        resource[&quot;issue&quot;] = [{&quot;severity&quot;: &quot;information&quot;, &quot;code&quot;: &quot;informational&quot;}]
+    return {&quot;resource&quot;: resource, &quot;search&quot;: {&quot;mode&quot;: mode}}
+
+
+def page(entries, links=()):
+    return {&quot;resourceType&quot;: &quot;Bundle&quot;, &quot;type&quot;: &quot;searchset&quot;, &quot;entry&quot;: entries, &quot;link&quot;: links}
+
+
+a, b = &quot;urn:fixture:a&quot;, &quot;urn:fixture:b&quot;
+pages = {
+    a: page([item(&quot;Observation&quot;, &quot;match&quot;, &quot;a&quot;), item(&quot;Observation&quot;, &quot;include&quot;, &quot;related&quot;)],
+            [{&quot;relation&quot;: &quot;next&quot;, &quot;url&quot;: b}]),
+    b: page([item(&quot;OperationOutcome&quot;, &quot;outcome&quot;, &quot;notice&quot;), item(&quot;Observation&quot;, &quot;match&quot;, &quot;b&quot;)]),
+}
+assert observation_matches(pages, a) == [&quot;a&quot;, &quot;b&quot;]
+
+pages[b][&quot;link&quot;] = [{&quot;relation&quot;: &quot;next&quot;, &quot;url&quot;: a}]
+try:
+    observation_matches(pages, a)
+except ValueError as exc:
+    assert str(exc) == &quot;pagination cycle or limit&quot;
+else:
+    raise AssertionError(&quot;cycle was not rejected&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Проверка</h2>
+<ul>
+<li>Запустите <code>python check_pages.py</code>: две страницы дают только поисковые совпадения без включённых ресурсов и диагностических сообщений. Цикл в ссылках вызывает ошибку.</li>
+<li>Отдельно тестируйте повреждённые ответы и обработку статусов на целевом интерфейсе; отдельно — профили, терминологию, SMART и доступность. Пример не подключается к ЭМК и этого не проверяет.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Пропали строки: проверьте <code>next</code>, полномочия, поддерживаемые параметры и сообщения OperationOutcome.</li>
+<li>Не сходится формат ресурса: проверьте версию, профиль и media type. Не переносите ресурс между версиями без преобразования.</li>
+<li>Авторизация успешна, но данных нет: проверьте scopes, контекст запуска и правила доступа сервера. Токен сам по себе не гарантирует доступ.</li>
+</ul>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://hl7.org/fhir/R4/search.html" rel="noopener">HL7 FHIR R4: поиск</a></li>
+<li><a href="https://hl7.org/fhir/R4/capabilitystatement.html" rel="noopener">HL7 FHIR R4: CapabilityStatement</a></li>
+<li><a href="https://hl7.org/fhir/smart-app-launch/app-launch.html" rel="noopener">HL7 SMART App Launch 2.2: запуск и авторизация</a></li>
+<li><a href="https://hl7.org/fhir/R4/validation.html" rel="noopener">HL7 FHIR R4: валидация</a></li>
+</ul></div>
       <div class="page-nav"><a class="page-nav-link" href="hipaa-compliance.html">← hipaa-compliance</a></div>
     </article>
   </div>

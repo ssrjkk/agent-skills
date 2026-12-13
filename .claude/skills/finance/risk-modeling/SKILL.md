@@ -4,223 +4,89 @@ description: "Build financial risk models: VaR, CVaR, Monte Carlo simulation, st
 category: finance
 tags: [risk-modeling, var, cvar, monte-carlo, stress-testing, portfolio, quantitative, finance]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: "1.1.0"
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-13
 author: ssrjkk
 ---
-
 # Risk Modeling
 
-> Building financial risk models with VaR, Monte Carlo simulation, and stress testing.
+Compute empirical Value at Risk (VaR) and Expected Shortfall (ES) for explicit **losses**, using invented scenarios. The example is not a capital calculation, risk-limit recommendation or a forecast.
 
 ## Quick Start
 
-```python
-import numpy as np
-import pandas as pd
-
-def calculate_var(returns: pd.Series, confidence: float = 0.95) -> float:
-    """Historical Value at Risk."""
-    return np.percentile(returns, (1 - confidence) * 100)
-
-def calculate_cvar(returns: pd.Series, confidence: float = 0.95) -> float:
-    """Conditional VaR (Expected Shortfall)."""
-    var = calculate_var(returns, confidence)
-    return returns[returns <= var].mean()
-
-# Example usage
-returns = pd.Series(np.random.randn(1000) * 0.02)
-print(f"VaR (95%): {calculate_var(returns):.4f}")
-print(f"CVaR (95%): {calculate_cvar(returns):.4f}")
-```
+Pick one horizon and one unit. Convert P&L to loss as `-P&L`; losses can be negative if the scenario made money. Do not mix percent changes with currency or compare different horizons as if they were the same.
 
 ## When to Use
 
-- Measuring portfolio risk for regulatory compliance (Basel III/IV)
-- Setting risk limits for trading desks
-- Stress testing portfolios against market shocks
-- When you need to quantify potential losses
+- Use the exercise to reconcile empirical quantiles and compare scenario loss summaries.
+- Use separate hypothetical stresses to explore exposures outside the sample. Neither metric describes every possible loss or a worst-case bound.
 
 ## Step-by-Step
 
-### 1. Historical Simulation VaR
-
-```python
-class HistoricalVaR:
-    def __init__(self, confidence=0.95, horizon_days=1):
-        self.confidence = confidence
-        self.horizon_days = horizon_days
-
-    def calculate(self, returns: pd.DataFrame, portfolio_weights: np.ndarray) -> dict:
-        portfolio_returns = returns.dot(portfolio_weights)
-
-        var = np.percentile(portfolio_returns, (1 - self.confidence) * 100)
-        cvar = portfolio_returns[portfolio_returns <= var].mean()
-
-        return {
-            'var': var * np.sqrt(self.horizon_days),
-            'cvar': cvar * np.sqrt(self.horizon_days),
-            'confidence': self.confidence,
-        }
-```
-
-### 2. Monte Carlo Simulation
-
-```python
-def monte_carlo_var(
-    mean_returns: np.ndarray,
-    cov_matrix: np.ndarray,
-    weights: np.ndarray,
-    simulations: int = 10000,
-    horizon_days: int = 10,
-    confidence: float = 0.95
-) -> dict:
-    """Parametric VaR using Monte Carlo simulation."""
-    daily_returns = np.random.multivariate_normal(
-        mean_returns, cov_matrix * horizon_days, simulations
-    )
-
-    portfolio_returns = daily_returns.dot(weights)
-
-    var = np.percentile(portfolio_returns, (1 - confidence) * 100)
-    cvar = portfolio_returns[portfolio_returns <= var].mean()
-
-    return {
-        'var': var,
-        'cvar': cvar,
-        'mean_loss': -portfolio_returns.mean(),
-        'worst_case': portfolio_returns.min(),
-    }
-```
-
-### 3. Stress Testing
-
-```python
-class StressTest:
-    SCENARIOS = {
-        'market_crash': {'equities': -0.30, 'bonds': 0.05, 'commodities': -0.20},
-        'rate_shock': {'equities': -0.10, 'bonds': -0.15, 'commodities': 0.05},
-        'credit_crisis': {'equities': -0.25, 'bonds': -0.10, 'commodities': -0.15},
-        'pandemic': {'equities': -0.35, 'bonds': 0.10, 'commodities': -0.30},
-    }
-
-    def run_scenario(self, portfolio: dict, scenario: str) -> dict:
-        if scenario not in self.SCENARIOS:
-            raise ValueError(f"Unknown scenario: {scenario}")
-
-        shocks = self.SCENARIOS[scenario]
-        total_loss = 0
-        results = {}
-
-        for asset_class, value in portfolio.items():
-            if asset_class in shocks:
-                loss = value * shocks[asset_class]
-                total_loss += loss
-                results[asset_class] = {'value': value, 'shock': shocks[asset_class], 'loss': loss}
-
-        return {
-            'scenario': scenario,
-            'total_loss': total_loss,
-            'details': results,
-        }
-```
-
-### 4. Risk Decomposition
-
-```python
-def risk_decomposition(returns: pd.DataFrame, weights: np.ndarray) -> pd.DataFrame:
-    """Decompose portfolio risk by asset."""
-    cov = returns.cov()
-    portfolio_var = weights.dot(cov).dot(weights)
-    marginal_contrib = cov.dot(weights)
-    component_contrib = weights * marginal_contrib
-    pct_contrib = component_contrib / portfolio_var
-
-    return pd.DataFrame({
-        'weight': weights,
-        'marginal_contrib': marginal_contrib,
-        'component_contrib': component_contrib,
-        'pct_contrib': pct_contrib,
-    }, index=returns.columns)
-```
-
-### 5. Correlation Stress
-
-```python
-def correlation_stress_test(
-    returns: pd.DataFrame,
-    weights: np.ndarray,
-    correlation_multiplier: float = 1.5
-) -> dict:
-    """Test portfolio under increased correlation regime."""
-    normal_corr = returns.corr()
-    stressed_corr = normal_corr * correlation_multiplier
-    np.fill_diagonal(stressed_corr.values, 1.0)
-
-    normal_vol = returns.std()
-    stressed_cov = np.outer(normal_vol, normal_vol) * stressed_corr
-
-    normal_var = weights.dot(returns.cov()).dot(weights)
-    stressed_var = weights.dot(stressed_cov).dot(weights)
-
-    return {
-        'normal_var': normal_var,
-        'stressed_var': stressed_var,
-        'var_increase': (stressed_var - normal_var) / normal_var,
-    }
-```
-
-## Best Practices
-
-- **Use multiple methods** — historical, parametric, and Monte Carlo
-- **Backtest your risk models** against actual losses
-- **Update correlation matrices** regularly — they change in crises
-- **Include tail risk** — normal distributions underestimate extreme events
-- **Document assumptions** — all models are wrong, some are useful
-
-## Common Pitfalls
-
-- Assuming normal distributions (fat tails matter)
-- Using stale correlation matrices
-- Ignoring liquidity risk
-- Not stress testing against unprecedented scenarios
-- Treating VaR as the only risk measure
+1. Fix the horizon, portfolio, units, scenario construction, and confidence level before comparing results.
+2. For equally weighted scenarios, define VaR here as the smallest observed loss whose empirical CDF reaches the confidence level. Other published quantile estimators can differ on the same sample.
+3. Define ES as the average loss over exactly the worst `1 - confidence` probability mass. Use fractional weight for the boundary scenario when the tail does not contain an integral number of observations. Averaging all losses at or above VaR can include too much mass if the distribution has ties.
+4. Use a horizon-specific data or simulation method. Square-root-of-time scaling needs a stated and validated return model; it is not a default for empirical loss tails.
+5. Stress liquidity and correlation separately. A simulated covariance matrix must be symmetric positive semidefinite; simply multiplying all off-diagonal correlations can violate that property.
 
 ## Examples
 
-### Portfolio Risk Report
+Save as `tail_risk.py`, then `check_tail.py`. Python's exact rational arithmetic makes fractional scenario weights explicit.
 
 ```python
-def generate_risk_report(portfolio_returns: pd.DataFrame, weights: np.ndarray) -> dict:
-    var_95 = calculate_var(portfolio_returns.dot(weights), 0.95)
-    var_99 = calculate_var(portfolio_returns.dot(weights), 0.99)
-    cvar_95 = calculate_cvar(portfolio_returns.dot(weights), 0.95)
+# tail_risk.py
+from fractions import Fraction
+from math import ceil
 
-    decomposition = risk_decomposition(portfolio_returns, weights)
 
-    return {
-        'var_95': var_95,
-        'var_99': var_99,
-        'cvar_95': cvar_95,
-        'max_drawdown': (portfolio_returns.dot(weights).cumsum().cummax() -
-                        portfolio_returns.dot(weights).cumsum()).max(),
-        'risk_contributions': decomposition['pct_contrib'].to_dict(),
-    }
+def empirical_tail(losses: list[int], confidence: Fraction) -> tuple[int, Fraction]:
+    if not losses or not 0 < confidence < 1:
+        raise ValueError("need losses and confidence strictly between 0 and 1")
+    ordered = sorted(losses)
+    var = ordered[ceil(confidence * len(ordered)) - 1]
+    count = (1 - confidence) * len(ordered)
+    remaining = count
+    weighted = Fraction(0)
+    for loss in reversed(ordered):
+        weight = min(remaining, 1)
+        weighted += weight * loss
+        remaining -= weight
+        if remaining == 0:
+            break
+    return var, weighted / count
+```
+
+```python
+# check_tail.py
+from fractions import Fraction
+from tail_risk import empirical_tail
+
+assert empirical_tail([-4, 0, 6, 12], Fraction(3, 4)) == (6, 12)
+assert empirical_tail([12, 6, -4, 0], Fraction(5, 8)) == (6, 10)
+assert empirical_tail([-2, 4, 4, 8], Fraction(1, 2)) == (4, 6)
+assert empirical_tail([-4, -2], Fraction(1, 2)) == (-4, -2)
+
+for losses, level in (([], Fraction(3, 4)), ([4], Fraction(1))):
+    try:
+        empirical_tail(losses, level)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("invalid input was accepted")
 ```
 
 ## Validation
 
-```python
-def test_var_calculation():
-    returns = pd.Series(np.random.randn(10000) * 0.01)
-    var = calculate_var(returns, 0.95)
-    assert var < 0  # VaR should be negative (loss)
-    assert abs(var) < 0.05  # Sanity check
+- Run `python check_tail.py`. It checks the sign, the declared quantile convention, fractional cutoff, ties and invalid input.
+- On 10 equally weighted scenarios at 95%, the tail contains only half the probability of one observation; the result is an exercise, not a reliable estimate. Document uncertainty and compare with actual future losses only in a properly controlled evaluation.
+- Regulatory models have separate methodology and validation requirements; see the applicable framework and seek specialist review before use.
 
-def test_stress_test():
-    portfolio = {'equities': 1000000, 'bonds': 500000}
-    st = StressTest()
-    result = st.run_scenario(portfolio, 'market_crash')
-    assert result['total_loss'] < 0
-```
+## Troubleshooting
+
+- ES is lower than VaR on a loss metric: revisit units, sign, ordering and exact tail weights.
+- Risk changes unexpectedly: check portfolio exposure and whether missing indices or changed scenario alignment are driving the delta.
+
+## References
+
+- [Basel Committee, BIS: market risk terminology](https://www.bis.org/committees/bcbs/basel-framework/standard/mar/10/inforce/2023-01-01/published/2020-03-27)

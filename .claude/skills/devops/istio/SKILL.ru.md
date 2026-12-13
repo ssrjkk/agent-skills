@@ -1,6 +1,6 @@
 ---
 name: istio
-description: "Operate a service mesh with Istio: sidecars, traffic routing, mTLS, observability, and resiliency. Use for Kubernetes service management."
+description: "Configure Istio routing and verify that canary routes refer to the expected Service and DestinationRule subsets."
 category: devops
 tags: [istio, devops, russian]
 models: [sonnet, opus]
@@ -9,126 +9,73 @@ language: ru
 original: istio
 author: ssrjkk
 ---
-# Istio (Истио)
-
-> Service mesh на Kubernetes через Istio.
-
-## Быстрый старт
-```bash
-istioctl install --set profile=default
-kubectl label namespace default istio-injection=enabled
-```
+# Istio Traffic Routing
 
 ## Когда использовать
-- Mutual TLS между сервисами
-- Точный роутинг трафика и canary
-- Единая телеметрия (метрики, трейсы, логи)
-- Политики устойчивости (таймауты, retries, circuit breakers)
 
-## Лучшие практики
+Используйте маршрутизацию mesh для межсервисной политики или измеряемого canary. Сначала проверьте Kubernetes Service и метки версий без функций mesh.
 
-### Управление трафиком
-- VirtualServices для правил роутинга
-- DestinationRules для subsets и балансировки
-- Canary через весовые сплиты
-- Правила явные и проверяемые
+## Быстрый старт
 
-### Безопасность
-- mTLS по всему mesh
-- PeerAuthentication для шифрования
-- AuthorizationPolicy для авторизации
-- SPIFFE-идентичности сервисов
-
-### Наблюдаемость
-- Prometheus-метрики через сайдкары
-- Kiali для топологии
-- Распределённый трейсинг (Jaeger/Tempo)
-- Мониторинг объёма, задержки и ошибок
-
-### Устойчивость
-- Таймауты и retries в VirtualServices
-- Circuit breakers через DestinationRules
-- Тест фейлов через fault injection
-- Fail-open дефолты для низкорисковых путей
-
-## Зависимости
-```bash
-istioctl install --set profile=default
-kubectl label namespace default istio-injection=enabled
-```
+Сохраните как `reports.yaml`. Пример ожидает namespace demo, Service reports и готовые pod с метками версий. Офлайн-анализ только двух ресурсов может предупредить об отсутствующем Service; полный анализ проводите на разрешённом комплекте манифестов.
 
 ## Примеры
+
+<!-- devops-contract-smoke -->
 ```yaml
-# VirtualService с canary-сплитом
-apiVersion: networking.istio.io/v1beta1
-kind: VirtualService
-metadata: { name: web }
-spec:
-  hosts: [web]
-  http:
-    - route:
-        - destination: { host: web, subset: stable }
-          weight: 90
-        - destination: { host: web, subset: canary }
-          weight: 10
-```
-```yaml
-# DestinationRule subsets + circuit breaker
-apiVersion: networking.istio.io/v1beta1
+apiVersion: networking.istio.io/v1
 kind: DestinationRule
-metadata: { name: web }
+metadata:
+  name: reports
+  namespace: demo
 spec:
-  host: web
+  host: reports.demo.svc.cluster.local
   subsets:
     - name: stable
-      labels: { version: v1 }
-    - name: canary
-      labels: { version: v2 }
-  trafficPolicy:
-    connectionPool:
-      tcp: { maxConnections: 100 }
-    outlierDetection:
-      consecutive5xxErrors: 5
-```
-```yaml
-# AuthorizationPolicy
-apiVersion: security.istio.io/v1beta1
-kind: AuthorizationPolicy
-metadata: { name: require-jwt }
+      labels:
+        version: stable
+    - name: candidate
+      labels:
+        version: candidate
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: reports
+  namespace: demo
 spec:
-  action: ALLOW
-  rules:
-    - from:
-        - source: { requestPrincipals: ["*"] }
-```
-```yaml
-# mTLS peer authentication
-apiVersion: security.istio.io/v1beta1
-kind: PeerAuthentication
-metadata: { name: default }
-spec:
-  mtls:
-    mode: STRICT
+  hosts:
+    - reports.demo.svc.cluster.local
+  http:
+    - route:
+        - destination:
+            host: reports.demo.svc.cluster.local
+            subset: stable
+          weight: 90
+        - destination:
+            host: reports.demo.svc.cluster.local
+            subset: candidate
+          weight: 10
 ```
 
-## Пошаговое руководство
-1. Установите Istio и включите sidecar-инъекцию.
-2. Пометьте namespace для инъекции.
-3. Добавьте DestinationRules с subsets.
-4. Создайте VirtualServices для роутинга/canary.
-5. Включите mTLS и AuthorizationPolicies.
-6. Включите телеметрию и трейсинг.
-7. Добавьте таймауты, retries и circuit breakers.
-8. Мониторьте через Kiali и дашборды.
+```bash
+istioctl analyze --use-kube=false reports.yaml
+```
+
+## Пошаговая проверка
+
+Повторяйте полное имя хоста в политике маршрутизации и описании subset. Сверьтесь с версиями API установленной mesh. Проверяйте результат 90/10 на достаточной выборке и по телеметрии; веса не дают гарантии для одного клиента.
 
 ## Валидация
-1. Сайдкары инжектированы и здоровы
-2. mTLS шифрует трафик сервис-к-сервису
-3. Canary-сплиты роутят корректные веса
-4. AuthorizationPolicy блокирует неавторизованные вызовы
-5. Метрики/трейсы идут для всех сервисов
 
-## Устранение неполадок
-- Сайдкар не инжектирован: проверьте label namespace и перезапуск подов.
-- Неверный роутинг: просмотрите host VirtualService и labels subsets.
-- Проблемы mTLS: проверьте PeerAuthentication mode и серты.
+Проверьте совпадение host/subset, метки версий и сумму весов 100. Во временной mesh убедитесь, что есть готовые endpoints обоих subset, и сравните замеры с настройкой: совпадение селектора не доказывает доставку трафика.
+
+## Ограничения
+
+Пример не настраивает авторизацию или mTLS и не проверяет живую маршрутизацию. При необходимости откатывайте маршрутизацию независимо от выкатов pod. Не дублируйте повторы на нескольких уровнях; измеряйте эффект и согласуйте тайм-ауты.
+
+## Источники
+
+- [VirtualService](https://istio.io/latest/docs/reference/config/networking/virtual-service/)
+- [DestinationRule](https://istio.io/latest/docs/reference/config/networking/destination-rule/)
+- [Istio analyze](https://istio.io/latest/docs/ops/diagnostic-tools/istioctl-analyze/)

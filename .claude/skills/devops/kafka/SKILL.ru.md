@@ -1,6 +1,6 @@
 ---
 name: kafka
-description: "Design and operate Kafka event streaming: topics, producers, consumers, consumer groups, partitioning, and exactly-once. Use for event-driven systems."
+description: "Проверяйте порядок в партициях Kafka, доставку producer, offsets consumer и гарантии хранения."
 category: devops
 tags: [kafka, devops, russian]
 models: [sonnet, opus]
@@ -9,126 +9,60 @@ language: ru
 original: kafka
 author: ssrjkk
 ---
-# Kafka (Кафка)
-
-> Построение надёжного event streaming на Apache Kafka.
-
-## Быстрый старт
-```bash
-docker compose up -d  # однонодовый kafka
-kafka-topics --bootstrap-server localhost:9092 --create --topic events --partitions 3
-kafka-console-producer --bootstrap-server localhost:9092 --topic events
-```
+# Контракты producer и consumer в Kafka
 
 ## Когда использовать
-- Event-driven архитектура и развязка
-- Высокопропускная обработка логов и аналитика
-- Stream processing (join, aggregate, window)
-- Надёжный replay событий для консьюмеров
 
-## Лучшие практики
-
-### Топики и партиции
-- Моделируйте топики по типу события, а не по консьюмеру
-- Партиционируйте по ключу для порядка внутри ключа
-- Число партиций — под пропускную способность
-- Задавайте retention на топик (по времени и размеру)
-
-### Продюсеры
-- Ключ — для порядка и co-partitioning
-- acks (all) для надёжности; настройте batching
-- Обрабатывайте retries и идемпотентность
-- Мониторьте `record-error-rate` и задержку
-
-### Консьюмеры
-- Для масштаба — consumer groups
-- Корректно обрабатывайте rebalance
-- Коммитьте offsets после обработки (at-least-once)
-- Идемпотентная обработка для exactly-once семантики
-
-### Операции
-- Минимум 3 брокера с replication factor 3
-- Мониторьте lag, under-replicated partitions и диск
-- Для эволюции схем — Schema Registry
-- Алерты на consumer lag
+Для потоков, где важны явные правила порядка, повторной доставки и воспроизведения.
 
 ## Зависимости
+
 ```bash
-# Python клиент
-pip install confluent-kafka
-# или Java:
-# org.apache.kafka:kafka-clients
+python -m pip install confluent-kafka==2.14.2
 ```
 
-## Примеры
+## Быстрый старт
+
+Сохраните как `demo.py` и запустите `python demo.py`. Локальный адрес служит заглушкой; реальные сообщения не отправляются.
+
 ```python
 from confluent_kafka import Producer
 
-p = Producer({"bootstrap.servers": "localhost:9092"})
-
-def acked(err, msg):
-    if err is not None:
-        print(f"failed: {err}")
-
-p.produce("events", key="user-42", value=b'{"action":"login"}', callback=acked)
-p.flush()
-```
-```python
-from confluent_kafka import Consumer, KafkaError
-
-c = Consumer({
-    "bootstrap.servers": "localhost:9092",
-    "group.id": "analytics",
-    "auto.offset.reset": "earliest",
+client = Producer({
+    "enable.idempotence": True,
+    "acks": "all",
+    "max.in.flight.requests.per.connection": 5,
+    "log_level": 0,
 })
-c.subscribe(["events"])
-
-while True:
-    msg = c.poll(1.0)
-    if msg is None:
-        continue
-    if msg.error():
-        if msg.error().code() == KafkaError._PARTITION_EOF:
-            continue
-        break
-    process(msg.value())        # идемпотентная обработка
-    c.commit(asynchronous=False)  # коммит после обработки
-```
-```java
-// Java producer с acks и идемпотентностью
-Properties props = new Properties();
-props.put("bootstrap.servers", "localhost:9092");
-props.put("key.serializer", "org.apache.kafka.common.serialization.StringSerializer");
-props.put("value.serializer", "org.apache.kafka.common.serialization.StringSerializer");
-props.put("acks", "all");
-props.put("enable.idempotence", "true");
-KafkaProducer<String, String> producer = new KafkaProducer<>(props);
-producer.send(new ProducerRecord<>("events", "user-42", "login"));
-```
-```bash
-# Мониторинг consumer lag
-kafka-consumer-groups --bootstrap-server localhost:9092 \
-  --describe --group analytics
+# No bootstrap addresses, publish call, consumer, or broker.
+assert isinstance(client, Producer)
+print("Kafka producer configuration accepted")
 ```
 
-## Пошаговое руководство
-1. Определите типы событий и имена топиков заранее.
-2. Выберите стратегию партиционирования по ключу.
-3. Задайте replication factor и retention.
-4. Реализуйте продюсеров с acks и идемпотентностью.
-5. Реализуйте консьюмеров с аккуратным rebalance и offsets.
-6. Сделайте обработку идемпотентной для безопасных реплеев.
-7. Для эволюции контракта — Schema Registry.
-8. Мониторьте lag, диск и error rates.
+## Примеры
 
-## Валидация
-1. Продюсеры шлют без ошибок под нагрузкой
-2. Консьюмеры обрабатывают по порядку внутри ключа
-3. Consumer lag около нуля в стабильном состоянии
-4. Rebalance не теряет и не дублирует события
-5. Реплей с offset даёт идентичные результаты
+```text
+Callback доставки: подтверждение брокера или классифицированная ошибка.
+Consumer: закончить надёжную запись результата до продвижения сохранённого offset.
+```
+
+## Пошагово
+
+1. Выберите устойчивый ключ там, где нужен порядок по ключу. Kafka упорядочивает записи только внутри партиции.
+2. Рассматривайте идемпотентность producer, acks, повторы, репликацию и min ISR вместе. Ни одна настройка не гарантирует отсутствие потерь.
+3. Обрабатывайте ошибки callback и сообщения, оставшиеся после flush с таймаутом.
+4. Для at-least-once фиксируйте только непрерывный обработанный диапазон и делайте внешние эффекты идемпотентными. Это не exactly-once. Для Kafka-to-Kafka объедините выходные события и offsets в транзакции и включите read_committed. Внешнему хранилищу нужны отдельные гарантии.
+
+## Проверка
+
+Локальный Python-клиент принимает параметры. Доставка, надёжность брокера, commit, транзакции, ребалансировка и пропускная способность не проверяются.
 
 ## Устранение неполадок
-- Высокий lag: масштабируйте консьюмеров или оптимизируйте обработку.
-- Нарушен порядок: партиционируйте по ключу, один консьюмер на партицию.
-- Дубликаты: сделайте обработку идемпотентной или используйте exactly-once.
+
+При росте lag проверьте время обработки, число consumers и партиций, повторы и ребалансировку. Не сбрасывайте offsets без согласованного плана воспроизведения.
+
+## Первоисточники
+
+- [Apache Kafka producer configs](https://kafka.apache.org/documentation/#producerconfigs)
+- [Apache Kafka design and guarantees](https://kafka.apache.org/documentation/#semantics)
+- [Confluent Python API](https://docs.confluent.io/platform/current/clients/confluent-kafka-python/html/index.html)

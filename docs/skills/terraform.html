@@ -60,9 +60,9 @@
         <p class="skill-page-desc">Provision infrastructure as code with Terraform: resources, modules, state, workspaces, and remote backends. Use for cloud resource management.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>137</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>12</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>144</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,239 +75,215 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Terraform</h1>
-<blockquote>Provisioning cloud infrastructure as code with Terraform.</blockquote>
+<blockquote>Practice configuration checks without touching cloud infrastructure or production state.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>terraform init
-terraform plan
-terraform apply
-terraform destroy  # when done</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save the complete Python block below as <code>demo.py</code> and run it. The fixture uses only synthetic data.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Reproducible cloud infrastructure</li>
-<li>Managing AWS/GCP/Azure resources as code</li>
-<li>Environments that must be identical</li>
-<li>Team-wide infrastructure changes with review</li>
+<li>Use for declarative resources with a safe state boundary, review and recovery process.</li>
+<li>For local practice use terraform_data from the builtin provider rather than a cloud resource.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Configuration</h3>
 <ul>
-<li>Organize by environment and component</li>
-<li>Use variables for config; locals for derived values</li>
-<li>Define outputs for inter-module references</li>
-<li>Pin provider and module versions</li>
-</ul>
-<h3>Modules</h3>
-<ul>
-<li>Extract reusable units into modules</li>
-<li>Keep modules small and focused</li>
-<li>Validate inputs with variables</li>
-<li>Document inputs/outputs</li>
-</ul>
-<h3>State</h3>
-<ul>
-<li>Use a remote backend (S3/OSS/Terraform Cloud)</li>
-<li>Enable state locking to prevent conflicts</li>
-<li>Never edit state by hand; use <code>terraform state</code></li>
-<li>Protect state with permissions and versioning</li>
-</ul>
-<h3>Workflow</h3>
-<ul>
-<li>Plan before apply; review the diff</li>
-<li>Use workspaces or separate dirs per environment</li>
-<li>Run in CI with approval for production</li>
-<li>Clean up unused resources with destroy</li>
+<li>Pin Terraform and provider versions; review the provider lock file. A backend-free init does not guarantee offline operation for external modules or providers.</li>
+<li>Treat state and saved plans as sensitive. Use separate access, locking and storage for environments; never commit state.</li>
+<li>Prefer module tests and a reviewed plan before apply. A no-op plan is not a security or availability audit.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code># Terraform CLI
-terraform version
-# providers configured in code</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ and its standard library; no downloads, credentials, or network.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Provider + resource
-terraform {
-  required_version = &quot;&gt;= 1.5&quot;
-  backend &quot;s3&quot; {
-    bucket = &quot;my-tf-state&quot;
-    key    = &quot;prod/terraform.tfstate&quot;
-    region = &quot;us-east-1&quot;
-  }
-}
+<div class="codeblock"><pre class="code"><code>def valid_replicas(value: object) -&gt; bool:
+    return type(value) is int and 1 &lt;= value &lt;= 3
 
-provider &quot;aws&quot; {
-  region = var.region
-}
+assert all(valid_replicas(n) for n in (1, 2, 3))
+assert not any(valid_replicas(n) for n in (0, 4, True, 2.5))
 
-resource &quot;aws_s3_bucket&quot; &quot;app&quot; {
-  bucket = &quot;my-app-bucket&quot;
-  tags   = { Environment = var.environment }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Variable + output
-variable &quot;region&quot; {
-  type    = string
-  default = &quot;us-east-1&quot;
-}
+def desired_local_resource(replicas: int) -&gt; dict[str, int]:
+    if not valid_replicas(replicas):
+        raise ValueError(&quot;replicas must be an integer from 1 to 3&quot;)
+    return {&quot;replicas&quot;: replicas}
 
-variable &quot;environment&quot; {
-  type        = string
-  description = &quot;Deployment environment&quot;
-}
-
-output &quot;bucket_id&quot; {
-  value = aws_s3_bucket.app.id
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Simple module usage
-module &quot;vpc&quot; {
-  source = &quot;./modules/vpc&quot;
-  cidr   = &quot;10.0.0.0/16&quot;
-  name   = var.environment
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Standard workflow
-terraform init
-terraform fmt
-terraform validate
-terraform plan -out=plan.tfplan
-terraform apply plan.tfplan</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+assert desired_local_resource(2) == {&quot;replicas&quot;: 2}
+for invalid in (0, 4):
+    try:
+        desired_local_resource(invalid)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(&quot;out-of-bounds replicas&quot;)
+print(&quot;local Terraform input precheck: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Initialize the project and configure the provider.</li>
-<li>Set up a remote backend with locking.</li>
-<li>Write resources for the core infrastructure.</li>
-<li>Extract repeated logic into modules.</li>
-<li>Parameterize with variables; define outputs.</li>
-<li>Run <code>fmt</code>, <code>validate</code>, and <code>plan</code> before apply.</li>
-<li>Apply in CI with approval for prod environments.</li>
-<li>Keep state secure and reviewed.</li>
+<li>For the native sandbox below use Terraform 1.6 or newer, and an empty disposable directory with no cloud credentials.</li>
+<li>Save main.tf and main.tftest.hcl, then run format check, backend-free init, validate and test.</li>
+<li>The test runs command=plan with no cloud provider. Keep production state and real terraform apply/destroy out of this rehearsal.</li>
+<li>For real production promotion compare the scoped plan and apply the exact reviewed artifact only in a protected environment.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li><code>terraform validate</code> passes</li>
-<li><code>terraform plan</code> shows the intended changes only</li>
-<li>State is consistent with real resources (<code>refresh</code>)</li>
-<li>Destroy removes all created resources</li>
-<li>Plan diff is reviewed before apply</li>
-</ol>
+<ul>
+<li>The local Python fixture documents inclusive input boundaries used by the module. The native commands are separate and should be run with a pinned Terraform binary.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>State lock: release stale locks via the backend or force-unlock.</li>
-<li>Drift: run <code>terraform plan</code> to detect and reconcile.</li>
-<li>&quot;Provider not found&quot;: run <code>terraform init</code> to fetch providers.</li>
+<li>When validation passes but planning fails, verify actual inputs, provider capabilities and state access. Run lock-aware, protected checks before blaming syntax.</li>
 </ul>
-      </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Terraform (Терраформ)</h1>
-<blockquote>Провижининг облачной инфраструктуры как кода через Terraform.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>terraform init
-terraform plan
-terraform apply
-terraform destroy  # когда закончили</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Когда использовать</h2>
-<ul>
-<li>Воспроизводимая облачная инфраструктура</li>
-<li>Управление AWS/GCP/Azure ресурсами как кодом</li>
-<li>Окружения, которые должны быть идентичны</li>
-<li>Командные изменения инфраструктуры с ревью</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Конфигурация</h3>
-<ul>
-<li>Организуйте по окружению и компоненту</li>
-<li>Переменные — для конфига; locals — для производных значений</li>
-<li>Outputs — для ссылок между модулями</li>
-<li>Пините версии провайдеров и модулей</li>
-</ul>
-<h3>Модули</h3>
-<ul>
-<li>Переиспользуемые блоки выносите в модули</li>
-<li>Держите модули небольшими и сфокусированными</li>
-<li>Валидируйте входы через variables</li>
-<li>Документируйте входы/выходы</li>
-</ul>
-<h3>State</h3>
-<ul>
-<li>Используйте remote backend (S3/OSS/Terraform Cloud)</li>
-<li>Включайте state locking против конфликтов</li>
-<li>Никогда не редактируйте state руками; используйте <code>terraform state</code></li>
-<li>Защищайте state правами и версионированием</li>
-</ul>
-<h3>Workflow</h3>
-<ul>
-<li>Plan перед apply; ревью диффа</li>
-<li>Workspaces или отдельные папки на окружение</li>
-<li>В CI с апрувом для продакшена</li>
-<li>Убирайте неиспользуемые ресурсы через destroy</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code># Terraform CLI
-terraform version
-# провайдеры настраиваются в коде</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Провайдер + ресурс
-terraform {
-  required_version = &quot;&gt;= 1.5&quot;
-  backend &quot;s3&quot; {
-    bucket = &quot;my-tf-state&quot;
-    key    = &quot;prod/terraform.tfstate&quot;
-    region = &quot;us-east-1&quot;
+<h2>Native main.tf</h2>
+<p>Create this file in your disposable directory.</p>
+<div class="codeblock"><pre class="code"><code>terraform {
+  required_version = &quot;&gt;= 1.6.0&quot;
+}
+
+variable &quot;replicas&quot; {
+  type    = number
+  default = 2
+
+  validation {
+    condition     = var.replicas &gt;= 1 &amp;&amp; var.replicas &lt;= 3 &amp;&amp; floor(var.replicas) == var.replicas
+    error_message = &quot;replicas must be an integer from 1 to 3.&quot;
   }
 }
 
-provider &quot;aws&quot; {
-  region = var.region
+resource &quot;terraform_data&quot; &quot;local&quot; {
+  input = var.replicas
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Native main.tftest.hcl</h2>
+<p>Save this test beside main.tf.</p>
+<div class="codeblock"><pre class="code"><code>run &quot;check_input&quot; {
+  command = plan
+
+  assert {
+    condition     = terraform_data.local.input == 2
+    error_message = &quot;the expected local input is 2.&quot;
+  }
 }
 
-resource &quot;aws_s3_bucket&quot; &quot;app&quot; {
-  bucket = &quot;my-app-bucket&quot;
-  tags   = { Environment = var.environment }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Variable + output
-variable &quot;region&quot; {
-  type    = string
-  default = &quot;us-east-1&quot;
-}
+run &quot;reject_invalid_input&quot; {
+  command = plan
 
-variable &quot;environment&quot; {
-  type        = string
-  description = &quot;Deployment environment&quot;
-}
+  variables {
+    replicas = 0
+  }
 
-output &quot;bucket_id&quot; {
-  value = aws_s3_bucket.app.id
+  expect_failures = [var.replicas]
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Простое использование модуля
-module &quot;vpc&quot; {
-  source = &quot;./modules/vpc&quot;
-  cidr   = &quot;10.0.0.0/16&quot;
-  name   = var.environment
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Стандартный workflow
-terraform init
-terraform fmt
+<h2>Native test commands</h2>
+<p>Run inside this disposable directory.</p>
+<div class="codeblock"><pre class="code"><code>terraform fmt -check
+terraform init -backend=false -input=false
 terraform validate
-terraform plan -out=plan.tfplan
-terraform apply plan.tfplan</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
-<ol>
-<li>Инициализируйте проект и настройте провайдера.</li>
-<li>Настройте remote backend с locking.</li>
-<li>Напишите ресурсы для базовой инфраструктуры.</li>
-<li>Повторяющуюся логику вынесите в модули.</li>
-<li>Параметризуйте через variables; задайте outputs.</li>
-<li>Перед apply — <code>fmt</code>, <code>validate</code> и <code>plan</code>.</li>
-<li>В CI apply с апрувом для прод-окружений.</li>
-<li>Держите state защищённым и проверяемым.</li>
-</ol>
-<h2>Валидация</h2>
-<ol>
-<li><code>terraform validate</code> проходит</li>
-<li><code>terraform plan</code> показывает только намеренные изменения</li>
-<li>State согласован с реальными ресурсами (<code>refresh</code>)</li>
-<li>Destroy удаляет все созданные ресурсы</li>
-<li>Plan diff просмотрен до apply</li>
-</ol>
-<h2>Устранение неполадок</h2>
+terraform test</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Resources</h2>
 <ul>
-<li>State lock: снимите устаревшие блокировки через backend или force-unlock.</li>
-<li>Drift: запустите <code>terraform plan</code> для детекции и сверки.</li>
-<li>&quot;Provider not found&quot;: запустите <code>terraform init</code> для загрузки провайдеров.</li>
+<li><a href="https://developer.hashicorp.com/terraform/language/tests" rel="noopener">HashiCorp: Terraform tests</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/language/resources/terraform-data" rel="noopener">HashiCorp: terraform_data</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/cli/commands/validate" rel="noopener">HashiCorp: Validate</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Terraform</h1>
+<blockquote>Проверяйте конфигурацию без доступа к облаку и production state.</blockquote>
+<h2>Быстрый старт</h2>
+<p>Сохраните полный блок Python ниже как <code>demo.py</code> и запустите. Пример использует только синтетические данные.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Когда использовать</h2>
+<ul>
+<li>Используйте для декларативных ресурсов с понятной границей state, ревью и восстановлением.</li>
+<li>Для локальной практики возьмите terraform_data из встроенного провайдера вместо облачного ресурса.</li>
+</ul>
+<h2>Практики</h2>
+<ul>
+<li>Закрепляйте Terraform и поставщиков; проверяйте lockfile. Init без backend не гарантирует офлайн для внешних модулей и провайдеров.</li>
+<li>State и сохранённые планы чувствительны. Разделяйте доступ, блокировки и хранение по средам; не коммитьте state.</li>
+<li>Проверяйте модуль и план до apply. План без изменений не является аудитом безопасности или доступности.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.</p>
+<h2>Примеры</h2>
+<div class="codeblock"><pre class="code"><code>def valid_replicas(value: object) -&gt; bool:
+    return type(value) is int and 1 &lt;= value &lt;= 3
+
+assert all(valid_replicas(n) for n in (1, 2, 3))
+assert not any(valid_replicas(n) for n in (0, 4, True, 2.5))
+
+def desired_local_resource(replicas: int) -&gt; dict[str, int]:
+    if not valid_replicas(replicas):
+        raise ValueError(&quot;replicas must be an integer from 1 to 3&quot;)
+    return {&quot;replicas&quot;: replicas}
+
+assert desired_local_resource(2) == {&quot;replicas&quot;: 2}
+for invalid in (0, 4):
+    try:
+        desired_local_resource(invalid)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(&quot;out-of-bounds replicas&quot;)
+print(&quot;local Terraform input precheck: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
+<ol>
+<li>Для нативного примера возьмите Terraform 1.6 или новее и пустой временный каталог без облачных ключей.</li>
+<li>Сохраните main.tf и main.tftest.hcl, затем запустите fmt, init без backend, validate и test.</li>
+<li>В тесте command=plan и нет облачного провайдера. Production state и apply/destroy не участвуют.</li>
+<li>Для боевой среды сверяйте область плана и применяйте точный проверенный артефакт в защищённом окружении.</li>
+</ol>
+<h2>Проверка</h2>
+<ul>
+<li>Пример Python проверяет включительные границы входной переменной. Нативные команды приведены отдельно и требуют закреплённого Terraform.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Если validate проходит, а plan нет, проверьте входы, возможности провайдера и доступ к state. Проверьте блокировки и защищённую среду, прежде чем менять синтаксис.</li>
+</ul>
+<h2>Нативный main.tf</h2>
+<p>Создайте файл во временном каталоге.</p>
+<div class="codeblock"><pre class="code"><code>terraform {
+  required_version = &quot;&gt;= 1.6.0&quot;
+}
+
+variable &quot;replicas&quot; {
+  type    = number
+  default = 2
+
+  validation {
+    condition     = var.replicas &gt;= 1 &amp;&amp; var.replicas &lt;= 3 &amp;&amp; floor(var.replicas) == var.replicas
+    error_message = &quot;replicas must be an integer from 1 to 3.&quot;
+  }
+}
+
+resource &quot;terraform_data&quot; &quot;local&quot; {
+  input = var.replicas
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Нативный main.tftest.hcl</h2>
+<p>Сохраните тест рядом с main.tf.</p>
+<div class="codeblock"><pre class="code"><code>run &quot;check_input&quot; {
+  command = plan
+
+  assert {
+    condition     = terraform_data.local.input == 2
+    error_message = &quot;the expected local input is 2.&quot;
+  }
+}
+
+run &quot;reject_invalid_input&quot; {
+  command = plan
+
+  variables {
+    replicas = 0
+  }
+
+  expect_failures = [var.replicas]
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Нативные команды теста</h2>
+<p>Выполните во временном каталоге с обоими файлами.</p>
+<div class="codeblock"><pre class="code"><code>terraform fmt -check
+terraform init -backend=false -input=false
+terraform validate
+terraform test</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://developer.hashicorp.com/terraform/language/tests" rel="noopener">HashiCorp: Terraform tests</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/language/resources/terraform-data" rel="noopener">HashiCorp: terraform_data</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/cli/commands/validate" rel="noopener">HashiCorp: Validate</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="sre-slos.html">← sre-slos</a></div>
     </article>

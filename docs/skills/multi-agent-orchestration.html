@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>multi-agent-orchestration — Agent Skills Library</title>
-  <meta name="description" content="Design and run multi-agent systems: orchestrator-worker, routing, handoffs, shared state, and coordination patterns. Use for complex agent teams.">
+  <meta name="description" content="Route independent tasks to bounded workers with typed handoffs and explicit partial failures.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/multi-agent-orchestration.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="multi-agent-orchestration — Agent Skills Library">
-  <meta property="og:description" content="Design and run multi-agent systems: orchestrator-worker, routing, handoffs, shared state, and coordination patterns. Use for complex agent teams.">
+  <meta property="og:description" content="Route independent tasks to bounded workers with typed handoffs and explicit partial failures.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/multi-agent-orchestration.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="multi-agent-orchestration — Agent Skills Library">
-  <meta name="twitter:description" content="Design and run multi-agent systems: orchestrator-worker, routing, handoffs, shared state, and coordination patterns. Use for complex agent teams.">
+  <meta name="twitter:description" content="Route independent tasks to bounded workers with typed handoffs and explicit partial failures.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">multi-agent</span><span class="tag">orchestration</span><span class="tag">agents</span><span class="tag">coordination</span><span class="tag">workflows</span><span class="tag">teams</span>
         </div>
         <h1 class="skill-page-title">multi-agent-orchestration</h1>
-        <p class="skill-page-desc">Design and run multi-agent systems: orchestrator-worker, routing, handoffs, shared state, and coordination patterns. Use for complex agent teams.</p>
+        <p class="skill-page-desc">Route independent tasks to bounded workers with typed handoffs and explicit partial failures.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>123</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>117</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,211 +75,185 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Multi-Agent Orchestration</h1>
-<blockquote>Coordinating multiple specialized agents into reliable systems.</blockquote>
+<h2>When to Use</h2>
+<p>Use separate workers when subtasks have clear inputs and independent results. Compare with a single workflow before adding model calls, extra state or coordination. The example counts words and lines in synthetic text; its two workers are ordinary functions.</p>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code># Orchestrator picks a worker per task; workers return results
+<p>The demo needs no keys and makes no requests to external services.</p>
+<div class="codeblock"><pre class="code"><code>python orchestration_demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Examples</h2>
+<p>&lt;!-- bounded-ai-smoke --&gt;</p>
+<div class="codeblock"><pre class="code"><code>from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
-@dataclass
-class AgentResult:
-    task: str
-    output: str</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>When to Use</h2>
-<ul>
-<li>Tasks needing different specializations (research, code, review)</li>
-<li>Parallelizable independent subtasks</li>
-<li>Long workflows broken into reliable steps</li>
-<li>Complex domains a single agent handles poorly</li>
-</ul>
-<h2>Best Practices</h2>
-<h3>Orchestrator-Worker</h3>
-<ul>
-<li>Orchestrator plans, delegates, and collects results</li>
-<li>Workers are single-purpose and stateless</li>
-<li>Define a clear task handoff contract</li>
-<li>Cap concurrent workers and total steps</li>
-</ul>
-<h3>Routing &amp; Handoffs</h3>
-<ul>
-<li>Route by task type, not by guesswork</li>
-<li>Use explicit handoff messages (intent + context)</li>
-<li>Validate worker outputs before handoff</li>
-<li>Fall back to a default worker on routing failure</li>
-</ul>
-<h3>Shared State</h3>
-<ul>
-<li>Use a shared store for facts and artifacts</li>
-<li>Avoid duplicated context; reference by ID</li>
-<li>Coordinate writes to avoid races</li>
-<li>Log the full execution trace</li>
-</ul>
-<h3>Reliability</h3>
-<ul>
-<li>Retry failed workers with backoff</li>
-<li>Set timeouts and budgets per worker</li>
-<li>Detect loops and deadlocks</li>
-<li>Aggregate partial results on failure</li>
-</ul>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai pydantic
-# optional: langgraph, autogen, crewai</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Minimal orchestrator
-def orchestrate(task: str, workers: dict) -&gt; dict:
-    plan = plan_task(task)          # picks worker names
-    results = {}
-    for name, sub in plan.items():
-        results[name] = workers[name](sub)
-    return {&quot;plan&quot;: plan, &quot;results&quot;: results}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Worker contract
-def researcher(query: str) -&gt; str:
-    return run_llm(f&quot;Research: {query}&quot;)
 
-def reviewer(text: str) -&gt; str:
-    return run_llm(f&quot;Review for correctness and style:\n{text}&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Routing by intent
-def route(task: str) -&gt; str:
-    intent = classify(task)
-    if intent == &quot;research&quot;:
-        return &quot;researcher&quot;
-    if intent == &quot;review&quot;:
-        return &quot;reviewer&quot;
-    return &quot;general&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Parallel execution with a thread pool
-from concurrent.futures import ThreadPoolExecutor
+@dataclass(frozen=True)
+class Job:
+    id: str
+    kind: str
+    text: str
 
-def run_parallel(workers: dict, tasks: dict) -&gt; dict:
-    with ThreadPoolExecutor(max_workers=3) as ex:
-        futures = {name: ex.submit(workers[name], task) for name, task in tasks.items()}
-        return {name: f.result() for name, f in futures.items()}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+
+@dataclass(frozen=True)
+class Result:
+    status: str
+    value: int | None = None
+
+
+def word_count(text: str) -&gt; int:
+    return len(text.split())
+
+
+def line_count(text: str) -&gt; int:
+    if not text.strip():
+        raise ValueError(&quot;cannot count a blank document&quot;)
+    return len(text.splitlines())
+
+
+WORKERS: dict[str, Callable[[str], int]] = {
+    &quot;words&quot;: word_count,
+    &quot;lines&quot;: line_count,
+}
+
+
+def orchestrate(jobs: list[Job]) -&gt; dict[str, Result]:
+    if len(jobs) &gt; 6 or len({job.id for job in jobs}) != len(jobs):
+        raise ValueError(&quot;batch too large or duplicate job ID&quot;)
+    if any(len(job.text) &gt; 2000 for job in jobs):
+        raise ValueError(&quot;job text too long&quot;)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        pending = {
+            job.id: pool.submit(WORKERS[job.kind], job.text)
+            for job in jobs
+            if job.kind in WORKERS
+        }
+        final: dict[str, Result] = {}
+        for job in jobs:
+            future = pending.get(job.id)
+            if future is None:
+                final[job.id] = Result(&quot;unsupported-kind&quot;)
+                continue
+            try:
+                final[job.id] = Result(&quot;ok&quot;, future.result())
+            except ValueError:
+                final[job.id] = Result(&quot;invalid-input&quot;)
+    return final
+
+
+if __name__ == &quot;__main__&quot;:
+    jobs = [
+        Job(&quot;one&quot;, &quot;words&quot;, &quot;red blue&quot;),
+        Job(&quot;two&quot;, &quot;lines&quot;, &quot;a\nb&quot;),
+        Job(&quot;bad&quot;, &quot;lines&quot;, &quot; &quot;),
+        Job(&quot;other&quot;, &quot;unknown&quot;, &quot;text&quot;),
+    ]
+    for job_id, result in orchestrate(jobs).items():
+        print(job_id, result.status, result.value)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Split the domain into single-purpose worker roles.</li>
-<li>Define the handoff contract (task, context, output format).</li>
-<li>Build an orchestrator that plans and routes.</li>
-<li>Add a shared state store for artifacts.</li>
-<li>Run independent subtasks in parallel with limits.</li>
-<li>Add retries, timeouts, and budgets.</li>
-<li>Validate outputs at each handoff.</li>
-<li>Trace and log the full execution.</li>
+<li>Define typed task IDs, work kinds and output statuses. State who owns each mutable resource before adding concurrent work.</li>
+<li>Route only to explicitly registered workers. Validate each handoff and keep work limits per batch. Return results deterministically by job ID or input order.</li>
+<li>For a real remote worker, set transport deadlines and make cancellation explicit. Retry only failures you classify as transient, with a bounded policy and idempotency for retriable effects.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Or orchestrator completes within step/time budgets</li>
-<li>Workers receive well-formed tasks</li>
-<li>Handoffs carry necessary context</li>
-<li>Parallel tasks don&#x27;t corrupt shared state</li>
-<li>Failures degrade gracefully with partial results</li>
-</ol>
-<h2>Troubleshooting</h2>
+<p>Save as <code>orchestration_demo.py</code> and run it on Python 3.11+. The two valid jobs report <code>ok 2</code>; the blank document reports <code>invalid-input</code>; the unknown kind reports <code>unsupported-kind</code>. Duplicate IDs and oversized batches raise before any work.</p>
+<h2>Limits and Troubleshooting</h2>
+<p>The test demonstrates deterministic routing, bounds and partial failures, not speedup, remote coordination, model collaboration, robust task delivery or hard cancellation. A future timeout does not terminate a running thread, and exiting this executor waits for work. Keep its tasks bounded or use infrastructure that can safely enforce execution deadlines. Log IDs and outcomes rather than copying full worker inputs.</p>
+<h2>References</h2>
 <ul>
-<li>Deadlock: remove circular handoffs; add timeouts.</li>
-<li>Context loss on handoff: carry intent + summary explicitly.</li>
-<li>Rogue worker: validate outputs and add a review step.</li>
+<li><a href="https://docs.python.org/3/library/concurrent.futures.html" rel="noopener">Python executors and futures</a></li>
+<li><a href="https://www.anthropic.com/research/building-effective-agents" rel="noopener">Anthropic: parallelization and orchestrator-workers</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Multi-Agent Orchestration (Оркестрация мультиагентов)</h1>
-<blockquote>Координация нескольких специализированных агентов в надёжные системы.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Multi-Agent Orchestration</h1>
+<h2>Когда использовать</h2>
+<p>Разделяйте работу между исполнителями, если у подзадач понятные входы и независимые результаты. Сначала сравните с одним процессом: вызовы моделей и общее состояние усложняют координацию. В примере две обычные функции считают слова и строки в синтетическом тексте.</p>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code># Оркестратор выбирает воркера по задаче; воркеры возвращают результаты
+<p>Демонстрация запускается без ключей и обращения к внешним сервисам.</p>
+<div class="codeblock"><pre class="code"><code>python orchestration_demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Примеры</h2>
+<p>&lt;!-- bounded-ai-smoke --&gt;</p>
+<div class="codeblock"><pre class="code"><code>from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
-@dataclass
-class AgentResult:
-    task: str
-    output: str</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Когда использовать</h2>
-<ul>
-<li>Задачи с разной специализацией (research, код, ревью)</li>
-<li>Параллелимые независимые подзадачи</li>
-<li>Длинные workflow, разбитые на надёжные шаги</li>
-<li>Сложные домены, которые один агент обрабатывает плохо</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Оркестратор-воркер</h3>
-<ul>
-<li>Оркестратор планирует, делегирует и собирает результаты</li>
-<li>Воркеры одноцелевые и stateless</li>
-<li>Ясный контракт передачи задач</li>
-<li>Лимиты конкурентных воркеров и общих шагов</li>
-</ul>
-<h3>Роутинг и хендоффы</h3>
-<ul>
-<li>Роутите по типу задачи, а не по догадкам</li>
-<li>Явные handoff-сообщения (намерение + контекст)</li>
-<li>Валидируйте вывод воркера до передачи</li>
-<li>При фейле роутинга — дефолтный воркер</li>
-</ul>
-<h3>Общее состояние</h3>
-<ul>
-<li>Общий стор для фактов и артефактов</li>
-<li>Избегайте дублирования контекста; ссылайтесь по ID</li>
-<li>Координируйте записи против гонок</li>
-<li>Логируйте полный трейс выполнения</li>
-</ul>
-<h3>Надёжность</h3>
-<ul>
-<li>Retry фейл-воркеров с backoff</li>
-<li>Таймауты и бюджеты на воркера</li>
-<li>Детекция циклов и deadlock</li>
-<li>Агрегация частичных результатов при фейле</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai pydantic
-# опционально: langgraph, autogen, crewai</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Минимальный оркестратор
-def orchestrate(task: str, workers: dict) -&gt; dict:
-    plan = plan_task(task)          # выбирает имена воркеров
-    results = {}
-    for name, sub in plan.items():
-        results[name] = workers[name](sub)
-    return {&quot;plan&quot;: plan, &quot;results&quot;: results}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Контракт воркера
-def researcher(query: str) -&gt; str:
-    return run_llm(f&quot;Research: {query}&quot;)
 
-def reviewer(text: str) -&gt; str:
-    return run_llm(f&quot;Review for correctness and style:\n{text}&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Роутинг по намерению
-def route(task: str) -&gt; str:
-    intent = classify(task)
-    if intent == &quot;research&quot;:
-        return &quot;researcher&quot;
-    if intent == &quot;review&quot;:
-        return &quot;reviewer&quot;
-    return &quot;general&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Параллельное выполнение через thread pool
-from concurrent.futures import ThreadPoolExecutor
+@dataclass(frozen=True)
+class Job:
+    id: str
+    kind: str
+    text: str
 
-def run_parallel(workers: dict, tasks: dict) -&gt; dict:
-    with ThreadPoolExecutor(max_workers=3) as ex:
-        futures = {name: ex.submit(workers[name], task) for name, task in tasks.items()}
-        return {name: f.result() for name, f in futures.items()}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+
+@dataclass(frozen=True)
+class Result:
+    status: str
+    value: int | None = None
+
+
+def word_count(text: str) -&gt; int:
+    return len(text.split())
+
+
+def line_count(text: str) -&gt; int:
+    if not text.strip():
+        raise ValueError(&quot;cannot count a blank document&quot;)
+    return len(text.splitlines())
+
+
+WORKERS: dict[str, Callable[[str], int]] = {
+    &quot;words&quot;: word_count,
+    &quot;lines&quot;: line_count,
+}
+
+
+def orchestrate(jobs: list[Job]) -&gt; dict[str, Result]:
+    if len(jobs) &gt; 6 or len({job.id for job in jobs}) != len(jobs):
+        raise ValueError(&quot;batch too large or duplicate job ID&quot;)
+    if any(len(job.text) &gt; 2000 for job in jobs):
+        raise ValueError(&quot;job text too long&quot;)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        pending = {
+            job.id: pool.submit(WORKERS[job.kind], job.text)
+            for job in jobs
+            if job.kind in WORKERS
+        }
+        final: dict[str, Result] = {}
+        for job in jobs:
+            future = pending.get(job.id)
+            if future is None:
+                final[job.id] = Result(&quot;unsupported-kind&quot;)
+                continue
+            try:
+                final[job.id] = Result(&quot;ok&quot;, future.result())
+            except ValueError:
+                final[job.id] = Result(&quot;invalid-input&quot;)
+    return final
+
+
+if __name__ == &quot;__main__&quot;:
+    jobs = [
+        Job(&quot;one&quot;, &quot;words&quot;, &quot;red blue&quot;),
+        Job(&quot;two&quot;, &quot;lines&quot;, &quot;a\nb&quot;),
+        Job(&quot;bad&quot;, &quot;lines&quot;, &quot; &quot;),
+        Job(&quot;other&quot;, &quot;unknown&quot;, &quot;text&quot;),
+    ]
+    for job_id, result in orchestrate(jobs).items():
+        print(job_id, result.status, result.value)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошаговая настройка</h2>
 <ol>
-<li>Разбейте домен на одноцелевые роли воркеров.</li>
-<li>Определите контракт хендоффа (задача, контекст, формат вывода).</li>
-<li>Постройте оркестратор: планирование и роутинг.</li>
-<li>Добавьте стор общего состояния для артефактов.</li>
-<li>Запускайте независимые подзадачи параллельно с лимитами.</li>
-<li>Добавьте retries, таймауты и бюджеты.</li>
-<li>Валидируйте выводы на каждом хендоффе.</li>
-<li>Трассируйте и логируйте полное выполнение.</li>
+<li>Определите типизированные ID, виды работ и статусы результата. Заранее назначьте владельца каждого изменяемого ресурса.</li>
+<li>Направляйте задания только зарегистрированным исполнителям, валидируйте передачу и ограничивайте объём пакета. Возвращайте результаты в предсказуемом порядке: по ID или входному порядку.</li>
+<li>Для удалённого исполнителя задайте дедлайн транспорта и определите отмену. Повторяйте только временные сбои, ограничивая число попыток; повторяемые операции с эффектами должны быть идемпотентны.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li>Оркестратор завершается в рамках бюджета шагов/времени</li>
-<li>Воркеры получают корректно сформированные задачи</li>
-<li>Хендоффы переносят нужный контекст</li>
-<li>Параллельные задачи не портят общее состояние</li>
-<li>Фейлы деградируют аккуратно с частичными результатами</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<p>Сохраните код как <code>orchestration_demo.py</code> и запустите на Python 3.11+. Два корректных задания вернут <code>ok 2</code>, пустой документ — <code>invalid-input</code>, неизвестный тип — <code>unsupported-kind</code>. При дублирующихся ID и слишком большом пакете обработка не начнётся.</p>
+<h2>Ограничения</h2>
+<p>Проверяются порядок, маршрутизация, границы и частичные сбои, а не ускорение, удалённая координация, совместная работа моделей, гарантированная доставка или жёсткая отмена. Тайм-аут ожидания future не останавливает исполняющийся поток, а выход из executor ожидает работу. Здесь функции ограничены; для удалённых задач используйте инфраструктуру с дедлайнами. Записывайте в журнал ID и статус, не весь вход.</p>
+<h2>Источники</h2>
 <ul>
-<li>Deadlock: уберите циклические хендоффы; добавьте таймауты.</li>
-<li>Потеря контекста при хендоффе: передавайте намерение + суммари явно.</li>
-<li>Сбойный воркер: валидируйте выводы и добавьте шаг ревью.</li>
+<li><a href="https://docs.python.org/3/library/concurrent.futures.html" rel="noopener">Python executors and futures</a></li>
+<li><a href="https://www.anthropic.com/research/building-effective-agents" rel="noopener">Anthropic: parallelization and orchestrator-workers</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="mlops.html">← mlops</a><a class="page-nav-link" href="prompt-caching.html">prompt-caching →</a></div>
     </article>

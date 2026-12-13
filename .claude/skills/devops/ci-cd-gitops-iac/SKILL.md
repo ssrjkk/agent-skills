@@ -9,101 +9,108 @@ created: 2026-10-28
 updated: 2026-10-28
 author: ssrjkk
 ---
-# CI/CD, GitOps & Infrastructure as Code
+# CI/CD, GitOps and IaC
 
-> Zero static secrets, rootless container builds, programmable Dagger pipelines, OpenTofu state isolation, and progressive Argo Rollouts.
+> Separate validation, reviewable infrastructure changes and environment promotion.
 
 ## Quick Start
-```bash
-# Format, validate, and security-scan OpenTofu/Terraform modules before commit
-tofu fmt -check && tofu validate
-trivy config . --severity HIGH,CRITICAL
-```
 
-```yaml
-# GitHub Actions OIDC tokenless role assumption (no static AWS keys in secrets)
-permissions:
-  id-token: write
-  contents: read
-steps:
-  - uses: aws-actions/configure-aws-credentials@v4
-    with:
-      role-to-assume: arn:aws:iam::123456789012:role/github-ci-oidc
-      aws-region: eu-central-1
+Save the complete Python block below as `demo.py` and run it. The fixture uses only synthetic data.
+
+```bash
+python3 -I -S demo.py
 ```
 
 ## When to Use
-- Replacing insecure Docker-in-Docker (DinD) and static cloud keys with rootless BuildKit/Kaniko and short-lived OIDC tokens
-- Writing portable CI/CD pipelines in Go with the Dagger SDK so local runs match CI execution bit-for-bit
-- Structuring multi-environment OpenTofu/Terraform state with S3 locking and DRY Terragrunt hierarchies
-- Enforcing container supply-chain integrity with Syft SBOMs, keyless Sigstore Cosign signatures, Kyverno policies, and Argo Rollouts Canary
+
+- Use when a pipeline builds immutable artifacts and infrastructure changes need an auditable gate.
+- Do not make every pull request an infrastructure apply.
 
 ## Best Practices
-- Build multi-stage Dockerfiles targeting gcr.io/distroless/static-debian12:nonroot (UID 65532) to strip shells and package managers from production images.
-- Pin GitHub Actions and container base images by immutable SHA256 digest in critical workflows to prevent tag-mutation supply chain attacks.
-- Never commit terraform.tfstate or .env files; enforce S3 native state locking (use_lockfile = true) and run gitleaks in pre-commit.
-- Separate CI (build, test, scan, sign, push image, update GitOps manifest repo) from CD (ArgoCD pull-based synchronization inside the cluster).
-- Gate progressive Canary rollouts in Argo Rollouts on real Prometheus RED metrics (HTTP 5xx rate < 1% and p99 latency < 300ms).
-- Use ArgoCD ApplicationSet with Git directory or matrix generators to onboard new microservices without duplicating YAML.
+
+- For Terraform, initialize validation without the backend in a clean workspace. A plan against real state is a different operation that needs a scoped identity.
+- Separate an unprivileged build/test job from protected promotion; pin third-party actions by full commit SHA and application images by digest.
+- Saved plans and state may contain sensitive values. Keep scoped storage and short retention; do not attach raw plans, plan JSON or state to public logs.
 
 ## Dependencies
-```bash
-# Install OpenTofu, Trivy, Cosign, and Gitleaks CLI tools
-brew install opentofu trivy cosign gitleaks
-```
+
+Python 3.11+ and its standard library; no downloads, credentials, or network.
 
 ## Examples
+
 ```python
-# Verify that all container images in a Kubernetes manifest pin an immutable @sha256 digest or semantic tag
-import re
-from pathlib import Path
+import json
 
-def audit_k8s_images(manifest_path: str) -> list[str]:
-    text = Path(manifest_path).read_text(encoding="utf-8")
-    images = re.findall(r"image:\s*([^\s#]+)", text)
-    bad = [img for img in images if img.endswith(":latest") or (":" not in img and "@sha256:" not in img)]
-    return bad
-```
+KNOWN = {
+    ("no-op",), ("create",), ("read",), ("update",), ("delete",),
+    ("delete", "create"), ("create", "delete"),
+}
 
-```yaml
-# Kyverno ClusterPolicy blocking :latest tags and requiring runAsNonRoot
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
-metadata:
-  name: enforce-supply-chain-baseline
-spec:
-  validationFailureAction: Enforce
-  rules:
-    - name: disallow-latest-tag
-      match:
-        any:
-          - resources:
-              kinds: [Pod]
-      validate:
-        message: "Mutable :latest tag is forbidden; use a semantic version or @sha256 digest."
-        pattern:
-          spec:
-            containers:
-              - image: "!*:latest"
+def deletions(raw: str) -> list[str]:
+    plan = json.loads(raw)
+    if not isinstance(plan, dict) or not isinstance(plan.get("resource_changes"), list):
+        raise ValueError("explicit resource_changes list required")
+    flagged = set()
+    for item in plan["resource_changes"]:
+        if not isinstance(item, dict) or not isinstance(item.get("address"), str):
+            raise ValueError("invalid resource address")
+        change = item.get("change")
+        actions = change.get("actions") if isinstance(change, dict) else None
+        if not isinstance(actions, list) or not all(isinstance(a, str) for a in actions):
+            raise ValueError("invalid action sequence")
+        if tuple(actions) not in KNOWN:
+            raise ValueError("unrecognized action sequence; require manual review")
+        if "delete" in actions:
+            flagged.add(item["address"])
+    return sorted(flagged)
+
+def fixture(*actions: list[str]) -> str:
+    return json.dumps({"resource_changes": [
+        {"address": f"demo.{i}", "change": {"actions": a}} for i, a in enumerate(actions)
+    ]})
+
+assert deletions(fixture(["create"], ["update"])) == []
+assert deletions(fixture(["read"], ["delete", "create"], ["create", "delete"], ["delete"])) == [
+    "demo.1", "demo.2", "demo.3",
+]
+for bad in ("{}", fixture(["unrecognized"])):
+    try:
+        deletions(bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("unknown plan shape was accepted")
+print("Terraform plan removal precheck: PASS")
 ```
 
 ## Step-by-Step
-1. Create a multi-stage Dockerfile that compiles the binary in stage 1 and copies only the static artifact and CA certs into a nonroot distroless image.
-2. Configure OIDC trust between GitHub Actions / GitLab CI and your cloud IAM provider (AssumeRoleWithWebIdentity).
-3. Add CI stages for linting, unit tests, Gitleaks secret detection, rootless BuildKit image build, and Trivy vulnerability gating.
-4. Generate a CycloneDX or SPDX SBOM using syft and sign the pushed image digest with cosign sign --yes.
-5. Provision cloud infrastructure via modular OpenTofu and Terragrunt with remote S3 state and encryption.
-6. Deploy ArgoCD using the App-of-Apps or ApplicationSet pattern with automated selfHeal and prune policies.
-7. Configure an Argo Rollouts Canary resource with an AnalysisTemplate querying Prometheus 5xx error rates during traffic shifting.
+
+1. Run format, backend-free init and validate, pinning the IaC CLI and committing the dependency lock file where applicable.
+2. In a protected environment, form a plan against the intended workspace and state. Require review for any action that includes delete, including replacement sequences.
+3. Bind approval to the exact plan, workspace and commit. Apply the approved plan through the protected workflow only; replan after drift.
+4. Promote the reviewed immutable image through the GitOps source of truth; verify health and rollout gates after reconciliation.
 
 ## Validation
-1. CI pipeline authenticates via OIDC JWT with zero static cloud credentials stored in repository secrets
-2. trivy image --severity HIGH,CRITICAL --exit-code 1 passes on the final distroless image
-3. cosign verify confirms valid keyless signature on the container image digest
-4. Argo Rollouts automatically aborts and rolls back the Canary release if synthetic 5xx errors exceed 1%
+
+- The local fixture checks action tuples in synthetic Terraform JSON and identifies both forms of replacement; unknown shapes fail instead of granting a pass.
+- This single rule is not a full policy engine. It cannot determine whether a create/update is safe, whether a real plan is complete, or whether an approval is valid.
 
 ## Troubleshooting
-- OIDC AssumeRoleWithWebIdentity AccessDenied — verify the IAM role trust policy sub claim matches repo:<org>/<repo>:ref:refs/heads/main.
-- OpenTofu state lock stuck after aborted CI job — verify no concurrent run is active, then run tofu force-unlock <LOCK_ID>.
-- ArgoCD OutOfSync loop on HPA replicas — omit spec.replicas from the Git Deployment manifest and add /spec/replicas to ignoreDifferences.
-- Distroless container fails with exec format error — compile Go binaries with CGO_ENABLED=0 GOOS=linux GOARCH=amd64.
+
+- If promotion differs from a reviewed plan, verify commit, lockfile, target workspace and the exact plan artifact; rerun review rather than silently applying a new plan.
+
+## Native format and validation
+
+Run only on reviewed code in a clean validation job. Init may install modules/providers; it should not read the real environment's backend.
+
+```bash
+terraform fmt -check -recursive
+terraform init -backend=false -input=false
+terraform validate
+```
+
+## Resources
+
+- [HashiCorp: Plan command](https://developer.hashicorp.com/terraform/cli/commands/plan)
+- [HashiCorp: JSON output format](https://developer.hashicorp.com/terraform/internals/json-format)
+- [GitHub: Secure use of GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use)

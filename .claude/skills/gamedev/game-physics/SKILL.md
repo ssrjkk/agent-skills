@@ -1,213 +1,60 @@
 ---
 name: game-physics
-description: "Implement 2D/3D game physics: rigid bodies, collisions, constraints, raycasting, and performance optimization. Use for realistic game mechanics."
+description: "Use fixed-step simulation for puzzle games, platformers and other games where motion and collision should not depend on render cadence."
 category: gamedev
 tags: [physics, game-dev, rigid-body, collision, raycast, simulation, 2d, 3d]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
 created: 2026-09-29
-updated: 2026-09-29
 author: ssrjkk
+version: 1.1.0
+updated: 2026-12-13
 ---
-
 # Game Physics
-
-> Building realistic game physics with collision detection, rigid bodies, and constraints.
 
 ## Quick Start
 
-```python
-# Basic rigid body setup (example with common physics engine pattern)
-class RigidBody:
-    def __init__(self, mass, position, velocity):
-        self.mass = mass
-        self.position = position
-        self.velocity = velocity
-        self.acceleration = (0, 0, 0)
+The offline exercise models a puzzle token above an infinite floor. It needs Python 3.10+ and no game engine.
 
-    def apply_force(self, force):
-        self.acceleration = tuple(f / self.mass for f in force)
-
-    def update(self, dt):
-        self.velocity = tuple(v + a * dt for v, a in zip(self.velocity, self.acceleration))
-        self.position = tuple(p + v * dt for p, v in zip(self.position, self.velocity))
+```bash
+python3 examples/fixed_step.py
 ```
 
 ## When to Use
 
-- Building platformers, shooters, or physics-based puzzles
-- Implementing vehicle simulation or character controllers
-- When you need realistic object interactions
-- Optimizing physics for mobile or VR performance
+Use fixed-step simulation for puzzle games, platformers and other games where motion and collision should not depend on render cadence.
 
 ## Step-by-Step
 
-### 1. Choose Your Physics Scope
+1. Separate simulation state from rendering. Accumulate frame time, step by a fixed interval, and interpolate between completed simulation snapshots when rendering faster or slower.
 
-Determine what level of physics your game needs:
+2. Define a frame-stall policy: cap how many ticks a frame may process and decide whether excess game time is dropped or carried forward. The exercise rejects frames greater than 250 ms; production should handle them deliberately.
 
-- **Arcade**: Simple AABB collisions, basic gravity
-- **Casual**: Circle/sphere collisions, friction, bounce
-- **Realistic**: Full rigid body dynamics, constraints, joints
+3. Use consistent units and engine transforms. Test contact separately from response; resting contacts may need tolerances or a solver to avoid visible jitter.
 
-### 2. Collision Detection
-
-Implement broad phase then narrow phase:
-
-```python
-def broad_phase_aabb(obj_a, obj_b):
-    """Quick rejection using bounding boxes."""
-    return not (
-        obj_a.max_x < obj_b.min_x or obj_a.min_x > obj_b.max_x or
-        obj_a.max_y < obj_b.min_y or obj_a.min_y > obj_b.max_y
-    )
-
-def narrow_phase_circle(c1, c2):
-    """Precise circle-circle collision."""
-    dx = c1.x - c2.x
-    dy = c1.y - c2.y
-    distance = (dx * dx + dy * dy) ** 0.5
-    return distance < (c1.radius + c2.radius)
-```
-
-### 3. Collision Response
-
-Handle what happens after collision:
-
-```python
-def resolve_collision(body_a, body_b, normal, depth):
-    """Simple elastic collision response."""
-    relative_velocity = tuple(b - a for a, b in zip(body_a.velocity, body_b.velocity))
-    velocity_along_normal = sum(r * n for r, n in zip(relative_velocity, normal))
-
-    if velocity_along_normal > 0:
-        return  # Objects separating
-
-    restitution = 0.5  # Bounciness
-    impulse = -(1 + restitution) * velocity_along_normal
-    impulse /= (1 / body_a.mass + 1 / body_b.mass)
-
-    impulse_vector = tuple(impulse * n for n in normal)
-    body_a.velocity = tuple(v - impulse / body_a.mass for v in impulse_vector)
-    body_b.velocity = tuple(v + impulse / body_b.mass for v in impulse_vector)
-```
-
-### 4. Constraints and Joints
-
-```python
-class DistanceConstraint:
-    """Keep two bodies at fixed distance."""
-    def __init__(self, body_a, body_b, distance):
-        self.body_a = body_a
-        self.body_b = body_b
-        self.distance = distance
-
-    def solve(self):
-        dx = self.body_b.position[0] - self.body_a.position[0]
-        dy = self.body_b.position[1] - self.body_a.position[1]
-        current_dist = (dx * dx + dy * dy) ** 0.5
-        error = current_dist - self.distance
-
-        if current_dist == 0:
-            return
-
-        normal = (dx / current_dist, dy / current_dist)
-        correction = error / 2
-
-        self.body_a.position = (
-            self.body_a.position[0] + normal[0] * correction,
-            self.body_a.position[1] + normal[1] * correction
-        )
-        self.body_b.position = (
-            self.body_b.position[0] - normal[0] * correction,
-            self.body_b.position[1] - normal[1] * correction
-        )
-```
-
-### 5. Raycasting
-
-```python
-def raycast(origin, direction, objects, max_distance):
-    """Find first object hit by ray."""
-    closest_hit = None
-    closest_distance = max_distance
-
-    for obj in objects:
-        hit, distance = obj.ray_intersection(origin, direction)
-        if hit and distance < closest_distance:
-            closest_distance = distance
-            closest_hit = obj
-
-    return closest_hit, closest_distance
-```
-
-## Best Practices
-
-- **Use spatial partitioning** (quadtree, octree) for broad phase
-- **Fixed timestep** for deterministic physics (important for multiplayer)
-- **Sleeping bodies** — disable physics for stationary objects
-- **Continuous collision detection** for fast-moving objects
-- **Separate physics and rendering** — run physics at fixed rate
-
-## Common Pitfalls
-
-- Tunneling (fast objects passing through walls) — use CCD or smaller timesteps
-- Floating point errors accumulating — use position correction
-- Too many collision checks — optimize with spatial structures
-- Variable timestep causing instability — use fixed timestep with interpolation
+4. Profile broad-phase candidates, contact counts and step duration in the actual scene. Use the engine's swept/continuous collision mode for relevant small, fast shapes that could skip thin barriers.
 
 ## Examples
 
-### Platformer Character Controller
+- [fixed_step.py](./examples/fixed_step.py)
 
 ```python
-class CharacterController:
-    def __init__(self):
-        self.grounded = False
-        self.jump_force = 10
-        self.move_speed = 5
-        self.gravity = -20
+from math import isclose
 
-    def update(self, input, dt):
-        # Horizontal movement
-        self.velocity.x = input.horizontal * self.move_speed
-
-        # Jump
-        if input.jump and self.grounded:
-            self.velocity.y = self.jump_force
-            self.grounded = False
-
-        # Gravity
-        self.velocity.y += self.gravity * dt
-```
-
-### Vehicle Physics
-
-```python
-class Vehicle:
-    def apply_engine_force(self, throttle):
-        force = throttle * self.engine_power
-        self.apply_force_to_rear_wheels(force)
-
-    def apply_brakes(self, brake_force):
-        self.apply_friction_to_all_wheels(brake_force)
-
-    def steer(self, angle):
-        self.front_wheel_angle = angle
+# Semi-implicit Euler: update velocity before position.
+dt = 1.0 / 120
+velocity = 0.0 - 9.81 * dt
+height = 1.0 + velocity * dt
+assert height < 1.0 and isclose(velocity, -0.08175)
 ```
 
 ## Validation
 
-```python
-# Test your physics implementation
-def test_collision_detection():
-    body_a = RigidBody(1, (0, 0), (0, 0))
-    body_b = RigidBody(1, (1, 0), (0, 0))
-    assert detect_collision(body_a, body_b, radius=0.6)
+Two frame schedules covering two seconds must settle the token to exactly the same state. Test zero-step frames, bounce damping, no penetration and long-frame behavior alongside the main demonstration.
 
-def test_gravity():
-    body = RigidBody(1, (0, 10), (0, 0))
-    body.apply_force((0, -9.8))
-    body.update(1.0)
-    assert body.velocity[1] < 0  # Falling
-```
+## Troubleshooting
+
+This is not a rigid-body engine, 2D contact solver, or performance benchmark. A fixed step alone does not guarantee identical results across platforms or network peers.
+
+## Sources
+
+- [Box2D simulation and stepping](https://box2d.org/documentation/md_simulation.html)

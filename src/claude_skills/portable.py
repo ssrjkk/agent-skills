@@ -9,6 +9,7 @@ from typing import Literal
 import yaml
 
 from claude_skills.models import parse_frontmatter
+from claude_skills.skill_assets import example_files
 
 Language = Literal["en", "ru"]
 _SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -65,7 +66,7 @@ def export_skills(source: Path, target: Path, *, language: Language, name: str |
     if target.is_relative_to(source):
         raise ExportError("Export target must be outside the library source tree")
 
-    files: dict[str, str] = {}
+    files: dict[str, tuple[str, dict[Path, bytes]]] = {}
     for primary in sorted(source.glob("*/*/SKILL.md")):
         slug = primary.parent.name
         if name is not None and name != slug:
@@ -75,16 +76,25 @@ def export_skills(source: Path, target: Path, *, language: Language, name: str |
         local = primary if language == "en" else primary.with_name("SKILL.ru.md")
         if slug in files:
             raise ExportError(f"Duplicate skill name: {slug}")
-        files[slug] = portable_markdown(_read_skill(local), slug, language=language)
+        try:
+            assets = {file.relative_to(primary.parent): file.read_bytes() for file in example_files(primary.parent)}
+        except (OSError, ValueError) as error:
+            raise ExportError(f"Invalid exercise files for {slug}: {error}") from error
+        files[slug] = portable_markdown(_read_skill(local), slug, language=language), assets
     if not files:
         raise ExportError(f"No matching skills found in {source}")
 
     # Exclusive directory creation preserves an existing installation even if another
     # process creates it after preflight. All input files have been validated by now.
     target.mkdir(exist_ok=False)
-    for slug, text in files.items():
+    for slug, (text, assets) in files.items():
         folder = target / slug
         folder.mkdir()
         with (folder / "SKILL.md").open("x", encoding="utf-8", newline="\n") as output:
             output.write(text)
+        for relative, content in assets.items():
+            asset = folder / relative
+            asset.parent.mkdir(parents=True, exist_ok=True)
+            with asset.open("xb") as asset_output:
+                asset_output.write(content)
     return len(files)

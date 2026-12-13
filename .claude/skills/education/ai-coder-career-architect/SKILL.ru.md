@@ -1,91 +1,85 @@
 ---
 name: ai-coder-career-architect
-description: "Accelerates AI-Native Developer, DevOps, and Platform Engineer careers with XYZ-formula resumes, production pet-project blueprints, Senior/Staff System Design (10k+ RPS, Multi-AZ), and technical interview prep. Use for portfolio packaging, resume rewriting, and interview readiness."
+description: "Соберите инженерное портфолио и резюме с доказательствами; потренируйте обсуждение компромиссов без выдуманных достижений."
 category: education
 tags: [career, resume, interview-prep, system-design, portfolio, education, devops]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1
 created: 2026-10-28
-updated: 2026-10-28
+updated: 2026-12-13
 language: ru
 original: ai-coder-career-architect
 author: ssrjkk
 ---
-# AI-Coder & DevOps Career Architect (Карьера, Резюме XYZ и System Design)
 
-> Упаковка инженерного опыта по формуле XYZ, сборка продакшн пет-проектов на GitHub и защита архитектуры System Design на 10k+ RPS.
+# AI Coder Career Architect
+
+> Покажите, что изменили, как это проверили и чего пока не знаете.
 
 ## Быстрый старт
-```bash
-# Audit a portfolio repository for production engineering signals
-test -f README.md && test -f Dockerfile && test -d .github/workflows && echo "Portfolio repository ready"
-```
-
-```markdown
-<!-- XYZ Formula: Achieved [X], measured by [Y], by implementing [Z] -->
-- Cut CI/CD release duration by 79% (from 24 to 5 minutes) and shrank container image size by 75% (420 MB to 35 MB) by migrating 15 microservices to multi-stage distroless builds with BuildKit caching.
-- Reduced monthly cloud compute spend by 42% while maintaining 99.95% SLO availability by deploying Karpenter Spot consolidation and Argo Rollouts canary analysis.
-```
+Выберите одну роль, один проект и самое сильное подтверждение, которым можно поделиться. Опишите действие → результат → доказательство.
 
 ## Когда использовать
-- Переписывание скучных резюме из формата «настраивал/поддерживал» в сильные достижения по формуле XYZ с цифрами бизнеса
-- Упаковка 1–2 глубоких продакшн пет-проектов на GitHub вместо десятка незаконченных учебных репозиториев
-- Подготовка к техническим собеседованиям на грейды Middle / Senior / Staff по Linux, сетям, Kubernetes, БД и траблшутингу
-- Защита архитектуры на секции System Design (10 000+ RPS, Multi-AZ, расчет RTO/RPO, кэширование в Redis, буферизация в Kafka, паттерн Outbox)
+- Когда улучшаете портфолио или заменяете общие обязанности конкретными результатами.
+- Когда готовитесь обосновать архитектурные решения, метрики и компромиссы на интервью.
 
 ## Лучшие практики
-- Формулируйте каждый пункт опыта строго по формуле XYZ: глагол совершенного вида + измеримая метрика (%, минуты, $, SLO) + конкретный стек.
-- Размещайте схему архитектуры (Mermaid или ASCII), быстрый старт в 3 команды и зеленые бейджи CI на первом экране README портфолио.
-- Начинайте секцию System Design со сбора функциональных и нефункциональных требований (RPS на чтение/запись, целевые SLO, RTO и RPO).
-- Устраняйте любые единые точки отказа (SPOF): разносите stateless-поды по 3 зонам доступности, ставьте пулер PgBouncer и кворумный PostgreSQL.
-- Применяйте паттерн Transactional Outbox для гарантированной атомарной записи в БД и отправки события в брокер Kafka.
-- Отрабатывайте практические поломки на стенде Chaos Drill, чтобы уверенно проходить секции live-траблшутинга за 10 минут.
+- Укажите исходное состояние, условия выборки, источник и свой вклад. Не выдумывайте метрики: если достоверных чисел нет, используйте проверяемый качественный результат.
+- Небольшое воспроизводимое демо лучше списка технологий. Dockerfile и зелёный CI не доказывают готовность к production.
+- Определите SLO, профиль нагрузки и условия отказа до выбора хранилища и резервирования. RTO — время восстановления, RPO — допустимое окно потери данных; не заявляйте их без прогона восстановления.
 
 ## Зависимости
-```bash
-# Verify portfolio repo hygiene with Gitleaks and Ruff
-gitleaks detect --source . -v
-python3 -m ruff check .
-```
+Python 3.10+ и стандартная библиотека. CSV вымышленный; расчёт показывает проверяемую арифметику, а не подтверждает чей-либо опыт.
 
 ## Примеры
+Сохраните оба файла. По реальному контролируемому измерению можно было бы написать: «Сократил медиану локальной сборки с 12,0 с до 9,0 с на пяти сопоставимых запусках, переиспользовав выходы предыдущей сборки». Не указывайте механизм, если не проверяли, что результат получен именно так.
+
+`timings.csv`
+
+```csv
+baseline_s,comparison_s
+10,8
+11,8
+12,9
+13,10
+14,10
+```
+
+`summarize.py`
+
 ```python
-# Score a resume bullet for XYZ completeness (action verb, numeric metric, and technical mechanism)
-import re
+import csv
+import math
+from pathlib import Path
+from statistics import median
 
-def score_xyz_bullet(bullet: str) -> dict:
-    has_metric = bool(re.search(r"\b\d+(\.\d+)?(%|x|ms|s|m|min|hr|MB|GB|TB|RPS|SLO)\b", bullet))
-    has_mechanism = bool(re.search(r"\b(by|via|using|through|за счет|путем|внедрив)\b", bullet, flags=re.I))
-    words = len(bullet.split())
-    return {"has_metric": has_metric, "has_mechanism": has_mechanism, "word_count": words, "valid_xyz": has_metric and has_mechanism and 14 <= words <= 45}
+with Path("timings.csv").open(encoding="utf-8", newline="") as file:
+    rows = list(csv.DictReader(file))
+if len(rows) < 5:
+    raise SystemExit("At least five comparable runs are required for this fixture")
+baseline = [float(row["baseline_s"]) for row in rows]
+comparison = [float(row["comparison_s"]) for row in rows]
+if any(not math.isfinite(sample) or sample <= 0 for sample in baseline + comparison):
+    raise SystemExit("Timings must be finite and positive")
 
-assert score_xyz_bullet("Cut CI build time by 79% (from 24m to 5m) by implementing BuildKit layer caching.")["valid_xyz"]
+before, after = median(baseline), median(comparison)
+reduction = (before - after) / before * 100
+print(f"n/group={len(rows)}; {before:.1f} s -> {after:.1f} s; reduction={reduction:.1f}%")
 ```
 
-```markdown
-# 45-Minute System Design Interview Blueprint (10,000+ RPS)
-1. Requirements (5m): Read/Write ratio (80/20), peak 30k RPS, SLO 99.95%, RPO = 0, RTO < 30s.
-2. Edge & Ingress (5m): GeoDNS + CDN/WAF -> L4/L7 Load Balancers -> Gateway API (Cilium Envoy).
-3. Stateless Compute (10m): K8s pods across 3 AZs with topologySpreadConstraints, HPA/KEDA, and Karpenter.
-4. Caching & Async Queues (10m): Redis/Valkey Cache-Aside (jittered TTL) + Kafka KRaft for write spike smoothing.
-5. Stateful Storage & DR (15m): CloudNativePG (1 Primary + 2 Sync/Quorum Replicas) via PgBouncer + WAL-G S3 PITR.
+## По шагам
+1. Зафиксируйте стенд и условия сравнимых запусков, сохраните замеры.
+2. Пересчитайте утверждение, сохранив ограничения и отметки о вымышленных данных.
+3. Для интервью выберите требования, оцените узкое место, обсудите альтернативы и план проверки восстановления.
+
+```bash
+python3 summarize.py
 ```
 
-## Пошаговое руководство
-1. Проверьте каждый буллет резюме функцией score_xyz_bullet() и замените размытые обязанности на оцифрованные достижения по формуле XYZ.
-2. Оформите 1–2 флагманских репозитория на GitHub: двуязычный README, схема архитектуры, multi-stage Dockerfile, docker-compose и зеленый CI.
-3. Разверните живое демо или документацию проекта на GitHub Pages с соблюдением чек-листа SEO и Zero-CLS.
-4. Проработайте 5 блоков вопросов технического интервью: Linux и сети (цикл curl, статус D, lsof), контейнеры и K8s, CI/CD и IaC, блокировки БД и разбор аварий.
-5. Отрепетируйте 5-шаговый алгоритм защиты System Design на 10 000+ RPS с явным расчетом трафика, IOPS и показателей RTO/RPO.
-6. Пройдите все 4 сценария траблшутинга в Chaos Drill Lab для отработки комментирования своих действий на live-секции.
+## Проверка
+Вымышленный пример: по пять запусков, медианы 12,0 и 9,0 с, относительное сокращение 25,0%. Для настоящего портфолио приложите данные или воспроизводимый лог. Не обещайте оценку ATS и не выводите SLO из локальных замеров.
 
-## Валидация
-1. 100% пунктов опыта в резюме проходят проверку score_xyz_bullet() и содержат измеримые метрики и стек технологий
-2. Флагманские репозитории на GitHub имеют зеленый бейдж CI, 0 утекших секретов и запускаются локально в 3 команды
-3. Инженер свободно защищает схему 10k+ RPS без единых точек отказа (SPOF) с обоснованием кэша, очередей, Outbox и RTO/RPO
+## Решение проблем
+Если нельзя воспроизвести метрику или объяснить ваш личный вклад, сузьте утверждение. Не публикуйте рабочие логи, данные клиентов и внутренние URL.
 
-## Устранение неполадок
-- Резюме не проходит первичный скрининг — включите точные ключевые слова стека вакансии (Kubernetes, Terraform/OpenTofu, Prometheus, Go, Python) внутрь XYZ-фраз.
-- Неизвестны финансовые метрики бизнеса — используйте чистые инженерные метрики: время сборки (мин), вес образа (МБ), латентность p99 (мс), MTTR (мин).
-- Не хватает времени на секции System Design — тратьте ровно 5 минут на сбор требований и сразу переходите к схеме Edge -> Stateless K8s -> Кэш/Очередь -> HA БД.
-- Лавинообразный пробой кэша (Cache Stampede) при истечении популярного ключа — добавьте случайный разброс времени жизни (TTL jitter) и механизм singleflight.
+[Yale accomplishment statements](https://ocs.yale.edu/resources/writing-impactful-resume-bullets/) · [Python median](https://docs.python.org/3/library/statistics.html#statistics.median) · [NIST contingency planning](https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final)

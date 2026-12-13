@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>gitlab-ci — Agent Skills Library</title>
-  <meta name="description" content="Configures GitLab CI/CD pipelines with stages, jobs, and GitLab Runner. Use for Git-native automation and deployment.">
+  <meta name="description" content="Write minimal GitLab jobs and distinguish runner execution, CI Lint, caches and artifacts.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/gitlab-ci.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="gitlab-ci — Agent Skills Library">
-  <meta property="og:description" content="Configures GitLab CI/CD pipelines with stages, jobs, and GitLab Runner. Use for Git-native automation and deployment.">
+  <meta property="og:description" content="Write minimal GitLab jobs and distinguish runner execution, CI Lint, caches and artifacts.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/gitlab-ci.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="gitlab-ci — Agent Skills Library">
-  <meta name="twitter:description" content="Configures GitLab CI/CD pipelines with stages, jobs, and GitLab Runner. Use for Git-native automation and deployment.">
+  <meta name="twitter:description" content="Write minimal GitLab jobs and distinguish runner execution, CI Lint, caches and artifacts.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">gitlab</span><span class="tag">ci-cd</span><span class="tag">pipelines</span><span class="tag">runner</span><span class="tag">devops</span>
         </div>
         <h1 class="skill-page-title">gitlab-ci</h1>
-        <p class="skill-page-desc">Configures GitLab CI/CD pipelines with stages, jobs, and GitLab Runner. Use for Git-native automation and deployment.</p>
+        <p class="skill-page-desc">Write minimal GitLab jobs and distinguish runner execution, CI Lint, caches and artifacts.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>123</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>65</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,223 +75,80 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>GitLab CI/CD</h1>
-<blockquote>Git-integrated CI/CD with powerful pipeline orchestration.</blockquote>
+<h2>When to Use</h2>
+<p>Use a small job to validate your runner contract before building a deployment pipeline. This job processes synthetic text only; it needs no secret or artifact from another project.</p>
 <h2>Quick Start</h2>
+<p>Save as <code>.gitlab-ci.yml</code>. The image field assumes a container-capable runner; a shell executor instead runs on the runner host. Copy the job’s multiline script into <code>smoke.sh</code> and run it in a disposable directory with a POSIX shell. For an authorized GitLab project use CI Lint as a separate check.</p>
+<h2>Examples</h2>
+<p>&lt;!-- devops-contract-smoke --&gt;</p>
 <div class="codeblock"><pre class="code"><code>stages:
   - test
-  - build
-  - deploy
 
-test:
+smoke:
   stage: test
-  image: node:20
+  image: alpine:3.22
+  timeout: 5 minutes
   script:
-    - npm ci
-    - npm test
-
-build:
-  stage: build
-  script:
-    - npm run build
+    - |
+      printf &#x27;%s\n&#x27; alpha beta &gt; sample.txt
+      test &quot;$(wc -l &lt; sample.txt)&quot; -eq 2 || exit 1
+      printf &#x27;fixture OK\n&#x27; &gt; result.txt
   artifacts:
     paths:
-      - dist/</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>When to Use</h2>
-<ul>
-<li>GitLab-hosted repositories</li>
-<li>Auto DevOps deployments</li>
-<li>Multi-project pipelines</li>
-<li>Container registry integration</li>
-</ul>
-<h2>Best Practices</h2>
-<ul>
-<li>Name jobs clearly and keep each stage single-purpose.</li>
-<li>Cache dependencies and use <code>needs</code> for fast pipelines.</li>
-<li>Store secrets in CI/CD variables, masked and scoped.</li>
-<li>Use rules (not only/except) for branch-based triggers.</li>
-<li>Upload artifacts and reports for visibility.</li>
-<li>Reuse logic with <code>include</code> and templates.</li>
-</ul>
+      - result.txt
+    expire_in: 1 day</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>sh -eu smoke.sh
+cat result.txt</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
-<ol>
-<li>Add <code>.gitlab-ci.yml</code> to repo root</li>
-<li>Configure stages and jobs</li>
-<li>Set up GitLab Runner</li>
-<li>Push to trigger pipeline</li>
-<li>Add caching and rules</li>
-<li>Secure variables and deploy</li>
-</ol>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code># Local runner
-gitlab-runner register</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Job with caching and rules
-test:
-  stage: test
-  image: node:20
-  cache:
-    key: npm
-    paths: [node_modules/]
-  rules:
-    - if: &#x27;$CI_PIPELINE_SOURCE == &quot;merge_request_event&quot;&#x27;
-  script:
-    - npm ci
-    - npm test</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Reusable template via include
-include:
-  - template: Security/SAST.gitlab-ci.yml
-  - local: /ci/deploy.gitlab-ci.yml
-
-build-push:
-  stage: deploy
-  image:
-    name: gcr.io/kaniko-project/executor:debug
-    entrypoint: [&quot;&quot;]
-  only:
-    - main
-  script:
-    # Rootless image build - no privileged docker:24-dind service needed,
-    # the executor runs inside an unprivileged container (Map 03 standard).
-    - /kaniko/executor
-      --context &quot;$CI_PROJECT_DIR&quot;
-      --dockerfile &quot;$CI_PROJECT_DIR/Dockerfile&quot;
-      --destination &quot;$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA&quot;
-      --destination &quot;$CI_REGISTRY_IMAGE:latest&quot;
-      --cache=true
-  environment: production</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Resources</h2>
-<ul>
-<li><a href="https://docs.gitlab.com/ee/ci" rel="noopener">GitLab CI Docs</a></li>
-</ul>
-<h2>Troubleshooting</h2>
-<ul>
-<li><strong>Job stuck in pending</strong> — runner has no tag match. Add <code>tags: [docker]</code></li>
-</ul>
-<p>to the job or register the runner with matching tags.</p>
-<ul>
-<li><strong>Pipeline fails on `npm ci`</strong> — cache is stale. Clear the cache from</li>
-</ul>
-<p>*CI/CD → Pipelines → Run pipeline* or bump the cache <code>key</code>.</p>
-<ul>
-<li><strong>Deploy stage skipped</strong> — <code>only: [main]</code> blocks feature branches;</li>
-</ul>
-<p>use <code>rules: [if: &#x27;$CI_COMMIT_BRANCH == &quot;main&quot;&#x27;]</code> for finer control.</p>
-<ul>
-<li><strong>Runner runs as `sh`, not `bash`</strong> — set <code>image</code> per job or use</li>
-</ul>
-<p>POSIX-compatible script lines (<code>|| true</code>, no <code>set -o pipefail</code>).</p>
+<p>Start with one test stage. Keep reusable dependencies in controlled caches and use artifacts for outputs needed by people or downstream jobs. Explain rules for merge-request versus branch pipelines before introducing workflow rules. Restrict access to any later deployment credentials.</p>
 <h2>Validation</h2>
-<ol>
-<li>Pipeline starts on commit</li>
-<li>All stages execute in order</li>
-<li>Deployments succeed</li>
-</ol>
+<p>Expect a two-line sample file and <code>result.txt</code> containing <code>fixture OK</code>. Confirm artifact upload and retention in a real runner when authorized; <code>expire_in</code> is not a guarantee of immediate deletion.</p>
+<h2>Limits and Troubleshooting</h2>
+<p>Local shell replay does not check GitLab schema, merged includes, container image resolution, runner selection or upload. For a pending job review runner assignment, executor, tags and protection settings before editing scripts.</p>
+<h2>References</h2>
+<ul>
+<li><a href="https://docs.gitlab.com/ci/yaml/" rel="noopener">CI YAML reference</a></li>
+<li><a href="https://docs.gitlab.com/ci/yaml/lint/" rel="noopener">CI Lint</a></li>
+<li><a href="https://docs.gitlab.com/ci/jobs/job_artifacts/" rel="noopener">Job artifacts</a></li>
+</ul>
       </div>
       <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>GitLab CI/CD</h1>
-<blockquote>Git-интегрированный CI/CD с мощной оркестрацией пайплайнов.</blockquote>
+<h2>Когда использовать</h2>
+<p>Перед созданием деплоя проверьте контракт runner на небольшом задании. Оно работает только с синтетическим текстом и не требует секретов или артефактов другого проекта.</p>
 <h2>Быстрый старт</h2>
+<p>Сохраните как <code>.gitlab-ci.yml</code>. Поле image предполагает runner с контейнерным executor; shell executor работает на хосте runner. Скопируйте многострочный script в <code>smoke.sh</code> и запустите из временной папки в POSIX shell. Для разрешённого проекта отдельно используйте CI Lint.</p>
+<h2>Примеры</h2>
+<p>&lt;!-- devops-contract-smoke --&gt;</p>
 <div class="codeblock"><pre class="code"><code>stages:
   - test
-  - build
-  - deploy
 
-test:
+smoke:
   stage: test
-  image: node:20
+  image: alpine:3.22
+  timeout: 5 minutes
   script:
-    - npm ci
-    - npm test
-
-build:
-  stage: build
-  script:
-    - npm run build
+    - |
+      printf &#x27;%s\n&#x27; alpha beta &gt; sample.txt
+      test &quot;$(wc -l &lt; sample.txt)&quot; -eq 2 || exit 1
+      printf &#x27;fixture OK\n&#x27; &gt; result.txt
   artifacts:
     paths:
-      - dist/</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Когда использовать</h2>
-<ul>
-<li>Репозитории на GitLab</li>
-<li>Auto DevOps деплой</li>
-<li>Мультипроектные пайплайны</li>
-<li>Интеграция с Container Registry</li>
-</ul>
-<h2>Лучшие практики</h2>
-<ul>
-<li>Ясные имена jobs; одна задача на стадию.</li>
-<li>Кэшируйте зависимости и используйте <code>needs</code> для скорости.</li>
-<li>Секреты в CI/CD variables, masked и scoped.</li>
-<li><code>rules</code> вместо only/except для триггеров по веткам.</li>
-<li>Загружайте артефакты и отчёты для видимости.</li>
-<li>Переиспользуйте логику через <code>include</code> и шаблоны.</li>
-</ul>
-<h2>Пошаговое руководство</h2>
-<ol>
-<li>Добавьте <code>.gitlab-ci.yml</code> в корень репозитория</li>
-<li>Настройте стадии и jobs</li>
-<li>Настройте GitLab Runner</li>
-<li>Запушьте, чтобы запустить пайплайн</li>
-<li>Добавьте кэш и rules</li>
-<li>Обезопасьте переменные и деплой</li>
-</ol>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code># Локальный runner
-gitlab-runner register</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Job с кэшем и rules
-test:
-  stage: test
-  image: node:20
-  cache:
-    key: npm
-    paths: [node_modules/]
-  rules:
-    - if: &#x27;$CI_PIPELINE_SOURCE == &quot;merge_request_event&quot;&#x27;
-  script:
-    - npm ci
-    - npm test</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Переиспользуемый шаблон через include
-include:
-  - template: Security/SAST.gitlab-ci.yml
-  - local: /ci/deploy.gitlab-ci.yml
-
-deploy:
-  stage: deploy
-  image: docker:24
-  services: [docker:24-dind]
-  only:
-    - main
-  script:
-    - docker build -t $CI_REGISTRY_IMAGE .
-    - docker push $CI_REGISTRY_IMAGE
-  environment: production</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Ресурсы</h2>
-<ul>
-<li><a href="https://docs.gitlab.com/ee/ci" rel="noopener">GitLab CI Docs</a></li>
-</ul>
-<h2>Устранение неполадок</h2>
-<ul>
-<li><strong>Job завис в статусе pending</strong> — у runner не совпали теги. Добавьте</li>
-</ul>
-<p><code>tags: [docker]</code> в job или зарегистрируйте runner с нужными тегами.</p>
-<ul>
-<li><strong>Падение на `npm ci`</strong> — устаревший кэш. Очистите кэш через</li>
-</ul>
-<p>*CI/CD → Pipelines → Run pipeline* или обновите <code>key</code> у кэша.</p>
-<ul>
-<li><strong>Deploy-стадия пропущена</strong> — <code>only: [main]</code> блокирует ветки;</li>
-</ul>
-<p>используйте <code>rules: [if: &#x27;$CI_COMMIT_BRANCH == &quot;main&quot;&#x27;]</code> для гибкости.</p>
-<ul>
-<li><strong>Runner работает на `sh`, а не `bash`</strong> — задайте <code>image</code> каждому job</li>
-</ul>
-<p>или пишите POSIX-совместимые команды (<code>|| true</code>, без <code>set -o pipefail</code>).</p>
+      - result.txt
+    expire_in: 1 day</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>sh -eu smoke.sh
+cat result.txt</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошаговая проверка</h2>
+<p>Начните с одного этапа test. Кэшируйте переиспользуемые зависимости, а артефакты сохраняйте для людей или следующих задач. До добавления workflow rules определите правила для MR и веток. Ограничивайте доступ к учётным данным будущего деплоя.</p>
 <h2>Валидация</h2>
-<ol>
-<li>Пайплайн стартует на коммит</li>
-<li>Все стадии выполняются по порядку</li>
-<li>Деплой проходит успешно</li>
-</ol></div>
+<p>Ожидайте файл из двух строк и <code>result.txt</code> с <code>fixture OK</code>. В разрешённом проекте проверьте загрузку и хранение артефакта настоящим runner. <code>expire_in</code> не гарантирует мгновенного удаления.</p>
+<h2>Ограничения</h2>
+<p>Запуск sh не проверяет схему GitLab, объединённые include, загрузку образа, подбор runner или отправку артефактов. Если job ждёт, проверьте назначение runner, executor, теги и настройки защиты до правки скрипта.</p>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://docs.gitlab.com/ci/yaml/" rel="noopener">CI YAML reference</a></li>
+<li><a href="https://docs.gitlab.com/ci/yaml/lint/" rel="noopener">CI Lint</a></li>
+<li><a href="https://docs.gitlab.com/ci/jobs/job_artifacts/" rel="noopener">Job artifacts</a></li>
+</ul></div>
       <div class="page-nav"><a class="page-nav-link" href="github-actions.html">← github-actions</a><a class="page-nav-link" href="istio.html">istio →</a></div>
     </article>
   </div>

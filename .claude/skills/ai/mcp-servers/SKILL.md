@@ -1,6 +1,6 @@
 ---
 name: mcp-servers
-description: "Build Model Context Protocol servers and clients: tools, resources, prompts, transport, and secure agent integration. Use for connecting agents to external systems."
+description: "Build and test a local MCP server, separating tools, resources and transport from any remote deployment."
 category: ai
 tags: [mcp, model-context-protocol, agents, tools, server, llm, integration]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
@@ -9,131 +9,92 @@ created: 2026-09-25
 updated: 2026-09-28
 author: ssrjkk
 ---
-# MCP Servers
-
-> Building Model Context Protocol servers that connect agents to real systems.
-
-## Quick Start
-```bash
-# Fastest way: use the Python SDK
-pip install "mcp[cli]"
-# or Node:
-npm install @modelcontextprotocol/sdk
-```
+# Model Context Protocol Servers
 
 ## When to Use
-- Giving agents access to internal APIs, databases, or files
-- Building reusable tool integrations across agents
-- Exposing company data safely to LLM assistants
-- Multi-agent systems that share capability servers
 
-## Best Practices
+Use MCP when an application needs a standard way to discover and call tools or read resources. Prefer `stdio` for a trusted local child process. A remote Streamable HTTP deployment is a separate security and operational boundary.
 
-### Tools
-- Model each action as a tool with a JSON schema
-- Keep tool descriptions concise and unambiguous
-- Validate inputs and return structured errors
-- Batch related operations into one tool when possible
+## Quick Start
 
-### Resources
-- Expose static data as resources (files, config, prompts)
-- Use URI scheme per data source (`file://`, `db://`)
-- Make resource contents read-only unless needed
-- Provide meaningful `resourceTemplates` for dynamic URIs
+The demo needs no keys and makes no requests to external services.
 
-### Transport
-- Use `stdio` for local single-process servers
-- Use `Streamable HTTP` for remote deployments
-- Prefer streaming responses for long operations
-- Set timeouts and handle disconnect gracefully
-
-### Security
-- Authenticate and authorize every request
-- Never expose secrets or raw DB credentials
-- Sandbox file access; deny dangerous paths
-- Audit tool calls and resource reads
-
-## Dependencies
 ```bash
-pip install "mcp[cli]"
-npm install @modelcontextprotocol/sdk
-npx @modelcontextprotocol/inspector  # debug tool
+python -m pip install "mcp==1.30.0"
+python workshop_mcp.py
 ```
 
 ## Examples
+
+<!-- bounded-ai-smoke -->
 ```python
+import asyncio
+import sys
+from pathlib import Path
+from typing import Literal
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
 from mcp.server.fastmcp import FastMCP
 
-mcp = FastMCP("weather")
+server = FastMCP("workshop-fixture")
 
-@mcp.tool()
-def get_weather(city: str) -> str:
-    """Get current weather for a city."""
-    return f"Weather in {city}: sunny, 22C"
+
+@server.tool()
+def workshop_hours(day: Literal["monday", "tuesday"]) -> str:
+    """Return opening time from the local workshop fixture."""
+    return {"monday": "09:00", "tuesday": "10:00"}[day]
+
+
+@server.resource("workshop://location")
+def workshop_location() -> str:
+    return "Room B"
+
+
+async def verify() -> None:
+    params = StdioServerParameters(
+        command=sys.executable, args=[str(Path(__file__).resolve()), "serve"]
+    )
+    async with stdio_client(params) as (read, write):
+        async with ClientSession(read, write) as client:
+            await client.initialize()
+            assert [tool.name for tool in (await client.list_tools()).tools] == ["workshop_hours"]
+            result = await client.call_tool("workshop_hours", {"day": "monday"})
+            assert not result.isError
+            assert result.content[0].model_dump()["text"] == "09:00"
+            invalid = await client.call_tool("workshop_hours", {"day": "wednesday"})
+            assert invalid.isError
+            resources = await client.list_resources()
+            assert [str(item.uri) for item in resources.resources] == ["workshop://location"]
+            location = await client.read_resource(resources.resources[0].uri)
+            assert location.contents[0].model_dump()["text"] == "Room B"
+    print("tool, schema and resource OK")
+
 
 if __name__ == "__main__":
-    mcp.run()
-```
-```python
-# Resource exposing configuration
-from mcp.server.fastmcp import FastMCP
-
-mcp = FastMCP("config")
-
-@mcp.resource("config://app")
-def app_config() -> str:
-    return '{"log_level": "info", "timeout": 30}'
-```
-```python
-# Tool with structured validation and errors
-from mcp.server.fastmcp import FastMCP
-from pydantic import BaseModel
-
-mcp = FastMCP("todos")
-
-class Todo(BaseModel):
-    title: str
-    done: bool = False
-
-@mcp.tool()
-def add_todo(todo: Todo) -> dict:
-    if not todo.title.strip():
-        return {"error": "title required"}
-    todos.append(todo)
-    return {"ok": True, "id": len(todos) - 1}
-```
-```typescript
-// Node.js MCP server
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-
-const server = new McpServer({ name: "demo", version: "1.0.0" });
-
-server.tool("add", { a: "number", b: "number" }, ({ a, b }) => ({
-  content: [{ type: "text", text: String(a + b) }],
-}));
-
-await server.connect(new StdioServerTransport());
+    if sys.argv[1:] == ["serve"]:
+        server.run(transport="stdio")
+    else:
+        asyncio.run(verify())
 ```
 
 ## Step-by-Step
-1. Choose a transport: stdio for local, HTTP for remote.
-2. Define the tools your agent needs; model inputs with schemas.
-3. Add resources and prompts for static data and reusable prompts.
-4. Implement handlers with validation and structured errors.
-5. Secure the server: auth, sandboxing, and auditing.
-6. Test with the MCP Inspector and a real agent.
-7. Document the tool set in the server README.
-8. Deploy and monitor usage; version the API.
+
+1. Identify the minimal capability. A tool performs an operation; a resource exposes addressable content; a prompt is a reusable template. These are distinct, not interchangeable.
+2. Choose transport. On stdio, reserve stdout for protocol messages and use stderr for diagnostics. Do not launch a server from untrusted code.
+3. Verify capability discovery and operation with a real client. Ensure invalid inputs report errors, not success payloads.
+4. Before a separate remote deployment, review the selected specification revision and apply appropriate transport authorization, Origin validation and least-privilege access. Protect secrets and do not expose raw file paths or database credentials.
 
 ## Validation
-1. Inspector connects and lists tools/resources
-2. Each tool returns correct output for valid input
-3. Invalid input returns a structured error
-4. Auth rejects unauthorized requests
-5. Agent can call tools end-to-end over the chosen transport
 
-## Troubleshooting
-- "Server not found": check the transport config and connection URL.
-- Tool returns wrong types: align schemas with actual handlers.
-- Timeouts: enable streaming or raise limits for long operations.
+Save as `workshop_mcp.py`. The command creates a client that starts the server, negotiates the protocol, lists and calls a read-only tool, rejects an invalid enum value and reads a synthetic resource before exiting.
+
+## Limits and Troubleshooting
+
+This is an offline Python SDK 1.x fixture, not a hosted MCP endpoint, security audit or model integration. It does not exercise prompts, HTTP, authentication or authorization. For handshake failures, check executable, SDK version and whether startup output contaminated stdout.
+
+## References
+
+- [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)
+- [MCP transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
+- [MCP tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)

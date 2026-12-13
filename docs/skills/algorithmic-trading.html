@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">algorithmic-trading</h1>
         <p class="skill-page-desc">Build algorithmic trading systems: backtesting, strategy design, order execution, risk management, and market data pipelines. Use for quantitative finance.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>8</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>260</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>95</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,431 +74,151 @@
       <div class="page-nav"><span></span><a class="page-nav-link" href="risk-modeling.html">risk-modeling →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>Algorithmic Trading</h1>
-<blockquote>Building algorithmic trading systems with backtesting, strategies, and risk management.</blockquote>
+        <h1>Algorithmic Trading: Simulation First</h1>
+<p>Use this skill to check bookkeeping and timing in a toy simulator with invented prices. No broker API, symbols, investment recommendations, orders, accounts, or live mode are included.</p>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>import pandas as pd
-import numpy as np
-
-class MovingAverageCrossover:
-    &quot;&quot;&quot;Simple mean-reversion strategy.&quot;&quot;&quot;
-
-    def __init__(self, short_window=20, long_window=50):
-        self.short_window = short_window
-        self.long_window = long_window
-
-    def generate_signals(self, prices: pd.Series) -&gt; pd.Series:
-        short_ma = prices.rolling(self.short_window).mean()
-        long_ma = prices.rolling(self.long_window).mean()
-
-        signals = pd.Series(0, index=prices.index)
-        signals[short_ma &gt; long_ma] = 1   # Buy
-        signals[short_ma &lt; long_ma] = -1  # Sell
-
-        return signals
-
-    def backtest(self, prices: pd.Series, initial_capital=100000):
-        signals = self.generate_signals(prices)
-        positions = signals.diff().fillna(0)
-
-        portfolio = pd.DataFrame(index=prices.index)
-        portfolio[&#x27;returns&#x27;] = prices.pct_change()
-        portfolio[&#x27;position&#x27;] = signals.shift(1)
-        portfolio[&#x27;strategy_returns&#x27;] = portfolio[&#x27;position&#x27;] * portfolio[&#x27;returns&#x27;]
-
-        portfolio[&#x27;cumulative_returns&#x27;] = (1 + portfolio[&#x27;strategy_returns&#x27;]).cumprod()
-        portfolio[&#x27;equity&#x27;] = initial_capital * portfolio[&#x27;cumulative_returns&#x27;]
-
-        return portfolio</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Run the two Python 3.10+ files below in a new directory. Prices, cash and fees are in integer cents. The fixture uses one artificial instrument, one unit at most, and binary target positions: flat or long.</p>
 <h2>When to Use</h2>
 <ul>
-<li>Building automated trading systems for stocks, crypto, or futures</li>
-<li>Backtesting trading strategies before live deployment</li>
-<li>When manual trading is too slow or emotional</li>
-<li>Need for systematic risk management</li>
+<li>Audit whether a strategy&#x27;s backtest uses information available at decision time and whether the reported balance reconciles.</li>
+<li>Keep synthetic development fixtures separate from any later evaluation datasets. A profitable simulated path is not evidence of a profitable system or an execution guarantee.</li>
 </ul>
 <h2>Step-by-Step</h2>
-<h3>1. Market Data Pipeline</h3>
-<div class="codeblock"><pre class="code"><code>import asyncio
+<ol>
+<li>Declare when a feature, decision and execution become available. In this discrete toy simulator, a decision after event <code>t</code> is acted on at event <code>t+1</code>.</li>
+<li>Ignore the final target if there is no later event; value existing inventory at the final simulation price. This mark is not realized cash.</li>
+<li>Count fees on every executed fill. Skip unaffordable entries; the cash balance must not become negative.</li>
+<li>Define a realistic independent test set before changing parameters. A real-world evaluation would need point-in-time data and explicit assumptions for market hours, costs, liquidity, delays and unmatched orders.</li>
+</ol>
+<h2>Examples</h2>
+<p>Save as <code>backtest.py</code>, then <code>check_backtest.py</code>. The fill price is a defined input to the simulation, not a claim about tradable prices.</p>
+<div class="codeblock"><pre class="code"><code># backtest.py
 from dataclasses import dataclass
 
-@dataclass
-class Tick:
-    symbol: str
-    price: float
-    volume: float
-    timestamp: float
 
-class MarketDataFeed:
-    def __init__(self):
-        self.subscribers: list[callable] = []
+@dataclass(frozen=True)
+class Result:
+    cash: int
+    units: int
+    equity: int
+    fills: tuple[tuple[int, int], ...]
 
-    def subscribe(self, callback):
-        self.subscribers.append(callback)
 
-    async def stream(self, symbols: list[str]):
-        &quot;&quot;&quot;Connect to exchange WebSocket and emit ticks.&quot;&quot;&quot;
-        while True:
-            tick = await self._receive_tick(symbols)
-            for callback in self.subscribers:
-                callback(tick)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>2. Strategy Design</h3>
-<div class="codeblock"><pre class="code"><code>from abc import ABC, abstractmethod
+def simulate(prices: list[int], targets: list[int], cash: int, fee: int) -&gt; Result:
+    if not prices or len(prices) != len(targets) or min(prices) &lt;= 0:
+        raise ValueError(&quot;need aligned positive prices&quot;)
+    if cash &lt; 0 or fee &lt; 0 or any(target not in (0, 1) for target in targets):
+        raise ValueError(&quot;invalid cash, fee, or position target&quot;)
+    units = 0
+    fills = []
+    for index, price in enumerate(prices[1:], start=1):
+        change = targets[index - 1] - units
+        if change == 0:
+            continue
+        updated = cash - change * price - fee
+        if updated &lt; 0:
+            continue
+        cash, units = updated, units + change
+        fills.append((index, change))
+    return Result(cash, units, cash + units * prices[-1], tuple(fills))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code># check_backtest.py
+from backtest import Result, simulate
 
-class Strategy(ABC):
-    @abstractmethod
-    def on_tick(self, tick: Tick) -&gt; float:
-        &quot;&quot;&quot;Return target position size (-1 to 1).&quot;&quot;&quot;
-        pass
-
-    @abstractmethod
-    def on_bar(self, bars: pd.DataFrame) -&gt; float:
-        &quot;&quot;&quot;Return signal based on OHLCV bars.&quot;&quot;&quot;
-        pass
-
-class MeanReversionStrategy(Strategy):
-    def __init__(self, lookback=20, threshold=2.0):
-        self.lookback = lookback
-        self.threshold = threshold
-
-    def on_bar(self, bars: pd.DataFrame) -&gt; float:
-        prices = bars[&#x27;close&#x27;].tail(self.lookback)
-        z_score = (prices.iloc[-1] - prices.mean()) / prices.std()
-
-        if z_score &gt; self.threshold:
-            return -1.0  # Overbought, sell
-        elif z_score &lt; -self.threshold:
-            return 1.0   # Oversold, buy
-        return 0.0</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>3. Backtesting Engine</h3>
-<div class="codeblock"><pre class="code"><code>class BacktestEngine:
-    def __init__(self, initial_capital=100000, commission=0.001):
-        self.initial_capital = initial_capital
-        self.commission = commission
-
-    def run(self, strategy: Strategy, data: pd.DataFrame) -&gt; dict:
-        capital = self.initial_capital
-        position = 0
-        trades = []
-
-        for i in range(len(data)):
-            signal = strategy.on_bar(data.iloc[:i+1])
-
-            if signal &gt; 0 and position &lt;= 0:
-                # Buy
-                shares = int(capital * signal / data.iloc[i][&#x27;close&#x27;])
-                cost = shares * data.iloc[i][&#x27;close&#x27;] * (1 + self.commission)
-                capital -= cost
-                position += shares
-                trades.append((&#x27;BUY&#x27;, i, shares, data.iloc[i][&#x27;close&#x27;]))
-
-            elif signal &lt; 0 and position &gt; 0:
-                # Sell
-                revenue = position * data.iloc[i][&#x27;close&#x27;] * (1 - self.commission)
-                capital += revenue
-                trades.append((&#x27;SELL&#x27;, i, position, data.iloc[i][&#x27;close&#x27;]))
-                position = 0
-
-        final_value = capital + position * data.iloc[-1][&#x27;close&#x27;]
-        return {
-            &#x27;final_value&#x27;: final_value,
-            &#x27;total_return&#x27;: (final_value - self.initial_capital) / self.initial_capital,
-            &#x27;num_trades&#x27;: len(trades),
-            &#x27;trades&#x27;: trades,
-        }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>4. Risk Management</h3>
-<div class="codeblock"><pre class="code"><code>class RiskManager:
-    def __init__(self, max_position_pct=0.1, max_drawdown_pct=0.2):
-        self.max_position_pct = max_position_pct
-        self.max_drawdown_pct = max_drawdown_pct
-        self.peak_equity = 0
-
-    def check_position_size(self, order_value: float, portfolio_value: float) -&gt; bool:
-        return order_value / portfolio_value &lt;= self.max_position_pct
-
-    def check_drawdown(self, current_equity: float) -&gt; bool:
-        self.peak_equity = max(self.peak_equity, current_equity)
-        drawdown = (self.peak_equity - current_equity) / self.peak_equity
-        return drawdown &lt;= self.max_drawdown_pct
-
-    def calculate_stop_loss(self, entry_price: float, risk_pct: float = 0.02) -&gt; float:
-        return entry_price * (1 - risk_pct)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>5. Order Execution</h3>
-<div class="codeblock"><pre class="code"><code>import aiohttp
-
-class OrderExecutor:
-    def __init__(self, api_url: str, api_key: str):
-        self.api_url = api_url
-        self.api_key = api_key
-
-    async def place_order(self, symbol: str, side: str, quantity: float, price: float):
-        async with aiohttp.ClientSession() as session:
-            order = {
-                &#x27;symbol&#x27;: symbol,
-                &#x27;side&#x27;: side,
-                &#x27;quantity&#x27;: quantity,
-                &#x27;price&#x27;: price,
-                &#x27;type&#x27;: &#x27;LIMIT&#x27;,
-            }
-            headers = {&#x27;Authorization&#x27;: f&#x27;Bearer {self.api_key}&#x27;}
-            async with session.post(f&#x27;{self.api_url}/orders&#x27;, json=order, headers=headers) as resp:
-                return await resp.json()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Best Practices</h2>
-<ul>
-<li><strong>Always backtest</strong> before live trading</li>
-<li><strong>Include slippage and commission</strong> in backtests</li>
-<li><strong>Use walk-forward analysis</strong> to avoid overfitting</li>
-<li><strong>Implement circuit breakers</strong> for extreme market conditions</li>
-<li><strong>Log everything</strong> — trades, signals, errors</li>
-<li><strong>Start with paper trading</strong> before real money</li>
-</ul>
-<h2>Common Pitfalls</h2>
-<ul>
-<li>Overfitting to historical data (curve fitting)</li>
-<li>Ignoring transaction costs and slippage</li>
-<li>Look-ahead bias in backtests</li>
-<li>Not handling market data gaps or errors</li>
-<li>Running without risk limits</li>
-</ul>
-<h2>Examples</h2>
-<h3>Performance Metrics</h3>
-<div class="codeblock"><pre class="code"><code>def calculate_metrics(returns: pd.Series) -&gt; dict:
-    total_return = (1 + returns).prod() - 1
-    annual_return = (1 + total_return) ** (252 / len(returns)) - 1
-    volatility = returns.std() * np.sqrt(252)
-    sharpe = annual_return / volatility if volatility &gt; 0 else 0
-
-    cumulative = (1 + returns).cumprod()
-    drawdown = cumulative / cumulative.cummax() - 1
-    max_drawdown = drawdown.min()
-
-    return {
-        &#x27;total_return&#x27;: total_return,
-        &#x27;annual_return&#x27;: annual_return,
-        &#x27;volatility&#x27;: volatility,
-        &#x27;sharpe_ratio&#x27;: sharpe,
-        &#x27;max_drawdown&#x27;: max_drawdown,
-    }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+assert simulate([100, 120, 150], [1, 0, 1], 200, 2) == Result(
+    cash=226, units=0, equity=226, fills=((1, 1), (2, -1)),
+)
+assert simulate([100, 120], [1, 0], 121, 2) == Result(121, 0, 121, ())
+assert simulate([100, 120, 150], [1, 1, 0], 200, 2) == Result(78, 1, 228, ((1, 1),))
+assert simulate([100], [1], 200, 2) == Result(200, 0, 200, ())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Validation</h2>
-<div class="codeblock"><pre class="code"><code>def test_strategy():
-    prices = pd.Series(np.random.randn(100).cumsum() + 100)
-    strategy = MovingAverageCrossover()
-    portfolio = strategy.backtest(prices)
-    assert &#x27;equity&#x27; in portfolio.columns
-    assert len(portfolio) == len(prices)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<ul>
+<li>Run <code>python check_backtest.py</code>. The checks verify next-event execution, fees, insufficient cash, end-of-series behavior, and separation of equity from realized cash.</li>
+<li>The fixture has no slippage, book depth, latency, borrowing, corporate actions or market data. It establishes only local timing and arithmetic.</li>
+<li>If publishing hypothetical performance in a regulated context, get a qualified review of the applicable rules; a disclaimer is not a substitute.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>Return is larger after adding costs: compare identical fills and investigate whether fees change which orders are affordable.</li>
+<li>Results depend on the last signal: inspect the event indexing and check that no price is used before its event.</li>
+<li>Model hypothesis changes after seeing the holdout: track the new hypothesis and evaluate on untouched data.</li>
+</ul>
+<h2>References</h2>
+<ul>
+<li><a href="https://www.sec.gov/resources-small-businesses/small-business-compliance-guides/investment-adviser-marketing" rel="noopener">SEC: Investment Adviser Marketing; hypothetical performance context</a></li>
+</ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Алгоритмическая торговля</h1>
-<blockquote>Создание систем алгоритмической торговли с бэктестингом, стратегиями и управлением рисками.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Алгоритмическая торговля: сначала симуляция</h1>
+<p>Проверяйте учёт и время событий на вымышленных ценах. Здесь нет брокерских API, тикеров, инвестиционных рекомендаций, заявок, счетов и режима реальной торговли.</p>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>import pandas as pd
-import numpy as np
-
-class MovingAverageCrossover:
-    &quot;&quot;&quot;Простая стратегия возврата к среднему.&quot;&quot;&quot;
-
-    def __init__(self, short_window=20, long_window=50):
-        self.short_window = short_window
-        self.long_window = long_window
-
-    def generate_signals(self, prices: pd.Series) -&gt; pd.Series:
-        short_ma = prices.rolling(self.short_window).mean()
-        long_ma = prices.rolling(self.long_window).mean()
-
-        signals = pd.Series(0, index=prices.index)
-        signals[short_ma &gt; long_ma] = 1   # Покупка
-        signals[short_ma &lt; long_ma] = -1  # Продажа
-
-        return signals
-
-    def backtest(self, prices: pd.Series, initial_capital=100000):
-        signals = self.generate_signals(prices)
-        positions = signals.diff().fillna(0)
-
-        portfolio = pd.DataFrame(index=prices.index)
-        portfolio[&#x27;returns&#x27;] = prices.pct_change()
-        portfolio[&#x27;position&#x27;] = signals.shift(1)
-        portfolio[&#x27;strategy_returns&#x27;] = portfolio[&#x27;position&#x27;] * portfolio[&#x27;returns&#x27;]
-
-        portfolio[&#x27;cumulative_returns&#x27;] = (1 + portfolio[&#x27;strategy_returns&#x27;]).cumprod()
-        portfolio[&#x27;equity&#x27;] = initial_capital * portfolio[&#x27;cumulative_returns&#x27;]
-
-        return portfolio</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Создайте два файла и используйте Python 3.10+. Цена, наличные и комиссия задаются целыми центами. В примере один искусственный инструмент, не больше одной единицы, две целевые позиции: без актива или в длинной позиции.</p>
 <h2>Когда использовать</h2>
 <ul>
-<li>Создание автоматизированных торговых систем для акций, крипто или фьючерсов</li>
-<li>Бэктестинг торговых стратегий перед реальным деплоем</li>
-<li>Когда ручная торговля слишком медленная или эмоциональная</li>
-<li>Необходимость системного управления рисками</li>
+<li>Для проверки, что бэктест получает данные только после их доступности и что его баланс согласуется с учётом.</li>
+<li>Храните искусственные тесты отдельно от данных последующей оценки. Прибыль на синтетическом пути не доказывает прибыльность или возможность исполнения.</li>
 </ul>
-<h2>Пошагово</h2>
-<h3>1. Пайплайн рыночных данных</h3>
-<div class="codeblock"><pre class="code"><code>import asyncio
+<h2>Порядок работы</h2>
+<ol>
+<li>Определите доступность расчётного признака, решения и исполнения. Здесь решение после события <code>t</code> применяется на событии <code>t+1</code>.</li>
+<li>Не исполняйте последнее решение, если дальше нет цены. Открытую позицию оценивайте по последней цене; это не остаток денежных средств.</li>
+<li>Учитывайте комиссию каждой исполненной операции. Пропускайте покупку, если на неё с комиссией не хватает средств.</li>
+<li>Зафиксируйте независимый тест до подбора параметров. На реальных данных учитывайте доступность на момент решения, торговые сессии, издержки, ликвидность, задержки и неисполненные заявки.</li>
+</ol>
+<h2>Примеры</h2>
+<p>Сохраните код как <code>backtest.py</code> и <code>check_backtest.py</code>. Цена исполнения здесь задана входом, а не подтверждена котировками.</p>
+<div class="codeblock"><pre class="code"><code># backtest.py
 from dataclasses import dataclass
 
-@dataclass
-class Tick:
-    symbol: str
-    price: float
-    volume: float
-    timestamp: float
 
-class MarketDataFeed:
-    def __init__(self):
-        self.subscribers: list[callable] = []
+@dataclass(frozen=True)
+class Result:
+    cash: int
+    units: int
+    equity: int
+    fills: tuple[tuple[int, int], ...]
 
-    def subscribe(self, callback):
-        self.subscribers.append(callback)
 
-    async def stream(self, symbols: list[str]):
-        &quot;&quot;&quot;Подключение к биржевому WebSocket и эмиссия тиков.&quot;&quot;&quot;
-        while True:
-            tick = await self._receive_tick(symbols)
-            for callback in self.subscribers:
-                callback(tick)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>2. Проектирование стратегии</h3>
-<div class="codeblock"><pre class="code"><code>from abc import ABC, abstractmethod
+def simulate(prices: list[int], targets: list[int], cash: int, fee: int) -&gt; Result:
+    if not prices or len(prices) != len(targets) or min(prices) &lt;= 0:
+        raise ValueError(&quot;need aligned positive prices&quot;)
+    if cash &lt; 0 or fee &lt; 0 or any(target not in (0, 1) for target in targets):
+        raise ValueError(&quot;invalid cash, fee, or position target&quot;)
+    units = 0
+    fills = []
+    for index, price in enumerate(prices[1:], start=1):
+        change = targets[index - 1] - units
+        if change == 0:
+            continue
+        updated = cash - change * price - fee
+        if updated &lt; 0:
+            continue
+        cash, units = updated, units + change
+        fills.append((index, change))
+    return Result(cash, units, cash + units * prices[-1], tuple(fills))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code># check_backtest.py
+from backtest import Result, simulate
 
-class Strategy(ABC):
-    @abstractmethod
-    def on_tick(self, tick: Tick) -&gt; float:
-        &quot;&quot;&quot;Возвращает целевой размер позиции (от -1 до 1).&quot;&quot;&quot;
-        pass
-
-    @abstractmethod
-    def on_bar(self, bars: pd.DataFrame) -&gt; float:
-        &quot;&quot;&quot;Возвращает сигнал на основе OHLCV баров.&quot;&quot;&quot;
-        pass
-
-class MeanReversionStrategy(Strategy):
-    def __init__(self, lookback=20, threshold=2.0):
-        self.lookback = lookback
-        self.threshold = threshold
-
-    def on_bar(self, bars: pd.DataFrame) -&gt; float:
-        prices = bars[&#x27;close&#x27;].tail(self.lookback)
-        z_score = (prices.iloc[-1] - prices.mean()) / prices.std()
-
-        if z_score &gt; self.threshold:
-            return -1.0  # Перекупленность, продавать
-        elif z_score &lt; -self.threshold:
-            return 1.0   # Перепроданность, покупать
-        return 0.0</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>3. Движок бэктестинга</h3>
-<div class="codeblock"><pre class="code"><code>class BacktestEngine:
-    def __init__(self, initial_capital=100000, commission=0.001):
-        self.initial_capital = initial_capital
-        self.commission = commission
-
-    def run(self, strategy: Strategy, data: pd.DataFrame) -&gt; dict:
-        capital = self.initial_capital
-        position = 0
-        trades = []
-
-        for i in range(len(data)):
-            signal = strategy.on_bar(data.iloc[:i+1])
-
-            if signal &gt; 0 and position &lt;= 0:
-                # Покупка
-                shares = int(capital * signal / data.iloc[i][&#x27;close&#x27;])
-                cost = shares * data.iloc[i][&#x27;close&#x27;] * (1 + self.commission)
-                capital -= cost
-                position += shares
-                trades.append((&#x27;BUY&#x27;, i, shares, data.iloc[i][&#x27;close&#x27;]))
-
-            elif signal &lt; 0 and position &gt; 0:
-                # Продажа
-                revenue = position * data.iloc[i][&#x27;close&#x27;] * (1 - self.commission)
-                capital += revenue
-                trades.append((&#x27;SELL&#x27;, i, position, data.iloc[i][&#x27;close&#x27;]))
-                position = 0
-
-        final_value = capital + position * data.iloc[-1][&#x27;close&#x27;]
-        return {
-            &#x27;final_value&#x27;: final_value,
-            &#x27;total_return&#x27;: (final_value - self.initial_capital) / self.initial_capital,
-            &#x27;num_trades&#x27;: len(trades),
-            &#x27;trades&#x27;: trades,
-        }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>4. Управление рисками</h3>
-<div class="codeblock"><pre class="code"><code>class RiskManager:
-    def __init__(self, max_position_pct=0.1, max_drawdown_pct=0.2):
-        self.max_position_pct = max_position_pct
-        self.max_drawdown_pct = max_drawdown_pct
-        self.peak_equity = 0
-
-    def check_position_size(self, order_value: float, portfolio_value: float) -&gt; bool:
-        return order_value / portfolio_value &lt;= self.max_position_pct
-
-    def check_drawdown(self, current_equity: float) -&gt; bool:
-        self.peak_equity = max(self.peak_equity, current_equity)
-        drawdown = (self.peak_equity - current_equity) / self.peak_equity
-        return drawdown &lt;= self.max_drawdown_pct
-
-    def calculate_stop_loss(self, entry_price: float, risk_pct: float = 0.02) -&gt; float:
-        return entry_price * (1 - risk_pct)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h3>5. Исполнение ордеров</h3>
-<div class="codeblock"><pre class="code"><code>import aiohttp
-
-class OrderExecutor:
-    def __init__(self, api_url: str, api_key: str):
-        self.api_url = api_url
-        self.api_key = api_key
-
-    async def place_order(self, symbol: str, side: str, quantity: float, price: float):
-        async with aiohttp.ClientSession() as session:
-            order = {
-                &#x27;symbol&#x27;: symbol,
-                &#x27;side&#x27;: side,
-                &#x27;quantity&#x27;: quantity,
-                &#x27;price&#x27;: price,
-                &#x27;type&#x27;: &#x27;LIMIT&#x27;,
-            }
-            headers = {&#x27;Authorization&#x27;: f&#x27;Bearer {self.api_key}&#x27;}
-            async with session.post(f&#x27;{self.api_url}/orders&#x27;, json=order, headers=headers) as resp:
-                return await resp.json()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Лучшие практики</h2>
+assert simulate([100, 120, 150], [1, 0, 1], 200, 2) == Result(
+    cash=226, units=0, equity=226, fills=((1, 1), (2, -1)),
+)
+assert simulate([100, 120], [1, 0], 121, 2) == Result(121, 0, 121, ())
+assert simulate([100, 120, 150], [1, 1, 0], 200, 2) == Result(78, 1, 228, ((1, 1),))
+assert simulate([100], [1], 200, 2) == Result(200, 0, 200, ())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Проверка</h2>
 <ul>
-<li><strong>Всегда делайте бэктест</strong> перед реальной торговлей</li>
-<li><strong>Включайте проскальзывание и комиссии</strong> в бэктесты</li>
-<li><strong>Используйте walk-forward анализ</strong> для избежания переобучения</li>
-<li><strong>Внедряйте circuit breakers</strong> для экстремальных рыночных условий</li>
-<li><strong>Логируйте всё</strong> — сделки, сигналы, ошибки</li>
-<li><strong>Начинайте с paper trading</strong> перед реальными деньгами</li>
+<li>Запустите <code>python check_backtest.py</code>. Тесты проверяют исполнение только на следующем событии, комиссию, нехватку средств, конец ряда и разницу между капиталом и денежным остатком.</li>
+<li>В модели нет проскальзывания, стакана, задержек, заимствования, корпоративных действий или рыночных данных. Проверяются только арифметика и порядок событий.</li>
+<li>Перед публикацией гипотетических результатов в регулируемой сфере нужна оценка применимых правил специалистом; дисклеймер её не заменяет.</li>
 </ul>
-<h2>Типичные ошибки</h2>
+<h2>Диагностика</h2>
 <ul>
-<li>Переобучение на исторических данных (curve fitting)</li>
-<li>Игнорирование транзакционных издержек и проскальзывания</li>
-<li>Look-ahead bias в бэктестах</li>
-<li>Отсутствие обработки пробелов в данных или ошибок</li>
-<li>Работа без лимитов риска</li>
+<li>После добавления комиссии результаты улучшились: сравните одинаковые исполнения и проверьте, не изменилась ли доступность покупки.</li>
+<li>Последний сигнал меняет баланс: проверьте индексы и доступность цены в момент события.</li>
+<li>Гипотеза меняется после анализа отложенной выборки: запишите новую и оцените на нетронутых данных.</li>
 </ul>
-<h2>Примеры</h2>
-<h3>Метрики производительности</h3>
-<div class="codeblock"><pre class="code"><code>def calculate_metrics(returns: pd.Series) -&gt; dict:
-    total_return = (1 + returns).prod() - 1
-    annual_return = (1 + total_return) ** (252 / len(returns)) - 1
-    volatility = returns.std() * np.sqrt(252)
-    sharpe = annual_return / volatility if volatility &gt; 0 else 0
-
-    cumulative = (1 + returns).cumprod()
-    drawdown = cumulative / cumulative.cummax() - 1
-    max_drawdown = drawdown.min()
-
-    return {
-        &#x27;total_return&#x27;: total_return,
-        &#x27;annual_return&#x27;: annual_return,
-        &#x27;volatility&#x27;: volatility,
-        &#x27;sharpe_ratio&#x27;: sharpe,
-        &#x27;max_drawdown&#x27;: max_drawdown,
-    }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Валидация</h2>
-<div class="codeblock"><pre class="code"><code>def test_strategy():
-    prices = pd.Series(np.random.randn(100).cumsum() + 100)
-    strategy = MovingAverageCrossover()
-    portfolio = strategy.backtest(prices)
-    assert &#x27;equity&#x27; in portfolio.columns
-    assert len(portfolio) == len(prices)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div></div>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://www.sec.gov/resources-small-businesses/small-business-compliance-guides/investment-adviser-marketing" rel="noopener">SEC: правила маркетинга для инвестиционных консультантов и контекст гипотетических результатов</a></li>
+</ul></div>
       <div class="page-nav"><span></span><a class="page-nav-link" href="risk-modeling.html">risk-modeling →</a></div>
     </article>
   </div>

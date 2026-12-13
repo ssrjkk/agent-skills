@@ -9,111 +9,100 @@ language: ru
 original: ansible
 author: ssrjkk
 ---
-# Ansible (Ансибл)
+# Ansible
 
-> Автоматизация серверов через playbooks и роли Ansible.
+> Проверяйте локальную сходимость и границы режима check.
 
 ## Быстрый старт
+
+Сохраните полный блок Python ниже как `demo.py` и запустите. Пример использует только синтетические данные.
+
 ```bash
-pip install ansible
-ansible -i hosts all -m ping
+python3 -I -S demo.py
 ```
 
 ## Когда использовать
-- Управление конфигурацией на многих серверах
-- Повторяемый провижининг и деплой
-- Оркестрация multi-host задач
-- Идемпотентная настройка серверов
 
-## Лучшие практики
+- Используйте для повторяемой конфигурации с явным inventory и целевым состоянием.
+- Начните с одного временного хоста или localhost до изменений во всём парке.
 
-### Playbooks и роли
-- Структура через роли (tasks, handlers, vars, templates)
-- Playbooks тонкие; логика в ролях
-- Handlers для перезагрузки сервисов
-- Именуйте каждую задачу для читаемого вывода
+## Практики
 
-### Идемпотентность
-- Задачи сходятся к желаемому состоянию
-- Избегайте команд с сайд-эффектами; используйте модули
-- Guard-условия `creates`/`when` где нужно
-- Повторный прогон безопасен
-
-### Инвентарь и переменные
-- group_vars и host_vars для конфига
-- Секреты через ansible-vault
-- Inventory plugins для динамических хостов
-- Переменные вместо хардкода
-
-### Безопасность
-- `--check` перед применением
-- Ограничьте blast radius через `--limit` и serial
-- become аккуратно и с областью
-- Playbooks и роли в git
+- Используйте модули состояния вроде ansible.builtin.copy вместо shell, где возможно.
+- Check — прогноз только для поддерживающих модулей; задача может его отключить. До запуска проверьте playbook и роли.
+- Используйте --diff только для нечувствительных файлов. Сверяйте область хостов и права. Ansible Vault шифрует данные на диске, не в логах.
 
 ## Зависимости
-```bash
-pip install ansible
-ansible --version
-```
+
+Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.
 
 ## Примеры
-```yaml
-# Playbook с ролью
-- hosts: webservers
-  become: true
-  roles:
-    - nginx
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+def converge(path: Path, desired: bytes, *, check: bool = False) -> bool:
+    current = path.read_bytes() if path.exists() else None
+    changed = current != desired
+    if changed and not check:
+        path.write_bytes(desired)
+    return changed
+
+with TemporaryDirectory() as scratch:
+    local = Path(scratch) / "demo-config.txt"
+    example = b"mode=demo\n"
+    assert converge(local, example, check=True)
+    assert not local.exists()
+    assert converge(local, example)
+    assert not converge(local, example)
+    local.write_bytes(b"mode=drift\n")
+    assert converge(local, example, check=True)
+    assert local.read_bytes() == b"mode=drift\n"
+    assert converge(local, example)
+    assert local.read_bytes() == example
+print("local desired-state convergence: PASS")
 ```
+
+## Пошагово
+
+1. В пустом временном каталоге сохраните play.yml из примера и используйте явный localhost с локальным соединением.
+2. Для реального контроллера закрепите версию ansible-core и выполните показанную последовательность проверки, применения и повтора.
+3. Сравните recap двух применений: changed=1, затем changed=0 для этой отдельной задачи copy.
+4. Перед массовым запуском проверьте pattern хостов, ограничьтесь canary и отдельно проверьте состояние приложения.
+
+## Проверка
+
+- Пример Python иллюстрирует локальное целевое состояние: check не пишет, повтор стабилен, дрейф исправляется.
+- Пример не запускает CLI Ansible и не настраивает удалённые хосты.
+
+## Диагностика
+
+- Если второе применение снова меняет файлы, проверьте отметки времени, форматирование, недетерминированные шаблоны и changed_when.
+
+## Нативный playbook для localhost
+
+Сохраните как `play.yml` во временном каталоге. Playbook записывает учебный файл рядом с собой.
+
 ```yaml
-# Простой playbook
-- hosts: all
+- hosts: localhost
+  gather_facts: false
   tasks:
-    - name: Ensure nginx installed
-      apt:
-        name: nginx
-        state: present
-    - name: Start nginx
-      service:
-        name: nginx
-        state: started
-        enabled: true
+    - name: Converge example configuration
+      ansible.builtin.copy:
+        dest: "{{ playbook_dir }}/demo-config.txt"
+        content: "mode=demo\n"
+        mode: "0600"
 ```
-```yaml
-# Структура роли
-# roles/nginx/tasks/main.yml
-- name: Install nginx
-  apt: { name: nginx, state: present }
-  notify: reload nginx
 
-# roles/nginx/handlers/main.yml
-- name: reload nginx
-  service: { name: nginx, state: reloaded }
-```
+## Источники
+
+- [Ansible: Validating tasks in check and diff mode](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_checkmode.html)
+- [Ansible: Built-in copy module](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/copy_module.html)
+
 ```bash
-# Check mode + apply
-ansible-playbook site.yml --check
-ansible-playbook site.yml --limit web-01
+ansible-playbook -i localhost, -c local --syntax-check play.yml
+ansible-playbook -i localhost, -c local --check --diff play.yml
+ansible-playbook -i localhost, -c local play.yml
+ansible-playbook -i localhost, -c local play.yml
 ```
-
-## Пошаговое руководство
-1. Определите инвентарь и group_vars.
-2. Структурируйте логику в роли.
-3. Пишите идемпотентные задачи через модули.
-4. Добавьте handlers для перезагрузок.
-5. Шифруйте секреты через ansible-vault.
-6. Сначала `--check`, затем apply с лимитами.
-7. Playbooks и роли в git.
-8. Планируйте через AWX/Tower или CI.
-
-## Валидация
-1. Playbooks идемпотентны (повторный прогон ничего не меняет)
-2. `--check` показывает ожидаемые изменения
-3. Секреты зашифрованы в vault
-4. Handlers срабатывают только при изменениях
-5. Деплои проходят по всему инвентарю
-
-## Устранение неполадок
-- Изменения при каждом прогоне: найдите неидемпотентную задачу.
-- Ошибки become: проверьте sudo-правила и become_method.
-- Unreachable: проверьте SSH-ключи и адреса инвентаря.

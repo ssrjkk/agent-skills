@@ -1,130 +1,83 @@
 ---
 name: nginx
-description: "Configure and operate Nginx: reverse proxy, load balancing, TLS, caching, and security headers. Use for web serving and proxying."
+description: "Configure and verify an Nginx HTTP reverse proxy, including upstream health, timeouts and trusted headers."
 category: devops
 tags: [nginx, reverse-proxy, load-balancing, tls, caching, web-server]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-13
 author: ssrjkk
 ---
-# Nginx
-
-> Reverse proxying, load balancing, and TLS with Nginx.
-
-## Quick Start
-```bash
-sudo apt install nginx
-sudo nginx -t && sudo systemctl reload nginx
-```
+# Nginx reverse proxy
 
 ## When to Use
-- Reverse proxy in front of app servers
-- Load balancing across backends
-- TLS termination and static asset serving
-- Caching and rate limiting
 
-## Best Practices
-
-### Proxy Setup
-- Use `upstream` blocks for backend groups
-- Set proxy timeouts and headers explicitly
-- Pass the original host/IP via `proxy_set_header`
-- Enable keepalive to upstreams
-
-### TLS
-- Terminate TLS at Nginx with a current cert
-- Redirect HTTP to HTTPS
-- Set strong protocols and ciphers
-- Auto-renew with certbot
-
-### Performance
-- Serve static assets directly with expires
-- Enable gzip for compressible responses
-- Cache responses with `proxy_cache`
-- Tune worker_processes and connections
-
-### Security
-- Add security headers (HSTS, X-Frame-Options)
-- Rate-limit sensitive endpoints
-- Hide server version
-- Restrict access where needed
+Use for HTTP reverse proxy configuration and verifying actual upstream behavior. This demo uses only loopback and unprivileged ports, with no TLS.
 
 ## Dependencies
+
 ```bash
-sudo apt install nginx
-sudo nginx -t
+nginx -v
+```
+
+## Quick Start
+
+Save as `nginx.conf` in an empty directory. Start from that directory. Ports 18080 and 18081 must be free.
+
+```nginx
+pid nginx.pid;
+error_log stderr notice;
+events { worker_connections 32; }
+http {
+    access_log off;
+    client_body_temp_path body;
+    proxy_temp_path proxy;
+    fastcgi_temp_path fastcgi;
+    uwsgi_temp_path uwsgi;
+    scgi_temp_path scgi;
+    server {
+        listen 127.0.0.1:18081;
+        location = /healthz { root .; }
+    }
+    server {
+        listen 127.0.0.1:18080;
+        location / {
+            proxy_pass http://127.0.0.1:18081;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_connect_timeout 2s;
+            proxy_read_timeout 5s;
+        }
+    }
+}
 ```
 
 ## Examples
-```nginx
-# Reverse proxy to an app
-server {
-    listen 80;
-    server_name app.example.com;
 
-    location / {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
-```nginx
-# Load balancing across backends
-upstream app {
-    server 10.0.0.1:8000;
-    server 10.0.0.2:8000;
-    keepalive 32;
-}
-
-server {
-    listen 443 ssl;
-    location / {
-        proxy_pass http://app;
-    }
-}
-```
-```nginx
-# TLS termination
-server {
-    listen 443 ssl http2;
-    server_name app.example.com;
-    ssl_certificate /etc/letsencrypt/live/app/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/app/privkey.pem;
-    ssl_protocols TLSv1.2 TLSv1.3;
-    add_header Strict-Transport-Security "max-age=31536000" always;
-}
-```
-```nginx
-# Static caching + gzip
-location /static/ {
-    alias /var/www/app/static/;
-    expires 30d;
-    gzip on;
-}
+```text
+Edge proxy: set authoritative forwarding headers.
+More hops: establish trusted proxy addresses before interpreting forwarded client metadata.
 ```
 
 ## Step-by-Step
-1. Install Nginx and check the default config.
-2. Add an upstream for your backends.
-3. Write a server block for your domain.
-4. Terminate TLS (certbot) and redirect HTTP.
-5. Set proxy headers and timeouts.
-6. Add caching, gzip, and static serving.
-7. Harden with security headers and limits.
-8. Test with `nginx -t` and reload.
+
+1. Create a static fixture: `printf 'ready\n' > healthz`. Validate config with `nginx -p "$PWD/" -c nginx.conf -t`.
+2. Run `nginx -p "$PWD/" -c nginx.conf -g 'daemon off;'` in one terminal, then `curl --fail http://127.0.0.1:18080/healthz` in another. Stop the foreground process after the test.
+3. Keep upstream connection/read limits intentional; read timeout is between successive reads, not an end-to-end deadline.
+4. At a public edge review TLS, host policy, access logs, headers, and capacity separately; do not copy the demo into production unchanged.
 
 ## Validation
-1. `nginx -t` passes
-2. Requests reach backends with correct headers
-3. HTTPS works with a valid cert
-4. Static assets cache correctly
-5. Load balancer distributes across upstreams
+
+Check both nginx -t and the exact response body through loopback. No external ingress, TLS, header propagation at the receiving application, load balancing, or performance tested.
 
 ## Troubleshooting
-- 502 Bad Gateway: backend down or wrong address.
-- Slow proxying: check timeouts and keepalive.
-- Cert errors: renew and check permissions.
+
+Config tests pass but proxy responds 502/504: compare upstream availability with error logs and timeout behavior. Review URI handling: proxy_pass with and without a URI has different path semantics.
+
+## Primary Sources
+
+- [Nginx proxy_pass and headers](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass)
+- [Nginx command-line switches](https://nginx.org/en/docs/switches.html)

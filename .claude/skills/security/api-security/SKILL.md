@@ -1,124 +1,87 @@
 ---
 name: api-security
-description: "Secure web APIs: authentication, authorization, rate limiting, input validation, and abuse protection. Use for hardening any API."
+description: "Harden APIs with explicit authorization, bounded input and resource use, and observable policy decisions."
 category: security
 tags: [api-security, authentication, authorization, rate-limiting, validation]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-13
 author: ssrjkk
 ---
 # API Security
 
-> Hardening APIs against common threats.
-
-## Quick Start
-```text
-1. Authenticate every request
-2. Authorize every action
-3. Validate all input
-4. Rate-limit abuse
-```
-
 ## When to Use
-- Public and internal APIs
-- Auth, payments, and data endpoints
-- Any API exposed to untrusted clients
-- Security reviews before release
 
-## Best Practices
-
-### Authentication
-- Use a proven auth scheme (OAuth2, API keys, JWT)
-- Never roll your own crypto
-- Store tokens hashed, with expiry
-- Support key rotation
-
-### Authorization
-- Check permissions on every endpoint
-- Use least privilege scopes
-- Never trust the client's claims alone
-- Enforce ownership checks
-
-### Input Validation
-- Validate types, lengths, and ranges
-- Parameterize all queries
-- Reject unexpected fields
-- Limit payload sizes
-
-### Abuse Protection
-- Rate limit per user/IP/key
-- Set per-endpoint quotas
-- Detect and block anomalies
-- Return consistent error responses
+- Use for permission boundaries, public endpoint contracts, or reviews of API changes.
+- The demo assumes a server-created identity and exercises pure application policy. It does not implement HTTP or authentication.
 
 ## Dependencies
+
 ```bash
-# language-agnostic; use the framework's security middleware
+python --version
+```
+
+## Quick Start
+
+Save as `demo.py` and use the command below.
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Principal:
+    tenant_id: str
+    scopes: frozenset[str]
+
+def find_report(principal: Principal, report_id: str) -> tuple[int, str]:
+    records = {("north", "weekly"): "North weekly report"}
+    if "reports:read" not in principal.scopes:
+        return 403, "Permission required"
+    title = records.get((principal.tenant_id, report_id))
+    if title is None:
+        return 404, "Report not found"
+    return 200, title
+
+reader = Principal("north", frozenset({"reports:read"}))
+viewer = Principal("north", frozenset())
+assert find_report(reader, "weekly") == (200, "North weekly report")
+assert find_report(reader, "unpublished") == (404, "Report not found")
+assert find_report(viewer, "weekly") == (403, "Permission required")
+print("API authorization policy OK")
+```
+
+```bash
+python demo.py
 ```
 
 ## Examples
-```python
-# Rate limiting (pseudo)
-def rate_limit(key: str, limit: int, window: int) -> bool:
-    count = redis.incr(f"rl:{key}")
-    if count == 1:
-        redis.expire(f"rl:{key}", window)
-    return count <= limit
 
-@app.route("/api/login", methods=["POST"])
-def login():
-    if not rate_limit(request.remote_addr, limit=10, window=60):
-        return jsonify({"error": "rate_limited"}), 429
-    ...
-```
-```python
-# Input validation
-from pydantic import BaseModel, EmailStr
-
-class SignupRequest(BaseModel):
-    email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
-
-    @field_validator("password")
-    def _strong(cls, v):
-        if not re.search(r"[A-Za-z]", v) or not re.search(r"\d", v):
-            raise ValueError("password needs letters and digits")
-        return v
-```
-```python
-# Ownership check
-def get_order(user_id: int, order_id: int):
-    order = db.get_order(order_id)
-    if order is None or order.user_id != user_id:
-        raise NotFound("order")  # no info leak
-    return order
-```
-```python
-# Consistent errors
-def error(code: str, status: int):
-    return jsonify({"error": {"code": code, "status": status}}), status
+```text
+HTTP boundary: authenticate -> parse and bound input -> authorize -> query in trusted scope.
+Expected route policy: valid read 200; missing permission 403; absent report 404.
 ```
 
 ## Step-by-Step
-1. Authenticate all endpoints (except public health).
-2. Enforce authorization per resource and action.
-3. Validate every input with schemas.
-4. Parameterize queries; reject extra fields.
-5. Rate-limit per user/IP and endpoint.
-6. Set payload and response limits.
-7. Return consistent, minimal error responses.
-8. Run a security review before release.
+
+1. Derive the principal, tenant, and scopes from trusted server-side authentication, never a claimed tenant in request data.
+2. Enforce action and object-level access on every path, including alternate reads, writes, and batch operations. Keep database queries scoped.
+3. Define explicit schemas and size limits for requests, pagination, and query cost. Set quotas and timeouts with the owner of each expensive operation.
+4. Define HTTP errors and audit denied decisions without logging credentials or sensitive payloads. Separate authentication failure (typically 401) from an authenticated authorization decision.
+5. Review controllers and storage together. Route tests must exercise the same auth middleware and storage predicates as production.
 
 ## Validation
-1. Unauthenticated requests are rejected
-2. Unauthorized actions are denied
-3. Invalid input returns 400/422
-4. Rate limits trigger under abuse
-5. Errors don't leak internals
+
+- Offline demo checks a normal query, absent resource, and permission policy for a known authenticated role.
+- Separately verify auth middleware, tenant isolation across actual storage, consistent HTTP responses, limits, and safe logs before release.
 
 ## Troubleshooting
-- Auth bypass: verify checks run on every endpoint.
-- Enumeration: return generic errors for not-found vs forbidden.
-- Abuse: tune rate limits and add anomaly detection.
+
+- Inconsistent exceptions: centralize policy decisions and preserve cause in private logs without returning sensitive details.
+- Repeated false quota warnings: compare request cost and tenant/user limits before retuning budgets.
+
+## Primary Sources
+
+- [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
+- [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+- [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)

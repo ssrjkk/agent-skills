@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>llm-finetuning — Agent Skills Library</title>
-  <meta name="description" content="Fine-tunes open-source LLMs (Llama, Mistral, Qwen) using LoRA/QLoRA with HuggingFace and Unsloth. Use for domain-specific model adaptation.">
+  <meta name="description" content="Prepare and evaluate supervised LLM fine-tuning with conversational data, Hugging Face TRL and LoRA or QLoRA. Use for task-specific model adaptation.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/llm-finetuning.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="llm-finetuning — Agent Skills Library">
-  <meta property="og:description" content="Fine-tunes open-source LLMs (Llama, Mistral, Qwen) using LoRA/QLoRA with HuggingFace and Unsloth. Use for domain-specific model adaptation.">
+  <meta property="og:description" content="Prepare and evaluate supervised LLM fine-tuning with conversational data, Hugging Face TRL and LoRA or QLoRA. Use for task-specific model adaptation.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/llm-finetuning.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="llm-finetuning — Agent Skills Library">
-  <meta name="twitter:description" content="Fine-tunes open-source LLMs (Llama, Mistral, Qwen) using LoRA/QLoRA with HuggingFace and Unsloth. Use for domain-specific model adaptation.">
+  <meta name="twitter:description" content="Prepare and evaluate supervised LLM fine-tuning with conversational data, Hugging Face TRL and LoRA or QLoRA. Use for task-specific model adaptation.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">finetuning</span><span class="tag">lora</span><span class="tag">llama</span><span class="tag">mistral</span><span class="tag">unsloth</span><span class="tag">llm</span>
         </div>
         <h1 class="skill-page-title">llm-finetuning</h1>
-        <p class="skill-page-desc">Fine-tunes open-source LLMs (Llama, Mistral, Qwen) using LoRA/QLoRA with HuggingFace and Unsloth. Use for domain-specific model adaptation.</p>
+        <p class="skill-page-desc">Prepare and evaluate supervised LLM fine-tuning with conversational data, Hugging Face TRL and LoRA or QLoRA. Use for task-specific model adaptation.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>126</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>99</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,232 +75,158 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>LLM Fine-Tuning</h1>
-<blockquote>Fine-tune open-source LLMs with LoRA/QLoRA for domain-specific tasks.</blockquote>
+<p>Use supervised fine-tuning to adapt behavior, not as a live knowledge store. LoRA trains a small set of adapter parameters; QLoRA combines adapters with a quantized frozen base. Do not assume a fixed memory budget, adapter size, or training speed.</p>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>from unsloth import FastLanguageModel
-from datasets import load_dataset
-from trl import SFTTrainer
-
-# Load model with LoRA
-model, tokenizer = FastLanguageModel.from_pretrained(
-    model_name=&quot;unsloth/Meta-Llama-3.1-8B&quot;,
-    max_seq_length=2048,
-    load_in_4bit=True,  # QLoRA
-)
-
-model = FastLanguageModel.get_peft_model(
-    model,
-    r=16,
-    target_modules=[&quot;q_proj&quot;, &quot;k_proj&quot;, &quot;v_proj&quot;, &quot;o_proj&quot;],
-    lora_alpha=16,
-    lora_dropout=0,
-)
-
-# Train
-dataset = load_dataset(&quot;json&quot;, data_files=&quot;training_data.json&quot;)
-trainer = SFTTrainer(
-    model=model,
-    tokenizer=tokenizer,
-    train_dataset=dataset,
-    dataset_text_field=&quot;text&quot;,
-    max_seq_length=2048,
-)
-trainer.train()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Run the dependency-free data preflight first. It assumes one turn per example, each with a stable source-document ID. Split by document or conversation before templating, not by individual rows when multiple rows share a source.</p>
 <h2>When to Use</h2>
 <ul>
-<li>Domain-specific model adaptation</li>
-<li>Task-specific fine-tuning (chat, code, classification)</li>
-<li>Not for simple prompt engineering tasks</li>
+<li>Consider SFT for repeatable format, style or task-behavior gaps that survive a prompt baseline.</li>
+<li>Use retrieval when answers depend on fresh reference facts or need citations. Compare against the untuned base before spending on training.</li>
+<li>Check model weights, data licenses and permissions; keep user secrets and unnecessary personal data out of training exports.</li>
 </ul>
-<h2>Best Practices</h2>
-<ul>
-<li>Start with a small LoRA adapter (r=16) on a capable base model.</li>
-<li>Use QLoRA (4-bit) to fit larger models on consumer GPUs.</li>
-<li>Prepare a clean, formatted dataset with validation split.</li>
-<li>Track loss and a held-out metric per epoch; stop early.</li>
-<li>Keep the base model frozen; adapt, not retrain.</li>
-<li>Version datasets, base model, and adapter together.</li>
-</ul>
-<h2>Step-by-Step Instructions</h2>
+<h2>Step-by-Step</h2>
 <ol>
-<li>Choose base model (Llama 3, Mistral, Qwen)</li>
-<li>Prepare training dataset in chat format</li>
-<li>Configure LoRA/QLoRA parameters</li>
-<li>Train and save adapter</li>
-<li>Evaluate on a held-out set</li>
-<li>Merge or serve the adapter</li>
+<li>Freeze a test set and pin dataset, base revision, tokenizer, template and package versions.</li>
+<li>Inspect rendered chat examples with the model&#x27;s tokenizer. Preserve the template&#x27;s EOS requirements and inspect truncation after tokenization.</li>
+<li>For a LoRA run, verify target module names on this model and inspect the number of trainable parameters. For QLoRA, check the quantization backend and device support separately.</li>
+<li>Use a validation metric tied to the task in addition to loss. Check held-out behavior, unrelated tasks and failure cases before serving the adapter.</li>
+<li>Load the saved adapter with a compatible base revision. Merge only if the chosen model, quantization and serving stack support it; rerun evaluation on the actual artifact.</li>
 </ol>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install unsloth transformers datasets trl accelerate</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<p>Input: Training dataset of 1000 examples → Output: Fine-tuned LoRA adapter (50MB)</p>
-<div class="codeblock"><pre class="code"><code># Inference with a fine-tuned adapter
-from unsloth import FastLanguageModel
+<p>Save as <code>preflight.py</code>. Run <code>python preflight.py</code>; it must reject a contaminated split. The returned rows use conversational <code>messages</code> for TRL, without assuming a model template.</p>
+<div class="codeblock"><pre class="code"><code>def prepare(train, validation):
+    if not train or not validation:
+        raise ValueError(&quot;both splits need examples&quot;)
+    if {row[0] for row in train} &amp; {row[0] for row in validation}:
+        raise ValueError(&quot;source appears in both splits&quot;)
 
-model, tokenizer = FastLanguageModel.from_pretrained(
-    model_name=&quot;unsloth/Meta-Llama-3.1-8B&quot;,
-    load_in_4bit=True,
-)
-model.load_adapter(&quot;lora-adapters/my-domain&quot;)
+    def convert(rows):
+        for source_id, prompt, answer in rows:
+            if not all(s.strip() for s in (source_id, prompt, answer)):
+                raise ValueError(&quot;blank field&quot;)
+        return [{&quot;messages&quot;: [
+            {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt},
+            {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: answer},
+        ]} for _, prompt, answer in rows]
 
-FastLanguageModel.for_inference(model)
-output = model.generate(
-    tokenizer([&quot;Explain the domain rule:&quot;], return_tensors=&quot;pt&quot;)[&quot;input_ids&quot;],
-    max_new_tokens=128,
-)
-print(tokenizer.batch_decode(output))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Dataset formatting for chat fine-tuning
-def format_example(example):
-    return {
-        &quot;text&quot;: &quot;### User: {}\n### Assistant: {}&quot;.format(
-            example[&quot;prompt&quot;], example[&quot;completion&quot;]
-        )
-    }
+    return convert(train), convert(validation)
 
-dataset = dataset.map(format_example)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Resources</h2>
+
+train = [(&quot;guide-a&quot;, &quot;Name a spring month.&quot;, &quot;April.&quot;)]
+valid = [(&quot;guide-b&quot;, &quot;Name a summer month.&quot;, &quot;July.&quot;)]
+train_rows, valid_rows = prepare(train, valid)
+assert [m[&quot;role&quot;] for m in train_rows[0][&quot;messages&quot;]] == [&quot;user&quot;, &quot;assistant&quot;]
+assert valid_rows[0][&quot;messages&quot;][1][&quot;content&quot;] == &quot;July.&quot;
+try:
+    prepare(train, train)
+except ValueError as exc:
+    assert str(exc) == &quot;source appears in both splits&quot;
+else:
+    raise AssertionError(&quot;split contamination was accepted&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>When the dataset and stack are ready, the current <a href="https://huggingface.co/docs/trl/en/sft_trainer" rel="noopener">TRL API</a> takes the tokenizer as <code>processing_class</code> and sequence length in <code>SFTConfig</code>. This separate sketch assumes already loaded <code>model</code>, <code>tokenizer</code>, <code>train_dataset</code> and <code>eval_dataset</code>; the local preflight does not run a trainer.</p>
+<div class="codeblock"><pre class="code"><code>from trl import SFTConfig, SFTTrainer
+
+trainer = SFTTrainer(
+    model=model,
+    processing_class=tokenizer,
+    args=SFTConfig(output_dir=&quot;./reviewed-adapter-run&quot;, max_length=1024),
+    train_dataset=train_dataset,
+    eval_dataset=eval_dataset,
+)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Validation</h2>
 <ul>
-<li><a href="https://github.com/unslothai/unsloth" rel="noopener">Unsloth</a></li>
-<li><a href="https://huggingface.co/docs/trl/sft_trainer" rel="noopener">HuggingFace SFT</a></li>
-<li>[Examples](./examples/)</li>
+<li>Check exact source isolation, role order and nonempty content. With real data also check near duplicates and contamination from related sources.</li>
+<li>Check one tokenized batch and loss masks before a long run. Assistant-only loss needs a compatible template; do not enable it without verifying its masks.</li>
+<li>Compare baseline and candidate on the same held-out tasks and record regressions; lower training loss alone does not justify release.</li>
 </ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li><strong>Loss plateaus early</strong> — the learning rate is too high. Cut it by 10×</li>
+<li>OOM: inspect token length, per-device batch, optimizer state and peak memory; gradient accumulation changes effective batch but does not make a single sample fit.</li>
+<li>Echoed prompts or early stopping: inspect chat formatting, EOS and loss-mask coverage before tuning learning rate.</li>
 </ul>
-<p>and lower batch size so validation loss keeps dropping.</p>
+<h2>References</h2>
 <ul>
-<li><strong>Catastrophic forgetting</strong> — mix 5–10% of the original dataset into</li>
+<li><a href="https://huggingface.co/docs/trl/en/sft_trainer" rel="noopener">Hugging Face TRL: SFT Trainer</a></li>
+<li><a href="https://huggingface.co/docs/peft/en/developer_guides/lora" rel="noopener">Hugging Face PEFT: LoRA</a></li>
+<li><a href="https://huggingface.co/docs/peft/en/developer_guides/quantization" rel="noopener">Hugging Face PEFT: Quantization</a></li>
 </ul>
-<p>each epoch, or freeze the first third of the network with LoRA.</p>
-<ul>
-<li><strong>OOM during training</strong> — use gradient accumulation, <code>gradient_checkpointing</code></li>
-</ul>
-<p>(training-time), and 4-bit QLoRA quantization for consumer GPUs.</p>
-<ul>
-<li><strong>Model regurgitates training data</strong> — you overfit. Raise dropout,</li>
-</ul>
-<p>shrink epochs, and add a validation split with early stopping.</p>
-<h2>Validation</h2>
-<ol>
-<li>Training loss decreases consistently</li>
-<li>Model generates coherent responses post-training</li>
-<li>Adapter merges successfully (if needed)</li>
-</ol>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>LLM Fine-Tuning (Тонкая настройка LLM)</h1>
-<blockquote>Дообучивайте open-source LLM через LoRA/QLoRA под доменные задачи.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Тонкая настройка LLM</h1>
+<p>Дообучение с учителем меняет поведение, но не заменяет обновляемый источник знаний. LoRA обучает небольшой набор параметров адаптера; QLoRA сочетает адаптеры с замороженной квантованной основой. Размер адаптера, расход памяти и скорость зависят от модели и окружения.</p>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>from unsloth import FastLanguageModel
-from datasets import load_dataset
-from trl import SFTTrainer
-
-# Загрузка модели с LoRA
-model, tokenizer = FastLanguageModel.from_pretrained(
-    model_name=&quot;unsloth/Meta-Llama-3.1-8B&quot;,
-    max_seq_length=2048,
-    load_in_4bit=True,  # QLoRA
-)
-
-model = FastLanguageModel.get_peft_model(
-    model,
-    r=16,
-    target_modules=[&quot;q_proj&quot;, &quot;k_proj&quot;, &quot;v_proj&quot;, &quot;o_proj&quot;],
-    lora_alpha=16,
-    lora_dropout=0,
-)
-
-# Обучение
-dataset = load_dataset(&quot;json&quot;, data_files=&quot;training_data.json&quot;)
-trainer = SFTTrainer(
-    model=model,
-    tokenizer=tokenizer,
-    train_dataset=dataset,
-    dataset_text_field=&quot;text&quot;,
-    max_seq_length=2048,
-)
-trainer.train()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Начните с проверки данных без внешних зависимостей. В примере у каждого одноходового диалога есть стабильный идентификатор исходного документа. Если одному источнику соответствует несколько строк, делите данные по источникам или разговорам до применения шаблона.</p>
 <h2>Когда использовать</h2>
 <ul>
-<li>Доменная адаптация моделей</li>
-<li>Задача-специфичное дообучение (чат, код, классификация)</li>
-<li>Не для простых задач prompt engineering</li>
+<li>Применяйте SFT, если простой промпт не обеспечивает нужный формат, стиль или поведение на повторяющихся задачах.</li>
+<li>Для свежих фактов и ссылок используйте поиск по источникам. Сравнивайте результат с недообученной базовой моделью.</li>
+<li>Проверьте лицензии весов и данных. Не экспортируйте секреты пользователей и ненужные персональные данные.</li>
 </ul>
-<h2>Лучшие практики</h2>
-<ul>
-<li>Начните с небольшого LoRA-адаптера (r=16) на способной базовой модели.</li>
-<li>QLoRA (4-bit) для более крупных моделей на потребительских GPU.</li>
-<li>Чистый, отформатированный датасет с валидационным сплитом.</li>
-<li>Отслеживайте loss и метрику на отложенной выборке по эпохам; early stop.</li>
-<li>Базовая модель заморожена; адаптируем, а не переобучаем.</li>
-<li>Версионируйте датасет, базовую модель и адаптер вместе.</li>
-</ul>
-<h2>Пошаговые инструкции</h2>
+<h2>Порядок работы</h2>
 <ol>
-<li>Выберите базовую модель (Llama 3, Mistral, Qwen)</li>
-<li>Подготовьте обучающий датасет в chat-формате</li>
-<li>Настройте параметры LoRA/QLoRA</li>
-<li>Обучите и сохраните адаптер</li>
-<li>Оцените на отложенной выборке</li>
-<li>Мёрджите или сервите адаптер</li>
+<li>Зафиксируйте тестовую выборку, версии данных, основы, токенизатора, шаблона и пакетов.</li>
+<li>Просмотрите примеры, обработанные родным чат-шаблоном. Проверьте EOS и обрезание после токенизации.</li>
+<li>Перед LoRA проверьте названия целевых модулей и число обучаемых параметров. Для QLoRA отдельно подтвердите поддержку оборудования и бэкенда квантования.</li>
+<li>Кроме loss, измеряйте целевой результат. Перед выпуском проверьте отложенные, посторонние и проблемные сценарии.</li>
+<li>Загружайте адаптер на совместимую версию основы. Объединяйте веса, только если это поддерживают модель, способ квантования и среда запуска; снова оцените итоговый артефакт.</li>
 </ol>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install unsloth transformers datasets trl accelerate</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<p>Вход: обучающий датасет из 1000 примеров → Выход: дообученный LoRA-адаптер (50MB)</p>
-<div class="codeblock"><pre class="code"><code># Инференс с дообученным адаптером
-from unsloth import FastLanguageModel
+<p>Сохраните как <code>preflight.py</code> и запустите <code>python preflight.py</code>. Проверка должна отклонить пересечение выборок. Возвращаемые записи используют разговорный формат <code>messages</code> для TRL без предположений о шаблоне модели.</p>
+<div class="codeblock"><pre class="code"><code>def prepare(train, validation):
+    if not train or not validation:
+        raise ValueError(&quot;both splits need examples&quot;)
+    if {row[0] for row in train} &amp; {row[0] for row in validation}:
+        raise ValueError(&quot;source appears in both splits&quot;)
 
-model, tokenizer = FastLanguageModel.from_pretrained(
-    model_name=&quot;unsloth/Meta-Llama-3.1-8B&quot;,
-    load_in_4bit=True,
-)
-model.load_adapter(&quot;lora-adapters/my-domain&quot;)
+    def convert(rows):
+        for source_id, prompt, answer in rows:
+            if not all(s.strip() for s in (source_id, prompt, answer)):
+                raise ValueError(&quot;blank field&quot;)
+        return [{&quot;messages&quot;: [
+            {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt},
+            {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: answer},
+        ]} for _, prompt, answer in rows]
 
-FastLanguageModel.for_inference(model)
-output = model.generate(
-    tokenizer([&quot;Explain the domain rule:&quot;], return_tensors=&quot;pt&quot;)[&quot;input_ids&quot;],
-    max_new_tokens=128,
-)
-print(tokenizer.batch_decode(output))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Форматирование датасета для chat-дообучения
-def format_example(example):
-    return {
-        &quot;text&quot;: &quot;### User: {}\n### Assistant: {}&quot;.format(
-            example[&quot;prompt&quot;], example[&quot;completion&quot;]
-        )
-    }
+    return convert(train), convert(validation)
 
-dataset = dataset.map(format_example)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Ресурсы</h2>
+
+train = [(&quot;guide-a&quot;, &quot;Name a spring month.&quot;, &quot;April.&quot;)]
+valid = [(&quot;guide-b&quot;, &quot;Name a summer month.&quot;, &quot;July.&quot;)]
+train_rows, valid_rows = prepare(train, valid)
+assert [m[&quot;role&quot;] for m in train_rows[0][&quot;messages&quot;]] == [&quot;user&quot;, &quot;assistant&quot;]
+assert valid_rows[0][&quot;messages&quot;][1][&quot;content&quot;] == &quot;July.&quot;
+try:
+    prepare(train, train)
+except ValueError as exc:
+    assert str(exc) == &quot;source appears in both splits&quot;
+else:
+    raise AssertionError(&quot;split contamination was accepted&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>В актуальном <a href="https://huggingface.co/docs/trl/en/sft_trainer" rel="noopener">API TRL</a> токенизатор задаётся через <code>processing_class</code>, длина последовательности — в <code>SFTConfig</code>. Второй фрагмент предполагает уже загруженные <code>model</code>, <code>tokenizer</code>, <code>train_dataset</code> и <code>eval_dataset</code>; локальная проверка не запускает обучение.</p>
+<div class="codeblock"><pre class="code"><code>from trl import SFTConfig, SFTTrainer
+
+trainer = SFTTrainer(
+    model=model,
+    processing_class=tokenizer,
+    args=SFTConfig(output_dir=&quot;./reviewed-adapter-run&quot;, max_length=1024),
+    train_dataset=train_dataset,
+    eval_dataset=eval_dataset,
+)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Проверка</h2>
 <ul>
-<li><a href="https://github.com/unslothai/unsloth" rel="noopener">Unsloth</a></li>
-<li><a href="https://huggingface.co/docs/trl/sft_trainer" rel="noopener">HuggingFace SFT</a></li>
-<li>[Examples](./examples/)</li>
+<li>Проверьте отсутствие общих источников, порядок ролей и непустой текст. На реальных данных ищите близкие дубликаты и пересечения связанных источников.</li>
+<li>До длинного обучения проверьте токенизацию и маску loss на одном батче. Loss только на ответах ассистента требует совместимого шаблона и проверки маски.</li>
+<li>Сравните основу и адаптер на одинаковых отложенных задачах. Снижение training loss не является основанием для выпуска.</li>
 </ul>
-<h2>Устранение неполадок</h2>
+<h2>Диагностика</h2>
 <ul>
-<li><strong>Потери рано выходят на плато</strong> — слишком высокий learning rate.</li>
+<li>OOM: проверьте длину последовательности, батч на устройство, состояние оптимизатора и пик памяти. Накопление градиента не уменьшает память одного примера.</li>
+<li>Модель повторяет промпт или завершает ответ раньше: сначала проверьте шаблон, EOS и маску loss, а не коэффициент обучения.</li>
 </ul>
-<p>Уменьшите его в 10 раз и снизьте batch size, пока валидация не падает.</p>
+<h2>Источники</h2>
 <ul>
-<li><strong>Катастрофическое забывание</strong> — подмешивайте 5–10% исходного датасета</li>
-</ul>
-<p>в каждую эпоху или заморозьте первую треть модели через LoRA.</p>
-<ul>
-<li><strong>OOM при обучении</strong> — используйте накопление градиентов,</li>
-</ul>
-<p><code>gradient_checkpointing</code> (при обучении) и 4-битную QLoRA для GPU.</p>
-<ul>
-<li><strong>Модель повторяет обучающие данные</strong> — переобучение. Увеличьте dropout,</li>
-</ul>
-<p>сократите число эпох и добавьте валидационный сплит с early stopping.</p>
-<h2>Валидация</h2>
-<ol>
-<li>Loss стабильно снижается</li>
-<li>Модель генерирует связные ответы после обучения</li>
-<li>Адаптер успешно мёрджится (при необходимости)</li>
-</ol></div>
+<li><a href="https://huggingface.co/docs/trl/en/sft_trainer" rel="noopener">Hugging Face TRL: SFTTrainer</a></li>
+<li><a href="https://huggingface.co/docs/peft/en/developer_guides/lora" rel="noopener">Hugging Face PEFT: LoRA</a></li>
+<li><a href="https://huggingface.co/docs/peft/en/developer_guides/quantization" rel="noopener">Hugging Face PEFT: квантование</a></li>
+</ul></div>
       <div class="page-nav"><a class="page-nav-link" href="llm-evals.html">← llm-evals</a><a class="page-nav-link" href="llm-guardrails.html">llm-guardrails →</a></div>
     </article>
   </div>

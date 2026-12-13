@@ -9,117 +9,117 @@ language: ru
 original: prometheus-grafana
 author: ssrjkk
 ---
-# Prometheus & Grafana (Прометей и Графана)
+# Prometheus и Grafana
 
-> Мониторинг систем через метрики Prometheus и дашборды Grafana.
+> Проверяйте семантику алертов до использования в графиках и пейджинге.
 
 ## Быстрый старт
+
+Сохраните полный блок Python ниже как `demo.py` и запустите. Пример использует только синтетические данные.
+
 ```bash
-docker run -p 9090:9090 -v prometheus.yml:/etc/prometheus/prometheus.yml -d prom/prometheus
-docker run -p 3000:3000 -d grafana/grafana
-# Grafana: localhost:3000 admin/admin
+python3 -I -S demo.py
 ```
 
 ## Когда использовать
-- Сбор time-series метрик с сервисов
-- Дашборды задержек, ошибок и насыщения
-- Алерты по порогам и SLO burn
-- Мониторинг Kubernetes и инфраструктуры
 
-## Лучшие практики
+- Используйте Prometheus для метрик с ограниченным числом рядов, Grafana для анализа и графиков.
+- Назначьте одного владельца маршрутизации на алерт и не дублируйте его в разных rulers.
 
-### Инструментация
-- Отдавайте `/metrics` в формате Prometheus
-- Counters (растущие), gauges, histograms
-- Метки умеренно (без cardinality explosion)
-- Клиентские библиотеки под язык
+## Практики
 
-### Scrape и хранение
-- Разумные интервалы (15-60s)
-- `service_discovery` или статические targets
-- Ограничьте retention; используйте best practices TSDB
-- Recording rules для горячих запросов
-
-### Алерты
-- Правила с порогами PromQL
-- Alertmanager для маршрутизации и дедупликации
-- Алертьте на симптомы (SLO), а не только метрики
-- `for`, pending и корректная серьёзность
-
-### Дашборды
-- Сфокусированные дашборды на сервис
-- Паттерны RED (Rate, Errors, Duration) и USE
-- Панели с понятными единицами
-- SLO-трекинг через burn-rate панели
+- Для счётчиков применяйте rate до агрегации, чтобы учитывать сбросы отдельных инстансов.
+- Различайте пропажу рядов, нулевой знаменатель и ноль ошибок. Отдельно тестируйте выражение и поведение No Data.
+- Не выставляйте стандартные данные входа Grafana наружу и не подавайте неприкреплённые demo-образы как production.
 
 ## Зависимости
-```bash
-# Python клиент
-pip install prometheus-client
-# или Node:
-npm i prom-client
-```
+
+Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.
 
 ## Примеры
-```yaml
-# prometheus.yml
-global:
-  scrape_interval: 15s
-scrape_configs:
-  - job_name: app
-    static_configs:
-      - targets: ["app:8080"]
-rule_files:
-  - alerts.yml
-```
-```yaml
-# alerts.yml
-groups:
-  - name: app
-    rules:
-      - alert: HighErrorRate
-        expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) > 0.05
-        for: 10m
-        labels: { severity: critical }
-        annotations: { summary: "Error rate above 5%" }
-```
+
 ```python
-from prometheus_client import Counter, Histogram, start_http_server
-import random, time
+from math import isfinite
 
-REQUESTS = Counter("http_requests_total", "Total HTTP requests", ["status"])
-LATENCY = Histogram("http_request_duration_seconds", "Request latency")
+def threshold(samples: list[float | None], bound: float, periods: int) -> list[str]:
+    if periods < 1 or not isfinite(bound):
+        raise ValueError("invalid threshold configuration")
+    streak = 0
+    states = []
+    for sample in samples:
+        if sample is None or not isfinite(sample):
+            streak = 0
+            states.append("no_data")
+        elif sample > bound:
+            streak += 1
+            states.append("firing" if streak >= periods else "pending")
+        else:
+            streak = 0
+            states.append("normal")
+    return states
 
-start_http_server(8080)
-while True:
-    REQUESTS.labels(status="200").inc()
-    with LATENCY.time():
-        time.sleep(random.uniform(0.01, 0.2))
+assert threshold([1.0, 1.01, 1.02, None, 2.0, 3.0, 0.0], 1.0, 2) == [
+    "normal", "pending", "firing", "no_data", "pending", "firing", "normal",
+]
+assert threshold([float("nan")], 1.0, 1) == ["no_data"]
+print("alert threshold and no-data fixture: PASS")
 ```
-```promql
-# PromQL: доля ошибок по сервису
-sum(rate(http_requests_total{status=~"5.."}[5m]))
-  / sum(rate(http_requests_total[5m]))
+
+## Пошагово
+
+1. Вынесите повторяемые запросы в recording rules и согласуйте наборы меток по обе стороны деления.
+2. Запустите promtool check rules и promtool test rules версией, соответствующей установленному Prometheus.
+3. Проверьте порог, длительность, восстановление и отсутствие targets.
+4. Явно настройте No Data/Error в Grafana и отдельно проверьте отправку уведомлений.
+
+## Проверка
+
+- Учебный порог использует последовательные наблюдения, не времена вычисления Prometheus или переходы состояний Grafana; для них используйте нативные тесты.
+
+## Диагностика
+
+- Если дашборд показывает ноль, а алерт сообщает No Data, проверьте преобразование null, сбор метрик и совпадение меток.
+
+## Нативный alerts.yml
+
+Простой алерт глубины очереди. Для пропавших рядов нужна отдельная проверка по перечню ожидаемых targets.
+
+```yaml
+groups:
+  - name: demo
+    rules:
+      - alert: QueueDeep
+        expr: demo_queue_depth > 10
+        for: 2m
 ```
 
-## Пошаговое руководство
-1. Инструментируйте сервисы: отдавайте `/metrics`.
-2. Настройте scrape и хранение Prometheus.
-3. Добавьте правила алертов и Alertmanager.
-4. Подключите Grafana как источник данных.
-5. Соберите дашборды по RED/USE паттернам.
-6. Трекайте SLO через burn-rate алерты.
-7. Обеспечьте auth и TLS.
-8. Мониторьте сам монитор: алерты на сам Prometheus.
+## Нативный alerts.test.yml
 
-## Валидация
-1. `/metrics` отдаётся и скрейпится успешно
-2. Дашборды показывают корректные метрики и единицы
-3. Алерты срабатывают и маршрутизируются корректно
-4. Кардинальность в пределах лимитов
-5. Retention соответствует потребностям
+Сохраните рядом с alerts.yml. Запустите promtool check rules alerts.yml и promtool test rules alerts.test.yml.
 
-## Устранение неполадок
-- Метрик нет: проверьте scrape target и путь.
-- Высокая кардинальность: уменьшайте динамические значения меток.
-- Нет данных в Grafana: проверьте источник данных и временной диапазон.
+```yaml
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'demo_queue_depth{job="demo"}'
+        values: '10 11 12 13 9'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: QueueDeep
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: QueueDeep
+        exp_alerts:
+          - exp_labels:
+              job: demo
+      - eval_time: 4m
+        alertname: QueueDeep
+        exp_alerts: []
+```
+
+## Источники
+
+- [Prometheus: Unit testing rules](https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/)
+- [Grafana: No Data and Error states](https://grafana.com/docs/grafana/latest/alerting/fundamentals/alert-rule-evaluation/nodata-and-error-states/)

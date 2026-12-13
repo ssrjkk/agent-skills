@@ -15,6 +15,7 @@ REPORT_DIR = Path("docs/audit")
 REPORT_NAME = re.compile(r"[a-z0-9-]+\.md")
 AUDIT_NAME = re.compile(r"materials-[0-9]{4}-[0-9]{2}-[0-9]{2}\.json")
 SHA256 = re.compile(r"[0-9a-f]{64}")
+REVIEW_EXAMPLE = re.compile(r"examples/(?:[a-zA-Z0-9_-]+/)*(?:[a-zA-Z0-9_-]+|\.gitignore)(?:\.[a-zA-Z0-9_-]+)*")
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 # Review inputs exclude generated pages and ZIPs. The assignment builders and
@@ -154,6 +155,15 @@ def compile_reviews(root: Path, rows: list[dict]) -> dict:
                 raise ValueError(f"Invalid review record: {key}")
             external = row["origin"] == "external"
             sources = {} if external else _review_sources(key, row)
+            examples = review.get("examples", [])
+            if (not isinstance(examples, list) or
+                    (examples and (external or row["kind"] != "skill")) or
+                    not all(isinstance(item, str) and REVIEW_EXAMPLE.fullmatch(item) for item in examples) or
+                    len(set(examples)) != len(examples)):
+                raise ValueError(f"Invalid review example paths: {key}")
+            if examples:
+                base = sources["en"].parent
+                sources.update({item: base / item for item in examples})
             required_hashes = {"editorial"} if external else set(sources)
             repo_report = review.get("report")
             if (not isinstance(repo_report, str) or not REPORT_NAME.fullmatch(repo_report)

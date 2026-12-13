@@ -11,113 +11,94 @@ author: ssrjkk
 ---
 # Argo CD
 
-> GitOps deployments on Kubernetes with Argo CD.
+> Introduce reconciliation deliberately and verify how you intend to recover.
 
 ## Quick Start
+
+Save the complete Python block below as `demo.py` and run it. The fixture uses only synthetic data.
+
 ```bash
-kubectl create namespace argocd
-kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+python3 -I -S demo.py
 ```
 
 ## When to Use
-- Declarative GitOps deployments
-- Multi-environment consistency
-- Self-healing cluster state
-- Auditability via git history
+
+- Use when a controller should reconcile versioned Kubernetes desired state.
+- Start with manual sync for critical or migration-heavy applications.
 
 ## Best Practices
 
-### Git as Source of Truth
-- Keep manifests in git; never apply directly
-- Use Kustomize/Helm for templating
-- One repo per app or a monorepo with paths
-- Tag versions for traceability
-
-### Applications
-- Define an Application per service
-- Use app-of-apps for large fleets
-- Set sync policy (manual/automated) deliberately
-- Add health checks via CRDs
-
-### Sync & Self-Healing
-- Enable automated sync with prune for CI repos
-- Use `selfHeal` carefully with PR review
-- Add sync waves for dependency order
-- Monitor sync status and history
-
-### Security
-- Restrict who can sync (RBAC)
-- Use SSO (dex/okta) for auth
-- Keep repo credentials in secrets
-- Approve destructive syncs
+- Pin the version of Argo CD and inspect its install manifests; do not apply an unreviewed moving stable URL.
+- Automated sync, pruning and self-healing are separate decisions; allowEmpty should be explicit and conservative.
+- Restrict AppProject sources, namespaces and kinds; inspect the rendered resource list before authorizing prune.
 
 ## Dependencies
-```bash
-kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-argocd login <server>
-```
+
+Python 3.11+ and its standard library; no downloads, credentials, or network.
 
 ## Examples
-```yaml
-# Application manifest
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: web
-  namespace: argocd
-spec:
-  project: default
-  source:
-    repoURL: https://github.com/org/app-config
-    path: overlays/prod
-    targetRevision: main
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: prod
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
-```
-```yaml
-# App-of-apps pattern
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: apps
-  namespace: argocd
-spec:
-  source:
-    repoURL: https://github.com/org/apps
-    path: apps
-    directory:
-      recurse: true
-```
-```bash
-# CLI sync and rollback
-argocd app sync web
-argocd app rollback web <revision>
-argocd app get web
+
+```python
+def preview(
+    desired: set[str], tracked_live: set[str], *, prune: bool = False,
+    allow_empty: bool = False,
+) -> dict[str, list[str]]:
+    stale = tracked_live - desired
+    if prune and stale and not desired and not allow_empty:
+        raise ValueError("refusing an empty desired inventory")
+    return {
+        "add": sorted(desired - tracked_live),
+        "stale": sorted(stale),
+        "delete": sorted(stale) if prune else [],
+    }
+
+tracked = {"Deployment/web", "ConfigMap/old"}
+want = {"Deployment/web", "Service/web"}
+assert preview(want, tracked) == {
+    "add": ["Service/web"], "stale": ["ConfigMap/old"], "delete": [],
+}
+assert preview(want, tracked, prune=True)["delete"] == ["ConfigMap/old"]
+assert preview(set(), tracked)["delete"] == []
+try:
+    preview(set(), tracked, prune=True)
+except ValueError:
+    pass
+else:
+    raise AssertionError("dangerous empty desired state was accepted")
+print("GitOps inventory preview: PASS")
 ```
 
 ## Step-by-Step
-1. Install Argo CD and expose the server.
-2. Connect the git repo (with credentials).
-3. Create an Application per service.
-4. Define sync policy and health checks.
-5. Enable automated sync with pruning where safe.
-6. Add RBAC and SSO for access control.
-7. Monitor sync status and history.
-8. Roll back via git revert or argocd rollback.
+
+1. Register a restricted project and namespace; pin a reviewed revision for the first rehearsal.
+2. Compare desired against live resources and inspect additions, updates and removals. Sync manually before enabling automation.
+3. Separate synced status from health; verify the workload and its dependencies after sync.
+4. Prefer a reviewed Git revert under automated sync; Argo CD rollback is not available while automated sync is enabled.
 
 ## Validation
-1. Apps sync from git to the desired state
-2. Sync status is Healthy/Synced
-3. Self-heal corrects drift
-4. Rollback restores a prior revision
-5. RBAC restricts who can sync
+
+- The fixture previews tracked ID differences only. It verifies no deletions by default, explicit prune intent and a guard for empty desired state.
+- It does not implement Argo's controller, resource ownership/adoption, wave ordering, cascading deletion or health.
 
 ## Troubleshooting
-- OutOfSync: drift detected — review and sync.
-- Sync failed: check manifests and permissions.
-- Health degraded: fix the workload probes.
+
+- A manual edit reverting unexpectedly may be self-heal; review the Git source and controller events rather than repeatedly editing live state.
+
+## Native Application sync policy
+
+This partial Application spec leaves automated sync off with supported Argo CD versions. Switch to automated mode only after reviewing the specific prune/self-heal policy.
+
+```yaml
+spec:
+  syncPolicy:
+    automated:
+      enabled: false
+      prune: false
+      selfHeal: false
+      allowEmpty: false
+```
+
+## Resources
+
+- [Argo CD: Automated sync policy](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)
+- [Argo CD: Projects](https://argo-cd.readthedocs.io/en/stable/user-guide/projects/)

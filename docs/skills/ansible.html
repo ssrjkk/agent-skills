@@ -60,9 +60,9 @@
         <p class="skill-page-desc">Automate infrastructure with Ansible: playbooks, roles, inventory, modules, and idempotency. Use for config management and provisioning.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>119</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>10</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>109</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,204 +75,160 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Ansible</h1>
-<blockquote>Automating servers with Ansible playbooks and roles.</blockquote>
+<blockquote>Verify local convergence and understand what check mode can and cannot predict.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>pip install ansible
-ansible -i hosts all -m ping</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save the complete Python block below as <code>demo.py</code> and run it. The fixture uses only synthetic data.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Configuration management across servers</li>
-<li>Repeatable provisioning and deploys</li>
-<li>Orchestrating multi-host tasks</li>
-<li>Idempotent server setup</li>
+<li>Use for repeatable configuration with an explicit inventory and desired state.</li>
+<li>Start with one disposable host or localhost before a fleet rollout.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Playbooks &amp; Roles</h3>
 <ul>
-<li>Structure with roles (tasks, handlers, vars, templates)</li>
-<li>Keep playbooks thin; logic in roles</li>
-<li>Use handlers for service reloads</li>
-<li>Name every task for readable output</li>
-</ul>
-<h3>Idempotency</h3>
-<ul>
-<li>Write tasks that converge to the desired state</li>
-<li>Avoid commands with side effects; prefer modules</li>
-<li>Use <code>creates</code>/<code>when</code> guards where needed</li>
-<li>Re-running playbooks should be safe</li>
-</ul>
-<h3>Inventory &amp; Variables</h3>
-<ul>
-<li>Use group_vars and host_vars for config</li>
-<li>Encrypt secrets with ansible-vault</li>
-<li>Use inventory plugins for dynamic hosts</li>
-<li>Prefer variables over hardcoding</li>
-</ul>
-<h3>Safety</h3>
-<ul>
-<li>Run <code>--check</code> before applying</li>
-<li>Limit blast radius with <code>--limit</code> and serial</li>
-<li>Use become carefully and scoped</li>
-<li>Version control playbooks and roles</li>
+<li>Use stateful modules such as ansible.builtin.copy instead of imperative shell where possible.</li>
+<li>Check mode is a forecast only for supporting modules; tasks can explicitly opt out. Inspect the playbook and roles before assuming no changes.</li>
+<li>Use --diff only on non-sensitive files, and review privilege and host scope. Ansible Vault protects data at rest, not live logs.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install ansible
-ansible --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ and its standard library; no downloads, credentials, or network.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Playbook with a role
-- hosts: webservers
-  become: true
-  roles:
-    - nginx</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Simple playbook
-- hosts: all
-  tasks:
-    - name: Ensure nginx installed
-      apt:
-        name: nginx
-        state: present
-    - name: Start nginx
-      service:
-        name: nginx
-        state: started
-        enabled: true</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Role structure
-# roles/nginx/tasks/main.yml
-- name: Install nginx
-  apt: { name: nginx, state: present }
-  notify: reload nginx
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+from tempfile import TemporaryDirectory
 
-# roles/nginx/handlers/main.yml
-- name: reload nginx
-  service: { name: nginx, state: reloaded }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Check mode + apply
-ansible-playbook site.yml --check
-ansible-playbook site.yml --limit web-01</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+def converge(path: Path, desired: bytes, *, check: bool = False) -&gt; bool:
+    current = path.read_bytes() if path.exists() else None
+    changed = current != desired
+    if changed and not check:
+        path.write_bytes(desired)
+    return changed
+
+with TemporaryDirectory() as scratch:
+    local = Path(scratch) / &quot;demo-config.txt&quot;
+    example = b&quot;mode=demo\n&quot;
+    assert converge(local, example, check=True)
+    assert not local.exists()
+    assert converge(local, example)
+    assert not converge(local, example)
+    local.write_bytes(b&quot;mode=drift\n&quot;)
+    assert converge(local, example, check=True)
+    assert local.read_bytes() == b&quot;mode=drift\n&quot;
+    assert converge(local, example)
+    assert local.read_bytes() == example
+print(&quot;local desired-state convergence: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Define the inventory and group_vars.</li>
-<li>Structure logic into roles.</li>
-<li>Write idempotent tasks using modules.</li>
-<li>Add handlers for reloads.</li>
-<li>Encrypt secrets with ansible-vault.</li>
-<li>Run <code>--check</code> then apply with limits.</li>
-<li>Version control playbooks and roles.</li>
-<li>Schedule with AWX/Ansible Tower or CI.</li>
+<li>In an empty local temp directory, save the shown play as play.yml and use explicit localhost inventory and local connection.</li>
+<li>For an actual controller, pin ansible-core in a virtualenv and run the shown syntax, check, apply and repeat sequence.</li>
+<li>Compare first and second recaps: changed=1 then changed=0 for this standalone copy task.</li>
+<li>Before fleet rollout validate the target pattern, limit to a canary and verify application state separately.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Playbooks are idempotent (re-run changes nothing)</li>
-<li><code>--check</code> reports expected changes</li>
-<li>Secrets are encrypted in vault</li>
-<li>Handlers fire on changes only</li>
-<li>Deploys succeed across the inventory</li>
-</ol>
+<ul>
+<li>The Python fixture is a local desired-state analogue and checks the no-write contract in check mode, convergence and repair after drift.</li>
+<li>The Ansible CLI and remote rollout are not exercised by the fixture.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Changed on every run: find non-idempotent task.</li>
-<li>Become errors: check sudo rules and become_method.</li>
-<li>Unreachable: verify SSH keys and inventory addresses.</li>
+<li>If the second run changes files again, inspect timestamps, formatting, nondeterministic templating, and explicit changed_when reports.</li>
 </ul>
+<h2>Native localhost playbook</h2>
+<p>Save as <code>play.yml</code> in a disposable directory. It writes only a demo file beside the playbook.</p>
+<div class="codeblock"><pre class="code"><code>- hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Converge example configuration
+      ansible.builtin.copy:
+        dest: &quot;{{ playbook_dir }}/demo-config.txt&quot;
+        content: &quot;mode=demo\n&quot;
+        mode: &quot;0600&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Resources</h2>
+<ul>
+<li><a href="https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_checkmode.html" rel="noopener">Ansible: Validating tasks in check and diff mode</a></li>
+<li><a href="https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/copy_module.html" rel="noopener">Ansible: Built-in copy module</a></li>
+</ul>
+<div class="codeblock"><pre class="code"><code>ansible-playbook -i localhost, -c local --syntax-check play.yml
+ansible-playbook -i localhost, -c local --check --diff play.yml
+ansible-playbook -i localhost, -c local play.yml
+ansible-playbook -i localhost, -c local play.yml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Ansible (Ансибл)</h1>
-<blockquote>Автоматизация серверов через playbooks и роли Ansible.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Ansible</h1>
+<blockquote>Проверяйте локальную сходимость и границы режима check.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>pip install ansible
-ansible -i hosts all -m ping</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Сохраните полный блок Python ниже как <code>demo.py</code> и запустите. Пример использует только синтетические данные.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Управление конфигурацией на многих серверах</li>
-<li>Повторяемый провижининг и деплой</li>
-<li>Оркестрация multi-host задач</li>
-<li>Идемпотентная настройка серверов</li>
+<li>Используйте для повторяемой конфигурации с явным inventory и целевым состоянием.</li>
+<li>Начните с одного временного хоста или localhost до изменений во всём парке.</li>
 </ul>
-<h2>Лучшие практики</h2>
-<h3>Playbooks и роли</h3>
+<h2>Практики</h2>
 <ul>
-<li>Структура через роли (tasks, handlers, vars, templates)</li>
-<li>Playbooks тонкие; логика в ролях</li>
-<li>Handlers для перезагрузки сервисов</li>
-<li>Именуйте каждую задачу для читаемого вывода</li>
-</ul>
-<h3>Идемпотентность</h3>
-<ul>
-<li>Задачи сходятся к желаемому состоянию</li>
-<li>Избегайте команд с сайд-эффектами; используйте модули</li>
-<li>Guard-условия <code>creates</code>/<code>when</code> где нужно</li>
-<li>Повторный прогон безопасен</li>
-</ul>
-<h3>Инвентарь и переменные</h3>
-<ul>
-<li>group_vars и host_vars для конфига</li>
-<li>Секреты через ansible-vault</li>
-<li>Inventory plugins для динамических хостов</li>
-<li>Переменные вместо хардкода</li>
-</ul>
-<h3>Безопасность</h3>
-<ul>
-<li><code>--check</code> перед применением</li>
-<li>Ограничьте blast radius через <code>--limit</code> и serial</li>
-<li>become аккуратно и с областью</li>
-<li>Playbooks и роли в git</li>
+<li>Используйте модули состояния вроде ansible.builtin.copy вместо shell, где возможно.</li>
+<li>Check — прогноз только для поддерживающих модулей; задача может его отключить. До запуска проверьте playbook и роли.</li>
+<li>Используйте --diff только для нечувствительных файлов. Сверяйте область хостов и права. Ansible Vault шифрует данные на диске, не в логах.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install ansible
-ansible --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Playbook с ролью
-- hosts: webservers
-  become: true
-  roles:
-    - nginx</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Простой playbook
-- hosts: all
-  tasks:
-    - name: Ensure nginx installed
-      apt:
-        name: nginx
-        state: present
-    - name: Start nginx
-      service:
-        name: nginx
-        state: started
-        enabled: true</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Структура роли
-# roles/nginx/tasks/main.yml
-- name: Install nginx
-  apt: { name: nginx, state: present }
-  notify: reload nginx
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+from tempfile import TemporaryDirectory
 
-# roles/nginx/handlers/main.yml
-- name: reload nginx
-  service: { name: nginx, state: reloaded }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Check mode + apply
-ansible-playbook site.yml --check
-ansible-playbook site.yml --limit web-01</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+def converge(path: Path, desired: bytes, *, check: bool = False) -&gt; bool:
+    current = path.read_bytes() if path.exists() else None
+    changed = current != desired
+    if changed and not check:
+        path.write_bytes(desired)
+    return changed
+
+with TemporaryDirectory() as scratch:
+    local = Path(scratch) / &quot;demo-config.txt&quot;
+    example = b&quot;mode=demo\n&quot;
+    assert converge(local, example, check=True)
+    assert not local.exists()
+    assert converge(local, example)
+    assert not converge(local, example)
+    local.write_bytes(b&quot;mode=drift\n&quot;)
+    assert converge(local, example, check=True)
+    assert local.read_bytes() == b&quot;mode=drift\n&quot;
+    assert converge(local, example)
+    assert local.read_bytes() == example
+print(&quot;local desired-state convergence: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Определите инвентарь и group_vars.</li>
-<li>Структурируйте логику в роли.</li>
-<li>Пишите идемпотентные задачи через модули.</li>
-<li>Добавьте handlers для перезагрузок.</li>
-<li>Шифруйте секреты через ansible-vault.</li>
-<li>Сначала <code>--check</code>, затем apply с лимитами.</li>
-<li>Playbooks и роли в git.</li>
-<li>Планируйте через AWX/Tower или CI.</li>
+<li>В пустом временном каталоге сохраните play.yml из примера и используйте явный localhost с локальным соединением.</li>
+<li>Для реального контроллера закрепите версию ansible-core и выполните показанную последовательность проверки, применения и повтора.</li>
+<li>Сравните recap двух применений: changed=1, затем changed=0 для этой отдельной задачи copy.</li>
+<li>Перед массовым запуском проверьте pattern хостов, ограничьтесь canary и отдельно проверьте состояние приложения.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li>Playbooks идемпотентны (повторный прогон ничего не меняет)</li>
-<li><code>--check</code> показывает ожидаемые изменения</li>
-<li>Секреты зашифрованы в vault</li>
-<li>Handlers срабатывают только при изменениях</li>
-<li>Деплои проходят по всему инвентарю</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<h2>Проверка</h2>
 <ul>
-<li>Изменения при каждом прогоне: найдите неидемпотентную задачу.</li>
-<li>Ошибки become: проверьте sudo-правила и become_method.</li>
-<li>Unreachable: проверьте SSH-ключи и адреса инвентаря.</li>
-</ul></div>
+<li>Пример Python иллюстрирует локальное целевое состояние: check не пишет, повтор стабилен, дрейф исправляется.</li>
+<li>Пример не запускает CLI Ansible и не настраивает удалённые хосты.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Если второе применение снова меняет файлы, проверьте отметки времени, форматирование, недетерминированные шаблоны и changed_when.</li>
+</ul>
+<h2>Нативный playbook для localhost</h2>
+<p>Сохраните как <code>play.yml</code> во временном каталоге. Playbook записывает учебный файл рядом с собой.</p>
+<div class="codeblock"><pre class="code"><code>- hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Converge example configuration
+      ansible.builtin.copy:
+        dest: &quot;{{ playbook_dir }}/demo-config.txt&quot;
+        content: &quot;mode=demo\n&quot;
+        mode: &quot;0600&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_checkmode.html" rel="noopener">Ansible: Validating tasks in check and diff mode</a></li>
+<li><a href="https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/copy_module.html" rel="noopener">Ansible: Built-in copy module</a></li>
+</ul>
+<div class="codeblock"><pre class="code"><code>ansible-playbook -i localhost, -c local --syntax-check play.yml
+ansible-playbook -i localhost, -c local --check --diff play.yml
+ansible-playbook -i localhost, -c local play.yml
+ansible-playbook -i localhost, -c local play.yml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div></div>
       <div class="page-nav"><a class="page-nav-link" href="ai-gpu-infra-llmops.html">← ai-gpu-infra-llmops</a><a class="page-nav-link" href="argocd.html">argocd →</a></div>
     </article>
   </div>

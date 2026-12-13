@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">ci-cd-gitops-iac</h1>
         <p class="skill-page-desc">Builds secure CI/CD pipelines (GitHub Actions, GitLab CI, Dagger Go SDK, rootless BuildKit/Kaniko), OIDC tokenless cloud auth, OpenTofu/Terraform with Terragrunt, Supply Chain security (SBOM, Cosign, Kyverno), and ArgoCD GitOps with Canary rollouts. Use for end-to-end delivery automation.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>110</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>3</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>10</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>117</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,180 +74,182 @@
       <div class="page-nav"><a class="page-nav-link" href="aws-lambda.html">← aws-lambda</a><a class="page-nav-link" href="cloud-native-ai.html">cloud-native-ai →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>CI/CD, GitOps &amp; Infrastructure as Code</h1>
-<blockquote>Zero static secrets, rootless container builds, programmable Dagger pipelines, OpenTofu state isolation, and progressive Argo Rollouts.</blockquote>
+        <h1>CI/CD, GitOps and IaC</h1>
+<blockquote>Separate validation, reviewable infrastructure changes and environment promotion.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code># Format, validate, and security-scan OpenTofu/Terraform modules before commit
-tofu fmt -check &amp;&amp; tofu validate
-trivy config . --severity HIGH,CRITICAL</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># GitHub Actions OIDC tokenless role assumption (no static AWS keys in secrets)
-permissions:
-  id-token: write
-  contents: read
-steps:
-  - uses: aws-actions/configure-aws-credentials@v4
-    with:
-      role-to-assume: arn:aws:iam::123456789012:role/github-ci-oidc
-      aws-region: eu-central-1</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save the complete Python block below as <code>demo.py</code> and run it. The fixture uses only synthetic data.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Replacing insecure Docker-in-Docker (DinD) and static cloud keys with rootless BuildKit/Kaniko and short-lived OIDC tokens</li>
-<li>Writing portable CI/CD pipelines in Go with the Dagger SDK so local runs match CI execution bit-for-bit</li>
-<li>Structuring multi-environment OpenTofu/Terraform state with S3 locking and DRY Terragrunt hierarchies</li>
-<li>Enforcing container supply-chain integrity with Syft SBOMs, keyless Sigstore Cosign signatures, Kyverno policies, and Argo Rollouts Canary</li>
+<li>Use when a pipeline builds immutable artifacts and infrastructure changes need an auditable gate.</li>
+<li>Do not make every pull request an infrastructure apply.</li>
 </ul>
 <h2>Best Practices</h2>
 <ul>
-<li>Build multi-stage Dockerfiles targeting gcr.io/distroless/static-debian12:nonroot (UID 65532) to strip shells and package managers from production images.</li>
-<li>Pin GitHub Actions and container base images by immutable SHA256 digest in critical workflows to prevent tag-mutation supply chain attacks.</li>
-<li>Never commit terraform.tfstate or .env files; enforce S3 native state locking (use_lockfile = true) and run gitleaks in pre-commit.</li>
-<li>Separate CI (build, test, scan, sign, push image, update GitOps manifest repo) from CD (ArgoCD pull-based synchronization inside the cluster).</li>
-<li>Gate progressive Canary rollouts in Argo Rollouts on real Prometheus RED metrics (HTTP 5xx rate &lt; 1% and p99 latency &lt; 300ms).</li>
-<li>Use ArgoCD ApplicationSet with Git directory or matrix generators to onboard new microservices without duplicating YAML.</li>
+<li>For Terraform, initialize validation without the backend in a clean workspace. A plan against real state is a different operation that needs a scoped identity.</li>
+<li>Separate an unprivileged build/test job from protected promotion; pin third-party actions by full commit SHA and application images by digest.</li>
+<li>Saved plans and state may contain sensitive values. Keep scoped storage and short retention; do not attach raw plans, plan JSON or state to public logs.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code># Install OpenTofu, Trivy, Cosign, and Gitleaks CLI tools
-brew install opentofu trivy cosign gitleaks</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ and its standard library; no downloads, credentials, or network.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Verify that all container images in a Kubernetes manifest pin an immutable @sha256 digest or semantic tag
-import re
-from pathlib import Path
+<div class="codeblock"><pre class="code"><code>import json
 
-def audit_k8s_images(manifest_path: str) -&gt; list[str]:
-    text = Path(manifest_path).read_text(encoding=&quot;utf-8&quot;)
-    images = re.findall(r&quot;image:\s*([^\s#]+)&quot;, text)
-    bad = [img for img in images if img.endswith(&quot;:latest&quot;) or (&quot;:&quot; not in img and &quot;@sha256:&quot; not in img)]
-    return bad</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Kyverno ClusterPolicy blocking :latest tags and requiring runAsNonRoot
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
-metadata:
-  name: enforce-supply-chain-baseline
-spec:
-  validationFailureAction: Enforce
-  rules:
-    - name: disallow-latest-tag
-      match:
-        any:
-          - resources:
-              kinds: [Pod]
-      validate:
-        message: &quot;Mutable :latest tag is forbidden; use a semantic version or @sha256 digest.&quot;
-        pattern:
-          spec:
-            containers:
-              - image: &quot;!*:latest&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+KNOWN = {
+    (&quot;no-op&quot;,), (&quot;create&quot;,), (&quot;read&quot;,), (&quot;update&quot;,), (&quot;delete&quot;,),
+    (&quot;delete&quot;, &quot;create&quot;), (&quot;create&quot;, &quot;delete&quot;),
+}
+
+def deletions(raw: str) -&gt; list[str]:
+    plan = json.loads(raw)
+    if not isinstance(plan, dict) or not isinstance(plan.get(&quot;resource_changes&quot;), list):
+        raise ValueError(&quot;explicit resource_changes list required&quot;)
+    flagged = set()
+    for item in plan[&quot;resource_changes&quot;]:
+        if not isinstance(item, dict) or not isinstance(item.get(&quot;address&quot;), str):
+            raise ValueError(&quot;invalid resource address&quot;)
+        change = item.get(&quot;change&quot;)
+        actions = change.get(&quot;actions&quot;) if isinstance(change, dict) else None
+        if not isinstance(actions, list) or not all(isinstance(a, str) for a in actions):
+            raise ValueError(&quot;invalid action sequence&quot;)
+        if tuple(actions) not in KNOWN:
+            raise ValueError(&quot;unrecognized action sequence; require manual review&quot;)
+        if &quot;delete&quot; in actions:
+            flagged.add(item[&quot;address&quot;])
+    return sorted(flagged)
+
+def fixture(*actions: list[str]) -&gt; str:
+    return json.dumps({&quot;resource_changes&quot;: [
+        {&quot;address&quot;: f&quot;demo.{i}&quot;, &quot;change&quot;: {&quot;actions&quot;: a}} for i, a in enumerate(actions)
+    ]})
+
+assert deletions(fixture([&quot;create&quot;], [&quot;update&quot;])) == []
+assert deletions(fixture([&quot;read&quot;], [&quot;delete&quot;, &quot;create&quot;], [&quot;create&quot;, &quot;delete&quot;], [&quot;delete&quot;])) == [
+    &quot;demo.1&quot;, &quot;demo.2&quot;, &quot;demo.3&quot;,
+]
+for bad in (&quot;{}&quot;, fixture([&quot;unrecognized&quot;])):
+    try:
+        deletions(bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(&quot;unknown plan shape was accepted&quot;)
+print(&quot;Terraform plan removal precheck: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Create a multi-stage Dockerfile that compiles the binary in stage 1 and copies only the static artifact and CA certs into a nonroot distroless image.</li>
-<li>Configure OIDC trust between GitHub Actions / GitLab CI and your cloud IAM provider (AssumeRoleWithWebIdentity).</li>
-<li>Add CI stages for linting, unit tests, Gitleaks secret detection, rootless BuildKit image build, and Trivy vulnerability gating.</li>
-<li>Generate a CycloneDX or SPDX SBOM using syft and sign the pushed image digest with cosign sign --yes.</li>
-<li>Provision cloud infrastructure via modular OpenTofu and Terragrunt with remote S3 state and encryption.</li>
-<li>Deploy ArgoCD using the App-of-Apps or ApplicationSet pattern with automated selfHeal and prune policies.</li>
-<li>Configure an Argo Rollouts Canary resource with an AnalysisTemplate querying Prometheus 5xx error rates during traffic shifting.</li>
+<li>Run format, backend-free init and validate, pinning the IaC CLI and committing the dependency lock file where applicable.</li>
+<li>In a protected environment, form a plan against the intended workspace and state. Require review for any action that includes delete, including replacement sequences.</li>
+<li>Bind approval to the exact plan, workspace and commit. Apply the approved plan through the protected workflow only; replan after drift.</li>
+<li>Promote the reviewed immutable image through the GitOps source of truth; verify health and rollout gates after reconciliation.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>CI pipeline authenticates via OIDC JWT with zero static cloud credentials stored in repository secrets</li>
-<li>trivy image --severity HIGH,CRITICAL --exit-code 1 passes on the final distroless image</li>
-<li>cosign verify confirms valid keyless signature on the container image digest</li>
-<li>Argo Rollouts automatically aborts and rolls back the Canary release if synthetic 5xx errors exceed 1%</li>
-</ol>
+<ul>
+<li>The local fixture checks action tuples in synthetic Terraform JSON and identifies both forms of replacement; unknown shapes fail instead of granting a pass.</li>
+<li>This single rule is not a full policy engine. It cannot determine whether a create/update is safe, whether a real plan is complete, or whether an approval is valid.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>OIDC AssumeRoleWithWebIdentity AccessDenied — verify the IAM role trust policy sub claim matches repo:&lt;org&gt;/&lt;repo&gt;:ref:refs/heads/main.</li>
-<li>OpenTofu state lock stuck after aborted CI job — verify no concurrent run is active, then run tofu force-unlock &lt;LOCK_ID&gt;.</li>
-<li>ArgoCD OutOfSync loop on HPA replicas — omit spec.replicas from the Git Deployment manifest and add /spec/replicas to ignoreDifferences.</li>
-<li>Distroless container fails with exec format error — compile Go binaries with CGO_ENABLED=0 GOOS=linux GOARCH=amd64.</li>
+<li>If promotion differs from a reviewed plan, verify commit, lockfile, target workspace and the exact plan artifact; rerun review rather than silently applying a new plan.</li>
+</ul>
+<h2>Native format and validation</h2>
+<p>Run only on reviewed code in a clean validation job. Init may install modules/providers; it should not read the real environment&#x27;s backend.</p>
+<div class="codeblock"><pre class="code"><code>terraform fmt -check -recursive
+terraform init -backend=false -input=false
+terraform validate</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Resources</h2>
+<ul>
+<li><a href="https://developer.hashicorp.com/terraform/cli/commands/plan" rel="noopener">HashiCorp: Plan command</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/internals/json-format" rel="noopener">HashiCorp: JSON output format</a></li>
+<li><a href="https://docs.github.com/en/actions/reference/security/secure-use" rel="noopener">GitHub: Secure use of GitHub Actions</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>CI/CD, GitOps &amp; Infrastructure as Code (Пайплайны, IaC и GitOps)</h1>
-<blockquote>Конвейеры доставки без статических ключей (OIDC), rootless-сборка образов, пайплайны как код на Dagger, модули OpenTofu и канарки Argo Rollouts.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>CI/CD, GitOps и IaC</h1>
+<blockquote>Разделяйте проверку, ревью инфраструктурных изменений и продвижение по средам.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code># Format, validate, and security-scan OpenTofu/Terraform modules before commit
-tofu fmt -check &amp;&amp; tofu validate
-trivy config . --severity HIGH,CRITICAL</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># GitHub Actions OIDC tokenless role assumption (no static AWS keys in secrets)
-permissions:
-  id-token: write
-  contents: read
-steps:
-  - uses: aws-actions/configure-aws-credentials@v4
-    with:
-      role-to-assume: arn:aws:iam::123456789012:role/github-ci-oidc
-      aws-region: eu-central-1</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Сохраните полный блок Python ниже как <code>demo.py</code> и запустите. Пример использует только синтетические данные.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Переход от небезопасного Docker-in-Docker (DinD) и вечных облачных ключей к rootless BuildKit/Kaniko и временным OIDC-токенам</li>
-<li>Разработка переносимых пайплайнов на Go через Dagger SDK для 100% идентичности локального и CI-прогона</li>
-<li>Организация стейта OpenTofu/Terraform для dev/stage/prod с блокировками в S3 и обертками Terragrunt</li>
-<li>Защита цепочки поставки (SBOM через Syft, бесключевая подпись Cosign, проверка в Kyverno) и канареечный деплой через Argo Rollouts</li>
+<li>Используйте для сборки неизменяемых артефактов и контролируемых инфраструктурных изменений.</li>
+<li>Не запускайте инфраструктурный apply на каждый pull request.</li>
 </ul>
-<h2>Лучшие практики</h2>
+<h2>Практики</h2>
 <ul>
-<li>Используйте multi-stage сборку с финальным образом gcr.io/distroless/static-debian12:nonroot (UID 65532), исключая shell и пакетные менеджеры из продакшена.</li>
-<li>Фиксируйте внешние GitHub Actions и базовые образы по SHA256-хэшу для защиты от подмены тегов (Supply Chain атак).</li>
-<li>Никогда не храните terraform.tfstate или секреты в Git; включайте блокировку стейта в S3 и проверку gitleaks на каждом PR.</li>
-<li>Разделяйте CI (сборка, тесты, скан Trivy, подпись Cosign, коммит тега в GitOps-репо) и CD (pull-синхронизация через ArgoCD внутри кластера).</li>
-<li>Автоматизируйте откат канареечных релизов в Argo Rollouts по метрикам Prometheus (доля 5xx ошибок &lt; 1% и латентность p99 &lt; 300 мс).</li>
-<li>Применяйте ArgoCD ApplicationSet с генераторами по папкам Git для автоматического подключения новых микросервисов.</li>
+<li>Для Terraform инициализируйте валидацию без backend в чистом окружении. План по реальному состоянию — отдельная операция с ограниченными правами.</li>
+<li>Разделяйте непривилегированную сборку и защищённое продвижение; закрепляйте сторонние actions полным commit SHA, а образы — digest.</li>
+<li>Сохранённый план и state могут содержать приватные значения. Ограничьте доступ и срок хранения; не публикуйте исходный план, JSON или state в логах.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code># Install OpenTofu, Trivy, Cosign, and Gitleaks CLI tools
-brew install opentofu trivy cosign gitleaks</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Verify that all container images in a Kubernetes manifest pin an immutable @sha256 digest or semantic tag
-import re
-from pathlib import Path
+<div class="codeblock"><pre class="code"><code>import json
 
-def audit_k8s_images(manifest_path: str) -&gt; list[str]:
-    text = Path(manifest_path).read_text(encoding=&quot;utf-8&quot;)
-    images = re.findall(r&quot;image:\s*([^\s#]+)&quot;, text)
-    bad = [img for img in images if img.endswith(&quot;:latest&quot;) or (&quot;:&quot; not in img and &quot;@sha256:&quot; not in img)]
-    return bad</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Kyverno ClusterPolicy blocking :latest tags and requiring runAsNonRoot
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
-metadata:
-  name: enforce-supply-chain-baseline
-spec:
-  validationFailureAction: Enforce
-  rules:
-    - name: disallow-latest-tag
-      match:
-        any:
-          - resources:
-              kinds: [Pod]
-      validate:
-        message: &quot;Mutable :latest tag is forbidden; use a semantic version or @sha256 digest.&quot;
-        pattern:
-          spec:
-            containers:
-              - image: &quot;!*:latest&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+KNOWN = {
+    (&quot;no-op&quot;,), (&quot;create&quot;,), (&quot;read&quot;,), (&quot;update&quot;,), (&quot;delete&quot;,),
+    (&quot;delete&quot;, &quot;create&quot;), (&quot;create&quot;, &quot;delete&quot;),
+}
+
+def deletions(raw: str) -&gt; list[str]:
+    plan = json.loads(raw)
+    if not isinstance(plan, dict) or not isinstance(plan.get(&quot;resource_changes&quot;), list):
+        raise ValueError(&quot;explicit resource_changes list required&quot;)
+    flagged = set()
+    for item in plan[&quot;resource_changes&quot;]:
+        if not isinstance(item, dict) or not isinstance(item.get(&quot;address&quot;), str):
+            raise ValueError(&quot;invalid resource address&quot;)
+        change = item.get(&quot;change&quot;)
+        actions = change.get(&quot;actions&quot;) if isinstance(change, dict) else None
+        if not isinstance(actions, list) or not all(isinstance(a, str) for a in actions):
+            raise ValueError(&quot;invalid action sequence&quot;)
+        if tuple(actions) not in KNOWN:
+            raise ValueError(&quot;unrecognized action sequence; require manual review&quot;)
+        if &quot;delete&quot; in actions:
+            flagged.add(item[&quot;address&quot;])
+    return sorted(flagged)
+
+def fixture(*actions: list[str]) -&gt; str:
+    return json.dumps({&quot;resource_changes&quot;: [
+        {&quot;address&quot;: f&quot;demo.{i}&quot;, &quot;change&quot;: {&quot;actions&quot;: a}} for i, a in enumerate(actions)
+    ]})
+
+assert deletions(fixture([&quot;create&quot;], [&quot;update&quot;])) == []
+assert deletions(fixture([&quot;read&quot;], [&quot;delete&quot;, &quot;create&quot;], [&quot;create&quot;, &quot;delete&quot;], [&quot;delete&quot;])) == [
+    &quot;demo.1&quot;, &quot;demo.2&quot;, &quot;demo.3&quot;,
+]
+for bad in (&quot;{}&quot;, fixture([&quot;unrecognized&quot;])):
+    try:
+        deletions(bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(&quot;unknown plan shape was accepted&quot;)
+print(&quot;Terraform plan removal precheck: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Напишите multi-stage Dockerfile со сборкой в первом слое и копированием статики в минимальный образ distroless:nonroot.</li>
-<li>Настройте доверие OIDC между GitHub Actions / GitLab CI и облачным IAM-провайдером (без сохранения статических ключей).</li>
-<li>Соберите конвейер CI: линтеры, юнит-тесты, поиск секретов Gitleaks, сборка образа через BuildKit rootless и гейт уязвимостей Trivy.</li>
-<li>Сгенерируйте SBOM-паспорт через syft и подпишите дайджест образа в реестре через cosign sign --yes.</li>
-<li>Опишите облачную инфраструктуру в модулях OpenTofu с обертками Terragrunt и удаленным стейтом в S3.</li>
-<li>Разверните ArgoCD по паттерну App-of-Apps или ApplicationSet с включенными политиками selfHeal и prune.</li>
-<li>Настройте канареечный выкат Argo Rollouts с автоматической проверкой метрик Prometheus (AnalysisTemplate) на каждом шаге трафика.</li>
+<li>Запустите форматирование, init без backend и validate, закрепив CLI и добавив lockfile зависимостей, где применимо.</li>
+<li>Стройте план в защищённой среде с нужным workspace и state. Требуйте ревью для любого delete, включая замены.</li>
+<li>Привязывайте подтверждение к конкретному плану, workspace и коммиту. Применяйте только одобренный план; при дрейфе пересоберите его.</li>
+<li>Продвигайте проверенный digest образа через GitOps-источник и проверьте здоровье после синхронизации.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li>Пайплайн CI авторизуется в облаке по OIDC без единого статического ключа в секретах репозитория</li>
-<li>Сканирование trivy image --severity HIGH,CRITICAL --exit-code 1 проходит без критических уязвимостей</li>
-<li>Проверка cosign verify подтверждает валидность криптографической подписи дайджеста образа</li>
-<li>Argo Rollouts автоматически прерывает релиз и откатывает трафик при превышении порога 5xx ошибок в Prometheus</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<h2>Проверка</h2>
 <ul>
-<li>Ошибка AccessDenied при OIDC-авторизации — проверьте совпадение поля sub (repo:&lt;org&gt;/&lt;repo&gt;:ref:refs/heads/main) в Trust Policy IAM-роли.</li>
-<li>Зависла блокировка стейта OpenTofu после обрыва CI — убедитесь в отсутствии параллельных джобов и выполните tofu force-unlock &lt;LOCK_ID&gt;.</li>
-<li>Вечный статус OutOfSync в ArgoCD при работе HPA — удалите поле spec.replicas из Deployment в Git и добавьте /spec/replicas в ignoreDifferences.</li>
-<li>Ошибка exec format error при старте distroless-контейнера — собирайте Go-бинарник с флагами CGO_ENABLED=0 GOOS=linux GOARCH=amd64.</li>
+<li>Пример проверяет массивы действий синтетического Terraform JSON и обе последовательности замены; незнакомая форма не получает пропуск.</li>
+<li>Это не полноценный policy engine: он не оценивает безопасность create/update, полноту реального плана или подлинность подтверждения.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Если продвижение отличается от проверенного плана, сверьте коммит, lockfile, workspace и сам артефакт; отправьте новый план на ревью.</li>
+</ul>
+<h2>Нативное форматирование и валидация</h2>
+<p>Запускайте только проверенный код в чистой задаче валидации. Init может загружать модули и провайдеры, но не должен читать backend реальной среды.</p>
+<div class="codeblock"><pre class="code"><code>terraform fmt -check -recursive
+terraform init -backend=false -input=false
+terraform validate</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://developer.hashicorp.com/terraform/cli/commands/plan" rel="noopener">HashiCorp: Plan command</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/internals/json-format" rel="noopener">HashiCorp: JSON output format</a></li>
+<li><a href="https://docs.github.com/en/actions/reference/security/secure-use" rel="noopener">GitHub: Secure use of GitHub Actions</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="aws-lambda.html">← aws-lambda</a><a class="page-nav-link" href="cloud-native-ai.html">cloud-native-ai →</a></div>
     </article>

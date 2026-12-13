@@ -1,125 +1,96 @@
 ---
 name: kotlin-android
-description: "Build Android apps with Kotlin: Compose UI, coroutines, architecture components, and Gradle. Use for modern native Android development."
+description: "Build a bounded counter in Jetpack Compose; separate JVM checks, APK builds, and Android device validation."
 category: mobile
 tags: [kotlin, android, jetpack-compose, coroutines, gradle, mvvm]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-13
 author: ssrjkk
 ---
-# Kotlin Android
 
-> Building modern Android apps with Kotlin and Jetpack Compose.
+# Kotlin Android with Compose
+
+> Keep the transition pure and let Compose own ephemeral UI state.
 
 ## Quick Start
-```bash
-# Android Studio -> New Project -> Empty Compose Activity
-./gradlew assembleDebug
-```
+In Android Studio use Empty Activity (Compose) with package `example.counter`. Replace the generated MainActivity under the app's Kotlin source directory.
 
 ## When to Use
-- Native Android apps
-- Modern UI with Jetpack Compose
-- Teams using Kotlin coroutines
-- Apps targeting Play Store
+- Native Android UI with a single-screen interaction.
+- To distinguish state across recomposition from durable app data.
 
 ## Best Practices
-
-### UI with Compose
-- Build declarative UI with composables
-- Use state hoisting; keep composables stateless
-- Prefer `remember`/`derivedStateOf` for state
-- Use Material 3 components
-
-### Architecture
-- Use MVVM with ViewModel + StateFlow
-- Repository pattern for data sources
-- Keep UI free of business logic
-- Use `collectAsStateWithLifecycle`
-
-### Concurrency
-- Use coroutines for async work
-- Scope with viewModelScope/lifecycleScope
-- Use Flow for streams
-- Avoid blocking main thread
-
-### Navigation & DI
-- Use Compose Navigation
-- Use Hilt for dependency injection
-- Define nav graphs per feature
-- Scope dependencies correctly
+- `rememberSaveable` stores eligible small UI state via saved instance state. It is not durable storage.
+- Keep standard Android lifecycle/insets behavior and derive whether Add is enabled from the current count.
 
 ## Dependencies
-```bash
-# build.gradle.kts
-implementation("androidx.compose.ui:ui")
-implementation("androidx.lifecycle:lifecycle-viewmodel-compose")
-implementation("com.google.dagger:hilt-android")
-```
+Use Android Studio, the template's generated Gradle wrapper and Compose dependencies, plus a configured SDK. The pure Kotlin check needs only a compatible JVM and Kotlin compiler.
 
 ## Examples
+Put both files in the generated Kotlin source directory. On-device UI uses the same transition as the pure file.
+
+`Counter.kt`
+
 ```kotlin
-// Composable UI
-@Composable
-fun CounterScreen(viewModel: CounterViewModel = viewModel()) {
-    val count by viewModel.count.collectAsStateWithLifecycle()
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.padding(24.dp)
-    ) {
-        Text(text = "Count: $count", style = MaterialTheme.typography.headlineMedium)
-        Button(onClick = { viewModel.increment() }) { Text("Add") }
-    }
-}
+package example.counter
+
+fun increment(count: Int): Int = if (count < 3) count + 1 else 3
 ```
+
+`MainActivity.kt`
+
 ```kotlin
-// ViewModel with StateFlow
-class CounterViewModel : ViewModel() {
-    private val _count = MutableStateFlow(0)
-    val count: StateFlow<Int> = _count.asStateFlow()
-    fun increment() { _count.update { it + 1 } }
-}
-```
-```kotlin
-// Coroutine + repository
-class UserRepository(private val api: Api) {
-    suspend fun loadUsers(): List<User> = withContext(Dispatchers.IO) {
-        api.fetchUsers()
-    }
-}
-```
-```kotlin
-// Navigation
-@Composable
-fun App() {
-    val nav = rememberNavController()
-    NavHost(navController = nav, startDestination = "home") {
-        composable("home") { HomeScreen(onOpen = { nav.navigate("detail") }) }
-        composable("detail") { DetailScreen() }
+package example.counter
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            MaterialTheme {
+                var count by rememberSaveable { mutableIntStateOf(0) }
+                Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
+                    Text("Count: $count")
+                    Button(enabled = count < 3, onClick = { count = increment(count) }) {
+                        Text("Add")
+                    }
+                }
+            }
+        }
     }
 }
 ```
 
 ## Step-by-Step
-1. Create a Compose project.
-2. Set up Hilt and navigation.
-3. Build the UI with composables and Material 3.
-4. Add ViewModels with StateFlow.
-5. Wire repositories with coroutines.
-6. Handle loading/error states.
-7. Test with Compose UI tests.
-8. Build and publish.
+1. Build the APK through the template wrapper.
+2. Use Run in Android Studio for a configured emulator/device.
+3. Tap Add three times and rotate; check saved-state behavior.
+
+```bash
+./gradlew assembleDebug
+```
 
 ## Validation
-1. `./gradlew build` passes
-2. UI renders and reacts to state
-3. Coroutines are scoped and cancelled
-4. Navigation works across screens
-5. Unit/UI tests pass
+Expect Count: 3 with the button disabled after the third tap. If the activity is recreated with saved state, the count should stay 3. JVM logic does not verify Compose, saved state, API compatibility, or APK signing.
 
 ## Troubleshooting
-- Main thread block: move work to Dispatchers.IO.
-- State not updating: use StateFlow + collectAsStateWithLifecycle.
-- Memory leaks: scope coroutines to viewModelScope.
+If the import for Material 3 is missing, verify the project was created with a current Compose template; don't splice generic plugin/version blocks from a different AGP setup.
+
+[Compose state](https://developer.android.com/develop/ui/compose/state) · [State saving](https://developer.android.com/develop/ui/compose/state-saving)

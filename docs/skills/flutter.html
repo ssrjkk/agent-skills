@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>flutter — Agent Skills Library</title>
-  <meta name="description" content="Build cross-platform mobile apps with Flutter: widgets, state management, navigation, platform channels, and release builds. Use for iOS/Android/desktop.">
+  <meta name="description" content="Build a bounded Flutter counter and distinguish pure Dart from widget and device testing.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/flutter.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="flutter — Agent Skills Library">
-  <meta property="og:description" content="Build cross-platform mobile apps with Flutter: widgets, state management, navigation, platform channels, and release builds. Use for iOS/Android/desktop.">
+  <meta property="og:description" content="Build a bounded Flutter counter and distinguish pure Dart from widget and device testing.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/flutter.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="flutter — Agent Skills Library">
-  <meta name="twitter:description" content="Build cross-platform mobile apps with Flutter: widgets, state management, navigation, platform channels, and release builds. Use for iOS/Android/desktop.">
+  <meta name="twitter:description" content="Build a bounded Flutter counter and distinguish pure Dart from widget and device testing.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">flutter</span><span class="tag">dart</span><span class="tag">mobile</span><span class="tag">cross-platform</span><span class="tag">widgets</span><span class="tag">state</span><span class="tag">ios</span><span class="tag">android</span>
         </div>
         <h1 class="skill-page-title">flutter</h1>
-        <p class="skill-page-desc">Build cross-platform mobile apps with Flutter: widgets, state management, navigation, platform channels, and release builds. Use for iOS/Android/desktop.</p>
+        <p class="skill-page-desc">Build a bounded Flutter counter and distinguish pure Dart from widget and device testing.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>144</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>121</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,254 +75,178 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Flutter</h1>
-<blockquote>Building beautiful cross-platform apps with Flutter and Dart.</blockquote>
+<blockquote>Exercise one transition in a Flutter widget and in ordinary Dart.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>flutter create my_app
-cd my_app
-flutter run
-# builds for your connected device or emulator</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Start a fresh app using the stable Flutter channel. The empty template avoids unused demo code.</p>
+<div class="codeblock"><pre class="code"><code>flutter create --empty counter_lab
+cd counter_lab
+mkdir -p test</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Cross-platform mobile apps (iOS + Android)</li>
-<li>Desktop and web from one codebase</li>
-<li>Rich custom UI without platform views</li>
-<li>Fast iteration with hot reload</li>
+<li>When local widget state is enough to implement an interaction.</li>
+<li>When extracting logic makes boundary cases independent of rendering.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Widgets</h3>
 <ul>
-<li>Compose small widgets over large ones</li>
-<li>Use <code>StatelessWidget</code> unless state is needed</li>
-<li>Extract reusable widgets into the widget tree</li>
-<li>Follow Material/Cupertino design tokens</li>
-</ul>
-<h3>State Management</h3>
-<ul>
-<li>Use <code>setState</code> for local state only</li>
-<li>Adopt Provider/Riverpod for shared state</li>
-<li>Keep state logic out of widgets (controllers)</li>
-<li>Use immutable state and explicit rebuilds</li>
-</ul>
-<h3>Navigation &amp; Lifecycle</h3>
-<ul>
-<li>Use named routes or go_router</li>
-<li>Dispose controllers and subscriptions</li>
-<li>Handle app lifecycle (background/foreground)</li>
-<li>Avoid context across async gaps (use mounted)</li>
-</ul>
-<h3>Performance</h3>
-<ul>
-<li>Use <code>const</code> constructors where possible</li>
-<li>Avoid rebuilding large subtrees</li>
-<li>Use <code>ListView.builder</code> for long lists</li>
-<li>Profile with the Flutter DevTools</li>
+<li>Use setState for local sync changes; keep I/O outside its callback.</li>
+<li>Widget tests trigger frames with pump/pumpAndSettle. They don&#x27;t verify device plugins.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>flutter create my_app --platforms=android,ios
-# state: flutter pub add provider
-# navigation: flutter pub add go_router</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Flutter stable SDK (bundles Dart); Android/iOS device smoke tests need their platform toolchain.</p>
 <h2>Examples</h2>
+<p>Save the main app, one pure transition, and the widget test in the generated project.</p>
+<p><code>lib/counter.dart</code></p>
+<div class="codeblock"><pre class="code"><code>int increment(int count) =&gt; count &lt; 3 ? count + 1 : 3;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p><code>lib/main.dart</code></p>
 <div class="codeblock"><pre class="code"><code>import &#x27;package:flutter/material.dart&#x27;;
+import &#x27;counter.dart&#x27;;
 
-void main() =&gt; runApp(const MyApp());
+void main() =&gt; runApp(const MaterialApp(home: CounterScreen()));
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class CounterScreen extends StatefulWidget {
+  const CounterScreen({super.key});
+
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(home: const CounterPage());
-  }
+  State&lt;CounterScreen&gt; createState() =&gt; _CounterScreenState();
 }
 
-class CounterPage extends StatefulWidget {
-  const CounterPage({super.key});
-  @override
-  State&lt;CounterPage&gt; createState() =&gt; _CounterPageState();
-}
+class _CounterScreenState extends State&lt;CounterScreen&gt; {
+  int count = 0;
 
-class _CounterPageState extends State&lt;CounterPage&gt; {
-  int _count = 0;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(child: Text(&#x27;Count: $_count&#x27;, style: const TextStyle(fontSize: 32))),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () =&gt; setState(() =&gt; _count++),
-        child: const Icon(Icons.add),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(&#x27;Count: $count&#x27;),
+            ElevatedButton(
+              onPressed: count &gt;= 3 ? null : () =&gt; setState(() =&gt; count = increment(count)),
+              child: const Text(&#x27;Add&#x27;),
+            ),
+          ],
+        ),
       ),
     );
   }
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// State management with Provider
-class CounterController extends ChangeNotifier {
-  int _value = 0;
-  int get value =&gt; _value;
-  void increment() { _value++; notifyListeners(); }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// go_router navigation
-final router = GoRouter(
-  routes: [
-    GoRoute(path: &quot;/&quot;, builder: (_, __) =&gt; const HomeScreen()),
-    GoRoute(path: &quot;/detail/:id&quot;, builder: (_, s) =&gt; DetailScreen(id: s.pathParameters[&quot;id&quot;]!)),
-  ],
-);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Platform channel (calling native code)
-import &#x27;package:flutter/services.dart&#x27;;
+<p><code>test/counter_test.dart</code></p>
+<div class="codeblock"><pre class="code"><code>import &#x27;package:counter_lab/main.dart&#x27;;
+import &#x27;package:flutter/material.dart&#x27;;
+import &#x27;package:flutter_test/flutter_test.dart&#x27;;
 
-final channel = const MethodChannel(&quot;app/battery&quot;);
-Future&lt;int&gt; getBattery() async {
-  return await channel.invokeMethod(&quot;getBatteryLevel&quot;) as int;
+void main() {
+  testWidgets(&#x27;caps count and disables the button&#x27;, (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: CounterScreen()));
+    for (var i = 0; i &lt; 3; i++) {
+      await tester.tap(find.text(&#x27;Add&#x27;));
+      await tester.pump();
+    }
+    expect(find.text(&#x27;Count: 3&#x27;), findsOneWidget);
+    expect(tester.widget&lt;ElevatedButton&gt;(find.byType(ElevatedButton)).onPressed, isNull);
+  });
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Create the project with <code>flutter create</code>.</li>
-<li>Set up app structure (features, theme, routes).</li>
-<li>Build the UI with small composable widgets.</li>
-<li>Add state management for shared data.</li>
-<li>Wire navigation with go_router or named routes.</li>
-<li>Add platform channels for native features.</li>
-<li>Test with widget tests and integration tests.</li>
-<li>Build release artifacts for store submission.</li>
+<li>Run the widget test.</li>
+<li>Launch on a configured emulator/device and compare behavior.</li>
+<li>Keep application build checks separate from plugin/integration checks.</li>
 </ol>
+<div class="codeblock"><pre class="code"><code>flutter test test/counter_test.dart
+flutter run</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Validation</h2>
-<ol>
-<li><code>flutter analyze</code> is clean</li>
-<li><code>flutter test</code> passes</li>
-<li>App runs on emulator and device</li>
-<li>No provider leaks or lifecycle errors</li>
-<li>Release build succeeds for target platforms</li>
-</ol>
+<p>Three taps reach Count: 3, with Add disabled. Only the full widget test checks Flutter interaction. A Dart-only check covers the state transition, not the widget.</p>
 <h2>Troubleshooting</h2>
-<ul>
-<li>&quot;use_build_context_synchronously&quot;: check <code>mounted</code> before async context use.</li>
-<li>Slow first frame: reduce work in build; lazy-load heavy data.</li>
-<li>Platform channel errors: match method names and types across sides.</li>
-</ul>
+<p>Target this test file if the generator left an unrelated demo test. Check <code>flutter doctor</code> for missing platform tooling.</p>
+<p><a href="https://docs.flutter.dev/cookbook/testing/widget/introduction" rel="noopener">Widget testing</a> · <a href="https://docs.flutter.dev/testing/overview" rel="noopener">Testing levels</a></p>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Flutter (Флаттер)</h1>
-<blockquote>Красивые кросс-платформенные приложения на Flutter и Dart.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Flutter</h1>
+<blockquote>Проверьте один переход в виджете Flutter и в обычном Dart.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>flutter create my_app
-cd my_app
-flutter run
-# сборка для подключённого устройства или эмулятора</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Создайте проект на стабильном Flutter. Пустой шаблон не добавляет лишнее демо.</p>
+<div class="codeblock"><pre class="code"><code>flutter create --empty counter_lab
+cd counter_lab
+mkdir -p test</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Кросс-платформенные мобильные приложения (iOS + Android)</li>
-<li>Desktop и web из одной кодовой базы</li>
-<li>Богатый кастомный UI без платформенных вьюх</li>
-<li>Быстрая итерация с hot reload</li>
+<li>Когда для взаимодействия достаточно состояния виджета.</li>
+<li>Когда выделенная логика позволяет проверить границы без отрисовки.</li>
 </ul>
 <h2>Лучшие практики</h2>
-<h3>Виджеты</h3>
 <ul>
-<li>Компонуйте мелкие виджеты, а не большие</li>
-<li><code>StatelessWidget</code> — если состояние не нужно</li>
-<li>Переиспользуемые виджеты выносите в дерево</li>
-<li>Следуйте Material/Cupertino design-токенам</li>
-</ul>
-<h3>Управление состоянием</h3>
-<ul>
-<li><code>setState</code> — только для локального состояния</li>
-<li>Для общего состояния — Provider/Riverpod</li>
-<li>Логику состояния держите вне виджетов (контроллеры)</li>
-<li>Иммутабельное состояние и явные пересборки</li>
-</ul>
-<h3>Навигация и жизненный цикл</h3>
-<ul>
-<li>Named routes или go_router</li>
-<li>Dispose контроллеров и подписок</li>
-<li>Обрабатывайте lifecycle (background/foreground)</li>
-<li>Не используйте context через async-промежутки (используйте mounted)</li>
-</ul>
-<h3>Производительность</h3>
-<ul>
-<li><code>const</code>-конструкторы где можно</li>
-<li>Не пересобирайте большие поддеревья</li>
-<li>Для длинных списков — <code>ListView.builder</code></li>
-<li>Профилируйте через Flutter DevTools</li>
+<li>Используйте setState для локальных синхронных изменений; I/O оставляйте снаружи.</li>
+<li>Виджет-тесты рисуют кадры через pump/pumpAndSettle и не проверяют нативные плагины.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>flutter create my_app --platforms=android,ios
-# состояние: flutter pub add provider
-# навигация: flutter pub add go_router</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Стабильный Flutter SDK включает Dart; для проверок на Android/iOS нужен набор инструментов платформы.</p>
 <h2>Примеры</h2>
+<p>Сохраните главное приложение, чистый переход и виджет-тест в созданном проекте.</p>
+<p><code>lib/counter.dart</code></p>
+<div class="codeblock"><pre class="code"><code>int increment(int count) =&gt; count &lt; 3 ? count + 1 : 3;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p><code>lib/main.dart</code></p>
 <div class="codeblock"><pre class="code"><code>import &#x27;package:flutter/material.dart&#x27;;
+import &#x27;counter.dart&#x27;;
 
-void main() =&gt; runApp(const MyApp());
+void main() =&gt; runApp(const MaterialApp(home: CounterScreen()));
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class CounterScreen extends StatefulWidget {
+  const CounterScreen({super.key});
+
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(home: const CounterPage());
-  }
+  State&lt;CounterScreen&gt; createState() =&gt; _CounterScreenState();
 }
 
-class CounterPage extends StatefulWidget {
-  const CounterPage({super.key});
-  @override
-  State&lt;CounterPage&gt; createState() =&gt; _CounterPageState();
-}
+class _CounterScreenState extends State&lt;CounterScreen&gt; {
+  int count = 0;
 
-class _CounterPageState extends State&lt;CounterPage&gt; {
-  int _count = 0;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(child: Text(&#x27;Count: $_count&#x27;, style: const TextStyle(fontSize: 32))),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () =&gt; setState(() =&gt; _count++),
-        child: const Icon(Icons.add),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(&#x27;Count: $count&#x27;),
+            ElevatedButton(
+              onPressed: count &gt;= 3 ? null : () =&gt; setState(() =&gt; count = increment(count)),
+              child: const Text(&#x27;Add&#x27;),
+            ),
+          ],
+        ),
       ),
     );
   }
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Состояние через Provider
-class CounterController extends ChangeNotifier {
-  int _value = 0;
-  int get value =&gt; _value;
-  void increment() { _value++; notifyListeners(); }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Навигация go_router
-final router = GoRouter(
-  routes: [
-    GoRoute(path: &quot;/&quot;, builder: (_, __) =&gt; const HomeScreen()),
-    GoRoute(path: &quot;/detail/:id&quot;, builder: (_, s) =&gt; DetailScreen(id: s.pathParameters[&quot;id&quot;]!)),
-  ],
-);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Platform channel (вызов нативного кода)
-import &#x27;package:flutter/services.dart&#x27;;
+<p><code>test/counter_test.dart</code></p>
+<div class="codeblock"><pre class="code"><code>import &#x27;package:counter_lab/main.dart&#x27;;
+import &#x27;package:flutter/material.dart&#x27;;
+import &#x27;package:flutter_test/flutter_test.dart&#x27;;
 
-final channel = const MethodChannel(&quot;app/battery&quot;);
-Future&lt;int&gt; getBattery() async {
-  return await channel.invokeMethod(&quot;getBatteryLevel&quot;) as int;
+void main() {
+  testWidgets(&#x27;caps count and disables the button&#x27;, (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: CounterScreen()));
+    for (var i = 0; i &lt; 3; i++) {
+      await tester.tap(find.text(&#x27;Add&#x27;));
+      await tester.pump();
+    }
+    expect(find.text(&#x27;Count: 3&#x27;), findsOneWidget);
+    expect(tester.widget&lt;ElevatedButton&gt;(find.byType(ElevatedButton)).onPressed, isNull);
+  });
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+<h2>По шагам</h2>
 <ol>
-<li>Создайте проект через <code>flutter create</code>.</li>
-<li>Настройте структуру (features, theme, routes).</li>
-<li>Соберите UI из мелких компонуемых виджетов.</li>
-<li>Добавьте управление состоянием для общих данных.</li>
-<li>Подключите навигацию через go_router или named routes.</li>
-<li>Добавьте platform channels для нативных фич.</li>
-<li>Тестируйте: widget tests и integration tests.</li>
-<li>Соберите release-артефакты для публикации в сторы.</li>
+<li>Запустите виджет-тест.</li>
+<li>Запустите приложение на настроенном эмуляторе или устройстве.</li>
+<li>Отдельно проверяйте сборку и плагины/интеграции.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li><code>flutter analyze</code> чисто</li>
-<li><code>flutter test</code> проходит</li>
-<li>Приложение работает на эмуляторе и устройстве</li>
-<li>Нет утечек провайдеров или ошибок жизненного цикла</li>
-<li>Release-сборка проходит для целевых платформ</li>
-</ol>
-<h2>Устранение неполадок</h2>
-<ul>
-<li>&quot;use_build_context_synchronously&quot;: проверяйте <code>mounted</code> перед async-использованием контекста.</li>
-<li>Медленный первый кадр: уменьшайте работу в build; лениво грузите тяжёлые данные.</li>
-<li>Ошибки platform channel: сверяйте имена методов и типы с обеих сторон.</li>
-</ul></div>
+<div class="codeblock"><pre class="code"><code>flutter test test/counter_test.dart
+flutter run</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Проверка</h2>
+<p>Три нажатия дают Count: 3 и отключают Add. Взаимодействие Flutter проверяет виджет-тест; чистый Dart проверяет только переход.</p>
+<h2>Решение проблем</h2>
+<p>Запускайте конкретный файл, если генератор оставил посторонний демо-тест. Инструменты платформы проверяйте через <code>flutter doctor</code>.</p>
+<p><a href="https://docs.flutter.dev/cookbook/testing/widget/introduction" rel="noopener">Widget testing</a> · <a href="https://docs.flutter.dev/testing/overview" rel="noopener">Testing levels</a></p></div>
       <div class="page-nav"><a class="page-nav-link" href="expo-rn.html">← expo-rn</a><a class="page-nav-link" href="kotlin-android.html">kotlin-android →</a></div>
     </article>
   </div>

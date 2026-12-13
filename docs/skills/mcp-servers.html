@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>mcp-servers — Agent Skills Library</title>
-  <meta name="description" content="Build Model Context Protocol servers and clients: tools, resources, prompts, transport, and secure agent integration. Use for connecting agents to external systems.">
+  <meta name="description" content="Build and test a local MCP server, separating tools, resources and transport from any remote deployment.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/mcp-servers.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="mcp-servers — Agent Skills Library">
-  <meta property="og:description" content="Build Model Context Protocol servers and clients: tools, resources, prompts, transport, and secure agent integration. Use for connecting agents to external systems.">
+  <meta property="og:description" content="Build and test a local MCP server, separating tools, resources and transport from any remote deployment.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/mcp-servers.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="mcp-servers — Agent Skills Library">
-  <meta name="twitter:description" content="Build Model Context Protocol servers and clients: tools, resources, prompts, transport, and secure agent integration. Use for connecting agents to external systems.">
+  <meta name="twitter:description" content="Build and test a local MCP server, separating tools, resources and transport from any remote deployment.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">mcp</span><span class="tag">model-context-protocol</span><span class="tag">agents</span><span class="tag">tools</span><span class="tag">server</span><span class="tag">llm</span><span class="tag">integration</span>
         </div>
         <h1 class="skill-page-title">mcp-servers</h1>
-        <p class="skill-page-desc">Build Model Context Protocol servers and clients: tools, resources, prompts, transport, and secure agent integration. Use for connecting agents to external systems.</p>
+        <p class="skill-page-desc">Build and test a local MCP server, separating tools, resources and transport from any remote deployment.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>139</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>101</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,244 +74,154 @@
       <div class="page-nav"><a class="page-nav-link" href="margins.html">← margins</a><a class="page-nav-link" href="mlops.html">mlops →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>MCP Servers</h1>
-<blockquote>Building Model Context Protocol servers that connect agents to real systems.</blockquote>
-<h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code># Fastest way: use the Python SDK
-pip install &quot;mcp[cli]&quot;
-# or Node:
-npm install @modelcontextprotocol/sdk</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        <h1>Model Context Protocol Servers</h1>
 <h2>When to Use</h2>
-<ul>
-<li>Giving agents access to internal APIs, databases, or files</li>
-<li>Building reusable tool integrations across agents</li>
-<li>Exposing company data safely to LLM assistants</li>
-<li>Multi-agent systems that share capability servers</li>
-</ul>
-<h2>Best Practices</h2>
-<h3>Tools</h3>
-<ul>
-<li>Model each action as a tool with a JSON schema</li>
-<li>Keep tool descriptions concise and unambiguous</li>
-<li>Validate inputs and return structured errors</li>
-<li>Batch related operations into one tool when possible</li>
-</ul>
-<h3>Resources</h3>
-<ul>
-<li>Expose static data as resources (files, config, prompts)</li>
-<li>Use URI scheme per data source (<code>file://</code>, <code>db://</code>)</li>
-<li>Make resource contents read-only unless needed</li>
-<li>Provide meaningful <code>resourceTemplates</code> for dynamic URIs</li>
-</ul>
-<h3>Transport</h3>
-<ul>
-<li>Use <code>stdio</code> for local single-process servers</li>
-<li>Use <code>Streamable HTTP</code> for remote deployments</li>
-<li>Prefer streaming responses for long operations</li>
-<li>Set timeouts and handle disconnect gracefully</li>
-</ul>
-<h3>Security</h3>
-<ul>
-<li>Authenticate and authorize every request</li>
-<li>Never expose secrets or raw DB credentials</li>
-<li>Sandbox file access; deny dangerous paths</li>
-<li>Audit tool calls and resource reads</li>
-</ul>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install &quot;mcp[cli]&quot;
-npm install @modelcontextprotocol/sdk
-npx @modelcontextprotocol/inspector  # debug tool</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use MCP when an application needs a standard way to discover and call tools or read resources. Prefer <code>stdio</code> for a trusted local child process. A remote Streamable HTTP deployment is a separate security and operational boundary.</p>
+<h2>Quick Start</h2>
+<p>The demo needs no keys and makes no requests to external services.</p>
+<div class="codeblock"><pre class="code"><code>python -m pip install &quot;mcp==1.30.0&quot;
+python workshop_mcp.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>from mcp.server.fastmcp import FastMCP
+<p>&lt;!-- bounded-ai-smoke --&gt;</p>
+<div class="codeblock"><pre class="code"><code>import asyncio
+import sys
+from pathlib import Path
+from typing import Literal
 
-mcp = FastMCP(&quot;weather&quot;)
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+from mcp.server.fastmcp import FastMCP
 
-@mcp.tool()
-def get_weather(city: str) -&gt; str:
-    &quot;&quot;&quot;Get current weather for a city.&quot;&quot;&quot;
-    return f&quot;Weather in {city}: sunny, 22C&quot;
+server = FastMCP(&quot;workshop-fixture&quot;)
+
+
+@server.tool()
+def workshop_hours(day: Literal[&quot;monday&quot;, &quot;tuesday&quot;]) -&gt; str:
+    &quot;&quot;&quot;Return opening time from the local workshop fixture.&quot;&quot;&quot;
+    return {&quot;monday&quot;: &quot;09:00&quot;, &quot;tuesday&quot;: &quot;10:00&quot;}[day]
+
+
+@server.resource(&quot;workshop://location&quot;)
+def workshop_location() -&gt; str:
+    return &quot;Room B&quot;
+
+
+async def verify() -&gt; None:
+    params = StdioServerParameters(
+        command=sys.executable, args=[str(Path(__file__).resolve()), &quot;serve&quot;]
+    )
+    async with stdio_client(params) as (read, write):
+        async with ClientSession(read, write) as client:
+            await client.initialize()
+            assert [tool.name for tool in (await client.list_tools()).tools] == [&quot;workshop_hours&quot;]
+            result = await client.call_tool(&quot;workshop_hours&quot;, {&quot;day&quot;: &quot;monday&quot;})
+            assert not result.isError
+            assert result.content[0].model_dump()[&quot;text&quot;] == &quot;09:00&quot;
+            invalid = await client.call_tool(&quot;workshop_hours&quot;, {&quot;day&quot;: &quot;wednesday&quot;})
+            assert invalid.isError
+            resources = await client.list_resources()
+            assert [str(item.uri) for item in resources.resources] == [&quot;workshop://location&quot;]
+            location = await client.read_resource(resources.resources[0].uri)
+            assert location.contents[0].model_dump()[&quot;text&quot;] == &quot;Room B&quot;
+    print(&quot;tool, schema and resource OK&quot;)
+
 
 if __name__ == &quot;__main__&quot;:
-    mcp.run()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Resource exposing configuration
-from mcp.server.fastmcp import FastMCP
-
-mcp = FastMCP(&quot;config&quot;)
-
-@mcp.resource(&quot;config://app&quot;)
-def app_config() -&gt; str:
-    return &#x27;{&quot;log_level&quot;: &quot;info&quot;, &quot;timeout&quot;: 30}&#x27;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Tool with structured validation and errors
-from mcp.server.fastmcp import FastMCP
-from pydantic import BaseModel
-
-mcp = FastMCP(&quot;todos&quot;)
-
-class Todo(BaseModel):
-    title: str
-    done: bool = False
-
-@mcp.tool()
-def add_todo(todo: Todo) -&gt; dict:
-    if not todo.title.strip():
-        return {&quot;error&quot;: &quot;title required&quot;}
-    todos.append(todo)
-    return {&quot;ok&quot;: True, &quot;id&quot;: len(todos) - 1}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Node.js MCP server
-import { McpServer } from &quot;@modelcontextprotocol/sdk/server/mcp.js&quot;;
-import { StdioServerTransport } from &quot;@modelcontextprotocol/sdk/server/stdio.js&quot;;
-
-const server = new McpServer({ name: &quot;demo&quot;, version: &quot;1.0.0&quot; });
-
-server.tool(&quot;add&quot;, { a: &quot;number&quot;, b: &quot;number&quot; }, ({ a, b }) =&gt; ({
-  content: [{ type: &quot;text&quot;, text: String(a + b) }],
-}));
-
-await server.connect(new StdioServerTransport());</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+    if sys.argv[1:] == [&quot;serve&quot;]:
+        server.run(transport=&quot;stdio&quot;)
+    else:
+        asyncio.run(verify())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Choose a transport: stdio for local, HTTP for remote.</li>
-<li>Define the tools your agent needs; model inputs with schemas.</li>
-<li>Add resources and prompts for static data and reusable prompts.</li>
-<li>Implement handlers with validation and structured errors.</li>
-<li>Secure the server: auth, sandboxing, and auditing.</li>
-<li>Test with the MCP Inspector and a real agent.</li>
-<li>Document the tool set in the server README.</li>
-<li>Deploy and monitor usage; version the API.</li>
+<li>Identify the minimal capability. A tool performs an operation; a resource exposes addressable content; a prompt is a reusable template. These are distinct, not interchangeable.</li>
+<li>Choose transport. On stdio, reserve stdout for protocol messages and use stderr for diagnostics. Do not launch a server from untrusted code.</li>
+<li>Verify capability discovery and operation with a real client. Ensure invalid inputs report errors, not success payloads.</li>
+<li>Before a separate remote deployment, review the selected specification revision and apply appropriate transport authorization, Origin validation and least-privilege access. Protect secrets and do not expose raw file paths or database credentials.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Inspector connects and lists tools/resources</li>
-<li>Each tool returns correct output for valid input</li>
-<li>Invalid input returns a structured error</li>
-<li>Auth rejects unauthorized requests</li>
-<li>Agent can call tools end-to-end over the chosen transport</li>
-</ol>
-<h2>Troubleshooting</h2>
+<p>Save as <code>workshop_mcp.py</code>. The command creates a client that starts the server, negotiates the protocol, lists and calls a read-only tool, rejects an invalid enum value and reads a synthetic resource before exiting.</p>
+<h2>Limits and Troubleshooting</h2>
+<p>This is an offline Python SDK 1.x fixture, not a hosted MCP endpoint, security audit or model integration. It does not exercise prompts, HTTP, authentication or authorization. For handshake failures, check executable, SDK version and whether startup output contaminated stdout.</p>
+<h2>References</h2>
 <ul>
-<li>&quot;Server not found&quot;: check the transport config and connection URL.</li>
-<li>Tool returns wrong types: align schemas with actual handlers.</li>
-<li>Timeouts: enable streaming or raise limits for long operations.</li>
+<li><a href="https://github.com/modelcontextprotocol/python-sdk" rel="noopener">MCP Python SDK</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/transports" rel="noopener">MCP transport</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools" rel="noopener">MCP tools</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>MCP Servers (ЭмСиПи-серверы)</h1>
-<blockquote>Создание Model Context Protocol серверов, подключающих агентов к реальным системам.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code># Быстрее всего — Python SDK
-pip install &quot;mcp[cli]&quot;
-# или Node:
-npm install @modelcontextprotocol/sdk</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Model Context Protocol Servers</h1>
 <h2>Когда использовать</h2>
-<ul>
-<li>Доступ агентов к внутренним API, базам данных или файлам</li>
-<li>Переиспользуемые интеграции инструментов между агентами</li>
-<li>Безопасный доступ компании к LLM-ассистентам</li>
-<li>Multi-agent системы с общими серверами возможностей</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Инструменты</h3>
-<ul>
-<li>Каждое действие — это tool с JSON-схемой</li>
-<li>Держите описания инструментов краткими и однозначными</li>
-<li>Валидируйте входы и возвращайте структурированные ошибки</li>
-<li>Группируйте связанные операции в один tool, когда можно</li>
-</ul>
-<h3>Ресурсы</h3>
-<ul>
-<li>Статичные данные — как ресурсы (файлы, конфиг, промпты)</li>
-<li>Схема URI на источник данных (<code>file://</code>, <code>db://</code>)</li>
-<li>Содержимое ресурсов read-only, если не нужно иначе</li>
-<li>Для динамических URI давайте <code>resourceTemplates</code></li>
-</ul>
-<h3>Транспорт</h3>
-<ul>
-<li><code>stdio</code> — для локальных однопроцессных серверов</li>
-<li><code>Streamable HTTP</code> — для удалённых деплоев</li>
-<li>Предпочитайте стриминг для длинных операций</li>
-<li>Ставьте таймауты и корректно обрабатывайте разрывы</li>
-</ul>
-<h3>Безопасность</h3>
-<ul>
-<li>Аутентифицируйте и авторизуйте каждый запрос</li>
-<li>Никогда не отдавайте секреты или сырые креды БД</li>
-<li>Песочница для доступа к файлам; блокируйте опасные пути</li>
-<li>Аудируйте вызовы инструментов и чтения ресурсов</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install &quot;mcp[cli]&quot;
-npm install @modelcontextprotocol/sdk
-npx @modelcontextprotocol/inspector  # отладчик</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>MCP удобен, когда приложению нужен стандартный способ обнаруживать и вызывать инструменты или читать ресурсы. Для доверенного локального дочернего процесса выбирайте <code>stdio</code>. Удалённый Streamable HTTP — отдельная область ответственности и безопасности.</p>
+<h2>Быстрый старт</h2>
+<p>Демонстрация запускается без ключей и обращения к внешним сервисам.</p>
+<div class="codeblock"><pre class="code"><code>python -m pip install &quot;mcp==1.30.0&quot;
+python workshop_mcp.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>from mcp.server.fastmcp import FastMCP
+<p>&lt;!-- bounded-ai-smoke --&gt;</p>
+<div class="codeblock"><pre class="code"><code>import asyncio
+import sys
+from pathlib import Path
+from typing import Literal
 
-mcp = FastMCP(&quot;weather&quot;)
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+from mcp.server.fastmcp import FastMCP
 
-@mcp.tool()
-def get_weather(city: str) -&gt; str:
-    &quot;&quot;&quot;Get current weather for a city.&quot;&quot;&quot;
-    return f&quot;Weather in {city}: sunny, 22C&quot;
+server = FastMCP(&quot;workshop-fixture&quot;)
+
+
+@server.tool()
+def workshop_hours(day: Literal[&quot;monday&quot;, &quot;tuesday&quot;]) -&gt; str:
+    &quot;&quot;&quot;Return opening time from the local workshop fixture.&quot;&quot;&quot;
+    return {&quot;monday&quot;: &quot;09:00&quot;, &quot;tuesday&quot;: &quot;10:00&quot;}[day]
+
+
+@server.resource(&quot;workshop://location&quot;)
+def workshop_location() -&gt; str:
+    return &quot;Room B&quot;
+
+
+async def verify() -&gt; None:
+    params = StdioServerParameters(
+        command=sys.executable, args=[str(Path(__file__).resolve()), &quot;serve&quot;]
+    )
+    async with stdio_client(params) as (read, write):
+        async with ClientSession(read, write) as client:
+            await client.initialize()
+            assert [tool.name for tool in (await client.list_tools()).tools] == [&quot;workshop_hours&quot;]
+            result = await client.call_tool(&quot;workshop_hours&quot;, {&quot;day&quot;: &quot;monday&quot;})
+            assert not result.isError
+            assert result.content[0].model_dump()[&quot;text&quot;] == &quot;09:00&quot;
+            invalid = await client.call_tool(&quot;workshop_hours&quot;, {&quot;day&quot;: &quot;wednesday&quot;})
+            assert invalid.isError
+            resources = await client.list_resources()
+            assert [str(item.uri) for item in resources.resources] == [&quot;workshop://location&quot;]
+            location = await client.read_resource(resources.resources[0].uri)
+            assert location.contents[0].model_dump()[&quot;text&quot;] == &quot;Room B&quot;
+    print(&quot;tool, schema and resource OK&quot;)
+
 
 if __name__ == &quot;__main__&quot;:
-    mcp.run()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Ресурс с конфигурацией
-from mcp.server.fastmcp import FastMCP
-
-mcp = FastMCP(&quot;config&quot;)
-
-@mcp.resource(&quot;config://app&quot;)
-def app_config() -&gt; str:
-    return &#x27;{&quot;log_level&quot;: &quot;info&quot;, &quot;timeout&quot;: 30}&#x27;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Tool с валидацией и ошибками
-from mcp.server.fastmcp import FastMCP
-from pydantic import BaseModel
-
-mcp = FastMCP(&quot;todos&quot;)
-
-class Todo(BaseModel):
-    title: str
-    done: bool = False
-
-@mcp.tool()
-def add_todo(todo: Todo) -&gt; dict:
-    if not todo.title.strip():
-        return {&quot;error&quot;: &quot;title required&quot;}
-    todos.append(todo)
-    return {&quot;ok&quot;: True, &quot;id&quot;: len(todos) - 1}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Node.js MCP сервер
-import { McpServer } from &quot;@modelcontextprotocol/sdk/server/mcp.js&quot;;
-import { StdioServerTransport } from &quot;@modelcontextprotocol/sdk/server/stdio.js&quot;;
-
-const server = new McpServer({ name: &quot;demo&quot;, version: &quot;1.0.0&quot; });
-
-server.tool(&quot;add&quot;, { a: &quot;number&quot;, b: &quot;number&quot; }, ({ a, b }) =&gt; ({
-  content: [{ type: &quot;text&quot;, text: String(a + b) }],
-}));
-
-await server.connect(new StdioServerTransport());</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+    if sys.argv[1:] == [&quot;serve&quot;]:
+        server.run(transport=&quot;stdio&quot;)
+    else:
+        asyncio.run(verify())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошаговая настройка</h2>
 <ol>
-<li>Выберите транспорт: stdio для локального, HTTP для удалённого.</li>
-<li>Определите нужные агенту инструменты; смоделируйте входы схемами.</li>
-<li>Добавьте ресурсы и промпты для статичных данных и переиспользуемых промптов.</li>
-<li>Реализуйте обработчики с валидацией и структурированными ошибками.</li>
-<li>Обеспечьте безопасность: auth, песочницу и аудит.</li>
-<li>Тестируйте через MCP Inspector и реального агента.</li>
-<li>Задокументируйте набор инструментов в README сервера.</li>
-<li>Деплойте и мониторьте использование; версионируйте API.</li>
+<li>Определите минимальную возможность. Инструмент выполняет операцию, ресурс даёт адресуемое содержимое, промпт служит переиспользуемым шаблоном. Не смешивайте их.</li>
+<li>Выберите транспорт. Для stdio используйте stdout только для протокола, stderr — для диагностики. Не запускайте сервер из недоверенного кода.</li>
+<li>Проверьте обнаружение и операции реальным клиентом. Неверные аргументы должны возвращать ошибку, а не успешный ответ.</li>
+<li>Перед отдельным удалённым деплоем сверяйтесь с вашей версией спецификации: настройте авторизацию транспорта, проверку Origin и минимальные права. Не отдавайте секреты, сырые пути и доступы к БД.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li>Inspector подключается и показывает tools/resources</li>
-<li>Каждый tool возвращает корректный вывод на валидный ввод</li>
-<li>Невалидный ввод возвращает структурированную ошибку</li>
-<li>Auth отклоняет неавторизованные запросы</li>
-<li>Агент вызывает инструменты end-to-end через выбранный транспорт</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<p>Сохраните пример как <code>workshop_mcp.py</code>. Команда создаёт клиент, который запускает сервер, инициализирует протокол, находит и вызывает инструмент чтения, получает ошибку на неверном значении перечисления и читает синтетический ресурс, затем завершает работу.</p>
+<h2>Ограничения</h2>
+<p>Это офлайн-пример на Python SDK 1.x, а не размещённый MCP endpoint, аудит безопасности или интеграция с моделью. Промпты, HTTP, аутентификация и авторизация не тестируются. Если инициализация не удалась, проверьте исполняемый файл, версию SDK и лишний вывод в stdout.</p>
+<h2>Источники</h2>
 <ul>
-<li>&quot;Server not found&quot;: проверьте конфиг транспорта и URL подключения.</li>
-<li>Неверные типы на выходе: согласуйте схемы с фактическими обработчиками.</li>
-<li>Таймауты: включите стриминг или поднимите лимиты для длинных операций.</li>
+<li><a href="https://github.com/modelcontextprotocol/python-sdk" rel="noopener">MCP Python SDK</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/transports" rel="noopener">MCP transport</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools" rel="noopener">MCP tools</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="margins.html">← margins</a><a class="page-nav-link" href="mlops.html">mlops →</a></div>
     </article>

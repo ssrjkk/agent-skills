@@ -1,104 +1,70 @@
 ---
 name: k8s-baremetal-multicluster
-description: "Architects bare-metal and multi-cluster Kubernetes platforms using immutable Talos Linux, Cilium eBPF and BGP Control Plane, Rook-Ceph vs TopoLVM storage, Kubebuilder Go Operators, Backstage IDP, Cluster API, and vCluster. Use for platform engineering at scale."
+description: "Plan bare-metal and multi-cluster Kubernetes address space, Service IP allocation, routing, and migration checks."
 category: devops
 tags: [kubernetes, bare-metal, talos, cilium, bgp, kubebuilder, backstage, vcluster]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-10-28
-updated: 2026-10-28
+updated: 2026-12-13
 author: ssrjkk
 ---
-# Bare-Metal Kubernetes, Go Operators & Multi-Cluster
-
-> Immutable API-driven Talos Linux nodes, kube-proxy-free Cilium eBPF/BGP networking, custom Go controllers, and ephemeral vClusters.
-
-## Quick Start
-```bash
-# Apply kube-proxy-free Talos control-plane patch and configure Cilium BGP peering
-talosctl apply-config --nodes 10.10.0.11 --file labs/baremetal_and_ha_db_pack/talos-controlplane-patch.yaml
-kubectl apply -f labs/baremetal_and_ha_db_pack/cilium-bgp-peering.yaml
-```
-
-```yaml
-# CiliumLoadBalancerIPPool + BGP announcement for bare-metal Service: LoadBalancer
-apiVersion: cilium.io/v2alpha1
-kind: CiliumLoadBalancerIPPool
-metadata:
-  name: baremetal-vip-pool
-spec:
-  blocks:
-    - cidr: "198.51.100.64/27"
-```
+# Bare-metal Kubernetes and multi-cluster planning
 
 ## When to Use
-- Building bare-metal Kubernetes clusters on immutable Talos Linux without SSH, systemd, or package managers
-- Replacing kube-proxy and MetalLB with Cilium eBPF native routing and Cilium BGP Control Plane (ECMP) to Top-of-Rack routers
-- Writing custom Kubernetes Operators in Go with Kubebuilder (controller-runtime), OwnerReferences, and Finalizers
-- Scaling developer self-service with Backstage IDP, Crossplane XRDs, Cluster API (CAPI), and 5-second ephemeral PR vClusters
 
-## Best Practices
-- Disable kube-proxy in Talos machine config (cluster.proxy.disabled: true) and forward KubePrism localhost:7445 to Cilium k8sServiceHost.
-- Use ECMP BGP peering with Top-of-Rack switches in Cilium so external traffic load-balances across nodes without L2 ARP bottlenecks.
-- Choose TopoLVM or OpenEBS LocalPV on NVMe drives for replicated databases (CloudNativePG, Kafka, ClickHouse) to avoid double network replication in Ceph.
-- Make every Kubebuilder Reconcile loop strictly idempotent: use OwnerReferences for in-cluster children and Finalizers for external cloud resources.
-- Provision ephemeral per-PR environments with vCluster inside shared host nodes instead of spinning up dedicated cloud control planes.
-- Connect multi-region Kubernetes clusters via Cilium Cluster Mesh with non-overlapping PodCIDRs and Global Services.
+Design cluster boundaries and address space before applying any platform configuration. This example is an offline allocation check.
 
 ## Dependencies
+
 ```bash
-# Install Talos CLI, Cilium CLI, Kubebuilder, and vCluster CLI
-brew install siderolabs/tap/talosctl cilium-cli kubebuilder vcluster
+python --version
+```
+
+## Quick Start
+
+Save as `demo.py`; run `python demo.py`. CIDR input is strict, so accidental host bits are rejected rather than silently normalized.
+
+```python
+from ipaddress import ip_network
+from itertools import combinations
+
+def overlapping_pool_names(pools: dict[str, str]) -> list[tuple[str, str]]:
+    networks = [(name, ip_network(cidr, strict=True)) for name, cidr in pools.items()]
+    return [
+        (left_name, right_name)
+        for (left_name, left), (right_name, right) in combinations(networks, 2)
+        if left.version == right.version and left.overlaps(right)
+    ]
+
+assert overlapping_pool_names({"west": "10.40.0.0/16", "east": "10.41.0.0/16"}) == []
+assert overlapping_pool_names({"west": "10.40.0.0/16", "new": "10.40.8.0/24"}) == [("west", "new")]
+print("CIDR allocation plan OK")
 ```
 
 ## Examples
-```python
-# Check non-overlapping PodCIDR allocations before enabling Cilium Cluster Mesh
-import ipaddress
 
-def verify_non_overlapping_cidrs(cidrs: list[str]) -> bool:
-    nets = [ipaddress.ip_network(c) for c in cidrs]
-    for i, a in enumerate(nets):
-        for b in nets[i + 1:]:
-            if a.overlaps(b):
-                return False
-    return True
-
-assert verify_non_overlapping_cidrs(["10.244.0.0/16", "10.245.0.0/16"])
-```
-
-```yaml
-# Talos Linux Control Plane patch disabling kube-proxy and enabling host DNS
-machine:
-  features:
-    kubePrism:
-      enabled: true
-      port: 7445
-    hostDNS:
-      enabled: true
-      forwardKubeDNSToHost: true
-cluster:
-  proxy:
-    disabled: true
+```text
+Plan record: cluster, Pod/Service networks, VIP ownership, peer policy, storage topology, rollback owner.
 ```
 
 ## Step-by-Step
-1. Generate and apply Talos Linux machine configurations via talosctl gen config and talosctl apply-config.
-2. Install Cilium with kubeProxyReplacement=true, k8sServiceHost=127.0.0.1, k8sServicePort=7445, and bgpControlPlane.enabled=true.
-3. Configure CiliumBGPPeeringPolicy and CiliumLoadBalancerIPPool to announce LoadBalancer VIPs to Top-of-Rack BGP neighbors.
-4. Deploy Rook-Ceph for shared RWO/RWX/S3 storage and TopoLVM for low-latency local NVMe database volumes.
-5. Scaffold custom Kubernetes controllers with kubebuilder init and implement idempotent Reconcile logic in Go.
-6. Register Golden Path software templates in Backstage IDP backed by Crossplane CompositeResourceDefinitions (XRDs).
-7. Automate ephemeral PR environments with vcluster create pr-<ID> inside GitHub Actions / GitLab CI.
+
+1. Inventory routed ranges, management interfaces, and existing Pod/Service networks. Apply your CNI's documented uniqueness rules, and reserve separate ranges where they actually share routing.
+2. Choose the Service IP allocation and announcement components independently. An allocated VIP is not evidence of advertisement or route acceptance.
+3. If replacing kube-proxy, follow the release-specific Talos/Cilium bootstrap guide for API reachability; do not remove a working service dataplane as a generic first step.
+4. Validate route acceptance, endpoint state and failover independently in staging before migration. Treat storage choice as a workload/recovery decision; local disks create node affinity.
 
 ## Validation
-1. talosctl health and cilium status report all nodes Ready and KubeProxyReplacement: True
-2. cilium bgp peers shows Established session state with Top-of-Rack routers and advertised /32 VIP prefixes
-3. Custom Go Operator passes envtest reconciliation suites and cleans up child Deployments via OwnerReferences
-4. vcluster create spins up an isolated control plane in under 10 seconds and tears down cleanly on PR merge
+
+Local fixture covers disjoint ranges and a subnet overlap. It does not verify Cilium/Talos, BGP peering, failover, provisioning speed, or storage.
 
 ## Troubleshooting
-- Cilium pods fail to reach API server when kube-proxy is disabled — point k8sServiceHost to Talos KubePrism (127.0.0.1:7445).
-- BGP session stuck in Active or Connect — verify ASN numbers, peer IP reachability, and TCP port 179 firewall rules on the ToR switch.
-- CRD deletion hangs indefinitely — the custom operator pod is down or failing to remove its Finalizer string from metadata.finalizers.
-- High storage write latency on PostgreSQL inside Ceph — migrate database PVCs from network-replicated Ceph RBD to local NVMe TopoLVM.
+
+VIP assigned but unreachable: compare allocator status, router route acceptance, and endpoint readiness before changing configuration. Preserve an out-of-band management and rollback path.
+
+## Primary Sources
+
+- [Cilium Cluster Mesh prerequisites](https://docs.cilium.io/en/stable/network/clustermesh/clustermesh/)
+- [Cilium BGP Control Plane](https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane/)
+- [Talos Cilium setup](https://www.talos.dev/latest/kubernetes-guides/network/deploying-cilium/)

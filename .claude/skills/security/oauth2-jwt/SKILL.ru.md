@@ -1,126 +1,93 @@
 ---
 name: oauth2-jwt
-description: "Implements OAuth 2.0 authentication and JWT-based authorization with refresh tokens. Use for secure API access."
+description: "Используйте готового поставщика идентификации и проверяйте контракт токена доступа API поддерживаемой библиотекой."
 category: security
 tags: [oauth2-jwt, security, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1.0
 language: ru
 original: oauth2-jwt
 ---
-# OAuth2 & JWT
-
-> Безопасная аутентификация API с OAuth 2.0 и JSON Web Tokens.
-
-## Быстрый старт
-```typescript
-import jwt from 'jsonwebtoken';
-import bcrypt from 'bcrypt';
-
-// Логин
-const user = await db.user.findUnique({ where: { email } });
-const valid = await bcrypt.compare(password, user.password);
-if (!valid) throw new Error('Invalid credentials');
-
-// Генерация токенов
-const accessToken = jwt.sign(
-  { userId: user.id, role: user.role },
-  process.env.JWT_SECRET!,
-  { expiresIn: '15m' }
-);
-const refreshToken = jwt.sign(
-  { userId: user.id },
-  process.env.JWT_REFRESH_SECRET!,
-  { expiresIn: '7d' }
-);
-
-// Middleware
-function authMiddleware(req, res, next) {
-  const token = req.headers.authorization?.split(' ')[1];
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET!);
-    req.user = decoded;
-    next();
-  } catch {
-    res.status(401).json({ error: 'Invalid token' });
-  }
-}
-```
+# OAuth 2.0, OpenID Connect и JWT
 
 ## Когда использовать
-- Аутентификация и авторизация API
-- Single sign-on (SSO) c OAuth-провайдерами
-- Не для server-to-server с API-ключами
 
-## Лучшие практики
-- Пароли хэшированы (bcrypt/argon2), никогда в открытом виде.
-- Короткоживущие access-токены (15m) и ротация refresh.
-- Refresh-токены на сервере или в httpOnly cookies.
-- Проверяйте сигнатуру, expiry, issuer и audience на каждом токене.
-- Для браузерных клиентов — Authorization Code + PKCE.
-- Ротация подписывающих ключей с JWKS и кэшированием.
-
-## Пошаговые инструкции
-1. Установите пакеты: `npm install jsonwebtoken bcrypt`
-2. Настройте модель пользователя с хэшированными паролями
-3. Создайте login-эндпоинт с access + refresh токенами
-4. Добавьте auth middleware на защищённые маршруты
-5. Реализуйте refresh с ротацией
-6. Добавьте scopes и проверку audience
+- Делегированный доступ к API через OAuth 2.0 и вход через OpenID Connect. Сам OAuth не протокол идентификации.
+- Токен доступа может быть непрозрачным. Сверьте формат и контракт поставщика до выбора JWT.
 
 ## Зависимости
+
 ```bash
-npm install jsonwebtoken bcrypt
-# Для OAuth-провайдеров: passport, passport-google-oauth20 и др.
+python -m pip install PyJWT==2.15.1
+```
+
+## Быстрый старт
+
+Сохраните как `demo.py` и запустите команду ниже.
+
+```python
+from datetime import datetime, timedelta, timezone
+from secrets import token_bytes
+
+import jwt
+
+# Offline fixture only: production verifiers use issuer-managed trust material.
+key = token_bytes(32)
+issuer = "https://issuer.example"
+audience = "reports-api"
+now = datetime.now(timezone.utc)
+token = jwt.encode(
+    {"iss": issuer, "aud": audience, "sub": "user-42",
+     "iat": now, "exp": now + timedelta(minutes=5)},
+    key,
+    algorithm="HS256",
+)
+
+claims = jwt.decode(
+    token,
+    key,
+    algorithms=["HS256"],
+    issuer=issuer,
+    audience=audience,
+    options={"require": ["iss", "aud", "sub", "iat", "exp"]},
+)
+assert claims["sub"] == "user-42"
+assert jwt.__version__ == "2.15.1"
+print("JWT verification OK")
+```
+
+```bash
+python demo.py
 ```
 
 ## Примеры
-Вход: логин email/password → Выход: `{ accessToken, refreshToken, expiresIn }`
 
-```typescript
-// Refresh с ротацией
-router.post("/refresh", async (req, res) => {
-  const old = req.body.refreshToken;
-  const decoded = jwt.verify(old, process.env.JWT_REFRESH_SECRET!);
-  if (!isStored(old)) return res.status(401).json({ error: "revoked" });
-  revoke(old);
-  const accessToken = jwt.sign(
-    { userId: decoded.userId },
-    process.env.JWT_SECRET!,
-    { expiresIn: "15m" }
-  );
-  const refreshToken = jwt.sign({ userId: decoded.userId }, process.env.JWT_REFRESH_SECRET!, { expiresIn: "7d" });
-  res.json({ accessToken, refreshToken });
-});
-```
-```typescript
-// Проверка авторизации со scopes
-function requireScope(scope: string) {
-  return (req, res, next) => {
-    if (!req.user?.scopes?.includes(scope)) {
-      return res.status(403).json({ error: "insufficient_scope" });
-    }
-    next();
-  };
-}
+```text
+API: проверяет токен доступа для установленного издателя и этого API, затем применяет свою политику.
+Клиент: получает идентичность через OpenID Connect.
+Локально: HS256 со случайным ключом процесса, не рекомендация общего симметричного ключа для продакшена.
 ```
 
-## Ресурсы
-- [JWT.io](https://jwt.io/)
-- [OAuth 2.0 Spec](https://oauth.net/2/)
-- [Examples](./examples/)
+## Пошагово
+
+1. Используйте SDK поставщика и authorization code flow с PKCE (S256). Зарегистрируйте точные redirect URI. Проверки транзакции и OIDC делегируйте зрелой библиотеке.
+2. ID-токен предназначен для идентификации в клиенте, не для доступа к API. Для JWT настройте доверенного издателя, источник ключей, разрешённые алгоритмы, аудиторию и требования профиля токена.
+3. Получайте ключи из доверенной конфигурации издателя и соблюдайте правила их смены. Не выбирайте алгоритм или источник доверия из входного токена. Непрозрачные токены проверяйте способом поставщика.
+4. Спланируйте срок и отзыв refresh-токенов. RFC 9700 требует для публичных клиентов sender-constrained refresh tokens или их ротацию. Проверяйте право на конкретный ресурс отдельно.
+
+## Проверка
+
+- Локальный пример проверяет подпись и claims краткоживущего токена с PyJWT 2.15.1.
+- Отдельно испытайте реального поставщика, ключи окружений, сроки, ротацию и права на объекты. Сетевой OAuth-процесс не запускается.
 
 ## Устранение неполадок
-- **Не совпадает `kid` в JWT** — ротация ключей подписи, а клиент кэшировал
-  старый JWKS. Обновите набор ключей и уважайте `cache-control` на JWKS.
-- **Ревью `exp` после рассинхрона часов** — дайте допуск (~30s) при
-  верификации и сравнивайте с `nbf`/`iat` эмитента, а не с локальным временем.
-- **Audience утекает между приложениями** — токены одного клиента
-  валидируются в другом. Привяжите `aud` на клиента и отклоняйте без него.
-- **Refresh-токен украден из localStorage** — не храните его в браузере.
-  Используйте httpOnly/SameSite-cookie или серверную сессию.
 
-## Валидация
-1. Токены подписываются и верифицируются корректно
-2. Истёкшие токены отклоняются
-3. Refresh-токены выдают новые access-токены
+- Токен не принимается: сравните тип, issuer, audience и окружение ключей с контрактом API.
+- Не ослабляйте проверку, чтобы скрыть ошибку конфигурации.
+
+## Первоисточники
+
+- [IETF RFC 9700: OAuth 2.0 Security BCP](https://www.rfc-editor.org/rfc/rfc9700.html)
+- [IETF RFC 8725: JWT Security BCP](https://www.rfc-editor.org/rfc/rfc8725.html)
+- [OpenID Connect Core](https://openid.net/specs/openid-connect-core-1_0.html)
+- [PyJWT API](https://pyjwt.readthedocs.io/en/stable/api.html)

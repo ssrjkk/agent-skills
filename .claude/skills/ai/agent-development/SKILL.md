@@ -1,6 +1,6 @@
 ---
 name: agent-development
-description: "Build reliable LLM agents and agentic workflows: tool use, memory, loops, guardrails, and evaluation. Use for autonomous AI systems."
+description: "Build bounded agents with explicit tool validation, stopping rules and repeatable offline evaluations."
 category: ai
 tags: [agents, agentic, tool-use, orchestration, llm, workflows, autonomy]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
@@ -11,116 +11,78 @@ author: ssrjkk
 ---
 # Agent Development
 
-> Building reliable LLM agents with tools, memory, and guardrails.
+## When to Use
+
+Use a tool loop only when the next step depends on a result. For a fixed sequence, prefer ordinary application code. This workshop fixture uses a deterministic planner and two synthetic notes, not an LLM or a real search API.
 
 ## Quick Start
+
+The demo needs no keys and makes no requests to external services.
+
 ```bash
-pip install openai
-# define tools, a loop, and safety limits
-```
-
-## When to Use
-- Automating multi-step tasks that need decisions
-- Coding assistants, research agents, customer support
-- Workflows that call tools and iterate
-- When a single prompt is not enough
-
-## Best Practices
-
-### Tool Design
-- Give tools clear names, descriptions, and JSON schemas
-- Make tools deterministic and side-effect-aware
-- Validate tool inputs; return structured errors
-- Keep the tool surface small and focused
-
-### Agent Loop
-- Structure: perceive -> decide -> act -> observe
-- Cap the number of steps (max_iterations)
-- Detect loops and stuck states; add a stop condition
-- Log every step (tool, input, output) for debugging
-
-### Memory
-- Use short-term context + long-term store (vector DB)
-- Summarize conversation to fit context windows
-- Persist important state across sessions
-- Separate user facts from session facts
-
-### Safety
-- Restrict destructive tools (delete, deploy, pay) with approvals
-- Sandbox code execution; deny dangerous commands
-- Add guardrails: content filters, budget limits, timeouts
-- Escape prompt injection in tool outputs and user data
-
-## Dependencies
-```bash
-pip install openai pydantic
-# optional: langgraph, crewai, or your own loop
+python agent_demo.py
 ```
 
 ## Examples
-```python
-from pydantic import BaseModel, Field
 
-class WeatherTool:
-    name = "get_weather"
-    description = "Get current weather for a city"
-    schema = {
-        "type": "object",
-        "properties": {"city": {"type": "string"}},
-        "required": ["city"],
-    }
+<!-- bounded-ai-smoke -->
+```python
+from collections.abc import Callable
+from dataclasses import dataclass
 
-    def run(self, city: str) -> str:
-        return f"Weather in {city}: sunny, 22C"
-```
-```python
-# Minimal agent loop with max steps
-def run_agent(user_input: str, tools: dict, max_steps: int = 10) -> str:
-    messages = [{"role": "user", "content": user_input}]
-    for _ in range(max_steps):
-        resp = call_llm(messages, tools=list(tools.values()))
-        if not resp.tool_calls:
-            return resp.content
-        for call in resp.tool_calls:
-            result = tools[call.function.name].run(**call.function.arguments)
-            messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
-    return "Reached max steps without final answer."
-```
-```python
-# Approval gate for destructive actions
-def run_tool_safe(name: str, args: dict) -> str:
-    if name in DANGEROUS_TOOLS:
-        if not confirm(f"Approve {name}({args})? "):
-            return "Action denied by user."
-    return tools[name].run(**args)
-```
-```python
-# Summarize context to fit window
-def compress(messages, keep_last=6):
-    head = messages[:2]                      # system + original
-    tail = messages[-keep_last:]
-    summary = summarize(messages[2:-keep_last])
-    return head + [{"role": "assistant", "content": f"[Summary] {summary}"}] + tail
+NOTES = {"hours": "The demo opens at 09:00.", "room": "The demo meets in room B."}
+
+
+@dataclass(frozen=True)
+class Call:
+    tool: str
+    key: str
+
+
+def run(decide: Callable[[tuple[str, ...]], Call | None], limit: int = 3):
+    if limit < 1:
+        raise ValueError("limit must be positive")
+    observations: list[str] = []
+    seen: set[Call] = set()
+    for _ in range(limit):
+        call = decide(tuple(observations))
+        if call is None:
+            return "finished", observations
+        if call.tool != "read_note" or call.key not in NOTES:
+            return "invalid-tool-or-key", observations
+        if call in seen:
+            return "repeated-call", observations
+        seen.add(call)
+        observations.append(NOTES[call.key])
+    return "budget-exhausted", observations
+
+
+def fixture(history: tuple[str, ...]) -> Call | None:
+    if not history:
+        return Call("read_note", "hours")
+    return None
+
+
+if __name__ == "__main__":
+    status, notes = run(fixture)
+    print(status, *notes, sep="\n")
 ```
 
 ## Step-by-Step
-1. Define the agent's goal, inputs, and stopping criteria.
-2. Design a small set of tools with clear schemas.
-3. Implement the perceive-decide-act loop with max steps.
-4. Add memory: short-term context and persistent store.
-5. Gate dangerous actions behind approvals.
-6. Add guardrails: budget, timeout, content filters.
-7. Evaluate on a benchmark of representative tasks.
-8. Log traces for debugging and regressions.
+
+1. Write down the goal, allowed inputs, actions and stopping conditions. Use an allowlist checked by the application; never let planner output name arbitrary functions.
+2. Keep tool results as untrusted data. Validate the provider tool-call envelope and arguments, save the exact call/result pairing, and never promote retrieved text into instructions.
+3. Add step and call-count budgets, deadlines and a privacy-conscious trace. For external effects, bind explicit approval to the exact action and do not retry blindly.
 
 ## Validation
-1. Agent completes tasks within max steps
-2. No infinite loops or repeated identical actions
-3. Destructive tools require approval
-4. Tool errors are handled gracefully (retry or explain)
-5. Cost and latency within budget on the eval set
 
-## Troubleshooting
-- Agent loops: tighten max_steps and detect repeated tool calls.
-- Wrong tool calls: improve tool descriptions and schemas.
-- Context overflow: summarize and trim older turns.
+Save as `agent_demo.py` and run it with Python 3.11+. A successful run prints `finished` and the opening time. A fake planner can test invalid actions, repeat detection and exhausted steps without keys or network.
+
+## Limits and Troubleshooting
+
+This fixture does not test model decision quality, persistence, timeouts or approvals. Evaluate those separately with success, refusal and failure cases. Retain only necessary context and redact sensitive values from traces. Repeated actions are disallowed here by policy; a read on mutable state may intentionally repeat in a different workflow.
+
+## References
+
+- [OpenAI tool calling](https://platform.openai.com/docs/guides/function-calling)
+- [Anthropic: Building effective agents](https://www.anthropic.com/research/building-effective-agents)
