@@ -11,8 +11,10 @@
   const format = new Intl.NumberFormat(document.documentElement.lang);
   const currency = value => format.format(value) + " ₽";
 
-  async function readFixture(url) {
-    const response = await fetch(url, {credentials: "omit"});
+  let pending = null;
+
+  async function readFixture(url, signal) {
+    const response = await fetch(url, {credentials: "omit", signal});
     if (!response.ok) throw new Error("Fixture HTTP " + response.status);
     const data = await response.json();
     if (data.schema !== 1 || data.case_id !== "qa-checkout-01" || data.version !== 1 ||
@@ -59,17 +61,29 @@
     results.append(section);
   }
 
+  input.addEventListener("input", function () {
+    if (pending) pending.abort();
+    pending = null;
+    results.replaceChildren();
+    status.textContent = text.idle;
+    submit.disabled = false;
+  });
+
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
     const expected = input.valueAsNumber;
     if (submit.disabled || !input.checkValidity() || !Number.isInteger(expected)) return;
+    const attempt = new AbortController();
+    pending = attempt;
     results.replaceChildren();
     submit.disabled = true;
     status.textContent = text.running;
     try {
       const [before, after] = await Promise.all([
-        readFixture("qa-api-observed.json"), readFixture("qa-api-corrected.json"),
+        readFixture("qa-api-observed.json", attempt.signal),
+        readFixture("qa-api-corrected.json", attempt.signal),
       ]);
+      if (pending !== attempt) return;
       const expectedValues = [299, expected, 0];
       const observed = compare(before, expectedValues);
       const corrected = compare(after, expectedValues);
@@ -83,10 +97,15 @@
         catch (_) { if (text.not_saved) status.textContent += " " + text.not_saved; }
       }
     } catch (_) {
-      results.replaceChildren();
-      status.textContent = text.error;
+      if (pending === attempt) {
+        results.replaceChildren();
+        status.textContent = text.error;
+      }
     } finally {
-      submit.disabled = false;
+      if (pending === attempt) {
+        pending = null;
+        submit.disabled = false;
+      }
     }
   });
   form.hidden = false;

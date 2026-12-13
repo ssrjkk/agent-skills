@@ -237,3 +237,98 @@ def verify_practice_storage_denied(page: Page, base: str) -> None:
             submit.click()
             expect(route.locator('li[data-checked="true"]')).to_have_count(1)
             expect(feedback).not_to_contain_text(warning)
+
+
+def verify_qa_revision_feedback(page: Page, base: str) -> None:
+    """Previously correct work must not be displayed as a check of changed input."""
+    page.add_init_script("""
+      const originalFetch = window.fetch.bind(window);
+      let pending = 0;
+      let gate;
+      let release;
+      window.qaDeferred = () => pending;
+      window.qaHold = () => {
+        pending = 0;
+        gate = new Promise(resolve => { release = resolve; });
+      };
+      window.qaRelease = () => { gate = null; release(); };
+      window.fetch = (name, options) => {
+        if (gate && String(name).includes("qa-api-")) {
+          pending += 1;
+          const barrier = gate;
+          return originalFetch(name, {...options, signal: undefined}).then(async response => {
+            await barrier;
+            return response;
+          });
+        }
+        return originalFetch(name, options);
+      };
+    """)
+    for lang in ("en", "ru"):
+        tail = ".ru" if lang == "ru" else ""
+        page.goto(f"{base}/academy/qa{tail}.html")
+        page.evaluate("""() => {
+          for (const id of ["qa-checkout-01-v1", "qa-shipping-api-02-v1", "qa-quantity-boundaries-03-v1"]) {
+            localStorage.removeItem("agent-skills:academy:" + id);
+          }
+        }""")
+        page.reload()
+        case = page.locator("[data-qa-case]")
+        expect(case.locator(".ac-download")).to_be_hidden()
+        case.locator('input[value="boundary"]').check()
+        case.locator("button[type=submit]").click()
+        expect(case.locator(".ac-download")).to_be_visible()
+        page.reload()
+        expect(case.locator('input[value="boundary"]')).to_be_checked()
+        expect(case.locator(".ac-download")).to_be_visible()
+        case.locator('input[value="below"]').check()
+        expect(case.locator(".ac-download")).to_be_hidden()
+        case.locator("button[type=submit]").click()
+        expect(case.locator(".ac-download")).to_be_hidden()
+
+        page.goto(f"{base}/academy/qa-api{tail}.html")
+        api = page.locator("[data-api-practice]")
+        status = page.locator("#api-status")
+        input_value = api.locator("input")
+        submit = api.locator("button")
+        idle = status.inner_text()
+        page.evaluate("window.qaHold()")
+        input_value.fill("0")
+        submit.click()
+        page.wait_for_function("window.qaDeferred() === 2")
+        input_value.fill("299")
+        expect(status).to_have_text(idle)
+        expect(submit).to_be_enabled()
+        page.evaluate("window.qaRelease()")
+        submit.click()
+        expect(page.locator("#api-results table")).to_have_count(2)
+        expect(status).to_contain_text("тоже не проходит" if lang == "ru" else "also fails")
+        assert page.evaluate("localStorage.getItem('agent-skills:academy:qa-shipping-api-02-v1')") is None
+        input_value.fill("0")
+        expect(page.locator("#api-results table")).to_have_count(0)
+        expect(status).to_have_text(idle)
+        submit.click()
+        expect(status).to_contain_text("Подтверждено:" if lang == "ru" else "Verified:")
+        expect(page.locator("#api-results section").first.locator("[data-passed=false]")).to_have_count(1)
+        expect(page.locator("#api-results section").last.locator("[data-passed=true]")).to_have_count(3)
+        page.evaluate("localStorage.removeItem('agent-skills:academy:qa-shipping-api-02-v1')")
+
+        page.goto(f"{base}/academy/qa-design{tail}.html")
+        design = page.locator("[data-qa-design]")
+        button = design.locator("button[type=submit]")
+        button.click()
+        expect(page.locator("#design-status")).to_contain_text("ровно шесть" if lang == "ru" else "exactly six")
+        for quantity, outcome in {0: "rejected", 1: "regular", 4: "regular", 5: "discount", 10: "discount", 11: "rejected"}.items():
+            design.locator(f'select[data-quantity="{quantity}"]').select_option(outcome)
+        design.locator('select[data-quantity="4"]').select_option("discount")
+        button.click()
+        expect(design.locator("[data-design-download]")).to_be_hidden()
+        design.locator('select[data-quantity="4"]').select_option("regular")
+        button.click()
+        with page.expect_download() as artifact:
+            design.locator("[data-design-download]").click()
+        assert artifact.value.suggested_filename == "qa-quantity-boundaries-03-v1.md"
+        matrix = artifact.value.path().read_text(encoding="utf-8")
+        assert sum(line.startswith("| ") for line in matrix.splitlines()) == 8
+        assert "| 11 | " in matrix
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

@@ -20,6 +20,24 @@ SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 # Review inputs exclude generated pages and ZIPs. The assignment builders and
 # download tests independently verify that those artifacts match these sources.
 PRACTICE_SOURCES = {
+    "practice:qa": ("academy/qa.json", "scripts/build_academy.py", "assets/academy.js"),
+    "practice:qa-api": ("academy/qa-api.json", "academy/qa.json", "scripts/build_academy.py", "assets/academy-api.js"),
+    "practice:qa-design": ("academy/qa-design.json", "scripts/academy_qa_path.py", "assets/qa-design.js"),
+    "practice:qa-lab": (
+        "academy/qa-lab.json", "scripts/academy_qa_lab.py", "labs/qa-delivery/delivery.py", "labs/qa-delivery/check_delivery.py",
+    ),
+    "practice:qa-capstone": (
+        "academy/qa-capstone.json", "scripts/academy_offline_assignments.py", "labs/qa-capstone/README.md",
+        "labs/qa-capstone/README.ru.md", "labs/qa-capstone/run_lab.py",
+        "labs/qa-capstone/contract_checks.py", "labs/qa-capstone/order_lifecycle.py",
+    ),
+    "practice:qualix-contract-lab": (
+        "academy/qualix-contract-lab.json", "scripts/academy_offline_assignments.py",
+        "labs/qualix-contract/README.md", "labs/qualix-contract/README.ru.md", "labs/qualix-contract/contract.json",
+        "labs/qualix-contract/extract_schema.py", "labs/qualix-contract/run_lab.py",
+        "labs/qualix-contract/response-correct.json", "labs/qualix-contract/response-regression.json",
+        "labs/qualix-contract/LICENSE.upstream",
+    ),
     "practice:ml-eval": ("academy/ml-eval.json", "scripts/academy_ml.py", "assets/ml-eval.js"),
     "practice:ml-evaluation-lab": (
         "academy/ml-evaluation-lab.json", "scripts/academy_offline_assignments.py",

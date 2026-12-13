@@ -17,9 +17,20 @@
     download.hidden = false;
   }
   try {
-    if (window.localStorage.getItem(key) === "verified") complete(messages.restore);
+    if (window.localStorage.getItem(key) === "verified") {
+      const answer = form.querySelector('input[data-fails="true"]');
+      if (answer) {
+        answer.checked = true;
+        complete(messages.restore);
+      }
+    }
   } catch (_) { /* The exercise also works without storage. */ }
 
+  form.addEventListener("change", function () {
+    verified = false;
+    feedback.textContent = "";
+    download.hidden = true;
+  });
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     const selected = form.querySelector('input[name="basket"]:checked');

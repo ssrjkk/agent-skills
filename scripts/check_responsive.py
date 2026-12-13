@@ -354,6 +354,7 @@ def main() -> None:
         verify_practice_journey,
         verify_practice_storage_denied,
         verify_progress_backup,
+        verify_qa_revision_feedback,
         verify_web3_practice,
     )
 
@@ -387,6 +388,11 @@ def main() -> None:
                     verify_practice_journey(journey, f"http://127.0.0.1:{server.server_port}")
                 finally:
                     journey.close()
+                qa_feedback = browser.new_page(viewport={"width": 360, "height": 800})
+                try:
+                    verify_qa_revision_feedback(qa_feedback, f"http://127.0.0.1:{server.server_port}")
+                finally:
+                    qa_feedback.close()
                 blocked = browser.new_page(viewport={"width": 360, "height": 800})
                 try:
                     verify_practice_storage_denied(blocked, f"http://127.0.0.1:{server.server_port}")
