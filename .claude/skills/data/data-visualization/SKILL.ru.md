@@ -1,112 +1,119 @@
 ---
 name: data-visualization
-description: "Create clear data visualizations with Matplotlib, Plotly, and Altair: chart selection, design, interactivity, and dashboards. Use for communicating data."
+description: 'Create accessible static Matplotlib charts and standalone Plotly HTML. Use for honest, reproducible reporting and chart selection.'
 category: data
 tags: [data-visualization, data, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1
 language: ru
 original: data-visualization
 author: ssrjkk
 ---
-# Data Visualization (Визуализация данных)
+# Визуализация данных
 
-> Ясные, честные графики и дашборды на Python.
+> Постройте честный статический график и автономный интерактивный вариант на одних данных.
 
 ## Быстрый старт
+Запускайте команды в каталоге проекта с правом записи. Используйте отдельное окружение Python и зафиксируйте версии, если артефакты нужно пересобирать позже.
+
 ```bash
-pip install matplotlib plotly pandas
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install matplotlib plotly
 ```
 
+В Windows PowerShell используйте `.venv\Scripts\Activate.ps1` либо запускайте команды напрямую через `.venv\Scripts\python.exe`.
+
 ## Когда использовать
-- Исследование распределений и связей
-- Отчёты метрик стейкхолдерам
-- Интерактивные дашборды
-- Публикационные фигуры
+- Сравнить категории или показать изменение показателя во времени.
+- Подготовить статический отчёт без графического окружения и при необходимости интерактивную версию.
+- Сделать график полезным без цвета, наведения, JavaScript или CDN.
+- Не используйте один график как доказательство причинности или статистической значимости.
 
 ## Лучшие практики
 
-### Выбор графика
-- Бар для категорий, линии для трендов
-- Scatter для связей, histograms для распределений
-- Избегайте 3D и pie для точности
-- График под вопрос
+### Выбор сравнения
+- Столбики кодируют длину: начинайте количественную ось с нуля. Для временного ряда явно отмечайте ненулевой диапазон или логарифмическую шкалу.
+- Для долей сохраняйте знаменатель; пропуск не равен нулю. Перед построением линии сортируйте даты.
+- Добавьте единицы, источник и период. Если данные предварительные, подпишите это рядом с графиком.
 
-### Дизайн
-- Подписывайте оси и единицы
-- Ось Y с нуля для баров
-- Консистентная палитра
-- Убирайте chart junk и шум сетки
-
-### Интерактивность
-- Plotly/Altair для hover и zoom
-- Связывайте вьюхи для brushing/фильтров
-- Производительные дашборды
-- Tooltips с контекстом
-
-### Честность
-- Не урезайте оси вводяще
-- Показывайте неопределённость
-- Лог-шкалы осознанно
-- Цитируйте источники данных
+### Читаемый запасной вариант
+- Используйте подписи, паттерны линий или маркеры, а не только цвет. Для значимых графиков добавьте текстовое резюме или таблицу.
+- Подсказки при наведении дополняют график, но не должны быть единственным источником значений. На странице со статическим изображением добавьте текстовое описание.
+- Не публикуйте исходные приватные данные: интерактивный HTML может хранить координаты, которых не видно в интерфейсе.
 
 ## Зависимости
+PNG использует Matplotlib с неинтерактивным Agg. Интерактивный вариант использует Plotly и включает JavaScript: файл крупнее, зато открывается без сети. Для примеров не нужны pandas и веб-сервер.
+
 ```bash
-pip install matplotlib plotly pandas
-# дашборды: pip install streamlit / dash
+python -m pip show matplotlib plotly
 ```
 
 ## Примеры
+Примеры независимы. Сохраните каждый блок в отдельный Python-файл и запустите в каталоге проекта. Данные синтетические, показатель измеряется в заказах.
+
+### Статический PNG
 ```python
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import pandas as pd
 
-df = pd.DataFrame({"region": ["A", "B", "C"], "sales": [10, 25, 15]})
-df.plot.bar(x="region", y="sales")
-plt.title("Sales by region")
-plt.ylabel("Sales ($k)")
-plt.tight_layout()
-plt.savefig("sales.png", dpi=150)
+regions = ['Север', 'Центр', 'Юг']
+orders = [10, 25, 15]
+fig, ax = plt.subplots(layout="constrained")
+bars = ax.bar(regions, orders, color="#176083")
+ax.set(title='Заказы по регионам', ylabel='Заказы', ylim=(0, 30))
+ax.bar_label(bars)
+fig.savefig("orders-by-region.png", dpi=150)
+plt.close(fig)
 ```
-```python
-import plotly.express as px
 
-fig = px.line(df, x="month", y="revenue", color="region")
-fig.update_layout(title="Revenue trend", xaxis_title="Month", yaxis_title="Revenue")
-fig.show()
-```
+### Автономный HTML
 ```python
-# Сравнение распределений
+from html import escape
+from pathlib import Path
 import plotly.graph_objects as go
 
-fig = go.Figure()
-fig.add_trace(go.Histogram(x=data_a, name="Control"))
-fig.add_trace(go.Histogram(x=data_b, name="Treatment", opacity=0.6))
-fig.update_layout(barmode="overlay")
-```
-```python
-# Интерактивный scatter с hover
-fig = px.scatter(df, x="ad_spend", y="revenue", color="channel", hover_data=["region"])
+regions = ['Север', 'Центр', 'Юг']
+orders = [10, 25, 15]
+title = 'Заказы по регионам'
+fig = go.Figure(go.Bar(x=regions, y=orders, text=orders, textposition="outside"))
+fig.update_layout(title=title, yaxis_title='Заказы', yaxis_range=[0, 30])
+summary = "; ".join(f"{region}: {count}" for region, count in zip(regions, orders))
+chart = fig.to_html(full_html=False, include_plotlyjs=True)
+document = (
+    '<!doctype html><html lang="ru"><meta charset="utf-8">'
+    f'<title>{escape(title)}</title><main><h1>{escape(title)}</h1>'
+    f'<p>{escape(summary)}</p>{chart}</main></html>'
+)
+Path("orders-by-region.html").write_text(document, encoding="utf-8")
 ```
 
-## Пошаговое руководство
-1. Уточните вопрос, на который должен ответить график.
-2. Выберите правильный тип графика.
-3. Подготовьте данные (агрегация, чистка).
-4. Соберите на Matplotlib (статичный) или Plotly/Altair (интерактивный).
-5. Подпишите оси, единицы и заголовки.
-6. Примените консистентный дизайн-систем.
-7. Добавьте интерактив для исследования.
-8. Проверьте честность и ясность.
+### Проверка файлов
+Недостаточно увидеть файл на диске. Проверьте нулевое начало оси, числа в текстовом резюме и отсутствие удалённого загрузчика JavaScript.
+
+```bash
+python static_chart.py
+python interactive_chart.py
+```
+
+## Пошаговый процесс
+1. Сформулируйте вопрос читателя, показатель, период и источник.
+2. Проверьте единицы, пропуски и дубли до построения графика.
+3. Выберите подходящий график и сначала сделайте статическую версию.
+4. Добавляйте интерактивность, только если она нужна для поиска или исследования.
+5. Проверьте читаемость в целевом размере, без цвета и без наведения.
+6. Выгрузите и проверьте файлы, опишите ограничения.
 
 ## Валидация
-1. График отвечает на заданный вопрос
-2. Оси и единицы подписаны
-3. Нет вводящего урезания или шкал
-4. Цвета доступны и консистентны
-5. Интерактивные вьюхи грузятся быстро
+- Ожидаемые числа на обоих графиках: Север 10, Центр 25, Юг 15.
+- PNG строится без графического сервера. HTML открывается локально и содержит текстовое резюме.
+- Ось столбиков включает ноль. Единицы видны в заголовке или подписи оси.
+- На странице со статическим изображением есть описание или связанная таблица.
+- Скорость и доступность нужно проверять на странице встраивания, а не полагаться на выбор библиотеки.
 
-## Устранение неполадок
-- Захламлённые графики: агрегируйте или фильтруйте данные.
-- Вводящие: проверьте старт осей и шкалы.
-- Медленные дашборды: пред-агрегируйте и ограничьте данные.
+## Решение проблем
+- Если сервер пытается открыть окно, переключите backend до импорта pyplot.
+- Если даты идут не по порядку, отсортируйте разобранные даты перед рисованием линии.
+- Если HTML слишком велик, сначала согласуйте правила размещения, прежде чем заменить встроенную библиотеку на CDN.
+- [Backend Matplotlib](https://matplotlib.org/stable/users/explain/figure/backends.html), [экспорт Plotly](https://plotly.com/python/interactive-html-export/), [описание сложных изображений W3C](https://www.w3.org/WAI/tutorials/images/complex/).
