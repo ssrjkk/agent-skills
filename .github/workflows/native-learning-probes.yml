@@ -1,0 +1,55 @@
+name: Native Learning Probes
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/native-probes/**
+      - .github/workflows/native-learning-probes.yml
+      - .claude/skills/data/elasticsearch/**
+      - .claude/skills/database/mongodb/**
+      - .claude/skills/mobile/swift-ios/**
+      - scripts/run-elasticsearch-skill-native.sh
+      - tests/test_spark_search_skill_examples.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-learning-probes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native-elasticsearch:
+    name: Elasticsearch 9.6.0 on secured loopback
+    if: github.repository == 'ssrjkk/agent-skills'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: bash .github/native-probes/elastic-loopback-ci.sh "$GITHUB_WORKSPACE"
+
+  native-mongodb:
+    name: MongoDB 8.0.40 teaching fixture
+    if: github.repository == 'ssrjkk/agent-skills'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: bash .github/native-probes/mongo-loopback.sh "$GITHUB_WORKSPACE"
+
+  swiftui-sdk:
+    name: SwiftUI iOS Simulator SDK compile (not a UI run)
+    if: github.repository == 'ssrjkk/agent-skills'
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: bash .github/native-probes/swiftui-simulator-compile.sh "$GITHUB_WORKSPACE"
