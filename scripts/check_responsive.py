@@ -63,6 +63,31 @@ def verify_qa_roadmap(browser, base_url: str) -> None:
             page.close()
 
 
+def verify_backend_roadmap(browser, base_url: str) -> None:
+    for lang, width in (("en", 1440), ("ru", 320)):
+        page = browser.new_page(locale="en-US" if lang == "en" else "ru-RU",
+                                viewport={"width": width, "height": 850})
+        try:
+            assert page.goto(f"{base_url}/roadmaps/backend.html").ok
+            for i, expected in enumerate((lang, "ru" if lang == "en" else "en", lang)):
+                expect(page.locator("html")).to_have_attribute("lang", expected)
+                stages = page.locator(f'.rm-timeline ul[data-slang-body="{expected}"]:visible')
+                expect(stages).to_have_count(5)
+                expect(stages.locator("li").filter(has_text="Итог:" if expected == "ru" else "Exit evidence:")).to_have_count(5)
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                if i < 2:
+                    page.locator(".lang-toggle").click()
+            for slug in ("fastapi", "rest-api-design"):
+                href = f"../skills/{slug}.html"
+                expect(page.locator(f'.rm-hero a[href="{href}"]')).to_be_visible()
+                assert page.request.get(f"{base_url}/skills/{slug}.html").ok
+            page.locator('.rm-hero a[href="../skills/fastapi.html"]').focus()
+            page.keyboard.press("Enter")
+            expect(page).to_have_url(f"{base_url}/skills/fastapi.html")
+        finally:
+            page.close()
+
+
 def verify_qa_course(browser, base_url: str, lang: str) -> None:
     tail = ".ru" if lang == "ru" else ""
     context = browser.new_context(viewport={"width": 320 if lang == "ru" else 1440, "height": 900})
@@ -516,6 +541,7 @@ def main() -> None:
                 finally:
                     milestone_page.close()
                 verify_qa_roadmap(browser, f"http://127.0.0.1:{server.server_port}")
+                verify_backend_roadmap(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_catalog_progressive_loading(browser, f"http://127.0.0.1:{server.server_port}/")
                 verify_theme_system(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_matrix_entry(browser, f"http://127.0.0.1:{server.server_port}/")

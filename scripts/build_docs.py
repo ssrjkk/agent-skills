@@ -2475,6 +2475,19 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
                 academy_link = ('<div class="rm-related"><h2>'
                                 + rm_pair("Practice the route", "Практика по маршруту")
                                 + '</h2><div class="rm-chips">' + "".join(links) + '</div></div>')
+        elif t["slug"] == "backend":
+            exercises = (
+                ("fastapi", "Run the FastAPI example", "Запустить пример FastAPI"),
+                ("rest-api-design", "Check the HTTP contract", "Проверить HTTP-контракт"),
+            )
+            links = [
+                f'<a class="rm-chip" href="../skills/{slug}.html">{rm_pair(en, ru)}</a>'
+                for slug, en, ru in exercises if (output_dir / "skills" / f"{slug}.html").is_file()
+            ]
+            if links:
+                academy_link = ('<div class="rm-related"><h2>'
+                                + rm_pair("First API checkpoints", "Первые проверки API")
+                                + '</h2><div class="rm-chips">' + "".join(links) + '</div></div>')
         color = DOMAIN_COLORS.get(t["slug"], "#64748b")
         page = page_head(
             f'{t["name"]} roadmap — Agent Skills Library',
