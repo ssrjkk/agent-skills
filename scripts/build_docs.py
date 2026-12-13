@@ -2457,11 +2457,24 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
                 + rm_pair("Full maps", "Полные мапы")
                 + '</h3><div class="rm-chips">' + chips + "</div></div>"
             )
-        academy_link = (
-            '\n        <p><a class="btn-ghost" href="../academy/index.html#atlas-qa" '
-            'data-academy-entry="../academy/index.ru.html#atlas-qa">Academy · QA →</a></p>'
-            if t["slug"] == "qa" and (output_dir / "academy" / "index.html").is_file() else ""
-        )
+        academy_link = ""
+        if t["slug"] == "qa":
+            qa_practices = (
+                ("qa-path", "Start here: checkout QA course", "Начать: курс по QA оформления заказа"),
+                ("qa-lab", "Then try the local lab", "Затем запустить локальную лабораторию"),
+                ("qa-capstone", "Finish with a portfolio project", "Закончить проектом для портфолио"),
+            )
+            links = [
+                f'<a class="rm-chip" href="../academy/{slug}.html" '
+                f'data-academy-entry="../academy/{slug}.ru.html">{rm_pair(en, ru)}</a>'
+                for slug, en, ru in qa_practices
+                if all((output_dir / "academy" / (slug + suffix + ".html")).is_file()
+                       for suffix in ("", ".ru"))
+            ]
+            if links:
+                academy_link = ('<div class="rm-related"><h2>'
+                                + rm_pair("Practice the route", "Практика по маршруту")
+                                + '</h2><div class="rm-chips">' + "".join(links) + '</div></div>')
         color = DOMAIN_COLORS.get(t["slug"], "#64748b")
         page = page_head(
             f'{t["name"]} roadmap — Agent Skills Library',

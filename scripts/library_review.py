@@ -99,6 +99,11 @@ def _review_sources(key: str, row: dict) -> dict[str, Path]:
             if SLUG.fullmatch(category) and SLUG.fullmatch(slug):
                 base = Path(".claude/skills") / category / slug
                 return {lang: base / ("SKILL.md" if lang == "en" else "SKILL.ru.md") for lang in row["languages"]}
+        if row["kind"] == "roadmap":
+            slug = key.removeprefix("roadmap:")
+            if SLUG.fullmatch(slug) and row["domain"] == slug:
+                name = f"roadmaps/{slug}.json"
+                return {name: Path(name)}
         if row["kind"] == "course" and key in COURSE_SOURCES:
             return {name: Path(name) for name in COURSE_SOURCES[key]}
         if row["kind"] == "practice" and key in PRACTICE_SOURCES:

@@ -13,6 +13,7 @@
     if (Object.prototype.hasOwnProperty.call(families, raw)) badge.textContent = families[raw];
   });
   function lang() { try { return localStorage.getItem('lang') || ((navigator.language || 'en').slice(0, 2) === 'ru' ? 'ru' : 'en'); } catch (e) { return 'en'; } }
+  function isRoadmapPage() { return /\/roadmaps\/[a-z0-9-]+\.html$/.test(location.pathname); }
   function setLang(l, initial) {
     try { localStorage.setItem('lang', l); } catch (e) {}
     document.documentElement.setAttribute('lang', l);
@@ -45,6 +46,7 @@
       b.textContent = l === 'ru' ? 'EN' : 'РУ';
       b.setAttribute('aria-label', l === 'ru' ? 'EN · Переключить на английский' : 'РУ · Switch to Russian');
     });
+    if (isRoadmapPage()) showSkillLang(l, false);
     if (document.documentElement.dataset.siteTheme) applyTheme(document.documentElement.dataset.siteTheme);
     if (!(initial && document.body.classList.contains('catalog-system-fonts'))) {
       if (typeof refreshTrack === 'function') { try { refreshTrack(); } catch (e) {} }
@@ -122,8 +124,8 @@
     btn.textContent = btn.classList.contains('card-copy') ? '✓' : (I18N[lang()] || I18N.en).copied_btn;
     setTimeout(function() { btn.classList.remove('copied'); btn.textContent = old; delete btn.dataset.busy; }, 1400);
   }
-  function showSkillLang(l) {
-    try { localStorage.setItem('skill-lang', l); } catch (e) {}
+  function showSkillLang(l, persist) {
+    if (persist !== false) { try { localStorage.setItem('skill-lang', l); } catch (e) {} }
     document.querySelectorAll('[data-slang-body]').forEach(function(d) {
       d.hidden = d.getAttribute('data-slang-body') !== l;
     });
@@ -175,7 +177,8 @@
     if (bt) window.addEventListener('scroll', function() { bt.hidden = window.scrollY < 600; }, {passive: true});
     var sl = null;
     try { sl = localStorage.getItem('skill-lang') || localStorage.getItem('lang'); } catch (e) {}
-    if ((sl === 'ru' || sl === 'en') && document.querySelector('[data-slang-body="ru"]')) showSkillLang(sl);
+    if (!isRoadmapPage() && (sl === 'ru' || sl === 'en') &&
+        document.querySelector('[data-slang-body="ru"]')) showSkillLang(sl);
   })();
   // roadmaps strip preview
   (function() {

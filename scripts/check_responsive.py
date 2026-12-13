@@ -27,6 +27,42 @@ def verify_academy_download(page, lang: str) -> None:
     assert f"| 3{separator}001 ₽ | 0 ₽ | 0 ₽ |" in report
 
 
+def verify_qa_roadmap(browser, base_url: str) -> None:
+    for lang, width in (("en", 1440), ("ru", 320)):
+        page = browser.new_page(locale="ru-RU" if lang == "ru" else "en-US",
+                                viewport={"width": width, "height": 850})
+        try:
+            # A stored language preference for skill lessons must not override the roadmaps.
+            page.add_init_script("localStorage.setItem('skill-lang', 'en')")
+            assert page.goto(f"{base_url}/roadmaps/qa.html").ok
+            routes = ("qa-path", "qa-lab", "qa-capstone")
+            actions = page.locator(".rm-hero a[data-academy-entry]")
+            opposite = "ru" if lang == "en" else "en"
+            for i, expected in enumerate((lang, opposite, lang)):
+                expect(page.locator("html")).to_have_attribute("lang", expected)
+                expect(page.locator(f'.rm-timeline ul[data-slang-body="{expected}"]:visible')).to_have_count(10)
+                expect(page.locator('.rm-timeline li:visible').filter(
+                    has_text="Итог этапа:" if expected == "ru" else "Exit evidence:"
+                )).to_have_count(10)
+                expect(actions).to_have_count(3)
+                tail = ".ru" if expected == "ru" else ""
+                for j, slug in enumerate(routes):
+                    expect(actions.nth(j)).to_have_attribute("href", f"../academy/{slug}{tail}.html")
+                    expect(actions.nth(j)).to_be_visible()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                if i < 2:
+                    page.locator(".lang-toggle").click()
+            assert page.evaluate("localStorage.getItem('skill-lang')") == "en"
+            for slug in routes:
+                response = page.request.get(f"{base_url}/academy/{slug}{tail}.html")
+                assert response.ok and f'<html lang="{lang}"' in response.text()
+            actions.first.focus()
+            page.keyboard.press("Enter")
+            expect(page.locator("[data-qa-path]")).to_be_visible()
+        finally:
+            page.close()
+
+
 def verify_qa_course(browser, base_url: str, lang: str) -> None:
     tail = ".ru" if lang == "ru" else ""
     context = browser.new_context(viewport={"width": 320 if lang == "ru" else 1440, "height": 900})
@@ -479,6 +515,7 @@ def main() -> None:
                         target.close()
                 finally:
                     milestone_page.close()
+                verify_qa_roadmap(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_catalog_progressive_loading(browser, f"http://127.0.0.1:{server.server_port}/")
                 verify_theme_system(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_matrix_entry(browser, f"http://127.0.0.1:{server.server_port}/")
