@@ -2461,16 +2461,23 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
                 + '</h3><div class="rm-chips">' + chips + "</div></div>"
             )
         academy_link = ""
-        if t["slug"] == "qa":
-            qa_practices = (
+        practice_routes = {
+            "qa": (
                 ("qa-path", "Start here: checkout QA course", "Начать: курс по QA оформления заказа"),
                 ("qa-lab", "Then try the local lab", "Затем запустить локальную лабораторию"),
                 ("qa-capstone", "Finish with a portfolio project", "Закончить проектом для портфолио"),
-            )
+            ),
+            "ai": (
+                ("ml-eval", "Start: MAE by hand", "Начать: посчитать MAE вручную"),
+                ("ml-evaluation-lab", "Then: find data leakage", "Потом: найти утечку данных"),
+                ("ml-threshold-capstone", "Finish: choose a decision threshold", "Финал: выбрать порог решения"),
+            ),
+        }
+        if t["slug"] in practice_routes:
             links = [
                 f'<a class="rm-chip" href="../academy/{slug}.html" '
                 f'data-academy-entry="../academy/{slug}.ru.html">{rm_pair(en, ru)}</a>'
-                for slug, en, ru in qa_practices
+                for slug, en, ru in practice_routes[t["slug"]]
                 if all((output_dir / "academy" / (slug + suffix + ".html")).is_file()
                        for suffix in ("", ".ru"))
             ]

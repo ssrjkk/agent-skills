@@ -6,8 +6,8 @@
       "name": "AI / LLM",
       "name_ru": "ML и AI",
       "icon": "🤖",
-      "tagline": "From Python backend to ML and AI engineer — 8 stages, fast track 16–20 weeks, full track 10–14 months",
-      "tagline_ru": "От Python-бэкенда к ML и AI-инженеру — 8 этапов, быстрый трек 16–20 недель, полный 10–14 месяцев",
+      "tagline": "Eight checkpoints from a CPU-only baseline to a measured ML or LLM system. Start with three offline exercises; pick one specialization only after you can reproduce your result.",
+      "tagline_ru": "Восемь контрольных точек от бейзлайна на CPU до измеряемой ML- или LLM-системы. Начните с трёх офлайн-упражнений и выбирайте специализацию, когда умеете воспроизвести результат.",
       "status": "live",
       "eta": "2026-11",
       "catalog_domain": "ai",
@@ -31,188 +31,138 @@
       ],
       "stages": [
         {
-          "title": "Stage 0. Python for data (2–3 wk)",
-          "title_ru": "Этап 0. Python для данных (2–3 недели)",
+          "title": "Stage 0. Data and reproducibility",
+          "title_ru": "Этап 0. Данные и воспроизводимость",
           "items": [
-            "NumPy: arrays, vectorization instead of loops, broadcasting",
-            "pandas or polars: loading, cleaning, groupby, merge, windows",
-            "Visualization and notebooks: matplotlib, Jupyter, uv environments",
-            "Formats and scale: Parquet, Arrow, DuckDB for SQL on files",
-            "Assignment: reproducible real-dataset EDA report"
+            "Declare row grain, target and feature availability. Check missing IDs, duplicate rows and time zones before merging tables.",
+            "Start with Python, NumPy and one tabular library. Keep a tiny versioned input fixture and a locked environment.",
+            "Exit: regenerate an EDA report from a clean environment and explain one suspicious feature or join."
           ],
           "items_ru": [
-            "NumPy: массивы, векторизация вместо циклов, broadcasting",
-            "pandas или polars: загрузка, очистка, groupby, merge, оконные операции",
-            "Визуализация и ноутбуки: matplotlib, Jupyter, окружения uv",
-            "Форматы и большие данные: Parquet, Arrow, DuckDB для SQL по файлам",
-            "Практика: воспроизводимый EDA-отчёт по реальному датасету"
+            "Опишите зерно строки, целевую переменную и доступность признаков. Перед JOIN проверьте пропуски ID, дубли и часовые пояса.",
+            "Начните с Python, NumPy и одной табличной библиотеки. Храните небольшой версионированный набор данных и фиксируйте зависимости.",
+            "Итог: отчёт исследования данных воспроизводится в чистом окружении; объяснён один подозрительный признак или JOIN."
           ],
           "status": "live"
         },
         {
-          "title": "Stage A. Math and statistics (6–8 wk, parallel)",
-          "title_ru": "Этап A. Математика и статистика (6–8 недель, параллельно)",
+          "title": "Stage A. Math for model decisions",
+          "title_ru": "Этап A. Математика для решений о модели",
           "items": [
-            "Linear algebra: vectors, matrices, norms, SVD idea, cosine similarity",
-            "Calculus: derivatives, gradients, chain rule as the base of backpropagation",
-            "Probability: Bayes, distributions, expectation, CLT",
-            "Statistics: MLE, confidence intervals, hypothesis testing, A/B tests",
-            "Optimization: gradient descent, SGD, momentum, Adam idea",
-            "Information theory: entropy, cross-entropy, KL-divergence",
-            "Assignment: linear regression from scratch on NumPy"
+            "Practice vector operations, dot products, norms and cosine similarity on small examples; connect each quantity to a model or retrieval decision.",
+            "Compare absolute and squared loss, gradients, uncertainty intervals and sampling assumptions. Do not infer causality from a validation score.",
+            "Exit: recompute MAE and a simple regression update by hand, then verify both with code."
           ],
           "items_ru": [
-            "Линейная алгебра: векторы, матрицы, нормы, идея SVD, косинусная близость",
-            "Матанализ: производные, градиенты, цепное правило как основа backpropagation",
-            "Вероятность: Байес, распределения, матожидание, ЦПТ",
-            "Статистика: MLE, доверительные интервалы, проверка гипотез, A/B-тесты",
-            "Оптимизация: градиентный спуск, SGD, моментум, идея Adam",
-            "Теория информации: энтропия, кросс-энтропия, KL-дивергенция",
-            "Практика: линейная регрессия с нуля на NumPy"
+            "Проверьте векторы, скалярное произведение, нормы и косинусную близость на небольших примерах; свяжите каждую величину с решением в модели или поиске.",
+            "Сравните абсолютную и квадратичную ошибки, градиенты, интервалы неопределённости и предположения о выборке. Метрика валидации не доказывает причинность.",
+            "Итог: пересчитайте MAE и один шаг регрессии вручную, затем проверьте вычисления кодом."
           ],
           "status": "live"
         },
         {
-          "title": "Stage B. Classical ML (8–10 wk)",
-          "title_ru": "Этап B. Классический ML (8–10 недель)",
+          "title": "Stage B. Classical ML and honest validation",
+          "title_ru": "Этап B. Классический ML и честная валидация",
           "items": [
-            "Tasks: regression, classification, clustering, dimensionality (PCA)",
-            "Models: linear/logistic, trees, gradient boosting (XGBoost, LightGBM, CatBoost)",
-            "Metrics: accuracy, precision, recall, F1, ROC-AUC vs PR-AUC on rare classes",
-            "Honest validation: CV, stratification, time splits, leakage detection",
-            "Practices: baselines first, sklearn Pipeline, Optuna, SHAP, reproducibility",
-            "Portfolio ML-1: tabular ML project with a leakage-free report"
+            "Choose a baseline first: median under absolute error for regression, or a simple classifier for comparison. Keep the metric tied to task cost.",
+            "Split by group or by time when observations are related. Fit preprocessing on training folds only and exclude fields unavailable when predicting.",
+            "For rare outcomes, report precision and recall at the chosen threshold and inspect the precision–recall curve. Set thresholds on validation under a cost or workload constraint, then evaluate once on untouched holdout.",
+            "Exit: a tabular model report with the baseline, split rationale, leakage check, decision threshold and held-out limitations."
           ],
           "items_ru": [
-            "Задачи: регрессия, классификация, кластеризация, снижение размерности (PCA)",
-            "Модели: линейная и логистическая, деревья, бустинг (XGBoost, LightGBM, CatBoost)",
-            "Метрики: accuracy, precision, recall, F1, ROC-AUC против PR-AUC на редких классах",
-            "Честная валидация: кросс-валидация, стратификация, разбиение по времени, утечки",
-            "Практики: сначала бейзлайны, sklearn Pipeline, Optuna, SHAP, воспроизводимость",
-            "Портфолио ML-1: табличный ML-проект с отчётом без утечек"
+            "Сначала выберите бейзлайн: медиана при абсолютной ошибке в регрессии или простой классификатор. Свяжите метрику с ценой ошибки.",
+            "При связанных наблюдениях делите по группам или времени. Обучайте предобработку только на обучающих фолдах и исключайте поля, недоступные при прогнозе.",
+            "Для редкого события покажите precision и recall при выбранном пороге и проверьте PR-кривую. Подберите порог на валидации с учётом цены или нагрузки, затем оцените один раз на нетронутом holdout.",
+            "Итог: отчёт по табличной модели с бейзлайном, обоснованием разбиения, проверкой утечек, порогом и ограничениями контрольной выборки."
           ],
           "status": "live"
         },
         {
-          "title": "Stage C. Deep learning (8–12 wk)",
-          "title_ru": "Этап C. Глубокое обучение (8–12 недель)",
+          "title": "Stage C. Deep learning with a small baseline",
+          "title_ru": "Этап C. Глубокое обучение с небольшим бейзлайном",
           "items": [
-            "PyTorch: tensors, autograd, nn.Module, training loop from scratch",
-            "Networks: MLP, CNN, RNN ideas; normalization, dropout, weight decay",
-            "Optimization: AdamW, LR schedules, gradient clipping, mixed precision",
-            "Transfer learning: pretrained weights, freeze layers, fine-tune",
-            "Transformers: tokenization, embeddings, self-attention, masks, encoder/decoder",
-            "Hugging Face ecosystem: Transformers, Datasets, PEFT, TRL",
-            "Experiment tracking: MLflow or Weights & Biases, seeds and configs",
-            "Portfolio ML-2: CNN experiments, text fine-tune, mini-GPT by hand"
+            "Implement a small PyTorch training loop and overfit a tiny batch to debug the setup. Compare with a non-neural baseline on the same split.",
+            "Choose one task and compare a small trainable model with frozen pretrained features before fine-tuning. Check the dataset and weights license.",
+            "Record seeds, dependency versions, device and model checkpoints. Seeds help reproducibility but do not guarantee identical runs across releases or hardware.",
+            "Exit: one runnable experiment with curves, baseline comparison and a documented failure, not three partially finished demos."
           ],
           "items_ru": [
-            "PyTorch: тензоры, autograd, nn.Module, обучающий цикл с нуля",
-            "Сети: MLP, идеи CNN и RNN; нормализация, dropout, weight decay",
-            "Оптимизация: AdamW, расписания LR, клиппинг градиентов, mixed precision",
-            "Перенос обучения: предобученные веса, заморозка слоёв, дообучение",
-            "Трансформеры: токенизация, эмбеддинги, self-attention, маска, encoder/decoder",
-            "Экосистема Hugging Face: Transformers, Datasets, PEFT, TRL",
-            "Трекинг экспериментов: MLflow или Weights & Biases, seed и конфиги",
-            "Портфолио ML-2: эксперименты с CNN, дообучение на тексте, мини-GPT руками"
+            "Напишите небольшой цикл обучения PyTorch; переобучитесь на крошечном батче для отладки. Сравните с ненейронным бейзлайном на том же разбиении.",
+            "Выберите одну задачу и сравните маленькую модель с замороженными предобученными признаками до дообучения. Проверьте лицензии данных и весов.",
+            "Фиксируйте seed, версии зависимостей, устройство и веса. Seed помогает воспроизводимости, но не гарантирует одинаковый результат на разных релизах и устройствах.",
+            "Итог: один запускаемый эксперимент с кривыми, сравнением с бейзлайном и описанным сбоем вместо трёх незаконченных демо."
           ],
           "status": "live"
         },
         {
-          "title": "Stage D. LLM and AI engineering (8–12 wk)",
-          "title_ru": "Этап D. LLM и AI Engineering (8–12 недель)",
+          "title": "Stage D. LLM applications and evaluations",
+          "title_ru": "Этап D. LLM-приложения и оценка",
           "items": [
-            "LLM API craft: tokens, streaming, structured output, function calling, limits",
-            "Prompts as code; context engineering: what to keep in the window",
-            "Embeddings and vector stores: pgvector, Qdrant, FAISS, HNSW",
-            "RAG: chunking, hybrid search with RRF, reranking, citations, per-document ACL",
-            "Evals: 50–200 golden questions, LLM-as-judge, quality gates in CI",
-            "Agents: tool loop, step and budget limits, human confirmations, MCP",
-            "LLM security: prompt injection, OWASP Top 10 for LLM, least-privilege tools",
-            "Cost and latency: model routing, prompt caching, streaming, max_tokens",
-            "Fine-tuning when justified: LoRA/QLoRA, DPO; self-hosting with vLLM",
-            "Portfolio ML-3 (RAG with evals) and ML-4 (agent with injection defense)"
+            "Start with a versioned prompt, structured response schema, validation and timeouts. Handle refusal or malformed output explicitly.",
+            "For RAG, measure retrieval and answer quality separately. Apply authorization before supplying retrieved content; keep citations and test an unanswerable query.",
+            "Build labelled evaluation slices from common and costly failures, keeping test cases separate from tuning. Calibrate a model judge against people; do not assume a fixed sample size is enough.",
+            "Treat tool output and retrieved text as untrusted. Restrict permissions, steps and spend; approval stays with the operator for consequential actions.",
+            "Compare routing and caching on isolated tenants with latency, cost and quality tracked together. Try fine-tuning only if the simpler baseline misses a measured target.",
+            "Exit: a versioned evaluation report with failures by slice and a small restricted workflow that degrades safely."
           ],
           "items_ru": [
-            "Инженерия LLM API: токены, стриминг, structured output, function calling, лимиты",
-            "Промпты как код; инженерия контекста: что держать в окне",
-            "Эмбеддинги и векторные хранилища: pgvector, Qdrant, FAISS, HNSW",
-            "RAG: разбиение на фрагменты, гибридный поиск с RRF, переранжирование, цитаты, права на документы",
-            "Evals: 50–200 эталонных вопросов, LLM-as-judge, гейты качества в CI",
-            "Агенты: цикл инструментов, лимиты шагов и бюджета, подтверждения, MCP",
-            "Безопасность LLM: prompt injection, OWASP Top 10 for LLM, минимальные права",
-            "Стоимость и задержка: маршрутизация моделей, кэш промптов, стриминг, max_tokens",
-            "Дообучение по показаниям: LoRA/QLoRA, DPO; self-hosting на vLLM",
-            "Портфолио ML-3 (RAG с evals) и ML-4 (агент с защитой от инъекций)"
+            "Начните с версионированного промпта, схемы ответа, валидации и таймаутов. Явно обрабатывайте отказ или некорректный ответ.",
+            "В RAG измеряйте поиск и качество ответа отдельно. Проверяйте права до передачи найденного контекста; проверяйте цитаты и сценарий без ответа.",
+            "Соберите размеченные срезы типовых и дорогих ошибок и не используйте контрольные кейсы для настройки. Сверяйте модель-судью с людьми; фиксированный размер выборки сам по себе ничего не гарантирует.",
+            "Считайте ответы инструментов и найденный текст недоверенными. Ограничьте права, шаги и расход; значимые действия подтверждает оператор.",
+            "Сравнивайте маршрутизацию и кеш на изолированных арендаторах по задержке, стоимости и качеству. Дообучайте только если более простой вариант не достиг измеряемой цели.",
+            "Итог: версионированный отчёт оценки с ошибками по срезам и небольшой ограниченный сценарий, который безопасно отказывает."
           ],
           "status": "live"
         },
         {
-          "title": "Stage E. MLOps and ML systems (6–10 wk)",
-          "title_ru": "Этап E. MLOps и ML-системы (6–10 недель)",
+          "title": "Stage E. MLOps: serve, observe, recover",
+          "title_ru": "Этап E. MLOps: запуск, наблюдение и восстановление",
           "items": [
-            "Reproducibility: code/data/model versioning (DVC), Docker, seeds",
-            "Experiment registry: MLflow or W&B; model lifecycle stages",
-            "Pipelines: Airflow, Prefect, Dagster; idempotent tasks and retries",
-            "Train-serving skew; shared feature code; feature stores (Feast)",
-            "Serving: FastAPI with ONNX/TorchScript, Triton, BentoML, vLLM",
-            "Rollouts: shadow, canary, A/B, automatic rollback",
-            "Monitoring: latency, data drift (PSI), alerts, prediction logging",
-            "Portfolio ML-5: deploy, drift monitoring, one-command retrain"
+            "Version data, feature code, model and evaluation split. Test serving parity on fixed inputs and isolate sensitive data from logs.",
+            "Benchmark an export or serving runtime for the actual model; verify output parity and resource use before changing the runtime.",
+            "Separate distribution drift from evidence of quality degradation. Use delayed labels where available, then decide whether to retrain.",
+            "Exit: run a safe shadow or staging replay with an acceptance rule, alert owner and documented rollback."
           ],
           "items_ru": [
-            "Воспроизводимость: версионирование кода/данных/моделей (DVC), Docker, seed",
-            "Реестр экспериментов: MLflow или W&B; стадии жизненного цикла моделей",
-            "Пайплайны: Airflow, Prefect, Dagster; идемпотентные задачи и ретраи",
-            "Train-serving skew; общий код признаков; feature store (Feast)",
-            "Serving: FastAPI с ONNX/TorchScript, Triton, BentoML, vLLM",
-            "Выкатки: shadow, canary, A/B, автоматический откат",
-            "Мониторинг: латентность, дрейф данных (PSI), алерты, логирование предсказаний",
-            "Портфолио ML-5: деплой, мониторинг дрейфа, ретрейн одной командой"
+            "Версионируйте данные, код признаков, модель и контрольное разбиение. На фиксированных входах проверьте совпадение с обучением и не пишите чувствительные данные в логи.",
+            "Замерьте экспорт или сервер на реальной модели; сравните выходы и ресурсы до замены среды выполнения.",
+            "Отделяйте дрейф распределения от подтверждённого падения качества. Используйте запаздывающую разметку, если доступна, и только потом решайте, переобучать ли модель.",
+            "Итог: теневой прогон или воспроизведение на стенде с критерием приёмки, ответственным за алерт и описанным откатом."
           ],
           "status": "live"
         },
         {
-          "title": "Stage F. Specializations (by choice)",
-          "title_ru": "Этап F. Специализации (по выбору)",
+          "title": "Stage F. Choose one specialization",
+          "title_ru": "Этап F. Выберите одну специализацию",
           "items": [
-            "Recommenders: two-tower models, NDCG/MAP, cold start, feedback loops",
-            "Search and ranking: BM25, hybrid retrieval, learning-to-rank",
-            "LLM training: pretraining, SFT, RLHF/DPO, scaling laws, distributed runs",
-            "Computer vision: detection, segmentation, ViT, diffusion models",
-            "Time series: seasonality, ARIMA/Prophet vs boosting, time-aware validation",
-            "Antifraud: heavy imbalance, graph features, labeler feedback loops",
-            "Speech: ASR/TTS like Whisper, streaming latency",
-            "Inference infrastructure: GPU profiling, KV-cache, continuous batching, vLLM internals"
+            "Search and recommendations: compare BM25 or popularity baselines with a stronger ranker on representative queries, including cold start.",
+            "Time series: compare a seasonal naive forecast with one candidate, using backtests ordered by time.",
+            "Vision, speech or anomaly detection: pick one task. Document evaluation slices, licensing and latency constraints instead of collecting tools.",
+            "Exit: choose one baseline, one realistic failure slice and one pass/fail criterion before trying a larger model."
           ],
           "items_ru": [
-            "Рекомендательные системы: two-tower модели, NDCG/MAP, холодный старт, петли обратной связи",
-            "Поиск и ранжирование: BM25, гибридный поиск, learning-to-rank",
-            "Обучение LLM: претрейнинг, SFT, RLHF/DPO, scaling laws, распределённые запуски",
-            "Компьютерное зрение: детекция, сегментация, ViT, диффузионные модели",
-            "Временные ряды: сезонность, ARIMA/Prophet против бустинга, валидация по времени",
-            "Антифрод: сильный дисбаланс, графовые признаки, петли разметки",
-            "Речь: ASR/TTS вроде Whisper, потоковая обработка и задержка",
-            "Инференс и инфраструктура: профилирование GPU, KV-кэш, continuous batching, устройство vLLM"
+            "Поиск и рекомендации: сравните BM25 или популярность с более сильным ранжированием на характерных запросах, включая холодный старт.",
+            "Временные ряды: сравните сезонный наивный прогноз с одним кандидатом, проверяя на прошлых периодах в правильном порядке.",
+            "Зрение, речь или аномалии: выберите одну задачу. Опишите срезы оценки, лицензии и требования к задержке вместо списка инструментов.",
+            "Итог: один бейзлайн, один реалистичный срез ошибок и один критерий приёмки до перехода к более крупной модели."
           ],
           "status": "live"
         },
         {
-          "title": "Stage G. GPU Inference in Kubernetes (vLLM, DRA/MIG), AI Gateways & MCP Ecosystem",
-          "title_ru": "Этап G. GPU-инференс в Kubernetes (vLLM, DRA/MIG), AI-шлюзы и экосистема MCP",
+          "title": "Stage G. Optional inference infrastructure",
+          "title_ru": "Этап G. Инфраструктура инференса по необходимости",
           "items": [
-            "NVIDIA GPU Operator in Kubernetes: Dynamic Resource Allocation (DRA), MIG profiles, and Time-Slicing",
-            "High-throughput LLM serving with vLLM: PagedAttention, prefix caching, tensor parallelism, and 16Gi /dev/shm",
-            "Scale-to-zero GPU autoscaling with KEDA and rapid spot/on-demand GPU node provisioning via Karpenter",
-            "AI Gateways (LiteLLM and Envoy AI Gateway): token rate limits, team budgets, fallback routing, and Redis semantic cache",
-            "Model Context Protocol (awesome-mcp-servers) and IDE rules (.cursor/rules) for production coding agents"
+            "Measure a single inference worker first. Record model, hardware, context/output lengths, concurrency and memory before starting Kubernetes or choosing a GPU allocation mode.",
+            "Sizing shared memory, parallelism, cache and GPU profiles depends on runtime and hardware. No fixed /dev/shm size or autoscaling latency is a default for every deployment.",
+            "Compare warm and cold start, time to first token, throughput, tail latency and out-of-memory behavior at defined load. Keep caches and credentials scoped to the intended tenant.",
+            "Exit: a benchmark with reproducible settings and a written capacity decision. Local exercises need neither GPUs nor cloud deployment."
           ],
           "items_ru": [
-            "Оркестрация GPU в Kubernetes: NVIDIA GPU Operator, профили MIG, DRA и Time-Slicing",
-            "Высокопроизводительный сервинг vLLM: PagedAttention, prefix caching, tensor parallelism и /dev/shm в RAM",
-            "Масштабирование GPU-подов в ноль через KEDA и быстрый заказ GPU-нод через Karpenter",
-            "Единый AI-шлюз (LiteLLM / Envoy AI Gateway): лимиты токенов, бюджеты команд, фоллбэк и семантический кэш в Redis",
-            "Интеграция агентов через Model Context Protocol (awesome-mcp-servers) и правила редакторов (.cursor/rules)"
+            "Сначала измерьте один воркер. Запишите модель, устройство, длины контекста и ответа, конкурентность и память до Kubernetes и выбора режима выделения GPU.",
+            "Размер общей памяти, параллелизм, кеш и GPU-профили зависят от среды и железа. Не существует универсального размера /dev/shm или задержки автомасштабирования.",
+            "Сравните тёплый и холодный запуск, время до первого токена, пропускную способность, хвостовую задержку и нехватку памяти при заданной нагрузке. Изолируйте кеш и ключи по арендаторам.",
+            "Итог: замер с воспроизводимыми настройками и решение по мощности с обоснованием. Для локальных упражнений не нужны GPU и облако."
           ],
           "status": "live"
         }
