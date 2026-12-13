@@ -11,116 +11,84 @@ author: ssrjkk
 ---
 # Embeddings
 
-> Representing text as vectors for semantic similarity and retrieval.
+> Choose and validate vector representations before using them for retrieval.
 
 ## Quick Start
+
+Save the complete Python block below as `demo.py` and run it. The fixture uses only synthetic data.
+
 ```bash
-pip install sentence-transformers numpy scikit-learn
-python -c "from sentence_transformers import SentenceTransformer; m=SentenceTransformer('all-MiniLM-L6-v2'); print(m.encode('hello').shape)"
+python3 -I -S demo.py
 ```
 
 ## When to Use
-- Semantic search and RAG retrieval
-- Clustering and deduplication of texts
-- Recommender systems by content similarity
-- Anomaly detection over text corpora
+
+- Use vectors when wording differs but intent should match.
+- Keep a lexical baseline for exact names, errors, or identifiers.
 
 ## Best Practices
 
-### Model Selection
-- Match model size to data volume and latency budget
-- Use retrieval-tuned models (e5, bge, embedding-3) for search
-- Normalize vectors when using cosine similarity
-- Freeze and version the embedding model
-
-### Vectorization
-- Encode in batches for throughput
-- Cache embeddings to avoid recomputation
-- Chunk long documents before encoding
-- Keep a metadata map: id -> source text
-
-### Similarity & Retrieval
-- Use cosine similarity for normalized vectors
-- Index with ANN (HNSW) for scale
-- Combine with keyword search for hybrid retrieval
-- Threshold scores for confidence
-
-### Evaluation
-- Test retrieval recall on a labeled set
-- Compare candidate models on your domain
-- Watch for domain drift in vocabulary
-- Measure latency vs quality trade-offs
+- For cosine, normalize both vectors or divide by both norms; raw dot product is not cosine.
+- Use a cache/index namespace that includes the model identifier and version, preprocessing revision, embedding dimensions and normalization convention.
+- Keep query and document vectors in the same compatible space; some models require different query/document prefixes. Never log private input text as a cache key.
 
 ## Dependencies
-```bash
-pip install sentence-transformers numpy scikit-learn
-# API-based: pip install openai
-```
+
+Python 3.11+ and its standard library; no downloads, credentials, or network.
 
 ## Examples
+
 ```python
-from sentence_transformers import SentenceTransformer
+from math import fsum, hypot, isclose, isfinite
 
-model = SentenceTransformer("all-MiniLM-L6-v2")
-docs = ["Alpha release notes", "Beta API reference", "Gamma user guide"]
-emb = model.encode(docs, normalize_embeddings=True)
-print(emb.shape)  # (3, 384)
-```
-```python
-# Cosine similarity matrix
-import numpy as np
+Vector = tuple[float, ...]
 
-def cosine(a, b):
-    return float(np.dot(a, b))
+def unit(vector: Vector) -> Vector:
+    if not vector or not all(isfinite(x) for x in vector):
+        raise ValueError("expected a finite non-empty vector")
+    scale = max(map(abs, vector))
+    if scale == 0:
+        raise ValueError("zero vector")
+    scaled = tuple(x / scale for x in vector)
+    norm = hypot(*scaled)
+    return tuple(x / norm for x in scaled)
 
-query = model.encode(["how to deploy?"], normalize_embeddings=True)[0]
-scores = [cosine(query, e) for e in emb]
-best = int(np.argmax(scores))
-print(f"best: {docs[best]} score={scores[best]:.3f}")
-```
-```python
-# Batch encoding with caching
-import json, pathlib
+def cosine(a: Vector, b: Vector) -> float:
+    if len(a) != len(b):
+        raise ValueError("dimension mismatch")
+    score = fsum(x * y for x, y in zip(unit(a), unit(b), strict=True))
+    return max(-1.0, min(1.0, score))
 
-cache_path = pathlib.Path("embeddings.json")
-cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
-
-def get_emb(texts: list[str]) -> list[list[float]]:
-    missing = [t for t in texts if t not in cache]
-    if missing:
-        for t, v in zip(missing, model.encode(missing, normalize_embeddings=True)):
-            cache[t] = v.tolist()
-        cache_path.write_text(json.dumps(cache))
-    return [cache[t] for t in texts]
-```
-```python
-# Clustering with k-means
-from sklearn.cluster import KMeans
-
-kmeans = KMeans(n_clusters=3, n_init=10, random_state=0)
-labels = kmeans.fit_predict(emb)
-for i, label in enumerate(labels):
-    print(docs[i], "-> cluster", label)
+docs: dict[str, Vector] = {"billing": (0.0, 4.0), "deploy": (2.0, 0.0)}
+assert isclose(cosine((20.0, 0.0), docs["deploy"]), 1.0)
+assert isclose(cosine((1e308, 1e308), (1.0, 1.0)), 1.0)
+assert sorted(docs, key=lambda key: (-cosine((1.0, 0.0), docs[key]), key))[0] == "deploy"
+for bad in [(0.0, 0.0), (1.0,), (float("nan"), 1.0)]:
+    try:
+        cosine((1.0, 0.0), bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(f"accepted {bad}")
+print("cosine: PASS")
 ```
 
 ## Step-by-Step
-1. Choose an embedding model sized to your data and latency.
-2. Encode your corpus in batches; cache results.
-3. Normalize vectors for cosine similarity.
-4. Index with an ANN store (or numpy for small sets).
-5. Build similarity queries with thresholds.
-6. Add hybrid keyword retrieval where recall matters.
-7. Evaluate recall@k on a labeled set.
-8. Version the model and re-encode on upgrades.
+
+1. Create held-out query/relevant IDs and a lexical baseline.
+2. Pin encoder and index provenance; re-embed into a new collection when incompatible.
+3. Compare exact cosine to your approximate index with the same authorized corpus and k.
+4. Choose dimensions and indexing settings with recall, p95 latency and cost measured together.
 
 ## Validation
-1. Similar documents score higher than dissimilar ones
-2. recall@k meets the target on the eval set
-3. Encoding latency is within budget
-4. Caching avoids duplicate work
-5. Results are reproducible with a fixed seed
+
+- The fixture verifies stable top-1, scale invariance, and invalid vector rejection. Its hand-written vectors are not model embeddings.
+- For multiple relevant documents, compute recall@k per query as retrieved relevant IDs divided by all judged relevant IDs, then average. Report how queries without judgments are handled.
 
 ## Troubleshooting
-- Poor similarity: switch model or normalize vectors properly.
-- Slow encoding: batch larger or downsize the model.
-- Domain drift: fine-tune embeddings or add keyword boost.
+
+- If rankings drift after an upgrade, first compare old/new index versions and preprocessing, not similarity thresholds.
+
+## Resources
+
+- [OpenAI: Vector embeddings](https://developers.openai.com/api/docs/guides/embeddings)

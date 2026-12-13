@@ -1,165 +1,105 @@
 ---
 name: design-spec-md
-description: "Write precise Markdown design specs: requirements, tokens, states, a11y, responsive. Use to make agents understand design exactly."
+description: "Write verifiable Markdown design handoffs with scenarios, states, tokens, and accessibility acceptance criteria."
 category: design
 tags: [design, spec, markdown, ui-ux, tokens, a11y, responsive, frontend]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-10-24
-updated: 2026-10-24
+updated: 2026-12-13
 author: ssrjkk
 ---
+
 # Design Spec in Markdown
 
-> Precise Markdown specs that make agents understand design exactly.
+> A 1-page contract describing what the user must see and do, with observable checks.
 
 ## Quick Start
-```markdown
-# Feature: Checkout form
-## Goal
-Let users pay in under 60 seconds with zero confusion.
-
-## Audience
-Mobile-first shoppers, low patience, possible screen readers.
-
-## Tokens
-- colors: bg/surface/foreground/primary/border/ring
-- spacing: 4/8/16/24 scale only
-- radii: sm 6px, md 12px, lg 20px
-
-## Out of scope
-- No new brand colors, no custom fonts.
-```
-
-```bash
-# validate the spec before building with your own repo's checker,
-# e.g.: python scripts/check_spec.py docs/specs/checkout.md
-```
+Use a new directory. Save the specimen as `design-spec.md` and the optional local checker as `check_spec.py`.
 
 ## When to Use
-- Any UI task given to an AI agent
-- Landing pages, dashboards, forms, mobile screens
-- Retheme or redesign of existing apps
-- Handoff between human and agent
-- Design reviews and pre-delivery checks
+- Handoff of forms, responsive sections and UI state changes.
+- Design review where acceptance should not depend on adjectives.
 
 ## Best Practices
-
-### Goal
-- One sentence, one measurable outcome
-- State the user job, not the component list
-- Add a time or quality bar when possible
-- No marketing fluff in the goal
-
-### Audience
-- Device, context, constraints (one-handed, sunlight, keyboard-only)
-- Accessibility needs up front
-- What the user already knows (skip re-explaining)
-- Edge users: zoom 200%, slow network, old phones
-
-### Tokens
-- Reuse existing semantic tokens, never hard-code hex
-- Map roles: background, surface, foreground, primary, border, ring
-- Typography: font, sizes, line-height, weights
-- Spacing and radii from the scale, no magic numbers
-
-### Components and States
-- List components with props and variants
-- Every interactive element needs default/hover/focus/disabled/error/empty/loading
-- Focus visible for keyboard, 44px+ touch targets
-- Reduced motion respected, no bounce easing
-
-### Responsive and A11y
-- Breakpoints 375/768/1024/1440 with behavior per breakpoint
-- Contrast 4.5:1 minimum for text
-- Meaning never by color alone
-- Chips and badges reflow, long tokens wrap safely
+- Distinguish a product target from measured results. Put event and numerator/denominator in a metric definition.
+- Describe only states that actually exist, including recovery paths. Refer to existing semantic tokens or give explicit fallback values for a standalone spec.
+- WCAG 2.2 AA text contrast is 4.5:1 for normal text and 3:1 for large text, with exceptions. Target Size (Minimum) uses 24 CSS px and exceptions; 44 CSS px below is a design requirement, not AA.
 
 ## Dependencies
-```bash
-# no runtime required, spec is plain Markdown
-# optional local checks
-python3 --version
-```
+Markdown needs no special runtime. The optional checker uses Python 3.10+ and the standard library.
 
 ## Examples
-```markdown
-# Spec: SaaS pricing section
-## Goal
-Visitors compare 3 plans and click CTA without scrolling confusion.
+The versioned template keeps stable English headings; the team can write the body in either language.
 
-## Tokens
-- primary: indigo-600, hover indigo-700
-- surface: white, border slate-200
-- font: Inter/ system fallback, h2 32/40 bold
-
-## Components
-- PricingCard x3: title, price, features[5 max], CTA
-- States: default, highlighted (middle), focus-visible ring
-
-## A11y
-- h2 hierarchy, list semantics for features
-- CTA contrast 5.1:1, keyboard reachable
-```
+`design-spec.md`
 
 ```markdown
-# Spec: Ops dashboard table
+# Design spec: Notification preferences
 ## Goal
-Operators scan 500 rows and spot failures in seconds.
-
+A signed-in reader can turn off weekly email without disabling security notices.
+## Audience
+Keyboard and mobile users; the account already has an email address.
 ## Tokens
-- danger: red-600 with icon + text (never color alone)
-- density: comfortable/compact toggle
-- font: tabular numbers for metrics
-
+- Surface #FFFFFF; text #17212B; action #174A80 with white text; focus #174A80 on white.
+- 16px system text, 1.5 line height; spacing 8/16/24px; controls at least 44px high.
 ## States
-- loading skeleton, empty with action, error with retry
-- row hover subtle, selected with checkbox + aria-selected
+- Ready: one labeled checkbox, one Save button, and text saying security notices stay on.
+- Saving: keep selections and focus, show “Saving…” in the status region, suppress duplicate saves.
+- Saved: announce “Preferences saved” without moving focus.
+- Failure: keep choices, announce “Preferences not saved”, and allow retry.
+## Responsive
+- At 320 CSS px, stack controls, wrap labels and avoid page-level horizontal scrolling.
+- At 720 CSS px and above, keep content under 44rem and preserve the same reading order.
+## Accessibility
+- Use native checkbox/button semantics. Clearly visible keyboard focus stays unobscured.
+- Announce saves through role=status. For failed saves use a clear accessible error message.
+- Test with keyboard, zoom and one supported screen reader; don't rely on color alone.
+## Acceptance
+- [ ] S1: Toggle Weekly email with Space, activate Save, hear success, reload and see it off.
+- [ ] S2: Simulate a failed save, retain the selection, and retry without losing focus.
+- [ ] S3: At 320 CSS px and 200% text zoom separately, no clipping or inaccessible controls.
+## Out of scope
+Changing the email address, unsubscribe links, and editing rules for security alerts.
 ```
 
-```markdown
-# Spec: Mobile onboarding (3 steps)
-## Goal
-80% completion, under 90 seconds.
+`check_spec.py`
 
-## Constraints
-- One primary action per screen
-- Back + skip always visible
-- No keyboard traps, safe-area respected
+```python
+import re
+import sys
+from pathlib import Path
 
-## Validation
-- Test on 360px wide, 200% text scaling
-- Screen reader order matches visual order
-```
+required = {
+    "Goal", "Audience", "Tokens", "States", "Responsive",
+    "Accessibility", "Acceptance", "Out of scope",
+}
+text = Path(sys.argv[1]).read_text(encoding="utf-8")
+headings = set(re.findall(r"^## ([^#\n]+)$", text, re.MULTILINE))
+missing = required - headings
+if missing:
+    raise SystemExit("Missing headings: " + ", ".join(sorted(missing)))
 
-```markdown
-## Anti-patterns to forbid in the spec
-- "Make it beautiful" without tokens or constraints
-- Emojis as icons (use SVG: Lucide/Heroicons)
-- Cards nested in cards, gray text on colored bg
-- Pure black (#000) or pure gray fills
+acceptance = re.search(r"^## Acceptance\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+items = re.findall(r"^- \[[ xX]\] (S\d+):\s+\S.*$", acceptance[1] if acceptance else "", re.MULTILINE)
+if set(items) != {"S1", "S2", "S3"} or len(items) != 3:
+    raise SystemExit("Expected exactly one checkbox each for S1, S2 and S3")
+print("Structure OK")
 ```
 
 ## Step-by-Step
-1. Write Goal in one measurable sentence.
-2. Describe Audience, devices, and constraints.
-3. Lock Tokens: colors, typography, spacing, radii.
-4. List Components with all interaction states.
-5. Define Responsive behavior per breakpoint.
-6. Add A11y requirements: contrast, focus, semantics.
-7. Declare Out of scope explicitly.
-8. Run the Validation checklist before building.
+1. Give each scenario an ID.
+2. Agree on observable acceptance conditions.
+3. Run the structure check locally; separately test the implemented UI against each scenario.
+
+```bash
+python3 check_spec.py design-spec.md
+```
 
 ## Validation
-1. Goal is measurable and single-sentence
-2. Tokens cover all colors and fonts used, no hard-coded hex
-3. Every button and input has hover, focus, disabled, error states
-4. Contrast 4.5:1 minimum, focus visible, touch targets 44px+
-5. Layout works at 375/768/102vpx without clipping
+The example prints `Structure OK`. Delete the `States` section or an acceptance item and it must fail with a nonzero exit. This does not measure usability, test assistive technology or certify WCAG.
 
 ## Troubleshooting
-- Agent ignores spec: shorten to one page, move details to appendix.
-- Vague output: replace adjectives with tokens and numbers.
-- Clipped chips: require wrap or +n disclosure in the spec.
-- Color-only meaning: add icon + text rule to A11y section.
-- Scope creep: enforce Out of scope, new asks go to v2.
+If the checklist passes but the UI is wrong, add a fixture or a criterion describing the exact screen change. Don't add section names to make an incomplete spec pass.
+
+[WCAG 2.2](https://www.w3.org/TR/WCAG22/) · [CommonMark](https://spec.commonmark.org/)

@@ -9,111 +9,87 @@ language: ru
 original: prompt-engineering
 author: ssrjkk
 ---
-# Prompt Engineering (Промпт-Инжиниринг)
+# Промпт-инжиниринг
 
-> Проектирование промптов, которые надёжно направляют поведение LLM.
+> Формулируйте задачу и проверяйте результат независимо от промпта.
 
 ## Быстрый старт
-```text
-You are a senior Python code reviewer.
-Review the code below for bugs, security issues, and style.
-Output a markdown report with sections: Issues, Severity, Fix.
+
+Сохраните полный блок Python ниже как `demo.py` и запустите. Пример использует только синтетические данные.
+
+```bash
+python3 -I -S demo.py
 ```
 
 ## Когда использовать
-- Получение консистентного структурированного вывода от LLM
-- Снижение галлюцинаций в критичных процессах
-- Устойчивость промптов к разным моделям и версиям
-- Промпты для агентов и инструментов
 
-## Лучшие практики
+- Используйте для извлечения типизированных данных или уточнения ответов модели.
+- Для структурированных источников и точных бизнес-правил лучше детерминированный парсер.
 
-### Фрейминг
-- Дайте модели чёткую роль и задачу
-- Укажите ограничения явно (формат, длина, тон)
-- Давайте контекст до вопроса
-- По возможности — одна задача на промпт
+## Практики
 
-### Структурированный вывод
-- Просите JSON/YAML со схемой
-- Используйте few-shot примеры нужного формата
-- Просите самопроверку: "validate your JSON before responding"
-- Предпочитайте `response_format`/tools, если API поддерживает
-
-### Рассуждение
-- Используйте chain-of-thought для многошаговых задач
-- Просите пошаговые рассуждения до финального ответа
-- Держите рассуждения отдельно от итогового результата
-- Не утекайте внутренние рассуждения в вывод пользователю
+- Отделяйте доверенные инструкции от обрабатываемого текста. Структурированный вывод контролирует форму, не правдивость.
+- Определите значения пропусков; запрашивайте краткие проверяемые основания или расчёт, где это нужно, а не скрытые рассуждения.
+- Проверьте поддержку нужных частей схемы; различайте отказ и неполный ответ до разбора.
 
 ## Зависимости
-```bash
-pip install openai   # или anthropic, google-generativeai
-```
+
+Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.
 
 ## Примеры
-```text
-# Структурированное извлечение JSON
-Extract entities from the text below as JSON.
-Schema: {"name": string, "org": string|null, "confidence": float 0-1}
-Return only valid JSON, no commentary.
-
-Text: "Alice works at Acme and handles billing."
-```
-
-```text
-# Chain-of-thought
-Solve the math problem step by step, then give the final answer.
-Show each calculation. End with: "Answer: <number>".
-
-Problem: A train travels 240 km in 3 hours. What is the average speed?
-```
 
 ```python
-import os
-import openai
+import json
 
-client = openai.OpenAI()
-resp = client.chat.completions.create(
-    model=os.getenv("OPENAI_MODEL", "gpt-6.2-sol"),
-    messages=[
-        {"role": "system", "content": "You extract entities to JSON."},
-        {"role": "user", "content": '{"text": "Alice works at Acme"}'},
-    ],
-    response_format={"type": "json_object"},
+instruction = (
+    "Extract one person and their organization. Return JSON with keys "
+    "name, organization, quote. Use null when no organization is stated. "
+    "Copy a supporting quote exactly from the supplied text."
 )
-print(resp.choices[0].message.content)
+source = "Alice reviewed the draft."
+user_content = json.dumps({"source_text": source})
+
+def valid(raw: str, text: str) -> bool:
+    try:
+        obj = json.loads(raw)
+    except (ValueError, RecursionError):
+        return False
+    if not isinstance(obj, dict) or set(obj) != {"name", "organization", "quote"}:
+        return False
+    return (
+        isinstance(obj["name"], str) and bool(obj["name"].strip())
+        and (obj["organization"] is None
+             or isinstance(obj["organization"], str) and bool(obj["organization"].strip()))
+        and isinstance(obj["quote"], str) and bool(obj["quote"].strip())
+        and obj["quote"] in text
+    )
+
+assert json.loads(user_content)["source_text"] == source
+assert valid('{"name":"Alice","organization":null,"quote":"Alice reviewed"}', source)
+assert not valid('{"name":"Alice","organization":null,"quote":"made up"}', source)
+assert not valid('{"name":"Alice","organization":null,"quote":""}', source)
+assert not valid('{"name":"Alice","organization":false,"quote":"Alice"}', source)
+assert not valid('["Alice"]', source)
+print("prompt contract: PASS")
 ```
 
-```python
-# Оценка качества промпта на тестовом наборе
-def score_prompt(prompt: str, cases: list[tuple[str, str]]) -> float:
-    correct = 0
-    for inp, expected in cases:
-        out = run_model(prompt, inp)
-        if normalize(out) == normalize(expected):
-            correct += 1
-    return correct / len(cases)
-```
+## Пошагово
 
-## Пошаговое руководство
-1. Определите задачу, ожидаемый вывод и режимы отказа.
-2. Напишите промпт с ролью и ограничениями; включите схему вывода.
-3. Добавьте 2-3 few-shot примера точного формата.
-4. Для задач на рассуждение — шаги с раздельным финальным ответом.
-5. Тестируйте на отложенной выборке; меряйте точность и соблюдение формата.
-6. Итерируйте: добавляйте неудачные кейсы, ужесточайте ограничения, убирайте шум.
-7. Версионируйте промпты; фиксируйте модель и temperature.
-8. Мониторьте дрейф и переоценивайте по расписанию.
+1. Сначала опишите доверенную инструкцию и явный формат результата.
+2. Начните с минимального промпта и отложенных примеров по каждому виду ошибок.
+3. Проверяйте форму на границе приложения, а факты отдельно по исходному тексту.
+4. Измеряйте успех задачи, неверный формат, отказы и неполные ответы на одном наборе до смены версии.
 
-## Валидация
-1. Вывод парсится как валидный JSON/YAML при структурированном формате
-2. Точность на eval-наборе соответствует цели
-3. Промпт работает на целевых моделях
-4. Нет prompt injection от пользовательского контента (песочница для недоверенного ввода)
-5. Задержка и стоимость в рамках бюджета
+## Проверка
 
-## Устранение неполадок
-- Вывод не JSON: ужесточите схему, добавьте few-shot, используйте response_format.
-- Галлюцинации: добавьте grounding контекст и просите цитаты.
-- Многословные ответы: ограничьте длину и формат в промпте.
+- Пример проверяет формат и дословную цитату; заранее заданный ответ ничего не доказывает о модели.
+- Наличие точной цитаты не доказывает, что из неё следует имя или принадлежность к организации.
+
+## Диагностика
+
+- Если валидный JSON всё равно содержит выдуманные сущности, добавьте размеченные случаи с пропусками и смысловую проверку; строгий JSON-парсер этого не решит.
+
+## Источники
+
+- [OpenAI: Prompt engineering](https://developers.openai.com/api/docs/guides/prompt-engineering)
+- [OpenAI: Structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs)

@@ -9,118 +9,86 @@ language: ru
 original: embeddings
 author: ssrjkk
 ---
-# Embeddings (Эмбеддинги)
+# Эмбеддинги
 
-> Представление текста векторами для семантической похожести и поиска.
+> Выбирайте и проверяйте векторные представления до внедрения в поиск.
 
 ## Быстрый старт
+
+Сохраните полный блок Python ниже как `demo.py` и запустите. Пример использует только синтетические данные.
+
 ```bash
-pip install sentence-transformers numpy scikit-learn
-python -c "from sentence_transformers import SentenceTransformer; m=SentenceTransformer('all-MiniLM-L6-v2'); print(m.encode('hello').shape)"
+python3 -I -S demo.py
 ```
 
 ## Когда использовать
-- Семантический поиск и retrieval для RAG
-- Кластеризация и дедупликация текстов
-- Рекомендации по похожести контента
-- Аномалии в текстовых корпусах
 
-## Лучшие практики
+- Векторы полезны, когда смысл совпадает, а формулировки различаются.
+- Сохраняйте лексический baseline для точных имён, ошибок и идентификаторов.
 
-### Выбор модели
-- Размер модели — под объём данных и бюджет задержки
-- Для поиска — retrieval-ориентированные (e5, bge, embedding-3)
-- Нормализуйте векторы для cosine similarity
-- Фиксируйте и версионируйте модель
+## Практики
 
-### Векторизация
-- Кодируйте батчами для пропускной способности
-- Кэшируйте эмбеддинги, чтобы не считать повторно
-- Длинные документы чанкуйте до кодирования
-- Храните map метаданных: id -> исходный текст
-
-### Похожесть и поиск
-- Cosine similarity для нормализованных векторов
-- Для масштаба — ANN-индекс (HNSW)
-- Комбинируйте с keyword-поиском для гибрида
-- Пороговые скоре для уверенности
-
-### Оценка
-- Тестируйте recall на размеченном наборе
-- Сравнивайте модели-кандидаты на вашем домене
-- Следите за дрейфом словаря домена
-- Меряйте trade-off задержка/качество
+- Для косинуса нормализуйте оба вектора или разделите на обе нормы; скалярное произведение не равно косинусу.
+- Включайте в пространство ключей кэша и индекса идентификатор и версию модели, версию препроцессинга, размерность и нормализацию.
+- Векторы запроса и документа должны быть совместимы; у моделей могут быть разные префиксы query/document. Не пишите приватный текст в логи ключей.
 
 ## Зависимости
-```bash
-pip install sentence-transformers numpy scikit-learn
-# API-базируемые: pip install openai
-```
+
+Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.
 
 ## Примеры
+
 ```python
-from sentence_transformers import SentenceTransformer
+from math import fsum, hypot, isclose, isfinite
 
-model = SentenceTransformer("all-MiniLM-L6-v2")
-docs = ["Alpha release notes", "Beta API reference", "Gamma user guide"]
-emb = model.encode(docs, normalize_embeddings=True)
-print(emb.shape)  # (3, 384)
-```
-```python
-# Матрица cosine similarity
-import numpy as np
+Vector = tuple[float, ...]
 
-def cosine(a, b):
-    return float(np.dot(a, b))
+def unit(vector: Vector) -> Vector:
+    if not vector or not all(isfinite(x) for x in vector):
+        raise ValueError("expected a finite non-empty vector")
+    scale = max(map(abs, vector))
+    if scale == 0:
+        raise ValueError("zero vector")
+    scaled = tuple(x / scale for x in vector)
+    norm = hypot(*scaled)
+    return tuple(x / norm for x in scaled)
 
-query = model.encode(["how to deploy?"], normalize_embeddings=True)[0]
-scores = [cosine(query, e) for e in emb]
-best = int(np.argmax(scores))
-print(f"best: {docs[best]} score={scores[best]:.3f}")
-```
-```python
-# Батч-кодирование с кэшем
-import json, pathlib
+def cosine(a: Vector, b: Vector) -> float:
+    if len(a) != len(b):
+        raise ValueError("dimension mismatch")
+    score = fsum(x * y for x, y in zip(unit(a), unit(b), strict=True))
+    return max(-1.0, min(1.0, score))
 
-cache_path = pathlib.Path("embeddings.json")
-cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
-
-def get_emb(texts: list[str]) -> list[list[float]]:
-    missing = [t for t in texts if t not in cache]
-    if missing:
-        for t, v in zip(missing, model.encode(missing, normalize_embeddings=True)):
-            cache[t] = v.tolist()
-        cache_path.write_text(json.dumps(cache))
-    return [cache[t] for t in texts]
-```
-```python
-# Кластеризация через k-means
-from sklearn.cluster import KMeans
-
-kmeans = KMeans(n_clusters=3, n_init=10, random_state=0)
-labels = kmeans.fit_predict(emb)
-for i, label in enumerate(labels):
-    print(docs[i], "-> cluster", label)
+docs: dict[str, Vector] = {"billing": (0.0, 4.0), "deploy": (2.0, 0.0)}
+assert isclose(cosine((20.0, 0.0), docs["deploy"]), 1.0)
+assert isclose(cosine((1e308, 1e308), (1.0, 1.0)), 1.0)
+assert sorted(docs, key=lambda key: (-cosine((1.0, 0.0), docs[key]), key))[0] == "deploy"
+for bad in [(0.0, 0.0), (1.0,), (float("nan"), 1.0)]:
+    try:
+        cosine((1.0, 0.0), bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(f"accepted {bad}")
+print("cosine: PASS")
 ```
 
-## Пошаговое руководство
-1. Выберите модель эмбеддингов под объём и задержку.
-2. Закодируйте корпус батчами; кэшируйте результаты.
-3. Нормализуйте векторы для cosine similarity.
-4. Индексируйте через ANN-хранилище (или numpy для малых наборов).
-5. Стройте запросы похожести с порогами.
-6. Где важен recall — добавьте гибридный keyword-поиск.
-7. Оцените recall@k на размеченном наборе.
-8. Версионируйте модель и перекодируйте при апгрейдах.
+## Пошагово
 
-## Валидация
-1. Похожие документы скорится выше несхожих
-2. recall@k соответствует цели на eval-наборе
-3. Задержка кодирования в рамках бюджета
-4. Кэш исключает повторную работу
-5. Результаты воспроизводимы с фиксированным seed
+1. Создайте отложенные запросы с релевантными ID и лексический baseline.
+2. Зафиксируйте происхождение энкодера и индекса; при несовместимости соберите новую коллекцию.
+3. Сравните точный косинус и приближённый индекс на одном доступном корпусе и k.
+4. Выбирайте размерность и параметры по совместным замерам recall, p95 и стоимости.
 
-## Устранение неполадок
-- Плохая похожесть: смените модель или нормализуйте векторы.
-- Медленное кодирование: батчи больше или модель меньше.
-- Дрейф домена: дообучите эмбеддинги или добавьте keyword-буст.
+## Проверка
+
+- Пример проверяет стабильный top-1, инвариантность к масштабу и отказ на неверных векторах. Векторы заданы вручную, а не получены моделью.
+- Если релевантных документов несколько, делите число найденных релевантных ID на их полное размеченное число для каждого запроса, затем усредняйте. Опишите обработку запросов без разметки.
+
+## Диагностика
+
+- При изменении выдачи после обновления сначала сравните версии индекса и препроцессинг, а не пороги похожести.
+
+## Источники
+
+- [OpenAI: Vector embeddings](https://developers.openai.com/api/docs/guides/embeddings)

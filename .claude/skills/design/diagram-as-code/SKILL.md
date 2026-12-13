@@ -1,154 +1,87 @@
 ---
 name: diagram-as-code
-description: "Visualize workflows, architecture and business processes as Mermaid/C4/PlantUML with validation. Use for any diagram."
+description: "Write and render small Mermaid workflow and sequence diagrams with reproducible local validation."
 category: design
 tags: [diagrams, mermaid, c4, plantuml, architecture, workflows, visualization, docs]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-10-24
-updated: 2026-10-24
+updated: 2026-12-13
 author: ssrjkk
 ---
+
 # Diagram as Code
 
-> Workflows, architecture and business processes as validated code, not pixels.
+> Store the diagram source with the workflow it documents.
 
 ## Quick Start
-```mermaid
-flowchart TD
-  A[User request] --> B{Needs diagram?}
-  B -->|yes| C[Pick type: flowchart/sequence/C4]
-  B -->|no| D[Skip]
-  C --> E[Write Mermaid]
-  E --> F[Validate + render]
-```
+Create an empty lab directory and install a pinned Mermaid CLI. It needs Chromium; if download is blocked, follow the official existing-browser guide linked below.
 
 ```bash
-# render locally or paste into Mermaid Live
-npx @mermaid-js/mermaid-cli -i docs/arch.mmd -o docs/arch.svg
-# optional: wire the render into your own validator,
-# e.g.: python scripts/validate_mermaid.py docs/arch.mmd
+mkdir mermaid-review-lab
+cd mermaid-review-lab
+npm init -y
+npm install --save-dev --save-exact @mermaid-js/mermaid-cli@12.2.0
 ```
 
 ## When to Use
-- System architecture and service maps
-- Business processes and approval flows
-- Sequence diagrams for APIs and auth
-- State machines, ER diagrams, C4 models
-- Docs that must stay in sync with code
+- Use a sequence for messages across actors; use a state diagram for one object's lifecycle.
+- When the question is system scope or boundaries, use a separate C4 context/container view rather than mixing abstractions into a workflow.
 
 ## Best Practices
-
-### Picking the Type
-- Flowchart: decisions and processes, max 12 nodes per view
-- Sequence: interactions over time, name every actor
-- Class/ER: data models, no methods except key behavior
-- State: explicit initial/final, every transition labeled
-- C4: Context for stakeholders, Container for teams, Component for devs
-
-### Readability
-- One idea per diagram, split large flows into subgraphs
-- Left-to-right for processes, top-to-bottom for hierarchies
-- Short node labels (3-5 words), details in notes
-- Stable ids in latin, human labels separate
-
-### Correctness
-- Every branch has a condition label
-- No orphan nodes, no crossing arrows without need
-- Actors and services match the real codebase names
-- Version the diagram next to the code it describes
-
-### Rendering
-- Prefer Mermaid for Markdown-native docs
-- C4-PlantUML for enterprise architecture
-- SVG output for docs site, dark + light tested
-- Keep source `.mmd` in git, render on CI
+- Name actors as they appear in the product and label decisions. A renderer validates syntax, not whether the semantics match production.
+- Include accessible titles/descriptions and adjacent prose; some hosts strip SVG metadata or offer poor zoom.
+- Treat diagram sources as code: render trusted input with the renderer's security defaults and don't add unreviewed remote includes.
 
 ## Dependencies
-```bash
-npm i -g @mermaid-js/mermaid-cli
-# optional: java + plantuml for C4
-java -version
-```
+Node.js 24 recommended. This lab uses Mermaid CLI 12.2.0 and Chromium.
 
 ## Examples
-```mermaid
-sequenceDiagram
-  participant U as User
-  participant A as Agent
-  participant T as Tools
-  U->>A: Build checkout form
-  A->>A: Read design-spec-md
-  A->>T: search styles + tokens
-  T-->>A: design system
-  A->>U: Code + checklist
-```
+Save the following Mermaid bodies exactly as `review.mmd` and `request.mmd`. These charts are separate views of a fictional document review.
+
+`review.mmd`
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Draft
-  Draft --> Review: submit
-  Review --> Approved: accept
-  Review --> Draft: request changes
-  Approved --> [*]
+    accTitle: Review lifecycle
+    accDescr: A draft enters review. Requested changes reopen the draft; approval ends the review.
+    [*] --> Draft
+    Draft --> InReview: submit
+    InReview --> Draft: request changes
+    InReview --> Approved: approve
+    Approved --> [*]
 ```
 
-```plantuml
-@startsalt
-salt
-{
-  {T
-   + Order | Status | Total
-   + #1234 | paid | $89
-   + #1235 | pending | $12
-  }
-}
-@endsalt
-```
+`request.mmd`
 
 ```mermaid
-erDiagram
-  USER ||--o{ ORDER : places
-  ORDER ||--|{ LINE_ITEM : contains
-  USER {
-    string id PK
-    string email
-  }
-  ORDER {
-    string id PK
-    string status
-  }
-```
-
-```markdown
-## Decision cheat-sheet
-- Process with branches -> flowchart TD/LR
-- Two+ actors over time -> sequenceDiagram
-- Data tables and keys -> erDiagram
-- Lifecycle with transitions -> stateDiagram-v2
-- Enterprise landscape -> C4 Context/Container
+sequenceDiagram
+    accTitle: Submitting a draft
+    accDescr: The author submits a draft; the service queues complete drafts and asks for edits otherwise.
+    participant Author
+    participant Review as Review service
+    Author->>Review: Submit draft
+    alt Required fields present
+        Review-->>Author: Queued
+    else Required fields missing
+        Review-->>Author: Correct draft
+    end
 ```
 
 ## Step-by-Step
-1. State the single question the diagram answers.
-2. Pick the minimal type (flowchart, sequence, ER, state, C4).
-3. Draft nodes with stable ids and short labels.
-4. Label every edge and condition.
-5. Validate syntax with the CLI script.
-6. Render SVG and check dark/light readability.
-7. Split if more than 12 nodes or 3 swimlanes.
-8. Commit `.mmd` source next to docs, link from README.
+1. Write one question per view.
+2. Save the source and render both variants.
+3. Inspect the SVG and add a plain-language summary next to the rendered figure.
+
+```bash
+npx mmdc -i review.mmd -o review.svg -b white
+npx mmdc -i request.mmd -o request.svg -b white
+```
 
 ## Validation
-1. Mermaid/PlantUML parses with zero errors
-2. One question answered, no second story hidden inside
-3. All branches labeled, no orphan nodes
-4. Names match code and docs terminology
-5. Renders cleanly in GitHub, docs site, and print
+Expect valid SVGs with accessible titles and descriptions. Confirm the two response paths in the sequence and the edit loop in the state chart. Check contrast/legibility in the target host and its light/dark themes before publishing.
 
 ## Troubleshooting
-- Render fails: check unescaped brackets, quotes, and `#` in labels.
-- Spaghetti arrows: switch direction TD/LR or split into subgraphs.
-- Too dense: extract a subgraph per actor or per phase.
-- GitHub shows code not diagram: fence must be `mermaid` language tag exactly.
-- C4 too abstract: drop one level (Context -> Container -> Component).
+A diagram that renders locally might use newer syntax than a Markdown host supports. Preview there too or publish SVG with fallback text. For Chromium configuration see the official CLI guide.
+
+[Mermaid CLI](https://github.com/mermaid-js/mermaid-cli) · [Existing browser](https://github.com/mermaid-js/mermaid-cli/blob/master/docs/already-installed-chromium.md) · [State syntax](https://mermaid.js.org/syntax/stateDiagram.html) · [Sequence syntax](https://mermaid.js.org/syntax/sequenceDiagram.html) · [C4 model](https://c4model.com/)

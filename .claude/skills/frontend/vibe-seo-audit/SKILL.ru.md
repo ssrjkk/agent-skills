@@ -1,6 +1,6 @@
 ---
 name: vibe-seo-audit
-description: "Audits and fixes SEO, SSR/prerendering, meta tags, Open Graph preview cards, sitemap.xml, robots.txt, PageSpeed/LCP performance, and curated GitHub/MCP/Cursor integrations for vibe-coded websites and SPAs. Use when fixing empty React/Vite root divs and search visibility."
+description: "Audits initial HTML, indexability signals, Open Graph and local performance workflows without promising search indexing or ranking."
 category: frontend
 tags: [seo, ssr, nextjs, astro, pagespeed, open-graph, mcp, frontend]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
@@ -11,107 +11,131 @@ language: ru
 original: vibe-seo-audit
 author: ssrjkk
 ---
-# Vibe-Coded Website SEO, SSR & Performance Audit (SEO-аудит вайбкод-сайтов)
-
-> Превращение одностраничников с пустым div#root в быстрые индексируемые сайты с мета-тегами, Open Graph, sitemap.xml и PageSpeed 90+.
-
-## Быстрый старт
-```bash
-# Verify that the initial HTTP response ships semantic HTML instead of an empty <div id="root"></div>
-curl -s http://localhost:3000 | grep -E "<h1|<title|og:image"
-test -f public/sitemap.xml && test -f public/robots.txt && echo "SEO files present"
-```
-
-```html
-<!-- Complete SEO & Open Graph head block for crawler indexing and Telegram preview cards -->
-<head>
-  <title>AI Coder Portal — Roadmaps, Skills & Career</title>
-  <meta name="description" content="Step-by-step IT roadmaps, 120 bilingual agent skills, and hands-on DevOps/AI labs." />
-  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/" />
-  <meta property="og:title" content="AI Coder Portal — Roadmaps, Skills & Career" />
-  <meta property="og:description" content="Step-by-step IT roadmaps and 120 bilingual agent skills." />
-  <meta property="og:image" content="https://ssrjkk.github.io/agent-skills/og-preview.webp" />
-  <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary_large_image" />
-</head>
-```
+# Website SEO, Rendering & Performance Audit
 
 ## Когда использовать
-- Сгенерированный нейросетью сайт на React/Vite отдает поисковому роботу пустой <div id="root"></div> вместо контента
-- При отправке ссылки в Telegram или соцсети отображается голый URL без картинки и заголовка (отсутствует Open Graph)
-- Низкий балл в PageSpeed Insights (< 90) и долгая отрисовка главного экрана (LCP > 2.5 с) из-за тяжелых PNG и лишних скриптов
-- Подбор проверенных баз знаний GitHub (build-your-own-x, public-apis, awesome-mcp-servers, awesome-cursorrules) для сборки проекта
 
-## Лучшие практики
-- Отдавайте готовый семантический HTML (<header>, <main>, <h1>) сразу при сборке или на сервере через Next.js, Astro или скрипт пререндера.
-- Держите ровно один заголовок <h1> на странице и прописывайте уникальные <title> и <meta name="description"> под реальные поисковые запросы.
-- Указывайте полный абсолютный HTTPS-адрес в <meta property="og:image">, чтобы парсер Telegram гарантированно подтягивал превью-карточку.
-- Конвертируйте тяжелые фоновые картинки из PNG/JPEG в формат WebP (до 180–200 КБ) с явными атрибутами width и height.
-- Размещайте корректные файлы sitemap.xml и robots.txt в корне сайта и добавляйте домен в Google Search Console и Яндекс Вебмастер.
-- Пишите заголовки под реальный поисковый спрос пользователей вместо абстрактных лозунгов про «инновационную синергию».
+Используйте для разрешённого сайта, если в исходном HTML мало контента, метаданные слабые или превью ссылки выглядит не так. Клиентский рендер не означает автоматически, что страницу не индексируют. Сначала сравните исходный ответ и результат рендера, а затем решите, нужен ли пререндер или SSR.
 
-## Зависимости
+## Быстрый старт
+
+Сохраните пример как `audit.py`. Он читает локальный HTML и не ходит в сеть. Создайте рядом тестовый файл.
+
 ```bash
-# Convert heavy PNG/JPG assets to WebP and run Lighthouse SEO/LCP checks
-cwebp -q 82 public/hero.png -o public/hero.webp
+cat > page.html <<'HTML'
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Workshop guide</title>
+  <meta content="Lessons for a local workshop" name="description">
+  <meta content="https://example.com/share.png" property="og:image">
+</head>
+<body><main><h1>Workshop guide</h1><p>Learn the workshop workflow.</p></main></body>
+</html>
+HTML
 ```
 
 ## Примеры
+
+<!-- catalog-quality-smoke -->
 ```python
-# Audit an HTML file for empty SPA root, single H1, meta description, and absolute og:image
-import re
+import sys
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 
-def audit_html_seo(html_text: str) -> list[str]:
-    issues: list[str] = []
-    if re.search(r'<div\s+id=["\']root["\']>\s*</div>', html_text):
-        issues.append("Empty <div id='root'></div> detected: enable SSR or prerendering")
-    h1_count = len(re.findall(r"<h1[\s>]", html_text, flags=re.I))
-    if h1_count != 1:
-        issues.append(f"Expected exactly 1 <h1> tag, found {h1_count}")
-    if 'name="description"' not in html_text:
-        issues.append("Missing <meta name='description'>")
-    og_img = re.search(r'property="og:image"\s+content="([^"]+)"', html_text)
-    if not og_img or not og_img.group(1).startswith("https://"):
-        issues.append("og:image must be present and use an absolute https:// URL")
-    return issues
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.title = []
+        self.main = []
+        self.description = []
+        self.images = []
+        self.in_title = self.in_main = False
+        self.ignored = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {"template", "script", "style"}:
+            self.ignored.append(tag)
+            return
+        if self.ignored:
+            return
+        fields = dict(attrs)
+        self.in_title |= tag == "title"
+        self.in_main |= tag == "main"
+        if tag == "meta":
+            content = (fields.get("content") or "").strip()
+            if (fields.get("name") or "").lower() == "description":
+                self.description.append(content)
+            if fields.get("property") == "og:image":
+                self.images.append(content)
+
+    def handle_endtag(self, tag):
+        if self.ignored:
+            if tag == self.ignored[-1]:
+                self.ignored.pop()
+            return
+        if tag == "title":
+            self.in_title = False
+        if tag == "main":
+            self.in_main = False
+
+    def handle_data(self, data):
+        if self.ignored:
+            return
+        if self.in_title and data.strip():
+            self.title.append(data)
+        if self.in_main and data.strip():
+            self.main.append(data)
+
+
+def audit(html: str) -> list[str]:
+    page = Page()
+    page.feed(html)
+    page.close()
+    checks = [
+        (bool(page.title), "missing title text"),
+        (bool(page.main), "missing main text in initial HTML"),
+        (len(page.description) == 1 and bool(page.description[0]), "expected one nonempty description"),
+    ]
+    try:
+        image = urlsplit(page.images[0]) if page.images else urlsplit("")
+        has_image = image.scheme == "https" and bool(image.hostname)
+    except ValueError:
+        has_image = False
+    checks.append((has_image, "first og:image must be an absolute HTTPS URL"))
+    return [message for passed, message in checks if not passed]
+
+
+if __name__ == "__main__":
+    issues = audit(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    print("\n".join(issues) if issues else "OK")
+    raise SystemExit(bool(issues))
 ```
 
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://ssrjkk.github.io/agent-skills/</loc>
-    <lastmod>2026-10-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://ssrjkk.github.io/agent-skills/roadmaps.html</loc>
-    <lastmod>2026-10-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-</urlset>
+```bash
+python audit.py page.html
 ```
 
-## Пошаговое руководство
-1. Проверьте исходный код ответа сервера через curl -s <URL>, чтобы убедиться в наличии готового HTML вместо пустого <div id="root"></div>.
-2. Подключите SSR/SSG (Next.js, Astro) или скрипт пререндера на этапе сборки для генерации семантической разметки.
-3. Пропишите уникальные <title>, <meta name="description">, canonical и ровно один заголовок <h1> на каждой странице.
-4. Добавьте разметку Open Graph (og:title, og:description, og:image с полным https:// URL) для красивых карточек в Telegram.
-5. Создайте в корне файлы sitemap.xml и robots.txt и отправьте карту сайта на индексацию в Google Search Console и Яндекс Вебмастер.
-6. Сожмите тяжелые изображения в WebP, добавьте preload для главного баннера и сократите JS-бандл до достижения LCP < 2.5 с.
-7. Подключите курируемые репозитории (build-your-own-x, public-apis, awesome-mcp-servers, awesome-cursorrules) в рабочий стек.
+## Пошаговая проверка
+
+1. Сравните исходный HTML отдельных маршрутов с результатом рендера. Для разрешённого деплоя запишите итоговый HTTP-статус, редиректы, `X-Robots-Tag` и canonical.
+2. Согласуйте canonical с адресами в sitemap. Robots.txt не защищает личные данные и не заменяет noindex.
+3. Проверяйте реальные превью отдельно: опубликуйте доступную картинку, задайте Open Graph title, type, image, URL и альтернативный текст изображения. Площадки могут кэшировать превью или показывать другое.
+4. Сравнивайте лабораторные замеры в одинаковых условиях. Для вывода о хорошем LCP (≤ 2,5 с) используйте 75-й перцентиль полевых данных, если они доступны.
 
 ## Валидация
-1. Запрос curl -s <URL> возвращает заполненные теги <h1>, <main>, <title> и <meta name="description"> без выполнения JS
-2. Функция проверки audit_html_seo() выдает 0 замечаний по всем страницам сайта
-3. Файлы sitemap.xml и robots.txt отдаются с кодом HTTP 200 и проходят проверку в панелях вебмастеров
-4. Оценка в PageSpeed Insights составляет 90+ баллов при времени загрузки главного контента LCP быстрее 2.5 секунды
 
-## Устранение неполадок
-- В Telegram не обновляется превью ссылки — проверьте абсолютный https:// путь в og:image и сбросьте кэш через бота @WebpageBot.
-- Яндекс Вебмастер обходит сайт, но не индексирует контент — робот получает пустой div#root; включите пререндер HTML на этапе сборки.
-- Показатель LCP остается выше 3 секунд после сжатия в WebP — уберите атрибут loading="lazy" у первого экрана и добавьте fetchpriority="high".
-- Предупреждения о дублях title в панели вебмастера — сформируйте уникальные заголовки и теги canonical для каждой вложенной страницы.
+Хорошая страница печатает `OK`. Уберите текст из `<main>` или укажите относительный `og:image`: проверка завершится с кодом 1. При наличии сохранённых ответов проверьте каждый маршрут. Canonical, индексацию, sitemap, реальные превью и скорость проверяйте отдельно.
+
+## Ограничения и диагностика
+
+Этот пример эвристически проверяет корректно сформированный HTML: он не браузер, не валидатор, не CMS и не инструмент оценки ранжирования. Текст-заглушка может пройти, а страница только с изображением — нет. Проверка не гарантирует индексирование, ранжирование, превью или показатели Lighthouse и LCP. Не добавляйте preload всем изображениям и не навязывайте единый предел веса баннеров.
+
+## Источники
+
+- [Google JavaScript SEO](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics)
+- [Google robots.txt guidance](https://developers.google.com/search/docs/crawling-indexing/robots/intro)
+- [Open Graph protocol](https://ogp.me/)
+- [LCP guidance](https://web.dev/articles/lcp)

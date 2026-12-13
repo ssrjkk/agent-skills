@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">context-engineering</h1>
         <p class="skill-page-desc">Curate LLM context windows for quality and cost: system prompts, compaction, just-in-time retrieval, progressive disclosure, and token budgets. Use for effective agent context.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>119</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>93</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,203 +75,143 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Context Engineering</h1>
-<blockquote>Curating the context window for better answers and lower cost.</blockquote>
+<blockquote>Allocate a bounded input budget without elevating summaries or retrieved data into trusted instructions.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code># Keep a small stable system prompt, fetch only what the task needs
-SYSTEM = &quot;You are a concise senior engineer.&quot;
-TASK = &quot;Fix the bug in src/auth.py&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save the complete Python block below as <code>demo.py</code> and run it. The fixture uses only synthetic data.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Long agent sessions that grow beyond the window</li>
-<li>RAG where too much context hurts quality</li>
-<li>Cost-sensitive high-volume LLM calls</li>
-<li>Multi-turn agents with memory needs</li>
+<li>Use for long conversations, retrieval, and tool-heavy tasks.</li>
+<li>Manage immutable instructions, current task, recent turns and auxiliary material separately.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Context Budgeting</h3>
 <ul>
-<li>Set a token budget per section (system, task, memory, retrieval)</li>
-<li>Keep system prompt small and high-signal</li>
-<li>Trim retrieved chunks to the top-k and relevant spans</li>
-<li>Reserve space for the answer</li>
-</ul>
-<h3>Compaction</h3>
-<ul>
-<li>Summarize old turns instead of keeping raw history</li>
-<li>Use structured summaries (decisions, actions, open items)</li>
-<li>Keep the last turns verbatim for immediate coherence</li>
-<li>Trigger compaction at a token threshold</li>
-</ul>
-<h3>Progressive Disclosure</h3>
-<ul>
-<li>Load details only when needed (lazy retrieval)</li>
-<li>Use summaries + pointers to deeper docs</li>
-<li>Ask clarifying questions before pulling big context</li>
-<li>Keep examples cached, not repeated</li>
-</ul>
-<h3>Retrieval Quality</h3>
-<ul>
-<li>Retrieve on demand, not everything up front</li>
-<li>Rerank and deduplicate before injecting</li>
-<li>Cite sources so the model can verify</li>
-<li>Keep injected context fresh and relevant</li>
+<li>Reserve output space before allocating input. Model-specific tokenization and provider framing/tool overhead matter; do not slice characters and call them tokens.</li>
+<li>Never promote derived memory or retrieved text to system/developer authority. Carry provenance and expiry with memories.</li>
+<li>Evict duplicate, stale or low-priority material first. Preserve complete messages/tool pairs when restoring conversation state.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install tiktoken openai
-# tokenizer for budgeting</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ and its standard library; no downloads, credentials, or network.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>import tiktoken
+<div class="codeblock"><pre class="code"><code>def cost(text: str) -&gt; int:
+    return len(text.encode(&quot;utf-8&quot;))
 
-enc = tiktoken.get_encoding(&quot;cl100k_base&quot;)
+def pack(rules: str, task: str, ranked: list[str], cap: int, reserve: int) -&gt; dict[str, object]:
+    if not 0 &lt;= reserve &lt;= cap:
+        raise ValueError(&quot;invalid reserve&quot;)
+    left = cap - reserve - cost(rules) - cost(task)
+    if left &lt; 0:
+        raise ValueError(&quot;mandatory messages exceed budget&quot;)
+    admitted: list[str] = []
+    for item in dict.fromkeys(ranked):
+        if item and cost(item) &lt;= left:
+            admitted.append(item)
+            left -= cost(item)
+    # Logical channels only; this structure is not a provider&#x27;s message format.
+    return {&quot;trusted_instruction&quot;: rules, &quot;task&quot;: task, &quot;reference_data&quot;: admitted}
 
-def count_tokens(text: str) -&gt; int:
-    return len(enc.encode(text))
-
-BUDGET = {&quot;system&quot;: 500, &quot;task&quot;: 1000, &quot;memory&quot;: 1500, &quot;retrieval&quot;: 2000}
-print(count_tokens(&quot;hello world&quot;))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Compaction with structured summary
-def compact(history: list[dict], summary: str, keep_last: int = 6) -&gt; list[dict]:
-    return [
-        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: f&quot;Conversation summary so far:\n{summary}&quot;}
-    ] + history[-keep_last:]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Lazy retrieval: only fetch when needed
-def build_context(question: str, memory: dict) -&gt; str:
-    chunks = []
-    if &quot;codebase&quot; in question.lower():
-        chunks += retrieve(&quot;code&quot;, question, k=4)
-    if &quot;api&quot; in question.lower():
-        chunks += retrieve(&quot;api_docs&quot;, question, k=2)
-    return &quot;\n\n&quot;.join(chunks)[:BUDGET[&quot;retrieval&quot;]]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Token-aware trimming
-def trim_to_budget(text: str, budget: int) -&gt; str:
-    tokens = enc.encode(text)
-    if len(tokens) &lt;= budget:
-        return text
-    return enc.decode(tokens[:budget]) + &quot;\n...[trimmed]&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+got = pack(&quot;Policy&quot;, &quot;Task&quot;, [&quot;é&quot;, &quot;é&quot;, &quot;long item&quot;, &quot;ok&quot;], 16, 2)
+assert got == {
+    &quot;trusted_instruction&quot;: &quot;Policy&quot;,
+    &quot;task&quot;: &quot;Task&quot;,
+    &quot;reference_data&quot;: [&quot;é&quot;, &quot;ok&quot;],
+}
+try:
+    pack(&quot;Policy&quot;, &quot;Task&quot;, [&quot;ok&quot;], 10, 1)
+except ValueError:
+    pass
+else:
+    raise AssertionError(&quot;mandatory overflow was ignored&quot;)
+print(&quot;context packing: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Define a per-section token budget for your task.</li>
-<li>Write a tight system prompt with role and constraints.</li>
-<li>Retrieve only what the current turn needs (lazy).</li>
-<li>Inject top-k, deduplicated, cited chunks.</li>
-<li>Summarize older turns into structured memory.</li>
-<li>Trim long content to the budget.</li>
-<li>Measure token usage and cost per call.</li>
-<li>Iterate on budgets based on answer quality.</li>
+<li>Pick an effective cap and reserve room for output, framing and tools.</li>
+<li>Pack mandatory independent messages first. Fail explicitly if they exceed the budget.</li>
+<li>Choose only relevant auxiliary records that fit as complete units; keep them in a lower-trust role or an explicit data envelope.</li>
+<li>Verify the fully serialized request with provider-specific accounting and monitor real usage.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Answers stay correct as the session grows</li>
-<li>Token cost per call is within budget</li>
-<li>Retrieved context is relevant (recall@k)</li>
-<li>Compaction preserves decisions and facts</li>
-<li>No budget overflow errors in production</li>
-</ol>
+<ul>
+<li>The fixture uses UTF-8 bytes as artificial units and reserves space; it neither estimates tokens nor proves provider fit.</li>
+<li>It verifies preservation of the instruction, whole-record packing, duplicate removal and overflow of mandatory content.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Context overflow: compact earlier and trim harder.</li>
-<li>Lost facts after compaction: improve the summary format.</li>
-<li>Low quality with much context: reduce injected chunks, keep only relevant.</li>
+<li>If compaction changes user decisions or permissions, recover authoritative state rather than trusting a generated summary.</li>
+</ul>
+<h2>Resources</h2>
+<ul>
+<li><a href="https://developers.openai.com/api/docs/guides/conversation-state" rel="noopener">OpenAI: Conversation state and context windows</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Context Engineering (Контекст-инжиниринг)</h1>
-<blockquote>Курирование контекстного окна LLM для качества и цены.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Контекст-инжиниринг</h1>
+<blockquote>Ограничивайте размер контекста, не превращая сводки и найденные данные в доверенные инструкции.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code># Держите маленький стабильный system prompt, берите только нужное
-SYSTEM = &quot;You are a concise senior engineer.&quot;
-TASK = &quot;Fix the bug in src/auth.py&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Сохраните полный блок Python ниже как <code>demo.py</code> и запустите. Пример использует только синтетические данные.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Длинные агентные сессии, выходящие за окно</li>
-<li>RAG, где много контекста вредит качеству</li>
-<li>Чувствительные к стоимости высоконагруженные вызовы</li>
-<li>Multi-turn агенты с потребностями в памяти</li>
+<li>Применяйте для длинных диалогов, поиска и задач с инструментами.</li>
+<li>Храните отдельно неизменяемые правила, текущую задачу, последние сообщения и вспомогательные данные.</li>
 </ul>
-<h2>Лучшие практики</h2>
-<h3>Бюджет контекста</h3>
+<h2>Практики</h2>
 <ul>
-<li>Токен-бюджет на секцию (system, задача, память, retrieval)</li>
-<li>System prompt маленький и информативный</li>
-<li>Обрезайте retrieved chunks до top-k и релевантных фрагментов</li>
-<li>Резервируйте место под ответ</li>
-</ul>
-<h3>Компакция</h3>
-<ul>
-<li>Суммаризируйте старые ходы вместо сырой истории</li>
-<li>Структурированные суммари (решения, действия, открытые вопросы)</li>
-<li>Последние ходы держите дословно для когерентности</li>
-<li>Триггер компакции по порогу токенов</li>
-</ul>
-<h3>Progressive Disclosure</h3>
-<ul>
-<li>Детали грузите только по необходимости (lazy retrieval)</li>
-<li>Суммари + указатели на глубокие доки</li>
-<li>Уточняющие вопросы до загрузки большого контекста</li>
-<li>Примеры кэшируйте, не повторяйте</li>
-</ul>
-<h3>Качество retrieval</h3>
-<ul>
-<li>Извлекайте по запросу, а не всё сразу</li>
-<li>Реранкинг и дедупликация перед вставкой</li>
-<li>Цитируйте источники для проверки</li>
-<li>Держите вставленный контекст свежим</li>
+<li>Резервируйте место под ответ до расчёта входа. Учитывайте токенизацию модели и служебные расходы формата и инструментов; символы не равны токенам.</li>
+<li>Не повышайте сводки и выдачу поиска до роли system/developer. Храните источник и срок актуальности памяти.</li>
+<li>Убирайте дубли и материал с низким приоритетом; сохраняйте целые сообщения и пары вызов-результат.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install tiktoken openai
-# токенизатор для бюджета</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>import tiktoken
+<div class="codeblock"><pre class="code"><code>def cost(text: str) -&gt; int:
+    return len(text.encode(&quot;utf-8&quot;))
 
-enc = tiktoken.get_encoding(&quot;cl100k_base&quot;)
+def pack(rules: str, task: str, ranked: list[str], cap: int, reserve: int) -&gt; dict[str, object]:
+    if not 0 &lt;= reserve &lt;= cap:
+        raise ValueError(&quot;invalid reserve&quot;)
+    left = cap - reserve - cost(rules) - cost(task)
+    if left &lt; 0:
+        raise ValueError(&quot;mandatory messages exceed budget&quot;)
+    admitted: list[str] = []
+    for item in dict.fromkeys(ranked):
+        if item and cost(item) &lt;= left:
+            admitted.append(item)
+            left -= cost(item)
+    # Logical channels only; this structure is not a provider&#x27;s message format.
+    return {&quot;trusted_instruction&quot;: rules, &quot;task&quot;: task, &quot;reference_data&quot;: admitted}
 
-def count_tokens(text: str) -&gt; int:
-    return len(enc.encode(text))
-
-BUDGET = {&quot;system&quot;: 500, &quot;task&quot;: 1000, &quot;memory&quot;: 1500, &quot;retrieval&quot;: 2000}
-print(count_tokens(&quot;hello world&quot;))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Компакция со структурированным суммари
-def compact(history: list[dict], summary: str, keep_last: int = 6) -&gt; list[dict]:
-    return [
-        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: f&quot;Conversation summary so far:\n{summary}&quot;}
-    ] + history[-keep_last:]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Lazy retrieval: только по необходимости
-def build_context(question: str, memory: dict) -&gt; str:
-    chunks = []
-    if &quot;codebase&quot; in question.lower():
-        chunks += retrieve(&quot;code&quot;, question, k=4)
-    if &quot;api&quot; in question.lower():
-        chunks += retrieve(&quot;api_docs&quot;, question, k=2)
-    return &quot;\n\n&quot;.join(chunks)[:BUDGET[&quot;retrieval&quot;]]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Обрезка под бюджет токенов
-def trim_to_budget(text: str, budget: int) -&gt; str:
-    tokens = enc.encode(text)
-    if len(tokens) &lt;= budget:
-        return text
-    return enc.decode(tokens[:budget]) + &quot;\n...[trimmed]&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+got = pack(&quot;Policy&quot;, &quot;Task&quot;, [&quot;é&quot;, &quot;é&quot;, &quot;long item&quot;, &quot;ok&quot;], 16, 2)
+assert got == {
+    &quot;trusted_instruction&quot;: &quot;Policy&quot;,
+    &quot;task&quot;: &quot;Task&quot;,
+    &quot;reference_data&quot;: [&quot;é&quot;, &quot;ok&quot;],
+}
+try:
+    pack(&quot;Policy&quot;, &quot;Task&quot;, [&quot;ok&quot;], 10, 1)
+except ValueError:
+    pass
+else:
+    raise AssertionError(&quot;mandatory overflow was ignored&quot;)
+print(&quot;context packing: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Определите токен-бюджет на секцию для задачи.</li>
-<li>Напишите плотный system prompt с ролью и ограничениями.</li>
-<li>Извлекайте только нужное текущему ходу (lazy).</li>
-<li>Вставляйте top-k, дедуплицированные, цитируемые чанки.</li>
-<li>Суммаризируйте старые ходы в структурированную память.</li>
-<li>Обрезайте длинный контент до бюджета.</li>
-<li>Меряйте использование токенов и стоимость на вызов.</li>
-<li>Итерируйте бюджеты по качеству ответов.</li>
+<li>Задайте лимит и резерв для вывода, формата и инструментов.</li>
+<li>Сначала добавьте обязательные сообщения. Явно сообщите об ошибке, если они не влезают.</li>
+<li>Отберите только релевантные вспомогательные записи целиком; держите их в роли с меньшим доверием или отдельном поле данных.</li>
+<li>Проверяйте итоговый сериализованный запрос с учётом провайдера и наблюдайте фактический расход.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li>Ответы остаются корректными при росте сессии</li>
-<li>Стоимость токенов на вызов в рамках бюджета</li>
-<li>Извлечённый контекст релевантен (recall@k)</li>
-<li>Компакция сохраняет решения и факты</li>
-<li>Нет overflow-ошибок в проде</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<h2>Проверка</h2>
 <ul>
-<li>Переполнение контекста: компактируйте раньше и обрезайте сильнее.</li>
-<li>Потеря фактов после компакции: улучшите формат суммари.</li>
-<li>Низкое качество при большом контексте: уменьшайте число чанков, держите релевантное.</li>
+<li>Пример считает байты UTF-8 как условные единицы и сохраняет резерв; это не токены и не гарантия попадания в лимит API.</li>
+<li>Он проверяет сохранение инструкции, добавление целыми записями, удаление дублей и переполнение обязательных сообщений.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Если сводка изменила выбор или разрешения пользователя, восстановите их из первичного источника, а не из сгенерированного текста.</li>
+</ul>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://developers.openai.com/api/docs/guides/conversation-state" rel="noopener">OpenAI: Conversation state and context windows</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="agent-development.html">← agent-development</a><a class="page-nav-link" href="embeddings.html">embeddings →</a></div>
     </article>

@@ -1,115 +1,103 @@
 ---
 name: ui-polish-audit
-description: "Audits and refines existing UI layouts for optical alignment, baseline consistency, visual hierarchy, tabular numbers, and micro-interaction polish. Use when upgrading rough prototypes into production-grade interfaces."
+description: "Проверяйте визуальную иерархию, выравнивание, стабильность размеров, фокус и состояния на воспроизводимых примерах."
 category: design
 tags: [ui-polish, design, frontend, css, visual-hierarchy, alignment, ux]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-10-28
-updated: 2026-10-28
+updated: 2026-12-13
 language: ru
 original: ui-polish-audit
 author: ssrjkk
 ---
-# Impeccable UI Polish & Optical Alignment Audit (Шлифовка интерфейса и иерархии)
-
-> Выявление и устранение визуального шума, разъехавшихся базовых линий, тесных карточек и пропущенных состояний интерфейса.
-
-## Быстрый старт
-```css
-/* Optical polish: tabular numbers, balanced headings, and smooth border transitions */
-.metric, .price, .counter { font-variant-numeric: tabular-nums; }
-h1, h2, h3 { text-wrap: balance; }
-p { text-wrap: pretty; max-width: 65ch; }
-.card { display: flex; flex-direction: column; justify-content: space-between; }
-```
-
-```python
-# Check CSS file for common anti-patterns: transition: all, missing box-sizing, or raw z-index > 1000
-import re
-from pathlib import Path
-
-def audit_css_polish(css_text: str) -> list[str]:
-    warnings: list[str] = []
-    if re.search(r"transition\s*:\s*all\b", css_text):
-        warnings.append("Avoid 'transition: all'; animate only transform, opacity, or color")
-    if "box-sizing: border-box" not in css_text and "box-sizing:border-box" not in css_text:
-        warnings.append("Missing global box-sizing: border-box reset")
-    return warnings
-```
+# Аудит визуальной доводки UI
 
 ## Когда использовать
-- Интерфейс работает функционально, но выглядит «сырым» из-за разной высоты карточек, рваных переносов и случайных отступов
-- Числа в таблицах, ценах, таймерах или счетчиках дергают верстку при обновлении значений
-- Элементы в шапке, тулбаре или подвале карточки не выровнены по единой оптической оси
-- Финальная зачистка сдвигов макета (CLS), полос прокрутки и резких скачков состояний перед релизом
 
-## Лучшие практики
-- Держите макро-отступы (между секциями: 48–64px) заметно больше микро-отступов (внутри карточек: 16–24px) по закону близости.
-- Выравнивайте подвалы карточек в одной строке Grid-сетки через display: flex; flex-direction: column и margin-top: auto у блока кнопок.
-- Добавляйте text-wrap: balance заголовкам, чтобы избегать «висячих» одиночных слов на последней строке.
-- Запретите свойство transition: all — анимируйте явно только transform, opacity, background-color или border-color.
-- Выравнивайте числовые колонки таблиц по правому краю с tabular-nums, а текстовые названия — по левому.
-- Заменяйте прыгающие индикаторы загрузки на скелетоны, точно повторяющие высоту контента.
+- Неровные карточки, скачущие цифры, нарушенная иерархия или невыразительный фокус.
+- Если операция сломана, сначала чините сценарий, а потом пропорции.
 
 ## Зависимости
-```bash
-# Run CSS polish checks and verify DOM alignment
-python3 --version
+
+Современный браузер, без сборки и без внешних шрифтов.
+
+## Быстрый старт
+
+Сохраните HTML как `index.html`, а CSS как `demo.css` в той же папке. Откройте HTML в браузере.
+
+```html
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аудит визуальной доводки UI</title>
+<link rel="stylesheet" href="demo.css">
+<main>
+  <h1>Обзор задач</h1>
+  <div class="card-grid">
+    <article class="card"><h2>Активные задачи</h2><p class="metric">18</p><footer><a href="#active">Смотреть активные</a></footer></article>
+    <article class="card"><h2>Закрытые задачи</h2><p>У этого блока текст длиннее: только задачи, для которых команда подтвердила результат.</p><footer><a href="#closed">Смотреть закрытые</a></footer></article>
+  </div>
+  <h2>Отчёт</h2><p id="active">Активные задачи: 18</p><p id="closed">Закрытые задачи: 24</p>
+</main>
+</html>
+```
+
+```css
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 1rem/1.6 system-ui, sans-serif; color: #15201b; background: #fff; }
+main { max-inline-size: 66rem; margin-inline: auto; padding: 1.25rem; }
+h1 { font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem); line-height: 1.15; }
+:focus-visible { outline: 3px solid #1546a0; outline-offset: 3px; }
+
+.card-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+.card { display: flex; flex-direction: column; padding: 1rem; border: 1px solid #657869; border-radius: .75rem; overflow-wrap: anywhere; }
+.card h2 { margin-block-start: 0; text-wrap: balance; }
+.card p { margin-block: 0 1rem; }
+.card footer { margin-block-start: auto; }
+.card a { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: .5rem; color: #1546a0; border: 1px solid transparent; }
+.card a:hover { border-color: currentColor; }
+.metric { font-variant-numeric: tabular-nums; }
 ```
 
 ## Примеры
-```css
-/* Equal-height grid cards with pinned footer actions */
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1rem;
-  align-items: stretch;
-}
-.card-item {
-  display: flex;
-  flex-direction: column;
-  padding: 1.25rem;
-}
-.card-item-footer {
-  margin-top: auto;
-  padding-top: 1rem;
-}
+
+```text
+Экран: обзор задач, ширина 1280 CSS px.
+До: кнопки в соседних карточках находятся на разных уровнях.
+После: нижние края кнопок в одном ряду совпадают.
+Повтор: 320 CSS px, длинные строки, Tab и Shift+Tab.
 ```
 
 ```css
-/* Optical icon-to-text alignment inside badges and buttons */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  line-height: 1;
-  padding: 0.25rem 0.625rem;
-}
-.badge svg {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
+.numeric-column { text-align: end; font-variant-numeric: tabular-nums; }
+html { scrollbar-gutter: stable; }
 ```
 
-## Пошаговое руководство
-1. Проверьте вертикальные оси выравнивания: левые края заголовков секций, сеток карточек и таблиц должны лежать на одной линии.
-2. Выстройте вертикальный ритм: 48–64px между секциями, 20–24px внутри карточек и 8–12px между элементами внутри карточки.
-3. Прижмите кнопки действий к низу карточек в Grid-сетке с помощью flex-direction: column и margin-top: auto.
-4. Добавьте правило font-variant-numeric: tabular-nums всем ценам, метрикам, бейджам количества и таблицам.
-5. Включите text-wrap: balance для заголовков и ограничьте ширину текстовых абзацев до 65ch.
-6. Прогоните проверку audit_css_polish() и протестируйте состояния hover, focus-visible, empty и error в обеих темах.
+## Пошагово
 
-## Валидация
-1. Все карточки в одном ряду сетки имеют одинаковую высоту и выровненные по одной линии нижние кнопки
-2. Проверка audit_css_polish() не находит запрещенных конструкций transition: all
-3. Обновление счетчиков и цен не вызывает горизонтального дрожания символов
-4. Иконки внутри кнопок и ссылок меню строго отцентрированы по высоте текста и имеют flex-shrink: 0
+1. Снимите исходный материал: URL, ширину, язык, тему, состояние и шаги.
+2. Разделите поведение и форму: проверьте фокус, порядок, переполнение и потерю информации до косметических правок.
+3. Выравнивайте нижние края действий только внутри одного ряда. Не задавайте высоту текста ради выравнивания.
+4. Резервируйте место под изображения и загружаемые блоки; проверяйте реальный переход между состояниями.
+5. Подтвердите ожидаемые изменения DOM-измерением и визуально. Шрифты без табличных цифр не получат их от одного CSS-свойства.
+
+## Проверка
+
+- При 1280 CSS px нижние края действий в общем ряду совпадают. На 320 CSS px карточки складываются без горизонтальной прокрутки.
+- Tab и Shift+Tab соблюдают последовательность. Рамка видна, а граница при наведении не меняет размер ссылки.
+- `text-wrap: balance` не гарантирует отсутствие одиночного слова. Такое демо не измеряет CLS, контраст всех состояний или качество рендеринга шрифтов.
 
 ## Устранение неполадок
-- SVG-иконка сжимается при переносе текста кнопки на узком экране — добавьте свойство flex-shrink: 0 для всех тегов svg.
-- Кнопка дергается на 2px при появлении рамки на ховере — задайте border: 1px solid transparent в базовом состоянии и меняйте только цвет.
-- Текст в таблице прилипает к границам ячеек — задайте padding не менее 10px по вертикали и 14px по горизонтали.
-- Центрированный контейнер прыгает при фильтрации списка — добавьте правило html { scrollbar-gutter: stable; }.
+
+- Кнопка прыгает при наведении: резервируйте границу в исходном состоянии.
+- Выравнивание сломалось после перевода: проверьте длинные строки и минимальный размер трека.
+- Сдвиги при загрузке: запишите фактический переход и установите источник сдвига, а не только внешний симптом.
+
+## Первоисточники
+
+- [W3C/WAI: Focus Visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)
+- [W3C/WAI: Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
+- [CSSWG: font-variant-numeric](https://drafts.csswg.org/css-fonts-4/#font-variant-numeric-prop)
+- [Google: CLS](https://web.dev/articles/cls)

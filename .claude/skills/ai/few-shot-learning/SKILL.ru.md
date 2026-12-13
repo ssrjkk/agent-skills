@@ -8,100 +8,86 @@ version: "1.0"
 language: ru
 original: few-shot-learning
 ---
-# Few-Shot Learning (Few-Shot обучение)
+# Few-shot на примерах
 
-> Управление поведением LLM через тщательно подобранные примеры.
+> Показывайте задачу на примерах без изменения весов модели.
 
 ## Быстрый старт
-```
-Classify the sentiment of each review:
 
-Review: "This product is amazing!"
-Sentiment: Positive
+Сохраните полный блок Python ниже как `demo.py` и запустите. Пример использует только синтетические данные.
 
-Review: "Terrible experience, would not recommend."
-Sentiment: Negative
-
-Review: "It's okay, nothing special."
-Sentiment: Neutral
-
-Review: "Best purchase I've made all year!"
-Sentiment:
+```bash
+python3 -I -S demo.py
 ```
 
 ## Когда использовать
-- Обучение новым задачам без дообучения
-- Задание формата вывода на примерах
-- Обработка пограничных случаев
-- Задание тона и стиля ответа
 
-## Лучшие практики
+- Разъясняйте на примерах границы классов и формат.
+- Начните с zero-shot; используйте обычный код для однозначных правил.
 
-### Выбор примеров
-- Покрывайте edge cases и граничные условия
-- Используйте 3-5 разнообразных примеров
-- Показывайте и положительные, и отрицательные кейсы
-- Располагайте от простого к сложному
+## Практики
 
-### Форматирование
-- Используйте одинаковый разделитель между примерами
-- Явно разделяйте вход и выход
-- Формат должен совпадать с реальным использованием
-
-### Динамический выбор
-- Для больших датасетов: извлекайте наиболее похожие примеры
-- Используйте similarity эмбеддингов для выбора примеров
-- Учитывайте лимиты контекстного окна
+- Выбирайте примеры из обучающих групп, а не из отложенной проверки.
+- Добавьте пограничные случаи и редкие метки; исключите дубли и неверную разметку.
+- Фиксированный порядок упрощает сравнение. При динамическом выборе записывайте ID и не смешивайте данные разных клиентов.
 
 ## Зависимости
-```bash
-pip install openai
-# Для динамического выбора: pip install sentence-transformers
-```
 
-## Пошаговое руководство
-1. Декомпозируйте задачу: определите форму входа/выхода и граничные кейсы.
-2. Подберите 3-5 примеров: разнообразные пары, от простого к сложному, с edge cases и контрпримерами.
-3. Единый формат: одинаковый разделитель между примерами, явные границы входа и выхода.
-4. Уложитесь в контекст: держите примеры компактными; для больших корпусов берите топ-k по эмбеддингам.
-5. Передайте примеры inline (few-shot) или в system message; формат цели — в последнем ходе.
-6. Оцените: прогоните на отложенной выборке, сравните форматы и итерируйте, добавляя неудачные кейсы.
+Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.
 
 ## Примеры
+
 ```python
-# Динамический few-shot выбор через similarity эмбеддингов
-from sentence_transformers import SentenceTransformer
-import numpy as np
+import json
 
-model = SentenceTransformer("all-MiniLM-L6-v2")
+Example = tuple[str, str, str]
+LABELS = {"billing", "technical", "unknown"}
+DEMO: tuple[Example, ...] = (
+    ("train-a", "I was charged twice", "billing"),
+    ("train-b", "The page returns an error", "technical"),
+    ("train-c", "Can you help?", "unknown"),
+)
+HOLDOUT: tuple[Example, ...] = (
+    ("test-a", "My card charge is wrong", "billing"),
+    ("test-b", "The app cannot open", "technical"),
+    ("test-c", "I have a question", "unknown"),
+)
 
-def select_examples(query: str, pool: list[tuple[str, str]], k: int = 3) -> list[tuple[str, str]]:
-    # pool: список (prompt_example, answer_example) с эмбеддингами, посчитанными офлайн
-    emb_q = model.encode(query)
-    emb_pool = model.encode([p for p, _ in pool])
-    idx = np.argsort([np.dot(emb_q, e) for e in emb_pool])[-k:][::-1]
-    return [pool[i] for i in idx]
+def user_data(query: str, examples: tuple[Example, ...]) -> str:
+    return json.dumps({
+        "examples": [{"input": inp, "output": label} for _, inp, label in examples],
+        "query": query,
+    }, ensure_ascii=False)
+
+def exact_count(outputs: tuple[str, ...], cases: tuple[Example, ...]) -> int:
+    return sum(a in LABELS and a == label for a, (_, _, label)
+               in zip(outputs, cases, strict=True))
+
+instruction = "Classify query as billing, technical or unknown. Return the exact label."
+assert not ({row[0] for row in DEMO} & {row[0] for row in HOLDOUT})
+assert json.loads(user_data(HOLDOUT[0][1], ()))["examples"] == []
+assert len(json.loads(user_data(HOLDOUT[0][1], DEMO))["examples"]) == 3
+assert exact_count(("billing", "technical", "unknown"), HOLDOUT) == 3
+assert exact_count(("billing", "Technical", ""), HOLDOUT) == 1
+print("few-shot assembly and scoring: PASS")
 ```
-```txt
-# Единый формат с явными маркерами
-## Example 1
-Input: "The movie was brilliant and moving."
-Output: Positive
 
-## Example 2
-Input: "Waste of money, don't buy."
-Output: Negative
+## Пошагово
 
-## Example 3 (edge case)
-Input: "Not bad at all."
-Output: Positive
-```
+1. Определите допустимые метки и результат для неоднозначного случая.
+2. Разделите данные по источнику, клиенту или документу до отбора примеров.
+3. Сравните zero-shot и few-shot на одном отложенном наборе и неизменных модели и настройках.
+4. Записывайте результаты по классам, затраты токенов и задержку; храните отдельный финальный набор.
 
-## Ресурсы
-- [OpenAI Few-Shot Guide](https://platform.openai.com/docs/guides/prompt-engineering)
+## Проверка
 
-## Валидация
-1. Модель стабильно следует паттернам примеров
-2. Edge cases обрабатываются корректно
-3. Добавление примеров повышает точность
-4. Формат совпадает с примерами
+- Пример проверяет сборку запроса, разделение групп и совпадения заранее записанных ответов, а не обучение или прирост.
+- Не называйте маленькую регрессионную проверку бенчмарком. Неверный формат ответа засчитывается как промах, а не удаляется.
+
+## Диагностика
+
+- Если итоговый балл вырос, а редкий класс просел, проверьте разбивку по классам и выбранные примеры до релиза.
+
+## Источники
+
+- [OpenAI: Prompt engineering and few-shot learning](https://developers.openai.com/api/docs/guides/prompt-engineering)

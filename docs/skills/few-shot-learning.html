@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">few-shot-learning</h1>
         <p class="skill-page-desc">Designs and curates few-shot examples to guide LLM behavior, including example selection, formatting, and ordering. Use for task specification without fine-tuning.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>11</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>124</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>94</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,201 +75,148 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Few-Shot Learning</h1>
-<blockquote>Guiding LLM behavior through carefully curated examples.</blockquote>
+<blockquote>Demonstrate a task in context without changing model weights.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>Classify the sentiment of each review:
-
-Review: &quot;This product is amazing!&quot;
-Sentiment: Positive
-
-Review: &quot;Terrible experience, would not recommend.&quot;
-Sentiment: Negative
-
-Review: &quot;It&#x27;s okay, nothing special.&quot;
-Sentiment: Neutral
-
-Review: &quot;Best purchase I&#x27;ve made all year!&quot;
-Sentiment:</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save the complete Python block below as <code>demo.py</code> and run it. The fixture uses only synthetic data.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Teaching new tasks without fine-tuning</li>
-<li>Specifying output format by example</li>
-<li>Handling edge cases</li>
-<li>Setting response tone and style</li>
+<li>Use demonstrations to clarify decision boundaries or formatting.</li>
+<li>Try zero-shot first; move to deterministic code for tasks with unambiguous rules.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Example Selection</h3>
 <ul>
-<li>Cover edge cases and boundary conditions</li>
-<li>Include 3-5 diverse examples</li>
-<li>Show both positive and negative cases</li>
-<li>Order from simple to complex</li>
-</ul>
-<h3>Formatting</h3>
-<ul>
-<li>Use consistent separator between examples</li>
-<li>Clearly mark input vs output boundaries</li>
-<li>Keep format identical to expected real use</li>
-</ul>
-<h3>Dynamic Selection</h3>
-<ul>
-<li>For large datasets: retrieve most similar examples</li>
-<li>Use embedding similarity for example selection</li>
-<li>Limit to context window constraints</li>
+<li>Select examples from labeled training groups, not the held-out set.</li>
+<li>Include difficult near-boundary cases and minority labels; avoid duplicate or misleading labels.</li>
+<li>Stable ordering makes runs comparable. If selecting examples dynamically, record selected IDs and avoid cross-tenant retrieval.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai
-# For dynamic selection: pip install sentence-transformers</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ and its standard library; no downloads, credentials, or network.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>Translate English to French:
+<div class="codeblock"><pre class="code"><code>import json
 
-English: &quot;Hello&quot;
-French: &quot;Bonjour&quot;
+Example = tuple[str, str, str]
+LABELS = {&quot;billing&quot;, &quot;technical&quot;, &quot;unknown&quot;}
+DEMO: tuple[Example, ...] = (
+    (&quot;train-a&quot;, &quot;I was charged twice&quot;, &quot;billing&quot;),
+    (&quot;train-b&quot;, &quot;The page returns an error&quot;, &quot;technical&quot;),
+    (&quot;train-c&quot;, &quot;Can you help?&quot;, &quot;unknown&quot;),
+)
+HOLDOUT: tuple[Example, ...] = (
+    (&quot;test-a&quot;, &quot;My card charge is wrong&quot;, &quot;billing&quot;),
+    (&quot;test-b&quot;, &quot;The app cannot open&quot;, &quot;technical&quot;),
+    (&quot;test-c&quot;, &quot;I have a question&quot;, &quot;unknown&quot;),
+)
 
-English: &quot;Good morning&quot;
-French: &quot;Bonjour&quot;
+def user_data(query: str, examples: tuple[Example, ...]) -&gt; str:
+    return json.dumps({
+        &quot;examples&quot;: [{&quot;input&quot;: inp, &quot;output&quot;: label} for _, inp, label in examples],
+        &quot;query&quot;: query,
+    }, ensure_ascii=False)
 
-English: &quot;Thank you&quot;
-French: &quot;Merci&quot;
+def exact_count(outputs: tuple[str, ...], cases: tuple[Example, ...]) -&gt; int:
+    return sum(a in LABELS and a == label for a, (_, _, label)
+               in zip(outputs, cases, strict=True))
 
-English: &quot;How are you?&quot;
-French:</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Resources</h2>
-<ul>
-<li><a href="https://platform.openai.com/docs/guides/prompt-engineering" rel="noopener">OpenAI Few-Shot Guide</a></li>
-</ul>
+instruction = &quot;Classify query as billing, technical or unknown. Return the exact label.&quot;
+assert not ({row[0] for row in DEMO} &amp; {row[0] for row in HOLDOUT})
+assert json.loads(user_data(HOLDOUT[0][1], ()))[&quot;examples&quot;] == []
+assert len(json.loads(user_data(HOLDOUT[0][1], DEMO))[&quot;examples&quot;]) == 3
+assert exact_count((&quot;billing&quot;, &quot;technical&quot;, &quot;unknown&quot;), HOLDOUT) == 3
+assert exact_count((&quot;billing&quot;, &quot;Technical&quot;, &quot;&quot;), HOLDOUT) == 1
+print(&quot;few-shot assembly and scoring: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Decompose the task: identify input/output shape and the boundary cases that must be taught.</li>
-<li>Curate 3-5 examples: pick diverse pairs, ordering simple to complex, including edge cases and counterexamples.</li>
-<li>Format consistently: use an identical separator between examples and mark input vs output boundaries explicitly.</li>
-<li>Size to the context: keep examples compact; for larger corpora, retrieve the top-k similar examples via embeddings.</li>
-<li>Prompt the model with the examples inline (few-shot) or in a system message; keep the target format in the final turn.</li>
-<li>Evaluate: run on a held-out set, compare formats, then iterate — adding failing cases to the example pool.</li>
+<li>Define the label contract and an explicit unknown/ambiguous fallback.</li>
+<li>Split by source/customer/document before curating examples to limit leakage.</li>
+<li>Compare zero-shot vs few-shot on identical held-out cases, model and inference settings.</li>
+<li>Record per-class results and input-token/latency changes; keep a separate final test set.</li>
 </ol>
-<div class="codeblock"><pre class="code"><code># Dynamic few-shot selection using embedding similarity
-from sentence_transformers import SentenceTransformer
-import numpy as np
-
-model = SentenceTransformer(&quot;all-MiniLM-L6-v2&quot;)
-
-def select_examples(query: str, pool: list[tuple[str, str]], k: int = 3) -&gt; list[tuple[str, str]]:
-    # pool: list of (prompt_example, answer_example) with prompts embedded offline
-    emb_q = model.encode(query)
-    emb_pool = model.encode([p for p, _ in pool])
-    idx = np.argsort([np.dot(emb_q, e) for e in emb_pool])[-k:][::-1]
-    return [pool[i] for i in idx]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Consistent formatting with clear markers
-## Example 1
-Input: &quot;The movie was brilliant and moving.&quot;
-Output: Positive
-
-## Example 2
-Input: &quot;Waste of money, don&#x27;t buy.&quot;
-Output: Negative
-
-## Example 3 (edge case)
-Input: &quot;Not bad at all.&quot;
-Output: Positive</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Validation</h2>
-<ol>
-<li>Model follows example patterns consistently</li>
-<li>Edge cases handled correctly</li>
-<li>Adding more examples improves accuracy</li>
-<li>Format matches examples exactly</li>
-</ol>
+<ul>
+<li>The fixture verifies example assembly, disjoint source groups and exact-match counting on prerecorded outputs, not learning or a causal uplift.</li>
+<li>Never label the result of this small regression fixture a benchmark. Invalid outputs count as misses, not discarded observations.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>If a headline score rises but a minority class drops, inspect class-level outcomes and the actual examples selected before promoting the prompt.</li>
+</ul>
+<h2>Resources</h2>
+<ul>
+<li><a href="https://developers.openai.com/api/docs/guides/prompt-engineering" rel="noopener">OpenAI: Prompt engineering and few-shot learning</a></li>
+</ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Few-Shot Learning (Few-Shot обучение)</h1>
-<blockquote>Управление поведением LLM через тщательно подобранные примеры.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Few-shot на примерах</h1>
+<blockquote>Показывайте задачу на примерах без изменения весов модели.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>Classify the sentiment of each review:
-
-Review: &quot;This product is amazing!&quot;
-Sentiment: Positive
-
-Review: &quot;Terrible experience, would not recommend.&quot;
-Sentiment: Negative
-
-Review: &quot;It&#x27;s okay, nothing special.&quot;
-Sentiment: Neutral
-
-Review: &quot;Best purchase I&#x27;ve made all year!&quot;
-Sentiment:</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Сохраните полный блок Python ниже как <code>demo.py</code> и запустите. Пример использует только синтетические данные.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Обучение новым задачам без дообучения</li>
-<li>Задание формата вывода на примерах</li>
-<li>Обработка пограничных случаев</li>
-<li>Задание тона и стиля ответа</li>
+<li>Разъясняйте на примерах границы классов и формат.</li>
+<li>Начните с zero-shot; используйте обычный код для однозначных правил.</li>
 </ul>
-<h2>Лучшие практики</h2>
-<h3>Выбор примеров</h3>
+<h2>Практики</h2>
 <ul>
-<li>Покрывайте edge cases и граничные условия</li>
-<li>Используйте 3-5 разнообразных примеров</li>
-<li>Показывайте и положительные, и отрицательные кейсы</li>
-<li>Располагайте от простого к сложному</li>
-</ul>
-<h3>Форматирование</h3>
-<ul>
-<li>Используйте одинаковый разделитель между примерами</li>
-<li>Явно разделяйте вход и выход</li>
-<li>Формат должен совпадать с реальным использованием</li>
-</ul>
-<h3>Динамический выбор</h3>
-<ul>
-<li>Для больших датасетов: извлекайте наиболее похожие примеры</li>
-<li>Используйте similarity эмбеддингов для выбора примеров</li>
-<li>Учитывайте лимиты контекстного окна</li>
+<li>Выбирайте примеры из обучающих групп, а не из отложенной проверки.</li>
+<li>Добавьте пограничные случаи и редкие метки; исключите дубли и неверную разметку.</li>
+<li>Фиксированный порядок упрощает сравнение. При динамическом выборе записывайте ID и не смешивайте данные разных клиентов.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai
-# Для динамического выбора: pip install sentence-transformers</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
-<ol>
-<li>Декомпозируйте задачу: определите форму входа/выхода и граничные кейсы.</li>
-<li>Подберите 3-5 примеров: разнообразные пары, от простого к сложному, с edge cases и контрпримерами.</li>
-<li>Единый формат: одинаковый разделитель между примерами, явные границы входа и выхода.</li>
-<li>Уложитесь в контекст: держите примеры компактными; для больших корпусов берите топ-k по эмбеддингам.</li>
-<li>Передайте примеры inline (few-shot) или в system message; формат цели — в последнем ходе.</li>
-<li>Оцените: прогоните на отложенной выборке, сравните форматы и итерируйте, добавляя неудачные кейсы.</li>
-</ol>
+<p>Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Динамический few-shot выбор через similarity эмбеддингов
-from sentence_transformers import SentenceTransformer
-import numpy as np
+<div class="codeblock"><pre class="code"><code>import json
 
-model = SentenceTransformer(&quot;all-MiniLM-L6-v2&quot;)
+Example = tuple[str, str, str]
+LABELS = {&quot;billing&quot;, &quot;technical&quot;, &quot;unknown&quot;}
+DEMO: tuple[Example, ...] = (
+    (&quot;train-a&quot;, &quot;I was charged twice&quot;, &quot;billing&quot;),
+    (&quot;train-b&quot;, &quot;The page returns an error&quot;, &quot;technical&quot;),
+    (&quot;train-c&quot;, &quot;Can you help?&quot;, &quot;unknown&quot;),
+)
+HOLDOUT: tuple[Example, ...] = (
+    (&quot;test-a&quot;, &quot;My card charge is wrong&quot;, &quot;billing&quot;),
+    (&quot;test-b&quot;, &quot;The app cannot open&quot;, &quot;technical&quot;),
+    (&quot;test-c&quot;, &quot;I have a question&quot;, &quot;unknown&quot;),
+)
 
-def select_examples(query: str, pool: list[tuple[str, str]], k: int = 3) -&gt; list[tuple[str, str]]:
-    # pool: список (prompt_example, answer_example) с эмбеддингами, посчитанными офлайн
-    emb_q = model.encode(query)
-    emb_pool = model.encode([p for p, _ in pool])
-    idx = np.argsort([np.dot(emb_q, e) for e in emb_pool])[-k:][::-1]
-    return [pool[i] for i in idx]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Единый формат с явными маркерами
-## Example 1
-Input: &quot;The movie was brilliant and moving.&quot;
-Output: Positive
+def user_data(query: str, examples: tuple[Example, ...]) -&gt; str:
+    return json.dumps({
+        &quot;examples&quot;: [{&quot;input&quot;: inp, &quot;output&quot;: label} for _, inp, label in examples],
+        &quot;query&quot;: query,
+    }, ensure_ascii=False)
 
-## Example 2
-Input: &quot;Waste of money, don&#x27;t buy.&quot;
-Output: Negative
+def exact_count(outputs: tuple[str, ...], cases: tuple[Example, ...]) -&gt; int:
+    return sum(a in LABELS and a == label for a, (_, _, label)
+               in zip(outputs, cases, strict=True))
 
-## Example 3 (edge case)
-Input: &quot;Not bad at all.&quot;
-Output: Positive</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Ресурсы</h2>
-<ul>
-<li><a href="https://platform.openai.com/docs/guides/prompt-engineering" rel="noopener">OpenAI Few-Shot Guide</a></li>
-</ul>
-<h2>Валидация</h2>
+instruction = &quot;Classify query as billing, technical or unknown. Return the exact label.&quot;
+assert not ({row[0] for row in DEMO} &amp; {row[0] for row in HOLDOUT})
+assert json.loads(user_data(HOLDOUT[0][1], ()))[&quot;examples&quot;] == []
+assert len(json.loads(user_data(HOLDOUT[0][1], DEMO))[&quot;examples&quot;]) == 3
+assert exact_count((&quot;billing&quot;, &quot;technical&quot;, &quot;unknown&quot;), HOLDOUT) == 3
+assert exact_count((&quot;billing&quot;, &quot;Technical&quot;, &quot;&quot;), HOLDOUT) == 1
+print(&quot;few-shot assembly and scoring: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Модель стабильно следует паттернам примеров</li>
-<li>Edge cases обрабатываются корректно</li>
-<li>Добавление примеров повышает точность</li>
-<li>Формат совпадает с примерами</li>
-</ol></div>
+<li>Определите допустимые метки и результат для неоднозначного случая.</li>
+<li>Разделите данные по источнику, клиенту или документу до отбора примеров.</li>
+<li>Сравните zero-shot и few-shot на одном отложенном наборе и неизменных модели и настройках.</li>
+<li>Записывайте результаты по классам, затраты токенов и задержку; храните отдельный финальный набор.</li>
+</ol>
+<h2>Проверка</h2>
+<ul>
+<li>Пример проверяет сборку запроса, разделение групп и совпадения заранее записанных ответов, а не обучение или прирост.</li>
+<li>Не называйте маленькую регрессионную проверку бенчмарком. Неверный формат ответа засчитывается как промах, а не удаляется.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Если итоговый балл вырос, а редкий класс просел, проверьте разбивку по классам и выбранные примеры до релиза.</li>
+</ul>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://developers.openai.com/api/docs/guides/prompt-engineering" rel="noopener">OpenAI: Prompt engineering and few-shot learning</a></li>
+</ul></div>
       <div class="page-nav"><a class="page-nav-link" href="embeddings.html">← embeddings</a><a class="page-nav-link" href="function-calling.html">function-calling →</a></div>
     </article>
   </div>

@@ -4,118 +4,111 @@ description: "Structure codebases with clean architecture: layers, dependency ru
 category: engineering
 tags: [clean-architecture, engineering, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: "1.1.0"
 language: ru
 original: clean-architecture
 author: ssrjkk
 ---
-# Clean Architecture (Чистая архитектура)
+# Чистая архитектура
 
-> Организация кодовых баз для поддерживаемости и тестируемости.
+Изолируйте бизнес-правила от ввода-вывода: зависимости исходного кода направлены внутрь. Фреймворк, DI-контейнер и заданное число слоёв не обязательны.
 
 ## Быстрый старт
-```text
-Слои (снаружи -> внутрь):
-  Frameworks/Drivers -> Interface -> Application -> Domain
-Правило зависимостей: зависимости направлены только внутрь.
-```
+
+Для примера нужен Python 3.10+. Создайте три модуля в новой папке. Домен не знает о хранении, прикладной сценарий владеет нужным ему портом, а внешний слой подставляет адаптер.
 
 ## Когда использовать
-- Большие долгоживущие кодовые базы
-- Сложные бизнес-домены
-- Команды, которым нужна тестируемость
-- Системы с меняющейся инфраструктурой
 
-## Лучшие практики
+- Выделяйте границы, когда бизнес-логика живёт дольше базы и интерфейсов или когда реальный ввод-вывод делает тесты дорогими.
+- Для простого CRUD может хватить функции и тестируемой границы доступа к данным. Не добавляйте пустые слои.
 
-### Правило зависимостей
-- Зависимости только внутрь
-- Домен без импортов фреймворков
-- Внешние слои зависят от интерфейсов
-- Инверсия через DI
+## Порядок работы
 
-### Слои
-- Domain: сущности и бизнес-правила
-- Application: use cases и порты
-- Interface: контроллеры/презентеры
-- Infrastructure: БД, HTTP, внешнее
-
-### Use cases
-- Каждое бизнес-действие — use case
-- Use cases тонкие и сфокусированные
-- Порты определяют интерфейсы вовне
-- Адаптеры реализуют порты
-
-### Границы
-- Пересекайте границы через интерфейсы
-- Маппинг данных на границе (DTO)
-- Фреймворки на краях
-- Слой тестируется изолированно
-
-## Зависимости
-```bash
-# язык-агностик; помогает DI-контейнер
-```
+1. Выберите инвариант и выразите его в домене независимо от HTTP и хранения.
+2. Задайте исходящую зависимость сценария прикладным портом. Не включайте в контракт типы транспорта и хранилища.
+3. Реализуйте внешние адаптеры и создавайте их рядом с точкой входа. Передавайте зависимости явно.
+4. Тестируйте ядро без инфраструктуры. Для реальных адаптеров добавьте контрактные или интеграционные тесты и проверяйте направление импортов в CI.
 
 ## Примеры
+
+Сохраните блоки по именам файлов в первой строке. Адаптер в памяти здесь служит только тестовой заменой базы.
+
 ```python
-# Домен-сущность (без импортов фреймворков)
+# domain.py
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
 class Order:
-    def __init__(self, items: list[float]):
-        if any(i <= 0 for i in items):
-            raise ValueError("invalid item")
-        self.items = items
+    amounts_cents: tuple[int, ...]
 
-    def total(self) -> float:
-        return sum(self.items)
+    def __post_init__(self) -> None:
+        if not self.amounts_cents or any(value <= 0 for value in self.amounts_cents):
+            raise ValueError("order needs positive amounts")
+
+    @property
+    def total_cents(self) -> int:
+        return sum(self.amounts_cents)
 ```
-```python
-# Порт (интерфейс вовне)
-from abc import ABC, abstractmethod
 
-class OrderRepository(ABC):
-    @abstractmethod
+```python
+# application.py
+from typing import Protocol
+
+from domain import Order
+
+
+class OrderWriter(Protocol):
     def save(self, order: Order) -> None: ...
 
-    @abstractmethod
-    def find(self, order_id: int) -> Order | None: ...
-```
-```python
-# Use case в application-слое
-class CreateOrder:
-    def __init__(self, repo: OrderRepository):
-        self._repo = repo
 
-    def execute(self, items: list[float]) -> Order:
-        order = Order(items)
-        self._repo.save(order)
-        return order
+def create_order(amounts_cents: tuple[int, ...], writer: OrderWriter) -> Order:
+    order = Order(amounts_cents)
+    writer.save(order)
+    return order
 ```
+
 ```python
-# Адаптер, реализующий порт
-class SqlOrderRepository(OrderRepository):
+# test_ordering.py
+import unittest
+
+from application import create_order
+from domain import Order
+
+
+class MemoryWriter:
+    def __init__(self) -> None:
+        self.orders: list[Order] = []
+
     def save(self, order: Order) -> None:
-        db.insert("orders", {"items": order.items})
+        self.orders.append(order)
+
+
+class OrderingTests(unittest.TestCase):
+    def test_saves_exact_amount_and_rejects_invalid_order(self) -> None:
+        writer = MemoryWriter()
+        order = create_order((101, 202), writer)
+        self.assertEqual(order.total_cents, 303)
+        self.assertEqual(writer.orders, [order])
+
+        for invalid in ((), (0,), (12, -1)):
+            with self.assertRaises(ValueError):
+                create_order(invalid, writer)
+            self.assertEqual(writer.orders, [order])
 ```
 
-## Пошаговое руководство
-1. Сначала определите доменные сущности и бизнес-правила.
-2. Найдите use cases (действия), которые должно поддерживать приложение.
-3. Определите порты (интерфейсы), нужные домену.
-4. Реализуйте адаптеры (БД, HTTP) вне домена.
-5. Свяжите всё через dependency injection.
-6. Держите фреймворки на краях.
-7. Тестируйте домен и use cases без инфраструктуры.
-8. Соблюдайте правило зависимостей.
+## Проверка
 
-## Валидация
-1. Домен без импортов фреймворков
-2. Зависимости направлены внутрь
-3. Use cases тестируются без инфраструктуры
-4. Смена БД/HTTP-библиотеки не протекает в ядро
-5. Каждый слой тестируется независимо
+- Запустите `python -m unittest -v test_ordering`. Проверьте точную арифметику и то, что валидация происходит до записи.
+- Проверяйте импорты отдельно от поведения. Пример покрывает только импорты указанных модулей и поведение в памяти, но не транзакции или повторы в реальной БД.
 
-## Устранение неполадок
-- Проникновение фреймворка: переносите framework-код в адаптеры.
-- Анемичный домен: бизнес-правила в сущности.
-- Дырявые границы: маппинг данных на границах через DTO.
+## Диагностика
+
+- Тип HTTP или базы проник в ядро: преобразуйте его на границе адаптера в простой вход или результат прикладного сценария.
+- Репозиторий превратился в универсальный CRUD: оставьте только операции, нужные сценарию.
+- Адаптер проходит успешный сценарий, но ломается на повторе: определите владельца транзакции, правила идемпотентности и протестируйте реальную БД.
+
+## Источники
+
+- [Роберт Мартин: чистая архитектура](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)
+- [Python typing.Protocol](https://docs.python.org/3/library/typing.html#typing.Protocol)

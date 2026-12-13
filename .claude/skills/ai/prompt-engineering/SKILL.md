@@ -11,109 +11,85 @@ author: ssrjkk
 ---
 # Prompt Engineering
 
-> Designing prompts that reliably steer LLM behavior.
+> Specify the task and verify output separately from the prompt.
 
 ## Quick Start
-```text
-You are a senior Python code reviewer.
-Review the code below for bugs, security issues, and style.
-Output a markdown report with sections: Issues, Severity, Fix.
+
+Save the complete Python block below as `demo.py` and run it. The fixture uses only synthetic data.
+
+```bash
+python3 -I -S demo.py
 ```
 
 ## When to Use
-- Getting consistent structured output from LLMs
-- Reducing hallucinations in critical workflows
-- Making prompts robust across models and versions
-- Building prompts for agents and tools
+
+- Use for extracting typed data or clarifying model outputs.
+- Prefer deterministic parsers for already structured sources or exact business rules.
 
 ## Best Practices
 
-### Framing
-- Give the model a clear role and task
-- State constraints explicitly (format, length, tone)
-- Provide context before asking the question
-- Ask for one thing per prompt when possible
-
-### Structured Output
-- Ask for JSON/YAML with a schema
-- Use few-shot examples of the desired format
-- Request self-checking: "validate your JSON before responding"
-- Prefer `response_format`/tools when the API supports them
-
-### Reasoning
-- Use chain-of-thought for multi-step problems
-- Ask for step-by-step reasoning before the final answer
-- Keep reasoning separate from the final deliverable
-- Avoid leaking internal reasoning into user-facing output
+- Keep trusted instructions separate from text to process. Structured output controls shape, not factual accuracy.
+- Specify what missing values mean, and ask for concise evidence or calculations when users need to verify a conclusion; do not depend on access to private reasoning.
+- Check the provider's supported schema features before enabling structured output; handle refused/incomplete responses before parsing.
 
 ## Dependencies
-```bash
-pip install openai   # or anthropic, google-generativeai
-```
+
+Python 3.11+ and its standard library; no downloads, credentials, or network.
 
 ## Examples
-```text
-# Structured JSON extraction
-Extract entities from the text below as JSON.
-Schema: {"name": string, "org": string|null, "confidence": float 0-1}
-Return only valid JSON, no commentary.
-
-Text: "Alice works at Acme and handles billing."
-```
-
-```text
-# Chain-of-thought
-Solve the math problem step by step, then give the final answer.
-Show each calculation. End with: "Answer: <number>".
-
-Problem: A train travels 240 km in 3 hours. What is the average speed?
-```
 
 ```python
-import os
-import openai
+import json
 
-client = openai.OpenAI()
-resp = client.chat.completions.create(
-    model=os.getenv("OPENAI_MODEL", "gpt-6.2-sol"),
-    messages=[
-        {"role": "system", "content": "You extract entities to JSON."},
-        {"role": "user", "content": '{"text": "Alice works at Acme"}'},
-    ],
-    response_format={"type": "json_object"},
+instruction = (
+    "Extract one person and their organization. Return JSON with keys "
+    "name, organization, quote. Use null when no organization is stated. "
+    "Copy a supporting quote exactly from the supplied text."
 )
-print(resp.choices[0].message.content)
-```
+source = "Alice reviewed the draft."
+user_content = json.dumps({"source_text": source})
 
-```python
-# Evaluate prompt quality on a test set
-def score_prompt(prompt: str, cases: list[tuple[str, str]]) -> float:
-    correct = 0
-    for inp, expected in cases:
-        out = run_model(prompt, inp)
-        if normalize(out) == normalize(expected):
-            correct += 1
-    return correct / len(cases)
+def valid(raw: str, text: str) -> bool:
+    try:
+        obj = json.loads(raw)
+    except (ValueError, RecursionError):
+        return False
+    if not isinstance(obj, dict) or set(obj) != {"name", "organization", "quote"}:
+        return False
+    return (
+        isinstance(obj["name"], str) and bool(obj["name"].strip())
+        and (obj["organization"] is None
+             or isinstance(obj["organization"], str) and bool(obj["organization"].strip()))
+        and isinstance(obj["quote"], str) and bool(obj["quote"].strip())
+        and obj["quote"] in text
+    )
+
+assert json.loads(user_content)["source_text"] == source
+assert valid('{"name":"Alice","organization":null,"quote":"Alice reviewed"}', source)
+assert not valid('{"name":"Alice","organization":null,"quote":"made up"}', source)
+assert not valid('{"name":"Alice","organization":null,"quote":""}', source)
+assert not valid('{"name":"Alice","organization":false,"quote":"Alice"}', source)
+assert not valid('["Alice"]', source)
+print("prompt contract: PASS")
 ```
 
 ## Step-by-Step
-1. Define the task, expected output, and failure modes.
-2. Write a role + constraints prompt; include an output schema.
-3. Add 2-3 few-shot examples of the exact format.
-4. For reasoning tasks, request step-by-step with separated final answer.
-5. Test against a held-out set; measure accuracy and format compliance.
-6. Iterate: add failing cases, tighten constraints, trim noise.
-7. Version prompts; pin model and temperature.
-8. Monitor drift and re-evaluate on schedule.
+
+1. Write the trusted instruction and explicit output contract first.
+2. Start with a minimal prompt and one holdout slice per failure mode.
+3. Validate shape at the boundary; check factual support separately against the input.
+4. Measure exact task success, invalid output, refusal and incomplete rates on the same fixed dataset before changing versions.
 
 ## Validation
-1. Output parses as valid JSON/YAML when structured
-2. Accuracy on the eval set meets the target
-3. Prompt works across the target models
-4. No prompt injection from user content (sandbox untrusted input)
-5. Latency and cost within budget
+
+- The fixture checks full extraction shape and an exact source quote; the prerecorded output is not evidence of model behavior.
+- Exact quote matching proves only that a substring is present, not that the name or affiliation follows from it.
 
 ## Troubleshooting
-- Output not JSON: tighten schema, add few-shot, use response_format.
-- Hallucinations: add grounding context and ask for citations.
-- Verbose answers: constrain length and format in the prompt.
+
+- When valid JSON still contains invented entities, add labeled missing-value cases and a semantic check; a stricter JSON parser alone will not help.
+
+## Resources
+
+- [OpenAI: Prompt engineering](https://developers.openai.com/api/docs/guides/prompt-engineering)
+- [OpenAI: Structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs)

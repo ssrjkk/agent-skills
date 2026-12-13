@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">clean-architecture</h1>
         <p class="skill-page-desc">Structure codebases with clean architecture: layers, dependency rule, use cases, ports and adapters. Use for maintainable large codebases.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>121</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>3</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>115</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,207 +75,183 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Clean Architecture</h1>
-<blockquote>Organizing codebases for maintainability and testability.</blockquote>
+<p>Keep business rules independent of I/O through inward source dependencies. No framework, dependency-injection container, or exact number of layers is required.</p>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>Layers (outer -&gt; inner):
-  Frameworks/Drivers -&gt; Interface -&gt; Application -&gt; Domain
-Dependency rule: dependencies point inward only.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use Python 3.10+ for the recipe. In a new directory, create the three modules below. The domain knows no persistence code, the use case owns the storage port it requires, and the outer composition boundary injects the adapter.</p>
 <h2>When to Use</h2>
 <ul>
-<li>Large, long-lived codebases</li>
-<li>Complex business domains</li>
-<li>Teams needing testability</li>
-<li>Systems with changing infrastructure</li>
+<li>Use boundaries when business rules outlive databases or interfaces, or when real I/O makes core tests expensive.</li>
+<li>For straightforward CRUD, a service function plus a tested data-access boundary may be enough; avoid empty layers.</li>
 </ul>
-<h2>Best Practices</h2>
-<h3>Dependency Rule</h3>
-<ul>
-<li>Dependencies point inward only</li>
-<li>Domain has no framework imports</li>
-<li>Outer layers depend on interfaces</li>
-<li>Invert dependencies with DI</li>
-</ul>
-<h3>Layers</h3>
-<ul>
-<li>Domain: entities and business rules</li>
-<li>Application: use cases and ports</li>
-<li>Interface: controllers/presenters</li>
-<li>Infrastructure: DB, HTTP, external</li>
-</ul>
-<h3>Use Cases</h3>
-<ul>
-<li>Model each business action as a use case</li>
-<li>Keep use cases thin and focused</li>
-<li>Ports define interfaces to the outside</li>
-<li>Adapters implement ports</li>
-</ul>
-<h3>Boundaries</h3>
-<ul>
-<li>Cross boundaries with interfaces</li>
-<li>Map data at the boundary (DTOs)</li>
-<li>Keep frameworks at the edges</li>
-<li>Test each layer in isolation</li>
-</ul>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code># language-agnostic; DI container helps</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Domain entity (no framework imports)
-class Order:
-    def __init__(self, items: list[float]):
-        if any(i &lt;= 0 for i in items):
-            raise ValueError(&quot;invalid item&quot;)
-        self.items = items
-
-    def total(self) -&gt; float:
-        return sum(self.items)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Port (interface to the outside)
-from abc import ABC, abstractmethod
-
-class OrderRepository(ABC):
-    @abstractmethod
-    def save(self, order: Order) -&gt; None: ...
-
-    @abstractmethod
-    def find(self, order_id: int) -&gt; Order | None: ...</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Use case in the application layer
-class CreateOrder:
-    def __init__(self, repo: OrderRepository):
-        self._repo = repo
-
-    def execute(self, items: list[float]) -&gt; Order:
-        order = Order(items)
-        self._repo.save(order)
-        return order</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Adapter implementing the port
-class SqlOrderRepository(OrderRepository):
-    def save(self, order: Order) -&gt; None:
-        db.insert(&quot;orders&quot;, {&quot;items&quot;: order.items})</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Define the domain entities and business rules first.</li>
-<li>Identify use cases (actions) the app must support.</li>
-<li>Define ports (interfaces) the domain needs.</li>
-<li>Implement adapters (DB, HTTP) outside the domain.</li>
-<li>Wire everything with dependency injection.</li>
-<li>Keep frameworks at the edges.</li>
-<li>Test domain and use cases without infra.</li>
-<li>Keep the dependency rule enforced.</li>
+<li>Identify one invariant and put it in the domain, independent of HTTP or persistence.</li>
+<li>Model the use case&#x27;s output dependency as an application port. Keep transport and storage types out of its contract.</li>
+<li>Implement outside adapters and construct them near the entrypoint. Pass dependencies explicitly.</li>
+<li>Test the core without infrastructure. Add independent contract or integration tests for real adapters and enforce inward imports in CI.</li>
 </ol>
-<h2>Validation</h2>
-<ol>
-<li>Domain has no framework imports</li>
-<li>Dependencies point inward</li>
-<li>Use cases are testable without infra</li>
-<li>Changing a DB/HTTP lib doesn&#x27;t ripple through the core</li>
-<li>Each layer is independently testable</li>
-</ol>
-<h2>Troubleshooting</h2>
-<ul>
-<li>Framework creep: move framework code to adapters.</li>
-<li>Anemic domain: put business rules in entities.</li>
-<li>Leaky boundaries: map data at the boundaries with DTOs.</li>
-</ul>
-      </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Clean Architecture (Чистая архитектура)</h1>
-<blockquote>Организация кодовых баз для поддерживаемости и тестируемости.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>Слои (снаружи -&gt; внутрь):
-  Frameworks/Drivers -&gt; Interface -&gt; Application -&gt; Domain
-Правило зависимостей: зависимости направлены только внутрь.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Когда использовать</h2>
-<ul>
-<li>Большие долгоживущие кодовые базы</li>
-<li>Сложные бизнес-домены</li>
-<li>Команды, которым нужна тестируемость</li>
-<li>Системы с меняющейся инфраструктурой</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Правило зависимостей</h3>
-<ul>
-<li>Зависимости только внутрь</li>
-<li>Домен без импортов фреймворков</li>
-<li>Внешние слои зависят от интерфейсов</li>
-<li>Инверсия через DI</li>
-</ul>
-<h3>Слои</h3>
-<ul>
-<li>Domain: сущности и бизнес-правила</li>
-<li>Application: use cases и порты</li>
-<li>Interface: контроллеры/презентеры</li>
-<li>Infrastructure: БД, HTTP, внешнее</li>
-</ul>
-<h3>Use cases</h3>
-<ul>
-<li>Каждое бизнес-действие — use case</li>
-<li>Use cases тонкие и сфокусированные</li>
-<li>Порты определяют интерфейсы вовне</li>
-<li>Адаптеры реализуют порты</li>
-</ul>
-<h3>Границы</h3>
-<ul>
-<li>Пересекайте границы через интерфейсы</li>
-<li>Маппинг данных на границе (DTO)</li>
-<li>Фреймворки на краях</li>
-<li>Слой тестируется изолированно</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code># язык-агностик; помогает DI-контейнер</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Домен-сущность (без импортов фреймворков)
+<h2>Examples</h2>
+<p>Save each Python block under its first-line filename. The in-memory adapter is deliberately a test double, not a database.</p>
+<div class="codeblock"><pre class="code"><code># domain.py
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
 class Order:
-    def __init__(self, items: list[float]):
-        if any(i &lt;= 0 for i in items):
-            raise ValueError(&quot;invalid item&quot;)
-        self.items = items
+    amounts_cents: tuple[int, ...]
 
-    def total(self) -&gt; float:
-        return sum(self.items)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Порт (интерфейс вовне)
-from abc import ABC, abstractmethod
+    def __post_init__(self) -&gt; None:
+        if not self.amounts_cents or any(value &lt;= 0 for value in self.amounts_cents):
+            raise ValueError(&quot;order needs positive amounts&quot;)
 
-class OrderRepository(ABC):
-    @abstractmethod
+    @property
+    def total_cents(self) -&gt; int:
+        return sum(self.amounts_cents)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code># application.py
+from typing import Protocol
+
+from domain import Order
+
+
+class OrderWriter(Protocol):
     def save(self, order: Order) -&gt; None: ...
 
-    @abstractmethod
-    def find(self, order_id: int) -&gt; Order | None: ...</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Use case в application-слое
-class CreateOrder:
-    def __init__(self, repo: OrderRepository):
-        self._repo = repo
 
-    def execute(self, items: list[float]) -&gt; Order:
-        order = Order(items)
-        self._repo.save(order)
-        return order</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Адаптер, реализующий порт
-class SqlOrderRepository(OrderRepository):
+def create_order(amounts_cents: tuple[int, ...], writer: OrderWriter) -&gt; Order:
+    order = Order(amounts_cents)
+    writer.save(order)
+    return order</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code># test_ordering.py
+import unittest
+
+from application import create_order
+from domain import Order
+
+
+class MemoryWriter:
+    def __init__(self) -&gt; None:
+        self.orders: list[Order] = []
+
     def save(self, order: Order) -&gt; None:
-        db.insert(&quot;orders&quot;, {&quot;items&quot;: order.items})</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
-<ol>
-<li>Сначала определите доменные сущности и бизнес-правила.</li>
-<li>Найдите use cases (действия), которые должно поддерживать приложение.</li>
-<li>Определите порты (интерфейсы), нужные домену.</li>
-<li>Реализуйте адаптеры (БД, HTTP) вне домена.</li>
-<li>Свяжите всё через dependency injection.</li>
-<li>Держите фреймворки на краях.</li>
-<li>Тестируйте домен и use cases без инфраструктуры.</li>
-<li>Соблюдайте правило зависимостей.</li>
-</ol>
-<h2>Валидация</h2>
-<ol>
-<li>Домен без импортов фреймворков</li>
-<li>Зависимости направлены внутрь</li>
-<li>Use cases тестируются без инфраструктуры</li>
-<li>Смена БД/HTTP-библиотеки не протекает в ядро</li>
-<li>Каждый слой тестируется независимо</li>
-</ol>
-<h2>Устранение неполадок</h2>
+        self.orders.append(order)
+
+
+class OrderingTests(unittest.TestCase):
+    def test_saves_exact_amount_and_rejects_invalid_order(self) -&gt; None:
+        writer = MemoryWriter()
+        order = create_order((101, 202), writer)
+        self.assertEqual(order.total_cents, 303)
+        self.assertEqual(writer.orders, [order])
+
+        for invalid in ((), (0,), (12, -1)):
+            with self.assertRaises(ValueError):
+                create_order(invalid, writer)
+            self.assertEqual(writer.orders, [order])</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Validation</h2>
 <ul>
-<li>Проникновение фреймворка: переносите framework-код в адаптеры.</li>
-<li>Анемичный домен: бизнес-правила в сущности.</li>
-<li>Дырявые границы: маппинг данных на границах через DTO.</li>
+<li>Run <code>python -m unittest -v test_ordering</code>. Check exact money arithmetic and that validation occurs before persistence.</li>
+<li>Inspect imports as well as test behavior. This fixture validates source imports in these modules and in-memory behavior only; it does not validate database transaction or retry semantics.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>An HTTP/storage type leaks into the core: map it to a small application input or result at the adapter boundary.</li>
+<li>Repository grows into a generic CRUD interface: define only operations required by the use case.</li>
+<li>Production adapter passes happy-path tests but fails on retries: define transaction ownership and idempotency explicitly and test on the actual database.</li>
+</ul>
+<h2>References</h2>
+<ul>
+<li><a href="https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html" rel="noopener">Robert C. Martin: The Clean Architecture</a></li>
+<li><a href="https://docs.python.org/3/library/typing.html#typing.Protocol" rel="noopener">Python typing.Protocol</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Чистая архитектура</h1>
+<p>Изолируйте бизнес-правила от ввода-вывода: зависимости исходного кода направлены внутрь. Фреймворк, DI-контейнер и заданное число слоёв не обязательны.</p>
+<h2>Быстрый старт</h2>
+<p>Для примера нужен Python 3.10+. Создайте три модуля в новой папке. Домен не знает о хранении, прикладной сценарий владеет нужным ему портом, а внешний слой подставляет адаптер.</p>
+<h2>Когда использовать</h2>
+<ul>
+<li>Выделяйте границы, когда бизнес-логика живёт дольше базы и интерфейсов или когда реальный ввод-вывод делает тесты дорогими.</li>
+<li>Для простого CRUD может хватить функции и тестируемой границы доступа к данным. Не добавляйте пустые слои.</li>
+</ul>
+<h2>Порядок работы</h2>
+<ol>
+<li>Выберите инвариант и выразите его в домене независимо от HTTP и хранения.</li>
+<li>Задайте исходящую зависимость сценария прикладным портом. Не включайте в контракт типы транспорта и хранилища.</li>
+<li>Реализуйте внешние адаптеры и создавайте их рядом с точкой входа. Передавайте зависимости явно.</li>
+<li>Тестируйте ядро без инфраструктуры. Для реальных адаптеров добавьте контрактные или интеграционные тесты и проверяйте направление импортов в CI.</li>
+</ol>
+<h2>Примеры</h2>
+<p>Сохраните блоки по именам файлов в первой строке. Адаптер в памяти здесь служит только тестовой заменой базы.</p>
+<div class="codeblock"><pre class="code"><code># domain.py
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Order:
+    amounts_cents: tuple[int, ...]
+
+    def __post_init__(self) -&gt; None:
+        if not self.amounts_cents or any(value &lt;= 0 for value in self.amounts_cents):
+            raise ValueError(&quot;order needs positive amounts&quot;)
+
+    @property
+    def total_cents(self) -&gt; int:
+        return sum(self.amounts_cents)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code># application.py
+from typing import Protocol
+
+from domain import Order
+
+
+class OrderWriter(Protocol):
+    def save(self, order: Order) -&gt; None: ...
+
+
+def create_order(amounts_cents: tuple[int, ...], writer: OrderWriter) -&gt; Order:
+    order = Order(amounts_cents)
+    writer.save(order)
+    return order</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code># test_ordering.py
+import unittest
+
+from application import create_order
+from domain import Order
+
+
+class MemoryWriter:
+    def __init__(self) -&gt; None:
+        self.orders: list[Order] = []
+
+    def save(self, order: Order) -&gt; None:
+        self.orders.append(order)
+
+
+class OrderingTests(unittest.TestCase):
+    def test_saves_exact_amount_and_rejects_invalid_order(self) -&gt; None:
+        writer = MemoryWriter()
+        order = create_order((101, 202), writer)
+        self.assertEqual(order.total_cents, 303)
+        self.assertEqual(writer.orders, [order])
+
+        for invalid in ((), (0,), (12, -1)):
+            with self.assertRaises(ValueError):
+                create_order(invalid, writer)
+            self.assertEqual(writer.orders, [order])</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Проверка</h2>
+<ul>
+<li>Запустите <code>python -m unittest -v test_ordering</code>. Проверьте точную арифметику и то, что валидация происходит до записи.</li>
+<li>Проверяйте импорты отдельно от поведения. Пример покрывает только импорты указанных модулей и поведение в памяти, но не транзакции или повторы в реальной БД.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Тип HTTP или базы проник в ядро: преобразуйте его на границе адаптера в простой вход или результат прикладного сценария.</li>
+<li>Репозиторий превратился в универсальный CRUD: оставьте только операции, нужные сценарию.</li>
+<li>Адаптер проходит успешный сценарий, но ломается на повторе: определите владельца транзакции, правила идемпотентности и протестируйте реальную БД.</li>
+</ul>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html" rel="noopener">Роберт Мартин: чистая архитектура</a></li>
+<li><a href="https://docs.python.org/3/library/typing.html#typing.Protocol" rel="noopener">Python typing.Protocol</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="claude-code-commands.html">← claude-code-commands</a><a class="page-nav-link" href="code-review.html">code-review →</a></div>
     </article>

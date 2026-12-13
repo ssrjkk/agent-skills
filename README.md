@@ -196,12 +196,12 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 | `database` | `redis` | Design Redis caches with atomic expiry, invalidation, and a verified local lab. Use for cache hits, TTLs, and eviction decisions. |
 | `database` | `sqlite` | Use SQLite for embedded relational storage: schema, WAL mode, transactions, indexing, and performance. Use for local and mobile data layers. |
 | `database` | `vector-databases` | Design and operate vector databases for semantic search and RAG: embeddings, indexes (HNSW), filtering, hybrid search, and scaling. Use for AI retrieval. |
-| `design` | `design-spec-md` | Write precise Markdown design specs: requirements, tokens, states, a11y, responsive. Use to make agents understand design exactly. |
-| `design` | `design-taste-direction` | Applies intentional art direction, anti-template visual concepts, curated typographic pairings, and domain-specific color palettes to web interfaces. Use when moving beyond generic AI-generated layouts into distinctive brand experiences. |
-| `design` | `diagram-as-code` | Visualize workflows, architecture and business processes as Mermaid/C4/PlantUML with validation. Use for any diagram. |
-| `design` | `landing-page-pro` | Design high-converting landing pages end to end: batched intake, page structure, layout choice, conversion copywriting, SEO/AEO, plus a strict visual token system for type, spacing, radius, motion and states. Use for any marketing page, hero, or product section. |
-| `design` | `ui-polish-audit` | Audits and refines existing UI layouts for optical alignment, baseline consistency, visual hierarchy, tabular numbers, and micro-interaction polish. Use when upgrading rough prototypes into production-grade interfaces. |
-| `design` | `ui-ux-system-pro` | Designs token-driven UI/UX systems with fluid typographic scales, 8px spatial grids, WCAG AA/AAA perceptual contrast, and complete interactive component states. Use for building cohesive design systems, dashboards, and web applications. |
+| `design` | `design-spec-md` | Write verifiable Markdown design handoffs with scenarios, states, tokens, and accessibility acceptance criteria. |
+| `design` | `design-taste-direction` | Develop a distinct visual direction from a real product interaction, then check layout, contrast, and keyboard using a working specimen. |
+| `design` | `diagram-as-code` | Write and render small Mermaid workflow and sequence diagrams with reproducible local validation. |
+| `design` | `landing-page-pro` | Design landing pages around a clear offer, verifiable evidence, usable actions, and measurable hypotheses. |
+| `design` | `ui-polish-audit` | Audit visual hierarchy, alignment, stable sizing, focus, and UI states with reproducible browser checks. |
+| `design` | `ui-ux-system-pro` | Build a token-driven UI system with measurable color pairs, responsive sizing, and states that match component behavior. |
 | `desktop` | `electron` | Builds cross-platform desktop applications with Electron, React, and IPC communication. Use for native desktop apps with web tech. |
 | `devops` | `ai-gpu-infra-llmops` | Deploys and scales production AI/LLM and GPU infrastructure in Kubernetes using NVIDIA GPU Operator, DRA/MIG, vLLM tensor parallelism, KEDA scale-to-zero, Karpenter GPU nodes, Envoy AI Gateway, and LiteLLM. Use for self-hosted LLM serving and token cost governance. |
 | `devops` | `ansible` | Automate infrastructure with Ansible: playbooks, roles, inventory, modules, and idempotency. Use for config management and provisioning. |
@@ -243,15 +243,15 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 | `frontend` | `angular` | Build Angular apps with components, signals, services, dependency injection, and testing. Use for structured frontends. |
 | `frontend` | `astro` | Build content-focused websites with Astro: islands architecture, content collections, static generation, and integrations. Use for fast content sites. |
 | `frontend` | `bun-runtime` | Run JavaScript/TypeScript with Bun: fast installs and builds, hot reload, built-in SQLite, fetch, and WebSocket. Use for all-in-one JS tooling. |
-| `frontend` | `catalog-photo-mapper` | Audits, maps, and synchronizes e-commerce product catalog images across brands, series, and categories with zero cross-brand collisions, 1:1 studio aspect ratios, SQLite/CMS sync, and automated integrity tests. Use when fixing mismatched or broken product imagery. |
+| `frontend` | `catalog-photo-mapper` | Checks local catalog image mappings for missing files, decode errors, invalid SKUs and exact cross-brand or cross-category reuse; guides a reviewed, deterministic synchronization. |
 | `frontend` | `modern-css` | Use modern CSS: layout (grid/flex), custom properties, container queries, cascade layers, and responsive design. Use for maintainable styling. |
 | `frontend` | `nextjs` | Build and verify Next.js App Router pages and typed Route Handlers. |
 | `frontend` | `react-19` | Build and validate accessible interactive React 19 form Actions. |
 | `frontend` | `svelte` | Build reactive UIs with Svelte 5: runes, stores, components, and transitions. Use for efficient interactive frontends. |
 | `frontend` | `tailwind-v4` | Style with Tailwind CSS v4: smaller config, container queries, 3D transforms, and the v3 upgrade path. Use for utility-first responsive UIs. |
 | `frontend` | `typescript` | Model JavaScript data with strict TypeScript and validate runtime input before narrowing. |
-| `frontend` | `vibe-seo-audit` | Audits and fixes SEO, SSR/prerendering, meta tags, Open Graph preview cards, sitemap.xml, robots.txt, PageSpeed/LCP performance, and curated GitHub/MCP/Cursor integrations for vibe-coded websites and SPAs. Use when fixing empty React/Vite root divs and search visibility. |
-| `frontend` | `vibe-shop-normalizer` | Normalizes messy vibe-coded e-commerce HTML/CSS/JS storefronts into clean, light-themed, responsive Zero-CLS production sites with verified catalog imagery and passing DOM tests. Use when cleaning up multi-iteration storefront code and fixing layout shifts. |
+| `frontend` | `vibe-seo-audit` | Audits initial HTML, indexability signals, Open Graph and local performance workflows without promising search indexing or ranking. |
+| `frontend` | `vibe-shop-normalizer` | Cleans up storefront markup and measures layout regressions with responsive, accessible product cards; avoids blanket zero-CLS guarantees. |
 | `frontend` | `vue` | Build reactive user interfaces with Vue 3: Composition API, reactivity, components, state, and tooling. Use for any Vue-based UI work. |
 | `gamedev` | `game-physics` | Implement 2D/3D game physics: rigid bodies, collisions, constraints, raycasting, and performance optimization. Use for realistic game mechanics. |
 | `gamedev` | `unity-ecs` | Build scalable Unity games with Entity Component System (ECS): systems, queries, jobs, burst compilation, and DOTS patterns. Use for high-performance Unity. |

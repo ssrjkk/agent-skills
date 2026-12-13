@@ -1,6 +1,6 @@
 ---
 name: vibe-shop-normalizer
-description: "Normalizes messy vibe-coded e-commerce HTML/CSS/JS storefronts into clean, light-themed, responsive Zero-CLS production sites with verified catalog imagery and passing DOM tests. Use when cleaning up multi-iteration storefront code and fixing layout shifts."
+description: "Cleans up storefront markup and measures layout regressions with responsive, accessible product cards; avoids blanket zero-CLS guarantees."
 category: frontend
 tags: [frontend, ecommerce, css, responsive, performance, testing, tailwind]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
@@ -9,87 +9,91 @@ created: 2026-10-28
 updated: 2026-10-28
 author: ssrjkk
 ---
-# Vibe-Coded Storefront & Zero-CLS Normalizer
-
-> Turning tangled multi-pass HTML/CSS/JS shop files into crisp, light-themed, Zero-CLS storefronts that pass every test.
-
-## Quick Start
-```bash
-# Synchronize storefront HTML/assets and execute the full Node.js test suite
-npm run vibe:clean
-node --test
-```
-
-```css
-/* Strict Zero-CLS light storefront geometry */
-html { scrollbar-gutter: stable; overflow-x: hidden; }
-body { background-color: #F4F5F7; color: #141619; overflow-x: hidden; }
-.watch-stage { aspect-ratio: 1 / 1; background: #F8FAFC; }
-.card-title { min-height: 38px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-```
+# Storefront Layout & DOM Cleanup
 
 ## When to Use
-- A single-file or static HTML/CSS/JS storefront has accumulated duplicate navbars, conflicting dark/light overrides, or leaked ${...} literals
-- Product cards jump or shift horizontally/vertically across mobile (320px), tablet (768px), and desktop (1024px+) viewports
-- Converting an inconsistent dark/neon draft into a clean commercial light theme (#F4F5F7 canvas, #FFFFFF surfaces, #141619 primary actions)
-- Synchronizing static storefront files (index.html, public/index.html) while keeping 100% of existing DOM unit tests green
 
-## Best Practices
-- Audit existing unit tests (tests/*.test.js) before touching markup so required IDs, hash routes (#/catalog, #/p/:id), and price classes stay intact.
-- Strip leaked JavaScript template expressions (${...}) outside <script> tags and remove duplicate <nav> or modal containers.
-- Lock card aspect ratios (aspect-ratio: 1 / 1), title heights (min-height: 38px), spec heights (min-height: 32px), and button heights (h-10).
-- Use font-variant-numeric: tabular-nums on all price, discount, and cart badge counters so digit updates never shift layout.
-- Always call .unref() on recurring setInterval timers in storefront scripts so Node.js test runners exit cleanly without hanging.
-- Keep index.html and public/index.html synchronized via a deterministic build script (vibe-clean.js).
+Use when revisions created conflicting CSS, broken DOM contracts, or product cards that jump as images load. Preserve working routes, data hooks and checkout behavior. A theme change is a design choice, not a fix for layout instability.
 
-## Dependencies
+## Quick Start
+
+No npm project is needed for this example. Save the HTML as `index.html` and create this synthetic image beside it. Serve only the disposable folder on loopback.
+
 ```bash
-# Run Node.js built-in test runner and storefront normalizer
-node --version
-node --test
+cat > product.svg <<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <rect x="100" y="20" width="40" height="200" rx="18" fill="#426b95"/>
+  <circle cx="120" cy="120" r="48" fill="#173353"/>
+</svg>
+SVG
 ```
 
 ## Examples
-```python
-# Scan static HTML outside <script> blocks for leaked JS template literals (${...}) and duplicate IDs
-import re
-from collections import Counter
 
-def audit_storefront_dom(html: str) -> dict:
-    no_scripts = re.sub(r"<script\b[^>]*>.*?</script>", "", html, flags=re.S | re.I)
-    leaked_tpl = re.findall(r"\$\{[^}]+\}", no_scripts)
-    ids = re.findall(r'\bid=["\']([^"\']+)["\']', no_scripts)
-    dupe_ids = [k for k, v in Counter(ids).items() if v > 1]
-    return {"leaked_templates": leaked_tpl, "duplicate_ids": dupe_ids}
+<!-- catalog-quality-smoke -->
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stable catalog cards</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scrollbar-gutter: stable; }
+  body { margin: 0; padding: 1rem; font: 1rem/1.5 system-ui; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+  article { min-inline-size: 0; border: 1px solid; padding: 1rem; }
+  .photo { aspect-ratio: 1; background: #f4f5f7; }
+  .photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  h2 { overflow-wrap: anywhere; }
+  .price,.count { font-variant-numeric: tabular-nums; }
+  .count { display: inline-block; min-inline-size: 3ch; }
+</style>
+<main>
+  <h1>Catalog</h1>
+  <p role="status">In cart: <span class="count" id="count">9</span></p>
+  <div class="cards">
+    <article>
+      <div class="photo">
+        <img src="product.svg" width="240" height="240" alt="Blue prototype watch">
+      </div>
+      <h2>Prototype watch</h2>
+      <p class="price">$19.00</p>
+      <button id="add" type="button">Add watch</button>
+    </article>
+    <article><h2>Replacement strap</h2><p class="price">$5.00</p></article>
+  </div>
+</main>
+<script>
+  const count = document.querySelector('#count');
+  document.querySelector('#add').addEventListener('click', () => {
+    count.textContent = String(Number(count.textContent) + 1);
+  });
+</script>
+</html>
 ```
 
-```javascript
-// Safe background stock ticker that never hangs Node.js test runners
-const ticker = setInterval(() => {
-  updateLiveOrderToast();
-}, 15000);
-if (typeof ticker.unref === 'function') {
-  ticker.unref();
-}
+```bash
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
 ## Step-by-Step
-1. Read all test files in tests/ and record every asserted DOM selector, meta tag, route pattern, and global helper function.
-2. Run audit_storefront_dom() to locate leaked ${...} strings, duplicate element IDs, and redundant <nav> blocks.
-3. Remove destructive !important dark-mode overrides on .bg-white, .bg-gray-50, and .text-gray-900.
-4. Apply the normalized light palette (#F4F5F7 background, #FFFFFF cards/modals, #141619 primary CTA, #0E9F6E accent, #2AABEE Telegram).
-5. Enforce Zero-CLS card rules: aspect-ratio: 1 / 1 photo stage, explicit width/height on <img>, 2-line clamped titles, and tabular-nums prices.
-6. Sync index.html to public/index.html and update byte/Brotli metrics in README.md if required by repository tests.
-7. Execute node --test and verify zero layout shifts across 320px, 768px, and 1280px viewports.
+
+1. Record the affected breakpoint, trigger and visible result before editing. Preserve route, label and checkout contracts.
+2. Keep IDs unique. For duplicate-ID or leaked-template checks, use a parser or DOM rather than matching attribute strings. Diagnose overflow instead of hiding it globally.
+3. Give images dimensions that match the asset and reserve media space. Let long titles wrap, reserve counter space for expected digits, and preserve browser focus indicators. Theme and card ratios are project choices.
+4. Keep one authoring template and build derived copies. Remove timers at teardown; Node-only `unref()` is not browser cleanup.
 
 ## Validation
-1. audit_storefront_dom() returns zero leaked ${...} literals and zero duplicate IDs in static HTML
-2. node --test passes 100% of unit, DOM contract, and SEO assertions without hanging
-3. document.documentElement.scrollWidth <= document.documentElement.clientWidth holds at 320px, 768px, and 1280px
-4. Toggling filter pills, favorites, or cart state causes zero pixel shift in adjacent product cards
 
-## Troubleshooting
-- node --test passes all assertions but never exits — a setInterval timer was started without calling timer.unref().
-- README byte-size test fails after editing index.html — run the project sync script (vibe-clean.js) to update recorded raw/Brotli byte counts.
-- Product cards have uneven heights in the grid — apply min-height: 38px on the 2-line title and min-height: 32px on the subtitle.
-- Page jumps horizontally when opening a modal — add html { scrollbar-gutter: stable; } so hiding the scrollbar does not shift the viewport.
+With the sample image delayed, capture both card rectangles before and after load at 320, 768 and 1280 CSS px. They should be unchanged, with no horizontal overflow. Activate Add watch by keyboard and confirm the counter changes from 9 to 10 without moving the cards or leaving focus.
+
+## Limits and Troubleshooting
+
+This verifies local card geometry, not field CLS. Test fonts, lazy cards, banners and dialogs on real affected routes; CLS excludes some recent-input shifts, so also compare geometry for intended interactions. Tabular digits do not prevent width changes across digit counts; reserve space for the expected range. `scrollbar-gutter` is for classic scrollbars, not a fix for every modal jump.
+
+## References
+
+- [Layout shift guidance](https://web.dev/articles/optimize-cls)
+- [HTML ID requirements](https://html.spec.whatwg.org/multipage/dom.html#the-id-attribute)
+- [CSS Overflow: scrollbar gutter](https://drafts.csswg.org/css-overflow-3/#scrollbar-gutter-property)

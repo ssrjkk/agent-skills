@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">prompt-engineering</h1>
         <p class="skill-page-desc">Design effective prompts for LLMs: role framing, structured output, chain-of-thought, few-shot, and evaluation. Use to get reliable model behavior.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>119</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>96</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,195 +75,149 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Prompt Engineering</h1>
-<blockquote>Designing prompts that reliably steer LLM behavior.</blockquote>
+<blockquote>Specify the task and verify output separately from the prompt.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>You are a senior Python code reviewer.
-Review the code below for bugs, security issues, and style.
-Output a markdown report with sections: Issues, Severity, Fix.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save the complete Python block below as <code>demo.py</code> and run it. The fixture uses only synthetic data.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Getting consistent structured output from LLMs</li>
-<li>Reducing hallucinations in critical workflows</li>
-<li>Making prompts robust across models and versions</li>
-<li>Building prompts for agents and tools</li>
+<li>Use for extracting typed data or clarifying model outputs.</li>
+<li>Prefer deterministic parsers for already structured sources or exact business rules.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Framing</h3>
 <ul>
-<li>Give the model a clear role and task</li>
-<li>State constraints explicitly (format, length, tone)</li>
-<li>Provide context before asking the question</li>
-<li>Ask for one thing per prompt when possible</li>
-</ul>
-<h3>Structured Output</h3>
-<ul>
-<li>Ask for JSON/YAML with a schema</li>
-<li>Use few-shot examples of the desired format</li>
-<li>Request self-checking: &quot;validate your JSON before responding&quot;</li>
-<li>Prefer <code>response_format</code>/tools when the API supports them</li>
-</ul>
-<h3>Reasoning</h3>
-<ul>
-<li>Use chain-of-thought for multi-step problems</li>
-<li>Ask for step-by-step reasoning before the final answer</li>
-<li>Keep reasoning separate from the final deliverable</li>
-<li>Avoid leaking internal reasoning into user-facing output</li>
+<li>Keep trusted instructions separate from text to process. Structured output controls shape, not factual accuracy.</li>
+<li>Specify what missing values mean, and ask for concise evidence or calculations when users need to verify a conclusion; do not depend on access to private reasoning.</li>
+<li>Check the provider&#x27;s supported schema features before enabling structured output; handle refused/incomplete responses before parsing.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai   # or anthropic, google-generativeai</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ and its standard library; no downloads, credentials, or network.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Structured JSON extraction
-Extract entities from the text below as JSON.
-Schema: {&quot;name&quot;: string, &quot;org&quot;: string|null, &quot;confidence&quot;: float 0-1}
-Return only valid JSON, no commentary.
+<div class="codeblock"><pre class="code"><code>import json
 
-Text: &quot;Alice works at Acme and handles billing.&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Chain-of-thought
-Solve the math problem step by step, then give the final answer.
-Show each calculation. End with: &quot;Answer: &lt;number&gt;&quot;.
-
-Problem: A train travels 240 km in 3 hours. What is the average speed?</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>import os
-import openai
-
-client = openai.OpenAI()
-resp = client.chat.completions.create(
-    model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
-    messages=[
-        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;You extract entities to JSON.&quot;},
-        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &#x27;{&quot;text&quot;: &quot;Alice works at Acme&quot;}&#x27;},
-    ],
-    response_format={&quot;type&quot;: &quot;json_object&quot;},
+instruction = (
+    &quot;Extract one person and their organization. Return JSON with keys &quot;
+    &quot;name, organization, quote. Use null when no organization is stated. &quot;
+    &quot;Copy a supporting quote exactly from the supplied text.&quot;
 )
-print(resp.choices[0].message.content)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Evaluate prompt quality on a test set
-def score_prompt(prompt: str, cases: list[tuple[str, str]]) -&gt; float:
-    correct = 0
-    for inp, expected in cases:
-        out = run_model(prompt, inp)
-        if normalize(out) == normalize(expected):
-            correct += 1
-    return correct / len(cases)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+source = &quot;Alice reviewed the draft.&quot;
+user_content = json.dumps({&quot;source_text&quot;: source})
+
+def valid(raw: str, text: str) -&gt; bool:
+    try:
+        obj = json.loads(raw)
+    except (ValueError, RecursionError):
+        return False
+    if not isinstance(obj, dict) or set(obj) != {&quot;name&quot;, &quot;organization&quot;, &quot;quote&quot;}:
+        return False
+    return (
+        isinstance(obj[&quot;name&quot;], str) and bool(obj[&quot;name&quot;].strip())
+        and (obj[&quot;organization&quot;] is None
+             or isinstance(obj[&quot;organization&quot;], str) and bool(obj[&quot;organization&quot;].strip()))
+        and isinstance(obj[&quot;quote&quot;], str) and bool(obj[&quot;quote&quot;].strip())
+        and obj[&quot;quote&quot;] in text
+    )
+
+assert json.loads(user_content)[&quot;source_text&quot;] == source
+assert valid(&#x27;{&quot;name&quot;:&quot;Alice&quot;,&quot;organization&quot;:null,&quot;quote&quot;:&quot;Alice reviewed&quot;}&#x27;, source)
+assert not valid(&#x27;{&quot;name&quot;:&quot;Alice&quot;,&quot;organization&quot;:null,&quot;quote&quot;:&quot;made up&quot;}&#x27;, source)
+assert not valid(&#x27;{&quot;name&quot;:&quot;Alice&quot;,&quot;organization&quot;:null,&quot;quote&quot;:&quot;&quot;}&#x27;, source)
+assert not valid(&#x27;{&quot;name&quot;:&quot;Alice&quot;,&quot;organization&quot;:false,&quot;quote&quot;:&quot;Alice&quot;}&#x27;, source)
+assert not valid(&#x27;[&quot;Alice&quot;]&#x27;, source)
+print(&quot;prompt contract: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Define the task, expected output, and failure modes.</li>
-<li>Write a role + constraints prompt; include an output schema.</li>
-<li>Add 2-3 few-shot examples of the exact format.</li>
-<li>For reasoning tasks, request step-by-step with separated final answer.</li>
-<li>Test against a held-out set; measure accuracy and format compliance.</li>
-<li>Iterate: add failing cases, tighten constraints, trim noise.</li>
-<li>Version prompts; pin model and temperature.</li>
-<li>Monitor drift and re-evaluate on schedule.</li>
+<li>Write the trusted instruction and explicit output contract first.</li>
+<li>Start with a minimal prompt and one holdout slice per failure mode.</li>
+<li>Validate shape at the boundary; check factual support separately against the input.</li>
+<li>Measure exact task success, invalid output, refusal and incomplete rates on the same fixed dataset before changing versions.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Output parses as valid JSON/YAML when structured</li>
-<li>Accuracy on the eval set meets the target</li>
-<li>Prompt works across the target models</li>
-<li>No prompt injection from user content (sandbox untrusted input)</li>
-<li>Latency and cost within budget</li>
-</ol>
+<ul>
+<li>The fixture checks full extraction shape and an exact source quote; the prerecorded output is not evidence of model behavior.</li>
+<li>Exact quote matching proves only that a substring is present, not that the name or affiliation follows from it.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Output not JSON: tighten schema, add few-shot, use response_format.</li>
-<li>Hallucinations: add grounding context and ask for citations.</li>
-<li>Verbose answers: constrain length and format in the prompt.</li>
+<li>When valid JSON still contains invented entities, add labeled missing-value cases and a semantic check; a stricter JSON parser alone will not help.</li>
+</ul>
+<h2>Resources</h2>
+<ul>
+<li><a href="https://developers.openai.com/api/docs/guides/prompt-engineering" rel="noopener">OpenAI: Prompt engineering</a></li>
+<li><a href="https://developers.openai.com/api/docs/guides/structured-outputs" rel="noopener">OpenAI: Structured outputs</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Prompt Engineering (Промпт-Инжиниринг)</h1>
-<blockquote>Проектирование промптов, которые надёжно направляют поведение LLM.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Промпт-инжиниринг</h1>
+<blockquote>Формулируйте задачу и проверяйте результат независимо от промпта.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>You are a senior Python code reviewer.
-Review the code below for bugs, security issues, and style.
-Output a markdown report with sections: Issues, Severity, Fix.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Сохраните полный блок Python ниже как <code>demo.py</code> и запустите. Пример использует только синтетические данные.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Получение консистентного структурированного вывода от LLM</li>
-<li>Снижение галлюцинаций в критичных процессах</li>
-<li>Устойчивость промптов к разным моделям и версиям</li>
-<li>Промпты для агентов и инструментов</li>
+<li>Используйте для извлечения типизированных данных или уточнения ответов модели.</li>
+<li>Для структурированных источников и точных бизнес-правил лучше детерминированный парсер.</li>
 </ul>
-<h2>Лучшие практики</h2>
-<h3>Фрейминг</h3>
+<h2>Практики</h2>
 <ul>
-<li>Дайте модели чёткую роль и задачу</li>
-<li>Укажите ограничения явно (формат, длина, тон)</li>
-<li>Давайте контекст до вопроса</li>
-<li>По возможности — одна задача на промпт</li>
-</ul>
-<h3>Структурированный вывод</h3>
-<ul>
-<li>Просите JSON/YAML со схемой</li>
-<li>Используйте few-shot примеры нужного формата</li>
-<li>Просите самопроверку: &quot;validate your JSON before responding&quot;</li>
-<li>Предпочитайте <code>response_format</code>/tools, если API поддерживает</li>
-</ul>
-<h3>Рассуждение</h3>
-<ul>
-<li>Используйте chain-of-thought для многошаговых задач</li>
-<li>Просите пошаговые рассуждения до финального ответа</li>
-<li>Держите рассуждения отдельно от итогового результата</li>
-<li>Не утекайте внутренние рассуждения в вывод пользователю</li>
+<li>Отделяйте доверенные инструкции от обрабатываемого текста. Структурированный вывод контролирует форму, не правдивость.</li>
+<li>Определите значения пропусков; запрашивайте краткие проверяемые основания или расчёт, где это нужно, а не скрытые рассуждения.</li>
+<li>Проверьте поддержку нужных частей схемы; различайте отказ и неполный ответ до разбора.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai   # или anthropic, google-generativeai</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Структурированное извлечение JSON
-Extract entities from the text below as JSON.
-Schema: {&quot;name&quot;: string, &quot;org&quot;: string|null, &quot;confidence&quot;: float 0-1}
-Return only valid JSON, no commentary.
+<div class="codeblock"><pre class="code"><code>import json
 
-Text: &quot;Alice works at Acme and handles billing.&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Chain-of-thought
-Solve the math problem step by step, then give the final answer.
-Show each calculation. End with: &quot;Answer: &lt;number&gt;&quot;.
-
-Problem: A train travels 240 km in 3 hours. What is the average speed?</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>import os
-import openai
-
-client = openai.OpenAI()
-resp = client.chat.completions.create(
-    model=os.getenv(&quot;OPENAI_MODEL&quot;, &quot;gpt-6.2-sol&quot;),
-    messages=[
-        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;You extract entities to JSON.&quot;},
-        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &#x27;{&quot;text&quot;: &quot;Alice works at Acme&quot;}&#x27;},
-    ],
-    response_format={&quot;type&quot;: &quot;json_object&quot;},
+instruction = (
+    &quot;Extract one person and their organization. Return JSON with keys &quot;
+    &quot;name, organization, quote. Use null when no organization is stated. &quot;
+    &quot;Copy a supporting quote exactly from the supplied text.&quot;
 )
-print(resp.choices[0].message.content)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Оценка качества промпта на тестовом наборе
-def score_prompt(prompt: str, cases: list[tuple[str, str]]) -&gt; float:
-    correct = 0
-    for inp, expected in cases:
-        out = run_model(prompt, inp)
-        if normalize(out) == normalize(expected):
-            correct += 1
-    return correct / len(cases)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+source = &quot;Alice reviewed the draft.&quot;
+user_content = json.dumps({&quot;source_text&quot;: source})
+
+def valid(raw: str, text: str) -&gt; bool:
+    try:
+        obj = json.loads(raw)
+    except (ValueError, RecursionError):
+        return False
+    if not isinstance(obj, dict) or set(obj) != {&quot;name&quot;, &quot;organization&quot;, &quot;quote&quot;}:
+        return False
+    return (
+        isinstance(obj[&quot;name&quot;], str) and bool(obj[&quot;name&quot;].strip())
+        and (obj[&quot;organization&quot;] is None
+             or isinstance(obj[&quot;organization&quot;], str) and bool(obj[&quot;organization&quot;].strip()))
+        and isinstance(obj[&quot;quote&quot;], str) and bool(obj[&quot;quote&quot;].strip())
+        and obj[&quot;quote&quot;] in text
+    )
+
+assert json.loads(user_content)[&quot;source_text&quot;] == source
+assert valid(&#x27;{&quot;name&quot;:&quot;Alice&quot;,&quot;organization&quot;:null,&quot;quote&quot;:&quot;Alice reviewed&quot;}&#x27;, source)
+assert not valid(&#x27;{&quot;name&quot;:&quot;Alice&quot;,&quot;organization&quot;:null,&quot;quote&quot;:&quot;made up&quot;}&#x27;, source)
+assert not valid(&#x27;{&quot;name&quot;:&quot;Alice&quot;,&quot;organization&quot;:null,&quot;quote&quot;:&quot;&quot;}&#x27;, source)
+assert not valid(&#x27;{&quot;name&quot;:&quot;Alice&quot;,&quot;organization&quot;:false,&quot;quote&quot;:&quot;Alice&quot;}&#x27;, source)
+assert not valid(&#x27;[&quot;Alice&quot;]&#x27;, source)
+print(&quot;prompt contract: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Определите задачу, ожидаемый вывод и режимы отказа.</li>
-<li>Напишите промпт с ролью и ограничениями; включите схему вывода.</li>
-<li>Добавьте 2-3 few-shot примера точного формата.</li>
-<li>Для задач на рассуждение — шаги с раздельным финальным ответом.</li>
-<li>Тестируйте на отложенной выборке; меряйте точность и соблюдение формата.</li>
-<li>Итерируйте: добавляйте неудачные кейсы, ужесточайте ограничения, убирайте шум.</li>
-<li>Версионируйте промпты; фиксируйте модель и temperature.</li>
-<li>Мониторьте дрейф и переоценивайте по расписанию.</li>
+<li>Сначала опишите доверенную инструкцию и явный формат результата.</li>
+<li>Начните с минимального промпта и отложенных примеров по каждому виду ошибок.</li>
+<li>Проверяйте форму на границе приложения, а факты отдельно по исходному тексту.</li>
+<li>Измеряйте успех задачи, неверный формат, отказы и неполные ответы на одном наборе до смены версии.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li>Вывод парсится как валидный JSON/YAML при структурированном формате</li>
-<li>Точность на eval-наборе соответствует цели</li>
-<li>Промпт работает на целевых моделях</li>
-<li>Нет prompt injection от пользовательского контента (песочница для недоверенного ввода)</li>
-<li>Задержка и стоимость в рамках бюджета</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<h2>Проверка</h2>
 <ul>
-<li>Вывод не JSON: ужесточите схему, добавьте few-shot, используйте response_format.</li>
-<li>Галлюцинации: добавьте grounding контекст и просите цитаты.</li>
-<li>Многословные ответы: ограничьте длину и формат в промпте.</li>
+<li>Пример проверяет формат и дословную цитату; заранее заданный ответ ничего не доказывает о модели.</li>
+<li>Наличие точной цитаты не доказывает, что из неё следует имя или принадлежность к организации.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Если валидный JSON всё равно содержит выдуманные сущности, добавьте размеченные случаи с пропусками и смысловую проверку; строгий JSON-парсер этого не решит.</li>
+</ul>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://developers.openai.com/api/docs/guides/prompt-engineering" rel="noopener">OpenAI: Prompt engineering</a></li>
+<li><a href="https://developers.openai.com/api/docs/guides/structured-outputs" rel="noopener">OpenAI: Structured outputs</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="prompt-caching.html">← prompt-caching</a><a class="page-nav-link" href="rag-pipeline.html">rag-pipeline →</a></div>
     </article>

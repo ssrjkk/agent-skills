@@ -10,114 +10,84 @@ updated: 2026-09-29
 ---
 # Few-Shot Learning
 
-> Guiding LLM behavior through carefully curated examples.
+> Demonstrate a task in context without changing model weights.
 
 ## Quick Start
-```
-Classify the sentiment of each review:
 
-Review: "This product is amazing!"
-Sentiment: Positive
+Save the complete Python block below as `demo.py` and run it. The fixture uses only synthetic data.
 
-Review: "Terrible experience, would not recommend."
-Sentiment: Negative
-
-Review: "It's okay, nothing special."
-Sentiment: Neutral
-
-Review: "Best purchase I've made all year!"
-Sentiment:
+```bash
+python3 -I -S demo.py
 ```
 
 ## When to Use
-- Teaching new tasks without fine-tuning
-- Specifying output format by example
-- Handling edge cases
-- Setting response tone and style
+
+- Use demonstrations to clarify decision boundaries or formatting.
+- Try zero-shot first; move to deterministic code for tasks with unambiguous rules.
 
 ## Best Practices
 
-### Example Selection
-- Cover edge cases and boundary conditions
-- Include 3-5 diverse examples
-- Show both positive and negative cases
-- Order from simple to complex
-
-### Formatting
-- Use consistent separator between examples
-- Clearly mark input vs output boundaries
-- Keep format identical to expected real use
-
-### Dynamic Selection
-- For large datasets: retrieve most similar examples
-- Use embedding similarity for example selection
-- Limit to context window constraints
+- Select examples from labeled training groups, not the held-out set.
+- Include difficult near-boundary cases and minority labels; avoid duplicate or misleading labels.
+- Stable ordering makes runs comparable. If selecting examples dynamically, record selected IDs and avoid cross-tenant retrieval.
 
 ## Dependencies
-```bash
-pip install openai
-# For dynamic selection: pip install sentence-transformers
-```
+
+Python 3.11+ and its standard library; no downloads, credentials, or network.
 
 ## Examples
-```
-Translate English to French:
-
-English: "Hello"
-French: "Bonjour"
-
-English: "Good morning"
-French: "Bonjour"
-
-English: "Thank you"
-French: "Merci"
-
-English: "How are you?"
-French:
-```
-
-## Resources
-- [OpenAI Few-Shot Guide](https://platform.openai.com/docs/guides/prompt-engineering)
-
-## Step-by-Step
-1. Decompose the task: identify input/output shape and the boundary cases that must be taught.
-2. Curate 3-5 examples: pick diverse pairs, ordering simple to complex, including edge cases and counterexamples.
-3. Format consistently: use an identical separator between examples and mark input vs output boundaries explicitly.
-4. Size to the context: keep examples compact; for larger corpora, retrieve the top-k similar examples via embeddings.
-5. Prompt the model with the examples inline (few-shot) or in a system message; keep the target format in the final turn.
-6. Evaluate: run on a held-out set, compare formats, then iterate — adding failing cases to the example pool.
 
 ```python
-# Dynamic few-shot selection using embedding similarity
-from sentence_transformers import SentenceTransformer
-import numpy as np
+import json
 
-model = SentenceTransformer("all-MiniLM-L6-v2")
+Example = tuple[str, str, str]
+LABELS = {"billing", "technical", "unknown"}
+DEMO: tuple[Example, ...] = (
+    ("train-a", "I was charged twice", "billing"),
+    ("train-b", "The page returns an error", "technical"),
+    ("train-c", "Can you help?", "unknown"),
+)
+HOLDOUT: tuple[Example, ...] = (
+    ("test-a", "My card charge is wrong", "billing"),
+    ("test-b", "The app cannot open", "technical"),
+    ("test-c", "I have a question", "unknown"),
+)
 
-def select_examples(query: str, pool: list[tuple[str, str]], k: int = 3) -> list[tuple[str, str]]:
-    # pool: list of (prompt_example, answer_example) with prompts embedded offline
-    emb_q = model.encode(query)
-    emb_pool = model.encode([p for p, _ in pool])
-    idx = np.argsort([np.dot(emb_q, e) for e in emb_pool])[-k:][::-1]
-    return [pool[i] for i in idx]
+def user_data(query: str, examples: tuple[Example, ...]) -> str:
+    return json.dumps({
+        "examples": [{"input": inp, "output": label} for _, inp, label in examples],
+        "query": query,
+    }, ensure_ascii=False)
+
+def exact_count(outputs: tuple[str, ...], cases: tuple[Example, ...]) -> int:
+    return sum(a in LABELS and a == label for a, (_, _, label)
+               in zip(outputs, cases, strict=True))
+
+instruction = "Classify query as billing, technical or unknown. Return the exact label."
+assert not ({row[0] for row in DEMO} & {row[0] for row in HOLDOUT})
+assert json.loads(user_data(HOLDOUT[0][1], ()))["examples"] == []
+assert len(json.loads(user_data(HOLDOUT[0][1], DEMO))["examples"]) == 3
+assert exact_count(("billing", "technical", "unknown"), HOLDOUT) == 3
+assert exact_count(("billing", "Technical", ""), HOLDOUT) == 1
+print("few-shot assembly and scoring: PASS")
 ```
-```txt
-# Consistent formatting with clear markers
-## Example 1
-Input: "The movie was brilliant and moving."
-Output: Positive
 
-## Example 2
-Input: "Waste of money, don't buy."
-Output: Negative
+## Step-by-Step
 
-## Example 3 (edge case)
-Input: "Not bad at all."
-Output: Positive
-```
+1. Define the label contract and an explicit unknown/ambiguous fallback.
+2. Split by source/customer/document before curating examples to limit leakage.
+3. Compare zero-shot vs few-shot on identical held-out cases, model and inference settings.
+4. Record per-class results and input-token/latency changes; keep a separate final test set.
 
 ## Validation
-1. Model follows example patterns consistently
-2. Edge cases handled correctly
-3. Adding more examples improves accuracy
-4. Format matches examples exactly
+
+- The fixture verifies example assembly, disjoint source groups and exact-match counting on prerecorded outputs, not learning or a causal uplift.
+- Never label the result of this small regression fixture a benchmark. Invalid outputs count as misses, not discarded observations.
+
+## Troubleshooting
+
+- If a headline score rises but a minority class drops, inspect class-level outcomes and the actual examples selected before promoting the prompt.
+
+## Resources
+
+- [OpenAI: Prompt engineering and few-shot learning](https://developers.openai.com/api/docs/guides/prompt-engineering)

@@ -1,6 +1,6 @@
 ---
 name: vibe-shop-normalizer
-description: "Normalizes messy vibe-coded e-commerce HTML/CSS/JS storefronts into clean, light-themed, responsive Zero-CLS production sites with verified catalog imagery and passing DOM tests. Use when cleaning up multi-iteration storefront code and fixing layout shifts."
+description: "Cleans up storefront markup and measures layout regressions with responsive, accessible product cards; avoids blanket zero-CLS guarantees."
 category: frontend
 tags: [frontend, ecommerce, css, responsive, performance, testing, tailwind]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
@@ -11,87 +11,91 @@ language: ru
 original: vibe-shop-normalizer
 author: ssrjkk
 ---
-# Vibe-Coded Storefront & Zero-CLS Normalizer (Нормализация вайбкод-витрин)
-
-> Очистка навайбкоженных витрин интернет-магазинов от визуальной каши, прыжков верстки (CLS) и поломанных DOM-контрактов.
-
-## Быстрый старт
-```bash
-# Synchronize storefront HTML/assets and execute the full Node.js test suite
-npm run vibe:clean
-node --test
-```
-
-```css
-/* Strict Zero-CLS light storefront geometry */
-html { scrollbar-gutter: stable; overflow-x: hidden; }
-body { background-color: #F4F5F7; color: #141619; overflow-x: hidden; }
-.watch-stage { aspect-ratio: 1 / 1; background: #F8FAFC; }
-.card-title { min-height: 38px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-```
+# Storefront Layout & DOM Cleanup
 
 ## Когда использовать
-- После десятка итераций вайбкодинга в HTML/CSS/JS появились дубли шапок, конфликты тем и сырые шаблонные строки ${...}
-- Карточки товаров прыгают по высоте или вызывают горизонтальный скролл на экранах 320px, 768px и 1024px+
-- Перевод пестрой черновой верстки в чистую коммерческую светлую тему (#F4F5F7 фон, #FFFFFF карточки, #141619 кнопки)
-- Синхронизация витрины (index.html и public/index.html) с сохранением 100% прохождения контрактных автотестов
 
-## Лучшие практики
-- Начинайте рефакторинг с чтения автотестов (tests/*.test.js), чтобы сохранить все обязательные ID, роуты (#/catalog, #/p/:id) и классы скидок.
-- Вычищайте случайно попавшие в статический HTML конструкции ${...} и удаляйте дублирующиеся блоки <nav> и модальных окон.
-- Фиксируйте геометрию карточки: квадратный контейнер фото (aspect-ratio: 1 / 1), высоты заголовка (38px), характеристик (32px) и кнопок (h-10).
-- Включайте табличные цифры (tabular-nums) для всех цен, таймеров и счетчиков корзины, чтобы смена цифр не двигала соседние блоки.
-- Вызывайте .unref() у фоновых таймеров setInterval, чтобы тестовый раннер node --test завершался мгновенно без зависания.
-- Синхронизируйте корневой index.html и public/index.html единым скриптом сборки для защиты от рассинхрона статики.
+Используйте, когда после ряда правок конфликтуют стили, сломались DOM-контракты или карточки сдвигаются при загрузке картинок. Сохраните рабочие маршруты, привязки данных и оформление заказа. Смена темы — выбор дизайна, а не исправление сдвигов.
 
-## Зависимости
+## Быстрый старт
+
+В этом примере npm не нужен. Сохраните HTML как `index.html`, создайте рядом тестовое изображение и запустите сервер только для временной папки на loopback.
+
 ```bash
-# Run Node.js built-in test runner and storefront normalizer
-node --version
-node --test
+cat > product.svg <<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <rect x="100" y="20" width="40" height="200" rx="18" fill="#426b95"/>
+  <circle cx="120" cy="120" r="48" fill="#173353"/>
+</svg>
+SVG
 ```
 
 ## Примеры
-```python
-# Scan static HTML outside <script> blocks for leaked JS template literals (${...}) and duplicate IDs
-import re
-from collections import Counter
 
-def audit_storefront_dom(html: str) -> dict:
-    no_scripts = re.sub(r"<script\b[^>]*>.*?</script>", "", html, flags=re.S | re.I)
-    leaked_tpl = re.findall(r"\$\{[^}]+\}", no_scripts)
-    ids = re.findall(r'\bid=["\']([^"\']+)["\']', no_scripts)
-    dupe_ids = [k for k, v in Counter(ids).items() if v > 1]
-    return {"leaked_templates": leaked_tpl, "duplicate_ids": dupe_ids}
+<!-- catalog-quality-smoke -->
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stable catalog cards</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scrollbar-gutter: stable; }
+  body { margin: 0; padding: 1rem; font: 1rem/1.5 system-ui; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+  article { min-inline-size: 0; border: 1px solid; padding: 1rem; }
+  .photo { aspect-ratio: 1; background: #f4f5f7; }
+  .photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  h2 { overflow-wrap: anywhere; }
+  .price,.count { font-variant-numeric: tabular-nums; }
+  .count { display: inline-block; min-inline-size: 3ch; }
+</style>
+<main>
+  <h1>Catalog</h1>
+  <p role="status">In cart: <span class="count" id="count">9</span></p>
+  <div class="cards">
+    <article>
+      <div class="photo">
+        <img src="product.svg" width="240" height="240" alt="Blue prototype watch">
+      </div>
+      <h2>Prototype watch</h2>
+      <p class="price">$19.00</p>
+      <button id="add" type="button">Add watch</button>
+    </article>
+    <article><h2>Replacement strap</h2><p class="price">$5.00</p></article>
+  </div>
+</main>
+<script>
+  const count = document.querySelector('#count');
+  document.querySelector('#add').addEventListener('click', () => {
+    count.textContent = String(Number(count.textContent) + 1);
+  });
+</script>
+</html>
 ```
 
-```javascript
-// Safe background stock ticker that never hangs Node.js test runners
-const ticker = setInterval(() => {
-  updateLiveOrderToast();
-}, 15000);
-if (typeof ticker.unref === 'function') {
-  ticker.unref();
-}
+```bash
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-## Пошаговое руководство
-1. Изучите все тесты в папке tests/ и выпишите проверяемые селекторы DOM, мета-теги, хэш-роуты и глобальные функции.
-2. Прогоните проверку audit_storefront_dom() для поиска утекших шаблонов ${...}, дублирующихся ID и лишних тегов <nav>.
-3. Удалите деструктивные переопределения !important, перекрашивающие светлые классы .bg-white и .bg-gray-50 в темные цвета.
-4. Примените чистую светлую палитру (#F4F5F7 общий фон, #FFFFFF карточки и модалки, #141619 основные кнопки, #0E9F6E акцент).
-5. Зафиксируйте Zero-CLS геометрию карточек: aspect-ratio: 1 / 1 для фото, явные width/height у <img> и tabular-nums для цен.
-6. Синхронизируйте index.html с public/index.html и обновите метрики размера бандла в документации при наличии проверок.
-7. Запустите node --test и убедитесь в отсутствии горизонтального скролла на ширине 320px, 768px и 1280px.
+## Пошаговая проверка
+
+1. Запишите проблемный брейкпоинт, действие и видимый результат до правок. Сохраните контракты маршрутов, подписей и оформления заказа.
+2. Проверьте уникальность ID. Для дублей и утёкших шаблонов используйте парсер или DOM, а не поиск по строке атрибутов. Найдите причину переполнения вместо глобального скрытия.
+3. Укажите реальные размеры изображения и зарезервируйте место. Разрешите длинным заголовкам переноситься, зарезервируйте место для ожидаемых разрядов счётчика и не убирайте индикатор фокуса. Тема и пропорции карточки зависят от проекта.
+4. Оставьте один редактируемый шаблон; копии генерируйте при сборке. Останавливайте таймеры при завершении работы: `unref()` из Node.js не очищает браузерный таймер.
 
 ## Валидация
-1. Проверка audit_storefront_dom() подтверждает отсутствие утекших шаблонов ${...} и дублей ID в HTML
-2. Набор автотестов node --test проходит на 100% и завершается без зависания процесса
-3. На разрешениях 320px, 768px и 1280px отсутствует горизонтальная прокрутка (scrollWidth <= clientWidth)
-4. Переключение фильтров, избранного и кнопки корзины не вызывает сдвига соседних карточек товаров (CLS = 0)
 
-## Устранение неполадок
-- Все тесты в node --test зеленые, но процесс висит — найдите запущенный setInterval и добавьте вызов timer.unref().
-- Падает тест на размер файла в README после правок HTML — запустите скрипт синхронизации (vibe-clean.js) для пересчета метрик.
-- Карточки в сетке разной высоты — задайте фиксированный min-height: 38px для заголовка в 2 строки и min-height: 32px для подзаголовка.
-- Страница дергается по горизонтали при открытии модального окна — пропишите html { scrollbar-gutter: stable; } в базовых стилях.
+Задержите загрузку картинки и сравните прямоугольники обеих карточек до и после загрузки на ширине 320, 768 и 1280 CSS-пикселей. Геометрия должна совпасть, горизонтальной прокрутки нет. Нажмите Add watch с клавиатуры: счётчик меняется с 9 до 10, фокус и карточки остаются на месте.
+
+## Ограничения и диагностика
+
+Это проверка геометрии локальных карточек, а не полевого CLS. На реальных маршрутах отдельно проверяйте шрифты, ленивые карточки, баннеры и диалоги. Некоторые сдвиги после пользовательского действия не входят в CLS, поэтому сравнивайте геометрию отдельно. Табличные цифры не фиксируют ширину при смене числа разрядов; резервируйте место заранее. `scrollbar-gutter` рассчитан на классические полосы прокрутки и не исправляет любые сдвиги в модалках.
+
+## Источники
+
+- [Layout shift guidance](https://web.dev/articles/optimize-cls)
+- [HTML ID requirements](https://html.spec.whatwg.org/multipage/dom.html#the-id-attribute)
+- [CSS Overflow: scrollbar gutter](https://drafts.csswg.org/css-overflow-3/#scrollbar-gutter-property)

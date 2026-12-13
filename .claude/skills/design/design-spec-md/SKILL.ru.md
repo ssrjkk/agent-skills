@@ -1,165 +1,105 @@
 ---
 name: design-spec-md
-description: "Write precise Markdown design specs: requirements, tokens, states, a11y, responsive. Use to make agents understand design exactly."
+description: "Составляйте проверяемые дизайн-спецификации в Markdown со сценариями, состояниями, токенами и критериями доступности."
 category: design
 tags: [design, engineering, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1
 language: ru
 original: design-spec-md
 author: ssrjkk
 ---
-# Design Spec в Markdown (Спецификация дизайна)
 
-> Точные Markdown-спеки, чтобы агенты понимали дизайн без догадок.
+# Design Spec in Markdown
+
+> Одностраничный контракт: что пользователь видит, что делает и как проверить результат.
 
 ## Быстрый старт
-```markdown
-# Фича: Форма оплаты
-## Цель
-Пользователь платит за 60 секунд без путаницы.
-
-## Аудитория
-Мобильные покупатели, низкая терпимость, возможны скринридеры.
-
-## Токены
-- цвета: bg/surface/foreground/primary/border/ring
-- отступы: только шкала 4/8/16/24
-- радиусы: sm 6px, md 12px, lg 20px
-
-## Вне скоупа
-- Без новых фирменных цветов и шрифтов.
-```
-
-```bash
-# проверка спеки перед разработкой
-python scripts/check_spec.py docs/specs/checkout.md
-```
+Используйте отдельный каталог. Сохраните пример в `design-spec.md`, локальную проверку в `check_spec.py`.
 
 ## Когда использовать
-- Любая UI-задача для ИИ-агента
-- Лендинги, дашборды, формы, мобильные экраны
-- Ретеминг или редизайн существующего приложения
-- Передача между человеком и агентом
-- Ревью дизайна и предрелизные проверки
+- Передача в разработку форм, адаптивных блоков и изменений состояния интерфейса.
+- Дизайн-ревью, когда результат нужно принимать по наблюдаемым признакам.
 
 ## Лучшие практики
-
-### Цель
-- Одно предложение, один измеримый результат
-- Формулируйте задачу пользователя, а не список компонентов
-- Добавьте время или планку качества, если можно
-- Без маркетинговой воды в цели
-
-### Аудитория
-- Устройство, контекст, ограничения (одна рука, солнце, только клавиатура)
-- Потребности доступности — сразу
-- Что пользователь уже знает (не переобъяснять)
-- Крайние кейсы: зум 200%, медленная сеть, старые телефоны
-
-### Токены
-- Переиспользуйте семантические токены, не хардкодьте hex
-- Роли: background, surface, foreground, primary, border, ring
-- Типографика: шрифт, размеры, интерлиньяж, насыщенность
-- Отступы и радиусы только из шкалы, без магических чисел
-
-### Компоненты и состояния
-- Список компонентов с пропсами и вариантами
-- Каждому интерактиву нужны default/hover/focus/disabled/error/empty/loading
-- Фокус видим с клавиатуры, тач-цели 44px+
-- Уважайте reduced motion, без bounce-easing
-
-### Адаптив и доступность
-- Брейкпоинты 375/768/1024/1440 с поведением на каждом
-- Контраст текста минимум 4.5:1
-- Смысл никогда только цветом
-- Чипы и бейджи переносятся, длинные токены врапятся
+- Отделяйте продуктовую цель от измерения. Для метрики укажите событие, числитель и знаменатель.
+- Описывайте только реальные состояния, включая восстановление после ошибки. Ссылайтесь на семантические токены или задавайте значения для самостоятельного примера.
+- WCAG 2.2 AA требует контраст 4.5:1 для обычного текста и 3:1 для крупного, с исключениями. Минимальный размер цели — 24 CSS px с исключениями; 44 CSS px ниже — требование дизайна, а не AA.
 
 ## Зависимости
-```bash
-# рантайм не нужен, спека — обычный Markdown
-# опциональные локальные проверки
-python3 --version
-```
+Для Markdown ничего не нужно устанавливать. Необязательный скрипт использует Python 3.10+ и стандартную библиотеку.
 
 ## Примеры
+У шаблона фиксированные английские заголовки; содержание можно писать на языке команды.
+
+`design-spec.md`
+
 ```markdown
-# Спека: Тарифная секция SaaS
-## Цель
-Посетитель сравнивает 3 тарифа и жмет CTA без путаницы.
-
-## Токены
-- primary: indigo-600, hover indigo-700
-- surface: white, border slate-200
-- шрифт: Inter/системный, h2 32/40 bold
-
-## Компоненты
-- PricingCard x3: заголовок, цена, фичи[макс 5], CTA
-- Состояния: default, выделенная (средняя), focus-visible ring
-
-## Доступность
-- иерархия h2, списки для фич
-- контраст CTA 5.1:1, доступ с клавиатуры
+# Design spec: Notification preferences
+## Goal
+A signed-in reader can turn off weekly email without disabling security notices.
+## Audience
+Keyboard and mobile users; the account already has an email address.
+## Tokens
+- Surface #FFFFFF; text #17212B; action #174A80 with white text; focus #174A80 on white.
+- 16px system text, 1.5 line height; spacing 8/16/24px; controls at least 44px high.
+## States
+- Ready: one labeled checkbox, one Save button, and text saying security notices stay on.
+- Saving: keep selections and focus, show “Saving…” in the status region, suppress duplicate saves.
+- Saved: announce “Preferences saved” without moving focus.
+- Failure: keep choices, announce “Preferences not saved”, and allow retry.
+## Responsive
+- At 320 CSS px, stack controls, wrap labels and avoid page-level horizontal scrolling.
+- At 720 CSS px and above, keep content under 44rem and preserve the same reading order.
+## Accessibility
+- Use native checkbox/button semantics. Clearly visible keyboard focus stays unobscured.
+- Announce saves through role=status. For failed saves use a clear accessible error message.
+- Test with keyboard, zoom and one supported screen reader; don't rely on color alone.
+## Acceptance
+- [ ] S1: Toggle Weekly email with Space, activate Save, hear success, reload and see it off.
+- [ ] S2: Simulate a failed save, retain the selection, and retry without losing focus.
+- [ ] S3: At 320 CSS px and 200% text zoom separately, no clipping or inaccessible controls.
+## Out of scope
+Changing the email address, unsubscribe links, and editing rules for security alerts.
 ```
 
-```markdown
-# Спека: Таблица опс-дашборда
-## Цель
-Оператор сканирует 500 строк и видит сбои за секунды.
+`check_spec.py`
 
-## Токены
-- danger: red-600 с иконкой + текстом (не только цветом)
-- плотность: переключатель comfortable/compact
-- шрифт: табличные цифры для метрик
+```python
+import re
+import sys
+from pathlib import Path
 
-## Состояния
-- скелетон загрузки, пустое с действием, ошибка с ретраем
-- hover строки subtle, выбранное с чекбоксом + aria-selected
+required = {
+    "Goal", "Audience", "Tokens", "States", "Responsive",
+    "Accessibility", "Acceptance", "Out of scope",
+}
+text = Path(sys.argv[1]).read_text(encoding="utf-8")
+headings = set(re.findall(r"^## ([^#\n]+)$", text, re.MULTILINE))
+missing = required - headings
+if missing:
+    raise SystemExit("Missing headings: " + ", ".join(sorted(missing)))
+
+acceptance = re.search(r"^## Acceptance\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+items = re.findall(r"^- \[[ xX]\] (S\d+):\s+\S.*$", acceptance[1] if acceptance else "", re.MULTILINE)
+if set(items) != {"S1", "S2", "S3"} or len(items) != 3:
+    raise SystemExit("Expected exactly one checkbox each for S1, S2 and S3")
+print("Structure OK")
 ```
 
-```markdown
-# Спека: Мобильный онбординг (3 шага)
-## Цель
-80% прохождения за 90 секунд.
+## По шагам
+1. Дайте каждому сценарию ID.
+2. Согласуйте наблюдаемые критерии приёмки.
+3. Проверьте структуру локально; затем отдельно прогоните сценарии на реальном интерфейсе.
 
-## Ограничения
-- Одно главное действие на экран
-- Назад + пропустить всегда видны
-- Без клавиатурных ловушек, safe-area учтена
+```bash
+python3 check_spec.py design-spec.md
+```
 
 ## Проверка
-- Тест на 360px и масштабе текста 200%
-- Порядок скринридера совпадает с визуальным
-```
+Пример выводит `Structure OK`. Удалите раздел `States` или критерий приёмки: скрипт должен завершиться ненулевым кодом. Это не измерение удобства, не проверка ассистивных технологий и не подтверждение соответствия WCAG.
 
-```markdown
-## Запрещенные антипаттерны в спеке
-- "Сделай красиво" без токенов и ограничений
-- Эмодзи вместо иконок (только SVG: Lucide/Heroicons)
-- Карточки в карточках, серый текст на цветном фоне
-- Чистый черный (#000) и плоские серые заливки
-```
+## Решение проблем
+Если структура прошла, а интерфейс неверный, добавьте фиксированные данные или критерий с конкретным изменением на экране. Не добавляйте заголовки для формального прохождения проверки.
 
-## Пошаговое руководство
-1. Напишите Цель одним измеримым предложением.
-2. Опишите Аудиторию, устройства и ограничения.
-3. Зафиксируйте Токены: цвета, шрифты, отступы, радиусы.
-4. Перечислите Компоненты со всеми состояниями.
-5. Определите Адаптив под каждый брейкпоинт.
-6. Добавьте Доступность: контраст, фокус, семантика.
-7. Явно укажите Вне скоупа.
-8. Прогоните чек-лист Валидации до разработки.
-
-## Валидация
-1. Цель измерима и в одном предложении
-2. Токены покрывают все цвета и шрифты, нет хардкода hex
-3. У каждой кнопки и инпута есть hover, focus, disabled, error
-4. Контраст 4.5:1, фокус виден, тач-цели 44px+
-5. Раскладка работает на 375/768/1024/1440 без клиппинга
-
-## Устранение неполадок
-- Агент игнорирует спеку: сократите до страницы, детали в приложение.
-- Размытый выхлоп: замените прилагательные токенами и числами.
-- Клиппинг чипов: требуйте wrap или +n раскрытие.
-- Смысл только цветом: добавьте правило иконка + текст.
-- Расползание скоупа: держите Вне скоупа, новое — в v2.
+[WCAG 2.2](https://www.w3.org/TR/WCAG22/) · [CommonMark](https://spec.commonmark.org/)

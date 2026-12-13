@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">embeddings</h1>
         <p class="skill-page-desc">Work with text embeddings: model selection, vectorization, similarity, clustering, and caching for search and retrieval. Use for semantic representation of text.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>126</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>95</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,217 +75,147 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Embeddings</h1>
-<blockquote>Representing text as vectors for semantic similarity and retrieval.</blockquote>
+<blockquote>Choose and validate vector representations before using them for retrieval.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>pip install sentence-transformers numpy scikit-learn
-python -c &quot;from sentence_transformers import SentenceTransformer; m=SentenceTransformer(&#x27;all-MiniLM-L6-v2&#x27;); print(m.encode(&#x27;hello&#x27;).shape)&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save the complete Python block below as <code>demo.py</code> and run it. The fixture uses only synthetic data.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Semantic search and RAG retrieval</li>
-<li>Clustering and deduplication of texts</li>
-<li>Recommender systems by content similarity</li>
-<li>Anomaly detection over text corpora</li>
+<li>Use vectors when wording differs but intent should match.</li>
+<li>Keep a lexical baseline for exact names, errors, or identifiers.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Model Selection</h3>
 <ul>
-<li>Match model size to data volume and latency budget</li>
-<li>Use retrieval-tuned models (e5, bge, embedding-3) for search</li>
-<li>Normalize vectors when using cosine similarity</li>
-<li>Freeze and version the embedding model</li>
-</ul>
-<h3>Vectorization</h3>
-<ul>
-<li>Encode in batches for throughput</li>
-<li>Cache embeddings to avoid recomputation</li>
-<li>Chunk long documents before encoding</li>
-<li>Keep a metadata map: id -&gt; source text</li>
-</ul>
-<h3>Similarity &amp; Retrieval</h3>
-<ul>
-<li>Use cosine similarity for normalized vectors</li>
-<li>Index with ANN (HNSW) for scale</li>
-<li>Combine with keyword search for hybrid retrieval</li>
-<li>Threshold scores for confidence</li>
-</ul>
-<h3>Evaluation</h3>
-<ul>
-<li>Test retrieval recall on a labeled set</li>
-<li>Compare candidate models on your domain</li>
-<li>Watch for domain drift in vocabulary</li>
-<li>Measure latency vs quality trade-offs</li>
+<li>For cosine, normalize both vectors or divide by both norms; raw dot product is not cosine.</li>
+<li>Use a cache/index namespace that includes the model identifier and version, preprocessing revision, embedding dimensions and normalization convention.</li>
+<li>Keep query and document vectors in the same compatible space; some models require different query/document prefixes. Never log private input text as a cache key.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install sentence-transformers numpy scikit-learn
-# API-based: pip install openai</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ and its standard library; no downloads, credentials, or network.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>from sentence_transformers import SentenceTransformer
+<div class="codeblock"><pre class="code"><code>from math import fsum, hypot, isclose, isfinite
 
-model = SentenceTransformer(&quot;all-MiniLM-L6-v2&quot;)
-docs = [&quot;Alpha release notes&quot;, &quot;Beta API reference&quot;, &quot;Gamma user guide&quot;]
-emb = model.encode(docs, normalize_embeddings=True)
-print(emb.shape)  # (3, 384)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Cosine similarity matrix
-import numpy as np
+Vector = tuple[float, ...]
 
-def cosine(a, b):
-    return float(np.dot(a, b))
+def unit(vector: Vector) -&gt; Vector:
+    if not vector or not all(isfinite(x) for x in vector):
+        raise ValueError(&quot;expected a finite non-empty vector&quot;)
+    scale = max(map(abs, vector))
+    if scale == 0:
+        raise ValueError(&quot;zero vector&quot;)
+    scaled = tuple(x / scale for x in vector)
+    norm = hypot(*scaled)
+    return tuple(x / norm for x in scaled)
 
-query = model.encode([&quot;how to deploy?&quot;], normalize_embeddings=True)[0]
-scores = [cosine(query, e) for e in emb]
-best = int(np.argmax(scores))
-print(f&quot;best: {docs[best]} score={scores[best]:.3f}&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Batch encoding with caching
-import json, pathlib
+def cosine(a: Vector, b: Vector) -&gt; float:
+    if len(a) != len(b):
+        raise ValueError(&quot;dimension mismatch&quot;)
+    score = fsum(x * y for x, y in zip(unit(a), unit(b), strict=True))
+    return max(-1.0, min(1.0, score))
 
-cache_path = pathlib.Path(&quot;embeddings.json&quot;)
-cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
-
-def get_emb(texts: list[str]) -&gt; list[list[float]]:
-    missing = [t for t in texts if t not in cache]
-    if missing:
-        for t, v in zip(missing, model.encode(missing, normalize_embeddings=True)):
-            cache[t] = v.tolist()
-        cache_path.write_text(json.dumps(cache))
-    return [cache[t] for t in texts]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Clustering with k-means
-from sklearn.cluster import KMeans
-
-kmeans = KMeans(n_clusters=3, n_init=10, random_state=0)
-labels = kmeans.fit_predict(emb)
-for i, label in enumerate(labels):
-    print(docs[i], &quot;-&gt; cluster&quot;, label)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+docs: dict[str, Vector] = {&quot;billing&quot;: (0.0, 4.0), &quot;deploy&quot;: (2.0, 0.0)}
+assert isclose(cosine((20.0, 0.0), docs[&quot;deploy&quot;]), 1.0)
+assert isclose(cosine((1e308, 1e308), (1.0, 1.0)), 1.0)
+assert sorted(docs, key=lambda key: (-cosine((1.0, 0.0), docs[key]), key))[0] == &quot;deploy&quot;
+for bad in [(0.0, 0.0), (1.0,), (float(&quot;nan&quot;), 1.0)]:
+    try:
+        cosine((1.0, 0.0), bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(f&quot;accepted {bad}&quot;)
+print(&quot;cosine: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Choose an embedding model sized to your data and latency.</li>
-<li>Encode your corpus in batches; cache results.</li>
-<li>Normalize vectors for cosine similarity.</li>
-<li>Index with an ANN store (or numpy for small sets).</li>
-<li>Build similarity queries with thresholds.</li>
-<li>Add hybrid keyword retrieval where recall matters.</li>
-<li>Evaluate recall@k on a labeled set.</li>
-<li>Version the model and re-encode on upgrades.</li>
+<li>Create held-out query/relevant IDs and a lexical baseline.</li>
+<li>Pin encoder and index provenance; re-embed into a new collection when incompatible.</li>
+<li>Compare exact cosine to your approximate index with the same authorized corpus and k.</li>
+<li>Choose dimensions and indexing settings with recall, p95 latency and cost measured together.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Similar documents score higher than dissimilar ones</li>
-<li>recall@k meets the target on the eval set</li>
-<li>Encoding latency is within budget</li>
-<li>Caching avoids duplicate work</li>
-<li>Results are reproducible with a fixed seed</li>
-</ol>
+<ul>
+<li>The fixture verifies stable top-1, scale invariance, and invalid vector rejection. Its hand-written vectors are not model embeddings.</li>
+<li>For multiple relevant documents, compute recall@k per query as retrieved relevant IDs divided by all judged relevant IDs, then average. Report how queries without judgments are handled.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Poor similarity: switch model or normalize vectors properly.</li>
-<li>Slow encoding: batch larger or downsize the model.</li>
-<li>Domain drift: fine-tune embeddings or add keyword boost.</li>
+<li>If rankings drift after an upgrade, first compare old/new index versions and preprocessing, not similarity thresholds.</li>
+</ul>
+<h2>Resources</h2>
+<ul>
+<li><a href="https://developers.openai.com/api/docs/guides/embeddings" rel="noopener">OpenAI: Vector embeddings</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Embeddings (Эмбеддинги)</h1>
-<blockquote>Представление текста векторами для семантической похожести и поиска.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Эмбеддинги</h1>
+<blockquote>Выбирайте и проверяйте векторные представления до внедрения в поиск.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>pip install sentence-transformers numpy scikit-learn
-python -c &quot;from sentence_transformers import SentenceTransformer; m=SentenceTransformer(&#x27;all-MiniLM-L6-v2&#x27;); print(m.encode(&#x27;hello&#x27;).shape)&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Сохраните полный блок Python ниже как <code>demo.py</code> и запустите. Пример использует только синтетические данные.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Семантический поиск и retrieval для RAG</li>
-<li>Кластеризация и дедупликация текстов</li>
-<li>Рекомендации по похожести контента</li>
-<li>Аномалии в текстовых корпусах</li>
+<li>Векторы полезны, когда смысл совпадает, а формулировки различаются.</li>
+<li>Сохраняйте лексический baseline для точных имён, ошибок и идентификаторов.</li>
 </ul>
-<h2>Лучшие практики</h2>
-<h3>Выбор модели</h3>
+<h2>Практики</h2>
 <ul>
-<li>Размер модели — под объём данных и бюджет задержки</li>
-<li>Для поиска — retrieval-ориентированные (e5, bge, embedding-3)</li>
-<li>Нормализуйте векторы для cosine similarity</li>
-<li>Фиксируйте и версионируйте модель</li>
-</ul>
-<h3>Векторизация</h3>
-<ul>
-<li>Кодируйте батчами для пропускной способности</li>
-<li>Кэшируйте эмбеддинги, чтобы не считать повторно</li>
-<li>Длинные документы чанкуйте до кодирования</li>
-<li>Храните map метаданных: id -&gt; исходный текст</li>
-</ul>
-<h3>Похожесть и поиск</h3>
-<ul>
-<li>Cosine similarity для нормализованных векторов</li>
-<li>Для масштаба — ANN-индекс (HNSW)</li>
-<li>Комбинируйте с keyword-поиском для гибрида</li>
-<li>Пороговые скоре для уверенности</li>
-</ul>
-<h3>Оценка</h3>
-<ul>
-<li>Тестируйте recall на размеченном наборе</li>
-<li>Сравнивайте модели-кандидаты на вашем домене</li>
-<li>Следите за дрейфом словаря домена</li>
-<li>Меряйте trade-off задержка/качество</li>
+<li>Для косинуса нормализуйте оба вектора или разделите на обе нормы; скалярное произведение не равно косинусу.</li>
+<li>Включайте в пространство ключей кэша и индекса идентификатор и версию модели, версию препроцессинга, размерность и нормализацию.</li>
+<li>Векторы запроса и документа должны быть совместимы; у моделей могут быть разные префиксы query/document. Не пишите приватный текст в логи ключей.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install sentence-transformers numpy scikit-learn
-# API-базируемые: pip install openai</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>from sentence_transformers import SentenceTransformer
+<div class="codeblock"><pre class="code"><code>from math import fsum, hypot, isclose, isfinite
 
-model = SentenceTransformer(&quot;all-MiniLM-L6-v2&quot;)
-docs = [&quot;Alpha release notes&quot;, &quot;Beta API reference&quot;, &quot;Gamma user guide&quot;]
-emb = model.encode(docs, normalize_embeddings=True)
-print(emb.shape)  # (3, 384)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Матрица cosine similarity
-import numpy as np
+Vector = tuple[float, ...]
 
-def cosine(a, b):
-    return float(np.dot(a, b))
+def unit(vector: Vector) -&gt; Vector:
+    if not vector or not all(isfinite(x) for x in vector):
+        raise ValueError(&quot;expected a finite non-empty vector&quot;)
+    scale = max(map(abs, vector))
+    if scale == 0:
+        raise ValueError(&quot;zero vector&quot;)
+    scaled = tuple(x / scale for x in vector)
+    norm = hypot(*scaled)
+    return tuple(x / norm for x in scaled)
 
-query = model.encode([&quot;how to deploy?&quot;], normalize_embeddings=True)[0]
-scores = [cosine(query, e) for e in emb]
-best = int(np.argmax(scores))
-print(f&quot;best: {docs[best]} score={scores[best]:.3f}&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Батч-кодирование с кэшем
-import json, pathlib
+def cosine(a: Vector, b: Vector) -&gt; float:
+    if len(a) != len(b):
+        raise ValueError(&quot;dimension mismatch&quot;)
+    score = fsum(x * y for x, y in zip(unit(a), unit(b), strict=True))
+    return max(-1.0, min(1.0, score))
 
-cache_path = pathlib.Path(&quot;embeddings.json&quot;)
-cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
-
-def get_emb(texts: list[str]) -&gt; list[list[float]]:
-    missing = [t for t in texts if t not in cache]
-    if missing:
-        for t, v in zip(missing, model.encode(missing, normalize_embeddings=True)):
-            cache[t] = v.tolist()
-        cache_path.write_text(json.dumps(cache))
-    return [cache[t] for t in texts]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Кластеризация через k-means
-from sklearn.cluster import KMeans
-
-kmeans = KMeans(n_clusters=3, n_init=10, random_state=0)
-labels = kmeans.fit_predict(emb)
-for i, label in enumerate(labels):
-    print(docs[i], &quot;-&gt; cluster&quot;, label)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+docs: dict[str, Vector] = {&quot;billing&quot;: (0.0, 4.0), &quot;deploy&quot;: (2.0, 0.0)}
+assert isclose(cosine((20.0, 0.0), docs[&quot;deploy&quot;]), 1.0)
+assert isclose(cosine((1e308, 1e308), (1.0, 1.0)), 1.0)
+assert sorted(docs, key=lambda key: (-cosine((1.0, 0.0), docs[key]), key))[0] == &quot;deploy&quot;
+for bad in [(0.0, 0.0), (1.0,), (float(&quot;nan&quot;), 1.0)]:
+    try:
+        cosine((1.0, 0.0), bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(f&quot;accepted {bad}&quot;)
+print(&quot;cosine: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Выберите модель эмбеддингов под объём и задержку.</li>
-<li>Закодируйте корпус батчами; кэшируйте результаты.</li>
-<li>Нормализуйте векторы для cosine similarity.</li>
-<li>Индексируйте через ANN-хранилище (или numpy для малых наборов).</li>
-<li>Стройте запросы похожести с порогами.</li>
-<li>Где важен recall — добавьте гибридный keyword-поиск.</li>
-<li>Оцените recall@k на размеченном наборе.</li>
-<li>Версионируйте модель и перекодируйте при апгрейдах.</li>
+<li>Создайте отложенные запросы с релевантными ID и лексический baseline.</li>
+<li>Зафиксируйте происхождение энкодера и индекса; при несовместимости соберите новую коллекцию.</li>
+<li>Сравните точный косинус и приближённый индекс на одном доступном корпусе и k.</li>
+<li>Выбирайте размерность и параметры по совместным замерам recall, p95 и стоимости.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li>Похожие документы скорится выше несхожих</li>
-<li>recall@k соответствует цели на eval-наборе</li>
-<li>Задержка кодирования в рамках бюджета</li>
-<li>Кэш исключает повторную работу</li>
-<li>Результаты воспроизводимы с фиксированным seed</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<h2>Проверка</h2>
 <ul>
-<li>Плохая похожесть: смените модель или нормализуйте векторы.</li>
-<li>Медленное кодирование: батчи больше или модель меньше.</li>
-<li>Дрейф домена: дообучите эмбеддинги или добавьте keyword-буст.</li>
+<li>Пример проверяет стабильный top-1, инвариантность к масштабу и отказ на неверных векторах. Векторы заданы вручную, а не получены моделью.</li>
+<li>Если релевантных документов несколько, делите число найденных релевантных ID на их полное размеченное число для каждого запроса, затем усредняйте. Опишите обработку запросов без разметки.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>При изменении выдачи после обновления сначала сравните версии индекса и препроцессинг, а не пороги похожести.</li>
+</ul>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://developers.openai.com/api/docs/guides/embeddings" rel="noopener">OpenAI: Vector embeddings</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="context-engineering.html">← context-engineering</a><a class="page-nav-link" href="few-shot-learning.html">few-shot-learning →</a></div>
     </article>

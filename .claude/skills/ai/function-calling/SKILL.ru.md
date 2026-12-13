@@ -9,57 +9,68 @@ language: ru
 original: function-calling
 author: ssrjkk
 ---
-# Function Calling (Вызов функций)
+# Вызов функций
 
-> Подключение LLM к реальным функциям через tool calling.
+> Запрос модели на вызов функции — данные. Решение об исполнении принимает приложение.
 
 ## Быстрый старт
+
+Сохраните полный блок Python ниже как `demo.py` и запустите. Пример использует только синтетические данные.
+
 ```bash
-pip install openai
-# объявите tools, дайте модели их вызвать, выполните и зациклите
+python3 -I -S demo.py
 ```
 
 ## Когда использовать
-- Запрос данных, вычислений или действий от модели
-- Структурированное извлечение в определённые входы функций
-- Agentic workflow с чередованием рассуждений и вызовов
-- Снижение галлюцинаций через ограничение вывода схемами
 
-## Лучшие практики
+- Используйте, если ассистенту нужен типизированный поиск или расчёт, которым владеет приложение.
+- Если выбирать инструмент не нужно, проще текстовый ответ или прямой вызов обработчика.
 
-### Схемы инструментов
-- Пишите ясные полные JSON-схемы на функцию
-- Используйте `description` на каждом параметре
-- Задавайте `required` и разумные `enum`/`pattern`
-- Имена параметров должны говорить сами за себя
+## Практики
 
-### Цикл вызова
-- Читайте элементы `function_call` и отправляйте результаты как `function_call_output`.
-- Поддерживайте несколько вызовов в одном ответе
-- Передавайте исходный `call_id` в каждом результате.
-- Ограничьте итерации во избежание runaway-циклов
-
-### Валидация и восстановление
-- Валидируйте аргументы до выполнения
-- Возвращайте структурированные ошибки, которые читает модель
-- Никогда не выполняйте опасные tools без апрува
-- Логируйте полный трейс вызовов для отладки
-
-### Промптинг
-- Давайте модели контекст: когда вызывать каждый tool
-- Просите использовать tools вместо угадывания ответов
-- Примеры использования tools — в system prompt
-- Описания tools должны соответствовать реальному поведению
+- Используйте явный список функций с узкими типами входа и выхода. Строгая схема провайдера улучшает формат, но не даёт прав.
+- Применяйте права и ограничения на сервере перед вызовом. Не принимайте произвольные пути, код, URL или команды.
+- Для операций записи вне этого примера отдельно учитывайте подтверждение и идемпотентность повторов.
 
 ## Зависимости
-```bash
-pip install openai pydantic
-# опционально: instructor для schema-guided вызовов
-```
+
+Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.
 
 ## Примеры
 
-Модель вызывает только учебный инструмент. Значения вымышлены; ни сеть, ни файловая система не затрагиваются. Установите OPENAI_MODEL при необходимости. previous_response_id использует сохранённое состояние провайдера.
+```python
+import json
+
+def dispatch(name: str, arguments: str) -> dict[str, str | int | bool]:
+    if name != "sample_quote":
+        return {"error": "unknown_tool"}
+    if len(arguments) > 200:
+        return {"error": "payload_too_large"}
+    try:
+        data = json.loads(arguments)
+    except (ValueError, RecursionError):
+        return {"error": "invalid_json"}
+    if not isinstance(data, dict) or set(data) != {"quantity"}:
+        return {"error": "invalid_arguments"}
+    quantity = data["quantity"]
+    if type(quantity) is not int or not 1 <= quantity <= 10:
+        return {"error": "invalid_quantity"}
+    return {"synthetic": True, "total_cents": 125 * quantity}
+
+assert dispatch("sample_quote", '{"quantity":2}') == {
+    "synthetic": True, "total_cents": 250,
+}
+assert dispatch("other", "{}") == {"error": "unknown_tool"}
+assert dispatch("sample_quote", "{") == {"error": "invalid_json"}
+assert dispatch("sample_quote", '{"quantity":true}') == {"error": "invalid_quantity"}
+assert dispatch("sample_quote", '{"quantity":11}') == {"error": "invalid_quantity"}
+assert dispatch("sample_quote", '{"quantity":2,"extra":0}') == {"error": "invalid_arguments"}
+print("allowlisted local dispatch: PASS")
+```
+
+### Дополнительно: адаптер OpenAI Responses
+
+Для этого дополнительного адаптера нужны OpenAI Python SDK, настроенный для SDK ключ и `OPENAI_MODEL` с доступной моделью, поддерживающей инструменты. Без подмены SDK пример делает сетевые запросы. Тест репозитория использует синтетический SDK, а не живую модель.
 
 ```python
 import json
@@ -67,7 +78,7 @@ import os
 from openai import OpenAI
 
 client = OpenAI()
-model = os.getenv("OPENAI_MODEL", "gpt-6.2-sol")
+model = os.environ["OPENAI_MODEL"]
 tools = [{
     "type": "function",
     "name": "lookup_sample_weather",
@@ -75,7 +86,7 @@ tools = [{
     "strict": True,
     "parameters": {
         "type": "object",
-        "properties": {"city": {"type": "string"}},
+        "properties": {"city": {"type": "string", "enum": ["Tokyo"]}},
         "required": ["city"],
         "additionalProperties": False,
     },
@@ -84,11 +95,13 @@ tools = [{
 def dispatch(name, arguments):
     if name != "lookup_sample_weather":
         return {"error": "unknown tool"}
+    if not isinstance(arguments, str) or len(arguments) > 200:
+        return {"error": "invalid payload"}
     try:
         data = json.loads(arguments)
-    except (TypeError, ValueError):
+    except (ValueError, RecursionError):
         return {"error": "expected a JSON object"}
-    if not isinstance(data, dict) or set(data) != {"city"} or not isinstance(data["city"], str):
+    if not isinstance(data, dict) or set(data) != {"city"} or data["city"] != "Tokyo":
         return {"error": "expected a city name"}
     return {"city": data["city"], "sample_temp_c": 18, "synthetic": True}
 
@@ -100,6 +113,8 @@ for round_number in range(4):
     if not calls:
         print(response.output_text)
         break
+    if len(calls) > 8 or len({call.call_id for call in calls}) != len(calls):
+        raise RuntimeError("Invalid number or duplicate call IDs")
     if round_number == 3:
         raise RuntimeError("Tool-call limit reached")
     results = [{
@@ -112,24 +127,22 @@ for round_number in range(4):
     )
 ```
 
-## Пошаговое руководство
-1. Напишите функции, которые модель должна вызывать.
-2. Определите JSON-схемы с описаниями и required-полями.
-3. Отправьте первый запрос с `tools` и намерением пользователя.
-4. Выполните только разрешённые `function_call` и верните результаты с исходным `call_id`.
-5. Циклите, пока модель не вернёт финальный текстовый ответ.
-6. Валидируйте аргументы; возвращайте структурированные ошибки.
-7. Добавьте guardrails для опасных действий.
-8. Логируйте трейсы; тестируйте edge cases и битые аргументы.
+## Пошагово
 
-## Валидация
-1. Модель выдаёт валидные schema-conforming вызовы на тестовом наборе
-2. Multi-call ответы выполняются по порядку
-3. Ошибки возвращаются модели для восстановления
-4. Цикл завершается в пределах лимита итераций
-5. Опасные инструменты требуют явного апрува
+1. Задайте схему с обязательными полями и закрытыми объектами. Зарегистрируйте только нужные имена.
+2. При адаптации к API сверьте текущий формат событий провайдера и связывайте результат с исходным ID вызова.
+3. Проверяйте имя, форму и диапазон данных; возвращайте ограниченные структурированные ошибки.
+4. Ограничьте число раундов и суммарных вызовов; различайте ответ, отказ и незавершённый результат.
 
-## Устранение неполадок
-- Модель не вызывает tools: добавьте примеры использования в system prompt.
-- Невалидный JSON-args: ослабьте схемы или используйте guided generation.
-- Циклы: ограничьте итерации и детектируйте повторяющиеся одинаковые вызовы.
+## Проверка
+
+- Пример проверяет локальный учебный расчёт, неверный JSON, неизвестное имя и недопустимые аргументы. Модель не вызывается.
+- Интеграционными тестами отдельно покройте несколько запросов, повторные ID, таймаут, частичные ошибки и исчерпание лимита.
+
+## Диагностика
+
+- Если результаты не связываются с вызовом, проверьте исходный ID вызова и привязку результата; ID ответа и имя инструмента его не заменяют.
+
+## Источники
+
+- [OpenAI: Function calling and strict mode](https://developers.openai.com/api/docs/guides/function-calling)

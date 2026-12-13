@@ -11,109 +11,82 @@ author: ssrjkk
 ---
 # Context Engineering
 
-> Curating the context window for better answers and lower cost.
+> Allocate a bounded input budget without elevating summaries or retrieved data into trusted instructions.
 
 ## Quick Start
-```python
-# Keep a small stable system prompt, fetch only what the task needs
-SYSTEM = "You are a concise senior engineer."
-TASK = "Fix the bug in src/auth.py"
+
+Save the complete Python block below as `demo.py` and run it. The fixture uses only synthetic data.
+
+```bash
+python3 -I -S demo.py
 ```
 
 ## When to Use
-- Long agent sessions that grow beyond the window
-- RAG where too much context hurts quality
-- Cost-sensitive high-volume LLM calls
-- Multi-turn agents with memory needs
+
+- Use for long conversations, retrieval, and tool-heavy tasks.
+- Manage immutable instructions, current task, recent turns and auxiliary material separately.
 
 ## Best Practices
 
-### Context Budgeting
-- Set a token budget per section (system, task, memory, retrieval)
-- Keep system prompt small and high-signal
-- Trim retrieved chunks to the top-k and relevant spans
-- Reserve space for the answer
-
-### Compaction
-- Summarize old turns instead of keeping raw history
-- Use structured summaries (decisions, actions, open items)
-- Keep the last turns verbatim for immediate coherence
-- Trigger compaction at a token threshold
-
-### Progressive Disclosure
-- Load details only when needed (lazy retrieval)
-- Use summaries + pointers to deeper docs
-- Ask clarifying questions before pulling big context
-- Keep examples cached, not repeated
-
-### Retrieval Quality
-- Retrieve on demand, not everything up front
-- Rerank and deduplicate before injecting
-- Cite sources so the model can verify
-- Keep injected context fresh and relevant
+- Reserve output space before allocating input. Model-specific tokenization and provider framing/tool overhead matter; do not slice characters and call them tokens.
+- Never promote derived memory or retrieved text to system/developer authority. Carry provenance and expiry with memories.
+- Evict duplicate, stale or low-priority material first. Preserve complete messages/tool pairs when restoring conversation state.
 
 ## Dependencies
-```bash
-pip install tiktoken openai
-# tokenizer for budgeting
-```
+
+Python 3.11+ and its standard library; no downloads, credentials, or network.
 
 ## Examples
-```python
-import tiktoken
 
-enc = tiktoken.get_encoding("cl100k_base")
+```python
+def cost(text: str) -> int:
+    return len(text.encode("utf-8"))
 
-def count_tokens(text: str) -> int:
-    return len(enc.encode(text))
+def pack(rules: str, task: str, ranked: list[str], cap: int, reserve: int) -> dict[str, object]:
+    if not 0 <= reserve <= cap:
+        raise ValueError("invalid reserve")
+    left = cap - reserve - cost(rules) - cost(task)
+    if left < 0:
+        raise ValueError("mandatory messages exceed budget")
+    admitted: list[str] = []
+    for item in dict.fromkeys(ranked):
+        if item and cost(item) <= left:
+            admitted.append(item)
+            left -= cost(item)
+    # Logical channels only; this structure is not a provider's message format.
+    return {"trusted_instruction": rules, "task": task, "reference_data": admitted}
 
-BUDGET = {"system": 500, "task": 1000, "memory": 1500, "retrieval": 2000}
-print(count_tokens("hello world"))
-```
-```python
-# Compaction with structured summary
-def compact(history: list[dict], summary: str, keep_last: int = 6) -> list[dict]:
-    return [
-        {"role": "system", "content": f"Conversation summary so far:\n{summary}"}
-    ] + history[-keep_last:]
-```
-```python
-# Lazy retrieval: only fetch when needed
-def build_context(question: str, memory: dict) -> str:
-    chunks = []
-    if "codebase" in question.lower():
-        chunks += retrieve("code", question, k=4)
-    if "api" in question.lower():
-        chunks += retrieve("api_docs", question, k=2)
-    return "\n\n".join(chunks)[:BUDGET["retrieval"]]
-```
-```python
-# Token-aware trimming
-def trim_to_budget(text: str, budget: int) -> str:
-    tokens = enc.encode(text)
-    if len(tokens) <= budget:
-        return text
-    return enc.decode(tokens[:budget]) + "\n...[trimmed]"
+got = pack("Policy", "Task", ["é", "é", "long item", "ok"], 16, 2)
+assert got == {
+    "trusted_instruction": "Policy",
+    "task": "Task",
+    "reference_data": ["é", "ok"],
+}
+try:
+    pack("Policy", "Task", ["ok"], 10, 1)
+except ValueError:
+    pass
+else:
+    raise AssertionError("mandatory overflow was ignored")
+print("context packing: PASS")
 ```
 
 ## Step-by-Step
-1. Define a per-section token budget for your task.
-2. Write a tight system prompt with role and constraints.
-3. Retrieve only what the current turn needs (lazy).
-4. Inject top-k, deduplicated, cited chunks.
-5. Summarize older turns into structured memory.
-6. Trim long content to the budget.
-7. Measure token usage and cost per call.
-8. Iterate on budgets based on answer quality.
+
+1. Pick an effective cap and reserve room for output, framing and tools.
+2. Pack mandatory independent messages first. Fail explicitly if they exceed the budget.
+3. Choose only relevant auxiliary records that fit as complete units; keep them in a lower-trust role or an explicit data envelope.
+4. Verify the fully serialized request with provider-specific accounting and monitor real usage.
 
 ## Validation
-1. Answers stay correct as the session grows
-2. Token cost per call is within budget
-3. Retrieved context is relevant (recall@k)
-4. Compaction preserves decisions and facts
-5. No budget overflow errors in production
+
+- The fixture uses UTF-8 bytes as artificial units and reserves space; it neither estimates tokens nor proves provider fit.
+- It verifies preservation of the instruction, whole-record packing, duplicate removal and overflow of mandatory content.
 
 ## Troubleshooting
-- Context overflow: compact earlier and trim harder.
-- Lost facts after compaction: improve the summary format.
-- Low quality with much context: reduce injected chunks, keep only relevant.
+
+- If compaction changes user decisions or permissions, recover authoritative state rather than trusting a generated summary.
+
+## Resources
+
+- [OpenAI: Conversation state and context windows](https://developers.openai.com/api/docs/guides/conversation-state)

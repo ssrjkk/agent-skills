@@ -9,111 +9,84 @@ language: ru
 original: context-engineering
 author: ssrjkk
 ---
-# Context Engineering (Контекст-инжиниринг)
+# Контекст-инжиниринг
 
-> Курирование контекстного окна LLM для качества и цены.
+> Ограничивайте размер контекста, не превращая сводки и найденные данные в доверенные инструкции.
 
 ## Быстрый старт
-```python
-# Держите маленький стабильный system prompt, берите только нужное
-SYSTEM = "You are a concise senior engineer."
-TASK = "Fix the bug in src/auth.py"
+
+Сохраните полный блок Python ниже как `demo.py` и запустите. Пример использует только синтетические данные.
+
+```bash
+python3 -I -S demo.py
 ```
 
 ## Когда использовать
-- Длинные агентные сессии, выходящие за окно
-- RAG, где много контекста вредит качеству
-- Чувствительные к стоимости высоконагруженные вызовы
-- Multi-turn агенты с потребностями в памяти
 
-## Лучшие практики
+- Применяйте для длинных диалогов, поиска и задач с инструментами.
+- Храните отдельно неизменяемые правила, текущую задачу, последние сообщения и вспомогательные данные.
 
-### Бюджет контекста
-- Токен-бюджет на секцию (system, задача, память, retrieval)
-- System prompt маленький и информативный
-- Обрезайте retrieved chunks до top-k и релевантных фрагментов
-- Резервируйте место под ответ
+## Практики
 
-### Компакция
-- Суммаризируйте старые ходы вместо сырой истории
-- Структурированные суммари (решения, действия, открытые вопросы)
-- Последние ходы держите дословно для когерентности
-- Триггер компакции по порогу токенов
-
-### Progressive Disclosure
-- Детали грузите только по необходимости (lazy retrieval)
-- Суммари + указатели на глубокие доки
-- Уточняющие вопросы до загрузки большого контекста
-- Примеры кэшируйте, не повторяйте
-
-### Качество retrieval
-- Извлекайте по запросу, а не всё сразу
-- Реранкинг и дедупликация перед вставкой
-- Цитируйте источники для проверки
-- Держите вставленный контекст свежим
+- Резервируйте место под ответ до расчёта входа. Учитывайте токенизацию модели и служебные расходы формата и инструментов; символы не равны токенам.
+- Не повышайте сводки и выдачу поиска до роли system/developer. Храните источник и срок актуальности памяти.
+- Убирайте дубли и материал с низким приоритетом; сохраняйте целые сообщения и пары вызов-результат.
 
 ## Зависимости
-```bash
-pip install tiktoken openai
-# токенизатор для бюджета
-```
+
+Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.
 
 ## Примеры
-```python
-import tiktoken
 
-enc = tiktoken.get_encoding("cl100k_base")
+```python
+def cost(text: str) -> int:
+    return len(text.encode("utf-8"))
 
-def count_tokens(text: str) -> int:
-    return len(enc.encode(text))
+def pack(rules: str, task: str, ranked: list[str], cap: int, reserve: int) -> dict[str, object]:
+    if not 0 <= reserve <= cap:
+        raise ValueError("invalid reserve")
+    left = cap - reserve - cost(rules) - cost(task)
+    if left < 0:
+        raise ValueError("mandatory messages exceed budget")
+    admitted: list[str] = []
+    for item in dict.fromkeys(ranked):
+        if item and cost(item) <= left:
+            admitted.append(item)
+            left -= cost(item)
+    # Logical channels only; this structure is not a provider's message format.
+    return {"trusted_instruction": rules, "task": task, "reference_data": admitted}
 
-BUDGET = {"system": 500, "task": 1000, "memory": 1500, "retrieval": 2000}
-print(count_tokens("hello world"))
-```
-```python
-# Компакция со структурированным суммари
-def compact(history: list[dict], summary: str, keep_last: int = 6) -> list[dict]:
-    return [
-        {"role": "system", "content": f"Conversation summary so far:\n{summary}"}
-    ] + history[-keep_last:]
-```
-```python
-# Lazy retrieval: только по необходимости
-def build_context(question: str, memory: dict) -> str:
-    chunks = []
-    if "codebase" in question.lower():
-        chunks += retrieve("code", question, k=4)
-    if "api" in question.lower():
-        chunks += retrieve("api_docs", question, k=2)
-    return "\n\n".join(chunks)[:BUDGET["retrieval"]]
-```
-```python
-# Обрезка под бюджет токенов
-def trim_to_budget(text: str, budget: int) -> str:
-    tokens = enc.encode(text)
-    if len(tokens) <= budget:
-        return text
-    return enc.decode(tokens[:budget]) + "\n...[trimmed]"
+got = pack("Policy", "Task", ["é", "é", "long item", "ok"], 16, 2)
+assert got == {
+    "trusted_instruction": "Policy",
+    "task": "Task",
+    "reference_data": ["é", "ok"],
+}
+try:
+    pack("Policy", "Task", ["ok"], 10, 1)
+except ValueError:
+    pass
+else:
+    raise AssertionError("mandatory overflow was ignored")
+print("context packing: PASS")
 ```
 
-## Пошаговое руководство
-1. Определите токен-бюджет на секцию для задачи.
-2. Напишите плотный system prompt с ролью и ограничениями.
-3. Извлекайте только нужное текущему ходу (lazy).
-4. Вставляйте top-k, дедуплицированные, цитируемые чанки.
-5. Суммаризируйте старые ходы в структурированную память.
-6. Обрезайте длинный контент до бюджета.
-7. Меряйте использование токенов и стоимость на вызов.
-8. Итерируйте бюджеты по качеству ответов.
+## Пошагово
 
-## Валидация
-1. Ответы остаются корректными при росте сессии
-2. Стоимость токенов на вызов в рамках бюджета
-3. Извлечённый контекст релевантен (recall@k)
-4. Компакция сохраняет решения и факты
-5. Нет overflow-ошибок в проде
+1. Задайте лимит и резерв для вывода, формата и инструментов.
+2. Сначала добавьте обязательные сообщения. Явно сообщите об ошибке, если они не влезают.
+3. Отберите только релевантные вспомогательные записи целиком; держите их в роли с меньшим доверием или отдельном поле данных.
+4. Проверяйте итоговый сериализованный запрос с учётом провайдера и наблюдайте фактический расход.
 
-## Устранение неполадок
-- Переполнение контекста: компактируйте раньше и обрезайте сильнее.
-- Потеря фактов после компакции: улучшите формат суммари.
-- Низкое качество при большом контексте: уменьшайте число чанков, держите релевантное.
+## Проверка
+
+- Пример считает байты UTF-8 как условные единицы и сохраняет резерв; это не токены и не гарантия попадания в лимит API.
+- Он проверяет сохранение инструкции, добавление целыми записями, удаление дублей и переполнение обязательных сообщений.
+
+## Диагностика
+
+- Если сводка изменила выбор или разрешения пользователя, восстановите их из первичного источника, а не из сгенерированного текста.
+
+## Источники
+
+- [OpenAI: Conversation state and context windows](https://developers.openai.com/api/docs/guides/conversation-state)

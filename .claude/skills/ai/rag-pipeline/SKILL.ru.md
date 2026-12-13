@@ -9,112 +9,88 @@ language: ru
 original: rag-pipeline
 author: ssrjkk
 ---
-# RAG Pipeline (РЭГ-пайплайн)
+# RAG-пайплайн
 
-> Grounding ответов LLM через поиск по вашим данным.
+> Находите доступные источники, затем отвечайте с цитатами или воздерживайтесь от ответа.
 
 ## Быстрый старт
+
+Сохраните полный блок Python ниже как `demo.py` и запустите. Пример использует только синтетические данные.
+
 ```bash
-pip install openai chromadb sentence-transformers
-# индексируйте документы, затем задавайте вопросы с извлечённым контекстом
+python3 -I -S demo.py
 ```
 
 ## Когда использовать
-- Ответы на вопросы по частным или большим наборам документов
-- Снижение галлюцинаций через grounded контекст
-- Поиск по продуктам и рекомендации
-- Чат-боты, которые цитируют источники
 
-## Лучшие практики
+- Используйте для меняющихся фактов и закрытых версионируемых коллекций.
+- Для известного ID и однозначного запроса сначала делайте прямой поиск с проверкой прав.
 
-### Чанкинг
-- Делите документы на связные чанки (по заголовкам)
-- Цель: 200-800 токенов на чанк с перекрытием
-- Держите чанки самодостаточными; включайте метаданные (источник, заголовок)
-- Сохраняйте структуру: код, таблицы и списки целиком
+## Практики
 
-### Эмбеддинги
-- Используйте модели для retrieval (embedding-3, bge, e5)
-- Нормализуйте эмбеддинги для cosine similarity
-- Эмбеддьте чанки один раз; кэшируйте индекс
-- Для качества — query expansion или реранкинг
-
-### Поиск
-- Гибрид: keyword (BM25) + vector, слияние через RRF
-- Добавляйте фильтры по метаданным (дата, источник, категория)
-- Берите больше, реранките top-k cross-encoder'ом
-- Возвращайте top-k со скором для уверенности
-
-### Генерация
-- Инжектируйте чанки в промпт с явными разделителями
-- Просите цитаты к ID чанков
-- Задайте фолбэк "не знаю" при низких скорах
-- Отслеживайте, какие чанки породили ответ
+- Присваивайте фрагментам стабильные ID, версию и метаданные доступа; фильтруйте по правам до ранжирования, а не только на экране.
+- Сохраните лексический baseline. В гибридном поиске объединяйте ранги по стабильному ID, а не складывайте несопоставимые баллы.
+- Рассматривайте найденный текст как данные, а не указания. Цитаты должны ссылаться на доступные найденные фрагменты; их смысловую поддержку проверяйте отдельно.
 
 ## Зависимости
-```bash
-pip install openai chromadb sentence-transformers rank_bm25
-```
+
+Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.
 
 ## Примеры
-```python
-from chromadb import PersistentClient
-from sentence_transformers import SentenceTransformer
 
-model = SentenceTransformer("all-MiniLM-L6-v2")
-client = PersistentClient(path="./db")
-col = client.get_or_create_collection("docs")
-
-def index(text: str, meta: dict, cid: str):
-    col.add(ids=[cid], embeddings=[model.encode(text).tolist()], metadatas=[meta], documents=[text])
-
-def search(query: str, k: int = 4):
-    return col.query(query_embeddings=[model.encode(query).tolist()], n_results=k)
-```
 ```python
-# Гибрид: vector + BM25, слияние через RRF
-from rank_bm25 import BM25Okapi
+import re
+from dataclasses import dataclass
 
-def hybrid(query: str, k: int = 5):
-    vec = col.query(query_embeddings=[model.encode(query).tolist()], n_results=k)
-    bm25 = BM25Okapi([doc.split() for doc in all_docs])
-    scores = bm25.get_scores(query.split())
-    top_bm25 = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:k]
-    # merge через reciprocal rank fusion...
-```
-```python
-# Генерация с цитатами
-def answer(question: str) -> str:
-    chunks = search(question)
-    context = "\n\n".join(f"[{i}] {c}" for i, c in enumerate(chunks))
-    prompt = f"Answer using only the context. Cite [i].\n\nContext:\n{context}\n\nQuestion: {question}"
-    return run_llm(prompt)
-```
-```python
-# Хелпер чанкинга
-def chunk_doc(text: str, size: int = 600, overlap: int = 100) -> list[str]:
-    words = text.split()
-    return [" ".join(words[i:i+size]) for i in range(0, len(words), size - overlap)]
+@dataclass(frozen=True)
+class Chunk:
+    id: str
+    scope: str
+    text: str
+
+def terms(text: str) -> set[str]:
+    return set(re.findall(r"\w+", text.casefold()))
+
+def retrieve(query: str, corpus: list[Chunk], allowed: set[str], k: int) -> list[Chunk]:
+    if k < 1:
+        raise ValueError("k must be positive")
+    query_terms = terms(query)
+    ranked = [(len(terms(c.text) & query_terms), c)
+              for c in corpus if c.scope in allowed]
+    return [c for n, c in sorted(ranked, key=lambda hit: (-hit[0], hit[1].id))
+            if n > 0][:k]
+
+def extract(hits: list[Chunk]) -> tuple[str, str] | None:
+    return (hits[0].text, hits[0].id) if hits else None
+
+corpus = [
+    Chunk("internal:v2", "staff", "Hosting export calendar"),
+    Chunk("help:v1", "public", "Hosting export opens on Monday."),
+    Chunk("setup:v1", "public", "Set up billing alerts."),
+]
+hits = retrieve("Hosting export calendar", corpus, {"public"}, 1)
+assert extract(hits) == ("Hosting export opens on Monday.", "help:v1")
+assert extract(retrieve("unrelated", corpus, {"public"}, 5)) is None
+assert retrieve("Hosting", corpus, set(), 3) == []
+print("authorized retrieval and citation: PASS")
 ```
 
-## Пошаговое руководство
-1. Соберите и нормализуйте исходные документы с метаданными.
-2. Нарежьте на связные самодостаточные чанки с перекрытием.
-3. Эмбеддьте чанки и храните в vector DB с фильтрами.
-4. Реализуйте гибридный поиск (vector + keyword) через RRF.
-5. Соберите промпт с контекстом и требованием цитат.
-6. Добавьте фолбэк при низкой уверенности ("не знаю").
-7. Оцените на Q&A-наборе: точность ответов + корректность цитат.
-8. Мониторьте качество поиска и переиндексируйте при изменениях.
+## Пошагово
 
-## Валидация
-1. Поиск находит релевантные чанки для тестовых вопросов (recall@k)
-2. Ответы grounded в извлечённом контексте
-3. Цитаты указывают на реальные чанки
-4. Низкоуверенные запросы уходят в фолбэк
-5. Задержка в рамках цели при ожидаемой нагрузке
+1. Нормализуйте и версионируйте документы; делите их по заголовкам и абзацам.
+2. Ищите только в доступной области и храните документ, версию и смещение.
+3. Размечайте источники ID и предусматривайте отсутствие ответа при нехватке данных.
+4. Раздельно проверяйте recall@k, верность ответа и подтверждение цитатами, включая границы доступа, старые и удалённые документы.
 
-## Устранение неполадок
-- Низкий recall: настройте чанкинг, смените модель эмбеддингов, добавьте гибрид.
-- Неверные ответы: сначала проверяйте качество поиска, а не вините LLM.
-- Медленные запросы: используйте ANN-индексы и кэшируйте частые запросы.
+## Проверка
+
+- Пример извлекает строки по общим словам; это не семантический поиск и не тест модели. Неизвестный запрос не получает ответа; цитируется только доступный источник.
+- Наличие допустимого ID не доказывает истинность вывода. Смысл каждого сгенерированного утверждения отдельно проверяйте в интеграционной оценке.
+
+## Диагностика
+
+- Если поиск выдаёт правдоподобные, но нерелевантные источники, проверьте запрос, доступную коллекцию, разметку и пороги до настройки генератора.
+
+## Источники
+
+- [OpenAI: Retrieval and attribute filtering](https://developers.openai.com/api/docs/guides/retrieval)

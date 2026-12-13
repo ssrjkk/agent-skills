@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">system-design</h1>
         <p class="skill-page-desc">Design scalable systems: requirements, architecture, data models, trade-offs, and scaling strategies. Use for architecture and interviews.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>108</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>81</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,181 +75,119 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>System Design</h1>
-<blockquote>Designing scalable, reliable systems.</blockquote>
+<p>Start from workloads and failure semantics, not a list of infrastructure products. Separate capacity estimates, SLO targets, and measurements.</p>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>1. Clarify requirements
-2. Estimate scale
-3. Sketch architecture
-4. Design data model
-5. Discuss trade-offs</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>For a simple event store, assume 2,000 peak and 500 average requests/s, 10% steady writes, one 1,000-byte payload per write, and seven days of retention. The average drives the storage estimate; the peak drives an independent throughput requirement.</p>
 <h2>When to Use</h2>
 <ul>
-<li>Designing new services or features</li>
-<li>Scaling existing systems</li>
-<li>Architecture reviews and interviews</li>
-<li>Choosing between technologies</li>
+<li>Choose a design before implementing a new system or relieving a measured bottleneck.</li>
+<li>Use a small worksheet when requirements are uncertain; do not substitute estimates for benchmarks.</li>
 </ul>
-<h2>Best Practices</h2>
-<h3>Requirements</h3>
-<ul>
-<li>Clarify functional and non-functional needs</li>
-<li>Estimate users, QPS, data size, storage</li>
-<li>Define latency and availability targets</li>
-<li>State assumptions explicitly</li>
-</ul>
-<h3>Architecture</h3>
-<ul>
-<li>Start simple: services, DB, cache</li>
-<li>Add components only when justified</li>
-<li>Draw data flow end to end</li>
-<li>Identify single points of failure</li>
-</ul>
-<h3>Data Model</h3>
-<ul>
-<li>Choose storage by access pattern</li>
-<li>Plan for reads vs writes</li>
-<li>Design for consistency needs</li>
-<li>Consider partitioning and replication</li>
-</ul>
-<h3>Scaling</h3>
-<ul>
-<li>Scale vertically first, then horizontally</li>
-<li>Add caching for hot reads</li>
-<li>Use queues to decouple writes</li>
-<li>Plan for failure domains</li>
-</ul>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code># whiteboard or diagramming tool</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>Requirements:
-- 100M users, 10K QPS peak, 1KB avg request
-- p99 latency &lt; 200ms, 99.9% availability
-- Reads 90% / writes 10%</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>Estimates:
-- 10K QPS * 1KB = ~10 MB/s ingress
-- 100M users * 100 bytes = ~10 GB user table
-- 30 days retention =&gt; ~25 TB storage</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>Architecture:
-[Client] -&gt; [LB] -&gt; [API services] -&gt; [Cache] -&gt; [DB]
-                            \-&gt; [Queue] -&gt; [Workers]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>Scaling options:
-- Cache hot reads (Redis) for 90/10 read-heavy
-- Shard user data by user_id
-- Queue writes for async processing
-- Replicate DB with a read replica</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Clarify requirements and constraints.</li>
-<li>Estimate scale (QPS, storage, retention).</li>
-<li>Sketch a simple architecture.</li>
-<li>Design the data model and storage.</li>
-<li>Add caching, queues, and replication.</li>
-<li>Identify bottlenecks and single points of failure.</li>
-<li>Discuss trade-offs and alternatives.</li>
-<li>Define monitoring and failure handling.</li>
+<li>Ask who reads/writes, which data must survive, and how stale a successful read may be.</li>
+<li>Define eligible requests, what counts as good, the measurement window and the target. A request-based error budget counts requests, not elapsed downtime.</li>
+<li>Separate payload size, index/metadata overhead, replica copies and backups. Include burst duration and growth separately.</li>
+<li>Start with an API and a durable store. Add a cache only with an acceptable stale-data policy; add a queue only when asynchronous completion and backlog recovery are acceptable.</li>
+<li>Define what success means for writes, retry semantics (especially duplicates), and bounded timeout/retry budgets. Map the failure domain of each dependency.</li>
 </ol>
+<h2>Examples</h2>
+<p>A starting topology and the alternative to examine if synchronous response time becomes a constraint:</p>
+<div class="codeblock"><pre class="code"><code>Client -&gt; API -&gt; Durable store
+Alternative to evaluate: Client -&gt; API -&gt; Durable queue -&gt; Worker -&gt; Store</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save as <code>capacity.py</code> and run <code>python capacity.py</code>. It estimates retained payload and physical online copies, not disk sizing or measured capacity. Three copies count the primary plus two replica copies.</p>
+<div class="codeblock"><pre class="code"><code># capacity.py
+from decimal import Decimal
+
+average_qps = 500
+average_write_share = Decimal(&quot;0.10&quot;)
+payload_bytes = 1_000
+retention_seconds = 7 * 24 * 60 * 60
+copies = 3
+
+writes_per_second = average_qps * average_write_share
+retained_bytes = writes_per_second * payload_bytes * retention_seconds
+print(f&quot;average writes/s: {writes_per_second:.0f}&quot;)
+print(f&quot;retained payload GB: {retained_bytes / 10**9:.2f}&quot;)
+print(f&quot;online copy payload GB: {copies * retained_bytes / 10**9:.2f}&quot;)
+
+eligible = 1_000_000
+success_target = Decimal(&quot;0.999&quot;)
+print(f&quot;allowed errors: {eligible * (1 - success_target):.0f}&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Validation</h2>
-<ol>
-<li>Architecture meets the QPS and latency targets</li>
-<li>Storage estimates are covered</li>
-<li>No single point of failure</li>
-<li>Data consistency needs are met</li>
-<li>Scaling path is clear</li>
-</ol>
+<ul>
+<li>Expected fixed-example results: 50 writes/s average, 30.24 decimal GB retained payload, 90.72 decimal GB in three copies before overhead, 1,000 failed eligible requests allowed per million at a 99.9% request-based SLO.</li>
+<li>Before production, measure latency and success by workload and input size; test failure and recovery under known load. Record hardware, durability, clients, workload duration and run-to-run variance.</li>
+<li>Exercise retry-after-timeout and duplicate delivery in a separate integration test. A calculated error budget is not an SLO measurement.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Over-engineering: add components only when needed.</li>
-<li>Missed bottlenecks: trace the data flow and hot paths.</li>
-<li>Unclear trade-offs: compare options with explicit criteria.</li>
+<li>Disk estimate is far too small: distinguish decimal GB from binary GiB and measure row/index/WAL/backup overhead separately.</li>
+<li>Replicas show stale results: document read-after-write behavior and route consistency-sensitive reads accordingly.</li>
+<li>Queues keep growing: observe age and arrival/service rates; adding workers helps only if the downstream dependency has headroom.</li>
+</ul>
+<h2>References</h2>
+<ul>
+<li><a href="https://sre.google/sre-book/service-level-objectives/" rel="noopener">Google SRE: Service Level Objectives</a></li>
+<li><a href="https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter" rel="noopener">AWS Builders&#x27; Library: Timeouts, retries and backoff with jitter</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>System Design (Системный дизайн)</h1>
-<blockquote>Проектирование масштабируемых и надёжных систем.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Проектирование систем</h1>
+<p>Начинайте с нагрузки и поведения при отказах, а не со списка технологий. Различайте расчёт ёмкости, цели SLO и измеренные результаты.</p>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>1. Уточните требования
-2. Оцените масштаб
-3. Набросайте архитектуру
-4. Спроектируйте модель данных
-5. Обсудите компромиссы</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Для хранилища событий возьмём пик 2 000 и среднее 500 запросов/с, 10% записей при устойчивой нагрузке, 1 000 байт полезной нагрузки на запись и семь дней хранения. Среднее определяет объём, а пик задаёт отдельное требование к пропускной способности.</p>
 <h2>Когда использовать</h2>
 <ul>
-<li>Дизайн новых сервисов или фич</li>
-<li>Масштабирование существующих систем</li>
-<li>Архитектурные ревью и интервью</li>
-<li>Выбор между технологиями</li>
+<li>Проектируйте систему перед реализацией или когда устраняете измеренное узкое место.</li>
+<li>При неполных требованиях сначала сделайте прозрачный расчёт. Не выдавайте оценку за результат нагрузочного теста.</li>
 </ul>
-<h2>Лучшие практики</h2>
-<h3>Требования</h3>
-<ul>
-<li>Функциональные и нефункциональные</li>
-<li>Оценка пользователей, QPS, объёма, хранения</li>
-<li>Цели задержки и доступности</li>
-<li>Явные допущения</li>
-</ul>
-<h3>Архитектура</h3>
-<ul>
-<li>Начните просто: сервисы, БД, кэш</li>
-<li>Компоненты только когда обосновано</li>
-<li>Поток данных end to end</li>
-<li>Точки отказа</li>
-</ul>
-<h3>Модель данных</h3>
-<ul>
-<li>Хранилище под паттерн доступа</li>
-<li>Планирование чтений vs записей</li>
-<li>Консистентность</li>
-<li>Партиционирование и репликация</li>
-</ul>
-<h3>Масштабирование</h3>
-<ul>
-<li>Сначала вертикально, затем горизонтально</li>
-<li>Кэш для горячих чтений</li>
-<li>Очереди для развязки записей</li>
-<li>Домены отказа</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code># whiteboard или инструмент диаграмм</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Порядок работы</h2>
+<ol>
+<li>Уточните авторов и читателей данных, требования к сохранности и допустимую устарелость успешного чтения.</li>
+<li>Определите учитываемые запросы, признаки успеха, окно измерения и цель. Бюджет ошибок по запросам считают запросами, а не временем простоя.</li>
+<li>Отделите полезные данные от индексов и метаданных, реплик и резервных копий. Отдельно учтите длительность пика и рост.</li>
+<li>Начните с API и надёжного хранилища. Кеш нужен только при допустимой устарелости; очередь — если допустимы асинхронное завершение и задержка при разборе накопившихся задач.</li>
+<li>Определите, когда запись считается успешной, как обрабатываются повторные попытки и дубликаты, где ограничены время и число повторов. Обозначьте области отказа.</li>
+</ol>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>Требования:
-- 100M пользователей, 10K QPS пик, 1KB средний запрос
-- p99 задержка &lt; 200ms, доступность 99.9%
-- Чтения 90% / записи 10%</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>Оценки:
-- 10K QPS * 1KB = ~10 MB/s вход
-- 100M пользователей * 100 байт = ~10 GB таблица
-- retention 30 дней =&gt; ~25 TB хранилища</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>Архитектура:
-[Client] -&gt; [LB] -&gt; [API services] -&gt; [Cache] -&gt; [DB]
-                            \-&gt; [Queue] -&gt; [Workers]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>Варианты масштабирования:
-- Кэш горячих чтений (Redis) для 90/10 read-heavy
-- Шардирование user data по user_id
-- Очереди для async-обработки записей
-- Реплика БД под чтения</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
-<ol>
-<li>Уточните требования и ограничения.</li>
-<li>Оцените масштаб (QPS, хранилище, retention).</li>
-<li>Набросайте простую архитектуру.</li>
-<li>Спроектируйте модель данных и хранилище.</li>
-<li>Добавьте кэш, очереди и репликацию.</li>
-<li>Найдите бутылочные горлышки и точки отказа.</li>
-<li>Обсудите компромиссы и альтернативы.</li>
-<li>Определите мониторинг и обработку фейлов.</li>
-</ol>
-<h2>Валидация</h2>
-<ol>
-<li>Архитектура выдерживает QPS и задержку</li>
-<li>Оценки хранения покрыты</li>
-<li>Нет единой точки отказа</li>
-<li>Потребности консистентности выполнены</li>
-<li>Путь масштабирования ясен</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<p>Начальная схема и вариант для рассмотрения, если синхронное время ответа станет ограничением:</p>
+<div class="codeblock"><pre class="code"><code>Client -&gt; API -&gt; Durable store
+Alternative to evaluate: Client -&gt; API -&gt; Durable queue -&gt; Worker -&gt; Store</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Сохраните как <code>capacity.py</code> и запустите <code>python capacity.py</code>. Пример оценивает полезную нагрузку и объём рабочих копий, а не полный размер диска или измеренную пропускную способность. Три копии включают основную и две реплики.</p>
+<div class="codeblock"><pre class="code"><code># capacity.py
+from decimal import Decimal
+
+average_qps = 500
+average_write_share = Decimal(&quot;0.10&quot;)
+payload_bytes = 1_000
+retention_seconds = 7 * 24 * 60 * 60
+copies = 3
+
+writes_per_second = average_qps * average_write_share
+retained_bytes = writes_per_second * payload_bytes * retention_seconds
+print(f&quot;average writes/s: {writes_per_second:.0f}&quot;)
+print(f&quot;retained payload GB: {retained_bytes / 10**9:.2f}&quot;)
+print(f&quot;online copy payload GB: {copies * retained_bytes / 10**9:.2f}&quot;)
+
+eligible = 1_000_000
+success_target = Decimal(&quot;0.999&quot;)
+print(f&quot;allowed errors: {eligible * (1 - success_target):.0f}&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Проверка</h2>
 <ul>
-<li>Пере-инжиниринг: компоненты только когда нужно.</li>
-<li>Пропущенные бутылочные горлышки: трассируйте поток данных и горячие пути.</li>
-<li>Неясные компромиссы: сравнивайте варианты по явным критериям.</li>
+<li>Результат: в среднем 50 записей/с; 30,24 десятичных ГБ полезных данных; 90,72 десятичных ГБ для трёх копий без накладных расходов; при SLO 99,9% может не пройти 1 000 из миллиона учитываемых запросов.</li>
+<li>До продакшена измерьте задержку и долю успеха по нагрузке и размерам входов; проверьте отказ и восстановление под заданной нагрузкой. Запишите оборудование, гарантии сохранности, клиентов, длительность и разброс измерений.</li>
+<li>Повтор после тайм-аута и доставку дубликатов проверяйте интеграционными тестами. Расчёт бюджета ошибок не измеряет SLO.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Не хватает места: отличайте десятичные ГБ от двоичных ГиБ, проверяйте размещение записей, индексы, WAL и резервные копии.</li>
+<li>Реплики возвращают старые данные: формализуйте чтение после записи и маршрутизируйте запросы с требованиями к согласованности.</li>
+<li>Очередь растёт: следите за возрастом задач и скоростью поступления и обработки. Больше обработчиков поможет, только если нижестоящее хранилище выдержит нагрузку.</li>
+</ul>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://sre.google/sre-book/service-level-objectives/" rel="noopener">Google SRE: цели уровня обслуживания</a></li>
+<li><a href="https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter" rel="noopener">AWS Builders’ Library: тайм-ауты, повторы и задержки со случайным разбросом</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="git-workflow.html">← git-workflow</a><a class="page-nav-link" href="test-driven-development.html">test-driven-development →</a></div>
     </article>

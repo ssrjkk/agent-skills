@@ -1,115 +1,151 @@
 ---
 name: ui-ux-system-pro
-description: "Designs token-driven UI/UX systems with fluid typographic scales, 8px spatial grids, WCAG AA/AAA perceptual contrast, and complete interactive component states. Use for building cohesive design systems, dashboards, and web applications."
+description: "Build a token-driven UI system with measurable color pairs, responsive sizing, and states that match component behavior."
 category: design
 tags: [design-system, ui, ux, typography, accessibility, tokens, css, frontend]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-10-28
-updated: 2026-10-28
+updated: 2026-12-13
 author: ssrjkk
 ---
 # UI/UX Design System Pro
 
-> Mathematical type scales, strict 8px spacing tokens, WCAG AA/AAA contrast, and complete state matrices for every UI component.
-
-## Quick Start
-```css
-:root {
-  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
-  --space-6: 1.5rem;  --space-8: 2rem;   --space-12: 3rem;  --space-16: 4rem;
-  --radius-sm: 6px;   --radius-md: 10px; --radius-lg: 16px;
-  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-base: 1rem; --text-lg: 1.125rem;
-  --text-xl: 1.25rem; --text-2xl: 1.5rem;  --text-3xl: clamp(1.875rem, 3vw, 2.5rem);
-}
-```
-
-```python
-# Verify WCAG 2.1 relative luminance and contrast ratio (>= 4.5 for normal text, >= 3.0 for large text)
-def wcag_contrast(hex_fg: str, hex_bg: str) -> float:
-    def lum(h: str) -> float:
-        h = h.lstrip("#")
-        rgb = [int(h[i:i+2], 16) / 255.0 for i in (0, 2, 4)]
-        c = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb]
-        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
-    l1, l2 = sorted([lum(hex_fg), lum(hex_bg)], reverse=True)
-    return round((l1 + 0.05) / (l2 + 0.05), 2)
-
-assert wcag_contrast("#141619", "#F4F5F7") >= 12.0
-```
-
 ## When to Use
-- Creating a semantic CSS custom-property token architecture for a new web app, SaaS dashboard, or documentation portal
-- Fixing inconsistent spacing, arbitrary font sizes, and unreadable low-contrast text across dark and light themes
-- Defining complete interactive states (default, hover, focus-visible, active, disabled, loading, empty, error) for UI components
-- Auditing layouts for keyboard accessibility, touch-target sizing (>= 44x44px), and responsive breakpoint behavior
 
-## Best Practices
-- Separate primitive tokens (raw hex colors, pixel steps) from semantic tokens (--bg-canvas, --bg-surface, --text-primary, --border-subtle).
-- Restrict all padding, margin, and gap values to the 4px/8px spatial scale (4, 8, 12, 16, 24, 32, 48, 64px).
-- Enforce WCAG AA contrast minimums: >= 4.5:1 for body copy, >= 3.0:1 for large headings and interactive borders.
-- Cap line length for reading comfort at 60-75 characters (max-width: 65ch) and pair tight heading line-height (1.15) with relaxed body line-height (1.6).
-- Compute nested border-radius mathematically: R_inner = max(2px, R_outer - padding) so concentric corners never look pinched.
-- Always provide visible :focus-visible outlines (2px solid var(--accent) with 2px offset) for keyboard navigation.
+- Shared color, spacing, typography, and state rules across multiple screens.
+- Changing a theme without patching every individual component.
 
 ## Dependencies
-```bash
-# Verify contrast ratios and CSS token consistency with Python
-python3 --version
+
+A current browser; no build step or remote fonts.
+
+## Quick Start
+
+Save the HTML as `index.html` and the CSS as `demo.css` in the same directory. Open the HTML in a browser.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI/UX Design System Pro</title>
+<link rel="stylesheet" href="demo.css">
+<main>
+  <h1>Panel actions</h1>
+  <div class="actions">
+    <button type="button" id="run">Run demo</button>
+    <button type="button" id="export" disabled>Export unavailable in demo</button>
+  </div>
+  <p>This example does not save data.</p>
+  <p id="status" role="status"></p>
+</main>
+<script>
+  const run = document.querySelector("#run");
+  const statusText = document.querySelector("#status");
+  run.addEventListener("click", () => {
+    statusText.textContent = "Demo completed.";
+  });
+</script>
+</html>
+```
+
+```css
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --canvas: #ffffff;
+  --ink: #17251d;
+  --accent: #14532d;
+  --on-accent: #ffffff;
+  --focus: #1646a0;
+  --space-2: .5rem;
+  --space-4: 1rem;
+  --radius: .5rem;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #14221a;
+    --ink: #f0fff2;
+    --accent: #a6f6b9;
+    --on-accent: #10231a;
+    --focus: #c9daff;
+    color-scheme: dark;
+  }
+}
+body { margin: 0; color: var(--ink); background: var(--canvas); font: 1rem/1.6 system-ui, sans-serif; }
+main { max-inline-size: 48rem; padding: var(--space-4); margin-inline: auto; }
+h1 { font-size: clamp(1.75rem, 1.35rem + 2vw, 2.75rem); line-height: 1.2; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-4);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+}
+button:hover:not(:disabled) { text-decoration: underline; }
+button:active:not(:disabled) { text-decoration-thickness: .15em; }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+button:disabled { background: var(--canvas); color: var(--ink); border-style: dashed; }
 ```
 
 ## Examples
-```css
-/* Semantic dark and light theme surface hierarchy */
-:root, [data-theme="dark"] {
-  --bg-canvas: #0b0f0a;
-  --bg-surface: #11170f;
-  --bg-elevated: #172114;
-  --text-primary: #e6ffe2;
-  --text-muted: #88a883;
-  --accent: #7dff4a;
-  --border: rgba(125, 255, 74, 0.16);
-}
-[data-theme="light"] {
-  --bg-canvas: #f4f6f1;
-  --bg-surface: #ffffff;
-  --bg-elevated: #eef2ea;
-  --text-primary: #14321f;
-  --text-muted: #4a6a52;
-  --accent: #1a7f37;
-  --border: rgba(20, 80, 40, 0.16);
-}
+
+```python
+import re
+
+def contrast(foreground: str, background: str) -> float:
+    # Opaque, six-digit sRGB colors only; compare before rounding.
+    def luminance(color: str) -> float:
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+            raise ValueError("Expected #RRGGBB")
+        srgb = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = [
+            value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+            for value in srgb
+        ]
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+    lighter, darker = sorted([luminance(foreground), luminance(background)], reverse=True)
+    return (lighter + 0.05) / (darker + 0.05)
 ```
 
-```css
-/* Accessible interactive button with complete state matrix */
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
-  min-height: 40px; padding: var(--space-2) var(--space-4);
-  font-weight: 600; font-size: var(--text-sm); border-radius: var(--radius-sm);
-  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
-}
-.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.btn:active:not(:disabled) { transform: translateY(1px); }
-.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+```text
+Control: default, hover, focus, active, unavailable.
+Request, if any: pending, success, retryable or terminal failure.
+Result, if any: data, empty results, or no access.
 ```
+
+Evaluate actual foreground/background pairs. This function does not handle alpha, gradients, or image backgrounds.
 
 ## Step-by-Step
-1. Define semantic surface, text, border, and accent tokens for both dark and light themes in :root.
-2. Establish a modular typographic scale (xs through 3xl) with fluid clamp() sizing on hero and section headings.
-3. Lock spacing tokens to the 4px/8px grid and replace all arbitrary pixel margins/paddings across stylesheets.
-4. Run wcag_contrast() across every foreground/background token pair to verify >= 4.5:1 body contrast.
-5. Implement all 8 component states (default, hover, focus-visible, active, disabled, loading, empty, error) for buttons, inputs, and cards.
-6. Verify responsive layout behavior at 320px, 768px, 1024px, and 1440px with prefers-reduced-motion support.
+
+1. Separate primitive values from semantic surface, text, action, and focus tokens.
+2. Check actual color pairs: 4.5:1 for ordinary text, and 3:1 for large text as WCAG defines it. Compare without rounding. Essential non-text information has its own rule, including 3:1 against adjacent colors where applicable.
+3. Pick 44px as a local usability goal, not the WCAG 2.2 AA minimum: criterion 2.5.8 calls for 24×24 CSS px with exceptions.
+4. Separate control, request, and result states. Native disabled buttons leave the Tab sequence; visibly explain why a control is unavailable.
+5. Check keyboard, both themes, narrow layouts, zoom, forced colors, and intended platform coverage.
 
 ## Validation
-1. All text/background token pairs pass WCAG AA contrast (>= 4.5:1 for normal text, >= 3.0:1 for large headings)
-2. Zero hard-coded hex colors or off-grid spacing values exist in component CSS rules
-3. Keyboard Tab navigation highlights every interactive control with a clear :focus-visible ring
-4. All interactive controls meet minimum 40x40px / 44x44px touch target dimensions on mobile viewports
+
+- The automated check measures real surface and button styles in both themes, verifies the stated color pairs, and checks the enabled button dimensions.
+- At 320 and 1280 CSS px, Enter runs the demo and updates the status; the export control is disabled.
+- This is a Chromium smoke test, not a screen-reader or forced-colors audit or a claim of WCAG conformance.
 
 ## Troubleshooting
-- Dark theme cards blend into the background — increase elevation using a subtle 1px border (rgba(255,255,255,0.08)) and a lighter surface token.
-- Light theme accent green looks washed out on white — switch from neon lime (#7dff4a) to deep forest green (#1a7f37) in [data-theme="light"].
-- Nested card corners look uneven — set inner border-radius to outer radius minus container padding.
-- Cyrillic headings look cramped compared to English — add 0.01em letter-spacing and use a Cyrillic-native font (Inter, Manrope, JetBrains Mono).
+
+- Contrast misses the threshold: fix the semantic color pair, not a single component instance.
+- An error gets lost: show a helpful message near its source with a way to recover.
+- A theme does not update everywhere: remove hard-coded component colors and inspect nested surfaces.
+
+## Primary Sources
+
+- [W3C/WAI: Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+- [W3C/WAI: Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+- [WCAG 2.2: relative luminance](https://www.w3.org/TR/WCAG22/#dfn-relative-luminance)
+- [W3C/WAI: Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
+- [W3C/WAI: Focus Visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)

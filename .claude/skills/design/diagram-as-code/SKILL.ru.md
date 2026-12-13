@@ -1,153 +1,87 @@
 ---
 name: diagram-as-code
-description: "Visualize workflows, architecture and business processes as Mermaid/C4/PlantUML with validation. Use for any diagram."
+description: "Пишите и локально рендерите небольшие диаграммы процессов и взаимодействий в Mermaid."
 category: design
 tags: [design, engineering, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1
 language: ru
 original: diagram-as-code
 author: ssrjkk
 ---
-# Диаграммы как код (Diagram as Code)
 
-> Воркфлоу, архитектура и бизнес-процессы как проверяемый код, а не пиксели.
+# Diagram as Code
+
+> Храните исходник диаграммы рядом с описываемым процессом.
 
 ## Быстрый старт
-```mermaid
-flowchart TD
-  A[Запрос] --> B{Нужна диаграмма?}
-  B -->|да| C[Тип: flowchart/sequence/C4]
-  B -->|нет| D[Пропустить]
-  C --> E[Пишем Mermaid]
-  E --> F[Валидация + рендер]
-```
+Создайте каталог и установите фиксированную версию Mermaid CLI. Нужен Chromium; если загрузка заблокирована, подключите установленный браузер по инструкции ниже.
 
 ```bash
-# рендер локально или вставьте в Mermaid Live
-npx @mermaid-js/mermaid-cli -i docs/arch.mmd -o docs/arch.svg
-python scripts/validate_mermaid.py docs/arch.mmd
+mkdir mermaid-review-lab
+cd mermaid-review-lab
+npm init -y
+npm install --save-dev --save-exact @mermaid-js/mermaid-cli@12.2.0
 ```
 
 ## Когда использовать
-- Архитектура систем и карта сервисов
-- Бизнес-процессы и согласования
-- Sequence-диаграммы для API и авторизации
-- Машины состояний, ER-диаграммы, C4-модели
-- Доки, которые обязаны жить вместе с кодом
+- Для сообщений между участниками используйте sequence diagram, для жизненного цикла одного объекта — state diagram.
+- Границы системы лучше показать отдельной схемой C4 Context/Container, не смешивая уровни в одном процессе.
 
 ## Лучшие практики
-
-### Выбор типа
-- Flowchart: решения и процессы, макс 12 узлов на вид
-- Sequence: взаимодействия во времени, каждый актор поименован
-- Class/ER: модели данных, без лишних методов
-- State: явные initial/final, каждый переход подписан
-- C4: Context для стейкхолдеров, Container для команд, Component для девов
-
-### Читаемость
-- Одна идея на диаграмму, большое режьте на подграфы
-- Процессы слева направо, иерархии сверху вниз
-- Короткие подписи (3-5 слов), детали в заметках
-- Стабильные id латиницей, человеческие подписи отдельно
-
-### Корректность
-- У каждой ветки подписано условие
-- Без висячих узлов и лишних пересечений стрелок
-- Акторы и сервисы совпадают с именами в коде
-- Диаграмма версионируется рядом с кодом
-
-### Рендеринг
-- Mermaid для Markdown-доков
-- C4-PlantUML для enterprise-архитектуры
-- SVG для сайта доков, проверяйте dark + light
-- Исходник `.mmd` в git, рендер на CI
+- Называйте участников как в продукте и подписывайте решения. Рендерер проверяет синтаксис, а не соответствие реальной системе.
+- Добавляйте доступные заголовки и описания, а рядом краткий текст: не все площадки сохраняют метаданные SVG или дают увеличить схему.
+- Обрабатывайте исходники как код: доверенные файлы рендерите со штатными настройками безопасности, не добавляйте непроверенные удалённые включения.
 
 ## Зависимости
-```bash
-npm i -g @mermaid-js/mermaid-cli
-# опционально: java + plantuml для C4
-java -version
-```
+Рекомендуется Node.js 24. В примере Mermaid CLI 12.2.0 и Chromium.
 
 ## Примеры
-```mermaid
-sequenceDiagram
-  participant U as Пользователь
-  participant A as Агент
-  participant T as Инструменты
-  U->>A: Собери форму оплаты
-  A->>A: Читаю design-spec-md
-  A->>T: поиск стилей + токенов
-  T-->>A: дизайн-система
-  A->>U: Код + чек-лист
-```
+Сохраните тела блоков как `review.mmd` и `request.mmd`. Это разные представления одного вымышленного процесса ревью.
+
+`review.mmd`
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Draft
-  Draft --> Review: submit
-  Review --> Approved: accept
-  Review --> Draft: правки
-  Approved --> [*]
+    accTitle: Review lifecycle
+    accDescr: A draft enters review. Requested changes reopen the draft; approval ends the review.
+    [*] --> Draft
+    Draft --> InReview: submit
+    InReview --> Draft: request changes
+    InReview --> Approved: approve
+    Approved --> [*]
 ```
 
-```plantuml
-@startsalt
-salt
-{
-  {T
-   + Заказ | Статус | Сумма
-   + #1234 | оплачен | $89
-   + #1235 | ждет | $12
-  }
-}
-@endsalt
-```
+`request.mmd`
 
 ```mermaid
-erDiagram
-  USER ||--o{ ORDER : places
-  ORDER ||--|{ LINE_ITEM : contains
-  USER {
-    string id PK
-    string email
-  }
-  ORDER {
-    string id PK
-    string status
-  }
+sequenceDiagram
+    accTitle: Submitting a draft
+    accDescr: The author submits a draft; the service queues complete drafts and asks for edits otherwise.
+    participant Author
+    participant Review as Review service
+    Author->>Review: Submit draft
+    alt Required fields present
+        Review-->>Author: Queued
+    else Required fields missing
+        Review-->>Author: Correct draft
+    end
 ```
 
-```markdown
-## Шпаргалка выбора
-- Процесс с ветками -> flowchart TD/LR
-- Два+ актора во времени -> sequenceDiagram
-- Таблицы и ключи -> erDiagram
-- Жизненный цикл -> stateDiagram-v2
-- Enterprise-ландшафт -> C4 Context/Container
+## По шагам
+1. Напишите один вопрос к каждому представлению.
+2. Сохраните исходники и отрендерите оба варианта.
+3. Осмотрите SVG и добавьте рядом текстовое описание.
+
+```bash
+npx mmdc -i review.mmd -o review.svg -b white
+npx mmdc -i request.mmd -o request.svg -b white
 ```
 
-## Пошаговое руководство
-1. Сформулируйте один вопрос, на который отвечает диаграмма.
-2. Выберите минимальный тип (flowchart, sequence, ER, state, C4).
-3. Набросайте узлы со стабильными id и короткими подписями.
-4. Подпишите каждое ребро и условие.
-5. Проверьте синтаксис CLI-скриптом.
-6. Отрендерьте SVG и проверьте читаемость в dark/light.
-7. Разбейте, если больше 12 узлов или 3 дорожек.
-8. Закоммитьте `.mmd` рядом с доками, ссылку в README.
+## Проверка
+Ожидайте корректные SVG с доступными заголовками и описаниями. Проверьте обе ветки ответа и возврат на доработку. Перед публикацией проверьте контраст и читаемость на целевой площадке в светлой и тёмной темах.
 
-## Валидация
-1. Mermaid/PlantUML парсится без ошибок
-2. Отвечен один вопрос, второй истории внутри нет
-3. Все ветки подписаны, висячих узлов нет
-4. Имена совпадают с кодом и терминологией
-5. Чистый рендер в GitHub, на сайте и в печати
+## Решение проблем
+Версия Mermaid на площадке может отставать от локального CLI. Проверьте схему там или публикуйте SVG с текстовым описанием. Настройку Chromium см. в руководстве CLI.
 
-## Устранение неполадок
-- Рендер падает: проверьте скобки, кавычки и `#` в подписях.
-- Спагетти-стрелки: смените направление TD/LR или режьте на подграфы.
-- Слишком плотно: вынесите подграф на актора или фазу.
-- GitHub показывает код: у забора должен быть языковой тег `mermaid`.
-- C4 слишком абстрактна: спуститесь на уровень (Context -> Container -> Component).
+[Mermaid CLI](https://github.com/mermaid-js/mermaid-cli) · [Existing browser](https://github.com/mermaid-js/mermaid-cli/blob/master/docs/already-installed-chromium.md) · [State syntax](https://mermaid.js.org/syntax/stateDiagram.html) · [Sequence syntax](https://mermaid.js.org/syntax/sequenceDiagram.html) · [C4 model](https://c4model.com/)

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>catalog-photo-mapper — Agent Skills Library</title>
-  <meta name="description" content="Audits, maps, and synchronizes e-commerce product catalog images across brands, series, and categories with zero cross-brand collisions, 1:1 studio aspect ratios, SQLite/CMS sync, and automated integrity tests. Use when fixing mismatched or broken product imagery.">
+  <meta name="description" content="Checks local catalog image mappings for missing files, decode errors, invalid SKUs and exact cross-brand or cross-category reuse; guides a reviewed, deterministic synchronization.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/catalog-photo-mapper.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="catalog-photo-mapper — Agent Skills Library">
-  <meta property="og:description" content="Audits, maps, and synchronizes e-commerce product catalog images across brands, series, and categories with zero cross-brand collisions, 1:1 studio aspect ratios, SQLite/CMS sync, and automated integrity tests. Use when fixing mismatched or broken product imagery.">
+  <meta property="og:description" content="Checks local catalog image mappings for missing files, decode errors, invalid SKUs and exact cross-brand or cross-category reuse; guides a reviewed, deterministic synchronization.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/catalog-photo-mapper.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="catalog-photo-mapper — Agent Skills Library">
-  <meta name="twitter:description" content="Audits, maps, and synchronizes e-commerce product catalog images across brands, series, and categories with zero cross-brand collisions, 1:1 studio aspect ratios, SQLite/CMS sync, and automated integrity tests. Use when fixing mismatched or broken product imagery.">
+  <meta name="twitter:description" content="Checks local catalog image mappings for missing files, decode errors, invalid SKUs and exact cross-brand or cross-category reuse; guides a reviewed, deterministic synchronization.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">ecommerce</span><span class="tag">frontend</span><span class="tag">catalog</span><span class="tag">images</span><span class="tag">sqlite</span><span class="tag">testing</span><span class="tag">automation</span>
         </div>
         <h1 class="skill-page-title">catalog-photo-mapper</h1>
-        <p class="skill-page-desc">Audits, maps, and synchronizes e-commerce product catalog images across brands, series, and categories with zero cross-brand collisions, 1:1 studio aspect ratios, SQLite/CMS sync, and automated integrity tests. Use when fixing mismatched or broken product imagery.</p>
+        <p class="skill-page-desc">Checks local catalog image mappings for missing files, decode errors, invalid SKUs and exact cross-brand or cross-category reuse; guides a reviewed, deterministic synchronization.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>106</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>3</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>109</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,172 +74,164 @@
       <div class="page-nav"><a class="page-nav-link" href="bun-runtime.html">← bun-runtime</a><a class="page-nav-link" href="modern-css.html">modern-css →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>E-Commerce Catalog Photo Mapper &amp; Integrity Auditor</h1>
-<blockquote>Zero cross-brand image collisions, verified 1:1 studio product renders, automatic SQLite/static sync, and gallery integrity tests.</blockquote>
-<h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code># Run catalog photo collision tests and synchronize static pages + CMS exports
-node --test tests/seo.test.js
-node sync-pages.js</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Assert zero cross-brand image collisions across all catalog items
-const brandByImg = new Map();
-for (const p of products) {
-  const prev = brandByImg.get(p.image);
-  if (prev &amp;&amp; prev !== p.brand) {
-    throw new Error(`Cross-brand collision on ${p.image}: ${prev} vs ${p.brand}`);
-  }
-  brandByImg.set(p.image, p.brand);
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+        <h1>Catalog Photo Mapper</h1>
 <h2>When to Use</h2>
-<ul>
-<li>Product cards display mismatched brand photos (e.g., Suunto, Polar, or Coros items showing Garmin renders, or collars showing handhelds)</li>
-<li>Uploaded catalog images contain defective assets (upside-down devices, back-case sensors, narrow strap crops, or generic icons)</li>
-<li>Synchronizing updated image paths across products-data.js, uploads/catalog/, public/uploads/catalog/, SQLite (watchop.db), and CMS exports</li>
-<li>Ensuring product detail modal galleries (#product-main-img) switch angles and zoom cleanly on thumbnail selection</li>
-</ul>
-<h2>Best Practices</h2>
-<ul>
-<li>Enforce a strict invariant: two products from different brands or incompatible categories must never reference the same image filename.</li>
-<li>Standardize all catalog photos to square 1:1 studio front renders (800x800 WebP/PNG) so object-contain cards look uniform.</li>
-<li>Mirror every image update identically in both uploads/catalog/ and public/uploads/catalog/ so static build checks pass.</li>
-<li>Auto-migrate products.image in the local SQLite database from the canonical products-data.js map on server startup.</li>
-<li>Separate accessory imagery by exact product type (USB-C charging cables, 9H sapphire glass protectors, silicone cases).</li>
-<li>Assign id=&quot;product-main-img&quot; to the primary image inside #product-photo-pane so thumbnail switching works deterministically.</li>
-</ul>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code># Verify image dimensions with Python Pillow and run Node catalog tests
-python3 -c &quot;from PIL import Image; print(Image.__name__)&quot;
-node --test</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use this for a catalog that already has product rows and local image assets. First audit metadata and file bytes; then have a reviewer match the photo to the specific SKU, color, orientation and license. A hash cannot recognize a product.</p>
+<h2>Quick Start</h2>
+<p>Use Python 3.11+ and Pillow. Save the example as <code>audit.py</code>. In a disposable folder, create a test image and a separate mapping file. Theme and image dimensions should come from the product design; 800 × 800 is not a general requirement.</p>
+<div class="codeblock"><pre class="code"><code>python -m pip install Pillow
+mkdir images
+python -c &#x27;from PIL import Image; Image.new(&quot;RGB&quot;, (16, 16), &quot;blue&quot;).save(&quot;images/watch.png&quot;)&#x27;
+printf &#x27;%s\n&#x27; &#x27;[{&quot;sku&quot;:&quot;A1&quot;,&quot;brand&quot;:&quot;A&quot;,&quot;category&quot;:&quot;watch&quot;,&quot;image&quot;:&quot;watch.png&quot;}]&#x27; &gt; catalog.json</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code># Audit catalog products for cross-brand or cross-category image collisions
+<p>&lt;!-- catalog-quality-smoke --&gt;</p>
+<div class="codeblock"><pre class="code"><code>import hashlib
+import json
+import sys
 from collections import defaultdict
+from pathlib import Path
 
-def find_image_collisions(products: list[dict]) -&gt; list[str]:
-    brands_by_img: dict[str, set[str]] = defaultdict(set)
-    cats_by_img: dict[str, set[str]] = defaultdict(set)
-    for item in products:
-        img = item[&quot;image&quot;]
-        brands_by_img[img].add(item[&quot;brand&quot;])
-        cats_by_img[img].add(item[&quot;category&quot;])
-    errors: list[str] = []
-    for img, brands in brands_by_img.items():
-        if len(brands) &gt; 1:
-            errors.append(f&quot;{img}: shared across brands {sorted(brands)}&quot;)
-    for img, cats in cats_by_img.items():
-        if len(cats) &gt; 1:
-            errors.append(f&quot;{img}: shared across categories {sorted(cats)}&quot;)
-    return errors</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Synchronize SQLite product images with canonical products-data.js on startup
-const updateImgStmt = db.prepare(&#x27;UPDATE products SET image = ? WHERE id = ?&#x27;);
-for (const item of canonicalProducts) {
-  updateImgStmt.run(item.image, item.id);
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+from PIL import Image
+
+
+def audit(root: Path, products: list[dict[str, str]]) -&gt; list[str]:
+    errors = []
+    owners = defaultdict(set)
+    skus = set()
+    for row in products:
+        sku, brand, category, image = (row[key].strip() for key in (&quot;sku&quot;, &quot;brand&quot;, &quot;category&quot;, &quot;image&quot;))
+        if not all((sku, brand, category, image)) or sku in skus:
+            errors.append(f&quot;invalid or duplicate SKU: {sku!r}&quot;)
+            continue
+        skus.add(sku)
+        path = (root / image).resolve()
+        if not path.is_relative_to(root) or not path.is_file():
+            errors.append(f&quot;{sku}: image missing or outside catalog: {image}&quot;)
+            continue
+        try:
+            with Image.open(path) as photo:
+                photo.load()
+                if photo.width != photo.height:
+                    errors.append(f&quot;{sku}: not square: {photo.width}x{photo.height}&quot;)
+            with path.open(&quot;rb&quot;) as raw:
+                digest = hashlib.file_digest(raw, &quot;sha256&quot;).hexdigest()
+        except (OSError, Image.DecompressionBombError):
+            errors.append(f&quot;{sku}: unreadable image: {image}&quot;)
+            continue
+        owners[digest].add((brand.casefold(), category.casefold()))
+    for digest, groups in sorted(owners.items()):
+        if len(groups) &gt; 1:
+            errors.append(f&quot;shared image bytes {digest[:12]}: {sorted(groups)}&quot;)
+    return errors
+
+
+if __name__ == &quot;__main__&quot;:
+    root = Path(sys.argv[1]).resolve()
+    try:
+        rows = json.loads(Path(sys.argv[2]).read_text(encoding=&quot;utf-8&quot;))
+        if not isinstance(rows, list):
+            raise ValueError(&quot;expected a JSON array&quot;)
+        issues = audit(root, rows)
+    except (AttributeError, KeyError, OSError, TypeError, ValueError) as error:
+        raise SystemExit(f&quot;invalid input: {error}&quot;) from error
+    print(&quot;\n&quot;.join(issues) if issues else &quot;OK&quot;)
+    raise SystemExit(bool(issues))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python audit.py images catalog.json</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Inspect all image files in uploads/catalog/ for aspect ratio (800x800 1:1) and flag non-square or back-facing images.</li>
-<li>Run find_image_collisions() against products-data.js to list every cross-brand or cross-category collision.</li>
-<li>Assign dedicated front-facing studio images for each brand and series (Edge bike computers, Striker/Deeper sonar, GPSMAP/Montana/eTrex, Alpha collars, multi-brand watches, cables, glass, cases).</li>
-<li>Copy updated image files to both uploads/catalog/ and public/uploads/catalog/.</li>
-<li>Ensure server.js synchronizes SQLite products.image rows from products-data.js at startup.</li>
-<li>Run node sync-pages.js to propagate the updated catalog map to static GitHub Pages and CMS export bundles.</li>
-<li>Verify #product-main-img angle switching and run the Catalog Photo Integrity test suite.</li>
+<li>Pick the CMS, database or manifest as the only authoring source and list other copies as generated outputs.</li>
+<li>Decide which asset roles must be unique. Document explicit exceptions for shared icons or placeholders; omit those roles from the primary-photo audit.</li>
+<li>Review proposed mapping changes by SKU before publishing. For SQLite, use a separately approved transaction with a backup, affected-row checks and a rollback rehearsal. Never silently override CMS edits on process startup.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>find_image_collisions() returns an empty list (0 cross-brand and 0 cross-category collisions)</li>
-<li>Every image path in products-data.js exists in both uploads/catalog/ and public/uploads/catalog/ with 800x800 dimensions</li>
-<li>SQLite query SELECT id, image FROM products matches products-data.js 100%</li>
-<li>Clicking gallery angle thumbnails updates #product-main-img transform and visual state cleanly</li>
-</ol>
-<h2>Troubleshooting</h2>
+<p>The clean fixture prints <code>OK</code>. Give a second brand/category the same bytes under another filename and expect a collision with exit code 1; point at a missing file and expect it to be flagged. Verify gallery behavior and licensed imagery separately before publishing.</p>
+<h2>Limits and Troubleshooting</h2>
+<p>SHA-256 catches exact byte reuse, not resizes or re-encodes. Extend with reviewed perceptual similarity only if needed. The demo uses a square policy and enforces readable images; not visual fidelity, accessibility, gallery behavior, database writes or CMS sync. Normalize production aliases upstream rather than assuming similarly spelled brands are identical.</p>
+<h2>References</h2>
 <ul>
-<li>Static build test fails on file count mismatch — copy every new or replaced image into both uploads/catalog/ and public/uploads/catalog/.</li>
-<li>API still returns old image paths after editing products-data.js — watchop.db cached old rows; run the startup SQLite image sync.</li>
-<li>Gallery thumbnail click throws TypeError — ensure the main &lt;img&gt; inside #product-photo-pane has id=&quot;product-main-img&quot;.</li>
-<li>Wide handheld or cable photo looks clipped — place the product centered on an 800x800 canvas and use object-contain.</li>
+<li><a href="https://pillow.readthedocs.io/en/stable/reference/Image.html" rel="noopener">Pillow Image API</a></li>
+<li><a href="https://docs.python.org/3/library/hashlib.html" rel="noopener">Python file hashing</a></li>
+<li><a href="https://www.sqlite.org/lang_transaction.html" rel="noopener">SQLite transactions</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>E-Commerce Catalog Photo Mapper &amp; Integrity Auditor (Маппинг фото каталога)</h1>
-<blockquote>Безошибочная привязка студийных фотографий 1:1 по брендам, сериям и категориям без коллизий и с автосинхронизацией SQLite и статики.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code># Run catalog photo collision tests and synchronize static pages + CMS exports
-node --test tests/seo.test.js
-node sync-pages.js</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Assert zero cross-brand image collisions across all catalog items
-const brandByImg = new Map();
-for (const p of products) {
-  const prev = brandByImg.get(p.image);
-  if (prev &amp;&amp; prev !== p.brand) {
-    throw new Error(`Cross-brand collision on ${p.image}: ${prev} vs ${p.brand}`);
-  }
-  brandByImg.set(p.image, p.brand);
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Catalog Photo Mapper</h1>
 <h2>Когда использовать</h2>
-<ul>
-<li>В карточках товаров перепутаны фотографии брендов или категорий (например, у часов Suunto/Polar/Coros стоит фото Garmin)</li>
-<li>В папке каталога есть бракованные исходники (перевернутые приборы, вид задней крышки с датчиками, узкие обрезки ремешков)</li>
-<li>Необходима синхронизация путей картинок между products-data.js, папками uploads/ и public/uploads/, базой SQLite и выгрузками CMS</li>
-<li>Настройка переключения ракурсов главного фото (#product-main-img) в модальном окне карточки товара</li>
-</ul>
-<h2>Лучшие практики</h2>
-<ul>
-<li>Соблюдайте жесткий инвариант: товары разных брендов или несовместимых категорий никогда не должны ссылаться на один и тот же файл фото.</li>
-<li>Приводите все фотографии каталога к единому квадратному формату 1:1 (800x800 студийный анфас) для идеальной сетки карточек.</li>
-<li>Дублируйте каждое обновленное изображение одновременно в uploads/catalog/ и public/uploads/catalog/ для прохождения проверок сборки.</li>
-<li>Выполняйте автоматическую миграцию колонки products.image в SQLite из эталонного файла products-data.js при старте сервера.</li>
-<li>Разделяйте фотографии аксессуаров строго по типу (кабели зарядки, защитные сапфировые стекла 9H, силиконовые бамперы).</li>
-<li>Присваивайте id=&quot;product-main-img&quot; главному изображению внутри #product-photo-pane для надежного переключения миниатюр галереи.</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code># Verify image dimensions with Python Pillow and run Node catalog tests
-python3 -c &quot;from PIL import Image; print(Image.__name__)&quot;
-node --test</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Используйте для каталога с товарными записями и локальными фото. Сначала проверьте данные и файлы, затем вручную сверьте фото с артикулом, вариантом цвета, ракурсом и лицензией. По хешу нельзя узнать, что изображено.</p>
+<h2>Быстрый старт</h2>
+<p>Нужен Python 3.11+ и Pillow. Сохраните пример как <code>audit.py</code>. Во временной папке создайте тестовое изображение и файл соответствий. Оформление и размеры задаёт дизайн каталога: стандартного требования 800 × 800 нет.</p>
+<div class="codeblock"><pre class="code"><code>python -m pip install Pillow
+mkdir images
+python -c &#x27;from PIL import Image; Image.new(&quot;RGB&quot;, (16, 16), &quot;blue&quot;).save(&quot;images/watch.png&quot;)&#x27;
+printf &#x27;%s\n&#x27; &#x27;[{&quot;sku&quot;:&quot;A1&quot;,&quot;brand&quot;:&quot;A&quot;,&quot;category&quot;:&quot;watch&quot;,&quot;image&quot;:&quot;watch.png&quot;}]&#x27; &gt; catalog.json</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code># Audit catalog products for cross-brand or cross-category image collisions
+<p>&lt;!-- catalog-quality-smoke --&gt;</p>
+<div class="codeblock"><pre class="code"><code>import hashlib
+import json
+import sys
 from collections import defaultdict
+from pathlib import Path
 
-def find_image_collisions(products: list[dict]) -&gt; list[str]:
-    brands_by_img: dict[str, set[str]] = defaultdict(set)
-    cats_by_img: dict[str, set[str]] = defaultdict(set)
-    for item in products:
-        img = item[&quot;image&quot;]
-        brands_by_img[img].add(item[&quot;brand&quot;])
-        cats_by_img[img].add(item[&quot;category&quot;])
-    errors: list[str] = []
-    for img, brands in brands_by_img.items():
-        if len(brands) &gt; 1:
-            errors.append(f&quot;{img}: shared across brands {sorted(brands)}&quot;)
-    for img, cats in cats_by_img.items():
-        if len(cats) &gt; 1:
-            errors.append(f&quot;{img}: shared across categories {sorted(cats)}&quot;)
-    return errors</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Synchronize SQLite product images with canonical products-data.js on startup
-const updateImgStmt = db.prepare(&#x27;UPDATE products SET image = ? WHERE id = ?&#x27;);
-for (const item of canonicalProducts) {
-  updateImgStmt.run(item.image, item.id);
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+from PIL import Image
+
+
+def audit(root: Path, products: list[dict[str, str]]) -&gt; list[str]:
+    errors = []
+    owners = defaultdict(set)
+    skus = set()
+    for row in products:
+        sku, brand, category, image = (row[key].strip() for key in (&quot;sku&quot;, &quot;brand&quot;, &quot;category&quot;, &quot;image&quot;))
+        if not all((sku, brand, category, image)) or sku in skus:
+            errors.append(f&quot;invalid or duplicate SKU: {sku!r}&quot;)
+            continue
+        skus.add(sku)
+        path = (root / image).resolve()
+        if not path.is_relative_to(root) or not path.is_file():
+            errors.append(f&quot;{sku}: image missing or outside catalog: {image}&quot;)
+            continue
+        try:
+            with Image.open(path) as photo:
+                photo.load()
+                if photo.width != photo.height:
+                    errors.append(f&quot;{sku}: not square: {photo.width}x{photo.height}&quot;)
+            with path.open(&quot;rb&quot;) as raw:
+                digest = hashlib.file_digest(raw, &quot;sha256&quot;).hexdigest()
+        except (OSError, Image.DecompressionBombError):
+            errors.append(f&quot;{sku}: unreadable image: {image}&quot;)
+            continue
+        owners[digest].add((brand.casefold(), category.casefold()))
+    for digest, groups in sorted(owners.items()):
+        if len(groups) &gt; 1:
+            errors.append(f&quot;shared image bytes {digest[:12]}: {sorted(groups)}&quot;)
+    return errors
+
+
+if __name__ == &quot;__main__&quot;:
+    root = Path(sys.argv[1]).resolve()
+    try:
+        rows = json.loads(Path(sys.argv[2]).read_text(encoding=&quot;utf-8&quot;))
+        if not isinstance(rows, list):
+            raise ValueError(&quot;expected a JSON array&quot;)
+        issues = audit(root, rows)
+    except (AttributeError, KeyError, OSError, TypeError, ValueError) as error:
+        raise SystemExit(f&quot;invalid input: {error}&quot;) from error
+    print(&quot;\n&quot;.join(issues) if issues else &quot;OK&quot;)
+    raise SystemExit(bool(issues))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python audit.py images catalog.json</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошаговая проверка</h2>
 <ol>
-<li>Проверьте все файлы в папке uploads/catalog/ на разрешение (800x800, 1:1) и отбракуйте узкие обрезки или фото задних крышек.</li>
-<li>Запустите функцию find_image_collisions() по данным products-data.js для выявления всех межбрендовых и межкатегорийных пересечений.</li>
-<li>Назначьте выделенные студийные рендеры каждому бренду и серии (велокомпьютеры Edge, эхолоты Striker и Deeper, навигаторы GPSMAP/Montana/eTrex, ошейники Alpha, часы по брендам и аксессуары).</li>
-<li>Синхронно скопируйте обновленные файлы в обе директории: uploads/catalog/ и public/uploads/catalog/.</li>
-<li>Убедитесь, что при старте server.js таблица products в SQLite автоматически обновляет поле image из products-data.js.</li>
-<li>Запустите скрипт node sync-pages.js для обновления статической витрины GitHub Pages и архивов выгрузки CMS.</li>
-<li>Проверьте переключение ракурсов #product-main-img в модалке и прогоните автотесты целостности каталога.</li>
+<li>Выберите единственный источник данных: CMS, БД или манифест. Остальные копии должны генерироваться из него.</li>
+<li>Определите роли фото, которым нужна уникальность. Явно задокументируйте общие иконки и заглушки и исключите их из проверки основных фото.</li>
+<li>Сверьте предложенные изменения по артикулам до публикации. Если нужна запись в SQLite, отдельно согласуйте транзакцию, сделайте резервную копию, проверьте затронутые строки и отрепетируйте откат. Не перезаписывайте правки CMS при старте сервера.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li>Функция find_image_collisions() возвращает пустой список (0 межбрендовых и 0 межкатегорийных коллизий)</li>
-<li>Каждый файл из products-data.js физически присутствует в uploads/catalog/ и public/uploads/catalog/ в разрешении 800x800</li>
-<li>Данные в таблице products базы SQLite на 100% совпадают с эталонным маппингом в products-data.js</li>
-<li>Клик по миниатюрам ракурсов в карточке товара корректно обновляет главный рендер #product-main-img</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<p>Хороший пример печатает <code>OK</code>. Укажите те же байты под другим именем для другого бренда или категории: получите коллизию и код 1. Укажите отсутствующий файл: получите ошибку. Галерею и лицензии на фото проверьте отдельно до публикации.</p>
+<h2>Ограничения и диагностика</h2>
+<p>SHA-256 видит одинаковые байты, но не изменения размера и перекодирование. Если это нужно, добавьте отдельно проверенное сравнение по визуальному сходству. Пример проверяет декодирование и квадратное соотношение, а не качество изображения, доступность, галерею, запись в БД или синхронизацию с CMS. Синонимы брендов нормализуйте заранее.</p>
+<h2>Источники</h2>
 <ul>
-<li>Падает тест на совпадение количества файлов в папках — копируйте каждое новое фото одновременно в uploads/catalog/ и public/uploads/catalog/.</li>
-<li>API продолжает отдавать старую картинку после правки products-data.js — обновите закэшированные строки в базе SQLite watchop.db.</li>
-<li>Ошибка при клике по миниатюре ракурса в карточке товара — проверьте наличие атрибута id=&quot;product-main-img&quot; у главного тега &lt;img&gt;.</li>
-<li>Широкое фото кабеля или навигатора обрезается по краям — размещайте рендер на квадратном холсте 800x800 со стилем object-contain.</li>
+<li><a href="https://pillow.readthedocs.io/en/stable/reference/Image.html" rel="noopener">Pillow Image API</a></li>
+<li><a href="https://docs.python.org/3/library/hashlib.html" rel="noopener">Python file hashing</a></li>
+<li><a href="https://www.sqlite.org/lang_transaction.html" rel="noopener">SQLite transactions</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="bun-runtime.html">← bun-runtime</a><a class="page-nav-link" href="modern-css.html">modern-css →</a></div>
     </article>

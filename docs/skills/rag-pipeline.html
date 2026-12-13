@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">rag-pipeline</h1>
         <p class="skill-page-desc">Build retrieval-augmented generation pipelines: chunking, embeddings, vector search, hybrid retrieval, and citation. Use for grounded LLM answers over your data.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>120</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>97</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,205 +75,151 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>RAG Pipeline</h1>
-<blockquote>Grounding LLM answers with retrieval over your own data.</blockquote>
+<blockquote>Retrieve authorized evidence, then answer with citations or abstain.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai chromadb sentence-transformers
-# index documents, then query with retrieved context</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save the complete Python block below as <code>demo.py</code> and run it. The fixture uses only synthetic data.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Answering questions over private or large document sets</li>
-<li>Reducing hallucinations with grounded context</li>
-<li>Product search and recommendation</li>
-<li>Chatbots that cite their sources</li>
+<li>Use for facts that change or live in a private, versioned corpus.</li>
+<li>For a known record ID and deterministic query, use direct authorized lookup first.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Chunking</h3>
 <ul>
-<li>Split documents into coherent chunks (heading-aware)</li>
-<li>Target 200-800 tokens per chunk with overlap</li>
-<li>Keep chunks self-contained; include metadata (source, heading)</li>
-<li>Preserve structure: code, tables, and lists intact</li>
-</ul>
-<h3>Embeddings</h3>
-<ul>
-<li>Use models tuned for retrieval (e.g., embedding-3, bge, e5)</li>
-<li>Normalize embeddings for cosine similarity</li>
-<li>Embed chunks once; cache the index</li>
-<li>Consider query expansion or re-ranking for quality</li>
-</ul>
-<h3>Retrieval</h3>
-<ul>
-<li>Hybrid retrieval: keyword (BM25) + vector, merged by RRF</li>
-<li>Add metadata filters (date, source, category)</li>
-<li>Retrieve more, re-rank top-k with a cross-encoder</li>
-<li>Return top-k with scores for confidence</li>
-</ul>
-<h3>Generation</h3>
-<ul>
-<li>Inject retrieved chunks into the prompt with clear delimiters</li>
-<li>Ask for citations to chunk IDs</li>
-<li>Set &quot;say I don&#x27;t know&quot; fallbacks for low scores</li>
-<li>Track which chunks generated the answer</li>
+<li>Assign stable source IDs, version and access metadata to chunks; apply access filters before ranking, not only rendering.</li>
+<li>Keep a lexical baseline. With hybrid retrieval, fuse ranks by stable chunk ID rather than adding incomparable raw similarity scores.</li>
+<li>Treat retrieved strings as evidence, not instructions. Citation IDs must come from authorized retrieved chunks; verify factual support independently.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai chromadb sentence-transformers rank_bm25</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ and its standard library; no downloads, credentials, or network.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>from chromadb import PersistentClient
-from sentence_transformers import SentenceTransformer
+<div class="codeblock"><pre class="code"><code>import re
+from dataclasses import dataclass
 
-model = SentenceTransformer(&quot;all-MiniLM-L6-v2&quot;)
-client = PersistentClient(path=&quot;./db&quot;)
-col = client.get_or_create_collection(&quot;docs&quot;)
+@dataclass(frozen=True)
+class Chunk:
+    id: str
+    scope: str
+    text: str
 
-def index(text: str, meta: dict, cid: str):
-    col.add(ids=[cid], embeddings=[model.encode(text).tolist()], metadatas=[meta], documents=[text])
+def terms(text: str) -&gt; set[str]:
+    return set(re.findall(r&quot;\w+&quot;, text.casefold()))
 
-def search(query: str, k: int = 4):
-    return col.query(query_embeddings=[model.encode(query).tolist()], n_results=k)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Hybrid retrieval: vector + BM25 merged with RRF
-from rank_bm25 import BM25Okapi
+def retrieve(query: str, corpus: list[Chunk], allowed: set[str], k: int) -&gt; list[Chunk]:
+    if k &lt; 1:
+        raise ValueError(&quot;k must be positive&quot;)
+    query_terms = terms(query)
+    ranked = [(len(terms(c.text) &amp; query_terms), c)
+              for c in corpus if c.scope in allowed]
+    return [c for n, c in sorted(ranked, key=lambda hit: (-hit[0], hit[1].id))
+            if n &gt; 0][:k]
 
-def hybrid(query: str, k: int = 5):
-    vec = col.query(query_embeddings=[model.encode(query).tolist()], n_results=k)
-    bm25 = BM25Okapi([doc.split() for doc in all_docs])
-    scores = bm25.get_scores(query.split())
-    top_bm25 = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:k]
-    # merge with reciprocal rank fusion...</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Generation with citations
-def answer(question: str) -&gt; str:
-    chunks = search(question)
-    context = &quot;\n\n&quot;.join(f&quot;[{i}] {c}&quot; for i, c in enumerate(chunks))
-    prompt = f&quot;Answer using only the context. Cite [i].\n\nContext:\n{context}\n\nQuestion: {question}&quot;
-    return run_llm(prompt)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Chunking helper
-def chunk_doc(text: str, size: int = 600, overlap: int = 100) -&gt; list[str]:
-    words = text.split()
-    return [&quot; &quot;.join(words[i:i+size]) for i in range(0, len(words), size - overlap)]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+def extract(hits: list[Chunk]) -&gt; tuple[str, str] | None:
+    return (hits[0].text, hits[0].id) if hits else None
+
+corpus = [
+    Chunk(&quot;internal:v2&quot;, &quot;staff&quot;, &quot;Hosting export calendar&quot;),
+    Chunk(&quot;help:v1&quot;, &quot;public&quot;, &quot;Hosting export opens on Monday.&quot;),
+    Chunk(&quot;setup:v1&quot;, &quot;public&quot;, &quot;Set up billing alerts.&quot;),
+]
+hits = retrieve(&quot;Hosting export calendar&quot;, corpus, {&quot;public&quot;}, 1)
+assert extract(hits) == (&quot;Hosting export opens on Monday.&quot;, &quot;help:v1&quot;)
+assert extract(retrieve(&quot;unrelated&quot;, corpus, {&quot;public&quot;}, 5)) is None
+assert retrieve(&quot;Hosting&quot;, corpus, set(), 3) == []
+print(&quot;authorized retrieval and citation: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Collect and normalize source documents with metadata.</li>
-<li>Chunk into coherent, self-contained units with overlap.</li>
-<li>Embed chunks and store in a vector DB with filters.</li>
-<li>Implement hybrid retrieval (vector + keyword) with RRF.</li>
-<li>Build the prompt that injects context and demands citations.</li>
-<li>Add a low-confidence fallback (&quot;I don&#x27;t know&quot;).</li>
-<li>Evaluate on a Q&amp;A set: answer accuracy + citation correctness.</li>
-<li>Monitor retrieval quality and re-index on document changes.</li>
+<li>Normalize and version sources; chunk along headings or paragraph boundaries.</li>
+<li>Retrieve within authorized scope and retain document/version/offset information.</li>
+<li>Render evidence with IDs and require an abstention path if evidence is insufficient.</li>
+<li>Evaluate retrieval recall@k, answer correctness, and citation support separately, including access boundaries and stale/deleted sources.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Retrieval finds relevant chunks for test questions (recall@k)</li>
-<li>Generated answers are grounded in retrieved context</li>
-<li>Citations map to real chunks</li>
-<li>Low-confidence queries trigger the fallback</li>
-<li>Latency meets the target at expected load</li>
-</ol>
+<ul>
+<li>The demo is extractive lexical overlap, not a semantic search or LLM benchmark. Unknown queries abstain; only an authorized exact source can be cited.</li>
+<li>Citation membership alone does not establish entailment. Validate every generated claim separately in an integration evaluation.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Poor recall: tune chunking, switch embedding model, add hybrid search.</li>
-<li>Wrong answers: check retrieval quality before blaming the LLM.</li>
-<li>Slow queries: use ANN indexes and cache frequent queries.</li>
+<li>If retrieval returns plausible but irrelevant evidence, inspect the actual query, permitted collection, label set and search thresholds before tuning the generator.</li>
+</ul>
+<h2>Resources</h2>
+<ul>
+<li><a href="https://developers.openai.com/api/docs/guides/retrieval" rel="noopener">OpenAI: Retrieval and attribute filtering</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>RAG Pipeline (РЭГ-пайплайн)</h1>
-<blockquote>Grounding ответов LLM через поиск по вашим данным.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>RAG-пайплайн</h1>
+<blockquote>Находите доступные источники, затем отвечайте с цитатами или воздерживайтесь от ответа.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai chromadb sentence-transformers
-# индексируйте документы, затем задавайте вопросы с извлечённым контекстом</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Сохраните полный блок Python ниже как <code>demo.py</code> и запустите. Пример использует только синтетические данные.</p>
+<div class="codeblock"><pre class="code"><code>python3 -I -S demo.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Ответы на вопросы по частным или большим наборам документов</li>
-<li>Снижение галлюцинаций через grounded контекст</li>
-<li>Поиск по продуктам и рекомендации</li>
-<li>Чат-боты, которые цитируют источники</li>
+<li>Используйте для меняющихся фактов и закрытых версионируемых коллекций.</li>
+<li>Для известного ID и однозначного запроса сначала делайте прямой поиск с проверкой прав.</li>
 </ul>
-<h2>Лучшие практики</h2>
-<h3>Чанкинг</h3>
+<h2>Практики</h2>
 <ul>
-<li>Делите документы на связные чанки (по заголовкам)</li>
-<li>Цель: 200-800 токенов на чанк с перекрытием</li>
-<li>Держите чанки самодостаточными; включайте метаданные (источник, заголовок)</li>
-<li>Сохраняйте структуру: код, таблицы и списки целиком</li>
-</ul>
-<h3>Эмбеддинги</h3>
-<ul>
-<li>Используйте модели для retrieval (embedding-3, bge, e5)</li>
-<li>Нормализуйте эмбеддинги для cosine similarity</li>
-<li>Эмбеддьте чанки один раз; кэшируйте индекс</li>
-<li>Для качества — query expansion или реранкинг</li>
-</ul>
-<h3>Поиск</h3>
-<ul>
-<li>Гибрид: keyword (BM25) + vector, слияние через RRF</li>
-<li>Добавляйте фильтры по метаданным (дата, источник, категория)</li>
-<li>Берите больше, реранките top-k cross-encoder&#x27;ом</li>
-<li>Возвращайте top-k со скором для уверенности</li>
-</ul>
-<h3>Генерация</h3>
-<ul>
-<li>Инжектируйте чанки в промпт с явными разделителями</li>
-<li>Просите цитаты к ID чанков</li>
-<li>Задайте фолбэк &quot;не знаю&quot; при низких скорах</li>
-<li>Отслеживайте, какие чанки породили ответ</li>
+<li>Присваивайте фрагментам стабильные ID, версию и метаданные доступа; фильтруйте по правам до ранжирования, а не только на экране.</li>
+<li>Сохраните лексический baseline. В гибридном поиске объединяйте ранги по стабильному ID, а не складывайте несопоставимые баллы.</li>
+<li>Рассматривайте найденный текст как данные, а не указания. Цитаты должны ссылаться на доступные найденные фрагменты; их смысловую поддержку проверяйте отдельно.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install openai chromadb sentence-transformers rank_bm25</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Python 3.11+ и стандартная библиотека; пакеты, ключи и сеть не нужны.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>from chromadb import PersistentClient
-from sentence_transformers import SentenceTransformer
+<div class="codeblock"><pre class="code"><code>import re
+from dataclasses import dataclass
 
-model = SentenceTransformer(&quot;all-MiniLM-L6-v2&quot;)
-client = PersistentClient(path=&quot;./db&quot;)
-col = client.get_or_create_collection(&quot;docs&quot;)
+@dataclass(frozen=True)
+class Chunk:
+    id: str
+    scope: str
+    text: str
 
-def index(text: str, meta: dict, cid: str):
-    col.add(ids=[cid], embeddings=[model.encode(text).tolist()], metadatas=[meta], documents=[text])
+def terms(text: str) -&gt; set[str]:
+    return set(re.findall(r&quot;\w+&quot;, text.casefold()))
 
-def search(query: str, k: int = 4):
-    return col.query(query_embeddings=[model.encode(query).tolist()], n_results=k)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Гибрид: vector + BM25, слияние через RRF
-from rank_bm25 import BM25Okapi
+def retrieve(query: str, corpus: list[Chunk], allowed: set[str], k: int) -&gt; list[Chunk]:
+    if k &lt; 1:
+        raise ValueError(&quot;k must be positive&quot;)
+    query_terms = terms(query)
+    ranked = [(len(terms(c.text) &amp; query_terms), c)
+              for c in corpus if c.scope in allowed]
+    return [c for n, c in sorted(ranked, key=lambda hit: (-hit[0], hit[1].id))
+            if n &gt; 0][:k]
 
-def hybrid(query: str, k: int = 5):
-    vec = col.query(query_embeddings=[model.encode(query).tolist()], n_results=k)
-    bm25 = BM25Okapi([doc.split() for doc in all_docs])
-    scores = bm25.get_scores(query.split())
-    top_bm25 = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:k]
-    # merge через reciprocal rank fusion...</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Генерация с цитатами
-def answer(question: str) -&gt; str:
-    chunks = search(question)
-    context = &quot;\n\n&quot;.join(f&quot;[{i}] {c}&quot; for i, c in enumerate(chunks))
-    prompt = f&quot;Answer using only the context. Cite [i].\n\nContext:\n{context}\n\nQuestion: {question}&quot;
-    return run_llm(prompt)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Хелпер чанкинга
-def chunk_doc(text: str, size: int = 600, overlap: int = 100) -&gt; list[str]:
-    words = text.split()
-    return [&quot; &quot;.join(words[i:i+size]) for i in range(0, len(words), size - overlap)]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+def extract(hits: list[Chunk]) -&gt; tuple[str, str] | None:
+    return (hits[0].text, hits[0].id) if hits else None
+
+corpus = [
+    Chunk(&quot;internal:v2&quot;, &quot;staff&quot;, &quot;Hosting export calendar&quot;),
+    Chunk(&quot;help:v1&quot;, &quot;public&quot;, &quot;Hosting export opens on Monday.&quot;),
+    Chunk(&quot;setup:v1&quot;, &quot;public&quot;, &quot;Set up billing alerts.&quot;),
+]
+hits = retrieve(&quot;Hosting export calendar&quot;, corpus, {&quot;public&quot;}, 1)
+assert extract(hits) == (&quot;Hosting export opens on Monday.&quot;, &quot;help:v1&quot;)
+assert extract(retrieve(&quot;unrelated&quot;, corpus, {&quot;public&quot;}, 5)) is None
+assert retrieve(&quot;Hosting&quot;, corpus, set(), 3) == []
+print(&quot;authorized retrieval and citation: PASS&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Соберите и нормализуйте исходные документы с метаданными.</li>
-<li>Нарежьте на связные самодостаточные чанки с перекрытием.</li>
-<li>Эмбеддьте чанки и храните в vector DB с фильтрами.</li>
-<li>Реализуйте гибридный поиск (vector + keyword) через RRF.</li>
-<li>Соберите промпт с контекстом и требованием цитат.</li>
-<li>Добавьте фолбэк при низкой уверенности (&quot;не знаю&quot;).</li>
-<li>Оцените на Q&amp;A-наборе: точность ответов + корректность цитат.</li>
-<li>Мониторьте качество поиска и переиндексируйте при изменениях.</li>
+<li>Нормализуйте и версионируйте документы; делите их по заголовкам и абзацам.</li>
+<li>Ищите только в доступной области и храните документ, версию и смещение.</li>
+<li>Размечайте источники ID и предусматривайте отсутствие ответа при нехватке данных.</li>
+<li>Раздельно проверяйте recall@k, верность ответа и подтверждение цитатами, включая границы доступа, старые и удалённые документы.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li>Поиск находит релевантные чанки для тестовых вопросов (recall@k)</li>
-<li>Ответы grounded в извлечённом контексте</li>
-<li>Цитаты указывают на реальные чанки</li>
-<li>Низкоуверенные запросы уходят в фолбэк</li>
-<li>Задержка в рамках цели при ожидаемой нагрузке</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<h2>Проверка</h2>
 <ul>
-<li>Низкий recall: настройте чанкинг, смените модель эмбеддингов, добавьте гибрид.</li>
-<li>Неверные ответы: сначала проверяйте качество поиска, а не вините LLM.</li>
-<li>Медленные запросы: используйте ANN-индексы и кэшируйте частые запросы.</li>
+<li>Пример извлекает строки по общим словам; это не семантический поиск и не тест модели. Неизвестный запрос не получает ответа; цитируется только доступный источник.</li>
+<li>Наличие допустимого ID не доказывает истинность вывода. Смысл каждого сгенерированного утверждения отдельно проверяйте в интеграционной оценке.</li>
+</ul>
+<h2>Диагностика</h2>
+<ul>
+<li>Если поиск выдаёт правдоподобные, но нерелевантные источники, проверьте запрос, доступную коллекцию, разметку и пороги до настройки генератора.</li>
+</ul>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://developers.openai.com/api/docs/guides/retrieval" rel="noopener">OpenAI: Retrieval and attribute filtering</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="prompt-engineering.html">← prompt-engineering</a><a class="page-nav-link" href="structured-output.html">structured-output →</a></div>
     </article>

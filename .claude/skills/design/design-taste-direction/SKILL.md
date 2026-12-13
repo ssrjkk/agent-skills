@@ -1,100 +1,93 @@
 ---
 name: design-taste-direction
-description: "Applies intentional art direction, anti-template visual concepts, curated typographic pairings, and domain-specific color palettes to web interfaces. Use when moving beyond generic AI-generated layouts into distinctive brand experiences."
+description: "Develop a distinct visual direction from a real product interaction, then check layout, contrast, and keyboard using a working specimen."
 category: design
 tags: [art-direction, design, typography, color-palette, branding, ui, frontend]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-10-28
-updated: 2026-10-28
+updated: 2026-12-13
 author: ssrjkk
 ---
-# Intentional Art Direction & Design Taste
 
-> Replacing generic purple-gradient AI templates with domain-grounded palettes, purposeful typography, and focal-point composition.
+# Intentional Art Direction
+
+> Field Ledger: a quiet sample catalogue, not a dashboard dressed as a landing page.
 
 ## Quick Start
-```markdown
-# Art Direction Brief (Lock Before Writing CSS)
-- Aesthetic Archetype: Precision Terminal / Swiss Editorial / Warm Craft
-- Palette (max 3 hues): Canvas #0B0F0A, Surface #11170F, Primary Accent #7DFF4A, Secondary #00FFD1
-- Type Pairing: Display/UI 'Inter' (600/700) + Technical/Data 'JetBrains Mono' (400/500)
-- Signature Detail: 1px phosphor border glow + live terminal command preview
-```
-
-```python
-# Check that a palette defines no more than 3 distinct chromatic accent hues
-def validate_palette_restraint(hex_accents: list[str], max_accents: int = 3) -> bool:
-    unique = {h.lower().strip() for h in hex_accents}
-    return 1 <= len(unique) <= max_accents
-
-assert validate_palette_restraint(["#7dff4a", "#00ffd1"])
-```
+Describe the audience and the important object before choosing colors. For this specimen: field researchers, a paper sample label, and a record they can open.
 
 ## When to Use
-- An AI-generated website looks like a generic SaaS template (default Indigo/Purple gradients, 3 identical icon cards, stock filler)
-- Defining a cohesive visual language for developer tools, fintech dashboards, e-commerce storefronts, or editorial publications
-- Selecting expressive, Cyrillic-compatible font pairings and semantic color hierarchies
-- Designing a distinctive hero focal point (interactive terminal, live code diff, studio product stage, or data visual)
+- When screenshots look interchangeable and the main user action is unclear.
+- When palettes, fonts and decorative choices need a consistent rationale.
 
 ## Best Practices
-- Ban default Indigo/Violet (#6366f1 / #8b5cf6) rainbow gradients unless explicitly required by an existing brand guide.
-- Follow the 60-30-10 color rule: 60% neutral canvas, 30% elevated surface/cards, and 10% high-contrast semantic accent.
-- Choose one of three clear archetypes per project: Technical Monospace/Terminal, Swiss High-Contrast Editorial, or Crisp Commercial Light.
-- Give the hero section a concrete product artifact (interactive CLI, real data preview, or 1:1 studio render) instead of abstract floating blobs.
-- Use weight, size, and muted foreground tokens to create hierarchy before reaching for extra background colors or borders.
-- Verify that every chosen typeface renders Cyrillic and Latin glyphs with matching x-height and stroke weight.
+- Take color cues from the domain, not a universal ratio or a banned hue. Verify actual foreground/background pairs.
+- Use one clear focal artifact. Set visual hierarchy through type and spacing before adding effects.
+- Give alternative scripts room. Test real strings, font fallback and coverage; preconnect cannot guarantee no font swap or layout shift.
 
 ## Dependencies
-```bash
-# Google Fonts preconnect for zero-FOUT Cyrillic + Latin typography
-# Inter + JetBrains Mono or Manrope + IBM Plex Mono
-python3 --version
-```
+A current browser. The specimen has no external webfonts, JS, stock images or network calls.
 
 ## Examples
-```css
-/* Archetype 1: Precision Developer Terminal (Dark Phosphor) */
-.theme-terminal {
-  --canvas: #0b0f0a;
-  --surface: #11170f;
-  --ink: #d6ffd0;
-  --muted: #6f8f6a;
-  --accent: #7dff4a;
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-}
-```
+Save the specimen as `field-ledger.html` and open it in a browser. The native disclosure is the main interaction.
 
-```css
-/* Archetype 2: Crisp Commercial Storefront (Light Zero-CLS) */
-.theme-storefront {
-  --canvas: #f4f5f7;
-  --surface: #ffffff;
-  --ink: #141619;
-  --muted: #5a6270;
-  --accent: #0e9f6e;
-  --font-sans: 'Manrope', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-}
+`field-ledger.html`
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Field Ledger</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root { color: #17261f; background: #f5efdb; font: 100%/1.5 system-ui, sans-serif; }
+    body { margin: 0; }
+    main { max-inline-size: 62rem; margin-inline: auto; padding: clamp(1rem, 5vw, 3rem); }
+    .issue, .ref { font-family: ui-monospace, monospace; }
+    .issue { overflow-wrap: anywhere; border-block-end: 1px solid #807758; padding-block-end: .5rem; }
+    h1 { font: 700 clamp(2.6rem, 8vw, 6.8rem)/1 Georgia, serif; margin: 1rem 0; }
+    .intro { max-inline-size: 34ch; }
+    details { margin-block-start: 1rem; background: #fff9e9; border: 1px solid #807758;
+      border-inline-start: .4rem solid #35664f; min-inline-size: 0; }
+    summary { min-block-size: 44px; padding: .75rem 1rem; color: #204734; font-weight: 700; cursor: pointer; }
+    summary:focus-visible { outline: 3px solid #204734; outline-offset: 2px; }
+    .record { margin: 0; padding: .75rem 1rem 1rem; overflow-wrap: anywhere; }
+    @media (min-width: 48rem) {
+      .spread { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="issue">FIELD NOTES / ISSUE 04</p>
+    <h1>Field Ledger</h1>
+    <div class="spread">
+      <div>
+        <p class="intro">Specimens collected where the river bends around the quarry.</p>
+        <p lang="ru">Полевой журнал: образцы у старого карьера.</p>
+      </div>
+      <details>
+        <summary>Open specimen 04</summary>
+        <p class="record"><span class="ref">QL–04</span> · River clay, thin ochre layer. North bank transect.</p>
+      </details>
+    </div>
+  </main>
+</body>
+</html>
 ```
 
 ## Step-by-Step
-1. Write a 4-line Art Direction Brief (Archetype, 60-30-10 Palette, Type Pairing, and Hero Focal Artifact) before coding.
-2. Select at most 2 typefaces (one UI/display sans-serif and one technical monospace) with full Cyrillic glyph coverage.
-3. Define the 60-30-10 color tokens and verify contrast with wcag_contrast().
-4. Design the hero around a functional interactive preview (live search, terminal, or product configurator).
-5. Introduce visual rhythm across sections by alternating dense structured grids with high-contrast focal callouts.
-6. Strip decorative noise (random floating emojis, mismatched icon styles, and competing gradients).
+1. Build the first screen around your product's artifact.
+2. Test it at 320 CSS px with real text and keyboard.
+3. Compare an alternate hierarchy with target users; write down what was easier to find rather than giving it a taste score.
 
 ## Validation
-1. Palette uses <= 3 chromatic hues and adheres to the 60-30-10 surface distribution
-2. Hero section features a concrete interactive or technical focal artifact rather than generic stock filler
-3. All icons come from a single stroke-weight family (no emoji icons in navigation or feature cards)
-4. Both English and Russian views maintain identical visual hierarchy and typographic balance
+The control is at least 44px high and exposes its label. Tab focuses it; Enter opens the details; Space closes it when still focused. At 320 and 1024 CSS px it fits without horizontal overflow. Test text/background contrast and the visible focus ring separately. Human judgment of visual taste and usability remains a review task.
 
 ## Troubleshooting
-- Page still feels generic — replace 3-column generic benefit icons with concrete code snippets, metrics, or product previews.
-- Too many competing colors — collapse status and domain badges to subtle 10% alpha backgrounds with 1px tinted borders.
-- Display font breaks on Russian text — switch to Manrope, Inter, or Golos Text which have native Cyrillic kerning tables.
-- Dark background looks muddy — tint dark surfaces subtly toward the primary hue (#0b0f0a for green, #0b0d14 for blue) instead of pure #000000.
+If the action gets lost, move the record up before increasing accent saturation. If a localized string wraps, let the layout grow rather than clipping content.
+
+[WCAG 2.2](https://www.w3.org/TR/WCAG22/) · [HTML details](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-details-element) · [Resource hints](https://html.spec.whatwg.org/multipage/links.html#link-type-preconnect)
