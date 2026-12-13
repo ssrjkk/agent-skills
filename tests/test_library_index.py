@@ -140,3 +140,36 @@ def test_review_expires_when_either_language_changes(index_rows, tmp_path, revis
     assert entry["content"] == expected
     assert entry["run"] == ("offline" if expected == "reviewed" else "none")
     assert entry["effectiveness"] == ("regression" if expected == "reviewed" else "unmeasured")
+
+
+@pytest.mark.parametrize("revision", ["unchanged", "mutated_csv", "missing_runner", "omitted_input", "unexpected_path"])
+def test_practice_review_binds_all_source_files(index_rows, tmp_path, revision):
+    row = next(entry for entry in index_rows if entry["id"] == "practice:ml-threshold-capstone")
+    manifest = json.loads((ROOT / "academy/reviews.json").read_text(encoding="utf-8"))
+    record = manifest["reviews"][row["id"]]
+    for rel in record["sha256"]:
+        if revision == "missing_runner" and rel.endswith("/run_lab.py"):
+            continue
+        target = tmp_path / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        source = (ROOT / rel).read_bytes()
+        if revision == "mutated_csv" and rel.endswith("/holdout.csv"):
+            source = source.replace(b"H01,94,1", b"H01,91,1")
+        target.write_bytes(source)
+    if revision == "omitted_input":
+        del record["sha256"]["labs/ml-threshold/holdout.csv"]
+    if revision == "unexpected_path":
+        record["sha256"]["../unrelated.txt"] = "0" * 64
+    (tmp_path / "academy/reviews.json").write_text(json.dumps({"schema": 1, "reviews": {row["id"]: record}}), encoding="utf-8")
+    report = tmp_path / "docs/audit" / record["report"]
+    report.parent.mkdir(parents=True)
+    report.write_text("Evidence", encoding="utf-8")
+    if revision in {"omitted_input", "unexpected_path"}:
+        with pytest.raises(ValueError, match="Invalid reviewed text hashes"):
+            page_module.compile_reviews(tmp_path, [row])
+    else:
+        current = revision == "unchanged"
+        entry = page_module.compile_reviews(tmp_path, [row])["by_id"][row["id"]]
+        assert entry["content"] == ("reviewed" if current else "stale")
+        assert entry["run"] == ("offline" if current else "none")
+        assert entry["effectiveness"] == ("regression" if current else "unmeasured")

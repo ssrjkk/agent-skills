@@ -60,6 +60,14 @@ def validation() -> tuple[list[tuple[str, int, int]], str, list[dict[str, int]]]
     return rows, digest, [evaluate(rows, t) for t in THRESHOLDS]
 
 
+def choose_threshold(candidates: list[dict[str, int]]) -> int:
+    """Select minimum cost within capacity; ties choose the higher threshold."""
+    feasible = [row for row in candidates if row["reviews"] <= MAX_REVIEWS]
+    if not feasible:
+        raise ValueError("No threshold fits the validation review budget")
+    return min(feasible, key=lambda row: (row["cost"], -row["threshold"]))["threshold"]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--threshold", type=int, choices=THRESHOLDS,
@@ -74,11 +82,7 @@ def main() -> int:
             print(json.dumps({"max_reviews": MAX_REVIEWS, "miss_cost": MISS_COST,
                               "false_alert_cost": FALSE_ALERT_COST, "validation": candidates}, indent=2))
             return 0
-        feasible = [r for r in candidates if r["reviews"] <= MAX_REVIEWS]
-        if not feasible:
-            raise ValueError("No threshold fits the validation review budget")
-        optimal = min(feasible, key=lambda r: (r["cost"], -r["threshold"]))
-        if args.threshold != optimal["threshold"]:
+        if args.threshold != choose_threshold(candidates):
             raise ValueError("Choice is not optimal under the validation rules; holdout was not opened")
         test, test_hash = read_rows(HERE / "holdout.csv")
         if {r[0] for r in test} & {r[0] for r in val}:

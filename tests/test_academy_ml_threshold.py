@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import runpy
 import subprocess
 import sys
 from pathlib import Path
@@ -70,3 +71,17 @@ def test_invalid_holdout_is_rejected(lab: Path, old: str, new: str, reason: str)
     result = run(lab, "--threshold", "50", "--evidence", "report.json")
     assert result.returncode == 2 and reason in result.stderr
     assert not (lab / "report.json").exists()
+
+def test_exact_threshold_flags_and_ties_respect_capacity(lab: Path) -> None:
+    lesson = runpy.run_path(str(lab / "run_lab.py"))
+    evaluate = lesson["evaluate"]
+    choose = lesson["choose_threshold"]
+    at_boundary = evaluate([("same", 50, 1), ("below", 49, 1)], 50)
+    assert (at_boundary["true_positive"], at_boundary["false_negative"], at_boundary["reviews"]) == (1, 1, 1)
+    assert choose([
+        {"threshold": 40, "reviews": 6, "cost": 0},
+        {"threshold": 50, "reviews": 5, "cost": 4},
+        {"threshold": 70, "reviews": 3, "cost": 4},
+    ]) == 70
+    with pytest.raises(ValueError, match="fits the validation review budget"):
+        choose([{"threshold": 50, "reviews": 6, "cost": 0}])

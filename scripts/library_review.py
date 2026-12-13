@@ -17,6 +17,22 @@ AUDIT_NAME = re.compile(r"materials-[0-9]{4}-[0-9]{2}-[0-9]{2}\.json")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
+# Review inputs exclude generated pages and ZIPs. The assignment builders and
+# download tests independently verify that those artifacts match these sources.
+PRACTICE_SOURCES = {
+    "practice:ml-eval": ("academy/ml-eval.json", "scripts/academy_ml.py", "assets/ml-eval.js"),
+    "practice:ml-evaluation-lab": (
+        "academy/ml-evaluation-lab.json", "scripts/academy_offline_assignments.py",
+        "labs/ml-evaluation/README.md", "labs/ml-evaluation/README.ru.md", "labs/ml-evaluation/run_lab.py",
+    ),
+    "practice:ml-threshold-capstone": (
+        "academy/ml-threshold-capstone.json", "scripts/academy_offline_assignments.py",
+        "labs/ml-threshold/README.md", "labs/ml-threshold/README.ru.md", "labs/ml-threshold/run_lab.py",
+        "labs/ml-threshold/validation.csv", "labs/ml-threshold/holdout.csv",
+    ),
+}
+
+
 
 def read_json(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -28,6 +44,19 @@ def read_json(path: Path) -> dict:
 def text_hash(path: Path) -> str:
     """Ignore platform newline conversion, not changes to the reviewed text."""
     return hashlib.sha256(path.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
+
+
+def _review_sources(key: str, row: dict) -> dict[str, Path]:
+    if row["origin"] == "library":
+        if row["kind"] == "skill":
+            slug = key.removeprefix("skill:")
+            category = row["domain"]
+            if SLUG.fullmatch(category) and SLUG.fullmatch(slug):
+                base = Path(".claude/skills") / category / slug
+                return {lang: base / ("SKILL.md" if lang == "en" else "SKILL.ru.md") for lang in row["languages"]}
+        if row["kind"] == "practice" and key in PRACTICE_SOURCES:
+            return {name: Path(name) for name in PRACTICE_SOURCES[key]}
+    raise ValueError(f"Unsupported review target: {key}")
 
 
 def compile_reviews(root: Path, rows: list[dict]) -> dict:
@@ -61,19 +90,17 @@ def compile_reviews(root: Path, rows: list[dict]) -> dict:
         entry = {"link": target, "content": "pending", "run": "none", "effectiveness": "unmeasured"}
         review = reviews.get(key)
         if review is not None:
-            if not isinstance(review, dict) or row["kind"] != "skill" or row["origin"] != "library":
-                raise ValueError(f"Unsupported review target: {key}")
+            if not isinstance(review, dict):
+                raise ValueError(f"Invalid review record: {key}")
+            sources = _review_sources(key, row)
             repo_report = review.get("report")
             if (not isinstance(repo_report, str) or not REPORT_NAME.fullmatch(repo_report)
                     or not (root / REPORT_DIR / repo_report).is_file()):
                 raise ValueError(f"Missing review report: {key}")
             reviewed_on = date.fromisoformat(review["date"]).isoformat()
             hashes = review.get("sha256")
-            slug = key.split(":", 1)[1]
-            category = row["domain"]
-            if (not isinstance(hashes, dict) or set(hashes) != set(row["languages"])
-                    or not all(isinstance(d, str) and SHA256.fullmatch(d) for d in hashes.values())
-                    or not SLUG.fullmatch(category) or not SLUG.fullmatch(slug)):
+            if (not isinstance(hashes, dict) or set(hashes) != set(sources)
+                    or not all(isinstance(d, str) and SHA256.fullmatch(d) for d in hashes.values())):
                 raise ValueError(f"Invalid reviewed text hashes: {key}")
             run = review.get("run")
             effectiveness = review.get("effectiveness")
@@ -83,8 +110,8 @@ def compile_reviews(root: Path, rows: list[dict]) -> dict:
                     or set(scope) != {"en", "ru"} or not all(isinstance(s, str) and s.strip() for s in scope.values())):
                 raise ValueError(f"Invalid evidence scope: {key}")
             current = all(
-                text_hash(root / ".claude/skills" / category / slug / ("SKILL.md" if lang == "en" else "SKILL.ru.md")) == digest
-                for lang, digest in hashes.items()
+                (root / path).is_file() and text_hash(root / path) == hashes[name]
+                for name, path in sources.items()
             )
             entry = {
                 **entry, "content": "reviewed" if current else "stale",
