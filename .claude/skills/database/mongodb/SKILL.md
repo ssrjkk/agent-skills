@@ -50,7 +50,7 @@ db.orders.find({account_id: 1}).sort({created_at: -1, _id: -1}).limit(20).explai
 
 The fixture asserts IDs b then a and amounts 700 and 250 for account 1. Mock success says nothing about plans, storage, replication, transactions, or authentication.
 
-Verification here is the mongomock 4.3.0 fixture with PyMongo 4.20.3. Run the loopback command and real explain before claiming server compatibility.
+The [native CI fixture](https://github.com/ssrjkk/agent-skills/actions/runs/49067367361/job/150932729373) ran on MongoDB 8.0.40 with PyMongo 4.20.3. It returned the same two ordered rows as the mock. Query plans, authentication, transactions, replication and performance were not verified.
 
 ## Troubleshooting
 

@@ -13,8 +13,16 @@
     if (Object.prototype.hasOwnProperty.call(families, raw)) badge.textContent = families[raw];
   });
   var activeUiLanguage;
+  function linkedLanguage() {
+    var chosen = new URLSearchParams(location.search).get('lang');
+    return (chosen === 'en' || chosen === 'ru') ? chosen : null;
+  }
   function lang() {
+    var fixed = document.documentElement.dataset.fixedLang;
+    if (fixed === 'en' || fixed === 'ru') return fixed;
     if (activeUiLanguage) return activeUiLanguage;
+    var linked = linkedLanguage();
+    if (linked) return linked;
     try {
       var saved = localStorage.getItem('lang');
       if (saved === 'en' || saved === 'ru') return saved;
@@ -28,6 +36,11 @@
   function setLang(l, initial) {
     if (l !== 'en' && l !== 'ru') return;
     activeUiLanguage = l;
+    if (!initial && linkedLanguage()) {
+      var url = new URL(location.href);
+      url.searchParams.set('lang', l);
+      try { history.replaceState(null, '', url); } catch (e) {}
+    }
     try { localStorage.setItem('lang', l); } catch (e) {}
     document.documentElement.setAttribute('lang', l);
     document.querySelectorAll('[data-academy-entry]').forEach(function(link) {
@@ -188,10 +201,12 @@
     applyTheme(saved === 'light' ? 'light' : 'dark');
     var bt = document.getElementById('back-top');
     if (bt) window.addEventListener('scroll', function() { bt.hidden = window.scrollY < 600; }, {passive: true});
-    var sl = null;
-    try { sl = localStorage.getItem('skill-lang') || localStorage.getItem('lang'); } catch (e) {}
+    var sl = linkedLanguage();
+    if (!sl) {
+      try { sl = localStorage.getItem('skill-lang') || localStorage.getItem('lang'); } catch (e) {}
+    }
     if (!usesSiteContentLanguage() && (sl === 'ru' || sl === 'en') &&
-        document.querySelector('[data-slang-body="ru"]')) showSkillLang(sl);
+        document.querySelector('[data-slang-body="ru"]')) showSkillLang(sl, !linkedLanguage());
   })();
   // roadmaps strip preview
   (function() {

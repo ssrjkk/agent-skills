@@ -69,7 +69,7 @@ struct ContentView: View {
 3. Validate VoiceOver and Dynamic Type in a separate simulator/device pass.
 
 ## Validation
-Expect Count: 3 and Add disabled. A pure Swift check cannot validate SwiftUI, simulator behavior, signing, or release.
+[Hosted macOS CI](https://github.com/ssrjkk/agent-skills/actions/runs/49067367361/job/150932729638) checked the pure counter on the host and compiled both editions with the iOS Simulator SDK. The UI itself, VoiceOver and Dynamic Type still need a simulator run. Expect Count: 3 and Add disabled. A pure Swift check cannot validate SwiftUI, simulator behavior, signing, or release.
 
 ## Troubleshooting
 If the counter is unresolved, check target membership for Counter.swift. If there are two entry points, keep only the generated App's @main.

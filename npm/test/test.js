@@ -26,7 +26,7 @@ const { spawnSync } = require('node:child_process');
 const { installTree } = require('../bin/install-skill');
 
 function fixture(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-skills-test-'));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'agent-skills-test-')));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const source = path.join(root, 'source');
   const target = path.join(root, 'target');
@@ -91,7 +91,73 @@ test('a second installer cannot take an active lock', (t) => {
   const { root, source, target } = fixture(t);
   const lock = path.join(root, '.target.install.lock');
   fs.writeFileSync(lock, 'existing session');
-  assert.throws(() => installTree(source, target), { code: 'EEXIST' });
+  assert.throws(() => installTree(source, target), { code: 'EEXIST', message: /Check for an active install/ });
   assert.equal(fs.readFileSync(lock, 'utf8'), 'existing session');
   assert.equal(fs.readFileSync(path.join(target, 'SKILL.md'), 'utf8'), 'version 1');
+});
+
+test('checkout installer uses the packaged file set and preserves local notes', (t) => {
+  const { source, target } = fixture(t);
+  const examples = path.join(source, 'examples');
+  fs.mkdirSync(path.join(examples, 'nested'), { recursive: true });
+  fs.writeFileSync(path.join(source, 'SKILL.ru.md'), 'translation');
+  fs.writeFileSync(path.join(examples, 'manifest.txt'), 'nested/lesson.txt\r\n');
+  fs.writeFileSync(path.join(examples, 'nested', 'lesson.txt'), 'exercise');
+  fs.writeFileSync(path.join(examples, 'local-build.txt'), 'not in the manifest');
+  fs.writeFileSync(path.join(source, 'draft.md'), 'not packaged');
+  installTree(source, target, fs, { requireTranslation: true });
+  assert.deepEqual(fs.readdirSync(target).sort(), ['SKILL.md', 'SKILL.ru.md', 'examples', 'notes.txt']);
+  assert.equal(fs.readFileSync(path.join(target, 'examples', 'nested', 'lesson.txt'), 'utf8'), 'exercise');
+  assert.equal(fs.existsSync(path.join(target, 'examples', 'local-build.txt')), false);
+  assert.equal(fs.readFileSync(path.join(target, 'notes.txt'), 'utf8'), 'local notes');
+});
+
+test('incomplete manifest leaves the previous skill intact', (t) => {
+  const { root, source, target } = fixture(t);
+  const examples = path.join(source, 'examples');
+  fs.mkdirSync(examples);
+  fs.writeFileSync(path.join(examples, 'manifest.txt'), 'missing.txt\n');
+  assert.throws(() => installTree(source, target), /Expected a regular skill file.*missing\.txt/);
+  assert.equal(fs.readFileSync(path.join(target, 'SKILL.md'), 'utf8'), 'version 1');
+  assert.deepEqual(fs.readdirSync(root).sort(), ['source', 'target']);
+});
+
+function runCli(root, args) {
+  return spawnSync(process.execPath, [path.join(__dirname, '../bin/agent-skills.js'), ...args], {
+    cwd: root,
+    env: { ...process.env, HOME: root, USERPROFILE: root },
+    encoding: 'utf8',
+  });
+}
+
+test('OpenCode installs to its documented global root with no legacy-directory writes', (t) => {
+  const { root } = fixture(t);
+  const result = runCli(root, ['install', 'margins', '--agent', 'opencode']);
+  assert.equal(result.status, 0, result.stderr);
+  const location = path.join(root, '.config', 'opencode', 'skills', 'ai', 'margins');
+  for (const file of ['SKILL.md', 'SKILL.ru.md']) assert.ok(fs.existsSync(path.join(location, file)));
+  assert.equal(fs.existsSync(path.join(root, '.opencode')), false);
+});
+
+test('explicit target accepts a path with spaces and does not use the home default', (t) => {
+  const { root } = fixture(t);
+  const result = runCli(root, ['install', 'prisma-orm', '--target', 'reviewed skills']);
+  assert.equal(result.status, 0, result.stderr);
+  const location = path.join(root, 'reviewed skills', 'database', 'prisma-orm');
+  assert.ok(fs.existsSync(path.join(location, 'SKILL.ru.md')));
+  assert.ok(fs.existsSync(path.join(location, 'examples', 'migrations', '20261213000000_init', 'migration.sql')));
+  assert.equal(fs.existsSync(path.join(root, '.claude')), false);
+});
+
+test('a missing target value or multiple selectors fail before creating directories', (t) => {
+  const { root } = fixture(t);
+  for (const args of [
+    ['install', 'margins', '--target', '--agent'],
+    ['install', 'margins', '--target', 'target', '--agent', 'claude'],
+  ]) {
+    const result = runCli(root, args);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /expected one --agent.*or --target/);
+  }
+  assert.deepEqual(fs.readdirSync(root).sort(), ['source', 'target']);
 });

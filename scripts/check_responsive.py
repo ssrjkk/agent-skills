@@ -582,6 +582,111 @@ def verify_copy_and_skip(browser, base_url: str) -> None:
         page.close()
 
 
+def verify_library_independent_evidence(browser, base_url: str) -> None:
+    """An optional ledger must not block search or silently relax an explicit filter."""
+    page = browser.new_page(viewport={"width": 390, "height": 900})
+    page.add_init_script("""(() => {
+      const fetchOriginal = window.fetch.bind(window);
+      window.fetch = (input, opts) => {
+        if (!String(input).endsWith('library-review.json')) return fetchOriginal(input, opts);
+        return new Promise((resolve, reject) => {
+          window.releaseLibraryEvidence = available => {
+            if (!available) resolve(new Response('', {status: 503}));
+            else fetchOriginal(input, opts).then(resolve, reject);
+          };
+        });
+      };
+    })();""")
+    try:
+        page.goto(base_url + "/academy/library.html", wait_until="domcontentloaded")
+        expect(page.locator("#lib-controls")).to_be_visible(timeout=1000)
+        expect(page.locator("#lib-list .lib-row").first).to_be_visible()
+        link = page.locator("#lib-list h2 a").first
+        link.focus()
+        expect(link).to_be_focused()
+        page.evaluate("window.releaseLibraryEvidence(true)")
+        expect(page.locator("#lib-list .lib-evidence").first).to_be_visible()
+        expect(link).to_be_focused()
+
+        page.goto(base_url + "/academy/library.ru.html?review=run#lib-results", wait_until="domcontentloaded")
+        expect(page.locator("#lib-controls")).to_be_visible(timeout=1000)
+        expect(page.locator("#lib-list .lib-row")).to_have_count(0)
+        expect(page.locator("#lib-status")).to_contain_text("Ждём журнал проверок")
+        page.evaluate("window.releaseLibraryEvidence(false)")
+        expect(page.locator("#lib-status")).to_contain_text("Сбросьте фильтры")
+        expect(page.locator("#lib-list .lib-row")).to_have_count(0)
+        assert "review=run" in page.url
+        page.locator("#lib-controls button[type=reset]").click()
+        expect(page.locator("#lib-list .lib-row").first).to_be_visible()
+        assert "review=run" not in page.url
+    finally:
+        page.close()
+
+
+def verify_library_language_and_roadmap_anchor(browser, base_url: str) -> None:
+    page = browser.new_page(viewport={"width": 390, "height": 760}, locale="en-US", reduced_motion="reduce")
+    page.add_init_script("""Object.defineProperty(window, 'localStorage', {
+      get() { throw new DOMException('Storage unavailable', 'SecurityError'); }
+    });""")
+    try:
+        page.goto(base_url + "/academy/library.ru.html?kind=roadmap&domain=backend#lib-results")
+        route = page.locator("#lib-list h2 a").first
+        expect(route).to_have_text("Бэкенд")
+        expect(route).to_have_attribute("href", base_url + "/roadmaps/backend.html?lang=ru")
+        route.click()
+        expect(page.locator("html")).to_have_attribute("lang", "ru")
+        expect(page.locator(".rm-learning h4").first).to_contain_text("Изучить, сделать, проверить")
+        page.locator(".lang-toggle").click()
+        expect(page.locator("html")).to_have_attribute("lang", "en")
+        assert "lang=en" in page.url
+        page.reload()
+        expect(page.locator("html")).to_have_attribute("lang", "en")
+        page.goto(base_url + "/roadmaps/backend.html?lang=ru#stage-2")
+        heading = page.locator("#stage-2 h3")
+        expect(heading).to_be_visible()
+        page.wait_for_function("""() => {
+          const heading = document.querySelector('#stage-2 h3').getBoundingClientRect();
+          const nav = document.querySelector('.nav');
+          const sticky = getComputedStyle(nav).position === 'sticky';
+          const boundary = sticky ? nav.getBoundingClientRect().bottom : 0;
+          return scrollY > 0 && heading.top >= boundary && heading.bottom < innerHeight;
+        }""")
+        page.goto(base_url + "/academy/library.ru.html?kind=skill&q=pytest")
+        skill = page.locator("#lib-list h2 a", has_text="pytest").first
+        expect(skill).to_have_attribute("href", base_url + "/skills/pytest.html?lang=ru")
+        skill.click()
+        expect(page.locator('.skill-page-body[lang="ru"]')).to_be_visible()
+        expect(page.locator('.skill-page-body[lang="en"]')).to_be_hidden()
+    finally:
+        page.close()
+
+
+def verify_roadmap_keyboard_focus(browser, base_url: str) -> None:
+    for width in (390, 1280):
+        page = browser.new_page(viewport={"width": width, "height": 760}, reduced_motion="reduce")
+        try:
+            page.goto(base_url + "/roadmaps/backend.html")
+            checked = 0
+            for key in ["Tab"] * 38 + ["Shift+Tab"] * 30:
+                page.keyboard.press(key)
+                location = page.evaluate("""() => {
+                  const active = document.activeElement;
+                  if (!active.matches('.rm-learning a')) return null;
+                  const visible = Array.from(active.getClientRects()).some(rect => {
+                    const l = Math.max(rect.left, 0), r = Math.min(rect.right, innerWidth);
+                    const t = Math.max(rect.top, 0), b = Math.min(rect.bottom, innerHeight);
+                    return l < r && t < b && active.contains(document.elementFromPoint((l+r)/2, (t+b)/2));
+                  });
+                  return {label: active.textContent.trim(), visible};
+                }""")
+                if location is not None:
+                    checked += 1
+                    assert location["visible"], (width, key, location["label"])
+            assert checked > 10, (width, checked)
+        finally:
+            page.close()
+
+
 def verify_theme_system(browser, base_url: str) -> None:
     page = browser.new_page(viewport={"width": 390, "height": 900})
     try:
@@ -671,6 +776,9 @@ def main() -> None:
                 verify_guide_localization(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_locale_without_storage(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_catalog_progressive_loading(browser, f"http://127.0.0.1:{server.server_port}/")
+                verify_library_independent_evidence(browser, f"http://127.0.0.1:{server.server_port}")
+                verify_library_language_and_roadmap_anchor(browser, f"http://127.0.0.1:{server.server_port}")
+                verify_roadmap_keyboard_focus(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_theme_system(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_matrix_entry(browser, f"http://127.0.0.1:{server.server_port}/")
                 verify_matrix_word_search(browser, f"http://127.0.0.1:{server.server_port}/")

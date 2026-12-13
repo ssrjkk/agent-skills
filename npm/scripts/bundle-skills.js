@@ -8,40 +8,16 @@ const source = path.join(root, '..', '.claude', 'skills');
 const destination = path.join(root, 'bundled-skills');
 const catalog = require('../skills_catalog.json');
 const allowed = new Set();
-const markdown = ['SKILL.md', 'SKILL.ru.md'];
-const member = /^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/;
-const maxAssetBytes = 256 * 1024;
+const { listSkillFiles } = require('../bin/skill-files');
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 for (const skill of catalog.skills) {
-  if (!slug.test(skill.category) || !slug.test(skill.name)) {
+  if (![skill.category, skill.name].every((value) => typeof value === 'string' && slug.test(value))) {
     throw new Error('Invalid skill path in the npm catalog');
   }
   const base = path.join(source, skill.category, skill.name);
-  const manifest = path.join(base, 'examples', 'manifest.txt');
-  const files = [...markdown];
-  let manifestStat;
-  try { manifestStat = fs.lstatSync(manifest); }
-  catch (error) { if (error.code !== 'ENOENT') throw error; }
-  if (manifestStat) {
-    if (!manifestStat.isFile() || fs.realpathSync(manifest) !== manifest ||
-        manifestStat.size > maxAssetBytes) throw new Error('Expected a regular exercise manifest');
-    const members = fs.readFileSync(manifest, 'utf8').replace(/\r?\n$/, '').split(/\r?\n/);
-    if (!members.length || members.length > 32 ||
-        new Set(members.map(item => item.toLowerCase())).size !== members.length ||
-        members.some(item => !member.test(item) || item.toLowerCase() === 'manifest.txt')) {
-      throw new Error('Invalid exercise asset names');
-    }
-    files.push('examples/manifest.txt', ...members.map(item => 'examples/' + item));
-  }
-  for (const name of files) {
-    const relative = path.join(skill.category, skill.name, name);
-    const input = path.join(source, relative);
-    if (fs.realpathSync(input) !== input || !fs.statSync(input).isFile() ||
-        (!markdown.includes(name) && fs.statSync(input).size > maxAssetBytes)) {
-      throw new Error(`Expected a regular skill file: ${relative}`);
-    }
-    allowed.add(relative);
+  for (const file of listSkillFiles(base, { requireTranslation: skill.has_ru })) {
+    allowed.add(path.join(skill.category, skill.name, file));
   }
 }
 function checkExisting(directory, prefix = '') {
@@ -55,7 +31,7 @@ function checkExisting(directory, prefix = '') {
   }
 }
 if (fs.existsSync(destination)) {
-  if (fs.realpathSync(destination) !== destination) throw new Error('Unsafe staged skill directory');
+  if (path.relative(destination, fs.realpathSync(destination))) throw new Error('Unsafe staged skill directory');
   checkExisting(destination);
 }
 for (const relative of allowed) {

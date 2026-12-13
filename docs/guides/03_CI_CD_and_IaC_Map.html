@@ -59,7 +59,7 @@
         </div>
         <h1 class="skill-page-title" lang="ru">Карта 03 (Расширенная): CI/CD, IaC и GitOps</h1>
         <div class="skill-page-meta">
-          <span><span class="guide-words" data-i18n="words_n" data-n="511">~511 words</span></span>
+          <span><span class="guide-words" data-i18n="words_n" data-n="767">~767 words</span></span>
           <span><span data-i18n="src">Source:</span> <code>roadmaps/guides/03_CI_CD_and_IaC_Map.md</code></span>
           <a href="https://github.com/ssrjkk/agent-skills/tree/main/roadmaps/guides/03_CI_CD_and_IaC_Map.md" data-i18n="view_source">view source</a>
         </div>
@@ -76,8 +76,8 @@
 <li>Переиспользование кода в CI: использование Composite Actions и Reusable Workflows в GitHub Actions, механизмов <code>extends</code> и <code>include:project</code> в GitLab CI.</li>
 <li class="task"><input type="checkbox" disabled> <strong>Раннеры и безопасность сборки:</strong></li>
 <li>Развертывание собственных раннеров в Kubernetes (GitLab Runner Helm Chart, Actions Runner Controller — ARC).</li>
-<li>Безопасная сборка образов без использования небезопасного Docker-in-Docker (DinD) с привилегированным режимом: применение <strong>Kaniko</strong> или <strong>BuildKit rootless</strong>.</li>
-<li>Бестокенная аутентификация через <strong>OIDC</strong> (OpenID Connect) для безопасного доступа CI-пайплайна к облачным ресурсам (AWS IAM / Vault) без хранения статических ключей в переменных CI.</li>
+<li>Безопасная сборка образов без использования небезопасного Docker-in-Docker (DinD) с привилегированным режимом: рассмотрите поддерживаемый <strong>rootless BuildKit</strong> и требования изоляции раннера. Исходный GoogleContainerTools/kaniko архивирован; поддержку любого форка проверяйте отдельно.</li>
+<li><strong>OIDC</strong> использует краткоживущий токен для получения ограниченных учётных данных без постоянного облачного ключа в CI. Ограничивайте доверие по issuer, audience и subject.</li>
 </ul>
 <h2>2. Infrastructure as Code (Terraform / OpenTofu)</h2>
 <ul class="task-list">
@@ -87,12 +87,12 @@
 <li>Управление провайдерами, ресурсами (<code>resource</code>), источниками данных (<code>data</code>), входными переменными (<code>variable</code>), выходными данными (<code>output</code>) и локальными вычислениями (<code>locals</code>).</li>
 <li>Управление потоком выполнения: аргументы <code>count</code> и <code>for_each</code>, динамические блоки (<code>dynamic</code>), использование встроенных функций (<code>templatefile</code>, <code>jsonencode</code>, <code>merge</code>).</li>
 <li class="task"><input type="checkbox" disabled> <strong>Управление состоянием (State Management):</strong></li>
-<li>Настройка удаленного бэкенда (S3 совместимое хранилище) с поддержкой распределенных блокировок (DynamoDB / native S3 locks).</li>
-<li>Манипуляции со стейтом: команды <code>terraform state list</code>, <code>mv</code>, <code>rm</code>, импорт существующих ресурсов через <code>terraform import</code> или блоки <code>import {}</code>.</li>
+<li>Проверяйте S3-бэкенд по документации выбранной версии Terraform/OpenTofu и совместимость хранилища. Terraform поддерживает <code>use_lockfile</code>; блокировки DynamoDB в Terraform устарели. Согласуйте режим блокировок всех клиентов при миграции.</li>
+<li><code>terraform state list</code> читает состояние; <code>state mv</code>, <code>state rm</code> и импорт меняют его. Практикуйте на одноразовом окружении, сохраните резервную копию и проверьте план перед применением.</li>
 <li>Масштабирование конфигураций: разделение по директориям или использование <strong>Terragrunt</strong> для управления DRY-конфигурациями и зависимостями между модулями.</li>
 <li class="task"><input type="checkbox" disabled> <strong>Модульность и валидация:</strong></li>
 <li>Проектирование универсальных версионируемых модулей инфраструктуры.</li>
-<li>Проверка качества IaC-кода: <code>terraform fmt</code>, <code>terraform validate</code>, статический анализ через <code>tflint</code>, сканирование безопасности через <code>Trivy config</code> / <code>Checkov</code>.</li>
+<li>Проверка качества IaC-кода: <code>terraform fmt -check</code>, <code>terraform init -backend=false</code> и <code>terraform validate</code> (init реального проекта может загружать модули и провайдеры), статический анализ через <code>tflint</code>, сканирование безопасности через <code>Trivy config</code> / <code>Checkov</code>.</li>
 <li>Автоматизация IaC в Pull Request через инструменты вроде <strong>Atlantis</strong> (автоматический запуск <code>terraform plan</code> в комментарии к PR и применение после аппрува).</li>
 </ul>
 <h2>3. Управление конфигурацией (Ansible)</h2>
@@ -100,7 +100,7 @@
 <li class="task"><input type="checkbox" disabled> Организация репозитория: структура ролей, статический и динамический Inventory (например, интеграция с AWS EC2 API).</li>
 <li class="task"><input type="checkbox" disabled> Обеспечение идемпотентности плейбуков, использование <code>handlers</code> для перезапуска сервисов только при изменении конфигурации.</li>
 <li class="task"><input type="checkbox" disabled> Шаблонизация конфигурационных файлов с помощью <code>Jinja2</code>, управление переменными с учетом приоритетов (<code>group_vars</code>, <code>host_vars</code>).</li>
-<li class="task"><input type="checkbox" disabled> Шифрование секретов в репозитории с помощью <code>ansible-vault</code>.</li>
+<li class="task"><input type="checkbox" disabled> <code>ansible-vault</code> защищает данные на диске; при исполнении контролируйте вывод, <code>no_log</code> и артефакты. Ключ храните отдельно.</li>
 <li class="task"><input type="checkbox" disabled> Тестирование ролей в изолированных контейнерах с помощью <code>Molecule</code>. Сборка готовых золотых образов ОС (Golden Images) с помощью <strong>Packer</strong> + Ansible.</li>
 </ul>
 <h2>4. GitOps (ArgoCD / Flux)</h2>
@@ -112,7 +112,56 @@
 <li>Сущности <code>Application</code> и <strong>`ApplicationSet`</strong> для автоматического развертывания множества приложений на один или десятки кластеров по паттернам генераторов (Git directories, clusters).</li>
 <li>Паттерн <strong>App of Apps</strong> (родительское приложение управляет списком всех дочерних сервисов).</li>
 <li>Использование Sync Waves и Sync Hooks (например, запуск миграций базы данных в хуке <code>PreSync</code> до обновления основного деплоя приложения).</li>
-<li>Прогрессивная доставка (<strong>Argo Rollouts</strong>): реализация стратегий <code>Canary</code> и <code>Blue-Green</code> деплоев с автоматическим откатом (Rollback) в случае роста метрик ошибок в Prometheus.</li>
+<li>Прогрессивная доставка (<strong>Argo Rollouts</strong>): реализация стратегий <code>Canary</code> и <code>Blue-Green</code> деплоев с явными условиями успеха, отказа и отсутствия данных в анализе метрик. Отмена rollout не откатывает Git или миграции данных.</li>
+</ul>
+<h2>Локальная приёмка: проверка переменной Terraform</h2>
+<p>Сохраните блоки как <code>main.tf</code> и <code>replicas.tftest.hcl</code> в новой пустой папке. Пример не требует внешних провайдеров, облачных данных или бэкенда. Запустите Terraform 1.11+ командами <code>terraform fmt -check</code>, <code>terraform init -backend=false -input=false</code>, <code>terraform validate</code>, <code>terraform test</code>. Не запускайте <code>apply</code>: оба прогона только планируют.</p>
+<p>&lt;!-- map03-main --&gt;</p>
+<div class="codeblock"><pre class="code"><code>terraform {
+  required_version = &quot;&gt;= 1.11&quot;
+}
+
+variable &quot;replicas&quot; {
+  type = number
+
+  validation {
+    condition     = var.replicas &gt;= 1 &amp;&amp; floor(var.replicas) == var.replicas
+    error_message = &quot;Replicas must be a positive integer.&quot;
+  }
+}
+
+output &quot;requested_replicas&quot; {
+  value = var.replicas
+}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>&lt;!-- map03-checks --&gt;</p>
+<div class="codeblock"><pre class="code"><code>run &quot;accept_minimum&quot; {
+  command = plan
+  variables {
+    replicas = 1
+  }
+  assert {
+    condition     = output.requested_replicas == 1
+    error_message = &quot;The minimum replica count should pass through.&quot;
+  }
+}
+
+run &quot;reject_zero&quot; {
+  command = plan
+  variables {
+    replicas = 0
+  }
+  expect_failures = [var.replicas]
+}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Критерий: оба теста проходят; первый проверяет выходное значение, второй ожидает отказ именно валидации входа. Это не проверяет удалённый state, раннер, контроллер GitOps или выпуск в облако.</p>
+<h3>Источники</h3>
+<ul>
+<li><a href="https://docs.github.com/en/actions/concepts/security/openid-connect" rel="noopener">GitHub Actions: OIDC</a></li>
+<li><a href="https://github.com/moby/buildkit/blob/master/docs/rootless.md" rel="noopener">BuildKit: rootless mode</a></li>
+<li><a href="https://github.com/GoogleContainerTools/kaniko" rel="noopener">Исходный проект GoogleContainerTools/kaniko</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/language/backend/s3" rel="noopener">Terraform: S3 backend и блокировки</a></li>
+<li><a href="https://opentofu.org/docs/language/settings/backends/s3/" rel="noopener">OpenTofu: S3 backend</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/language/tests" rel="noopener">Terraform: тесты</a></li>
+<li><a href="https://argoproj.github.io/argo-rollouts/features/analysis/" rel="noopener">Argo Rollouts: анализ метрик</a></li>
 </ul>
       </div>
       <div class="page-nav"><a class="page-nav-link" href="02_Coding_and_Containers_Map.html" lang="ru" hreflang="ru">← Карта 02 (Расширенная): Программирование</a><a class="page-nav-link" href="04_Kubernetes_and_Cloud_Map.html" lang="ru" hreflang="ru">Карта 04 (Расширенная): Kubernetes и Обл →</a></div>

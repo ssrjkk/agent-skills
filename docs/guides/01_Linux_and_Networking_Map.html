@@ -59,7 +59,7 @@
         </div>
         <h1 class="skill-page-title" lang="ru">Карта 01 (Расширенная): Linux, Сети и Базовая Инфраструктура</h1>
         <div class="skill-page-meta">
-          <span><span class="guide-words" data-i18n="words_n" data-n="776">~776 words</span></span>
+          <span><span class="guide-words" data-i18n="words_n" data-n="1016">~1016 words</span></span>
           <span><span data-i18n="src">Source:</span> <code>roadmaps/guides/01_Linux_and_Networking_Map.md</code></span>
           <a href="https://github.com/ssrjkk/agent-skills/tree/main/roadmaps/guides/01_Linux_and_Networking_Map.md" data-i18n="view_source">view source</a>
         </div>
@@ -71,22 +71,22 @@
 <li class="task"><input type="checkbox" disabled> <strong>Планировщик и процессы:</strong></li>
 </ul>
 <ul>
-<li>CFS (Completely Fair Scheduler), приоритеты nice и renice, RT-планировщик.</li>
-<li>Состояния процессов: <code>R</code> (Running), <code>S</code> (Interruptible sleep), <code>D</code> (Uninterruptible sleep — критический маркер проблем с диском/NFS), <code>Z</code> (Zombie), <code>T</code> (Stopped).</li>
-<li>Управление сигналами: почему процесс с PID 1 не умирает по <code>SIGTERM</code> по умолчанию и как использовать <code>tini</code> или <code>init</code> обвязку.</li>
+<li>CFS как историческая схема; переход fair-класса на EEVDF начался в Linux 6.6. Сверяйте версию и конфигурацию ядра; nice/renice и RT-политики изучайте отдельно.</li>
+<li>Состояния процессов: <code>R</code> (Running), <code>S</code> (Interruptible sleep), <code>D</code> (Uninterruptible sleep — повод искать источник ожидания; сам по себе не диагноз диска/NFS), <code>Z</code> (Zombie), <code>T</code> (Stopped).</li>
+<li>Управление сигналами: для PID 1 в PID namespace действуют особые правила доставки сигналов; проверяйте обработчик SIGTERM и сбор завершившихся дочерних процессов.</li>
 <li>Виртуальная файловая система <code>/proc</code> и <code>/sys</code>: чтение лимитов дескрипторов (<code>/proc/sys/fs/file-max</code>), тюнинг параметров ядра через <code>sysctl.conf</code> (<code>net.core.somaxconn</code>, <code>vm.swappiness</code>, <code>fs.inotify.max_user_watches</code>).</li>
 <li class="task"><input type="checkbox" disabled> <strong>Изоляция и контейнеризация под капотом:</strong></li>
 <li><strong>Namespaces:</strong></li>
 <li><code>pid</code> (изоляция идентификаторов процессов).</li>
-<li><code>net</code> (собственные интерфейсы, таблица маршрутизации, iptables для каждого контейнера).</li>
+<li><code>net</code> (отдельный сетевой стек; контейнеры могут использовать общий namespace).</li>
 <li><code>mnt</code> (изоляция точек монтирования файловой системы).</li>
 <li><code>ipc</code> (межпроцессное взаимодействие: семафоры, очереди сообщений).</li>
 <li><code>uts</code> (hostname и доменное имя).</li>
 <li><code>user</code> (мапинг UID/GID хоста в контейнер — основа rootless-контейнеров).</li>
-<li><code>cgroup</code> (управление и ограничение потребления ресурсов).</li>
+<li><code>cgroup</code> (изоляция представления иерархии; ограничения задают контроллеры cgroup).</li>
 <li><strong>cgroups v2:</strong></li>
 <li>Универсальная иерархия контроллеров.</li>
-<li>Ограничение CPU через <code>cpu.weight</code> и <code>cpu.max</code> (quota/period).</li>
+<li><code>cpu.weight</code> задаёт относительную долю fair-класса при конкуренции; <code>cpu.max</code> задаёт квоту за период.</li>
 <li>Ограничение памяти через <code>memory.max</code> и поведение OOM Killer (<code>memory.oom.group</code>).</li>
 <li class="task"><input type="checkbox" disabled> <strong>Память и Дисковая подсистема:</strong></li>
 <li>Архитектура Virtual Memory, Page Cache, механизмы Swap, использование <code>vm.dirty_ratio</code> и <code>vm.dirty_background_ratio</code>.</li>
@@ -103,14 +103,14 @@
 <li class="task"><input type="checkbox" disabled> <strong>CPU:</strong></li>
 </ul>
 <ul>
-<li>Анализ <code>top</code> / <code>htop</code>, метрики <code>us</code> (user), <code>sy</code> (system), <code>id</code> (idle), <code>wa</code> (I/O wait), <code>si</code>/<code>st</code> (steal time в облаках).</li>
+<li>Анализ <code>top</code> / <code>htop</code>, метрики <code>us</code> (user), <code>sy</code> (system), <code>id</code> (idle), <code>wa</code> (I/O wait), <code>si</code> (программные прерывания), <code>st</code> (steal time в виртуальной машине).</li>
 <li>Понимание Load Average: почему значение LA выше количества ядер не всегда означает деградацию (учитываются процессы в статусе <code>D</code>).</li>
 <li class="task"><input type="checkbox" disabled> <strong>Memory:</strong></li>
 <li>Команда <code>free -m</code> (разница между <code>available</code> и <code>free</code>).</li>
 <li>Анализ <code>vmstat 1</code> (колонки <code>si</code>/<code>so</code> на предмет своппинга).</li>
 <li>Поиск причин OOM-kill в системном логе через <code>dmesg -T | grep -i oom</code>.</li>
 <li class="task"><input type="checkbox" disabled> <strong>Disk I/O:</strong></li>
-<li>Утилита <code>iostat -xz 1</code>: метрики <code>await</code> (среднее время ожидания I/O запроса) и <code>%util</code> (загрузка устройства).</li>
+<li>Утилита <code>iostat -xz 1</code>: метрики <code>await</code> (время в очереди плюс обслуживание) и <code>%util</code> (доля времени с выданными устройству запросами; не универсальная оценка насыщения при параллельном I/O).</li>
 <li><code>iotop</code> для поиска процессов, активно пишущих на диск.</li>
 <li class="task"><input type="checkbox" disabled> <strong>Диагностика через eBPF (современный стек):</strong></li>
 <li>Утилиты из пакета BCC и bpftrace:</li>
@@ -120,12 +120,12 @@
 </ul>
 <h2>3. Продвинутая командная строка и обработка данных</h2>
 <ul class="task-list">
-<li class="task"><input type="checkbox" disabled> Стандарт надежного скриптинга в Bash: <code>set -euo pipefail</code> (прекращение выполнения при ошибках, необъявленных переменных и сбоях в пайплайнах).</li>
+<li class="task"><input type="checkbox" disabled> Стандарт надежного скриптинга в Bash: <code>set -euo pipefail</code> (учитывайте исключения <code>errexit</code>, например для условий <code>if</code> и частей списков <code>&amp;&amp;</code>/<code>||</code>). Явно проверяйте статусы важных операций.</li>
 <li class="task"><input type="checkbox" disabled> Использование <code>trap</code> для очистки временных файлов при выходе из скрипта.</li>
 <li class="task"><input type="checkbox" disabled> Мощные потоковые утилиты:</li>
 </ul>
 <ul>
-<li><code>grep</code> с расширенными регулярными выражениями (<code>-P</code>).</li>
+<li><code>grep -E</code> использует ERE; <code>grep -P</code> выбирает PCRE и зависит от реализации.</li>
 <li><code>sed</code> для инлайн-замен (<code>sed -i &#x27;s/old/new/g&#x27; file</code>).</li>
 <li><code>awk</code> для колоночной фильтрации, подсчета сумм и построения отчетов.</li>
 <li class="task"><input type="checkbox" disabled> Парсинг JSON/YAML в скриптах: <code>jq</code> (фильтрация, селекторы, преобразования) и <code>yq</code>.</li>
@@ -137,7 +137,7 @@
 </ul>
 <ul>
 <li>Трехстороннее рукопожатие (SYN -&gt; SYN-ACK -&gt; ACK), четырехсторонняя процедура закрытия соединения (FIN).</li>
-<li>Состояния сокетов: <code>TIME_WAIT</code> (почему важно для предотвращения дублирования пакетов) и <code>CLOSE_WAIT</code> (признак того, что приложение забыло закрыть дескриптор сокета).</li>
+<li>Состояния сокетов: <code>TIME_WAIT</code> (почему важно для предотвращения дублирования пакетов) и <code>CLOSE_WAIT</code> (удалённая сторона закрылась, локальная пока нет; длительное состояние требует проверки).</li>
 <li>Проблемы с MTU и Path MTU Discovery (PMTUD) в оверлейных сетях (VXLAN, Geneve), приводящие к зависанию TCP-соединений.</li>
 <li class="task"><input type="checkbox" disabled> <strong>Маршрутизация и NAT:</strong></li>
 <li>Управление таблицами маршрутизации через <code>ip route</code> и <code>ip rule</code>.</li>
@@ -155,8 +155,37 @@
 </ul>
 <ul>
 <li>Настройка Reverse Proxy и балансировки нагрузки (алгоритмы Round Robin, Least Connections, IP Hash).</li>
-<li>Терминация SSL/TLS, поддержка HTTP/2 и HTTP/3 (QUIC), проксирование gRPC трафика и WebSockets.</li>
-<li>Тюнинг производительности: пул воркеров (<code>worker_processes</code>, <code>worker_connections</code>), буферы (<code>client_max_body_size</code>, <code>proxy_buffer_size</code>), кэширование ответов и ограничение частоты запросов (Rate Limiting через <code>limit_req_zone</code>).</li>
+<li>Терминация TLS, поддержка HTTP/2 и HTTP/3 (QUIC), проксирование gRPC трафика и WebSockets.</li>
+<li>Тюнинг производительности: пул воркеров (<code>worker_processes</code>, <code>worker_connections</code>), лимит размера тела запроса (<code>client_max_body_size</code>) и буфер ответа прокси (<code>proxy_buffer_size</code>), кэширование ответов и ограничение частоты запросов (Rate Limiting через <code>limit_req_zone</code>).</li>
+</ul>
+<h2>Локальная приёмка: статусы и пайплайны</h2>
+<p>Запустите блок Bash в обычной непривилегированной локальной среде. Он читает только искусственные строки, отличает ошибку команды в пайплайне от пустого результата и не меняет сеть или ядро.</p>
+<p>&lt;!-- map01-acceptance --&gt;</p>
+<div class="codeblock"><pre class="code"><code>set -eu
+set -o pipefail
+report() {
+    awk &#x27;NF != 2 || $2 !~ /^[0-9]+$/ { invalid = 1; next }
+         { sum += $2 }
+         END { if (invalid || NR == 0) exit 2; print sum }&#x27;
+}
+[[ &quot;$(printf &#x27;%s\n&#x27; &#x27;cpu 3&#x27; &#x27;io 4&#x27; | report)&quot; == 7 ]]
+if printf &#x27;%s\n&#x27; &#x27;cpu missing&#x27; | report; then
+    echo &quot;invalid sample was accepted&quot; &gt;&amp;2
+    exit 1
+fi
+if false | cat; then
+    echo &quot;failed producer was ignored&quot; &gt;&amp;2
+    exit 1
+fi
+printf &#x27;%s\n&#x27; &#x27;pipeline contract OK&#x27;</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Критерий: последняя строка <code>pipeline contract OK</code>; неверная запись и ошибка источника не считаются успехом. Это проверка Bash/awk, не проверка планировщика, сети или производительности.</p>
+<h3>Источники</h3>
+<ul>
+<li><a href="https://docs.kernel.org/scheduler/sched-eevdf.html" rel="noopener">Linux: планировщик EEVDF</a></li>
+<li><a href="https://docs.kernel.org/admin-guide/cgroup-v2.html" rel="noopener">Linux: cgroup v2</a></li>
+<li><a href="https://man7.org/linux/man-pages/man7/pid_namespaces.7.html" rel="noopener">Linux: особые правила PID namespaces</a></li>
+<li><a href="https://www.gnu.org/software/bash/manual/bash.pdf#page=81" rel="noopener">GNU Bash: set и исключения errexit</a></li>
+<li><a href="https://www.gnu.org/s/grep/manual/grep.pdf#page=16" rel="noopener">GNU grep: синтаксисы регулярных выражений</a></li>
 </ul>
       </div>
       <div class="page-nav"><a class="page-nav-link" href="00_README.html" lang="ru" hreflang="ru">← Полный сборник DevOps / SRE / Platform E</a><a class="page-nav-link" href="02_Coding_and_Containers_Map.html" lang="ru" hreflang="ru">Карта 02 (Расширенная): Программирование →</a></div>

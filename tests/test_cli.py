@@ -745,7 +745,7 @@ def test_fetch_remote_catalog_raises_on_bad_payload(monkeypatch: pytest.MonkeyPa
             return self._payload[:size]
 
     monkeypatch.setattr(
-        "urllib.request.urlopen", lambda _req, **_kwargs: FakeUrlopen(b'{"unexpected": true}')
+        "claude_skills.registry._open_registry", lambda _req, **_kwargs: FakeUrlopen(b'{"unexpected": true}')
     )
     with pytest.raises(click.ClickException, match="unexpected registry payload"):
         cli_mod.fetch_remote_catalog()
@@ -757,7 +757,7 @@ def test_fetch_remote_catalog_raises_on_network_error(monkeypatch: pytest.Monkey
     def boom(_req: object, **_kwargs: object) -> None:
         raise urllib.error.URLError("connection refused")
 
-    monkeypatch.setattr("urllib.request.urlopen", boom)
+    monkeypatch.setattr("claude_skills.registry._open_registry", boom)
     with pytest.raises(click.ClickException, match="registry unavailable"):
         cli_mod.fetch_remote_catalog()
 

@@ -5,11 +5,14 @@ from __future__ import annotations
 import json
 from email.message import Message
 from http.client import IncompleteRead
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError
-from urllib.request import Request
+from urllib.request import BaseHandler, ProxyHandler, Request, build_opener
+from urllib.response import addinfourl
 
+import click
 import pytest
 from click.testing import CliRunner, Result
 
@@ -47,12 +50,11 @@ class Response:
 def replace_http(monkeypatch: pytest.MonkeyPatch, body: bytes) -> Response:
     response = Response(body)
 
-    def open_registry(request: Request, *, timeout: int) -> Response:
+    def open_registry(request: Request) -> Response:
         assert request.full_url == registry.REGISTRY_URL
-        assert timeout == registry.REGISTRY_TIMEOUT
         return response
 
-    monkeypatch.setattr("urllib.request.urlopen", open_registry)
+    monkeypatch.setattr(registry, "_open_registry", open_registry)
     return response
 
 
@@ -139,8 +141,49 @@ def test_transport_errors_are_actionable(monkeypatch: pytest.MonkeyPatch, failur
     def fail(*_args: Any, **_kwargs: Any) -> None:
         raise failure
 
-    monkeypatch.setattr("urllib.request.urlopen", fail)
+    monkeypatch.setattr(registry, "_open_registry", fail)
     result = run_search()
     assert result.exit_code == 1
     assert diagnostic in result.output
     assert "Remove --remote" in result.output and "Traceback" not in result.output
+
+
+def test_registry_reports_relocation_without_following_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    visits: list[str] = []
+    body = BytesIO()
+
+    class RelocatedResponse(addinfourl):
+        msg = "Found"
+
+    class CatalogTransport(BaseHandler):
+        handler_order = 400  # fixture wins over the default HTTPS transport
+
+        def https_open(self, request: Request) -> addinfourl:
+            visits.append(request.full_url)
+            headers = Message()
+            headers["Location"] = "/agent-skills/new-catalog.json"
+            assert request.timeout == registry.REGISTRY_TIMEOUT
+            return RelocatedResponse(body, headers, request.full_url, 302)
+
+    def fixture_opener(*handlers: BaseHandler) -> Any:
+        return build_opener(ProxyHandler({}), CatalogTransport(), *handlers)
+
+    monkeypatch.setattr("urllib.request.build_opener", fixture_opener)
+    result = run_search()
+    assert result.exit_code == 1, result.output
+    assert "HTTP 302; redirects are disabled" in result.output
+    assert "Remove --remote" in result.output
+    assert visits == [registry.REGISTRY_URL]
+    assert body.closed
+
+
+@pytest.mark.parametrize("endpoint", ["http://catalog.example/catalog.json", "https://[example"])
+def test_registry_requires_a_well_formed_https_endpoint_without_request(
+    monkeypatch: pytest.MonkeyPatch, endpoint: str
+) -> None:
+    def must_not_request(_request: Request) -> None:
+        pytest.fail("Invalid registry endpoint reached the transport")
+
+    monkeypatch.setattr(registry, "_open_registry", must_not_request)
+    with pytest.raises(click.ClickException, match="expected a direct HTTPS catalog URL"):
+        registry.fetch_remote_catalog(endpoint)

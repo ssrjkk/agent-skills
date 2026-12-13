@@ -59,7 +59,7 @@
         </div>
         <h1 class="skill-page-title" lang="ru">Карта 02 (Расширенная): Программирование и Контейнеризация</h1>
         <div class="skill-page-meta">
-          <span><span class="guide-words" data-i18n="words_n" data-n="428">~428 words</span></span>
+          <span><span class="guide-words" data-i18n="words_n" data-n="693">~693 words</span></span>
           <span><span data-i18n="src">Source:</span> <code>roadmaps/guides/02_Coding_and_Containers_Map.md</code></span>
           <a href="https://github.com/ssrjkk/agent-skills/tree/main/roadmaps/guides/02_Coding_and_Containers_Map.md" data-i18n="view_source">view source</a>
         </div>
@@ -74,7 +74,7 @@
 <li>Управление виртуальными окружениями и зависимостями с помощью современных инструментов (<code>uv</code>, <code>poetry</code>).</li>
 <li>Написание надежных скриптов автоматизации с использованием библиотек:</li>
 <li><code>requests</code> / <code>httpx</code> (взаимодействие с внешними REST API с обработкой таймаутов и ретраев).</li>
-<li><code>PyYAML</code>, <code>toml</code> (парсинг конфигурационных файлов).</li>
+<li><code>yaml.safe_load</code> для обычного YAML, <code>tomllib</code> из Python 3.11+ для чтения TOML. После парсинга отдельно проверяйте допустимые поля, типы и размеры.</li>
 <li><code>Jinja2</code> (генерация конфигов и шаблонов манифестов по динамическим данным).</li>
 <li><code>boto3</code> (программирование в AWS: управление S3 бакетами, EC2 инстансами, IAM).</li>
 <li><code>kubernetes</code> (официальный Python-клиент для работы с API K8s).</li>
@@ -82,7 +82,7 @@
 <li class="task"><input type="checkbox" disabled> <strong>Go (Golang) для DevOps и Cloud-Native:</strong></li>
 <li>Понимание базовых конструкций языка: структуры, интерфейсы, указатели, обработка ошибок.</li>
 <li>Конкурентность: горутины (<code>go func()</code>), каналы (<code>chan</code>), паттерны синхронизации (<code>sync.WaitGroup</code>, <code>sync.Mutex</code>), работа с контекстом (<code>context.Context</code> для таймаутов и отмены операций).</li>
-<li>Сборка бинарников с флагами оптимизации (<code>CGO_ENABLED=0 go build -ldflags=&quot;-w -s&quot;</code>).</li>
+<li><code>CGO_ENABLED=0</code> отключает cgo и подходит не всем зависимостям; флаги линковщика <code>-s -w</code> удаляют отладочные сведения, а не ускоряют выполнение. Проверяйте артефакт на целевой платформе.</li>
 <li>Создание CLI-утилит с помощью библиотеки <code>Cobra</code>. Чтение исходного кода инфраструктурных инструментов (Terraform провайдеров, утилит управления кластером).</li>
 </ul>
 <h2>2. Глубокое устройство контейнеров</h2>
@@ -90,21 +90,61 @@
 <li class="task"><input type="checkbox" disabled> <strong>Архитектура рантаймов:</strong></li>
 </ul>
 <ul>
-<li>Различие между монолитным Docker Daemon, стандартом OCI (Open Container Initiative), низкоуровневыми рантаймами (<code>runc</code>, <code>crun</code>) и высокоуровневыми рантаймами (<code>containerd</code>, <code>CRI-O</code>).</li>
+<li>Различие между Docker Engine, стандартами OCI (Open Container Initiative), низкоуровневыми OCI-рантаймами (<code>runc</code>, <code>crun</code>) и менеджерами жизненного цикла (<code>containerd</code>, <code>CRI-O</code>). CRI связывает kubelet с рантаймом.</li>
 <li class="task"><input type="checkbox" disabled> <strong>Файловая система OverlayFS:</strong></li>
 <li>Принцип работы слоев: <code>lowerdir</code> (базовые неизменяемые слои образов), <code>upperdir</code> (слой изменений контейнера), <code>merged</code> (объединенное представление для запущенного контейнера) и механизм Copy-on-Write (CoW).</li>
 <li class="task"><input type="checkbox" disabled> <strong>Best Practices написания Dockerfile:</strong></li>
 <li><strong>Multi-stage builds:</strong> изоляция среды сборки (компиляторы, исходный код, SDK) от финального продакшн-образа.</li>
 <li>Использование минимальных базовых образов: <code>alpine</code> (с пакетным менеджером apk), Google <code>distroless</code> (содержащих только рантайм и зависимости без оболочки и шелла) или <code>scratch</code> (для скомпилированных статически бинарников на Go/Rust).</li>
-<li>Оптимизация кэширования слоев: правильная последовательность инструкций (<code>COPY go.mod</code> -&gt; <code>RUN go mod download</code> -&gt; <code>COPY . .</code>).</li>
-<li>Безопасность сборки: запуск процессов от непривилегированного пользователя (<code>USER nonroot</code>), использование <code>.dockerignore</code> для исключения лишних файлов, передача секретов в процессе сборки через <code>RUN --mount=type=secret</code> (без сохранения в истории слоев).</li>
+<li>Оптимизация кэширования слоев: правильная последовательность инструкций (для Go сначала копируйте <code>go.mod</code> и <code>go.sum</code>, если он есть, затем загружайте зависимости и копируйте исходники).</li>
+<li>Безопасность сборки: запуск процессов от непривилегированного пользователя (<code>USER</code> с существующей непривилегированной учётной записью либо с числовыми UID/GID), использование <code>.dockerignore</code> для исключения лишних файлов, передача секретов в процессе сборки через <code>RUN --mount=type=secret</code> вместо ARG/ENV; команда не должна копировать секрет в слой или выводить его в лог.</li>
 <li>Использование <strong>BuildKit</strong> и <code>docker buildx</code> для сборки мультиархитектурных образов (<code>linux/amd64</code> и <code>linux/arm64</code>).</li>
 <li class="task"><input type="checkbox" disabled> <strong>Сети и тома в контейнерах:</strong></li>
-<li>Типы сетевых драйверов Docker: <code>bridge</code> (изолированная сеть с NAT), <code>host</code> (использование сетевого стека хоста), <code>overlay</code> (межхостовая сеть для Swarm/K8s).</li>
+<li>Типы сетевых драйверов Docker: <code>bridge</code> (изолированная сеть с NAT), <code>host</code> (использование сетевого стека хоста), <code>overlay</code> (межхостовой драйвер Docker, обычно в Swarm; сеть Kubernetes зависит от CNI).</li>
 <li>Управление данными: <code>Volumes</code> (управляемые Docker области на хосте), <code>Bind Mounts</code> (монтирование произвольных директорий хоста), <code>tmpfs</code> (хранение данных в оперативной памяти).</li>
 <li class="task"><input type="checkbox" disabled> <strong>Docker Compose:</strong></li>
 <li>Организация локальной среды разработки, использование секций <code>healthcheck</code> и <code>depends_on: condition: service_healthy</code> для синхронизации старта зависимых сервисов (например, ожидания готовности PostgreSQL перед запуском веб-приложения).</li>
-<li>Управление конфигурацией через <code>.env</code> файлы и разделение окружений через профили (<code>profiles</code>).</li>
+<li>Файл <code>.env</code> используется для подстановки в Compose, но не передаёт автоматически все значения в контейнер и не хранит секреты. Профили включают выбранные сервисы. Healthcheck в условии запуска не гарантирует доступность после старта.</li>
+</ul>
+<h2>Локальная приёмка: отмена операции в Go</h2>
+<p>Сохраните код в новой пустой папке как <code>work_test.go</code>. Запустите <code>GO111MODULE=off GOPROXY=off go test -count=1 work_test.go</code>. Только стандартная библиотека, без сети, Docker или учётных данных.</p>
+<p>&lt;!-- map02-acceptance --&gt;</p>
+<div class="codeblock"><pre class="code"><code>package work
+
+import (
+    &quot;context&quot;
+    &quot;errors&quot;
+    &quot;testing&quot;
+)
+
+func process(ctx context.Context, input int) (int, error) {
+    if err := ctx.Err(); err != nil {
+        return 0, err
+    }
+    return input * 2, nil
+}
+
+func TestProcess(t *testing.T) {
+    got, err := process(context.Background(), 3)
+    if got != 6 || err != nil {
+        t.Fatalf(&quot;normal input: got %d, %v&quot;, got, err)
+    }
+    ctx, cancel := context.WithCancel(context.Background())
+    cancel()
+    got, err = process(ctx, 3)
+    if got != 0 || !errors.Is(err, context.Canceled) {
+        t.Fatalf(&quot;canceled input: got %d, %v&quot;, got, err)
+    }
+}</code></pre><button class="copy-btn code-copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Критерий: обычный вызов возвращает 6, заранее отменённый возвращает <code>context.Canceled</code> без результата. Это проверка явного контракта отмены, не гарантия остановки уже начавшейся операции. Контейнеры и Compose этот тест не запускает.</p>
+<h3>Источники</h3>
+<ul>
+<li><a href="https://pkg.go.dev/context" rel="noopener">Go: context</a></li>
+<li><a href="https://pkg.go.dev/cmd/link" rel="noopener">Go: флаги линковщика</a></li>
+<li><a href="https://pkg.go.dev/cmd/cgo" rel="noopener">Go: cgo и CGO_ENABLED</a></li>
+<li><a href="https://docs.docker.com/build/building/secrets/" rel="noopener">Docker: build secrets</a></li>
+<li><a href="https://docs.docker.com/compose/how-tos/startup-order/" rel="noopener">Docker Compose: порядок запуска</a></li>
+<li><a href="https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/" rel="noopener">Kubernetes: CNI и сетевые плагины</a></li>
 </ul>
       </div>
       <div class="page-nav"><a class="page-nav-link" href="01_Linux_and_Networking_Map.html" lang="ru" hreflang="ru">← Карта 01 (Расширенная): Linux, Сети и Ба</a><a class="page-nav-link" href="03_CI_CD_and_IaC_Map.html" lang="ru" hreflang="ru">Карта 03 (Расширенная): CI/CD, IaC и Git →</a></div>

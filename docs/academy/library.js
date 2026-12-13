@@ -17,6 +17,9 @@
   let page = 0;
   let documents = [];
   let evidence = null;
+  let evidenceState = 'pending';
+  const reviewFilter = form.elements.namedItem('review');
+  reviewFilter.disabled = true;
 
   const normalize = value => value.normalize("NFKC").toLowerCase().replace(/ё/g, "е")
     .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -44,7 +47,7 @@
     for (const link of document.querySelectorAll(".ac-mast a[hreflang]")) {
       const target = new URL(link.href);
       target.search = url.search;
-      if (url.hash) target.hash = url.hash;
+      target.hash = url.hash;
       link.href = target.href;
     }
   }
@@ -96,11 +99,18 @@
     const item = el("li");
     item.className = "lib-row";
     item.dataset.kind = row.kind;
+    item.dataset.materialId = row.id;
     const focus = el("div");
     const h2 = el("h2");
     const link = el("a", preferred(row.title));
-    const target = row.links[filters.language] || row.links[language] || row.links.en || row.links.ru;
-    link.href = safeHref(target);
+    const readingLanguage = [filters.language, language, "en", "ru"].find(lang => row.links[lang]);
+    const target = row.links[readingLanguage];
+    const url = new URL(safeHref(target), window.location.href);
+    if (row.origin === "library" && url.origin === window.location.origin &&
+        (row.kind === "roadmap" || row.kind === "skill") && row.languages.includes(readingLanguage)) {
+      url.searchParams.set("lang", readingLanguage);
+    }
+    link.href = url.href;
     link.lang = row.title[language] ? language : row.title.en ? "en" : "ru";
     if (row.origin === "external") link.rel = "noreferrer";
     h2.append(link);
@@ -151,6 +161,13 @@
   }
   function render() {
     const active = state();
+    if (active.review && !evidence) {
+      list.replaceChildren();
+      status.textContent = evidenceState === 'pending' ? labels.review_filter_loading : labels.review_filter_unavailable;
+      pager.hidden = true;
+      saveFilters(active);
+      return;
+    }
     const matches = search(active);
     const pages = Math.max(1, Math.ceil(matches.length / pageSize));
     page = Math.min(page, pages - 1);
@@ -181,16 +198,16 @@
   previous.addEventListener("click", () => advance(-1));
   more.addEventListener("click", () => advance(1));
   window.addEventListener("popstate", () => { hydrate(); restart(); });
-  function readFile(file, signal) {
-    return fetch(file, {credentials: "omit", signal}).then(response => {
+  function readFile(file, timeoutMs) {
+    const request = new AbortController();
+    const timeout = window.setTimeout(() => request.abort(), timeoutMs);
+    return fetch(file, {credentials: "omit", signal: request.signal}).then(response => {
       if (!response.ok) throw new Error("Index not available");
       return response.json();
-    });
+    }).finally(() => window.clearTimeout(timeout));
   }
-  const reviewRequest = new AbortController();
-  const timeout = window.setTimeout(() => reviewRequest.abort(), 3000);
-  const reviewData = readFile("library-review.json", reviewRequest.signal).catch(() => null)
-    .finally(() => window.clearTimeout(timeout));
+  // The search index is essential; the evidence ledger is an optional enhancement.
+  const reviewData = readFile("library-review.json", 3000).catch(() => null);
   function validReview(row, audits) {
     const item = audits.by_id[row.id];
     return item && Object.hasOwn(labels.link_labels, item.link) &&
@@ -198,25 +215,39 @@
       Object.hasOwn(labels.run_labels, item.run) &&
       Object.hasOwn(labels.effectiveness_labels, item.effectiveness);
   }
-  Promise.all([readFile("library-index.json"), reviewData]).then(([data, audits]) => {
+  readFile("library-index.json", 8000).then(data => {
     if (data.schema !== 1 || !Array.isArray(data.entries)) throw new Error("Invalid index");
-    if (audits && audits.schema === 1 && audits.total === data.entries.length && audits.by_id &&
-        data.entries.every(row => Object.hasOwn(audits.by_id, row.id) && validReview(row, audits))) {
-      evidence = audits;
-    } else {
-      const filter = form.elements.namedItem("review");
-      filter.disabled = true;
-      filter.closest("label").hidden = true;
-      document.querySelectorAll(".lib-review-link").forEach(link => { link.hidden = true; });
-      document.getElementById("lib-review-error").hidden = false;
-      controls.pop();
-    }
     documents = data.entries.map(prepare);
     hydrate();
-    render();
     form.hidden = false;
     results.hidden = false;
+    render();
     if (location.hash === "#lib-results") results.focus();
+
+    return reviewData.then(audits => {
+      if (audits && audits.schema === 1 && audits.total === data.entries.length && audits.by_id &&
+          data.entries.every(row => Object.hasOwn(audits.by_id, row.id) && validReview(row, audits))) {
+        evidence = audits;
+        evidenceState = 'ready';
+        reviewFilter.disabled = false;
+        if (state().review) {
+          render();
+        } else {
+          // The results are already usable. Enhance existing nodes instead of losing keyboard focus.
+          for (const item of list.children) {
+            const row = data.entries.find(entry => entry.id === item.dataset.materialId);
+            const details = row && auditDetails(row);
+            if (details) item.append(details);
+          }
+        }
+      } else {
+        evidenceState = 'unavailable';
+        reviewFilter.closest("label").hidden = true;
+        document.querySelectorAll(".lib-review-link").forEach(link => { link.hidden = true; });
+        document.getElementById("lib-review-error").hidden = false;
+        if (state().review) render();
+      }
+    });
   }).catch(() => {
     results.hidden = false;
     if (location.hash === "#lib-results") results.focus();

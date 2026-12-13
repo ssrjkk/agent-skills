@@ -6,6 +6,7 @@ import http.client
 import json
 import re
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Any
 from unicodedata import category as unicode_category
@@ -85,14 +86,47 @@ def validate_registry_rows(payload: object) -> list[dict[str, Any]]:
     return matchable
 
 
+class _NoRegistryRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *_args: Any, **_kwargs: Any) -> None:
+        # The CLI reports the configured catalog URL as its source.
+        return None
+
+
+def _open_registry(request: urllib.request.Request) -> Any:
+    opener = urllib.request.build_opener(_NoRegistryRedirects())
+    return opener.open(request, timeout=REGISTRY_TIMEOUT)
+
+
 def fetch_remote_catalog(url: str = REGISTRY_URL) -> list[dict[str, Any]]:
-    """Download a bounded UTF-8 JSON response and validate it before scoring."""
-    request = urllib.request.Request(url, headers={"User-Agent": "agent-skills-cli"})
+    """Download bounded UTF-8 JSON from the configured HTTPS endpoint, without redirects."""
     try:
-        with urllib.request.urlopen(request, timeout=REGISTRY_TIMEOUT) as response:
+        origin = urllib.parse.urlsplit(url)
+        if (
+            origin.scheme != "https"
+            or not origin.hostname
+            or origin.username is not None
+            or origin.password is not None
+            or origin.fragment
+        ):
+            raise ValueError("invalid registry URL")
+        # Resolve the port now so malformed endpoint configuration is diagnosed before I/O.
+        _ = origin.port
+        request = urllib.request.Request(url, headers={"User-Agent": "agent-skills-cli"})
+    except ValueError:
+        raise click.ClickException(
+            f"registry unavailable: expected a direct HTTPS catalog URL. {_LOCAL_HINT}"
+        ) from None
+
+    try:
+        with _open_registry(request) as response:
             raw = response.read(MAX_REGISTRY_BYTES + 1)
     except urllib.error.HTTPError as error:
-        raise click.ClickException(f"registry unavailable: HTTP {error.code}. {_LOCAL_HINT}") from None
+        with error:
+            if 300 <= error.code < 400:
+                raise click.ClickException(
+                    f"registry unavailable: HTTP {error.code}; redirects are disabled. {_LOCAL_HINT}"
+                ) from None
+            raise click.ClickException(f"registry unavailable: HTTP {error.code}. {_LOCAL_HINT}") from None
     except (OSError, http.client.HTTPException):
         raise click.ClickException(f"registry unavailable: connection failed or timed out. {_LOCAL_HINT}") from None
 

@@ -103,7 +103,7 @@ python examples/orders.py --mock</code></pre><button class="copy-btn code-copy" 
 <div class="codeblock"><pre class="code"><code>db.orders.find({account_id: 1}).sort({created_at: -1, _id: -1}).limit(20).explain(&quot;executionStats&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Validation</h2>
 <p>The fixture asserts IDs b then a and amounts 700 and 250 for account 1. Mock success says nothing about plans, storage, replication, transactions, or authentication.</p>
-<p>Verification here is the mongomock 4.3.0 fixture with PyMongo 4.20.3. Run the loopback command and real explain before claiming server compatibility.</p>
+<p>The <a href="https://github.com/ssrjkk/agent-skills/actions/runs/49067367361/job/150932729373" rel="noopener">native CI fixture</a> ran on MongoDB 8.0.40 with PyMongo 4.20.3. It returned the same two ordered rows as the mock. Query plans, authentication, transactions, replication and performance were not verified.</p>
 <h2>Troubleshooting</h2>
 <p>For a slow real query, use <code>explain(&#x27;executionStats&#x27;)</code> with representative data. Compare keys/docs examined to rows returned and check for blocking sorts; a collection scan on a tiny fixture need not be a defect.</p>
 <h2>Sources</h2>
@@ -142,7 +142,7 @@ python examples/orders.py --mock</code></pre><button class="copy-btn code-copy" 
 <div class="codeblock"><pre class="code"><code>db.orders.find({account_id: 1}).sort({created_at: -1, _id: -1}).limit(20).explain(&quot;executionStats&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Проверка</h2>
 <p>Фикстура проверяет ID b, затем a, и суммы 700 и 250 для аккаунта 1. Мок ничего не доказывает о планах, хранении, репликации, транзакциях или авторизации.</p>
-<p>Здесь проверена фикстура mongomock 4.3.0 с PyMongo 4.20.3. Для подтверждения совместимости запустите упражнение на loopback и получите реальный план.</p>
+<p><a href="https://github.com/ssrjkk/agent-skills/actions/runs/49067367361/job/150932729373" rel="noopener">Нативный прогон CI</a> на MongoDB 8.0.40 с PyMongo 4.20.3 вернул те же две строки в заданном порядке, что и мок. План запроса, аутентификация, транзакции, репликация и производительность не проверялись.</p>
 <h2>Диагностика</h2>
 <p>Для медленного реального запроса запускайте <code>explain(&#x27;executionStats&#x27;)</code> на типичных данных. Сравнивайте число просмотренных ключей/документов с результатом и ищите блокирующие сортировки. Полное чтение маленькой коллекции допустимо.</p>
 <h2>Источники</h2>

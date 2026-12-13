@@ -21,6 +21,9 @@ SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 # Review inputs exclude generated pages and ZIPs. The assignment builders and
 # download tests independently verify that those artifacts match these sources.
 GUIDE_SOURCES = {
+    "guide:01_Linux_and_Networking_Map": "roadmaps/guides/01_Linux_and_Networking_Map.md",
+    "guide:02_Coding_and_Containers_Map": "roadmaps/guides/02_Coding_and_Containers_Map.md",
+    "guide:03_CI_CD_and_IaC_Map": "roadmaps/guides/03_CI_CD_and_IaC_Map.md",
     "guide:10_Database_and_Stateful_Runbooks": "roadmaps/guides/10_Database_and_Stateful_Runbooks.md",
     "guide:19_Data_Streaming_Kafka_ClickHouse_and_Lakehouse_Map": "roadmaps/guides/19_Data_Streaming_Kafka_ClickHouse_and_Lakehouse_Map.md",
 }

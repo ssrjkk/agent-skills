@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { listSkillFiles } = require('./skill-files');
 
 function directoryOrMissing(file, io) {
   try {
@@ -29,23 +30,39 @@ function copyTree(source, target, io) {
 }
 
 // Stage beside the destination so that the final move uses the same filesystem.
-function installTree(source, target, io = fs) {
+function installTree(source, target, io = fs, options = {}) {
   const parent = path.dirname(target);
   const lock = path.join(parent, '.' + path.basename(target) + '.install.lock');
-  const handle = io.openSync(lock, 'wx', 0o600);
+  let handle;
+  try {
+    handle = io.openSync(lock, 'wx', 0o600);
+  } catch (error) {
+    if (error.code === 'EEXIST') {
+      const busy = new Error(
+        'Installation is busy or was interrupted. Check for an active install before removing ' + lock,
+        { cause: error },
+      );
+      busy.code = error.code;
+      throw busy;
+    }
+    throw error;
+  }
   let staging;
   let preserveBackup = false;
   try {
-    if (!directoryOrMissing(source, io) || !io.lstatSync(path.join(source, 'SKILL.md')).isFile()) {
-      throw new Error('Missing required SKILL.md in source');
-    }
+    if (!directoryOrMissing(source, io)) throw new Error('Missing SKILL.md directory: ' + source);
+    const files = listSkillFiles(source, options, io);
     const existing = directoryOrMissing(target, io);
     staging = io.mkdtempSync(path.join(parent, '.agent-skills-'));
     const next = path.join(staging, 'next');
     const backup = path.join(staging, 'previous');
     // Keep user-added files when reinstalling. Only packaged files are overlaid.
     if (existing) copyTree(target, next, io);
-    copyTree(source, next, io);
+    for (const file of files) {
+      const staged = path.join(next, file);
+      io.mkdirSync(path.dirname(staged), { recursive: true, mode: 0o700 });
+      io.copyFileSync(path.join(source, file), staged);
+    }
     if (!io.statSync(path.join(next, 'SKILL.md')).isFile()) throw new Error('Missing SKILL.md in staged skill');
     if (existing) io.renameSync(target, backup);
     try {

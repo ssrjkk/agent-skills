@@ -19,7 +19,7 @@ function getTargetDir(agent) {
   const home = os.homedir();
   const agents = {
     'claude': path.join(home, '.claude', 'skills'),
-    'opencode': path.join(home, '.opencode', 'skills'),
+    'opencode': path.join(home, '.config', 'opencode', 'skills'),
     'cursor': path.join(home, '.cursor', 'skills'),
     'windsurf': path.join(home, '.windsurf', 'skills'),
   };
@@ -47,7 +47,7 @@ function listSkills() {
   console.log();
 }
 
-function installSkill(name, agent = 'claude') {
+function installSkill(name, agent = 'claude', targetRoot) {
   const catalog = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf8'));
   const skill = catalog.skills.find(s => s.name === name);
 
@@ -64,17 +64,17 @@ function installSkill(name, agent = 'claude') {
     throw new Error('Invalid skill catalog path');
   }
   const source = path.join(SKILLS_SOURCE, skill.category, name);
-  const root = getTargetDir(agent);
+  const root = targetRoot ? path.resolve(targetRoot) : getTargetDir(agent);
   const agentConfig = path.dirname(root);
   if (!directoryOrMissing(agentConfig, fs)) fs.mkdirSync(agentConfig, { recursive: true, mode: 0o700 });
   if (!directoryOrMissing(root, fs)) fs.mkdirSync(root, { recursive: true, mode: 0o700 });
   const domain = path.join(root, skill.category);
   if (!directoryOrMissing(domain, fs)) fs.mkdirSync(domain, { recursive: true, mode: 0o700 });
   const target = path.join(domain, name);
-  installTree(source, target);
+  installTree(source, target, fs, { requireTranslation: skill.has_ru });
 
   console.log(`\nInstalled '${name}' -> ${target}`);
-  console.log(`Agent: ${agent}\n`);
+  console.log(`Skills root: ${root}\n`);
 }
 
 function showHelp() {
@@ -84,14 +84,16 @@ agent-skills - Install and manage Agent Skills
 Usage:
   agent-skills list                    List all available skills
   agent-skills install <name>          Install a skill (default: claude)
-  agent-skills install <name> --agent <agent>  Install for specific agent
+  agent-skills install <name> --agent <agent>  Install under the agent's user skills root
+  agent-skills install <name> --target <path>  Install under a chosen skills root
 
 Agents: claude, opencode, cursor, windsurf
 
 Examples:
   agent-skills list
   agent-skills install react-19
-  agent-skills install docker --agent cursor
+  agent-skills install docker --agent opencode
+  agent-skills install docker --target ./reviewed-skills
 `);
 }
 
@@ -111,20 +113,19 @@ if (!command || command === 'help' || command === '--help') {
   }
 
   let agent = 'claude';
-  const agentIdx = args.indexOf('--agent');
-  if (agentIdx !== -1) {
-    if (agentIdx !== 2 || args.length !== 4) {
-      console.error('Error: expected --agent followed by one supported agent');
+  let targetRoot;
+  if (args.length !== 2) {
+    const [flag, value] = args.slice(2);
+    if (args.length !== 4 || !value || value.startsWith('--') || !['--agent', '--target'].includes(flag)) {
+      console.error('Error: expected one --agent <agent> or --target <skills directory>');
       process.exit(1);
     }
-    agent = args[3];
-  } else if (args.length !== 2) {
-    console.error('Error: unknown install arguments');
-    process.exit(1);
+    if (flag === '--agent') agent = value;
+    else targetRoot = value;
   }
 
   try {
-    installSkill(name, agent);
+    installSkill(name, agent, targetRoot);
   } catch (error) {
     console.error(`Error: ${error.message}`);
     process.exitCode = 1;

@@ -2094,7 +2094,8 @@ footer a:hover{text-decoration:underline}
 .rm-detail-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
 .rm-stage ul{margin:.45rem 0 .1rem 1.1rem;color:var(--muted);font-size:.78rem}
 .rm-stage li{margin:.2rem 0;font:400 .875rem/1.55 var(--reading)}
-.rm-stage[id]{scroll-margin-top:5rem}
+body:has(.rm-page) > .nav{position:static}
+.rm-stage[id]{scroll-margin-top:1rem}
 .rm-detail-actions + .rm-timeline{margin-top:.8rem}
 .rm-learning{margin-top:.75rem;padding-top:.7rem;border-top:1px solid var(--border);overflow-wrap:anywhere}
 .rm-learning h4{font-size:.875rem;color:var(--text);margin:0 0 .35rem}
@@ -2189,7 +2190,7 @@ ul.task-list input[type=checkbox]{accent-color:var(--accent);flex:none}
 :is(body[data-theme="light"],html[data-site-theme="light"] body) .rm-detail,:is(body[data-theme="light"],html[data-site-theme="light"] body) .rm-chip,:is(body[data-theme="light"],html[data-site-theme="light"] body) .tab-panel,:is(body[data-theme="light"],html[data-site-theme="light"] body) .live-dot,:is(body[data-theme="light"],html[data-site-theme="light"] body) .soon-pill{animation:none}
 :is(body[data-theme="light"],html[data-site-theme="light"] body) .roadmaps-teaser{background:var(--card)}
 :is(body[data-theme="light"],html[data-site-theme="light"] body) .rm-tab.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}.reveal{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none !important;transition:none !important}.reveal{opacity:1;transform:none}}
 """
     raw_len = len(css)
     css = minify_css(css)

@@ -149,6 +149,8 @@ The text query finds “tea” across two descriptions. The exact category filte
 6. Measure before turning a fixture into a deployment architecture.
 
 ## Validation
+[Native CI](https://github.com/ssrjkk/agent-skills/actions/runs/49067367361/job/150932729756) ran both exact language examples against Elasticsearch 9.6.0. The tests confirmed a verified local certificate, required authentication, the scoped file role and the expected result.
+
 - HTTPS certificate is verified, authentication is required, and the endpoint stays local.
 - The two sample documents are searchable; query plus filter returns exactly `mint`.
 - The role is scoped to lab indices; the script's generated index name does not overwrite existing data.
