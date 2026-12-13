@@ -1,115 +1,111 @@
 ---
 name: apache-spark
-description: "Process large-scale data with Apache Spark: DataFrames, SQL, joins, partitioning, and optimization. Use for big data and ETL."
+description: 'Build and verify Apache Spark DataFrame transformations. Includes a runnable local PySpark fixture for joins, grain, and query plans.'
 category: data
 tags: [apache-spark, spark, big-data, dataframe, etl, pyspark, distributed]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-13
 author: ssrjkk
 ---
 # Apache Spark
 
-> Large-scale distributed data processing with Spark.
+> Prove the grain and totals of a Spark job locally before moving it to a cluster.
 
 ## Quick Start
+Use Python 3.12 and a working Java 21, then install the tested PySpark version in an isolated environment. Run from a writable directory. The sample uses two local Spark worker threads and does not need a distributed filesystem.
+
 ```bash
-pip install pyspark
-pyspark  # interactive shell
+java -version
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install "pyspark==4.3.0"
 ```
 
+Use the version-matched installation instructions if another Python, Java or Spark version is required. For containers, size the heap for the available memory; do not copy cluster limits into this lab.
+
 ## When to Use
-- Processing datasets too big for a single machine
-- Distributed ETL and analytics
-- Streaming (Structured Streaming)
-- Machine learning at scale (MLlib)
+- Process data that requires parallel or distributed scanning, joins or aggregation.
+- Review data grain or correctness of a job before increasing its resources.
+- Compare a physical plan and runtime metrics on a representative workload.
+- Prefer a simpler local query engine when the workload fits it; Spark scheduling has an overhead.
 
 ## Best Practices
 
-### DataFrames & SQL
-- Prefer DataFrames over RDDs for most work
-- Use Spark SQL for familiar declarative queries
-- Cache intermediate DataFrames when reused
-- Use `broadcast` for small join tables
+### Correctness first
+- Give inputs an explicit schema and state the expected grain before every join. Inspect unmatched keys instead of silently dropping them.
+- Preaggregate one-to-many facts to the target grain before combining separate totals.
+- Use explicit time zones, decimal or integer units for currency, and stable test data.
+- Make known-small results observable. Do not use `collect()` on unbounded data.
 
-### Optimization
-- Avoid shuffles; use partitioning and bucketing
-- Filter and select early to reduce data
-- Use `repartition`/`coalesce` deliberately
-- Monitor stages and shuffle in the UI
-
-### Joins & Aggregations
-- Broadcast small tables with `broadcast()`
-- Join on bucketed/partitioned keys
-- Use `groupBy` with aggregation functions
-- Prefer window functions carefully
-
-### Resource Tuning
-- Set `spark.executor.memory` and cores
-- Tune `spark.sql.shuffle.partitions`
-- Use dynamic allocation
-- Balance partitions to avoid skew
+### Measurement and operation
+- Inspect the plan with `explain("formatted")`, then look at measured scans, shuffle, skew and spills.
+- A broadcast hint replicates data; confirm it fits executor memory. Cache only when the same intermediate is reused and release it afterward.
+- Fix skew and partition counts based on measured task variability, not a universal partition count.
+- In streaming, configure checkpoints, output mode and sink semantics explicitly. This batch test establishes none of those guarantees.
 
 ## Dependencies
+The tested environment uses PySpark 4.3.0 with Java 21 and Python 3.12. No pandas or separate metastore is needed. In a headless environment where Spark cannot resolve the machine name, bind only the local driver to loopback.
+
 ```bash
-pip install pyspark
+export SPARK_LOCAL_IP=127.0.0.1
 ```
 
 ## Examples
-```python
-from pyspark.sql import SparkSession
-from pyspark.sql import functions as F
+Save the Python block as `totals.py`. Two payment rows and two shipment rows belong to the same order; joining the raw facts first would double both totals. The second order has no payments and must remain visible.
 
-spark = SparkSession.builder.appName("etl").getOrCreate()
-
-df = spark.read.parquet("s3://bucket/events")
-print(df.printSchema())
-```
 ```python
-# ETL with filters and aggregations
-result = (
-    df.filter(F.col("status") == "paid")
-      .groupBy("region")
-      .agg(F.sum("amount").alias("total"), F.count("*").alias("orders"))
-      .orderBy(F.desc("total"))
+from pyspark.sql import SparkSession, functions as F
+
+spark = (
+    SparkSession.builder.master("local[2]")
+    .appName("order-grain")
+    .config("spark.ui.enabled", "false")
+    .config("spark.sql.shuffle.partitions", "2")
+    .getOrCreate()
 )
-result.show()
+try:
+    orders = spark.createDataFrame([("A",), ("B",)], "order_id string")
+    payments = spark.createDataFrame(
+        [("A", 100), ("A", 50)], "order_id string, cents long"
+    )
+    shipments = spark.createDataFrame(
+        [("A", "S1"), ("A", "S2")], "order_id string, shipment_id string"
+    )
+    paid = payments.groupBy("order_id").agg(F.sum("cents").alias("paid_cents"))
+    sent = shipments.groupBy("order_id").agg(F.count("*").alias("shipments"))
+    result = orders.join(paid, "order_id", "left").join(sent, "order_id", "left")
+    result = result.fillna({"paid_cents": 0, "shipments": 0}).orderBy("order_id")
+    result.explain("formatted")
+    rows = [tuple(row) for row in result.collect()]  # bounded two-row fixture
+    assert rows == [("A", 150, 2), ("B", 0, 0)], rows
+    print(rows)
+finally:
+    spark.stop()
 ```
-```python
-# Broadcast join
-from pyspark.sql.functions import broadcast
 
-users = spark.read.parquet("users.parquet").cache()
-joined = df.join(broadcast(users), "user_id")
+```bash
+python totals.py
 ```
-```sql
--- Spark SQL
-SELECT region, sum(amount) AS total
-FROM events
-WHERE status = 'paid'
-GROUP BY region
-ORDER BY total DESC
-```
+
+Expected: order A has 150 payment cents and two shipments; order B remains with zero for both. The comments in the physical plan are not a benchmark result.
 
 ## Step-by-Step
-1. Start a SparkSession with tuned config.
-2. Load data (parquet/json/table).
-3. Transform with DataFrames/SQL.
-4. Optimize: broadcast, partitioning, caching.
-5. Write results in a columnar format.
-6. Monitor the Spark UI for skew and shuffles.
-7. Tune executors and partitions.
-8. Schedule jobs (Airflow/spark-submit).
+1. Identify the output row grain and business key of each source.
+2. Make a small fixture with a missing relationship and a many-to-many join risk.
+3. Compare expected numbers by hand before running Spark.
+4. Aggregate the independent facts and join only the reduced results.
+5. Record the formatted plan and resource metrics when tuning on real data.
+6. Keep the fixture in a regression suite through any tuning.
 
 ## Validation
-1. Results match a small reference computation
-2. Shuffles are minimized
-3. No task skew (balanced partitions)
-4. Caching speeds up reused data
-5. Job completes within the budget
+- The sample exits after asserting exactly two ordered rows and stops the Spark session.
+- Missing relationships do not remove the second order.
+- Money totals use integer cents and are not inflated by independent child rows.
+- Local results do not prove real cluster sizing or streaming correctness.
 
 ## Troubleshooting
-- OOM: reduce executor memory or partition data.
-- Skew: salt keys or repartition.
-- Slow shuffles: tune shuffle.partitions and bucketing.
+- Java gateway errors: check the compatible JDK, `JAVA_HOME` and local host resolution.
+- A correct but slow job: compare plan and runtime metrics before applying hints.
+- [PySpark installation](https://spark.apache.org/docs/latest/api/python/getting_started/install.html), [Spark SQL tuning](https://spark.apache.org/docs/latest/sql-performance-tuning.html).

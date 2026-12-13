@@ -1,121 +1,161 @@
 ---
 name: elasticsearch
-description: "Design and operate Elasticsearch: mappings, indexing, queries, aggregations, and cluster tuning. Use for search and log analytics."
+description: 'Define Elasticsearch mappings and verify text search plus exact filters. Includes a secure loopback lab with TLS, a scoped role, and a known result.'
 category: data
 tags: [elasticsearch, search, full-text, indexing, aggregations, kibana, logs]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-09-26
-updated: 2026-09-28
+updated: 2026-12-13
 author: ssrjkk
 ---
-# Elasticsearch
+# Elasticsearch Search
 
-> Building and operating search and analytics with Elasticsearch.
+> Build a scoped toy index and test the difference between text search and exact filters.
 
 ## Quick Start
+Use Elasticsearch 9.6.0 for this isolated Linux x86-64 lab. Download and verify the archive using [Elastic's archive instructions](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/install-elasticsearch-from-archive-on-linux-macos), then enter the extracted directory as a non-root user. Use a fresh copy with no existing data. Never replace a production configuration.
+
+The commands below explicitly keep authentication and HTTPS enabled, use a lab-only certificate, and bind to loopback. They require OpenSSL and Python 3.10+. If using Docker instead, follow [Elastic's secured single-node instructions](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/install-elasticsearch-docker-basic); a plain HTTP request is not equivalent.
+
 ```bash
-docker run -p 9200:9200 -e "discovery.type=single-node" -d docker.elastic.co/elasticsearch/elasticsearch:8.17.0
-curl -s localhost:9200  # cluster info
+mkdir -p config/lab-tls
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj '/CN=127.0.0.1'   -addext 'subjectAltName=IP:127.0.0.1' -keyout config/lab-tls/key.pem -out config/lab-tls/cert.pem
+chmod 600 config/lab-tls/key.pem
+cat > config/elasticsearch.yml <<'YAML'
+cluster.name: skill-search-lab
+network.host: 127.0.0.1
+http.port: 19200
+discovery.type: single-node
+xpack.security.enabled: true
+xpack.security.autoconfiguration.enabled: false
+xpack.security.http.ssl.enabled: true
+xpack.security.http.ssl.key: lab-tls/key.pem
+xpack.security.http.ssl.certificate: lab-tls/cert.pem
+YAML
+cat >> config/roles.yml <<'YAML'
+
+skill_lab:
+  indices:
+    - names: [ "skill-lab-*" ]
+      privileges: [ "manage", "read", "write" ]
+YAML
+bin/elasticsearch-users useradd skill_lab_user -r skill_lab
+```
+
+Let `elasticsearch-users` prompt for a unique, disposable password. Then run `bin/elasticsearch` in that terminal. Open a second terminal in the same extracted directory, supply the same lab password locally, and keep certificate verification enabled:
+
+```bash
+export ELASTIC_LAB_CA="$PWD/config/lab-tls/cert.pem"
+read -rs ELASTIC_LAB_PASSWORD
+export ELASTIC_LAB_PASSWORD
 ```
 
 ## When to Use
-- Full-text and fuzzy search over documents
-- Log and metric analytics (with Kibana)
-- Autocomplete and faceted filtering
-- Large-scale read-heavy datasets
+- Search analyzed human text and combine it with exact structured filters.
+- Validate mappings and query behavior before tuning ingestion or running dashboards.
+- Check a small deterministic query result against known input.
+- Do not use this lab configuration, credentials or certificate for any shared service.
 
 ## Best Practices
 
-### Mappings
-- Define mappings before indexing bulk data
-- Choose field types explicitly (keyword vs text)
-- Use `text` for search, `keyword` for filter/sort
-- Enable dynamic mapping carefully or disable it
+### Model the data you actually search
+- Use `text` with an analyzer for word matching and `keyword` for exact filters.
+- Choose analyzers before indexing and test with user-representative queries. When a field type changes, plan a reindex rather than trying to rewrite it in place.
+- Decide how missing fields are handled. For exercises, strict mapping helps reveal misspelled fields.
+- Separate refresh behavior from data durability. A visible document is not proof of a replica or backup.
 
-### Indexing
-- Index in bulk batches for throughput
-- Use an alias for zero-downtime reindex
-- Manage shard count by size and load
-- Set refresh interval and replica counts
-
-### Queries
-- Use `match` for search, `term` for exact values
-- Combine with `bool` (must, should, filter)
-- Use aggregations for analytics
-- Paginate with search_after, not deep from
-
-### Operations
-- Secure with TLS and auth (xpack)
-- Monitor cluster health and shard allocation
-- Set disk watermark alerts
-- Back up indices and plan disaster recovery
+### Ingestion and evidence
+- Prefer stable document IDs when replaying event updates; state your conflict and delete rules.
+- Bulk responses can contain item failures even with an HTTP success code. Inspect each result before reporting completion.
+- Measure p95 latency, failure rate and result quality at an explicit load before choosing shards or replicas.
+- Restrict index privileges and keep TLS verification. Never put secrets in shell history or shared logs.
 
 ## Dependencies
+The client example uses only Python's standard library. It expects a fresh, secured loopback Elasticsearch endpoint and a CA file trusted for that endpoint. Do not reuse the sample endpoint address or password outside this exercise.
+
 ```bash
-docker run -p 9200:9200 -e "discovery.type=single-node" -d docker.elastic.co/elasticsearch/elasticsearch:8.17.0
-# Python client
-pip install elasticsearch
+python --version
 ```
 
 ## Examples
-```python
-from elasticsearch import Elasticsearch
+Save as `search_lab.py`. It creates a unique index scoped to the lab role, indexes two public synthetic descriptions and verifies the exact result. It does not modify existing indices.
 
-es = Elasticsearch("https://localhost:9200", basic_auth=("elastic", "password"), verify_certs=False)
-print(es.info())
-```
-```json
-// Mapping: text for search, keyword for filter
-PUT /products
-{
-  "mappings": {
-    "properties": {
-      "title": { "type": "text" },
-      "category": { "type": "keyword" },
-      "price": { "type": "float" }
-    }
-  }
-}
-```
 ```python
-# Search with bool query and aggregation
-resp = es.search(index="products", body={
-    "query": {
-        "bool": {
-            "must": [{"match": {"title": "laptop"}}],
-            "filter": [{"term": {"category": "electronics"}}],
-        }
-    },
-    "aggs": {"by_category": {"terms": {"field": "category"}}},
+import base64
+import json
+import os
+import ssl
+from urllib.request import HTTPSHandler, HTTPRedirectHandler, ProxyHandler, Request, build_opener
+from uuid import uuid4
+
+
+class DirectOnly(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+index = "skill-lab-" + uuid4().hex[:10]
+password = os.environ["ELASTIC_LAB_PASSWORD"]
+token = base64.b64encode(f"skill_lab_user:{password}".encode()).decode()
+context = ssl.create_default_context(cafile=os.environ["ELASTIC_LAB_CA"])
+opener = build_opener(ProxyHandler({}), HTTPSHandler(context=context), DirectOnly())
+
+
+def send(method, path, payload):
+    request = Request(
+        "https://127.0.0.1:19200/" + path,
+        data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json", "Authorization": "Basic " + token},
+        method=method,
+    )
+    with opener.open(request, timeout=10) as response:
+        return json.load(response)
+
+
+send("PUT", index, {
+    "settings": {"number_of_shards": 1, "number_of_replicas": 0},
+    "mappings": {"dynamic": "strict", "properties": {
+        "description": {"type": "text"}, "category": {"type": "keyword"},
+    }},
 })
+send("PUT", f"{index}/_doc/mint?refresh=wait_for",
+     {"description": "Mint herbal tea", "category": "drink"})
+send("PUT", f"{index}/_doc/cup?refresh=wait_for",
+     {"description": "Cup for tea", "category": "ware"})
+text_hits = send("POST", f"{index}/_search", {"query": {"match": {"description": "tea"}}})
+assert {hit["_id"] for hit in text_hits["hits"]["hits"]} == {"mint", "cup"}
+matches = send("POST", f"{index}/_search", {
+    "query": {"bool": {"must": [{"match": {"description": "tea"}}],
+                       "filter": [{"term": {"category": "drink"}}]}}
+})
+ids = [hit["_id"] for hit in matches["hits"]["hits"]]
+assert ids == ["mint"], ids
+print(ids)
 ```
-```python
-# Bulk indexing
-from elasticsearch.helpers import bulk
 
-docs = [{"_index": "products", "_id": str(i), "_source": {"title": f"item {i}", "category": "x"}} for i in range(1000)]
-success, _ = bulk(es, docs)
+```bash
+python search_lab.py
 ```
+
+The text query finds “tea” across two descriptions. The exact category filter narrows that to document `mint`. The final print shows the one matching ID. Stop the dedicated server when done; keep it separate from any existing installation.
 
 ## Step-by-Step
-1. Plan the index structure and field types.
-2. Create mappings and an alias.
-3. Index data in bulk with error handling.
-4. Write search queries with bool and filters.
-5. Add aggregations for analytics dashboards.
-6. Tune shards, replicas, and refresh.
-7. Secure and monitor the cluster.
-8. Set up backups and reindex workflows.
+1. Determine which fields need analyzed text and which are exact labels.
+2. Verify HTTPS, then grant only the required privileges for the lab index pattern.
+3. Create an index with the explicit mapping before writing documents.
+4. Use stable IDs and refresh explicitly for the small exercise.
+5. Verify expected IDs and document query conditions.
+6. Measure before turning a fixture into a deployment architecture.
 
 ## Validation
-1. Queries return relevant, correctly ranked results
-2. Aggregations match source data
-3. Bulk indexing completes without errors
-4. Cluster health is green
-5. Search latency within budget at load
+- HTTPS certificate is verified, authentication is required, and the endpoint stays local.
+- The two sample documents are searchable; query plus filter returns exactly `mint`.
+- The role is scoped to lab indices; the script's generated index name does not overwrite existing data.
+- This is one local query fixture, not a throughput, recall or high-availability claim.
 
 ## Troubleshooting
-- Mapping conflicts: fix the type mismatch before reindex.
-- Slow queries: add filters, tune shards, or use search templates.
-- Disk pressure: monitor watermarks; scale or archive old indices.
+- Unknown CA: use the certificate for this lab; do not turn off validation.
+- 401/403: check the lab-only identity, its password and the scoped role.
+- No hit: inspect the analyzer, exact field, documented mapping and whether indexing has refreshed.
+- [Mappings](https://www.elastic.co/docs/manage-data/data-store/mapping), [query/filter context](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-filter-context), [refresh](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/refresh-parameter).

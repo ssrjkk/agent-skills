@@ -182,10 +182,10 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 | `communications` | `humanize-copy-pro` | Rewrites stiff, robotic AI-generated text into natural, rhythmic, concrete human copywriting in English and Russian. Use for technical articles, product pages, documentation, release notes, and developer communications. |
 | `communications` | `no-slop-writing` | Eliminates AI slop, corporate buzzwords, filler transitions, and ungrounded claims from technical documents, PRDs, and agent outputs. Use as a strict quality gate for high-density engineering and product writing. |
 | `data` | `airflow` | Build Apache Airflow 3 DAGs with TaskFlow, explicit data intervals, and safe retries. Use for scheduled workflows and reproducible partition replays. |
-| `data` | `apache-spark` | Process large-scale data with Apache Spark: DataFrames, SQL, joins, partitioning, and optimization. Use for big data and ETL. |
+| `data` | `apache-spark` | Build and verify Apache Spark DataFrame transformations. Includes a runnable local PySpark fixture for joins, grain, and query plans. |
 | `data` | `data-visualization` | Create accessible static Matplotlib charts and standalone Plotly HTML. Use for honest, reproducible reporting and chart selection. |
 | `data` | `dbt` | Build and test SQL transformations with dbt. Includes an offline DuckDB walkthrough for incremental updates, seed tests, and rerun validation. |
-| `data` | `elasticsearch` | Design and operate Elasticsearch: mappings, indexing, queries, aggregations, and cluster tuning. Use for search and log analytics. |
+| `data` | `elasticsearch` | Define Elasticsearch mappings and verify text search plus exact filters. Includes a secure loopback lab with TLS, a scoped role, and a known result. |
 | `data` | `pandas` | Validate joins and compute exact tabular totals without multiplying rows in pandas. |
 | `data` | `sql-querying` | Build and verify SQLite joins and aggregates without multiplying independent facts. |
 | `database` | `clickhouse` | Design and operate ClickHouse for OLAP analytics: columnar tables, engines, aggregations, partitioning, and performance. Use for analytics workloads. |

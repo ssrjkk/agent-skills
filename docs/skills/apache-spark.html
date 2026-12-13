@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>apache-spark — Agent Skills Library</title>
-  <meta name="description" content="Process large-scale data with Apache Spark: DataFrames, SQL, joins, partitioning, and optimization. Use for big data and ETL.">
+  <meta name="description" content="Build and verify Apache Spark DataFrame transformations. Includes a runnable local PySpark fixture for joins, grain, and query plans.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/apache-spark.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="apache-spark — Agent Skills Library">
-  <meta property="og:description" content="Process large-scale data with Apache Spark: DataFrames, SQL, joins, partitioning, and optimization. Use for big data and ETL.">
+  <meta property="og:description" content="Build and verify Apache Spark DataFrame transformations. Includes a runnable local PySpark fixture for joins, grain, and query plans.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/apache-spark.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="apache-spark — Agent Skills Library">
-  <meta name="twitter:description" content="Process large-scale data with Apache Spark: DataFrames, SQL, joins, partitioning, and optimization. Use for big data and ETL.">
+  <meta name="twitter:description" content="Build and verify Apache Spark DataFrame transformations. Includes a runnable local PySpark fixture for joins, grain, and query plans.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">apache-spark</span><span class="tag">spark</span><span class="tag">big-data</span><span class="tag">dataframe</span><span class="tag">etl</span><span class="tag">pyspark</span><span class="tag">distributed</span>
         </div>
         <h1 class="skill-page-title">apache-spark</h1>
-        <p class="skill-page-desc">Process large-scale data with Apache Spark: DataFrames, SQL, joins, partitioning, and optimization. Use for big data and ETL.</p>
+        <p class="skill-page-desc">Build and verify Apache Spark DataFrame transformations. Includes a runnable local PySpark fixture for joins, grain, and query plans.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>115</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>112</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,195 +75,179 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Apache Spark</h1>
-<blockquote>Large-scale distributed data processing with Spark.</blockquote>
+<blockquote>Prove the grain and totals of a Spark job locally before moving it to a cluster.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>pip install pyspark
-pyspark  # interactive shell</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use Python 3.12 and a working Java 21, then install the tested PySpark version in an isolated environment. Run from a writable directory. The sample uses two local Spark worker threads and does not need a distributed filesystem.</p>
+<div class="codeblock"><pre class="code"><code>java -version
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install &quot;pyspark==4.3.0&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use the version-matched installation instructions if another Python, Java or Spark version is required. For containers, size the heap for the available memory; do not copy cluster limits into this lab.</p>
 <h2>When to Use</h2>
 <ul>
-<li>Processing datasets too big for a single machine</li>
-<li>Distributed ETL and analytics</li>
-<li>Streaming (Structured Streaming)</li>
-<li>Machine learning at scale (MLlib)</li>
+<li>Process data that requires parallel or distributed scanning, joins or aggregation.</li>
+<li>Review data grain or correctness of a job before increasing its resources.</li>
+<li>Compare a physical plan and runtime metrics on a representative workload.</li>
+<li>Prefer a simpler local query engine when the workload fits it; Spark scheduling has an overhead.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>DataFrames &amp; SQL</h3>
+<h3>Correctness first</h3>
 <ul>
-<li>Prefer DataFrames over RDDs for most work</li>
-<li>Use Spark SQL for familiar declarative queries</li>
-<li>Cache intermediate DataFrames when reused</li>
-<li>Use <code>broadcast</code> for small join tables</li>
+<li>Give inputs an explicit schema and state the expected grain before every join. Inspect unmatched keys instead of silently dropping them.</li>
+<li>Preaggregate one-to-many facts to the target grain before combining separate totals.</li>
+<li>Use explicit time zones, decimal or integer units for currency, and stable test data.</li>
+<li>Make known-small results observable. Do not use <code>collect()</code> on unbounded data.</li>
 </ul>
-<h3>Optimization</h3>
+<h3>Measurement and operation</h3>
 <ul>
-<li>Avoid shuffles; use partitioning and bucketing</li>
-<li>Filter and select early to reduce data</li>
-<li>Use <code>repartition</code>/<code>coalesce</code> deliberately</li>
-<li>Monitor stages and shuffle in the UI</li>
-</ul>
-<h3>Joins &amp; Aggregations</h3>
-<ul>
-<li>Broadcast small tables with <code>broadcast()</code></li>
-<li>Join on bucketed/partitioned keys</li>
-<li>Use <code>groupBy</code> with aggregation functions</li>
-<li>Prefer window functions carefully</li>
-</ul>
-<h3>Resource Tuning</h3>
-<ul>
-<li>Set <code>spark.executor.memory</code> and cores</li>
-<li>Tune <code>spark.sql.shuffle.partitions</code></li>
-<li>Use dynamic allocation</li>
-<li>Balance partitions to avoid skew</li>
+<li>Inspect the plan with <code>explain(&quot;formatted&quot;)</code>, then look at measured scans, shuffle, skew and spills.</li>
+<li>A broadcast hint replicates data; confirm it fits executor memory. Cache only when the same intermediate is reused and release it afterward.</li>
+<li>Fix skew and partition counts based on measured task variability, not a universal partition count.</li>
+<li>In streaming, configure checkpoints, output mode and sink semantics explicitly. This batch test establishes none of those guarantees.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>pip install pyspark</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The tested environment uses PySpark 4.3.0 with Java 21 and Python 3.12. No pandas or separate metastore is needed. In a headless environment where Spark cannot resolve the machine name, bind only the local driver to loopback.</p>
+<div class="codeblock"><pre class="code"><code>export SPARK_LOCAL_IP=127.0.0.1</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>from pyspark.sql import SparkSession
-from pyspark.sql import functions as F
+<p>Save the Python block as <code>totals.py</code>. Two payment rows and two shipment rows belong to the same order; joining the raw facts first would double both totals. The second order has no payments and must remain visible.</p>
+<div class="codeblock"><pre class="code"><code>from pyspark.sql import SparkSession, functions as F
 
-spark = SparkSession.builder.appName(&quot;etl&quot;).getOrCreate()
-
-df = spark.read.parquet(&quot;s3://bucket/events&quot;)
-print(df.printSchema())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># ETL with filters and aggregations
-result = (
-    df.filter(F.col(&quot;status&quot;) == &quot;paid&quot;)
-      .groupBy(&quot;region&quot;)
-      .agg(F.sum(&quot;amount&quot;).alias(&quot;total&quot;), F.count(&quot;*&quot;).alias(&quot;orders&quot;))
-      .orderBy(F.desc(&quot;total&quot;))
+spark = (
+    SparkSession.builder.master(&quot;local[2]&quot;)
+    .appName(&quot;order-grain&quot;)
+    .config(&quot;spark.ui.enabled&quot;, &quot;false&quot;)
+    .config(&quot;spark.sql.shuffle.partitions&quot;, &quot;2&quot;)
+    .getOrCreate()
 )
-result.show()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Broadcast join
-from pyspark.sql.functions import broadcast
-
-users = spark.read.parquet(&quot;users.parquet&quot;).cache()
-joined = df.join(broadcast(users), &quot;user_id&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- Spark SQL
-SELECT region, sum(amount) AS total
-FROM events
-WHERE status = &#x27;paid&#x27;
-GROUP BY region
-ORDER BY total DESC</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+try:
+    orders = spark.createDataFrame([(&quot;A&quot;,), (&quot;B&quot;,)], &quot;order_id string&quot;)
+    payments = spark.createDataFrame(
+        [(&quot;A&quot;, 100), (&quot;A&quot;, 50)], &quot;order_id string, cents long&quot;
+    )
+    shipments = spark.createDataFrame(
+        [(&quot;A&quot;, &quot;S1&quot;), (&quot;A&quot;, &quot;S2&quot;)], &quot;order_id string, shipment_id string&quot;
+    )
+    paid = payments.groupBy(&quot;order_id&quot;).agg(F.sum(&quot;cents&quot;).alias(&quot;paid_cents&quot;))
+    sent = shipments.groupBy(&quot;order_id&quot;).agg(F.count(&quot;*&quot;).alias(&quot;shipments&quot;))
+    result = orders.join(paid, &quot;order_id&quot;, &quot;left&quot;).join(sent, &quot;order_id&quot;, &quot;left&quot;)
+    result = result.fillna({&quot;paid_cents&quot;: 0, &quot;shipments&quot;: 0}).orderBy(&quot;order_id&quot;)
+    result.explain(&quot;formatted&quot;)
+    rows = [tuple(row) for row in result.collect()]  # bounded two-row fixture
+    assert rows == [(&quot;A&quot;, 150, 2), (&quot;B&quot;, 0, 0)], rows
+    print(rows)
+finally:
+    spark.stop()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python totals.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Expected: order A has 150 payment cents and two shipments; order B remains with zero for both. The comments in the physical plan are not a benchmark result.</p>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Start a SparkSession with tuned config.</li>
-<li>Load data (parquet/json/table).</li>
-<li>Transform with DataFrames/SQL.</li>
-<li>Optimize: broadcast, partitioning, caching.</li>
-<li>Write results in a columnar format.</li>
-<li>Monitor the Spark UI for skew and shuffles.</li>
-<li>Tune executors and partitions.</li>
-<li>Schedule jobs (Airflow/spark-submit).</li>
+<li>Identify the output row grain and business key of each source.</li>
+<li>Make a small fixture with a missing relationship and a many-to-many join risk.</li>
+<li>Compare expected numbers by hand before running Spark.</li>
+<li>Aggregate the independent facts and join only the reduced results.</li>
+<li>Record the formatted plan and resource metrics when tuning on real data.</li>
+<li>Keep the fixture in a regression suite through any tuning.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Results match a small reference computation</li>
-<li>Shuffles are minimized</li>
-<li>No task skew (balanced partitions)</li>
-<li>Caching speeds up reused data</li>
-<li>Job completes within the budget</li>
-</ol>
+<ul>
+<li>The sample exits after asserting exactly two ordered rows and stops the Spark session.</li>
+<li>Missing relationships do not remove the second order.</li>
+<li>Money totals use integer cents and are not inflated by independent child rows.</li>
+<li>Local results do not prove real cluster sizing or streaming correctness.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>OOM: reduce executor memory or partition data.</li>
-<li>Skew: salt keys or repartition.</li>
-<li>Slow shuffles: tune shuffle.partitions and bucketing.</li>
+<li>Java gateway errors: check the compatible JDK, <code>JAVA_HOME</code> and local host resolution.</li>
+<li>A correct but slow job: compare plan and runtime metrics before applying hints.</li>
+<li><a href="https://spark.apache.org/docs/latest/api/python/getting_started/install.html" rel="noopener">PySpark installation</a>, <a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html" rel="noopener">Spark SQL tuning</a>.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Apache Spark (Апач Спарк)</h1>
-<blockquote>Распределённая обработка данных большого масштаба на Spark.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Apache Spark</h1>
+<blockquote>Проверьте зерно и итоги Spark-задачи локально, прежде чем переносить её в кластер.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>pip install pyspark
-pyspark  # интерактивный шелл</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Возьмите Python 3.12 и рабочий Java 21, затем установите проверенную версию PySpark в отдельное окружение. Запускайте из каталога с правом записи. В примере два локальных рабочих потока, распределённое хранилище не нужно.</p>
+<div class="codeblock"><pre class="code"><code>java -version
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install &quot;pyspark==4.3.0&quot;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Для другой версии Python, Java или Spark сверяйтесь с инструкцией к нужной версии. В контейнере подбирайте размер JVM по доступной памяти, а не копируйте настройки кластера.</p>
 <h2>Когда использовать</h2>
 <ul>
-<li>Датaсеты, слишком большие для одной машины</li>
-<li>Распределённый ETL и аналитика</li>
-<li>Стриминг (Structured Streaming)</li>
-<li>ML в масштабе (MLlib)</li>
+<li>Нужны параллельные или распределённые чтение, JOIN и агрегация.</li>
+<li>Нужно проверить зерно и корректность задачи до увеличения ресурсов.</li>
+<li>Нужно сравнить план и метрики на характерной нагрузке.</li>
+<li>Для задачи, помещающейся локально, сначала сравните с более простым движком: планирование Spark тоже стоит ресурсов.</li>
 </ul>
 <h2>Лучшие практики</h2>
-<h3>DataFrames и SQL</h3>
+<h3>Сначала корректность</h3>
 <ul>
-<li>Предпочитайте DataFrames вместо RDD</li>
-<li>Spark SQL для привычных декларативных запросов</li>
-<li>Кэшируйте переиспользуемые DataFrames</li>
-<li><code>broadcast</code> для маленьких join-таблиц</li>
+<li>Явно задавайте схему входа и ожидаемое зерно до каждого JOIN. Проверяйте несопоставленные ключи вместо тихого отбрасывания.</li>
+<li>Агрегируйте независимые связи один-ко-многим до общего зерна перед объединением итогов.</li>
+<li>Задавайте часовые пояса, храните деньги в целых минимальных единицах или decimal и используйте стабильные фикстуры.</li>
+<li>Собирайте в драйвер только заведомо малый результат. Не вызывайте <code>collect()</code> для неограниченного объёма.</li>
 </ul>
-<h3>Оптимизация</h3>
+<h3>Измерение и эксплуатация</h3>
 <ul>
-<li>Избегайте shuffle; партиционирование и bucketing</li>
-<li>Фильтруйте и берите колонки рано</li>
-<li><code>repartition</code>/<code>coalesce</code> осознанно</li>
-<li>Мониторинг стадий и shuffle в UI</li>
-</ul>
-<h3>Join и агрегации</h3>
-<ul>
-<li>Маленькие таблицы — <code>broadcast()</code></li>
-<li>Join по bucket/partition ключам</li>
-<li><code>groupBy</code> с агрегатными функциями</li>
-<li>Оконные функции аккуратно</li>
-</ul>
-<h3>Настройка ресурсов</h3>
-<ul>
-<li><code>spark.executor.memory</code> и ядра</li>
-<li><code>spark.sql.shuffle.partitions</code></li>
-<li>Динамическая аллокация</li>
-<li>Баланс партиций против skew</li>
+<li>Посмотрите <code>explain(&quot;formatted&quot;)</code>, затем измерьте чтение, shuffle, перекос и spill.</li>
+<li>Подсказка broadcast реплицирует данные: проверьте запас памяти. Кешируйте только повторно используемые результаты и освобождайте их.</li>
+<li>Меняйте партиции и устраняйте перекос по измеренным задачам, а не по универсальному числу.</li>
+<li>Для стриминга отдельно определите checkpoint, режим вывода и семантику приёмника. Пакетный пример этих гарантий не проверяет.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>pip install pyspark</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Проверено на PySpark 4.3.0, Java 21 и Python 3.12. Не нужны pandas и отдельное хранилище метаданных. Если Spark не разрешает имя машины, привяжите драйвер локального примера только к loopback.</p>
+<div class="codeblock"><pre class="code"><code>export SPARK_LOCAL_IP=127.0.0.1</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>from pyspark.sql import SparkSession
-from pyspark.sql import functions as F
+<p>Сохраните блок в <code>totals.py</code>. У одного заказа два платежа и две отправки; JOIN сырых таблиц удвоил бы обе суммы. Второй заказ не имеет платежей и должен остаться в результате.</p>
+<div class="codeblock"><pre class="code"><code>from pyspark.sql import SparkSession, functions as F
 
-spark = SparkSession.builder.appName(&quot;etl&quot;).getOrCreate()
-
-df = spark.read.parquet(&quot;s3://bucket/events&quot;)
-print(df.printSchema())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># ETL с фильтрами и агрегациями
-result = (
-    df.filter(F.col(&quot;status&quot;) == &quot;paid&quot;)
-      .groupBy(&quot;region&quot;)
-      .agg(F.sum(&quot;amount&quot;).alias(&quot;total&quot;), F.count(&quot;*&quot;).alias(&quot;orders&quot;))
-      .orderBy(F.desc(&quot;total&quot;))
+spark = (
+    SparkSession.builder.master(&quot;local[2]&quot;)
+    .appName(&quot;order-grain&quot;)
+    .config(&quot;spark.ui.enabled&quot;, &quot;false&quot;)
+    .config(&quot;spark.sql.shuffle.partitions&quot;, &quot;2&quot;)
+    .getOrCreate()
 )
-result.show()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Broadcast join
-from pyspark.sql.functions import broadcast
-
-users = spark.read.parquet(&quot;users.parquet&quot;).cache()
-joined = df.join(broadcast(users), &quot;user_id&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>-- Spark SQL
-SELECT region, sum(amount) AS total
-FROM events
-WHERE status = &#x27;paid&#x27;
-GROUP BY region
-ORDER BY total DESC</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+try:
+    orders = spark.createDataFrame([(&quot;A&quot;,), (&quot;B&quot;,)], &quot;order_id string&quot;)
+    payments = spark.createDataFrame(
+        [(&quot;A&quot;, 100), (&quot;A&quot;, 50)], &quot;order_id string, cents long&quot;
+    )
+    shipments = spark.createDataFrame(
+        [(&quot;A&quot;, &quot;S1&quot;), (&quot;A&quot;, &quot;S2&quot;)], &quot;order_id string, shipment_id string&quot;
+    )
+    paid = payments.groupBy(&quot;order_id&quot;).agg(F.sum(&quot;cents&quot;).alias(&quot;paid_cents&quot;))
+    sent = shipments.groupBy(&quot;order_id&quot;).agg(F.count(&quot;*&quot;).alias(&quot;shipments&quot;))
+    result = orders.join(paid, &quot;order_id&quot;, &quot;left&quot;).join(sent, &quot;order_id&quot;, &quot;left&quot;)
+    result = result.fillna({&quot;paid_cents&quot;: 0, &quot;shipments&quot;: 0}).orderBy(&quot;order_id&quot;)
+    result.explain(&quot;formatted&quot;)
+    rows = [tuple(row) for row in result.collect()]  # bounded two-row fixture
+    assert rows == [(&quot;A&quot;, 150, 2), (&quot;B&quot;, 0, 0)], rows
+    print(rows)
+finally:
+    spark.stop()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python totals.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>У заказа A ожидаются 150 копеек и две отправки, заказ B остаётся с нулями. План показывает операции, а не результат бенчмарка.</p>
+<h2>Пошаговый процесс</h2>
 <ol>
-<li>Запустите SparkSession с настроенным конфигом.</li>
-<li>Загрузите данные (parquet/json/table).</li>
-<li>Трансформируйте через DataFrames/SQL.</li>
-<li>Оптимизируйте: broadcast, партиции, кэш.</li>
-<li>Пишите результаты в колоночный формат.</li>
-<li>Мониторьте Spark UI на skew и shuffle.</li>
-<li>Настройте исполнители и партиции.</li>
-<li>Планируйте задачи (Airflow/spark-submit).</li>
+<li>Зафиксируйте зерно выхода и бизнес-ключ каждого источника.</li>
+<li>Сделайте фикстуру с отсутствующей связью и риском JOIN многие-ко-многим.</li>
+<li>До запуска посчитайте ожидаемые числа вручную.</li>
+<li>Агрегируйте независимые сущности и объедините уже сокращённые результаты.</li>
+<li>При оптимизации реальных данных сохраните план и метрики ресурсов.</li>
+<li>Оставьте фикстуру в регрессии при любых изменениях.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li>Результаты совпадают с малым референсным расчётом</li>
-<li>Shuffle минимизирован</li>
-<li>Нет skew задач (сбалансированные партиции)</li>
-<li>Кэш ускоряет переиспользуемые данные</li>
-<li>Job завершается в рамках бюджета</li>
-</ol>
-<h2>Устранение неполадок</h2>
 <ul>
-<li>OOM: уменьшите память исполнителя или партиционируйте.</li>
-<li>Skew: солите ключи или репартиционируйте.</li>
-<li>Медленные shuffle: настройте shuffle.partitions и bucketing.</li>
+<li>Пример проверяет две упорядоченные строки и останавливает Spark-сессию.</li>
+<li>Отсутствие связи не удаляет второй заказ.</li>
+<li>Суммы выражены в целых копейках и не удваиваются из-за дочерних записей.</li>
+<li>Локальный результат не доказывает параметры реального кластера и корректность стриминга.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Ошибка Java gateway: проверьте совместимый JDK, <code>JAVA_HOME</code> и разрешение локального имени.</li>
+<li>Правильная, но медленная задача: сравнивайте план и фактические метрики до добавления подсказок.</li>
+<li><a href="https://spark.apache.org/docs/latest/api/python/getting_started/install.html" rel="noopener">Установка PySpark</a>, <a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html" rel="noopener">настройка Spark SQL</a>.</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="airflow.html">← airflow</a><a class="page-nav-link" href="data-visualization.html">data-visualization →</a></div>
     </article>

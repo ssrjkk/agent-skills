@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>elasticsearch — Agent Skills Library</title>
-  <meta name="description" content="Design and operate Elasticsearch: mappings, indexing, queries, aggregations, and cluster tuning. Use for search and log analytics.">
+  <meta name="description" content="Define Elasticsearch mappings and verify text search plus exact filters. Includes a secure loopback lab with TLS, a scoped role, and a known result.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/elasticsearch.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="elasticsearch — Agent Skills Library">
-  <meta property="og:description" content="Design and operate Elasticsearch: mappings, indexing, queries, aggregations, and cluster tuning. Use for search and log analytics.">
+  <meta property="og:description" content="Define Elasticsearch mappings and verify text search plus exact filters. Includes a secure loopback lab with TLS, a scoped role, and a known result.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/elasticsearch.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="elasticsearch — Agent Skills Library">
-  <meta name="twitter:description" content="Design and operate Elasticsearch: mappings, indexing, queries, aggregations, and cluster tuning. Use for search and log analytics.">
+  <meta name="twitter:description" content="Define Elasticsearch mappings and verify text search plus exact filters. Includes a secure loopback lab with TLS, a scoped role, and a known result.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">elasticsearch</span><span class="tag">search</span><span class="tag">full-text</span><span class="tag">indexing</span><span class="tag">aggregations</span><span class="tag">kibana</span><span class="tag">logs</span>
         </div>
         <h1 class="skill-page-title">elasticsearch</h1>
-        <p class="skill-page-desc">Design and operate Elasticsearch: mappings, indexing, queries, aggregations, and cluster tuning. Use for search and log analytics.</p>
+        <p class="skill-page-desc">Define Elasticsearch mappings and verify text search plus exact filters. Includes a secure loopback lab with TLS, a scoped role, and a known result.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>121</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>162</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -74,208 +74,272 @@
       <div class="page-nav"><a class="page-nav-link" href="dbt.html">← dbt</a><a class="page-nav-link" href="pandas.html">pandas →</a></div>
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
-        <h1>Elasticsearch</h1>
-<blockquote>Building and operating search and analytics with Elasticsearch.</blockquote>
+        <h1>Elasticsearch Search</h1>
+<blockquote>Build a scoped toy index and test the difference between text search and exact filters.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>docker run -p 9200:9200 -e &quot;discovery.type=single-node&quot; -d docker.elastic.co/elasticsearch/elasticsearch:8.17.0
-curl -s localhost:9200  # cluster info</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use Elasticsearch 9.6.0 for this isolated Linux x86-64 lab. Download and verify the archive using <a href="https://www.elastic.co/docs/deploy-manage/deploy/self-managed/install-elasticsearch-from-archive-on-linux-macos" rel="noopener">Elastic&#x27;s archive instructions</a>, then enter the extracted directory as a non-root user. Use a fresh copy with no existing data. Never replace a production configuration.</p>
+<p>The commands below explicitly keep authentication and HTTPS enabled, use a lab-only certificate, and bind to loopback. They require OpenSSL and Python 3.10+. If using Docker instead, follow <a href="https://www.elastic.co/docs/deploy-manage/deploy/self-managed/install-elasticsearch-docker-basic" rel="noopener">Elastic&#x27;s secured single-node instructions</a>; a plain HTTP request is not equivalent.</p>
+<div class="codeblock"><pre class="code"><code>mkdir -p config/lab-tls
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj &#x27;/CN=127.0.0.1&#x27;   -addext &#x27;subjectAltName=IP:127.0.0.1&#x27; -keyout config/lab-tls/key.pem -out config/lab-tls/cert.pem
+chmod 600 config/lab-tls/key.pem
+cat &gt; config/elasticsearch.yml &lt;&lt;&#x27;YAML&#x27;
+cluster.name: skill-search-lab
+network.host: 127.0.0.1
+http.port: 19200
+discovery.type: single-node
+xpack.security.enabled: true
+xpack.security.autoconfiguration.enabled: false
+xpack.security.http.ssl.enabled: true
+xpack.security.http.ssl.key: lab-tls/key.pem
+xpack.security.http.ssl.certificate: lab-tls/cert.pem
+YAML
+cat &gt;&gt; config/roles.yml &lt;&lt;&#x27;YAML&#x27;
+
+skill_lab:
+  indices:
+    - names: [ &quot;skill-lab-*&quot; ]
+      privileges: [ &quot;manage&quot;, &quot;read&quot;, &quot;write&quot; ]
+YAML
+bin/elasticsearch-users useradd skill_lab_user -r skill_lab</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Let <code>elasticsearch-users</code> prompt for a unique, disposable password. Then run <code>bin/elasticsearch</code> in that terminal. Open a second terminal in the same extracted directory, supply the same lab password locally, and keep certificate verification enabled:</p>
+<div class="codeblock"><pre class="code"><code>export ELASTIC_LAB_CA=&quot;$PWD/config/lab-tls/cert.pem&quot;
+read -rs ELASTIC_LAB_PASSWORD
+export ELASTIC_LAB_PASSWORD</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Full-text and fuzzy search over documents</li>
-<li>Log and metric analytics (with Kibana)</li>
-<li>Autocomplete and faceted filtering</li>
-<li>Large-scale read-heavy datasets</li>
+<li>Search analyzed human text and combine it with exact structured filters.</li>
+<li>Validate mappings and query behavior before tuning ingestion or running dashboards.</li>
+<li>Check a small deterministic query result against known input.</li>
+<li>Do not use this lab configuration, credentials or certificate for any shared service.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Mappings</h3>
+<h3>Model the data you actually search</h3>
 <ul>
-<li>Define mappings before indexing bulk data</li>
-<li>Choose field types explicitly (keyword vs text)</li>
-<li>Use <code>text</code> for search, <code>keyword</code> for filter/sort</li>
-<li>Enable dynamic mapping carefully or disable it</li>
+<li>Use <code>text</code> with an analyzer for word matching and <code>keyword</code> for exact filters.</li>
+<li>Choose analyzers before indexing and test with user-representative queries. When a field type changes, plan a reindex rather than trying to rewrite it in place.</li>
+<li>Decide how missing fields are handled. For exercises, strict mapping helps reveal misspelled fields.</li>
+<li>Separate refresh behavior from data durability. A visible document is not proof of a replica or backup.</li>
 </ul>
-<h3>Indexing</h3>
+<h3>Ingestion and evidence</h3>
 <ul>
-<li>Index in bulk batches for throughput</li>
-<li>Use an alias for zero-downtime reindex</li>
-<li>Manage shard count by size and load</li>
-<li>Set refresh interval and replica counts</li>
-</ul>
-<h3>Queries</h3>
-<ul>
-<li>Use <code>match</code> for search, <code>term</code> for exact values</li>
-<li>Combine with <code>bool</code> (must, should, filter)</li>
-<li>Use aggregations for analytics</li>
-<li>Paginate with search_after, not deep from</li>
-</ul>
-<h3>Operations</h3>
-<ul>
-<li>Secure with TLS and auth (xpack)</li>
-<li>Monitor cluster health and shard allocation</li>
-<li>Set disk watermark alerts</li>
-<li>Back up indices and plan disaster recovery</li>
+<li>Prefer stable document IDs when replaying event updates; state your conflict and delete rules.</li>
+<li>Bulk responses can contain item failures even with an HTTP success code. Inspect each result before reporting completion.</li>
+<li>Measure p95 latency, failure rate and result quality at an explicit load before choosing shards or replicas.</li>
+<li>Restrict index privileges and keep TLS verification. Never put secrets in shell history or shared logs.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>docker run -p 9200:9200 -e &quot;discovery.type=single-node&quot; -d docker.elastic.co/elasticsearch/elasticsearch:8.17.0
-# Python client
-pip install elasticsearch</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The client example uses only Python&#x27;s standard library. It expects a fresh, secured loopback Elasticsearch endpoint and a CA file trusted for that endpoint. Do not reuse the sample endpoint address or password outside this exercise.</p>
+<div class="codeblock"><pre class="code"><code>python --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>from elasticsearch import Elasticsearch
+<p>Save as <code>search_lab.py</code>. It creates a unique index scoped to the lab role, indexes two public synthetic descriptions and verifies the exact result. It does not modify existing indices.</p>
+<div class="codeblock"><pre class="code"><code>import base64
+import json
+import os
+import ssl
+from urllib.request import HTTPSHandler, HTTPRedirectHandler, ProxyHandler, Request, build_opener
+from uuid import uuid4
 
-es = Elasticsearch(&quot;https://localhost:9200&quot;, basic_auth=(&quot;elastic&quot;, &quot;password&quot;), verify_certs=False)
-print(es.info())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Mapping: text for search, keyword for filter
-PUT /products
-{
-  &quot;mappings&quot;: {
-    &quot;properties&quot;: {
-      &quot;title&quot;: { &quot;type&quot;: &quot;text&quot; },
-      &quot;category&quot;: { &quot;type&quot;: &quot;keyword&quot; },
-      &quot;price&quot;: { &quot;type&quot;: &quot;float&quot; }
-    }
-  }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Search with bool query and aggregation
-resp = es.search(index=&quot;products&quot;, body={
-    &quot;query&quot;: {
-        &quot;bool&quot;: {
-            &quot;must&quot;: [{&quot;match&quot;: {&quot;title&quot;: &quot;laptop&quot;}}],
-            &quot;filter&quot;: [{&quot;term&quot;: {&quot;category&quot;: &quot;electronics&quot;}}],
-        }
-    },
-    &quot;aggs&quot;: {&quot;by_category&quot;: {&quot;terms&quot;: {&quot;field&quot;: &quot;category&quot;}}},
-})</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Bulk indexing
-from elasticsearch.helpers import bulk
 
-docs = [{&quot;_index&quot;: &quot;products&quot;, &quot;_id&quot;: str(i), &quot;_source&quot;: {&quot;title&quot;: f&quot;item {i}&quot;, &quot;category&quot;: &quot;x&quot;}} for i in range(1000)]
-success, _ = bulk(es, docs)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+class DirectOnly(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+index = &quot;skill-lab-&quot; + uuid4().hex[:10]
+password = os.environ[&quot;ELASTIC_LAB_PASSWORD&quot;]
+token = base64.b64encode(f&quot;skill_lab_user:{password}&quot;.encode()).decode()
+context = ssl.create_default_context(cafile=os.environ[&quot;ELASTIC_LAB_CA&quot;])
+opener = build_opener(ProxyHandler({}), HTTPSHandler(context=context), DirectOnly())
+
+
+def send(method, path, payload):
+    request = Request(
+        &quot;https://127.0.0.1:19200/&quot; + path,
+        data=json.dumps(payload).encode(),
+        headers={&quot;Content-Type&quot;: &quot;application/json&quot;, &quot;Authorization&quot;: &quot;Basic &quot; + token},
+        method=method,
+    )
+    with opener.open(request, timeout=10) as response:
+        return json.load(response)
+
+
+send(&quot;PUT&quot;, index, {
+    &quot;settings&quot;: {&quot;number_of_shards&quot;: 1, &quot;number_of_replicas&quot;: 0},
+    &quot;mappings&quot;: {&quot;dynamic&quot;: &quot;strict&quot;, &quot;properties&quot;: {
+        &quot;description&quot;: {&quot;type&quot;: &quot;text&quot;}, &quot;category&quot;: {&quot;type&quot;: &quot;keyword&quot;},
+    }},
+})
+send(&quot;PUT&quot;, f&quot;{index}/_doc/mint?refresh=wait_for&quot;,
+     {&quot;description&quot;: &quot;Mint herbal tea&quot;, &quot;category&quot;: &quot;drink&quot;})
+send(&quot;PUT&quot;, f&quot;{index}/_doc/cup?refresh=wait_for&quot;,
+     {&quot;description&quot;: &quot;Cup for tea&quot;, &quot;category&quot;: &quot;ware&quot;})
+text_hits = send(&quot;POST&quot;, f&quot;{index}/_search&quot;, {&quot;query&quot;: {&quot;match&quot;: {&quot;description&quot;: &quot;tea&quot;}}})
+assert {hit[&quot;_id&quot;] for hit in text_hits[&quot;hits&quot;][&quot;hits&quot;]} == {&quot;mint&quot;, &quot;cup&quot;}
+matches = send(&quot;POST&quot;, f&quot;{index}/_search&quot;, {
+    &quot;query&quot;: {&quot;bool&quot;: {&quot;must&quot;: [{&quot;match&quot;: {&quot;description&quot;: &quot;tea&quot;}}],
+                       &quot;filter&quot;: [{&quot;term&quot;: {&quot;category&quot;: &quot;drink&quot;}}]}}
+})
+ids = [hit[&quot;_id&quot;] for hit in matches[&quot;hits&quot;][&quot;hits&quot;]]
+assert ids == [&quot;mint&quot;], ids
+print(ids)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python search_lab.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The text query finds “tea” across two descriptions. The exact category filter narrows that to document <code>mint</code>. The final print shows the one matching ID. Stop the dedicated server when done; keep it separate from any existing installation.</p>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Plan the index structure and field types.</li>
-<li>Create mappings and an alias.</li>
-<li>Index data in bulk with error handling.</li>
-<li>Write search queries with bool and filters.</li>
-<li>Add aggregations for analytics dashboards.</li>
-<li>Tune shards, replicas, and refresh.</li>
-<li>Secure and monitor the cluster.</li>
-<li>Set up backups and reindex workflows.</li>
+<li>Determine which fields need analyzed text and which are exact labels.</li>
+<li>Verify HTTPS, then grant only the required privileges for the lab index pattern.</li>
+<li>Create an index with the explicit mapping before writing documents.</li>
+<li>Use stable IDs and refresh explicitly for the small exercise.</li>
+<li>Verify expected IDs and document query conditions.</li>
+<li>Measure before turning a fixture into a deployment architecture.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Queries return relevant, correctly ranked results</li>
-<li>Aggregations match source data</li>
-<li>Bulk indexing completes without errors</li>
-<li>Cluster health is green</li>
-<li>Search latency within budget at load</li>
-</ol>
+<ul>
+<li>HTTPS certificate is verified, authentication is required, and the endpoint stays local.</li>
+<li>The two sample documents are searchable; query plus filter returns exactly <code>mint</code>.</li>
+<li>The role is scoped to lab indices; the script&#x27;s generated index name does not overwrite existing data.</li>
+<li>This is one local query fixture, not a throughput, recall or high-availability claim.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Mapping conflicts: fix the type mismatch before reindex.</li>
-<li>Slow queries: add filters, tune shards, or use search templates.</li>
-<li>Disk pressure: monitor watermarks; scale or archive old indices.</li>
+<li>Unknown CA: use the certificate for this lab; do not turn off validation.</li>
+<li>401/403: check the lab-only identity, its password and the scoped role.</li>
+<li>No hit: inspect the analyzer, exact field, documented mapping and whether indexing has refreshed.</li>
+<li><a href="https://www.elastic.co/docs/manage-data/data-store/mapping" rel="noopener">Mappings</a>, <a href="https://www.elastic.co/docs/reference/query-languages/query-dsl/query-filter-context" rel="noopener">query/filter context</a>, <a href="https://www.elastic.co/docs/reference/elasticsearch/rest-apis/refresh-parameter" rel="noopener">refresh</a>.</li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Elasticsearch (ЭластикСёрч)</h1>
-<blockquote>Построение и эксплуатация поиска и аналитики на Elasticsearch.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Поиск в Elasticsearch</h1>
+<blockquote>На небольшом индексе проверьте разницу между текстовым поиском и точными фильтрами.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>docker run -p 9200:9200 -e &quot;discovery.type=single-node&quot; -d docker.elastic.co/elasticsearch/elasticsearch:8.17.0
-curl -s localhost:9200  # инфо о кластере</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Для изолированной лаборатории Linux x86-64 возьмите Elasticsearch 9.6.0. Скачайте и проверьте архив по <a href="https://www.elastic.co/docs/deploy-manage/deploy/self-managed/install-elasticsearch-from-archive-on-linux-macos" rel="noopener">инструкции Elastic</a>, затем перейдите в распакованный каталог под обычным пользователем. Нужна чистая копия без данных. Не заменяйте конфигурацию продакшена.</p>
+<p>Ниже HTTPS и аутентификация включены, сертификат создан только для лаборатории, сетевой интерфейс — loopback. Нужны OpenSSL и Python 3.10+. Для Docker следуйте <a href="https://www.elastic.co/docs/deploy-manage/deploy/self-managed/install-elasticsearch-docker-basic" rel="noopener">инструкции Elastic по защищённому одиночному узлу</a>; обычный HTTP эти условия не выполняет.</p>
+<div class="codeblock"><pre class="code"><code>mkdir -p config/lab-tls
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj &#x27;/CN=127.0.0.1&#x27;   -addext &#x27;subjectAltName=IP:127.0.0.1&#x27; -keyout config/lab-tls/key.pem -out config/lab-tls/cert.pem
+chmod 600 config/lab-tls/key.pem
+cat &gt; config/elasticsearch.yml &lt;&lt;&#x27;YAML&#x27;
+cluster.name: skill-search-lab
+network.host: 127.0.0.1
+http.port: 19200
+discovery.type: single-node
+xpack.security.enabled: true
+xpack.security.autoconfiguration.enabled: false
+xpack.security.http.ssl.enabled: true
+xpack.security.http.ssl.key: lab-tls/key.pem
+xpack.security.http.ssl.certificate: lab-tls/cert.pem
+YAML
+cat &gt;&gt; config/roles.yml &lt;&lt;&#x27;YAML&#x27;
+
+skill_lab:
+  indices:
+    - names: [ &quot;skill-lab-*&quot; ]
+      privileges: [ &quot;manage&quot;, &quot;read&quot;, &quot;write&quot; ]
+YAML
+bin/elasticsearch-users useradd skill_lab_user -r skill_lab</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Утилита <code>elasticsearch-users</code> запросит отдельный одноразовый пароль. Затем запустите <code>bin/elasticsearch</code> в том же терминале. Во втором терминале откройте этот же каталог и локально введите пароль. Не отключайте проверку сертификата:</p>
+<div class="codeblock"><pre class="code"><code>export ELASTIC_LAB_CA=&quot;$PWD/config/lab-tls/cert.pem&quot;
+read -rs ELASTIC_LAB_PASSWORD
+export ELASTIC_LAB_PASSWORD</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Полнотекстовый и fuzzy поиск по документам</li>
-<li>Аналитика логов и метрик (с Kibana)</li>
-<li>Автокомплит и фасетные фильтры</li>
-<li>Большие read-heavy датасеты</li>
+<li>Искать по анализируемому тексту и добавлять точные фильтры.</li>
+<li>Проверять маппинг и поведение запроса до оптимизации загрузки и дашборда.</li>
+<li>Сверять небольшую выборку с заранее известным результатом.</li>
+<li>Не используйте лабораторную конфигурацию, пароль и сертификат для общей службы.</li>
 </ul>
 <h2>Лучшие практики</h2>
-<h3>Маппинги</h3>
+<h3>Модель под задачи поиска</h3>
 <ul>
-<li>Определяйте маппинги до массовой индексации</li>
-<li>Типы полей явно (keyword vs text)</li>
-<li><code>text</code> — для поиска, <code>keyword</code> — для фильтра/сортировки</li>
-<li>Dynamic mapping аккуратно или отключайте</li>
+<li>Используйте <code>text</code> с анализатором для поиска по словам, <code>keyword</code> — для точных фильтров.</li>
+<li>Выберите анализатор до индексации и проверьте на типичных запросах. Изменение типа поля требует плана переиндексации, а не записи поверх схемы.</li>
+<li>Опишите обработку пропусков. В учебном примере строгая схема помогает заметить опечатки в полях.</li>
+<li>Отделяйте refresh от сохранности данных. Видимость документа не доказывает наличие реплики или бэкапа.</li>
 </ul>
-<h3>Индексация</h3>
+<h3>Загрузка и наблюдаемый результат</h3>
 <ul>
-<li>Батчами для пропускной способности</li>
-<li>Алиас — для reindex без downtime</li>
-<li>Число шардов — под размер и нагрузку</li>
-<li>Настройте refresh interval и реплики</li>
-</ul>
-<h3>Запросы</h3>
-<ul>
-<li><code>match</code> — для поиска, <code>term</code> — для точных значений</li>
-<li>Комбинируйте через <code>bool</code> (must, should, filter)</li>
-<li>Для аналитики — aggregations</li>
-<li>Пагинация через search_after, а не глубокий from</li>
-</ul>
-<h3>Операции</h3>
-<ul>
-<li>Безопасность: TLS и auth (xpack)</li>
-<li>Мониторинг health кластера и аллокации шардов</li>
-<li>Алерты на disk watermark</li>
-<li>Бэкапы индексов и план DR</li>
+<li>Повторяйте обновления по стабильным ID; заранее опишите конфликт и удаление.</li>
+<li>При пакетной загрузке отдельные операции могут упасть даже при успешном HTTP-коде. Проверяйте каждую.</li>
+<li>Выбирайте шарды и реплики после замеров p95, ошибок и качества поиска при указанной нагрузке.</li>
+<li>Ограничивайте права на индексы и проверяйте TLS. Не оставляйте секреты в истории shell и логах.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>docker run -p 9200:9200 -e &quot;discovery.type=single-node&quot; -d docker.elastic.co/elasticsearch/elasticsearch:8.17.0
-# Python клиент
-pip install elasticsearch</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Клиентский пример использует стандартную библиотеку Python. Нужны чистый защищённый Elasticsearch на loopback и доверенный CA для этого адреса. Не используйте адрес и пароль из лаборатории на других сервисах.</p>
+<div class="codeblock"><pre class="code"><code>python --version</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>from elasticsearch import Elasticsearch
+<p>Сохраните блок как <code>search_lab.py</code>. Он создаёт уникальный индекс в рамках лабораторной роли, добавляет два синтетических описания и проверяет точный результат. Существующие индексы не меняются.</p>
+<div class="codeblock"><pre class="code"><code>import base64
+import json
+import os
+import ssl
+from urllib.request import HTTPSHandler, HTTPRedirectHandler, ProxyHandler, Request, build_opener
+from uuid import uuid4
 
-es = Elasticsearch(&quot;https://localhost:9200&quot;, basic_auth=(&quot;elastic&quot;, &quot;password&quot;), verify_certs=False)
-print(es.info())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Маппинг: text для поиска, keyword для фильтра
-PUT /products
-{
-  &quot;mappings&quot;: {
-    &quot;properties&quot;: {
-      &quot;title&quot;: { &quot;type&quot;: &quot;text&quot; },
-      &quot;category&quot;: { &quot;type&quot;: &quot;keyword&quot; },
-      &quot;price&quot;: { &quot;type&quot;: &quot;float&quot; }
-    }
-  }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Поиск с bool query и агрегацией
-resp = es.search(index=&quot;products&quot;, body={
-    &quot;query&quot;: {
-        &quot;bool&quot;: {
-            &quot;must&quot;: [{&quot;match&quot;: {&quot;title&quot;: &quot;laptop&quot;}}],
-            &quot;filter&quot;: [{&quot;term&quot;: {&quot;category&quot;: &quot;electronics&quot;}}],
-        }
-    },
-    &quot;aggs&quot;: {&quot;by_category&quot;: {&quot;terms&quot;: {&quot;field&quot;: &quot;category&quot;}}},
-})</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Bulk индексация
-from elasticsearch.helpers import bulk
 
-docs = [{&quot;_index&quot;: &quot;products&quot;, &quot;_id&quot;: str(i), &quot;_source&quot;: {&quot;title&quot;: f&quot;item {i}&quot;, &quot;category&quot;: &quot;x&quot;}} for i in range(1000)]
-success, _ = bulk(es, docs)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+class DirectOnly(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+index = &quot;skill-lab-&quot; + uuid4().hex[:10]
+password = os.environ[&quot;ELASTIC_LAB_PASSWORD&quot;]
+token = base64.b64encode(f&quot;skill_lab_user:{password}&quot;.encode()).decode()
+context = ssl.create_default_context(cafile=os.environ[&quot;ELASTIC_LAB_CA&quot;])
+opener = build_opener(ProxyHandler({}), HTTPSHandler(context=context), DirectOnly())
+
+
+def send(method, path, payload):
+    request = Request(
+        &quot;https://127.0.0.1:19200/&quot; + path,
+        data=json.dumps(payload).encode(),
+        headers={&quot;Content-Type&quot;: &quot;application/json&quot;, &quot;Authorization&quot;: &quot;Basic &quot; + token},
+        method=method,
+    )
+    with opener.open(request, timeout=10) as response:
+        return json.load(response)
+
+
+send(&quot;PUT&quot;, index, {
+    &quot;settings&quot;: {&quot;number_of_shards&quot;: 1, &quot;number_of_replicas&quot;: 0},
+    &quot;mappings&quot;: {&quot;dynamic&quot;: &quot;strict&quot;, &quot;properties&quot;: {
+        &quot;description&quot;: {&quot;type&quot;: &quot;text&quot;}, &quot;category&quot;: {&quot;type&quot;: &quot;keyword&quot;},
+    }},
+})
+send(&quot;PUT&quot;, f&quot;{index}/_doc/mint?refresh=wait_for&quot;,
+     {&quot;description&quot;: &quot;Mint herbal tea&quot;, &quot;category&quot;: &quot;drink&quot;})
+send(&quot;PUT&quot;, f&quot;{index}/_doc/cup?refresh=wait_for&quot;,
+     {&quot;description&quot;: &quot;Cup for tea&quot;, &quot;category&quot;: &quot;ware&quot;})
+text_hits = send(&quot;POST&quot;, f&quot;{index}/_search&quot;, {&quot;query&quot;: {&quot;match&quot;: {&quot;description&quot;: &quot;tea&quot;}}})
+assert {hit[&quot;_id&quot;] for hit in text_hits[&quot;hits&quot;][&quot;hits&quot;]} == {&quot;mint&quot;, &quot;cup&quot;}
+matches = send(&quot;POST&quot;, f&quot;{index}/_search&quot;, {
+    &quot;query&quot;: {&quot;bool&quot;: {&quot;must&quot;: [{&quot;match&quot;: {&quot;description&quot;: &quot;tea&quot;}}],
+                       &quot;filter&quot;: [{&quot;term&quot;: {&quot;category&quot;: &quot;drink&quot;}}]}}
+})
+ids = [hit[&quot;_id&quot;] for hit in matches[&quot;hits&quot;][&quot;hits&quot;]]
+assert ids == [&quot;mint&quot;], ids
+print(ids)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>python search_lab.py</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Слово “tea” находится в двух описаниях, а точный фильтр категории оставляет документ <code>mint</code>. Итоговая строка показывает один ID. После работы остановите отдельный сервер, не смешивая его с другими установками.</p>
+<h2>Пошаговый процесс</h2>
 <ol>
-<li>Спланируйте структуру индекса и типы полей.</li>
-<li>Создайте маппинги и алиас.</li>
-<li>Индексируйте данные батчами с обработкой ошибок.</li>
-<li>Напишите поисковые запросы с bool и фильтрами.</li>
-<li>Добавьте агрегации для аналитических дашбордов.</li>
-<li>Настройте шарды, реплики и refresh.</li>
-<li>Обеспечьте безопасность и мониторинг кластера.</li>
-<li>Настройте бэкапы и reindex-воркфлоу.</li>
+<li>Определите поля для анализируемого текста и точных меток.</li>
+<li>Проверьте HTTPS и выделите права только на лабораторные индексы.</li>
+<li>Создайте явный маппинг до записи документов.</li>
+<li>Используйте стабильные ID и явно выполните refresh в учебном примере.</li>
+<li>Сверьте ожидаемые ID и зафиксируйте условия запроса.</li>
+<li>Перед переходом к реальной архитектуре проведите замеры.</li>
 </ol>
 <h2>Валидация</h2>
-<ol>
-<li>Запросы возвращают релевантные, корректно ранжированные результаты</li>
-<li>Агрегации совпадают с исходными данными</li>
-<li>Bulk-индексация завершается без ошибок</li>
-<li>Health кластера зелёный</li>
-<li>Задержка поиска в рамках бюджета под нагрузкой</li>
-</ol>
-<h2>Устранение неполадок</h2>
 <ul>
-<li>Конфликты маппингов: исправьте несоответствие типов до reindex.</li>
-<li>Медленные запросы: добавьте фильтры, настройте шарды или используйте шаблоны поиска.</li>
-<li>Диск: мониторьте watermarks; масштабируйте или архивируйте старые индексы.</li>
+<li>Сертификат проверяется, аутентификация обязательна, адрес остаётся локальным.</li>
+<li>Два документа доступны; запрос с фильтром возвращает только <code>mint</code>.</li>
+<li>Роль ограничена лабораторными индексами; скрипт не перезаписывает существующие индексы.</li>
+<li>Это одна локальная проверка, а не замер нагрузки, полноты поиска или отказоустойчивости.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Неизвестный CA: возьмите сертификат этой лаборатории, не отключайте проверку.</li>
+<li>401/403: проверьте лабораторного пользователя, пароль и права роли.</li>
+<li>Нет совпадений: проверьте анализатор, точное поле, схему и refresh.</li>
+<li><a href="https://www.elastic.co/docs/manage-data/data-store/mapping" rel="noopener">Маппинг</a>, <a href="https://www.elastic.co/docs/reference/query-languages/query-dsl/query-filter-context" rel="noopener">query/filter</a>, <a href="https://www.elastic.co/docs/reference/elasticsearch/rest-apis/refresh-parameter" rel="noopener">refresh</a>.</li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="dbt.html">← dbt</a><a class="page-nav-link" href="pandas.html">pandas →</a></div>
     </article>
