@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">vue</h1>
         <p class="skill-page-desc">Build reactive user interfaces with Vue 3: Composition API, reactivity, components, state, and tooling. Use for any Vue-based UI work.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>3</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>138</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>93</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,241 +75,127 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Vue</h1>
-<blockquote>Building reactive UIs with Vue 3 and the Composition API.</blockquote>
-<h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>npm create vue@latest my-app
-cd my-app
-npm install
-npm run dev</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<blockquote>Use Vue for incrementally adopting reactivity or building a full application with single-file components. Keep component state local until independent features need to share it.</blockquote>
 <h2>When to Use</h2>
-<ul>
-<li>Progressive enhancement on existing pages</li>
-<li>Single-file-component SPAs</li>
-<li>Teams wanting a gentle learning curve</li>
-<li>Reusable component libraries</li>
-</ul>
-<h2>Best Practices</h2>
-<h3>Composition API</h3>
-<ul>
-<li>Use <code>&lt;script setup&gt;</code> for concise components</li>
-<li>Compose logic into reusable <code>composables</code></li>
-<li>Keep reactive state minimal and explicit</li>
-<li>Use <code>ref</code> for primitives, <code>reactive</code> for objects</li>
-</ul>
-<h3>Components</h3>
-<ul>
-<li>Split UI into small focused components</li>
-<li>Define props with types and defaults</li>
-<li>Emit typed events instead of mutating props</li>
-<li>Use slots for flexible composition</li>
-</ul>
-<h3>Performance</h3>
-<ul>
-<li>Use <code>computed</code> for derived state</li>
-<li>Virtualize long lists</li>
-<li>Lazy-load routes and heavy components</li>
-<li>Use <code>v-memo</code> and <code>shallowRef</code> where appropriate</li>
-</ul>
-<h3>State</h3>
-<ul>
-<li>Local state with <code>ref</code>/<code>reactive</code> first</li>
-<li>Add Pinia for shared app state</li>
-<li>Keep stores focused and typed</li>
-<li>Avoid over-engineering with global state</li>
-</ul>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>npm create vue@latest my-app -- --typescript --router --pinia
-npm i vue</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>A <code>ref</code> can hold both objects and primitives. Use <code>.value</code> in script; top-level refs unwrap in templates. Key each <code>v-for</code> item by a stable ID, not the index, so a form control stays attached to the correct data.</p>
+<h2>Quick Start</h2>
+<p>Use Node.js 24.x. Select TypeScript in the official scaffold; Router and Pinia are not needed.</p>
+<div class="codeblock"><pre class="code"><code>npm create vue@latest task-board
+cd task-board
+npm install</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
+<p>Replace <code>src/App.vue</code> with this component. If you picked the demo scaffold, you can remove demo CSS imports from <code>src/main.ts</code>.</p>
+<p>&lt;!-- frontend-framework-smoke --&gt;</p>
 <div class="codeblock"><pre class="code"><code>&lt;script setup lang=&quot;ts&quot;&gt;
-import { ref, computed } from &quot;vue&quot;;
+import { computed, ref } from &#x27;vue&#x27;
 
-const count = ref(0);
-const doubled = computed(() =&gt; count.value * 2);
-
-function increment() {
-  count.value += 1;
-}
+const tasks = ref([
+  { id: 1, title: &#x27;Write notes&#x27;, done: false },
+  { id: 2, title: &#x27;Review changes&#x27;, done: true },
+])
+const onlyOpen = ref(false)
+const visible = computed(() =&gt; onlyOpen.value ? tasks.value.filter(task =&gt; !task.done) : tasks.value)
+const remaining = computed(() =&gt; tasks.value.filter(task =&gt; !task.done).length)
 &lt;/script&gt;
 
 &lt;template&gt;
-  &lt;button @click=&quot;increment&quot;&gt;Count: {{ count }}&lt;/button&gt;
-  &lt;p&gt;Doubled: {{ doubled }}&lt;/p&gt;
+  &lt;h1&gt;Task board&lt;/h1&gt;
+  &lt;p role=&quot;status&quot;&gt;Remaining: {{ remaining }}&lt;/p&gt;
+  &lt;label&gt;&lt;input v-model=&quot;onlyOpen&quot; type=&quot;checkbox&quot;&gt; Open only&lt;/label&gt;
+  &lt;ul&gt;
+    &lt;li v-for=&quot;task in visible&quot; :key=&quot;task.id&quot;&gt;
+      &lt;label&gt;&lt;input v-model=&quot;task.done&quot; type=&quot;checkbox&quot;&gt; {{ task.title }}&lt;/label&gt;
+    &lt;/li&gt;
+    &lt;li v-if=&quot;visible.length === 0&quot;&gt;No matching tasks&lt;/li&gt;
+  &lt;/ul&gt;
 &lt;/template&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Reusable composable
-import { ref } from &quot;vue&quot;;
-
-export function useCounter(start = 0) {
-  const count = ref(start);
-  const increment = () =&gt; count.value++;
-  const decrement = () =&gt; count.value--;
-  return { count, increment, decrement };
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>&lt;script setup lang=&quot;ts&quot;&gt;
-// Props with types and events
-interface Props {
-  title: string;
-  done?: boolean;
-}
-const props = withDefaults(defineProps&lt;Props&gt;(), { done: false });
-const emit = defineEmits&lt;{ (e: &quot;toggle&quot;, id: number): void }&gt;();
-&lt;/script&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Pinia store
-import { defineStore } from &quot;pinia&quot;;
-import { ref } from &quot;vue&quot;;
-
-export const useCartStore = defineStore(&quot;cart&quot;, () =&gt; {
-  const items = ref&lt;string[]&gt;([]);
-  const total = ref(0);
-  const add = (item: string, price: number) =&gt; {
-    items.value.push(item);
-    total.value += price;
-  };
-  return { items, total, add };
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>npx vue-tsc --build
+npm run build
+npm run dev</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Scaffold with <code>create-vue</code> (TypeScript, Router, Pinia).</li>
-<li>Set up a global layout with navigation.</li>
-<li>Build pages as route components.</li>
-<li>Extract shared logic into composables.</li>
-<li>Add Pinia stores for shared state.</li>
-<li>Create reusable components with typed props.</li>
-<li>Optimize: lazy routes, computed, virtualization.</li>
-<li>Write tests with Vitest + Vue Test Utils.</li>
+<li>Keep writable task data in the page component.</li>
+<li>Derive the visible rows and remaining count from the same data.</li>
+<li>Bind the controls, then verify the empty list and restore the filter.</li>
 </ol>
 <h2>Validation</h2>
 <ol>
-<li><code>npm run build</code> passes with type checking</li>
-<li><code>npm run lint</code> is clean</li>
-<li>Components render and update reactively</li>
-<li>No unnecessary re-renders (Vue DevTools)</li>
-<li>Tests pass for core logic and components</li>
+<li>Confirm both tasks are visible and the status reads <code>Remaining: 1</code>.</li>
+<li>Turn on <code>Open only</code>; the completed task disappears. Turn it off and verify the completed task remains checked.</li>
+<li>Turn the filter on again and mark the first task done. Expect <code>Remaining: 0</code> and <code>No matching tasks</code>. Remove the filter and verify both tasks are checked.</li>
 </ol>
+<h2>Best Practices</h2>
+<p>Use <code>computed</code> instead of maintaining a watched copy of a filtered list or total. Use watchers for side effects, and cancel stale requests when necessary. Leave child props read-only and notify the owner through an emitted event or callback.</p>
 <h2>Troubleshooting</h2>
+<p>A plain Vite build does not guarantee template type checking; run the explicit Vue checker. If a destructured property stops updating, access it through the original reactive object or use <code>toRef</code>. The example does not cover Pinia or SSR.</p>
+<h2>References</h2>
 <ul>
-<li>Reactive loss: unwrap refs in templates; use <code>reactive</code> for objects.</li>
-<li>&quot;Cannot find module&quot;: check path aliases and <code>tsconfig</code>.</li>
-<li>Devtools missing state: check Pinia installation and plugin order.</li>
+<li><a href="https://vuejs.org/guide/quick-start.html" rel="noopener">Quick start</a></li>
+<li><a href="https://vuejs.org/guide/essentials/computed.html" rel="noopener">Computed properties</a></li>
+<li><a href="https://vuejs.org/guide/essentials/list.html" rel="noopener">Keyed lists</a></li>
+<li><a href="https://vuejs.org/guide/typescript/overview.html" rel="noopener">TypeScript tooling</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Vue (Вью)</h1>
-<blockquote>Создание реактивных пользовательских интерфейсов на Vue 3 и Composition API.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>npm create vue@latest my-app
-cd my-app
-npm install
-npm run dev</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Vue</h1>
+<blockquote>Vue подходит как для постепенного внедрения реактивности, так и для полноценного приложения на однофайловых компонентах. Храните состояние в компоненте, пока оно не понадобится нескольким независимым частям приложения.</blockquote>
 <h2>Когда использовать</h2>
-<ul>
-<li>Прогрессивное улучшение существующих страниц</li>
-<li>SPA из single-file компонентов</li>
-<li>Команды, которым нужна плавная кривая обучения</li>
-<li>Переиспользуемые библиотеки компонентов</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Composition API</h3>
-<ul>
-<li>Используйте <code>&lt;script setup&gt;</code> для лаконичных компонентов</li>
-<li>Выносите логику в переиспользуемые composables</li>
-<li>Держите реактивное состояние минимальным и явным</li>
-<li><code>ref</code> — для примитивов, <code>reactive</code> — для объектов</li>
-</ul>
-<h3>Компоненты</h3>
-<ul>
-<li>Делите UI на небольшие сфокусированные компоненты</li>
-<li>Определяйте props с типами и дефолтами</li>
-<li>Emit типизированных событий вместо мутаций props</li>
-<li>Для гибкой композиции используйте slots</li>
-</ul>
-<h3>Производительность</h3>
-<ul>
-<li>Для производного состояния — <code>computed</code></li>
-<li>Виртуализируйте длинные списки</li>
-<li>Лениво грузите маршруты и тяжёлые компоненты</li>
-<li>Где уместно — <code>v-memo</code> и <code>shallowRef</code></li>
-</ul>
-<h3>Состояние</h3>
-<ul>
-<li>Сначала локальное состояние (<code>ref</code>/<code>reactive</code>)</li>
-<li>Для общего состояния приложения — Pinia</li>
-<li>Держите сторы сфокусированными и типизированными</li>
-<li>Не переусложняйте глобальное состояние</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>npm create vue@latest my-app -- --typescript --router --pinia
-npm i vue</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Примеры</h2>
+<p>В <code>ref</code> можно хранить объект или примитив. В скрипте обращайтесь к <code>.value</code>; в шаблоне refs верхнего уровня разворачиваются автоматически. В <code>v-for</code> выбирайте стабильный ID, не индекс, чтобы поля формы оставались привязаны к правильным данным.</p>
+<h2>Быстрый старт</h2>
+<p>Используйте Node.js 24.x. В генераторе выберите TypeScript; Router и Pinia не нужны.</p>
+<div class="codeblock"><pre class="code"><code>npm create vue@latest task-board
+cd task-board
+npm install</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пример</h2>
+<p>Замените <code>src/App.vue</code>. Если выбрали демо-шаблон, при желании удалите импорты демонстрационных стилей из <code>src/main.ts</code>.</p>
+<p>&lt;!-- frontend-framework-smoke --&gt;</p>
 <div class="codeblock"><pre class="code"><code>&lt;script setup lang=&quot;ts&quot;&gt;
-import { ref, computed } from &quot;vue&quot;;
+import { computed, ref } from &#x27;vue&#x27;
 
-const count = ref(0);
-const doubled = computed(() =&gt; count.value * 2);
-
-function increment() {
-  count.value += 1;
-}
+const tasks = ref([
+  { id: 1, title: &#x27;Write notes&#x27;, done: false },
+  { id: 2, title: &#x27;Review changes&#x27;, done: true },
+])
+const onlyOpen = ref(false)
+const visible = computed(() =&gt; onlyOpen.value ? tasks.value.filter(task =&gt; !task.done) : tasks.value)
+const remaining = computed(() =&gt; tasks.value.filter(task =&gt; !task.done).length)
 &lt;/script&gt;
 
 &lt;template&gt;
-  &lt;button @click=&quot;increment&quot;&gt;Count: {{ count }}&lt;/button&gt;
-  &lt;p&gt;Doubled: {{ doubled }}&lt;/p&gt;
+  &lt;h1&gt;Task board&lt;/h1&gt;
+  &lt;p role=&quot;status&quot;&gt;Remaining: {{ remaining }}&lt;/p&gt;
+  &lt;label&gt;&lt;input v-model=&quot;onlyOpen&quot; type=&quot;checkbox&quot;&gt; Open only&lt;/label&gt;
+  &lt;ul&gt;
+    &lt;li v-for=&quot;task in visible&quot; :key=&quot;task.id&quot;&gt;
+      &lt;label&gt;&lt;input v-model=&quot;task.done&quot; type=&quot;checkbox&quot;&gt; {{ task.title }}&lt;/label&gt;
+    &lt;/li&gt;
+    &lt;li v-if=&quot;visible.length === 0&quot;&gt;No matching tasks&lt;/li&gt;
+  &lt;/ul&gt;
 &lt;/template&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Переиспользуемый composable
-import { ref } from &quot;vue&quot;;
-
-export function useCounter(start = 0) {
-  const count = ref(start);
-  const increment = () =&gt; count.value++;
-  const decrement = () =&gt; count.value--;
-  return { count, increment, decrement };
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>&lt;script setup lang=&quot;ts&quot;&gt;
-// Props с типами и событиями
-interface Props {
-  title: string;
-  done?: boolean;
-}
-const props = withDefaults(defineProps&lt;Props&gt;(), { done: false });
-const emit = defineEmits&lt;{ (e: &quot;toggle&quot;, id: number): void }&gt;();
-&lt;/script&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Pinia store
-import { defineStore } from &quot;pinia&quot;;
-import { ref } from &quot;vue&quot;;
-
-export const useCartStore = defineStore(&quot;cart&quot;, () =&gt; {
-  const items = ref&lt;string[]&gt;([]);
-  const total = ref(0);
-  const add = (item: string, price: number) =&gt; {
-    items.value.push(item);
-    total.value += price;
-  };
-  return { items, total, add };
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+<div class="codeblock"><pre class="code"><code>npx vue-tsc --build
+npm run build
+npm run dev</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошаговая сборка</h2>
 <ol>
-<li>Создайте проект через <code>create-vue</code> (TypeScript, Router, Pinia).</li>
-<li>Настройте глобальный layout с навигацией.</li>
-<li>Соберите страницы как route-компоненты.</li>
-<li>Вынесите общую логику в composables.</li>
-<li>Добавьте Pinia-сторы для общего состояния.</li>
-<li>Создайте переиспользуемые компоненты с типизированными props.</li>
-<li>Оптимизируйте: ленивые маршруты, computed, виртуализация.</li>
-<li>Пишите тесты на Vitest + Vue Test Utils.</li>
+<li>Храните изменяемые задачи в компоненте страницы.</li>
+<li>Вычисляйте видимые строки и остаток из одних и тех же данных.</li>
+<li>Привяжите поля, затем проверьте пустой список и отключите фильтр.</li>
 </ol>
-<h2>Валидация</h2>
+<h2>Проверка</h2>
 <ol>
-<li><code>npm run build</code> проходит с проверкой типов</li>
-<li><code>npm run lint</code> чисто</li>
-<li>Компоненты рендерятся и обновляются реактивно</li>
-<li>Нет лишних ре-рендеров (Vue DevTools)</li>
-<li>Тесты проходят для ядра логики и компонентов</li>
+<li>Убедитесь, что видны обе задачи, а статус показывает <code>Remaining: 1</code>.</li>
+<li>Включите <code>Open only</code>: выполненная задача исчезает. Отключите фильтр и проверьте, что отметка сохранилась.</li>
+<li>Снова включите фильтр и отметьте первую задачу выполненной. Ожидайте <code>Remaining: 0</code> и <code>No matching tasks</code>. Снимите фильтр и проверьте обе отметки.</li>
 </ol>
+<h2>Лучшие практики</h2>
+<p>Вычисляйте отфильтрованный список и итог через <code>computed</code>, не поддерживайте копию через watcher. Watcher подходит для побочного действия; при необходимости отменяйте устаревшие запросы. Не меняйте props в потомке, сообщайте владельцу об изменении через событие или callback.</p>
 <h2>Устранение неполадок</h2>
+<p>Сам Vite не гарантирует проверку типов шаблона: явно запустите Vue type checker. Если свойство перестало обновляться после деструктуризации, обращайтесь через исходный реактивный объект или <code>toRef</code>. Пример не проверяет Pinia и SSR.</p>
+<h2>Источники</h2>
 <ul>
-<li>Потеря реактивности: разворачивайте ref в шаблонах; для объектов — <code>reactive</code>.</li>
-<li>&quot;Cannot find module&quot;: проверьте path aliases и <code>tsconfig</code>.</li>
-<li>Нет состояния в Devtools: проверьте установку Pinia и порядок плагинов.</li>
+<li><a href="https://vuejs.org/guide/quick-start.html" rel="noopener">Quick start</a></li>
+<li><a href="https://vuejs.org/guide/essentials/computed.html" rel="noopener">Computed properties</a></li>
+<li><a href="https://vuejs.org/guide/essentials/list.html" rel="noopener">Keyed lists</a></li>
+<li><a href="https://vuejs.org/guide/typescript/overview.html" rel="noopener">TypeScript tooling</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="vibe-shop-normalizer.html">← vibe-shop-normalizer</a></div>
     </article>

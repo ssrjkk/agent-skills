@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">angular</h1>
         <p class="skill-page-desc">Build Angular apps with components, signals, services, dependency injection, and testing. Use for structured frontends.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>3</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>130</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>107</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,225 +75,155 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Angular</h1>
-<blockquote>Building structured frontends with Angular.</blockquote>
-<h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>npm install -g @angular/cli
-ng new my-app
-cd my-app &amp;&amp; ng serve</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<blockquote>Use Angular for a structured application that benefits from integrated routing, dependency injection and TypeScript tooling. Start with local signals; introduce shared state only when independent features need it.</blockquote>
 <h2>When to Use</h2>
-<ul>
-<li>Large single-page applications</li>
-<li>Teams wanting structure and conventions</li>
-<li>Large apps with many developers</li>
-<li>Reactive data flows with RxJS</li>
-</ul>
-<h2>Best Practices</h2>
-<h3>Components &amp; Signals</h3>
-<ul>
-<li>Use signals (<code>signal()</code>) for reactive state</li>
-<li>Use <code>computed()</code> for derived values</li>
-<li>Use <code>@Input()</code>/<code>@Output()</code> for boundaries</li>
-<li>Keep components focused; use <code>OnPush</code> change detection</li>
-</ul>
-<h3>Dependency Injection</h3>
-<ul>
-<li>Provide services at the right scope</li>
-<li>Use <code>inject()</code> over constructor injection</li>
-<li>Prefer <code>providedIn: &#x27;root&#x27;</code> for shared services</li>
-<li>Abstract external APIs behind services</li>
-</ul>
-<h3>Reactive State</h3>
-<ul>
-<li>Prefer signals over manual subjects for UI state</li>
-<li>Use RxJS for async streams and events</li>
-<li>Manage server state with <code>httpClient</code> + effects</li>
-<li>Unsubscribe or use <code>takeUntilDestroyed</code></li>
-</ul>
-<h3>Structure</h3>
-<ul>
-<li>Organize by feature modules (standalone components)</li>
-<li>Use lazy-loaded routes</li>
-<li>Keep templates declarative with pipes</li>
-<li>Centralize API calls in services</li>
-</ul>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>ng new my-app --style scss --routing
-npm i @angular/common</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use <code>signal</code> for owned mutable state, <code>computed</code> for pure derivation, and effects for side effects, not copies of other signals. Standalone components do not require NgModules. Use typed inputs and outputs for component boundaries.</p>
+<h2>Quick Start</h2>
+<p>Use Node.js 24.15+ in the 24.x line and Angular CLI 22. The scaffold manages compatible Angular and TypeScript versions.</p>
+<div class="codeblock"><pre class="code"><code>npx --yes @angular/cli@22 new task-board --defaults --routing=false --skip-git --skip-tests --package-manager=npm
+cd task-board</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>// Signal-based component
-import { Component, signal, computed } from &quot;@angular/core&quot;;
+<p>Replace <code>src/main.ts</code> with this standalone app; leave <code>&lt;app-root&gt;</code> in <code>src/index.html</code>.</p>
+<p>&lt;!-- frontend-framework-smoke --&gt;</p>
+<div class="codeblock"><pre class="code"><code>import { ChangeDetectionStrategy, Component, computed, signal } from &#x27;@angular/core&#x27;;
+import { bootstrapApplication } from &#x27;@angular/platform-browser&#x27;;
 
 @Component({
-  selector: &quot;app-counter&quot;,
-  template: `
-    &lt;button (click)=&quot;increment()&quot;&gt;Count: {{ count() }}&lt;/button&gt;
-    &lt;p&gt;Doubled: {{ doubled() }}&lt;/p&gt;
-  `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class CounterComponent {
-  count = signal(0);
-  doubled = computed(() =&gt; this.count() * 2);
-  increment() { this.count.update(c =&gt; c + 1); }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Injectable service
-import { Injectable, inject } from &quot;@angular/core&quot;;
-import { HttpClient } from &quot;@angular/common/http&quot;;
-
-@Injectable({ providedIn: &quot;root&quot; })
-export class UserService {
-  private http = inject(HttpClient);
-  getUsers() { return this.http.get&lt;User[]&gt;(&quot;/api/users&quot;); }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Standalone component with DI
-@Component({
+  selector: &#x27;app-root&#x27;,
   standalone: true,
-  imports: [CommonModule],
-  template: `&lt;ul&gt;&lt;li *ngFor=&quot;let u of users$ | async&quot;&gt;{{ u.name }}&lt;/li&gt;&lt;/ul&gt;`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    &lt;h1&gt;Task board&lt;/h1&gt;
+    &lt;p role=&quot;status&quot;&gt;Remaining: {{ remaining() }}&lt;/p&gt;
+    &lt;label&gt;&lt;input type=&quot;checkbox&quot; [checked]=&quot;onlyOpen()&quot; (change)=&quot;onlyOpen.set(!onlyOpen())&quot;&gt; Open only&lt;/label&gt;
+    &lt;ul&gt;
+      @for (task of visible(); track task.id) {
+        &lt;li&gt;&lt;label&gt;&lt;input type=&quot;checkbox&quot; [checked]=&quot;task.done&quot; (change)=&quot;toggle(task.id)&quot;&gt; {{ task.title }}&lt;/label&gt;&lt;/li&gt;
+      } @empty {
+        &lt;li&gt;No matching tasks&lt;/li&gt;
+      }
+    &lt;/ul&gt;
+  `,
 })
-export class UserListComponent {
-  private users = inject(UserService);
-  users$ = this.users.getUsers();
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Route with lazy loading
-const routes: Routes = [
-  { path: &quot;users&quot;, loadComponent: () =&gt; import(&quot;./users.component&quot;).then(m =&gt; m.UsersComponent) },
-];</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+class TaskBoard {
+  private readonly tasks = signal([
+    { id: 1, title: &#x27;Write notes&#x27;, done: false },
+    { id: 2, title: &#x27;Review changes&#x27;, done: true },
+  ]);
+  protected readonly onlyOpen = signal(false);
+  protected readonly visible = computed(() =&gt;
+    this.onlyOpen() ? this.tasks().filter(task =&gt; !task.done) : this.tasks(),
+  );
+  protected readonly remaining = computed(() =&gt; this.tasks().filter(task =&gt; !task.done).length);
+
+  protected toggle(id: number) {
+    this.tasks.update(tasks =&gt;
+      tasks.map(task =&gt; task.id === id ? { ...task, done: !task.done } : task),
+    );
+  }
+}
+
+bootstrapApplication(TaskBoard).catch(console.error);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>npm run build
+npm start</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Scaffold with the Angular CLI.</li>
-<li>Set up routing and a shell layout.</li>
-<li>Build feature modules with standalone components.</li>
-<li>Add services with DI for data access.</li>
-<li>Use signals for UI state, RxJS for streams.</li>
-<li>Lazy-load routes.</li>
-<li>Add forms and validation.</li>
-<li>Write tests with the Angular testing library.</li>
+<li>Keep writable task data in the page component.</li>
+<li>Derive the visible rows and remaining count from the same data.</li>
+<li>Bind the controls, then verify the empty list and restore the filter.</li>
 </ol>
 <h2>Validation</h2>
 <ol>
-<li><code>ng build</code> passes with type checking</li>
-<li>Components render and react to signals</li>
-<li>Services are provided and injectable</li>
-<li>Lazy routes load on demand</li>
-<li>Tests pass for components/services</li>
+<li>Confirm both tasks are visible and the status reads <code>Remaining: 1</code>.</li>
+<li>Turn on <code>Open only</code>; the completed task disappears. Turn it off and verify the completed task remains checked.</li>
+<li>Turn the filter on again and mark the first task done. Expect <code>Remaining: 0</code> and <code>No matching tasks</code>. Remove the filter and verify both tasks are checked.</li>
 </ol>
+<h2>Best Practices</h2>
+<p>Match the provider scope to the service lifetime. Register <code>provideHttpClient()</code> before injecting <code>HttpClient</code>. Account for loading and failure and use <code>switchMap</code> when a newer request should replace a stale one. For manually subscribed streams, call <code>takeUntilDestroyed</code> inside an injection context or pass a <code>DestroyRef</code>.</p>
 <h2>Troubleshooting</h2>
+<p>If a row does not update, check that you pass a new array or object to the signal rather than mutating the previous value in place. Missing HTTP providers are a configuration problem, not a change-detection problem. The example does not cover HTTP, routing or SSR.</p>
+<h2>References</h2>
 <ul>
-<li>Change detection issues: use OnPush and signals.</li>
-<li>Memory leaks: use takeUntilDestroyed for subscriptions.</li>
-<li>DI errors: check provider scope and <code>providedIn</code>.</li>
+<li><a href="https://angular.dev/reference/versions" rel="noopener">Version compatibility</a></li>
+<li><a href="https://angular.dev/guide/signals" rel="noopener">Signals</a></li>
+<li><a href="https://angular.dev/guide/templates/control-flow" rel="noopener">Template control flow</a></li>
+<li><a href="https://angular.dev/guide/http/setup" rel="noopener">HTTP setup</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Angular (Ангуляр)</h1>
-<blockquote>Структурированные фронтенды на Angular.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>npm install -g @angular/cli
-ng new my-app
-cd my-app &amp;&amp; ng serve</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Angular</h1>
+<blockquote>Angular подходит приложению, которому нужны встроенные маршрутизация, внедрение зависимостей и инструменты TypeScript. Начните с локальных сигналов; разделяйте состояние, только если оно нужно независимым частям приложения.</blockquote>
 <h2>Когда использовать</h2>
-<ul>
-<li>Крупные single-page приложения</li>
-<li>Команды, которым нужна структура и конвенции</li>
-<li>Большие приложения со многими разработчиками</li>
-<li>Реактивные потоки данных через RxJS</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Компоненты и сигналы</h3>
-<ul>
-<li>Сигналы (<code>signal()</code>) для реактивного состояния</li>
-<li><code>computed()</code> для производных значений</li>
-<li><code>@Input()</code>/<code>@Output()</code> для границ</li>
-<li>Компоненты сфокусированы; <code>OnPush</code> change detection</li>
-</ul>
-<h3>Dependency injection</h3>
-<ul>
-<li>Сервисы с правильным скоупом</li>
-<li><code>inject()</code> вместо конструкторной инъекции</li>
-<li><code>providedIn: &#x27;root&#x27;</code> для общих сервисов</li>
-<li>Внешние API за сервисами</li>
-</ul>
-<h3>Реактивное состояние</h3>
-<ul>
-<li>Сигналы для UI-состояния</li>
-<li>RxJS для async-потоков и событий</li>
-<li>Серверное состояние через <code>httpClient</code> + effects</li>
-<li>Отписка через <code>takeUntilDestroyed</code></li>
-</ul>
-<h3>Структура</h3>
-<ul>
-<li>По фичам (standalone компоненты)</li>
-<li>Лениво загружаемые маршруты</li>
-<li>Декларативные шаблоны с pipes</li>
-<li>API-вызовы централизованы в сервисах</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>ng new my-app --style scss --routing
-npm i @angular/common</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>// Компонент на сигналах
-import { Component, signal, computed } from &quot;@angular/core&quot;;
+<p>Храните собственное состояние в <code>signal</code>, чистые вычисления делайте через <code>computed</code>, а эффекты оставьте для побочных действий, не для копирования сигналов. Standalone-компонентам не нужны NgModules. Типизируйте входы и выходы компонентов.</p>
+<h2>Быстрый старт</h2>
+<p>Используйте Node.js 24.15+ из ветки 24.x и Angular CLI 22. Генератор установит совместимые версии Angular и TypeScript.</p>
+<div class="codeblock"><pre class="code"><code>npx --yes @angular/cli@22 new task-board --defaults --routing=false --skip-git --skip-tests --package-manager=npm
+cd task-board</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пример</h2>
+<p>Замените <code>src/main.ts</code> этим standalone-приложением, оставив <code>&lt;app-root&gt;</code> в <code>src/index.html</code>.</p>
+<p>&lt;!-- frontend-framework-smoke --&gt;</p>
+<div class="codeblock"><pre class="code"><code>import { ChangeDetectionStrategy, Component, computed, signal } from &#x27;@angular/core&#x27;;
+import { bootstrapApplication } from &#x27;@angular/platform-browser&#x27;;
 
 @Component({
-  selector: &quot;app-counter&quot;,
-  template: `
-    &lt;button (click)=&quot;increment()&quot;&gt;Count: {{ count() }}&lt;/button&gt;
-    &lt;p&gt;Doubled: {{ doubled() }}&lt;/p&gt;
-  `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class CounterComponent {
-  count = signal(0);
-  doubled = computed(() =&gt; this.count() * 2);
-  increment() { this.count.update(c =&gt; c + 1); }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Injectable сервис
-import { Injectable, inject } from &quot;@angular/core&quot;;
-import { HttpClient } from &quot;@angular/common/http&quot;;
-
-@Injectable({ providedIn: &quot;root&quot; })
-export class UserService {
-  private http = inject(HttpClient);
-  getUsers() { return this.http.get&lt;User[]&gt;(&quot;/api/users&quot;); }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Standalone компонент с DI
-@Component({
+  selector: &#x27;app-root&#x27;,
   standalone: true,
-  imports: [CommonModule],
-  template: `&lt;ul&gt;&lt;li *ngFor=&quot;let u of users$ | async&quot;&gt;{{ u.name }}&lt;/li&gt;&lt;/ul&gt;`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    &lt;h1&gt;Task board&lt;/h1&gt;
+    &lt;p role=&quot;status&quot;&gt;Remaining: {{ remaining() }}&lt;/p&gt;
+    &lt;label&gt;&lt;input type=&quot;checkbox&quot; [checked]=&quot;onlyOpen()&quot; (change)=&quot;onlyOpen.set(!onlyOpen())&quot;&gt; Open only&lt;/label&gt;
+    &lt;ul&gt;
+      @for (task of visible(); track task.id) {
+        &lt;li&gt;&lt;label&gt;&lt;input type=&quot;checkbox&quot; [checked]=&quot;task.done&quot; (change)=&quot;toggle(task.id)&quot;&gt; {{ task.title }}&lt;/label&gt;&lt;/li&gt;
+      } @empty {
+        &lt;li&gt;No matching tasks&lt;/li&gt;
+      }
+    &lt;/ul&gt;
+  `,
 })
-export class UserListComponent {
-  private users = inject(UserService);
-  users$ = this.users.getUsers();
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Маршрут с ленивой загрузкой
-const routes: Routes = [
-  { path: &quot;users&quot;, loadComponent: () =&gt; import(&quot;./users.component&quot;).then(m =&gt; m.UsersComponent) },
-];</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+class TaskBoard {
+  private readonly tasks = signal([
+    { id: 1, title: &#x27;Write notes&#x27;, done: false },
+    { id: 2, title: &#x27;Review changes&#x27;, done: true },
+  ]);
+  protected readonly onlyOpen = signal(false);
+  protected readonly visible = computed(() =&gt;
+    this.onlyOpen() ? this.tasks().filter(task =&gt; !task.done) : this.tasks(),
+  );
+  protected readonly remaining = computed(() =&gt; this.tasks().filter(task =&gt; !task.done).length);
+
+  protected toggle(id: number) {
+    this.tasks.update(tasks =&gt;
+      tasks.map(task =&gt; task.id === id ? { ...task, done: !task.done } : task),
+    );
+  }
+}
+
+bootstrapApplication(TaskBoard).catch(console.error);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>npm run build
+npm start</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошаговая сборка</h2>
 <ol>
-<li>Скаффолд через Angular CLI.</li>
-<li>Настройте роутинг и shell-layout.</li>
-<li>Соберите feature-модули из standalone-компонентов.</li>
-<li>Сервисы с DI для доступа к данным.</li>
-<li>Сигналы для UI-состояния, RxJS для потоков.</li>
-<li>Лениво грузите маршруты.</li>
-<li>Добавьте формы и валидацию.</li>
-<li>Тесты через Angular testing library.</li>
+<li>Храните изменяемые задачи в компоненте страницы.</li>
+<li>Вычисляйте видимые строки и остаток из одних и тех же данных.</li>
+<li>Привяжите поля, затем проверьте пустой список и отключите фильтр.</li>
 </ol>
-<h2>Валидация</h2>
+<h2>Проверка</h2>
 <ol>
-<li><code>ng build</code> проходит с проверкой типов</li>
-<li>Компоненты рендерятся и реагируют на сигналы</li>
-<li>Сервисы провайдятся и инжектируются</li>
-<li>Ленивые маршруты грузятся по требованию</li>
-<li>Тесты проходят для компонентов/сервисов</li>
+<li>Убедитесь, что видны обе задачи, а статус показывает <code>Remaining: 1</code>.</li>
+<li>Включите <code>Open only</code>: выполненная задача исчезает. Отключите фильтр и проверьте, что отметка сохранилась.</li>
+<li>Снова включите фильтр и отметьте первую задачу выполненной. Ожидайте <code>Remaining: 0</code> и <code>No matching tasks</code>. Снимите фильтр и проверьте обе отметки.</li>
 </ol>
+<h2>Лучшие практики</h2>
+<p>Область провайдера должна соответствовать времени жизни сервиса. Зарегистрируйте <code>provideHttpClient()</code> перед внедрением <code>HttpClient</code>. Обработайте загрузку и ошибку; используйте <code>switchMap</code>, если новый запрос должен заменить устаревший. Для ручной подписки вызовите <code>takeUntilDestroyed</code> в контексте инъекции или передайте <code>DestroyRef</code>.</p>
 <h2>Устранение неполадок</h2>
+<p>Если строка не обновляется, передавайте сигналу новый массив или объект вместо мутации старого значения на месте. Отсутствие провайдера HTTP относится к конфигурации, не к обнаружению изменений. Пример не проверяет HTTP, маршрутизацию и SSR.</p>
+<h2>Источники</h2>
 <ul>
-<li>Проблемы change detection: OnPush и сигналы.</li>
-<li>Утечки памяти: takeUntilDestroyed для подписок.</li>
-<li>Ошибки DI: проверьте скоуп провайдеров и <code>providedIn</code>.</li>
+<li><a href="https://angular.dev/reference/versions" rel="noopener">Version compatibility</a></li>
+<li><a href="https://angular.dev/guide/signals" rel="noopener">Signals</a></li>
+<li><a href="https://angular.dev/guide/templates/control-flow" rel="noopener">Template control flow</a></li>
+<li><a href="https://angular.dev/guide/http/setup" rel="noopener">HTTP setup</a></li>
 </ul></div>
       <div class="page-nav"><span></span><a class="page-nav-link" href="astro.html">astro →</a></div>
     </article>

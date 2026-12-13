@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">astro</h1>
         <p class="skill-page-desc">Build content-focused websites with Astro: islands architecture, content collections, static generation, and integrations. Use for fast content sites.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>115</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>3</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>94</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,195 +75,141 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Astro</h1>
-<blockquote>Building fast content-focused websites with Astro.</blockquote>
-<h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>npm create astro@latest
-cd my-site &amp;&amp; npm run dev</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Build and validate content-focused sites with the Astro 7 Content Layer. Prefer static output for content that can be rebuilt when it changes.</p>
 <h2>When to Use</h2>
 <ul>
-<li>Blogs, docs, marketing sites</li>
-<li>Content-heavy static sites</li>
-<li>Sites needing minimal JS</li>
-<li>Islands for interactive pieces</li>
+<li>Choose Astro for documentation, blogs, and marketing pages where HTML is the primary deliverable.</li>
+<li>Use an island for a focused interaction, not as a wrapper around an otherwise static page. A UI framework component needs its corresponding integration and a <code>client:*</code> directive to hydrate.</li>
+<li>If a route needs per-request data or authentication, choose an adapter for the target platform and opt that route out of prerendering; do not expose request-specific information in static output.</li>
 </ul>
-<h2>Best Practices</h2>
-<h3>Islands Architecture</h3>
-<ul>
-<li>Ship zero JS by default</li>
-<li>Add interactivity with <code>client:load</code>, <code>client:visible</code></li>
-<li>Keep islands small and isolated</li>
-<li>Use framework islands only where needed</li>
-</ul>
-<h3>Content Collections</h3>
-<ul>
-<li>Use <code>src/content</code> collections with schemas</li>
-<li>Define zod schemas for frontmatter</li>
-<li>Query with <code>getCollection</code></li>
-<li>Validate content in CI</li>
-</ul>
-<h3>Routing &amp; Rendering</h3>
-<ul>
-<li>Prefer static generation (<code>output: &#x27;static&#x27;</code>)</li>
-<li>Use <code>getStaticPaths</code> for dynamic routes</li>
-<li>Add SSR only for dynamic needs</li>
-<li>Optimize images with <code>astro:assets</code></li>
-</ul>
-<h3>Performance</h3>
-<ul>
-<li>Set image sizes and formats</li>
-<li>Use <code>preload</code> for critical assets</li>
-<li>Avoid layout shift</li>
-<li>Keep JS budget per page</li>
-</ul>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>npm create astro@latest -- --template blog
-npm i astro</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>---
-// Frontmatter for a page
-import Layout from &quot;../layouts/Base.astro&quot;;
-export const title = &quot;Home&quot;;
----
-&lt;Layout&gt;
-  &lt;h1&gt;Welcome&lt;/h1&gt;
-&lt;/Layout&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>---
-// Content collection query
-import { getCollection } from &quot;astro:content&quot;;
-const posts = await getCollection(&quot;blog&quot;);
----
-&lt;ul&gt;
-  {posts.map(p =&gt; &lt;li&gt;&lt;a href={`/blog/${p.slug}`}&gt;{p.data.title}&lt;/a&gt;&lt;/li&gt;)}
-&lt;/ul&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>&lt;!-- Interactive island --&gt;
-&lt;Counter client:visible /&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>---
-export async function getStaticPaths() {
-  const posts = await getCollection(&quot;blog&quot;);
-  return posts.map(p =&gt; ({ params: { slug: p.slug }, props: { post: p } }));
-}
----
-&lt;p&gt;{Astro.props.post.data.body}&lt;/p&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Quick Start</h2>
+<p>Use a Node version supported by the installed Astro release. This recipe was tested with Astro 7.5.1 and Node 24.24.0. In an empty directory, install <code>npm install --save-exact astro@7.5.1</code>, then create the three files below. For normal projects, the official scaffolder is <code>npm create astro@latest</code>.</p>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Scaffold with <code>create astro</code>.</li>
-<li>Set up content collections with schemas.</li>
-<li>Build pages and layouts.</li>
-<li>Add islands for interactive pieces.</li>
-<li>Generate static paths for dynamic content.</li>
-<li>Optimize images and assets.</li>
-<li>Add SEO meta and RSS.</li>
-<li>Deploy to a static host.</li>
+<li>Define a schema before adding content; treat every entry&#x27;s ID as a route input.</li>
+<li>Use the generated route on the index page as well as in <code>getStaticPaths()</code>; update redirects if published IDs change.</li>
+<li>Verify the built output for both correct and invalid frontmatter before publishing.</li>
 </ol>
+<h2>Examples</h2>
+<p>Save the second block as <code>src/content/posts/hello.md</code>, starting at the first frontmatter delimiter.</p>
+<div class="codeblock"><pre class="code"><code>// src/content.config.ts
+import { defineCollection } from &quot;astro:content&quot;;
+import { glob } from &quot;astro/loaders&quot;;
+import { z } from &quot;astro/zod&quot;;
+
+const posts = defineCollection({
+  loader: glob({ base: &quot;./src/content/posts&quot;, pattern: &quot;**/*.md&quot; }),
+  schema: z.object({ title: z.string().min(1) }),
+});
+
+export const collections = { posts };</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>---
+title: Hello Astro
+---
+This post is **rendered Markdown**.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>---
+// src/pages/posts/[slug].astro
+import { getCollection, render } from &quot;astro:content&quot;;
+
+export async function getStaticPaths() {
+  const posts = await getCollection(&quot;posts&quot;);
+  return posts.map((post) =&gt; ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+&lt;main&gt;
+  &lt;h1&gt;{post.data.title}&lt;/h1&gt;
+  &lt;Content /&gt;
+&lt;/main&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Validation</h2>
 <ol>
-<li><code>npm run build</code> produces static output</li>
-<li>Pages ship minimal JS</li>
-<li>Content collections validate</li>
-<li>Images are optimized</li>
-<li>Lighthouse scores high</li>
+<li>Run <code>npm exec -- astro build</code>, then inspect <code>dist/posts/hello/index.html</code>: it must contain <code>Hello Astro</code> and a <code>&lt;strong&gt;</code> element for the Markdown emphasis. This example needs no adapter, framework integration, or client JavaScript.</li>
+<li>Remove the post title; a clean build must fail with a content schema error. Restore it before committing.</li>
+<li>For an interactive page, build the real route and inspect its scripts and behavior in a browser. Compare JS transfer with and without the island; choose <code>client:visible</code> only if the first interaction can wait until it enters view.</li>
 </ol>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Too much JS: convert components to islands or static.</li>
-<li>Collection errors: fix the zod schema.</li>
-<li>Slow builds: cache and parallelize.</li>
+<li>Missing collection: export the same key from <code>src/content.config.ts</code> that you pass to <code>getCollection()</code>; check the loader base and pattern.</li>
+<li>Missing dynamic route: prerendered parameterized routes need <code>getStaticPaths()</code>; the result key must match the parameter in the filename. For nested slugs, design the path and use a rest parameter if it must span multiple segments.</li>
+<li>Visible widget that does not respond: confirm its framework integration and hydration directive. Rendering HTML on the server is not hydration.</li>
+</ul>
+<h2>References</h2>
+<ul>
+<li><a href="https://docs.astro.build/en/guides/content-collections/" rel="noopener">Content collections</a></li>
+<li><a href="https://docs.astro.build/en/guides/routing/" rel="noopener">Routing</a></li>
+<li><a href="https://docs.astro.build/en/concepts/islands/" rel="noopener">Islands</a></li>
+<li><a href="https://docs.astro.build/en/guides/upgrade-to/v7/" rel="noopener">Astro 7 upgrade guide</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Astro (АстроДжейЭс)</h1>
-<blockquote>Быстрые контентные сайты на Astro.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>npm create astro@latest
-cd my-site &amp;&amp; npm run dev</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Astro</h1>
+<p>Создавайте и проверяйте контентные сайты на Astro 7 с Content Layer. Выбирайте статическую сборку, если публикации можно обновлять пересборкой.</p>
 <h2>Когда использовать</h2>
 <ul>
-<li>Блоги, доки, маркетинговые сайты</li>
-<li>Контентные статические сайты</li>
-<li>Сайты с минимумом JS</li>
-<li>Острова (islands) для интерактива</li>
+<li>Astro подходит для документации, блогов и лендингов, где основной результат работы — HTML.</li>
+<li>Добавляйте «остров» для отдельного интерактивного элемента, а не для всей статичной страницы. Гидратация компонента UI-фреймворка требует соответствующей интеграции и директивы <code>client:*</code>.</li>
+<li>Если маршруту нужны данные или авторизация на каждый запрос, выберите адаптер для целевой платформы и отключите предрендеринг этого маршрута. Не включайте персональные данные в статическую сборку.</li>
 </ul>
-<h2>Лучшие практики</h2>
-<h3>Islands архитектура</h3>
-<ul>
-<li>Ноль JS по умолчанию</li>
-<li>Интерактив через <code>client:load</code>, <code>client:visible</code></li>
-<li>Острова маленькие и изолированные</li>
-<li>Framework-острова только где нужно</li>
-</ul>
-<h3>Content collections</h3>
-<ul>
-<li><code>src/content</code> с схемами</li>
-<li>Zod-схемы для frontmatter</li>
-<li>Запросы через <code>getCollection</code></li>
-<li>Валидация контента в CI</li>
-</ul>
-<h3>Маршрутизация и рендер</h3>
-<ul>
-<li>Статическая генерация (<code>output: &#x27;static&#x27;</code>)</li>
-<li><code>getStaticPaths</code> для динамических маршрутов</li>
-<li>SSR только для динамики</li>
-<li>Оптимизация изображений через <code>astro:assets</code></li>
-</ul>
-<h3>Производительность</h3>
-<ul>
-<li>Размеры и форматы изображений</li>
-<li><code>preload</code> для критичных ассетов</li>
-<li>Без layout shift</li>
-<li>JS-бюджет на страницу</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>npm create astro@latest -- --template blog
-npm i astro</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Быстрый старт</h2>
+<p>Используйте версию Node, которую поддерживает установленная версия Astro. Пример проверен с Astro 7.5.1 и Node 24.24.0. В пустой папке выполните <code>npm install --save-exact astro@7.5.1</code>, затем создайте три файла ниже. Для обычного проекта используйте официальный генератор <code>npm create astro@latest</code>.</p>
+<h2>Порядок работы</h2>
+<ol>
+<li>Определите схему до добавления контента. Используйте ID записи как входной параметр маршрута.</li>
+<li>Применяйте один и тот же путь на странице-оглавлении и в <code>getStaticPaths()</code>; при смене опубликованных ID обновите перенаправления.</li>
+<li>Перед публикацией проверьте сборку с корректным и некорректным frontmatter.</li>
+</ol>
 <h2>Примеры</h2>
+<p>Сохраните второй блок в <code>src/content/posts/hello.md</code>, начиная с первого разделителя frontmatter.</p>
+<div class="codeblock"><pre class="code"><code>// src/content.config.ts
+import { defineCollection } from &quot;astro:content&quot;;
+import { glob } from &quot;astro/loaders&quot;;
+import { z } from &quot;astro/zod&quot;;
+
+const posts = defineCollection({
+  loader: glob({ base: &quot;./src/content/posts&quot;, pattern: &quot;**/*.md&quot; }),
+  schema: z.object({ title: z.string().min(1) }),
+});
+
+export const collections = { posts };</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>---
-// Frontmatter страницы
-import Layout from &quot;../layouts/Base.astro&quot;;
-export const title = &quot;Home&quot;;
+title: Hello Astro
 ---
-&lt;Layout&gt;
-  &lt;h1&gt;Welcome&lt;/h1&gt;
-&lt;/Layout&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+This post is **rendered Markdown**.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <div class="codeblock"><pre class="code"><code>---
-// Запрос content collection
-import { getCollection } from &quot;astro:content&quot;;
-const posts = await getCollection(&quot;blog&quot;);
----
-&lt;ul&gt;
-  {posts.map(p =&gt; &lt;li&gt;&lt;a href={`/blog/${p.slug}`}&gt;{p.data.title}&lt;/a&gt;&lt;/li&gt;)}
-&lt;/ul&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>&lt;!-- Интерактивный остров --&gt;
-&lt;Counter client:visible /&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>---
+// src/pages/posts/[slug].astro
+import { getCollection, render } from &quot;astro:content&quot;;
+
 export async function getStaticPaths() {
-  const posts = await getCollection(&quot;blog&quot;);
-  return posts.map(p =&gt; ({ params: { slug: p.slug }, props: { post: p } }));
+  const posts = await getCollection(&quot;posts&quot;);
+  return posts.map((post) =&gt; ({ params: { slug: post.id }, props: { post } }));
 }
+
+const { post } = Astro.props;
+const { Content } = await render(post);
 ---
-&lt;p&gt;{Astro.props.post.data.body}&lt;/p&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+&lt;main&gt;
+  &lt;h1&gt;{post.data.title}&lt;/h1&gt;
+  &lt;Content /&gt;
+&lt;/main&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Проверка</h2>
 <ol>
-<li>Скаффолд через <code>create astro</code>.</li>
-<li>Настройте content collections со схемами.</li>
-<li>Соберите страницы и layout.</li>
-<li>Добавьте острова для интерактива.</li>
-<li>Статические пути для динамического контента.</li>
-<li>Оптимизируйте изображения и ассеты.</li>
-<li>Добавьте SEO-мету и RSS.</li>
-<li>Деплой на статический хост.</li>
+<li>Запустите <code>npm exec -- astro build</code> и проверьте <code>dist/posts/hello/index.html</code>: в HTML должны быть <code>Hello Astro</code> и элемент <code>&lt;strong&gt;</code> для выделения Markdown. Пример работает без адаптера, UI-фреймворка и клиентского JavaScript.</li>
+<li>Удалите заголовок из frontmatter: чистая сборка должна завершиться ошибкой схемы. Восстановите его перед коммитом.</li>
+<li>Для интерактивной страницы соберите реальный маршрут и проверьте скрипты и работу страницы в браузере. Сравните объём JS с островом и без него; выбирайте <code>client:visible</code>, только если элемент может оставаться неактивным до появления в области просмотра.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li><code>npm run build</code> даёт статический вывод</li>
-<li>Страницы отдают минимум JS</li>
-<li>Content collections валидны</li>
-<li>Изображения оптимизированы</li>
-<li>Lighthouse высокий</li>
-</ol>
-<h2>Устранение неполадок</h2>
+<h2>Диагностика</h2>
 <ul>
-<li>Слишком много JS: конвертируйте компоненты в острова или статику.</li>
-<li>Ошибки коллекций: исправьте zod-схему.</li>
-<li>Медленные сборки: кэшируйте и распараллеливайте.</li>
+<li>Коллекция не обнаружена: имя в <code>src/content.config.ts</code> должно совпадать с аргументом <code>getCollection()</code>. Проверьте папку и шаблон загрузчика.</li>
+<li>Динамический маршрут не создан: при предрендеринге нужен <code>getStaticPaths()</code>; ключ результата должен совпадать с параметром имени файла. Для вложенных путей, занимающих несколько сегментов, предусмотрите rest-параметр.</li>
+<li>Виджет отображается, но не реагирует: проверьте интеграцию и директиву гидратации. Серверный рендеринг HTML не запускает код на клиенте.</li>
+</ul>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://docs.astro.build/en/guides/content-collections/" rel="noopener">Коллекции контента</a></li>
+<li><a href="https://docs.astro.build/en/guides/routing/" rel="noopener">Маршрутизация</a></li>
+<li><a href="https://docs.astro.build/en/concepts/islands/" rel="noopener">Островная архитектура</a></li>
+<li><a href="https://docs.astro.build/en/guides/upgrade-to/v7/" rel="noopener">Переход на Astro 7</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="angular.html">← angular</a><a class="page-nav-link" href="bun-runtime.html">bun-runtime →</a></div>
     </article>

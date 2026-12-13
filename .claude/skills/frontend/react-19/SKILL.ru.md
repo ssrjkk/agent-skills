@@ -1,140 +1,112 @@
 ---
 name: react-19
-description: "Build modern user interfaces with React 19, including Server Components, Actions, hooks, and the new compiler. Use for any interactive UI work."
+description: "Создавайте и проверяйте доступные интерактивные формы React 19 с Actions."
 category: frontend
 tags: [react-19, frontend, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1
 author: ssrjkk
 language: ru
 original: react-19
 ---
-# React 19 (Реакт 19)
 
-> Создание быстрых интерактивных пользовательских интерфейсов на React 19.
+# React 19
+
+> Проверяйте ввод и показывайте результат через клиентский Action.
 
 ## Быстрый старт
+Начните в пустом каталоге с Node.js 22.12+ (рекомендуется Node.js 24).
+
 ```bash
-npx create-react-app@latest my-app
-# или с инструментом сборки под ваш контроль:
-npm create vite@latest my-app -- --template react-ts
-cd my-app
-npm run dev
+mkdir react-action-lab
+cd react-action-lab
+npm init -y
+npm install --save-exact react@19.3.1 react-dom@19.3.1
+npm install --save-dev --save-exact vite@8.4.2
 ```
 
 ## Когда использовать
-- Любой интерактивный веб-интерфейс — от небольших виджетов до полноценных приложений
-- Команды, уже работающие в экосистеме React
-- Проекты, которым нужно богатое клиентское состояние и рендеринг
-- Server Components, когда нужно уменьшить объём клиентского JS
+- Для локальных изменений с состояниями ожидания и результата.
+- Vite сам не предоставляет React Server Components. Для разделения серверных и клиентских компонентов нужен фреймворк с поддержкой RSC.
 
 ## Лучшие практики
-
-### Дизайн компонентов
-- Делите UI на небольшие сфокусированные компоненты с понятными props
-- Держите компоненты чистыми: вычисляйте состояние вместо мутаций во время рендера
-- Используйте композицию вместо prop drilling
-- Применяйте `useMemo`/`useCallback` только если профайлер показывает необходимость
-
-### Server Components (App Router)
-- По умолчанию используйте Server Components; добавляйте `"use client"` только там, где нужно
-- Держите загрузку данных в Server Components
-- Передавайте сериализуемые props через границу
-- Обработчики событий и интерактивное состояние — в Client Components
-
-### Управление состоянием
-- Сначала локальное состояние и производные значения
-- Стор (Zustand/Redux) — только когда состояние действительно общее
-- Размещайте состояние рядом с компонентами, которые его используют
+- Передавайте форме **возвращённый** Action: исходная функция принимает предыдущее состояние и данные формы.
+- Свяжите подпись с полем и выводите обратную связь в область статуса.
+- React Compiler подключается отдельно на этапе сборки.
 
 ## Зависимости
-```bash
-npm create vite@latest app -- --template react-ts
-cd app
-npm i react@19 react-dom@19
-npm i -D typescript @types/react @types/react-dom
-```
+Устанавливайте одинаковые версии React и React DOM. В примере 19.3.1, Vite 8.4.2 и нет сервера данных.
 
 ## Примеры
-```tsx
-// Server Component, который загружает и рендерит данные
-export default async function PostsPage() {
-  const posts = await getPosts();
+Создайте эти файлы в каталоге лаборатории.
+
+`index.html`
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>React Action lab</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src.jsx"></script>
+  </body>
+</html>
+```
+
+`src.jsx`
+
+```jsx
+import React, { useActionState } from "react";
+import { createRoot } from "react-dom/client";
+
+async function submit(previous, data) {
+  const name = data.get("name");
+  const cleaned = typeof name === "string" ? name.trim() : "";
+  // Local latency so the pending state is visible; no network call.
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  if (!cleaned || cleaned.length > 40) {
+    return { ...previous, message: "Enter a name of 1–40 characters." };
+  }
+  return { count: previous.count + 1, message: `Hello, ${cleaned}!` };
+}
+
+function Greeting() {
+  const [state, action, pending] = useActionState(submit, { count: 0, message: "" });
   return (
     <main>
-      <h1>Posts</h1>
-      {posts.map((p) => <PostCard key={p.id} post={p} />)}
+      <h1>Greeting lab</h1>
+      <form action={action}>
+        <label htmlFor="name">Name</label>
+        <input id="name" name="name" />
+        <button disabled={pending}>{pending ? "Submitting…" : "Greet"}</button>
+      </form>
+      <p role="status">{state.message}</p>
+      <p>Accepted: {state.count}</p>
     </main>
   );
 }
-```
-```tsx
-// Client Component с Actions и оптимистичными обновлениями
-"use client";
-import { useActionState, useOptimistic } from "react";
 
-async function addTodo(prev: string[], formData: FormData) {
-  const title = String(formData.get("title"));
-  return [...prev, title];
-}
-
-export function TodoList() {
-  const [items, setItems] = useActionState(addTodo, []);
-  return (
-    <form action={addTodo}>
-      <input name="title" />
-      <button>Add</button>
-      <ul>{items.map((t) => <li key={t}>{t}</li>)}</ul>
-    </form>
-  );
-}
-```
-```tsx
-// Паттерн кастомного хука с очисткой
-import { useEffect, useState } from "react";
-
-export function useWindowSize() {
-  const [size, setSize] = useState({ w: window.innerWidth, h: window.innerHeight });
-  useEffect(() => {
-    const onResize = () => setSize({ w: window.innerWidth, h: window.innerHeight });
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-  return size;
-}
-```
-```tsx
-// Suspense с ленивой загрузкой
-import { lazy, Suspense } from "react";
-const Chart = lazy(() => import("./Chart"));
-
-export default function Dashboard() {
-  return (
-    <Suspense fallback={<div>Loading chart...</div>}>
-      <Chart />
-    </Suspense>
-  );
-}
+createRoot(document.getElementById("root")).render(<Greeting />);
 ```
 
-## Пошаговое руководство
-1. Создайте проект через Vite (шаблон `react-ts`) — он быстрее и гибче, чем CRA.
-2. Настройте TypeScript strict mode и ESLint + Prettier до написания фич.
-3. Смоделируйте UI как дерево небольших компонентов; наметьте props на каждом уровне.
-4. По умолчанию Server Components; `"use client"` — только для интерактивных частей.
-5. Используйте Actions для мутаций (form actions, оптимистичные обновления) вместо цепочек fetch.
-6. Добавьте Suspense-границы вокруг асинхронных секций; не блокируйте всю страницу.
-7. Профилируйте React DevTools; мемоизируйте только то, что профайлер показывает горячим.
-8. Пишите тесты на Vitest + React Testing Library, предпочитая user-centric запросы.
+## По шагам
+1. Соберите приложение.
+2. Откройте http://127.0.0.1:5174.
+3. Завершите работу через Ctrl+C.
 
-## Валидация
-1. Приложение собирается: `npm run build` и проходит `tsc --noEmit`
-2. Все интерактивные элементы доступны с клавиатуры
-3. Нет layout shift после асинхронной загрузки данных
-4. React DevTools не показывает лишних ре-рендеров
-5. Lighthouse производительность >= 90 для ключевых маршрутов
+```bash
+npx vite build
+npx vite preview --host 127.0.0.1 --port 5174 --strictPort
+```
 
-## Устранение неполадок
-- "Too many re-renders": setState вызывается во время рендера — перенесите в событие или эффект.
-- Hydration mismatch: Server и Client должны рендерить одинаковую разметку; избегайте `Date.now()` в рендере.
-- Состояние неожиданно сбрасывается: ключи props определяют идентичность — держите keys стабильными.
+## Проверка
+Отправьте пробелы: появятся ошибка и `Accepted: 0`. Отправьте `Ada`: кнопка отключится до появления `Hello, Ada!`, счётчик изменится на 1. Пример проверяет клиентское взаимодействие, но не сохранение или серверный рендеринг.
+
+## Решение проблем
+React сбрасывает неуправляемые поля, если Action завершился без исключения, даже при возврате ошибки проверки. Чтобы сохранить ввод, используйте управляемые поля или обновите значение по умолчанию. Не создавайте новые примеры через устаревший Create React App.
+
+[useActionState](https://react.dev/reference/react/useActionState) · [Form Actions](https://react.dev/reference/react-dom/components/form) · [Compiler](https://react.dev/learn/react-compiler) · [Create React App deprecation](https://react.dev/blog/2025/02/14/sunsetting-create-react-app)

@@ -11,112 +11,79 @@ author: ssrjkk
 ---
 # Svelte
 
-> Compiler-driven reactive UIs with Svelte.
-
-## Quick Start
-```bash
-npm create svelte@latest my-app
-cd my-app && npm install && npm run dev
-```
+> Use Svelte for compiler-driven UI in a compact component format. Choose SvelteKit when you also need routing, SSR or server data loading. Svelte still includes client runtime code where needed.
 
 ## When to Use
-- Highly interactive frontends
-- Small bundle sizes (compiled, no runtime)
-- Teams wanting simple reactivity
-- SvelteKit full-stack apps
 
-## Best Practices
+`$state` makes the array and plain objects in this example reactive. Use `$derived` for pure calculations, `$props` for inputs, and callback props for events. Key each list row that contains an input by a stable ID.
 
-### Runes (Svelte 5)
-- Use `$state` for reactive state
-- Use `$derived` for computed values
-- Use `$props` for component inputs
-- Avoid direct mutation of `$state` from outside
+## Quick Start
 
-### Components
-- Compose small focused components
-- Pass data with props; emit with callbacks
-- Use snippets for reusable markup
-- Keep stores for shared state
+Use Node.js 24.x and the official Svelte CLI. This creates a minimal SvelteKit project with TypeScript.
 
-### Stores
-- Use writable/readable for shared state
-- Derive with `derived`
-- Subscribe minimally; unsubscribe
-- Prefer runes for local state
-
-### Performance
-- Compiler removes unused code automatically
-- Use `{#key}` to recreate blocks
-- Lazy-load routes and heavy components
-- Virtualize long lists
-
-## Dependencies
 ```bash
-npm create svelte@latest my-app -- --template demo
-npm i svelte
+npx sv create task-board --template minimal --types ts --no-add-ons --install npm
+cd task-board
 ```
 
 ## Examples
+
+Replace `src/routes/+page.svelte`. The example requires Svelte 5 and uses local component state.
+
+<!-- frontend-framework-smoke -->
 ```svelte
 <script lang="ts">
-  let count = $state(0);
-  const doubled = $derived(count * 2);
+  let tasks = $state([
+    { id: 1, title: 'Write notes', done: false },
+    { id: 2, title: 'Review changes', done: true },
+  ]);
+  let onlyOpen = $state(false);
+  let visible = $derived(onlyOpen ? tasks.filter(task => !task.done) : tasks);
+  let remaining = $derived(tasks.filter(task => !task.done).length);
 </script>
 
-<button onclick={() => count++}>Count: {count}</button>
-<p>Doubled: {doubled}</p>
+<h1>Task board</h1>
+<p role="status">Remaining: {remaining}</p>
+<label><input type="checkbox" bind:checked={onlyOpen} /> Open only</label>
+<ul>
+  {#each visible as task (task.id)}
+    <li><label><input type="checkbox" bind:checked={task.done} /> {task.title}</label></li>
+  {:else}
+    <li>No matching tasks</li>
+  {/each}
+</ul>
 ```
-```svelte
-<script>
-  let { title, done = false } = $props();
-</script>
 
-<h2>{title}</h2>
-{#if done}<span>done</span>{/if}
-```
-```svelte
-<script>
-  import { writable } from "svelte/store";
-
-  const cart = writable<string[]>([]);
-  function add(item: string) {
-    cart.update(items => [...items, item]);
-  }
-</script>
-
-{#each $cart as item}<p>{item}</p>{/each}
-```
-```svelte
-<!-- Transitions and keyed blocks -->
-<script>
-  import { fade } from "svelte/transition";
-  let items = $state([1, 2, 3]);
-</script>
-
-{#each items as item, i (item)}
-  <p transition:fade>{item}</p>
-{/each}
+```bash
+npm run check
+npm run build
+npm run dev
 ```
 
 ## Step-by-Step
-1. Scaffold with SvelteKit.
-2. Set up routing and a global layout.
-3. Build pages with runes and components.
-4. Extract shared logic into stores.
-5. Add transitions and animations.
-6. Load data with SvelteKit load functions.
-7. Optimize with lazy loading.
-8. Write tests with Vitest + Testing Library.
+
+1. Keep writable task data in the page component.
+2. Derive the visible rows and remaining count from the same data.
+3. Bind the controls, then verify the empty list and restore the filter.
 
 ## Validation
-1. `npm run build` passes
-2. State updates reflect in the DOM
-3. Stores update subscribers correctly
-4. No memory leaks from subscriptions
-5. Bundle size stays small
+
+1. Confirm both tasks are visible and the status reads `Remaining: 1`.
+2. Turn on `Open only`; the completed task disappears. Turn it off and verify the completed task remains checked.
+3. Turn the filter on again and mark the first task done. Expect `Remaining: 0` and `No matching tasks`. Remove the filter and verify both tasks are checked.
+
+## Best Practices
+
+Use a store or context only when state spans consumers. Do not keep per-user state in SvelteKit server module globals. A universal load function may run during SSR; keep browser-only APIs in client code such as `onMount`. Return a synchronous cleanup function if you register resources there.
 
 ## Troubleshooting
-- State not reactive: use `$state`, not plain `let`.
-- Store leaks: unsubscribe in `onDestroy`.
-- SSR mismatch: avoid browser-only APIs in load.
+
+If a value stops updating after destructuring, read it directly from the reactive object or derive it. Do not recreate keyed blocks just to force a render. The example does not verify SSR, server routes or bundle size.
+
+## References
+
+- [CLI create](https://svelte.dev/docs/cli/sv-create)
+- [State](https://svelte.dev/docs/svelte/$state)
+- [Derived state](https://svelte.dev/docs/svelte/$derived)
+- [Lifecycle](https://svelte.dev/docs/svelte/lifecycle-hooks)
+- [SvelteKit state management](https://svelte.dev/docs/kit/state-management)

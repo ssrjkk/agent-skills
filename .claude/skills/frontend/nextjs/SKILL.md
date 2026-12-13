@@ -1,128 +1,99 @@
 ---
 name: nextjs
-description: "Build full-stack React applications with Next.js App Router, Server Components, API routes, middleware, and deployment. Use for production web apps."
+description: "Build and verify Next.js App Router pages and typed Route Handlers."
 category: frontend
 tags: [nextjs, react, fullstack, app-router, ssr, web]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 author: ssrjkk
 created: 2026-09-20
-updated: 2026-09-28
+updated: 2026-12-13
 ---
+
 # Next.js
 
-> Full-stack React framework with App Router, SSR, and serverless deployment.
+> Separate server-rendered UI and a small JSON endpoint using the App Router.
 
 ## Quick Start
+Use a fresh directory and Node.js 20.9+ (tested on Node.js 24). No Tailwind, database, deployment account, or external API is required.
+
 ```bash
-npx create-next-app@latest my-app -- --typescript --tailwind --app
-cd my-app
-npm run dev
-# http://localhost:3000
+mkdir next-stock-lab
+cd next-stock-lab
+npm init -y
+npm pkg set type=module
+npm install --save-exact next@16.5.1 react@19.3.1 react-dom@19.3.1
+npm install --save-dev --save-exact typescript@6.0.3 @types/node@24.19.5 @types/react@19.3.3 @types/react-dom@19.3.0
+mkdir -p 'app/api/stock/[sku]'
 ```
 
 ## When to Use
-- Full-stack React apps that need SSR, SSG, or ISR
-- SEO-critical pages and marketing sites
-- APIs and backend logic colocated with frontend
-- Applications deployed to Vercel, Netlify, or Node servers
+- Use for server-rendered pages and co-located HTTP endpoints.
+- Keep Route Handlers in `route.ts` and pages in `page.tsx`; don't put both at the same URL segment.
 
 ## Best Practices
-
-### App Router
-- Use Server Components by default; add `"use client"` only for interactivity
-- Fetch data in Server Components or Route Handlers
-- Use `loading.tsx`, `error.tsx`, and `not-found.tsx` for each route segment
-- Stream with `<Suspense>` instead of blocking whole routes
-
-### Routing
-- File-based routing in `app/` with `page.tsx`, `layout.tsx`, `route.ts`
-- Dynamic segments with `[slug]`; catch-all with `[...slug]`
-- `generateStaticParams` for SSG on dynamic routes
-
-### Performance
-- Optimize images with `next/image`
-- Use `next/font` for self-hosted fonts
-- Implement ISR with `revalidate` or `export const dynamic`
-- Add metadata via `export const metadata`
+- App Router pages are Server Components by default. Add `"use client"` at the boundary for state, handlers or browser APIs.
+- Await route `params`. Current GET Route Handlers are not cached by default; opt into caching explicitly and test freshness.
+- In Next 16, `middleware.ts` is deprecated in favor of `proxy.ts`. Proxy is not a substitute for checking access in the handler or mutation.
 
 ## Dependencies
-```bash
-npx create-next-app@latest my-app -- --typescript --tailwind --app
-npm i next react react-dom
-npm i -D typescript @types/node @types/react @types/react-dom
-```
+The lab pins Next 16.5.1 and React/React DOM 19.3.1. It uses TypeScript 6.0.3 as the explicit Next build baseline; the standalone TypeScript skill covers the native 7.x CLI separately.
 
 ## Examples
+Create these files in the new lab directory.
+
+`app/layout.tsx`
+
 ```tsx
-// Server Component page with metadata and ISR
-export const metadata = { title: "Blog", description: "Posts" };
+import type { ReactNode } from "react";
 
-export const revalidate = 3600; // ISR every hour
-
-export default async function BlogPage() {
-  const posts = await fetch("https://api.example.com/posts").then((r) => r.json());
-  return (
-    <main>
-      <h1>Blog</h1>
-      {posts.map((p) => <article key={p.id}>{p.title}</article>)}
-    </main>
-  );
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return <html lang="en"><body>{children}</body></html>;
 }
 ```
-```tsx
-// Route Handler (API) with validation
-import { NextResponse } from "next/server";
 
-export async function POST(req: Request) {
-  const { email } = await req.json();
-  if (!email || !email.includes("@")) {
-    return NextResponse.json({ error: "Invalid email" }, { status: 400 });
+`app/page.tsx`
+
+```tsx
+export const metadata = { title: "Inventory lab" };
+
+export default function Home() {
+  return <main><h1>Inventory lab</h1><p>Try /api/stock/demo.</p></main>;
+}
+```
+
+`app/api/stock/[sku]/route.ts`
+
+```ts
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ sku: string }> },
+) {
+  const { sku } = await params;
+  if (!/^[a-z0-9-]{1,20}$/.test(sku)) {
+    return Response.json({ error: "invalid_sku" }, { status: 400 });
   }
-  return NextResponse.json({ ok: true }, { status: 201 });
-}
-```
-```tsx
-// Client component for interactive UI
-"use client";
-import { useState } from "react";
-
-export function Counter() {
-  const [count, setCount] = useState(0);
-  return <button onClick={() => setCount(count + 1)}>Count: {count}</button>;
-}
-```
-```tsx
-// Dynamic route with generateStaticParams (SSG)
-export async function generateStaticParams() {
-  const posts = await fetch("https://api.example.com/posts").then((r) => r.json());
-  return posts.map((p) => ({ slug: p.slug }));
-}
-
-export default function PostPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  return <h1>Post: {slug}</h1>;
+  if (sku !== "demo") {
+    return Response.json({ error: "not_found" }, { status: 404 });
+  }
+  return Response.json({ sku, available: 3 });
 }
 ```
 
 ## Step-by-Step
-1. Scaffold with `create-next-app` using the App Router and TypeScript.
-2. Plan routes as folders in `app/`; add `layout.tsx` and `page.tsx` per segment.
-3. Default to Server Components; add `"use client"` only for interactive parts.
-4. Fetch data in Server Components or Route Handlers; cache with ISR or revalidate.
-5. Add `loading.tsx`/`error.tsx` for resilience and Suspense for streaming.
-6. Add middleware for auth, redirects, or i18n when needed.
-7. Optimize assets with `next/image` and `next/font`.
-8. Deploy to Vercel or your Node host; set environment variables in the platform.
+1. Create the layout, page and route handler.
+2. Build, then start the production-mode server locally.
+3. Stop with Ctrl+C.
+
+```bash
+npx next build
+npx next start -H 127.0.0.1 -p 5175
+```
 
 ## Validation
-1. `npm run build` succeeds with no type errors
-2. `npm run lint` passes (next/core-web-vitals)
-3. Routes render correct metadata and status codes
-4. API routes validate input and return proper status codes
-5. Lighthouse scores >= 90 on key pages
+At http://127.0.0.1:5175/, check the title and heading. Under `/api/stock/`, request `demo` → 200 and `{"sku":"demo","available":3}`; `missing` → 404 / `not_found`; `ABC` → 400 / `invalid_sku`. This does not test auth, deployment, or caching under load.
 
 ## Troubleshooting
-- Hydration errors: Server and Client markup must match; avoid random values in render.
-- 404 on dynamic route: check the route folder name and `generateStaticParams`.
-- Build-time fetch fails: mark the route dynamic or provide a fallback.
+If the dynamic endpoint is missing, check the brackets in the directory name and use an App Router `route.ts`. Do not add a Pages Router API route for the same endpoint.
+
+[Installation](https://nextjs.org/docs/app/getting-started/installation) · [Route Handlers](https://nextjs.org/docs/app/getting-started/route-handlers) · [Proxy](https://nextjs.org/docs/app/getting-started/proxy)

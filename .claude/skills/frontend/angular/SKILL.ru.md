@@ -9,122 +9,98 @@ language: ru
 original: angular
 author: ssrjkk
 ---
-# Angular (Ангуляр)
+# Angular
 
-> Структурированные фронтенды на Angular.
-
-## Быстрый старт
-```bash
-npm install -g @angular/cli
-ng new my-app
-cd my-app && ng serve
-```
+> Angular подходит приложению, которому нужны встроенные маршрутизация, внедрение зависимостей и инструменты TypeScript. Начните с локальных сигналов; разделяйте состояние, только если оно нужно независимым частям приложения.
 
 ## Когда использовать
-- Крупные single-page приложения
-- Команды, которым нужна структура и конвенции
-- Большие приложения со многими разработчиками
-- Реактивные потоки данных через RxJS
+
+Храните собственное состояние в `signal`, чистые вычисления делайте через `computed`, а эффекты оставьте для побочных действий, не для копирования сигналов. Standalone-компонентам не нужны NgModules. Типизируйте входы и выходы компонентов.
+
+## Быстрый старт
+
+Используйте Node.js 24.15+ из ветки 24.x и Angular CLI 22. Генератор установит совместимые версии Angular и TypeScript.
+
+```bash
+npx --yes @angular/cli@22 new task-board --defaults --routing=false --skip-git --skip-tests --package-manager=npm
+cd task-board
+```
+
+## Пример
+
+Замените `src/main.ts` этим standalone-приложением, оставив `<app-root>` в `src/index.html`.
+
+<!-- frontend-framework-smoke -->
+```typescript
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <h1>Task board</h1>
+    <p role="status">Remaining: {{ remaining() }}</p>
+    <label><input type="checkbox" [checked]="onlyOpen()" (change)="onlyOpen.set(!onlyOpen())"> Open only</label>
+    <ul>
+      @for (task of visible(); track task.id) {
+        <li><label><input type="checkbox" [checked]="task.done" (change)="toggle(task.id)"> {{ task.title }}</label></li>
+      } @empty {
+        <li>No matching tasks</li>
+      }
+    </ul>
+  `,
+})
+class TaskBoard {
+  private readonly tasks = signal([
+    { id: 1, title: 'Write notes', done: false },
+    { id: 2, title: 'Review changes', done: true },
+  ]);
+  protected readonly onlyOpen = signal(false);
+  protected readonly visible = computed(() =>
+    this.onlyOpen() ? this.tasks().filter(task => !task.done) : this.tasks(),
+  );
+  protected readonly remaining = computed(() => this.tasks().filter(task => !task.done).length);
+
+  protected toggle(id: number) {
+    this.tasks.update(tasks =>
+      tasks.map(task => task.id === id ? { ...task, done: !task.done } : task),
+    );
+  }
+}
+
+bootstrapApplication(TaskBoard).catch(console.error);
+```
+
+```bash
+npm run build
+npm start
+```
+
+## Пошаговая сборка
+
+1. Храните изменяемые задачи в компоненте страницы.
+2. Вычисляйте видимые строки и остаток из одних и тех же данных.
+3. Привяжите поля, затем проверьте пустой список и отключите фильтр.
+
+## Проверка
+
+1. Убедитесь, что видны обе задачи, а статус показывает `Remaining: 1`.
+2. Включите `Open only`: выполненная задача исчезает. Отключите фильтр и проверьте, что отметка сохранилась.
+3. Снова включите фильтр и отметьте первую задачу выполненной. Ожидайте `Remaining: 0` и `No matching tasks`. Снимите фильтр и проверьте обе отметки.
 
 ## Лучшие практики
 
-### Компоненты и сигналы
-- Сигналы (`signal()`) для реактивного состояния
-- `computed()` для производных значений
-- `@Input()`/`@Output()` для границ
-- Компоненты сфокусированы; `OnPush` change detection
-
-### Dependency injection
-- Сервисы с правильным скоупом
-- `inject()` вместо конструкторной инъекции
-- `providedIn: 'root'` для общих сервисов
-- Внешние API за сервисами
-
-### Реактивное состояние
-- Сигналы для UI-состояния
-- RxJS для async-потоков и событий
-- Серверное состояние через `httpClient` + effects
-- Отписка через `takeUntilDestroyed`
-
-### Структура
-- По фичам (standalone компоненты)
-- Лениво загружаемые маршруты
-- Декларативные шаблоны с pipes
-- API-вызовы централизованы в сервисах
-
-## Зависимости
-```bash
-ng new my-app --style scss --routing
-npm i @angular/common
-```
-
-## Примеры
-```typescript
-// Компонент на сигналах
-import { Component, signal, computed } from "@angular/core";
-
-@Component({
-  selector: "app-counter",
-  template: `
-    <button (click)="increment()">Count: {{ count() }}</button>
-    <p>Doubled: {{ doubled() }}</p>
-  `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class CounterComponent {
-  count = signal(0);
-  doubled = computed(() => this.count() * 2);
-  increment() { this.count.update(c => c + 1); }
-}
-```
-```typescript
-// Injectable сервис
-import { Injectable, inject } from "@angular/core";
-import { HttpClient } from "@angular/common/http";
-
-@Injectable({ providedIn: "root" })
-export class UserService {
-  private http = inject(HttpClient);
-  getUsers() { return this.http.get<User[]>("/api/users"); }
-}
-```
-```typescript
-// Standalone компонент с DI
-@Component({
-  standalone: true,
-  imports: [CommonModule],
-  template: `<ul><li *ngFor="let u of users$ | async">{{ u.name }}</li></ul>`,
-})
-export class UserListComponent {
-  private users = inject(UserService);
-  users$ = this.users.getUsers();
-}
-```
-```typescript
-// Маршрут с ленивой загрузкой
-const routes: Routes = [
-  { path: "users", loadComponent: () => import("./users.component").then(m => m.UsersComponent) },
-];
-```
-
-## Пошаговое руководство
-1. Скаффолд через Angular CLI.
-2. Настройте роутинг и shell-layout.
-3. Соберите feature-модули из standalone-компонентов.
-4. Сервисы с DI для доступа к данным.
-5. Сигналы для UI-состояния, RxJS для потоков.
-6. Лениво грузите маршруты.
-7. Добавьте формы и валидацию.
-8. Тесты через Angular testing library.
-
-## Валидация
-1. `ng build` проходит с проверкой типов
-2. Компоненты рендерятся и реагируют на сигналы
-3. Сервисы провайдятся и инжектируются
-4. Ленивые маршруты грузятся по требованию
-5. Тесты проходят для компонентов/сервисов
+Область провайдера должна соответствовать времени жизни сервиса. Зарегистрируйте `provideHttpClient()` перед внедрением `HttpClient`. Обработайте загрузку и ошибку; используйте `switchMap`, если новый запрос должен заменить устаревший. Для ручной подписки вызовите `takeUntilDestroyed` в контексте инъекции или передайте `DestroyRef`.
 
 ## Устранение неполадок
-- Проблемы change detection: OnPush и сигналы.
-- Утечки памяти: takeUntilDestroyed для подписок.
-- Ошибки DI: проверьте скоуп провайдеров и `providedIn`.
+
+Если строка не обновляется, передавайте сигналу новый массив или объект вместо мутации старого значения на месте. Отсутствие провайдера HTTP относится к конфигурации, не к обнаружению изменений. Пример не проверяет HTTP, маршрутизацию и SSR.
+
+## Источники
+
+- [Version compatibility](https://angular.dev/reference/versions)
+- [Signals](https://angular.dev/guide/signals)
+- [Template control flow](https://angular.dev/guide/templates/control-flow)
+- [HTTP setup](https://angular.dev/guide/http/setup)

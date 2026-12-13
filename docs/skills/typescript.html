@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>typescript — Agent Skills Library</title>
-  <meta name="description" content="Apply TypeScript for type-safe JavaScript: type design, generics, utility types, strict mode, and integration with modern tooling. Use for any JS codebase.">
+  <meta name="description" content="Model JavaScript data with strict TypeScript and validate runtime input before narrowing.">
   <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/typescript.html">
   <meta name="theme-color" content="#0b0f0a">
   <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:title" content="typescript — Agent Skills Library">
-  <meta property="og:description" content="Apply TypeScript for type-safe JavaScript: type design, generics, utility types, strict mode, and integration with modern tooling. Use for any JS codebase.">
+  <meta property="og:description" content="Model JavaScript data with strict TypeScript and validate runtime input before narrowing.">
   <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/typescript.html">
   <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="typescript — Agent Skills Library">
-  <meta name="twitter:description" content="Apply TypeScript for type-safe JavaScript: type design, generics, utility types, strict mode, and integration with modern tooling. Use for any JS codebase.">
+  <meta name="twitter:description" content="Model JavaScript data with strict TypeScript and validate runtime input before narrowing.">
   <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
   <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
@@ -57,12 +57,12 @@
           <span class="tag">typescript</span><span class="tag">javascript</span><span class="tag">typing</span><span class="tag">generics</span><span class="tag">static-analysis</span><span class="tag">tooling</span>
         </div>
         <h1 class="skill-page-title">typescript</h1>
-        <p class="skill-page-desc">Apply TypeScript for type-safe JavaScript: type design, generics, utility types, strict mode, and integration with modern tooling. Use for any JS codebase.</p>
+        <p class="skill-page-desc">Model JavaScript data with strict TypeScript and validate runtime input before narrowing.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>114</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>101</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,192 +75,146 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>TypeScript</h1>
-<blockquote>Type-safe JavaScript with strong typing, generics, and strict tooling.</blockquote>
+<blockquote>A strict Node CLI example separating compile-time shape checks from runtime validation.</blockquote>
 <h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>npm create vite@latest my-app -- --template vanilla-ts
-cd my-app
-npm i
-npm run build
-# tsconfig.json enables strict mode</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use a fresh directory with Node.js 24. No bundler is needed.</p>
+<div class="codeblock"><pre class="code"><code>mkdir ts-stock-lab
+cd ts-stock-lab
+npm init -y
+npm pkg set type=module
+npm install --save-dev --save-exact typescript@7.0.2</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>When to Use</h2>
 <ul>
-<li>Any JavaScript project that grows beyond a few files</li>
-<li>Libraries and shared packages where API contracts matter</li>
-<li>Teams that want compile-time safety before runtime</li>
-<li>Refactoring large legacy JS codebases</li>
+<li>Use for stable contracts and safer refactors.</li>
+<li>Keep parsed JSON, request payloads and other untrusted data <code>unknown</code> until validation.</li>
 </ul>
 <h2>Best Practices</h2>
-<h3>Type Design</h3>
 <ul>
-<li>Model the domain with unions, discriminated unions, and literals</li>
-<li>Derive types from data, not the other way around</li>
-<li>Prefer <code>type</code> aliases over <code>interface</code> for unions and mapped types</li>
-<li>Export shared types from a central <code>types.ts</code></li>
-</ul>
-<h3>Strictness</h3>
-<ul>
-<li>Enable <code>strict: true</code> from the start</li>
-<li>Avoid <code>any</code>; use <code>unknown</code> and narrow with type guards</li>
-<li>Use <code>satisfies</code> to validate objects against a type without widening</li>
-<li>Enable <code>noUncheckedIndexedAccess</code> for array safety</li>
-</ul>
-<h3>Generics</h3>
-<ul>
-<li>Write generic functions with sensible constraints</li>
-<li>Use utility types: <code>Pick</code>, <code>Omit</code>, <code>Partial</code>, <code>Record</code>, <code>ReturnType</code></li>
-<li>Prefer <code>infer</code> in conditional types for advanced extraction</li>
+<li>Use discriminated unions for success and expected failures.</li>
+<li>TypeScript erases types at runtime. Structural assertions are not validators.</li>
+<li><code>satisfies</code> checks assignability while keeping the expression&#x27;s inferred type (which can still widen); add <code>as const</code> only when literal inference is intentional.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>npm i -D typescript @types/node tsx
-npx tsc --init
-# set: strict true, noUncheckedIndexedAccess true</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Pin the native TypeScript CLI at 7.0.2. If a framework or build plugin embeds the compiler API, check its support policy before an upgrade: the 7.0 release does not offer a stable programmatic API.</p>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>// Discriminated union models a state machine safely
-type Result&lt;T&gt; =
-  | { status: &quot;success&quot;; data: T }
-  | { status: &quot;error&quot;; message: string };
-
-function handle(r: Result&lt;number&gt;): number {
-  if (r.status === &quot;success&quot;) return r.data;
-  console.error(r.message);
-  return 0;
+<p>Create these files in the new lab directory.</p>
+<p><code>tsconfig.json</code></p>
+<div class="codeblock"><pre class="code"><code>{
+  &quot;compilerOptions&quot;: {
+    &quot;target&quot;: &quot;ES2022&quot;,
+    &quot;module&quot;: &quot;NodeNext&quot;,
+    &quot;rootDir&quot;: &quot;.&quot;,
+    &quot;outDir&quot;: &quot;dist&quot;,
+    &quot;strict&quot;: true,
+    &quot;noUncheckedIndexedAccess&quot;: true,
+    &quot;noEmitOnError&quot;: true,
+    &quot;types&quot;: []
+  },
+  &quot;include&quot;: [&quot;stock.ts&quot;]
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Generic function with constraint
-function pluck&lt;T, K extends keyof T&gt;(items: T[], key: K): T[K][] {
-  return items.map((item) =&gt; item[key]);
+<p><code>stock.ts</code></p>
+<div class="codeblock"><pre class="code"><code>type Stock = { sku: string; available: number };
+type Result = { ok: true; value: Stock } | { ok: false; message: string };
+
+export function parseStock(input: unknown): Result {
+  if (typeof input === &quot;object&quot; &amp;&amp; input !== null &amp;&amp;
+      &quot;sku&quot; in input &amp;&amp; typeof input.sku === &quot;string&quot; &amp;&amp;
+      &quot;available&quot; in input &amp;&amp; typeof input.available === &quot;number&quot; &amp;&amp;
+      Number.isSafeInteger(input.available) &amp;&amp; input.available &gt;= 0) {
+    return { ok: true, value: { sku: input.sku, available: input.available } };
+  }
+  return { ok: false, message: &quot;Invalid stock data&quot; };
 }
 
-const names = pluck([{ name: &quot;a&quot;, id: 1 }], &quot;name&quot;); // string[]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// satisfies keeps narrow types while checking shape
-const config = {
-  port: 3000,
-  host: &quot;0.0.0.0&quot;,
-} satisfies Record&lt;string, string | number&gt;;
-
-config.port; // number, not string | number</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Type guard narrows unknown
-function isError(x: unknown): x is { message: string } {
-  return typeof x === &quot;object&quot; &amp;&amp; x !== null &amp;&amp; &quot;message&quot; in x;
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+const sample = { sku: &quot;demo&quot;, available: 3 } as const satisfies Stock;
+const raw: unknown = JSON.parse(JSON.stringify(sample));
+const result = parseStock(raw);
+console.log(result.ok ? `${result.value.sku}: ${result.value.available}` : result.message);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Enable <code>strict: true</code> and <code>noUncheckedIndexedAccess</code> in <code>tsconfig.json</code>.</li>
-<li>Model domain types first (unions, entities) before writing functions.</li>
-<li>Write functions with explicit return types; avoid implicit <code>any</code>.</li>
-<li>Use <code>unknown</code> for external input; narrow with guards and validation.</li>
-<li>Prefer <code>satisfies</code> for config objects; use <code>as const</code> for literals.</li>
-<li>Extract complex logic into generics only when reused twice or more.</li>
-<li>Add <code>tsc --noEmit</code> to CI; enforce on every PR.</li>
-<li>Run <code>tsc</code> in watch mode during development for fast feedback.</li>
+<li>Check types without emitting files.</li>
+<li>Compile with the project config.</li>
+<li>Run the emitted JS in Node.js.</li>
 </ol>
+<div class="codeblock"><pre class="code"><code>npx tsc --noEmit
+npx tsc
+node dist/stock.js</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Validation</h2>
-<ol>
-<li><code>tsc --noEmit</code> passes with zero errors</li>
-<li>No <code>any</code> in new code (lint rule <code>@typescript-eslint/no-explicit-any</code>)</li>
-<li>Public APIs of shared modules have explicit types</li>
-<li>Runtime behavior matches types (no unsafe casts to work around errors)</li>
-<li>Build (<code>tsup</code>/<code>vite build</code>) completes cleanly</li>
-</ol>
+<p>Expect <code>demo: 3</code>. Pass <code>{ sku: &#x27;demo&#x27;, available: &#x27;3&#x27; }</code> to the parser: expect an error result. Set <code>available: &#x27;3&#x27;</code> in the sample instead: type checking must fail. These are separate static and runtime checks.</p>
 <h2>Troubleshooting</h2>
-<ul>
-<li>&quot;Property does not exist&quot;: the type is narrower than you think — narrow with guards.</li>
-<li>&quot;Not assignable&quot;: mismatch between declared and actual shape — fix the data contract, not the cast.</li>
-<li>Weird <code>any</code> leaks: check <code>ts-ignore</code> and third-party typings.</li>
-</ul>
+<p>Run <code>tsc</code> without explicit file arguments to load the project settings. When a real schema grows, adopt a maintained runtime validator rather than accumulating assertions.</p>
+<p><a href="https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/" rel="noopener">TypeScript 7 release</a> · <a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html" rel="noopener">Narrowing</a> · <a href="https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html" rel="noopener">satisfies</a> · <a href="https://www.typescriptlang.org/tsconfig/" rel="noopener">TSConfig</a></p>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>TypeScript (ТайпСкрипт)</h1>
-<blockquote>Type-safe JavaScript с сильной типизацией, дженериками и строгим тулингом.</blockquote>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>TypeScript</h1>
+<blockquote>Строгий пример для Node: проверка формы данных при компиляции отдельно от проверки во время выполнения.</blockquote>
 <h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>npm create vite@latest my-app -- --template vanilla-ts
-cd my-app
-npm i
-npm run build
-# tsconfig.json включает strict mode</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Возьмите пустой каталог и Node.js 24. Сборщик не нужен.</p>
+<div class="codeblock"><pre class="code"><code>mkdir ts-stock-lab
+cd ts-stock-lab
+npm init -y
+npm pkg set type=module
+npm install --save-dev --save-exact typescript@7.0.2</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Когда использовать</h2>
 <ul>
-<li>Любой JavaScript-проект, который вырастает за пару файлов</li>
-<li>Библиотеки и общие пакеты, где важен контракт API</li>
-<li>Команды, которым нужна безопасность на этапе компиляции</li>
-<li>Рефакторинг больших легаси JS-кодовых баз</li>
+<li>Для устойчивых контрактов и безопасного рефакторинга.</li>
+<li>Оставляйте JSON и прочие внешние данные как <code>unknown</code> до проверки.</li>
 </ul>
 <h2>Лучшие практики</h2>
-<h3>Дизайн типов</h3>
 <ul>
-<li>Моделируйте домен через union, discriminated union и литералы</li>
-<li>Выводите типы из данных, а не наоборот</li>
-<li>Предпочитайте <code>type</code> вместо <code>interface</code> для union и mapped types</li>
-<li>Экспортируйте общие типы из центрального <code>types.ts</code></li>
-</ul>
-<h3>Строгость</h3>
-<ul>
-<li>Включайте <code>strict: true</code> с самого начала</li>
-<li>Избегайте <code>any</code>; используйте <code>unknown</code> и сужайте через type guards</li>
-<li>Используйте <code>satisfies</code> для проверки объектов без расширения типа</li>
-<li>Включайте <code>noUncheckedIndexedAccess</code> для безопасности массивов</li>
-</ul>
-<h3>Дженерики</h3>
-<ul>
-<li>Пишите generic-функции с разумными ограничениями</li>
-<li>Используйте utility types: <code>Pick</code>, <code>Omit</code>, <code>Partial</code>, <code>Record</code>, <code>ReturnType</code></li>
-<li>Применяйте <code>infer</code> в conditional types для продвинутого извлечения</li>
+<li>Моделируйте успех и ожидаемые ошибки различимыми объединениями.</li>
+<li>Типы стираются при выполнении. Приведение типа не валидирует данные.</li>
+<li><code>satisfies</code> проверяет совместимость, сохраняя выведенный тип выражения (он всё равно может расшириться); добавляйте <code>as const</code> только если нужны литеральные типы.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>npm i -D typescript @types/node tsx
-npx tsc --init
-# задайте: strict true, noUncheckedIndexedAccess true</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>В примере зафиксирован нативный CLI TypeScript 7.0.2. Если фреймворк или плагин использует API компилятора, проверьте поддержку перед обновлением: 7.0 не предоставляет стабильный программный API.</p>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>// Discriminated union безопасно моделирует state machine
-type Result&lt;T&gt; =
-  | { status: &quot;success&quot;; data: T }
-  | { status: &quot;error&quot;; message: string };
-
-function handle(r: Result&lt;number&gt;): number {
-  if (r.status === &quot;success&quot;) return r.data;
-  console.error(r.message);
-  return 0;
+<p>Создайте эти файлы в каталоге лаборатории.</p>
+<p><code>tsconfig.json</code></p>
+<div class="codeblock"><pre class="code"><code>{
+  &quot;compilerOptions&quot;: {
+    &quot;target&quot;: &quot;ES2022&quot;,
+    &quot;module&quot;: &quot;NodeNext&quot;,
+    &quot;rootDir&quot;: &quot;.&quot;,
+    &quot;outDir&quot;: &quot;dist&quot;,
+    &quot;strict&quot;: true,
+    &quot;noUncheckedIndexedAccess&quot;: true,
+    &quot;noEmitOnError&quot;: true,
+    &quot;types&quot;: []
+  },
+  &quot;include&quot;: [&quot;stock.ts&quot;]
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Generic функция с ограничением
-function pluck&lt;T, K extends keyof T&gt;(items: T[], key: K): T[K][] {
-  return items.map((item) =&gt; item[key]);
+<p><code>stock.ts</code></p>
+<div class="codeblock"><pre class="code"><code>type Stock = { sku: string; available: number };
+type Result = { ok: true; value: Stock } | { ok: false; message: string };
+
+export function parseStock(input: unknown): Result {
+  if (typeof input === &quot;object&quot; &amp;&amp; input !== null &amp;&amp;
+      &quot;sku&quot; in input &amp;&amp; typeof input.sku === &quot;string&quot; &amp;&amp;
+      &quot;available&quot; in input &amp;&amp; typeof input.available === &quot;number&quot; &amp;&amp;
+      Number.isSafeInteger(input.available) &amp;&amp; input.available &gt;= 0) {
+    return { ok: true, value: { sku: input.sku, available: input.available } };
+  }
+  return { ok: false, message: &quot;Invalid stock data&quot; };
 }
 
-const names = pluck([{ name: &quot;a&quot;, id: 1 }], &quot;name&quot;); // string[]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// satisfies сохраняет узкие типы, проверяя форму
-const config = {
-  port: 3000,
-  host: &quot;0.0.0.0&quot;,
-} satisfies Record&lt;string, string | number&gt;;
-
-config.port; // number, а не string | number</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Type guard сужает unknown
-function isError(x: unknown): x is { message: string } {
-  return typeof x === &quot;object&quot; &amp;&amp; x !== null &amp;&amp; &quot;message&quot; in x;
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+const sample = { sku: &quot;demo&quot;, available: 3 } as const satisfies Stock;
+const raw: unknown = JSON.parse(JSON.stringify(sample));
+const result = parseStock(raw);
+console.log(result.ok ? `${result.value.sku}: ${result.value.available}` : result.message);</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
 <ol>
-<li>Включите <code>strict: true</code> и <code>noUncheckedIndexedAccess</code> в <code>tsconfig.json</code>.</li>
-<li>Сначала смоделируйте доменные типы (union, сущности) до написания функций.</li>
-<li>Пишите функции с явными возвращаемыми типами; избегайте неявного <code>any</code>.</li>
-<li>Используйте <code>unknown</code> для внешнего ввода; сужайте через guards и валидацию.</li>
-<li>Предпочитайте <code>satisfies</code> для конфигов; используйте <code>as const</code> для литералов.</li>
-<li>Выносите сложную логику в дженерики только при повторном использовании дважды и более.</li>
-<li>Добавьте <code>tsc --noEmit</code> в CI; проверяйте на каждом PR.</li>
-<li>В разработке запускайте <code>tsc</code> в watch mode для быстрой обратной связи.</li>
+<li>Проверьте типы без генерации файлов.</li>
+<li>Скомпилируйте проект с его конфигом.</li>
+<li>Запустите полученный JS через Node.js.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li><code>tsc --noEmit</code> проходит без ошибок</li>
-<li>Нет <code>any</code> в новом коде (правило <code>@typescript-eslint/no-explicit-any</code>)</li>
-<li>Публичные API общих модулей имеют явные типы</li>
-<li>Поведение в рантайме совпадает с типами (без опасных кастов)</li>
-<li>Сборка (<code>tsup</code>/<code>vite build</code>) проходит чисто</li>
-</ol>
-<h2>Устранение неполадок</h2>
-<ul>
-<li>&quot;Property does not exist&quot;: тип уже, чем кажется — сузьте через guards.</li>
-<li>&quot;Not assignable&quot;: несовпадение объявленной и фактической формы — чините контракт данных, а не каст.</li>
-<li>Странные утечки <code>any</code>: проверьте <code>ts-ignore</code> и типы сторонних библиотек.</li>
-</ul></div>
+<div class="codeblock"><pre class="code"><code>npx tsc --noEmit
+npx tsc
+node dist/stock.js</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Проверка</h2>
+<p>Ожидайте <code>demo: 3</code>. Передайте парсеру <code>{ sku: &#x27;demo&#x27;, available: &#x27;3&#x27; }</code>: он вернёт ошибку. Замените <code>available: &#x27;3&#x27;</code> в sample: проверка типов должна упасть. Это разные проверки, во время компиляции и выполнения.</p>
+<h2>Решение проблем</h2>
+<p>Запускайте <code>tsc</code> без списка файлов, чтобы применился конфиг проекта. Когда схема растёт, используйте поддерживаемый валидатор вместо накопления приведений типов.</p>
+<p><a href="https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/" rel="noopener">TypeScript 7 release</a> · <a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html" rel="noopener">Narrowing</a> · <a href="https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html" rel="noopener">satisfies</a> · <a href="https://www.typescriptlang.org/tsconfig/" rel="noopener">TSConfig</a></p></div>
       <div class="page-nav"><a class="page-nav-link" href="tailwind-v4.html">← tailwind-v4</a><a class="page-nav-link" href="vibe-seo-audit.html">vibe-seo-audit →</a></div>
     </article>
   </div>

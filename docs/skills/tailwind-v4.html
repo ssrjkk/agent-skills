@@ -60,9 +60,9 @@
         <p class="skill-page-desc">Style with Tailwind CSS v4: smaller config, container queries, 3D transforms, and the v3 upgrade path. Use for utility-first responsive UIs.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>145</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>115</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,258 +75,170 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Tailwind CSS v4</h1>
-<blockquote>Harness Tailwind CSS v4&#x27;s CSS-first configuration, new utilities, and performance improvements.</blockquote>
-<h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>/* app.css — Tailwind v4 CSS-first configuration */
-@import &quot;tailwindcss&quot;;
-
-/* Native CSS custom properties for theme */
-@theme {
-  --color-brand: #6c5ce7;
-  --color-brand-light: #a29bfe;
-  --font-display: &quot;Inter&quot;, sans-serif;
-  --breakpoint-3xl: 120rem;
-  --animate-fade-in: fade-in 0.5s ease-in-out;
-}
-
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* @apply with modern CSS features */
-.btn-primary {
-  @apply bg-brand text-white px-4 py-2 rounded-lg 
-         hover:bg-brand-light transition-colors
-         focus-visible:outline-2 focus-visible:outline-brand;
-}
-
-/* Container queries with @cq-* */
-.card-grid {
-  @apply grid grid-cols-1 gap-4;
-  @container (min-width: 30rem) {
-    @apply grid-cols-2;
-  }
-  @container (min-width: 50rem) {
-    @apply grid-cols-3;
-  }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>&lt;!-- v4 new features --&gt;
-&lt;div class=&quot;
-  /* 3D transforms */
-  perspective-1000 rotate-x-45 rotate-y-30
-  
-  /* Scroll-driven animations */
-  scroll-mt-20 scroll-snap-align-start
-  
-  /* New color functions */
-  bg-linear-to-r from-red-500 to-blue-500
-  
-  /* Field sizing */
-  field-sizing-content
-
-  /* Text balancing */
-  text-balance
-  
-  /* Inset shadows */
-  shadow-inner-sm
-
-  /* Container queries */  
-  @max-md:flex-col @min-lg:flex-row
-&quot;&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Key Concepts</h2>
-<p>Tailwind v4 is CSS-first (no tailwind.config.js). New features: <code>@theme</code> directive, container queries, 3D transforms, scroll-driven animations, CSS <code>@layer</code> support, <code>text-balance</code>, and <code>field-sizing</code>.</p>
+<blockquote>Set up CSS-first tokens and responsive utilities, build the stylesheet, and prove the classes work in a browser.</blockquote>
 <h2>When to Use</h2>
 <ul>
-<li>New projects starting with Tailwind v4</li>
-<li>Upgrading from v3 for smaller config and new features</li>
-<li>Projects needing container queries or 3D transforms</li>
+<li>New utility-first UIs or incremental v3 migrations with a compatible browser matrix.</li>
+<li>A shared design system with build-time Tailwind classes and CSS custom properties.</li>
+<li>Stay on v3.4 if your production targets require older browsers than v4 supports. Do not treat the migration as just a CSS import change.</li>
 </ul>
-<h2>Step-by-Step</h2>
-<ol>
-<li>Install v4: <code>npm install tailwindcss @tailwindcss/vite</code> and add the Vite plugin (or the PostCSS equivalent).</li>
-<li>Create CSS entry: <code>@import &quot;tailwindcss&quot;;</code> in your main CSS file — no <code>tailwind.config.js</code> needed.</li>
-<li>Theme via <code>@theme</code>: define design tokens (colors, fonts, breakpoints, animations) as CSS custom properties.</li>
-<li>Use v4 utilities: container queries (<code>@container</code>, <code>@min-*</code>/<code>@max-*</code>), 3D transforms, <code>text-balance</code>, <code>field-sizing</code>.</li>
-<li>Compose with <code>@apply</code> inside modern CSS (<code>@layer</code>, nesting) and reference <code>@theme</code> tokens.</li>
-<li>Build and verify: run the dev server, then compare production CSS size vs a v3 baseline; no v3 migration warnings.</li>
-</ol>
-<h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>/* app.css — custom variant + data attribute styling */
-@import &quot;tailwindcss&quot;;
+<h2>Dependencies</h2>
+<p>The isolated demo pins Tailwind CSS and its CLI to 4.3.5 (tested with Node 24). The upstream v4 upgrade guide lists Safari 16.4+, Chrome 111+ and Firefox 128+ as the baseline. Check the features you actually ship in your supported browsers.</p>
+<h2>Quick Start</h2>
+<p>In a new, empty directory:</p>
+<div class="codeblock"><pre class="code"><code>npm init -y
+npm install --save-dev --save-exact tailwindcss@4.3.5 @tailwindcss/cli@4.3.5</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save as <code>input.css</code>:</p>
+<div class="codeblock"><pre class="code"><code>@import &quot;tailwindcss&quot; source(none);
+@source &quot;./index.html&quot;;
 
 @theme {
-  --color-brand: #6c5ce7;
-  --font-display: &quot;Inter&quot;, sans-serif;
-}
-
-@custom-variant data-active (&amp;[data-active=&quot;true&quot;]);
-
-.card[data-active=&quot;true&quot;] {
-  @apply border-brand text-brand bg-brand/10;
+  --color-brand: #3730a3;
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>&lt;!-- v4 responsive + container query combo --&gt;
-&lt;div class=&quot;@container&quot;&gt;
-  &lt;div class=&quot;
-    grid grid-cols-1
-    @min-lg:grid-cols-3
-    max-md:flex-col
-    space-y-4
-  &quot;&gt;
-    &lt;section class=&quot;text-balance shadow-inner-sm&quot;&gt;Card A&lt;/section&gt;
-    &lt;section class=&quot;bg-linear-to-r from-violet-500 to-fuchsia-500&quot;&gt;Card B&lt;/section&gt;
-  &lt;/div&gt;
-&lt;/div&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Best Practices</h2>
+<p>Save as <code>index.html</code>:</p>
+<div class="codeblock"><pre class="code"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Adaptive tools&lt;/title&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;output.css&quot;&gt;
+&lt;main class=&quot;mx-auto max-w-4xl space-y-6 px-4 py-8&quot;&gt;
+  &lt;section class=&quot;@container/cards max-w-xs&quot; aria-label=&quot;Narrow placement&quot;&gt;
+    &lt;div class=&quot;grid grid-cols-1 gap-3 @md/cards:grid-cols-2&quot;&gt;
+      &lt;a href=&quot;#guide&quot; class=&quot;rounded bg-brand px-4 py-2 text-white focus-visible:outline-2 focus-visible:outline-offset-4&quot;&gt;Read the guide&lt;/a&gt;
+      &lt;p class=&quot;text-balance inset-shadow-sm p-2&quot;&gt;Check sources and test the result.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+  &lt;section class=&quot;@container/cards&quot; aria-label=&quot;Wide placement&quot;&gt;
+    &lt;div class=&quot;grid grid-cols-1 gap-3 @md/cards:grid-cols-2&quot;&gt;
+      &lt;a href=&quot;#guide&quot; class=&quot;rounded bg-brand px-4 py-2 text-white focus-visible:outline-2 focus-visible:outline-offset-4&quot;&gt;Read the guide&lt;/a&gt;
+      &lt;p class=&quot;text-balance inset-shadow-sm p-2&quot;&gt;Check sources and test the result.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+  &lt;h2 id=&quot;guide&quot; class=&quot;font-semibold&quot;&gt;Guide&lt;/h2&gt;
+&lt;/main&gt;
+&lt;/html&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Build before opening the HTML:</p>
+<div class="codeblock"><pre class="code"><code>npx @tailwindcss/cli -i input.css -o output.css --minify</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p><code>@theme</code> generates the <code>bg-brand</code> utility from the top-level color token. <code>@container/cards</code> marks each wrapper; <code>@md/cards:grid-cols-2</code> queries the named wrapper at the default 28rem container threshold. Unlike the <code>md:</code> viewport variant, it can match the wide wrapper without matching the narrow wrapper in the same window.</p>
+<h2>Examples</h2>
+<p>The scanner needs complete class strings. Keep a finite mapping in a registered template or JS file (e.g. add <code>@source &quot;./status.js&quot;;</code> in this demo before using this fragment in <code>status.js</code>):</p>
+<div class="codeblock"><pre class="code"><code>const statusClass = {
+  ready: &quot;bg-emerald-700 text-white&quot;,
+  paused: &quot;bg-amber-200 text-amber-950&quot;,
+};
+element.className = statusClass[status] ?? &quot;bg-slate-100 text-slate-950&quot;;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Do not interpolate fragments such as <code>bg-${color}-700</code>. If a dynamic value cannot be enumerated, set a validated CSS custom property and use a static utility that consumes it rather than assembling classes dynamically.</p>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Select one integration: CLI for static pages, the official Vite plugin for Vite, or the dedicated PostCSS package for a PostCSS pipeline. Keep the lockfile in the project.</li>
+<li>Import Tailwind, then define named tokens with top-level <code>@theme</code>. Use regular custom properties for values that should not create utilities.</li>
+<li>Let the scanner discover ordinary sources, or use explicit <code>@source</code> for ignored files/shared packages. This demo disables auto-detection to show exactly what is scanned.</li>
+<li>On migration, review the browser baseline, Preflight changes, renamed defaults like <code>shadow-sm</code>, and border/ring defaults. A legacy JS config can be loaded via <code>@config</code> but is not auto-detected in v4. The official upgrade tool requires Node 20+.</li>
+<li>Build production CSS and test computed styles and keyboard access. Compare size or performance only against equivalent pages and settings, not a v3/v4 version label.</li>
+</ol>
+<h2>Validation</h2>
 <ul>
-<li>Configure the theme via CSS <code>@theme</code> tokens, not config files.</li>
-<li>Use utility-first classes; extract components only when repeated.</li>
-<li>Leverage responsive and state variants (<code>hover:</code>, <code>md:</code>).</li>
-<li>Use <code>@apply</code> sparingly; prefer utilities in markup.</li>
-<li>Add custom utilities with <code>@utility</code> for repeated patterns.</li>
-<li>Enable content scanning for your template paths.</li>
+<li>The minified build emits <code>bg-brand</code>, <code>inset-shadow-sm</code>, and the named container rule. The build does not emit an unrelated utility from an unregistered file.</li>
+<li>In Chromium at 1100px, the first grid has one column and the second two; at 320px, both have one column without horizontal overflow. The brand background resolves to <code>rgb(55, 48, 163)</code>.</li>
+<li>Tab to the first link and check the focus outline. This demo does not verify Vite/PostCSS, v3 migration, minifier comparisons, or cross-browser compatibility.</li>
 </ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Classes not generated: check the content globs.</li>
-<li>Build too slow: narrow the content paths.</li>
-<li>Override issues: use variant ordering or <code>!</code> for important.</li>
-<li>v4 vs v3 config: migrate <code>tailwind.config</code> to CSS <code>@theme</code>.</li>
+<li><strong>No output styles:</strong> verify the separate CLI package is installed, build completed, and HTML links to <code>output.css</code>, not the unprocessed input.</li>
+<li><strong>Only some classes missing:</strong> check complete class literals and <code>@source</code> paths relative to the input stylesheet. Use <code>@source inline(&quot;…&quot;)</code> for a small, intentionally forced set.</li>
+<li><strong>Wrong responsive behavior:</strong> distinguish viewport breakpoints from container thresholds. Apply containment to the wrapper and the variant to a descendant.</li>
 </ul>
-<h2>Validation</h2>
-<ol>
-<li><code>@theme</code> custom properties are available in all utility classes</li>
-<li>Container queries respond at correct breakpoints</li>
-<li>Build output is smaller than equivalent v3 configuration</li>
-<li>No v3 migration warnings during build</li>
-</ol>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://tailwindcss.com/docs/installation/tailwind-cli" rel="noopener">Tailwind CLI</a></li>
+<li><a href="https://tailwindcss.com/docs/theme" rel="noopener">Theme variables</a> · <a href="https://tailwindcss.com/docs/responsive-design#container-queries" rel="noopener">Container queries</a></li>
+<li><a href="https://tailwindcss.com/docs/detecting-classes-in-source-files" rel="noopener">Source detection</a></li>
+<li><a href="https://tailwindcss.com/docs/upgrade-guide" rel="noopener">V4 upgrade guide</a> · <a href="https://github.com/tailwindlabs/tailwindcss/releases/tag/v4.3.5" rel="noopener">4.3.5 release</a></li>
+</ul>
       </div>
       <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Tailwind CSS v4</h1>
-<blockquote>Используйте CSS-first конфигурацию Tailwind v4, новые утилиты и рост производительности.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>/* app.css — CSS-first конфигурация Tailwind v4 */
-@import &quot;tailwindcss&quot;;
-
-/* Нативные CSS custom properties для темы */
-@theme {
-  --color-brand: #6c5ce7;
-  --color-brand-light: #a29bfe;
-  --font-display: &quot;Inter&quot;, sans-serif;
-  --breakpoint-3xl: 120rem;
-  --animate-fade-in: fade-in 0.5s ease-in-out;
-}
-
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* @apply с современными CSS-возможностями */
-.btn-primary {
-  @apply bg-brand text-white px-4 py-2 rounded-lg
-         hover:bg-brand-light transition-colors
-         focus-visible:outline-2 focus-visible:outline-brand;
-}
-
-/* Container queries с @cq-* */
-.card-grid {
-  @apply grid grid-cols-1 gap-4;
-  @container (min-width: 30rem) {
-    @apply grid-cols-2;
-  }
-  @container (min-width: 50rem) {
-    @apply grid-cols-3;
-  }
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>&lt;!-- новые фичи v4 --&gt;
-&lt;div class=&quot;
-  /* 3D трансформации */
-  perspective-1000 rotate-x-45 rotate-y-30
-
-  /* scroll-driven анимации */
-  scroll-mt-20 scroll-snap-align-start
-
-  /* новые цветовые функции */
-  bg-linear-to-r from-red-500 to-blue-500
-
-  /* field sizing */
-  field-sizing-content
-
-  /* балансировка текста */
-  text-balance
-
-  /* внутренние тени */
-  shadow-inner-sm
-
-  /* container queries */
-  @max-md:flex-col @min-lg:flex-row
-&quot;&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Ключевые концепции</h2>
-<p>Tailwind v4 — CSS-first (без tailwind.config.js). Новые фичи: директива <code>@theme</code>, container queries, 3D-трансформации, scroll-driven анимации, поддержка CSS <code>@layer</code>, <code>text-balance</code> и <code>field-sizing</code>.</p>
+<blockquote>Объявляйте токены в CSS, собирайте адаптивные утилиты и проверяйте результат в браузере.</blockquote>
 <h2>Когда использовать</h2>
 <ul>
-<li>Новые проекты на Tailwind v4</li>
-<li>Апгрейд с v3: меньше конфига, новые фичи</li>
-<li>Проекты, которым нужны container queries или 3D-трансформации</li>
+<li>Для новых интерфейсов на утилитах или постепенного перехода с v3 при подходящей матрице браузеров.</li>
+<li>Для общей дизайн-системы с генерируемыми при сборке классами и пользовательскими свойствами CSS.</li>
+<li>Если проект обязан работать в браузерах старше пороговых для v4, оставайтесь на v3.4. Переход не сводится к замене импорта.</li>
 </ul>
-<h2>Пошаговое руководство</h2>
-<ol>
-<li>Установите v4: <code>npm install tailwindcss @tailwindcss/vite</code> и добавьте Vite-плагин (или PostCSS-аналог).</li>
-<li>Создайте CSS-вход: <code>@import &quot;tailwindcss&quot;;</code> в главном CSS — <code>tailwind.config.js</code> не нужен.</li>
-<li>Тема через <code>@theme</code>: определите дизайн-токены (цвета, шрифты, брейкпоинты, анимации) как CSS custom properties.</li>
-<li>Утилиты v4: container queries (<code>@container</code>, <code>@min-*</code>/<code>@max-*</code>), 3D-трансформации, <code>text-balance</code>, <code>field-sizing</code>.</li>
-<li>Компонуйте через <code>@apply</code> внутри современного CSS (<code>@layer</code>, nesting) с токенами <code>@theme</code>.</li>
-<li>Сборка и проверка: dev-сервер, затем сравнение размера продакшн-CSS с v3; без миграционных warning&#x27;ов.</li>
-</ol>
-<h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>/* app.css — кастомный вариант + стилизация по data-атрибуту */
-@import &quot;tailwindcss&quot;;
+<h2>Зависимости</h2>
+<p>В изолированном демо зафиксированы Tailwind CSS и CLI версии 4.3.5, проверено с Node 24. Руководство по переходу указывает Safari 16.4+, Chrome 111+ и Firefox 128+ как базовые требования v4. Проверяйте используемые возможности в браузерах вашего проекта.</p>
+<h2>Быстрый старт</h2>
+<p>В новой пустой папке:</p>
+<div class="codeblock"><pre class="code"><code>npm init -y
+npm install --save-dev --save-exact tailwindcss@4.3.5 @tailwindcss/cli@4.3.5</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Сохраните как <code>input.css</code>:</p>
+<div class="codeblock"><pre class="code"><code>@import &quot;tailwindcss&quot; source(none);
+@source &quot;./index.html&quot;;
 
 @theme {
-  --color-brand: #6c5ce7;
-  --font-display: &quot;Inter&quot;, sans-serif;
-}
-
-@custom-variant data-active (&amp;[data-active=&quot;true&quot;]);
-
-.card[data-active=&quot;true&quot;] {
-  @apply border-brand text-brand bg-brand/10;
+  --color-brand: #3730a3;
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>&lt;!-- комбинация responsive + container query --&gt;
-&lt;div class=&quot;@container&quot;&gt;
-  &lt;div class=&quot;
-    grid grid-cols-1
-    @min-lg:grid-cols-3
-    max-md:flex-col
-    space-y-4
-  &quot;&gt;
-    &lt;section class=&quot;text-balance shadow-inner-sm&quot;&gt;Card A&lt;/section&gt;
-    &lt;section class=&quot;bg-linear-to-r from-violet-500 to-fuchsia-500&quot;&gt;Card B&lt;/section&gt;
-  &lt;/div&gt;
-&lt;/div&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Лучшие практики</h2>
+<p>Сохраните как <code>index.html</code>:</p>
+<div class="codeblock"><pre class="code"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;ru&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Адаптивные инструменты&lt;/title&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;output.css&quot;&gt;
+&lt;main class=&quot;mx-auto max-w-4xl space-y-6 px-4 py-8&quot;&gt;
+  &lt;section class=&quot;@container/cards max-w-xs&quot; aria-label=&quot;Узкая область&quot;&gt;
+    &lt;div class=&quot;grid grid-cols-1 gap-3 @md/cards:grid-cols-2&quot;&gt;
+      &lt;a href=&quot;#guide&quot; class=&quot;rounded bg-brand px-4 py-2 text-white focus-visible:outline-2 focus-visible:outline-offset-4&quot;&gt;Читать руководство&lt;/a&gt;
+      &lt;p class=&quot;text-balance inset-shadow-sm p-2&quot;&gt;Проверьте источники и испытайте результат.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+  &lt;section class=&quot;@container/cards&quot; aria-label=&quot;Широкая область&quot;&gt;
+    &lt;div class=&quot;grid grid-cols-1 gap-3 @md/cards:grid-cols-2&quot;&gt;
+      &lt;a href=&quot;#guide&quot; class=&quot;rounded bg-brand px-4 py-2 text-white focus-visible:outline-2 focus-visible:outline-offset-4&quot;&gt;Читать руководство&lt;/a&gt;
+      &lt;p class=&quot;text-balance inset-shadow-sm p-2&quot;&gt;Проверьте источники и испытайте результат.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+  &lt;h2 id=&quot;guide&quot; class=&quot;font-semibold&quot;&gt;Руководство&lt;/h2&gt;
+&lt;/main&gt;
+&lt;/html&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Соберите CSS перед открытием HTML:</p>
+<div class="codeblock"><pre class="code"><code>npx @tailwindcss/cli -i input.css -o output.css --minify</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Из токена цвета верхнеуровневого <code>@theme</code> получается класс <code>bg-brand</code>. <code>@container/cards</code> обозначает обёртки, а <code>@md/cards:grid-cols-2</code> срабатывает при ширине именованного контейнера от 28rem по умолчанию. В отличие от варианта окна <code>md:</code>, условие может сработать для широкой обёртки, но не для узкой в том же окне.</p>
+<h2>Примеры</h2>
+<p>Сканер ищет полные имена классов. Храните конечный список в подключённом шаблоне или JS-файле (например, добавьте в демо <code>@source &quot;./status.js&quot;;</code>, если используете этот фрагмент в <code>status.js</code>):</p>
+<div class="codeblock"><pre class="code"><code>const statusClass = {
+  ready: &quot;bg-emerald-700 text-white&quot;,
+  paused: &quot;bg-amber-200 text-amber-950&quot;,
+};
+element.className = statusClass[status] ?? &quot;bg-slate-100 text-slate-950&quot;;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Не собирайте класс из фрагментов вроде <code>bg-${color}-700</code>. Если значения невозможно перечислить, передавайте проверенное значение через пользовательское свойство CSS и применяйте к нему статический класс.</p>
+<h2>Пошагово</h2>
+<ol>
+<li>Выберите одну интеграцию: CLI для статики, официальный плагин для Vite или отдельный пакет PostCSS для существующей сборки. Сохраняйте lockfile в проекте.</li>
+<li>Импортируйте Tailwind и объявите токены через верхнеуровневый <code>@theme</code>. Для переменных, не создающих утилиты, используйте обычные CSS-свойства с префиксом <code>--</code>.</li>
+<li>Используйте автоматическое обнаружение классов или явно задайте <code>@source</code> для игнорируемых файлов и общих пакетов. В примере автоматическое сканирование отключено, чтобы список источников был виден.</li>
+<li>При миграции проверьте браузеры, изменения Preflight, переименованные размеры вроде <code>shadow-sm</code>, параметры границ и колец. Старый JS-конфиг можно подключить через <code>@config</code>, но v4 не ищет его автоматически. Утилите миграции нужен Node 20+.</li>
+<li>Соберите CSS для релиза и проверьте итоговые стили и навигацию с клавиатуры. Сравнивайте размеры и скорость только для эквивалентных страниц и настроек.</li>
+</ol>
+<h2>Проверка</h2>
 <ul>
-<li>Тема через CSS <code>@theme</code> токены, не конфиг-файлы.</li>
-<li>Utility-first классы; компоненты только при повторах.</li>
-<li>Адаптивные и state-варианты (<code>hover:</code>, <code>md:</code>).</li>
-<li><code>@apply</code> экономно; предпочитайте утилиты в разметке.</li>
-<li>Кастомные утилиты через <code>@utility</code> для повторяющихся паттернов.</li>
-<li>Включите content-сканирование путей шаблонов.</li>
+<li>В минимизированном CSS есть <code>bg-brand</code>, <code>inset-shadow-sm</code> и правило для именованного контейнера. Посторонний класс из неподключённого файла в сборку не попадает.</li>
+<li>В Chromium при ширине окна 1100px первая сетка имеет одну колонку, вторая две; при 320px обе имеют одну, горизонтальной прокрутки нет. Фон ссылки равен <code>rgb(55, 48, 163)</code>.</li>
+<li>Проверьте рамку фокуса на первой ссылке при нажатии Tab. Демо не покрывает Vite/PostCSS, реальную миграцию v3, сравнение размеров или совместимость с другими браузерами.</li>
 </ul>
 <h2>Устранение неполадок</h2>
 <ul>
-<li>Классы не генерируются: проверьте content globs.</li>
-<li>Медленная сборка: сузьте пути контента.</li>
-<li>Проблемы переопределений: порядок вариантов или <code>!</code> для important.</li>
-<li>v4 vs v3 конфиг: мигрируйте <code>tailwind.config</code> в CSS <code>@theme</code>.</li>
+<li><strong>Стилей нет:</strong> убедитесь, что отдельный пакет CLI установлен, сборка завершилась и HTML загружает <code>output.css</code>, а не входной файл.</li>
+<li><strong>Пропали отдельные классы:</strong> проверьте полные имена и расположение источников относительно CSS. Для небольшого известного набора используйте <code>@source inline(&quot;…&quot;)</code>.</li>
+<li><strong>Не работает адаптив:</strong> различайте пороги ширины окна и контейнера. Имя и тип задайте обёртке, вариант примените к потомку.</li>
 </ul>
-<h2>Валидация</h2>
-<ol>
-<li>Custom properties из <code>@theme</code> доступны во всех утилитах</li>
-<li>Container queries реагируют на правильных брейкпоинтах</li>
-<li>Собранный CSS меньше эквивалентной конфигурации v3</li>
-<li>При сборке нет v3 миграционных предупреждений</li>
-</ol></div>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://tailwindcss.com/docs/installation/tailwind-cli" rel="noopener">Tailwind CLI</a></li>
+<li><a href="https://tailwindcss.com/docs/theme" rel="noopener">Токены темы</a> · <a href="https://tailwindcss.com/docs/responsive-design#container-queries" rel="noopener">Контейнерные запросы</a></li>
+<li><a href="https://tailwindcss.com/docs/detecting-classes-in-source-files" rel="noopener">Обнаружение классов</a></li>
+<li><a href="https://tailwindcss.com/docs/upgrade-guide" rel="noopener">Миграция на v4</a> · <a href="https://github.com/tailwindlabs/tailwindcss/releases/tag/v4.3.5" rel="noopener">Релиз 4.3.5</a></li>
+</ul></div>
       <div class="page-nav"><a class="page-nav-link" href="svelte.html">← svelte</a><a class="page-nav-link" href="typescript.html">typescript →</a></div>
     </article>
   </div>

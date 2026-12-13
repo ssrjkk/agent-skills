@@ -10,135 +10,105 @@ original: tailwind-v4
 ---
 # Tailwind CSS v4
 
-> Используйте CSS-first конфигурацию Tailwind v4, новые утилиты и рост производительности.
-
-## Быстрый старт
-```css
-/* app.css — CSS-first конфигурация Tailwind v4 */
-@import "tailwindcss";
-
-/* Нативные CSS custom properties для темы */
-@theme {
-  --color-brand: #6c5ce7;
-  --color-brand-light: #a29bfe;
-  --font-display: "Inter", sans-serif;
-  --breakpoint-3xl: 120rem;
-  --animate-fade-in: fade-in 0.5s ease-in-out;
-}
-
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* @apply с современными CSS-возможностями */
-.btn-primary {
-  @apply bg-brand text-white px-4 py-2 rounded-lg
-         hover:bg-brand-light transition-colors
-         focus-visible:outline-2 focus-visible:outline-brand;
-}
-
-/* Container queries с @cq-* */
-.card-grid {
-  @apply grid grid-cols-1 gap-4;
-  @container (min-width: 30rem) {
-    @apply grid-cols-2;
-  }
-  @container (min-width: 50rem) {
-    @apply grid-cols-3;
-  }
-}
-```
-
-```html
-<!-- новые фичи v4 -->
-<div class="
-  /* 3D трансформации */
-  perspective-1000 rotate-x-45 rotate-y-30
-
-  /* scroll-driven анимации */
-  scroll-mt-20 scroll-snap-align-start
-
-  /* новые цветовые функции */
-  bg-linear-to-r from-red-500 to-blue-500
-
-  /* field sizing */
-  field-sizing-content
-
-  /* балансировка текста */
-  text-balance
-
-  /* внутренние тени */
-  shadow-inner-sm
-
-  /* container queries */
-  @max-md:flex-col @min-lg:flex-row
-">
-```
-
-## Ключевые концепции
-Tailwind v4 — CSS-first (без tailwind.config.js). Новые фичи: директива `@theme`, container queries, 3D-трансформации, scroll-driven анимации, поддержка CSS `@layer`, `text-balance` и `field-sizing`.
+> Объявляйте токены в CSS, собирайте адаптивные утилиты и проверяйте результат в браузере.
 
 ## Когда использовать
-- Новые проекты на Tailwind v4
-- Апгрейд с v3: меньше конфига, новые фичи
-- Проекты, которым нужны container queries или 3D-трансформации
+- Для новых интерфейсов на утилитах или постепенного перехода с v3 при подходящей матрице браузеров.
+- Для общей дизайн-системы с генерируемыми при сборке классами и пользовательскими свойствами CSS.
+- Если проект обязан работать в браузерах старше пороговых для v4, оставайтесь на v3.4. Переход не сводится к замене импорта.
 
-## Пошаговое руководство
-1. Установите v4: `npm install tailwindcss @tailwindcss/vite` и добавьте Vite-плагин (или PostCSS-аналог).
-2. Создайте CSS-вход: `@import "tailwindcss";` в главном CSS — `tailwind.config.js` не нужен.
-3. Тема через `@theme`: определите дизайн-токены (цвета, шрифты, брейкпоинты, анимации) как CSS custom properties.
-4. Утилиты v4: container queries (`@container`, `@min-*`/`@max-*`), 3D-трансформации, `text-balance`, `field-sizing`.
-5. Компонуйте через `@apply` внутри современного CSS (`@layer`, nesting) с токенами `@theme`.
-6. Сборка и проверка: dev-сервер, затем сравнение размера продакшн-CSS с v3; без миграционных warning'ов.
+## Зависимости
 
-## Примеры
+В изолированном демо зафиксированы Tailwind CSS и CLI версии 4.3.5, проверено с Node 24. Руководство по переходу указывает Safari 16.4+, Chrome 111+ и Firefox 128+ как базовые требования v4. Проверяйте используемые возможности в браузерах вашего проекта.
+
+## Быстрый старт
+
+В новой пустой папке:
+
+```bash
+npm init -y
+npm install --save-dev --save-exact tailwindcss@4.3.5 @tailwindcss/cli@4.3.5
+```
+
+Сохраните как `input.css`:
+
 ```css
-/* app.css — кастомный вариант + стилизация по data-атрибуту */
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "./index.html";
 
 @theme {
-  --color-brand: #6c5ce7;
-  --font-display: "Inter", sans-serif;
-}
-
-@custom-variant data-active (&[data-active="true"]);
-
-.card[data-active="true"] {
-  @apply border-brand text-brand bg-brand/10;
+  --color-brand: #3730a3;
 }
 ```
+
+Сохраните как `index.html`:
+
 ```html
-<!-- комбинация responsive + container query -->
-<div class="@container">
-  <div class="
-    grid grid-cols-1
-    @min-lg:grid-cols-3
-    max-md:flex-col
-    space-y-4
-  ">
-    <section class="text-balance shadow-inner-sm">Card A</section>
-    <section class="bg-linear-to-r from-violet-500 to-fuchsia-500">Card B</section>
-  </div>
-</div>
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Адаптивные инструменты</title>
+<link rel="stylesheet" href="output.css">
+<main class="mx-auto max-w-4xl space-y-6 px-4 py-8">
+  <section class="@container/cards max-w-xs" aria-label="Узкая область">
+    <div class="grid grid-cols-1 gap-3 @md/cards:grid-cols-2">
+      <a href="#guide" class="rounded bg-brand px-4 py-2 text-white focus-visible:outline-2 focus-visible:outline-offset-4">Читать руководство</a>
+      <p class="text-balance inset-shadow-sm p-2">Проверьте источники и испытайте результат.</p>
+    </div>
+  </section>
+  <section class="@container/cards" aria-label="Широкая область">
+    <div class="grid grid-cols-1 gap-3 @md/cards:grid-cols-2">
+      <a href="#guide" class="rounded bg-brand px-4 py-2 text-white focus-visible:outline-2 focus-visible:outline-offset-4">Читать руководство</a>
+      <p class="text-balance inset-shadow-sm p-2">Проверьте источники и испытайте результат.</p>
+    </div>
+  </section>
+  <h2 id="guide" class="font-semibold">Руководство</h2>
+</main>
+</html>
 ```
 
-## Лучшие практики
-- Тема через CSS `@theme` токены, не конфиг-файлы.
-- Utility-first классы; компоненты только при повторах.
-- Адаптивные и state-варианты (`hover:`, `md:`).
-- `@apply` экономно; предпочитайте утилиты в разметке.
-- Кастомные утилиты через `@utility` для повторяющихся паттернов.
-- Включите content-сканирование путей шаблонов.
+Соберите CSS перед открытием HTML:
+
+```bash
+npx @tailwindcss/cli -i input.css -o output.css --minify
+```
+
+Из токена цвета верхнеуровневого `@theme` получается класс `bg-brand`. `@container/cards` обозначает обёртки, а `@md/cards:grid-cols-2` срабатывает при ширине именованного контейнера от 28rem по умолчанию. В отличие от варианта окна `md:`, условие может сработать для широкой обёртки, но не для узкой в том же окне.
+
+## Примеры
+
+Сканер ищет полные имена классов. Храните конечный список в подключённом шаблоне или JS-файле (например, добавьте в демо `@source "./status.js";`, если используете этот фрагмент в `status.js`):
+
+```js
+const statusClass = {
+  ready: "bg-emerald-700 text-white",
+  paused: "bg-amber-200 text-amber-950",
+};
+element.className = statusClass[status] ?? "bg-slate-100 text-slate-950";
+```
+
+Не собирайте класс из фрагментов вроде `bg-${color}-700`. Если значения невозможно перечислить, передавайте проверенное значение через пользовательское свойство CSS и применяйте к нему статический класс.
+
+## Пошагово
+1. Выберите одну интеграцию: CLI для статики, официальный плагин для Vite или отдельный пакет PostCSS для существующей сборки. Сохраняйте lockfile в проекте.
+2. Импортируйте Tailwind и объявите токены через верхнеуровневый `@theme`. Для переменных, не создающих утилиты, используйте обычные CSS-свойства с префиксом `--`.
+3. Используйте автоматическое обнаружение классов или явно задайте `@source` для игнорируемых файлов и общих пакетов. В примере автоматическое сканирование отключено, чтобы список источников был виден.
+4. При миграции проверьте браузеры, изменения Preflight, переименованные размеры вроде `shadow-sm`, параметры границ и колец. Старый JS-конфиг можно подключить через `@config`, но v4 не ищет его автоматически. Утилите миграции нужен Node 20+.
+5. Соберите CSS для релиза и проверьте итоговые стили и навигацию с клавиатуры. Сравнивайте размеры и скорость только для эквивалентных страниц и настроек.
+
+## Проверка
+- В минимизированном CSS есть `bg-brand`, `inset-shadow-sm` и правило для именованного контейнера. Посторонний класс из неподключённого файла в сборку не попадает.
+- В Chromium при ширине окна 1100px первая сетка имеет одну колонку, вторая две; при 320px обе имеют одну, горизонтальной прокрутки нет. Фон ссылки равен `rgb(55, 48, 163)`.
+- Проверьте рамку фокуса на первой ссылке при нажатии Tab. Демо не покрывает Vite/PostCSS, реальную миграцию v3, сравнение размеров или совместимость с другими браузерами.
 
 ## Устранение неполадок
-- Классы не генерируются: проверьте content globs.
-- Медленная сборка: сузьте пути контента.
-- Проблемы переопределений: порядок вариантов или `!` для important.
-- v4 vs v3 конфиг: мигрируйте `tailwind.config` в CSS `@theme`.
+- **Стилей нет:** убедитесь, что отдельный пакет CLI установлен, сборка завершилась и HTML загружает `output.css`, а не входной файл.
+- **Пропали отдельные классы:** проверьте полные имена и расположение источников относительно CSS. Для небольшого известного набора используйте `@source inline("…")`.
+- **Не работает адаптив:** различайте пороги ширины окна и контейнера. Имя и тип задайте обёртке, вариант примените к потомку.
 
-## Валидация
-1. Custom properties из `@theme` доступны во всех утилитах
-2. Container queries реагируют на правильных брейкпоинтах
-3. Собранный CSS меньше эквивалентной конфигурации v3
-4. При сборке нет v3 миграционных предупреждений
+## Первоисточники
+- [Tailwind CLI](https://tailwindcss.com/docs/installation/tailwind-cli)
+- [Токены темы](https://tailwindcss.com/docs/theme) · [Контейнерные запросы](https://tailwindcss.com/docs/responsive-design#container-queries)
+- [Обнаружение классов](https://tailwindcss.com/docs/detecting-classes-in-source-files)
+- [Миграция на v4](https://tailwindcss.com/docs/upgrade-guide) · [Релиз 4.3.5](https://github.com/tailwindlabs/tailwindcss/releases/tag/v4.3.5)

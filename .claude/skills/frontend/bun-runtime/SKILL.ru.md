@@ -4,141 +4,75 @@ description: "Run JavaScript/TypeScript with Bun: fast installs and builds, hot 
 category: frontend
 tags: [bun-runtime, frontend, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: "1.1.0"
 language: ru
 original: bun-runtime
 ---
 # Bun Runtime
 
-> Создавайте и запускайте JavaScript/TypeScript-приложения на Bun — универсальном тулките.
+Используйте Bun как среду исполнения JavaScript/TypeScript, пакетный менеджер, сборщик или раннер тестов. Эти инструменты независимы: установка зависимостей через Bun не требует запуска приложения на Bun.
+
+## Когда использовать
+
+- Используйте `bun run` для скриптов и сервисов, проверенных на целевой среде. Оставьте Node.js для кода, совместимость API или нативных модулей которого ещё не подтверждена тестами.
+- Для тестов с `bun:test` используйте `bun test`; при миграции проверяйте поведение тестов, а не рассчитывайте на полную замену Jest или Vitest.
+- Используйте `bun:sqlite` для локальной SQLite. Тестируйте сохранность данных и конкурентный доступ отдельно на файловой БД и целевом хранилище: `:memory:` этого не проверяет.
 
 ## Быстрый старт
-```bash
-# Установка Bun
-powershell -c "irm bun.sh/install.ps1 | iex"
 
-# Новый проект
-bun init
+Установите Bun по официальной инструкции. Сверьте `bun --version` локально и в CI; пример проверен на Bun 1.4.5. Для реальных приложений выбирайте поддерживаемый выпуск с актуальными исправлениями и фиксируйте его версию. Сгенерируйте и закоммитьте `bun.lock` при использовании Bun как пакетного менеджера. В CI запускайте `bun install --frozen-lockfile` и не удаляйте lockfile в ответ на ошибку установки.
 
-# Запуск TypeScript напрямую (ts-node не нужен)
-bun run server.ts
+## Порядок работы
 
-# Пакетные скрипты (в 3-5 раз быстрее npm)
-bun install
-bun add express
-bun add -d typescript
+1. Перед миграцией зафиксируйте исходный рантайм, правила установки зависимостей, lockfile и результаты тестов.
+2. Начните с примера SQLite в памяти. Если приложению нужно сохранять данные, затем протестируйте файловую БД на реальной целевой платформе.
+3. Внедряйте инструменты Bun по одному. После замены пакетного менеджера в продакшене можно оставить Node.js; замена рантайма требует отдельной интеграционной проверки.
 
-# Скрипты из package.json
-bun run dev
-bun run build
+## Примеры
 
-# Тест-раннер (совместим с Jest)
-bun test
-
-# Встроенный бандлер
-bun build ./src/index.ts --outdir=./dist
-```
+Сохраните код как `todos.test.ts` в пустой папке. Дополнительные пакеты не нужны. В строгом режиме именованные параметры передаются в объекте без префикса; передавайте значения отдельно от SQL.
 
 ```typescript
-// Встроенные возможности Bun
-
-// Fetch API (встроенный, полифилл не нужен)
-const response = await fetch("https://api.example.com/data");
-const data = await response.json();
-
-// SQLite (встроенный)
+// todos.test.ts
 import { Database } from "bun:sqlite";
-const db = new Database(":memory:");
-db.run("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)");
-db.run("INSERT INTO users (name) VALUES ($name)", { name: "Alice" });
-const users = db.query("SELECT * FROM users").all();
+import { expect, test } from "bun:test";
 
-// Файловый I/O (нативный Bun)
-const file = Bun.file("data.json");
-const contents = await file.json();
-
-// Переменные окружения (встроенные)
-const apiKey = Bun.env.API_KEY;
-
-// WebSocket-сервер
-Bun.serve({
-  port: 3000,
-  fetch(req, server) {
-    if (server.upgrade(req)) return; // апгрейд до WebSocket
-    return new Response("Hello");
-  },
-  websocket: {
-    message(ws, message) {
-      ws.send(`Echo: ${message}`);
-    }
+test("stores a literal title and rejects an empty one", () => {
+  const db = new Database(":memory:", { strict: true });
+  try {
+    db.run("CREATE TABLE todos (title TEXT NOT NULL CHECK (length(title) > 0))");
+    const insert = db.query("INSERT INTO todos (title) VALUES ($title)");
+    const title = "Ada's first task";
+    insert.run({ title });
+    expect(() => insert.run({ title: "" })).toThrow();
+    expect(db.query("SELECT title FROM todos").all()).toEqual([{ title }]);
+  } finally {
+    db.close();
   }
 });
 ```
 
-## Ключевые концепции
-Bun — это runtime, бандлер, тест-раннер и пакетный менеджер в одном. Использует JavaScriptCore (не V8), стартует быстрее Node.js и полностью совместим с Node.js API.
-
-## Когда использовать
-- Новые TypeScript/JavaScript проекты
-- CI/CD пайплайны со скоростной установкой и сборкой
-- Dev-серверы с hot reload
-- Проекты, которым нужны встроенные SQLite, fetch и WebSocket
-
-## Пошаговое руководство
-1. Установите: однострочный инсталлятор (`irm bun.sh/install.ps1 | iex` на Windows) и проверьте `bun --version`.
-2. Скаффолд: `bun init` создаёт `package.json`, `tsconfig.json` и entry `index.ts`.
-3. Пишите код нативно: встроенные `fetch`, `Bun.file`, `bun:sqlite` и `Bun.serve` — без полифиллов и фреймворков.
-4. Быстрое управление зависимостями: `bun install`; точные версии через `bun add <pkg>@<version>`.
-5. Запуск и тесты: `bun run dev` (watch mode), `bun test` (Jest-совместимый API), отладка через `bun --inspect`.
-6. Сборка и релиз: `bun build ./src/index.ts --outdir=./dist --minify --target=bun` для деплой-артефакта.
-
-## Примеры
-```typescript
-// REST API со встроенным SQLite и типизированными маршрутами
-import { Database } from "bun:sqlite";
-
-const db = new Database(":memory:");
-db.run("CREATE TABLE todos (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, done INTEGER DEFAULT 0)");
-
-Bun.serve({
-  port: 3000,
-  async fetch(req: Request) {
-    const url = new URL(req.url);
-    if (req.method === "POST" && url.pathname === "/todos") {
-      const { title } = await req.json();
-      const res = db.query("INSERT INTO todos (title) VALUES (?) RETURNING *").get(title);
-      return Response.json(res, { status: 201 });
-    }
-    if (url.pathname === "/todos") {
-      return Response.json(db.query("SELECT * FROM todos").all());
-    }
-    return Response.json({ error: "not found" }, { status: 404 });
-  },
-});
-```
 ```bash
-# Запуск собранного артефакта и тесты
-bun run --watch src/index.ts
-bun test
-bun build src/index.ts --outdir=dist --minify --target=bun && bun dist/index.js
+bun --version
+bun test ./todos.test.ts
 ```
 
-## Лучшие практики
-- Bun для быстрых JS/TS рантаймов, бандлинга и тестов.
-- `bun install` для скорости локфайла и совместимости.
-- `bun test` — встроенный тест-раннер с покрытием.
-- `Bun.serve` для высокопропускного HTTP.
-- Минимум зависимостей; у Bun много встроенного.
-- Фиксируйте версию Bun в CI для воспроизводимости.
+## Проверка
 
-## Устранение неполадок
-- Конфликты установки: очистите node_modules и перегенерируйте локфайл.
-- Нативные биндинги: сведите версию Bun с пакетом.
-- Различия рантайма: версия Bun в CI против локальной.
-- Медленный cold start: `--smol` или твик флагов рантайма.
+1. Запустите `bun test ./todos.test.ts`. Тест проверяет запись значения с апострофом через параметр и отказ при нарушении ограничения БД.
+2. Отдельно запустите проверку типов проекта, например `bun run typecheck`, если такой скрипт есть. Выполнение TypeScript не заменяет проверку типов.
+3. При переходе с Node на Bun проверьте правила установки зависимостей, запустите интеграционные тесты сервиса на реальном целевом рантайме и проверьте нативные модули, запуск и остановку. Измеряйте время установки или старта на одном проекте, отмечая состояние кеша; не обещайте фиксированный прирост скорости.
 
-## Валидация
-1. `bun --version` показывает установленную версию
-2. `bun run` выполняет TypeScript без шага компиляции
-3. `bun install` быстрее npm/pnpm на том же проекте
-4. `bun test` прогоняет существующие Jest/Vitest наборы
+## Диагностика
+
+- После замороженной установки не хватает пакета: сверьте версию, lockfile и манифест. Если зависимости нужен postinstall, проверьте разрешение именно этой проверенной зависимости.
+- Импорт не работает в Node: `bun:sqlite` встроен в Bun. Изолируйте его в Bun-специфичном модуле или используйте переносимый драйвер.
+- Сборка запускается локально, но падает в релизе: проверьте цель сборки и протестируйте сам артефакт на целевой платформе и рантайме.
+
+## Источники
+
+- [Установка Bun](https://bun.com/docs/installation)
+- [SQLite](https://bun.com/docs/runtime/sqlite)
+- [Раннер тестов](https://bun.com/docs/test)
+- [Совместимость с Node.js](https://bun.com/docs/runtime/nodejs-compat)
+- [Установка пакетов](https://bun.com/docs/pm/cli/install)

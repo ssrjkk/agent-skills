@@ -11,120 +11,96 @@ author: ssrjkk
 ---
 # Angular
 
-> Building structured frontends with Angular.
-
-## Quick Start
-```bash
-npm install -g @angular/cli
-ng new my-app
-cd my-app && ng serve
-```
+> Use Angular for a structured application that benefits from integrated routing, dependency injection and TypeScript tooling. Start with local signals; introduce shared state only when independent features need it.
 
 ## When to Use
-- Large single-page applications
-- Teams wanting structure and conventions
-- Large apps with many developers
-- Reactive data flows with RxJS
 
-## Best Practices
+Use `signal` for owned mutable state, `computed` for pure derivation, and effects for side effects, not copies of other signals. Standalone components do not require NgModules. Use typed inputs and outputs for component boundaries.
 
-### Components & Signals
-- Use signals (`signal()`) for reactive state
-- Use `computed()` for derived values
-- Use `@Input()`/`@Output()` for boundaries
-- Keep components focused; use `OnPush` change detection
+## Quick Start
 
-### Dependency Injection
-- Provide services at the right scope
-- Use `inject()` over constructor injection
-- Prefer `providedIn: 'root'` for shared services
-- Abstract external APIs behind services
+Use Node.js 24.15+ in the 24.x line and Angular CLI 22. The scaffold manages compatible Angular and TypeScript versions.
 
-### Reactive State
-- Prefer signals over manual subjects for UI state
-- Use RxJS for async streams and events
-- Manage server state with `httpClient` + effects
-- Unsubscribe or use `takeUntilDestroyed`
-
-### Structure
-- Organize by feature modules (standalone components)
-- Use lazy-loaded routes
-- Keep templates declarative with pipes
-- Centralize API calls in services
-
-## Dependencies
 ```bash
-ng new my-app --style scss --routing
-npm i @angular/common
+npx --yes @angular/cli@22 new task-board --defaults --routing=false --skip-git --skip-tests --package-manager=npm
+cd task-board
 ```
 
 ## Examples
+
+Replace `src/main.ts` with this standalone app; leave `<app-root>` in `src/index.html`.
+
+<!-- frontend-framework-smoke -->
 ```typescript
-// Signal-based component
-import { Component, signal, computed } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
 
 @Component({
-  selector: "app-counter",
-  template: `
-    <button (click)="increment()">Count: {{ count() }}</button>
-    <p>Doubled: {{ doubled() }}</p>
-  `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class CounterComponent {
-  count = signal(0);
-  doubled = computed(() => this.count() * 2);
-  increment() { this.count.update(c => c + 1); }
-}
-```
-```typescript
-// Injectable service
-import { Injectable, inject } from "@angular/core";
-import { HttpClient } from "@angular/common/http";
-
-@Injectable({ providedIn: "root" })
-export class UserService {
-  private http = inject(HttpClient);
-  getUsers() { return this.http.get<User[]>("/api/users"); }
-}
-```
-```typescript
-// Standalone component with DI
-@Component({
+  selector: 'app-root',
   standalone: true,
-  imports: [CommonModule],
-  template: `<ul><li *ngFor="let u of users$ | async">{{ u.name }}</li></ul>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <h1>Task board</h1>
+    <p role="status">Remaining: {{ remaining() }}</p>
+    <label><input type="checkbox" [checked]="onlyOpen()" (change)="onlyOpen.set(!onlyOpen())"> Open only</label>
+    <ul>
+      @for (task of visible(); track task.id) {
+        <li><label><input type="checkbox" [checked]="task.done" (change)="toggle(task.id)"> {{ task.title }}</label></li>
+      } @empty {
+        <li>No matching tasks</li>
+      }
+    </ul>
+  `,
 })
-export class UserListComponent {
-  private users = inject(UserService);
-  users$ = this.users.getUsers();
+class TaskBoard {
+  private readonly tasks = signal([
+    { id: 1, title: 'Write notes', done: false },
+    { id: 2, title: 'Review changes', done: true },
+  ]);
+  protected readonly onlyOpen = signal(false);
+  protected readonly visible = computed(() =>
+    this.onlyOpen() ? this.tasks().filter(task => !task.done) : this.tasks(),
+  );
+  protected readonly remaining = computed(() => this.tasks().filter(task => !task.done).length);
+
+  protected toggle(id: number) {
+    this.tasks.update(tasks =>
+      tasks.map(task => task.id === id ? { ...task, done: !task.done } : task),
+    );
+  }
 }
+
+bootstrapApplication(TaskBoard).catch(console.error);
 ```
-```typescript
-// Route with lazy loading
-const routes: Routes = [
-  { path: "users", loadComponent: () => import("./users.component").then(m => m.UsersComponent) },
-];
+
+```bash
+npm run build
+npm start
 ```
 
 ## Step-by-Step
-1. Scaffold with the Angular CLI.
-2. Set up routing and a shell layout.
-3. Build feature modules with standalone components.
-4. Add services with DI for data access.
-5. Use signals for UI state, RxJS for streams.
-6. Lazy-load routes.
-7. Add forms and validation.
-8. Write tests with the Angular testing library.
+
+1. Keep writable task data in the page component.
+2. Derive the visible rows and remaining count from the same data.
+3. Bind the controls, then verify the empty list and restore the filter.
 
 ## Validation
-1. `ng build` passes with type checking
-2. Components render and react to signals
-3. Services are provided and injectable
-4. Lazy routes load on demand
-5. Tests pass for components/services
+
+1. Confirm both tasks are visible and the status reads `Remaining: 1`.
+2. Turn on `Open only`; the completed task disappears. Turn it off and verify the completed task remains checked.
+3. Turn the filter on again and mark the first task done. Expect `Remaining: 0` and `No matching tasks`. Remove the filter and verify both tasks are checked.
+
+## Best Practices
+
+Match the provider scope to the service lifetime. Register `provideHttpClient()` before injecting `HttpClient`. Account for loading and failure and use `switchMap` when a newer request should replace a stale one. For manually subscribed streams, call `takeUntilDestroyed` inside an injection context or pass a `DestroyRef`.
 
 ## Troubleshooting
-- Change detection issues: use OnPush and signals.
-- Memory leaks: use takeUntilDestroyed for subscriptions.
-- DI errors: check provider scope and `providedIn`.
+
+If a row does not update, check that you pass a new array or object to the signal rather than mutating the previous value in place. Missing HTTP providers are a configuration problem, not a change-detection problem. The example does not cover HTTP, routing or SSR.
+
+## References
+
+- [Version compatibility](https://angular.dev/reference/versions)
+- [Signals](https://angular.dev/guide/signals)
+- [Template control flow](https://angular.dev/guide/templates/control-flow)
+- [HTTP setup](https://angular.dev/guide/http/setup)

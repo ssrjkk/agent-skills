@@ -1,114 +1,100 @@
 ---
 name: typescript
-description: "Apply TypeScript for type-safe JavaScript: type design, generics, utility types, strict mode, and integration with modern tooling. Use for any JS codebase."
+description: "Model JavaScript data with strict TypeScript and validate runtime input before narrowing."
 category: frontend
 tags: [typescript, javascript, typing, generics, static-analysis, tooling]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 author: ssrjkk
 created: 2026-09-20
-updated: 2026-09-28
+updated: 2026-12-13
 ---
+
 # TypeScript
 
-> Type-safe JavaScript with strong typing, generics, and strict tooling.
+> A strict Node CLI example separating compile-time shape checks from runtime validation.
 
 ## Quick Start
+Use a fresh directory with Node.js 24. No bundler is needed.
+
 ```bash
-npm create vite@latest my-app -- --template vanilla-ts
-cd my-app
-npm i
-npm run build
-# tsconfig.json enables strict mode
+mkdir ts-stock-lab
+cd ts-stock-lab
+npm init -y
+npm pkg set type=module
+npm install --save-dev --save-exact typescript@7.0.2
 ```
 
 ## When to Use
-- Any JavaScript project that grows beyond a few files
-- Libraries and shared packages where API contracts matter
-- Teams that want compile-time safety before runtime
-- Refactoring large legacy JS codebases
+- Use for stable contracts and safer refactors.
+- Keep parsed JSON, request payloads and other untrusted data `unknown` until validation.
 
 ## Best Practices
-
-### Type Design
-- Model the domain with unions, discriminated unions, and literals
-- Derive types from data, not the other way around
-- Prefer `type` aliases over `interface` for unions and mapped types
-- Export shared types from a central `types.ts`
-
-### Strictness
-- Enable `strict: true` from the start
-- Avoid `any`; use `unknown` and narrow with type guards
-- Use `satisfies` to validate objects against a type without widening
-- Enable `noUncheckedIndexedAccess` for array safety
-
-### Generics
-- Write generic functions with sensible constraints
-- Use utility types: `Pick`, `Omit`, `Partial`, `Record`, `ReturnType`
-- Prefer `infer` in conditional types for advanced extraction
+- Use discriminated unions for success and expected failures.
+- TypeScript erases types at runtime. Structural assertions are not validators.
+- `satisfies` checks assignability while keeping the expression's inferred type (which can still widen); add `as const` only when literal inference is intentional.
 
 ## Dependencies
-```bash
-npm i -D typescript @types/node tsx
-npx tsc --init
-# set: strict true, noUncheckedIndexedAccess true
-```
+Pin the native TypeScript CLI at 7.0.2. If a framework or build plugin embeds the compiler API, check its support policy before an upgrade: the 7.0 release does not offer a stable programmatic API.
 
 ## Examples
-```ts
-// Discriminated union models a state machine safely
-type Result<T> =
-  | { status: "success"; data: T }
-  | { status: "error"; message: string };
+Create these files in the new lab directory.
 
-function handle(r: Result<number>): number {
-  if (r.status === "success") return r.data;
-  console.error(r.message);
-  return 0;
+`tsconfig.json`
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "rootDir": ".",
+    "outDir": "dist",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmitOnError": true,
+    "types": []
+  },
+  "include": ["stock.ts"]
 }
 ```
+
+`stock.ts`
+
 ```ts
-// Generic function with constraint
-function pluck<T, K extends keyof T>(items: T[], key: K): T[K][] {
-  return items.map((item) => item[key]);
+type Stock = { sku: string; available: number };
+type Result = { ok: true; value: Stock } | { ok: false; message: string };
+
+export function parseStock(input: unknown): Result {
+  if (typeof input === "object" && input !== null &&
+      "sku" in input && typeof input.sku === "string" &&
+      "available" in input && typeof input.available === "number" &&
+      Number.isSafeInteger(input.available) && input.available >= 0) {
+    return { ok: true, value: { sku: input.sku, available: input.available } };
+  }
+  return { ok: false, message: "Invalid stock data" };
 }
 
-const names = pluck([{ name: "a", id: 1 }], "name"); // string[]
-```
-```ts
-// satisfies keeps narrow types while checking shape
-const config = {
-  port: 3000,
-  host: "0.0.0.0",
-} satisfies Record<string, string | number>;
-
-config.port; // number, not string | number
-```
-```ts
-// Type guard narrows unknown
-function isError(x: unknown): x is { message: string } {
-  return typeof x === "object" && x !== null && "message" in x;
-}
+const sample = { sku: "demo", available: 3 } as const satisfies Stock;
+const raw: unknown = JSON.parse(JSON.stringify(sample));
+const result = parseStock(raw);
+console.log(result.ok ? `${result.value.sku}: ${result.value.available}` : result.message);
 ```
 
 ## Step-by-Step
-1. Enable `strict: true` and `noUncheckedIndexedAccess` in `tsconfig.json`.
-2. Model domain types first (unions, entities) before writing functions.
-3. Write functions with explicit return types; avoid implicit `any`.
-4. Use `unknown` for external input; narrow with guards and validation.
-5. Prefer `satisfies` for config objects; use `as const` for literals.
-6. Extract complex logic into generics only when reused twice or more.
-7. Add `tsc --noEmit` to CI; enforce on every PR.
-8. Run `tsc` in watch mode during development for fast feedback.
+1. Check types without emitting files.
+2. Compile with the project config.
+3. Run the emitted JS in Node.js.
+
+```bash
+npx tsc --noEmit
+npx tsc
+node dist/stock.js
+```
 
 ## Validation
-1. `tsc --noEmit` passes with zero errors
-2. No `any` in new code (lint rule `@typescript-eslint/no-explicit-any`)
-3. Public APIs of shared modules have explicit types
-4. Runtime behavior matches types (no unsafe casts to work around errors)
-5. Build (`tsup`/`vite build`) completes cleanly
+Expect `demo: 3`. Pass `{ sku: 'demo', available: '3' }` to the parser: expect an error result. Set `available: '3'` in the sample instead: type checking must fail. These are separate static and runtime checks.
 
 ## Troubleshooting
-- "Property does not exist": the type is narrower than you think — narrow with guards.
-- "Not assignable": mismatch between declared and actual shape — fix the data contract, not the cast.
-- Weird `any` leaks: check `ts-ignore` and third-party typings.
+Run `tsc` without explicit file arguments to load the project settings. When a real schema grows, adopt a maintained runtime validator rather than accumulating assertions.
+
+[TypeScript 7 release](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/) · [Narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html) · [satisfies](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html) · [TSConfig](https://www.typescriptlang.org/tsconfig/)

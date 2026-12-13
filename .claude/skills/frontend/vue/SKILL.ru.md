@@ -9,130 +9,84 @@ language: ru
 original: vue
 author: ssrjkk
 ---
-# Vue (Вью)
+# Vue
 
-> Создание реактивных пользовательских интерфейсов на Vue 3 и Composition API.
-
-## Быстрый старт
-```bash
-npm create vue@latest my-app
-cd my-app
-npm install
-npm run dev
-```
+> Vue подходит как для постепенного внедрения реактивности, так и для полноценного приложения на однофайловых компонентах. Храните состояние в компоненте, пока оно не понадобится нескольким независимым частям приложения.
 
 ## Когда использовать
-- Прогрессивное улучшение существующих страниц
-- SPA из single-file компонентов
-- Команды, которым нужна плавная кривая обучения
-- Переиспользуемые библиотеки компонентов
 
-## Лучшие практики
+В `ref` можно хранить объект или примитив. В скрипте обращайтесь к `.value`; в шаблоне refs верхнего уровня разворачиваются автоматически. В `v-for` выбирайте стабильный ID, не индекс, чтобы поля формы оставались привязаны к правильным данным.
 
-### Composition API
-- Используйте `<script setup>` для лаконичных компонентов
-- Выносите логику в переиспользуемые composables
-- Держите реактивное состояние минимальным и явным
-- `ref` — для примитивов, `reactive` — для объектов
+## Быстрый старт
 
-### Компоненты
-- Делите UI на небольшие сфокусированные компоненты
-- Определяйте props с типами и дефолтами
-- Emit типизированных событий вместо мутаций props
-- Для гибкой композиции используйте slots
+Используйте Node.js 24.x. В генераторе выберите TypeScript; Router и Pinia не нужны.
 
-### Производительность
-- Для производного состояния — `computed`
-- Виртуализируйте длинные списки
-- Лениво грузите маршруты и тяжёлые компоненты
-- Где уместно — `v-memo` и `shallowRef`
-
-### Состояние
-- Сначала локальное состояние (`ref`/`reactive`)
-- Для общего состояния приложения — Pinia
-- Держите сторы сфокусированными и типизированными
-- Не переусложняйте глобальное состояние
-
-## Зависимости
 ```bash
-npm create vue@latest my-app -- --typescript --router --pinia
-npm i vue
+npm create vue@latest task-board
+cd task-board
+npm install
 ```
 
-## Примеры
+## Пример
+
+Замените `src/App.vue`. Если выбрали демо-шаблон, при желании удалите импорты демонстрационных стилей из `src/main.ts`.
+
+<!-- frontend-framework-smoke -->
 ```vue
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { computed, ref } from 'vue'
 
-const count = ref(0);
-const doubled = computed(() => count.value * 2);
-
-function increment() {
-  count.value += 1;
-}
+const tasks = ref([
+  { id: 1, title: 'Write notes', done: false },
+  { id: 2, title: 'Review changes', done: true },
+])
+const onlyOpen = ref(false)
+const visible = computed(() => onlyOpen.value ? tasks.value.filter(task => !task.done) : tasks.value)
+const remaining = computed(() => tasks.value.filter(task => !task.done).length)
 </script>
 
 <template>
-  <button @click="increment">Count: {{ count }}</button>
-  <p>Doubled: {{ doubled }}</p>
+  <h1>Task board</h1>
+  <p role="status">Remaining: {{ remaining }}</p>
+  <label><input v-model="onlyOpen" type="checkbox"> Open only</label>
+  <ul>
+    <li v-for="task in visible" :key="task.id">
+      <label><input v-model="task.done" type="checkbox"> {{ task.title }}</label>
+    </li>
+    <li v-if="visible.length === 0">No matching tasks</li>
+  </ul>
 </template>
 ```
-```ts
-// Переиспользуемый composable
-import { ref } from "vue";
 
-export function useCounter(start = 0) {
-  const count = ref(start);
-  const increment = () => count.value++;
-  const decrement = () => count.value--;
-  return { count, increment, decrement };
-}
-```
-```vue
-<script setup lang="ts">
-// Props с типами и событиями
-interface Props {
-  title: string;
-  done?: boolean;
-}
-const props = withDefaults(defineProps<Props>(), { done: false });
-const emit = defineEmits<{ (e: "toggle", id: number): void }>();
-</script>
-```
-```ts
-// Pinia store
-import { defineStore } from "pinia";
-import { ref } from "vue";
-
-export const useCartStore = defineStore("cart", () => {
-  const items = ref<string[]>([]);
-  const total = ref(0);
-  const add = (item: string, price: number) => {
-    items.value.push(item);
-    total.value += price;
-  };
-  return { items, total, add };
-});
+```bash
+npx vue-tsc --build
+npm run build
+npm run dev
 ```
 
-## Пошаговое руководство
-1. Создайте проект через `create-vue` (TypeScript, Router, Pinia).
-2. Настройте глобальный layout с навигацией.
-3. Соберите страницы как route-компоненты.
-4. Вынесите общую логику в composables.
-5. Добавьте Pinia-сторы для общего состояния.
-6. Создайте переиспользуемые компоненты с типизированными props.
-7. Оптимизируйте: ленивые маршруты, computed, виртуализация.
-8. Пишите тесты на Vitest + Vue Test Utils.
+## Пошаговая сборка
 
-## Валидация
-1. `npm run build` проходит с проверкой типов
-2. `npm run lint` чисто
-3. Компоненты рендерятся и обновляются реактивно
-4. Нет лишних ре-рендеров (Vue DevTools)
-5. Тесты проходят для ядра логики и компонентов
+1. Храните изменяемые задачи в компоненте страницы.
+2. Вычисляйте видимые строки и остаток из одних и тех же данных.
+3. Привяжите поля, затем проверьте пустой список и отключите фильтр.
+
+## Проверка
+
+1. Убедитесь, что видны обе задачи, а статус показывает `Remaining: 1`.
+2. Включите `Open only`: выполненная задача исчезает. Отключите фильтр и проверьте, что отметка сохранилась.
+3. Снова включите фильтр и отметьте первую задачу выполненной. Ожидайте `Remaining: 0` и `No matching tasks`. Снимите фильтр и проверьте обе отметки.
+
+## Лучшие практики
+
+Вычисляйте отфильтрованный список и итог через `computed`, не поддерживайте копию через watcher. Watcher подходит для побочного действия; при необходимости отменяйте устаревшие запросы. Не меняйте props в потомке, сообщайте владельцу об изменении через событие или callback.
 
 ## Устранение неполадок
-- Потеря реактивности: разворачивайте ref в шаблонах; для объектов — `reactive`.
-- "Cannot find module": проверьте path aliases и `tsconfig`.
-- Нет состояния в Devtools: проверьте установку Pinia и порядок плагинов.
+
+Сам Vite не гарантирует проверку типов шаблона: явно запустите Vue type checker. Если свойство перестало обновляться после деструктуризации, обращайтесь через исходный реактивный объект или `toRef`. Пример не проверяет Pinia и SSR.
+
+## Источники
+
+- [Quick start](https://vuejs.org/guide/quick-start.html)
+- [Computed properties](https://vuejs.org/guide/essentials/computed.html)
+- [Keyed lists](https://vuejs.org/guide/essentials/list.html)
+- [TypeScript tooling](https://vuejs.org/guide/typescript/overview.html)

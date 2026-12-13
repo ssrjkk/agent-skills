@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">svelte</h1>
         <p class="skill-page-desc">Build reactive UIs with Svelte 5: runes, stores, components, and transitions. Use for efficient interactive frontends.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>90%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>3</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>122</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>90</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,209 +75,121 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Svelte</h1>
-<blockquote>Compiler-driven reactive UIs with Svelte.</blockquote>
-<h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>npm create svelte@latest my-app
-cd my-app &amp;&amp; npm install &amp;&amp; npm run dev</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<blockquote>Use Svelte for compiler-driven UI in a compact component format. Choose SvelteKit when you also need routing, SSR or server data loading. Svelte still includes client runtime code where needed.</blockquote>
 <h2>When to Use</h2>
-<ul>
-<li>Highly interactive frontends</li>
-<li>Small bundle sizes (compiled, no runtime)</li>
-<li>Teams wanting simple reactivity</li>
-<li>SvelteKit full-stack apps</li>
-</ul>
-<h2>Best Practices</h2>
-<h3>Runes (Svelte 5)</h3>
-<ul>
-<li>Use <code>$state</code> for reactive state</li>
-<li>Use <code>$derived</code> for computed values</li>
-<li>Use <code>$props</code> for component inputs</li>
-<li>Avoid direct mutation of <code>$state</code> from outside</li>
-</ul>
-<h3>Components</h3>
-<ul>
-<li>Compose small focused components</li>
-<li>Pass data with props; emit with callbacks</li>
-<li>Use snippets for reusable markup</li>
-<li>Keep stores for shared state</li>
-</ul>
-<h3>Stores</h3>
-<ul>
-<li>Use writable/readable for shared state</li>
-<li>Derive with <code>derived</code></li>
-<li>Subscribe minimally; unsubscribe</li>
-<li>Prefer runes for local state</li>
-</ul>
-<h3>Performance</h3>
-<ul>
-<li>Compiler removes unused code automatically</li>
-<li>Use <code>{#key}</code> to recreate blocks</li>
-<li>Lazy-load routes and heavy components</li>
-<li>Virtualize long lists</li>
-</ul>
-<h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code>npm create svelte@latest my-app -- --template demo
-npm i svelte</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p><code>$state</code> makes the array and plain objects in this example reactive. Use <code>$derived</code> for pure calculations, <code>$props</code> for inputs, and callback props for events. Key each list row that contains an input by a stable ID.</p>
+<h2>Quick Start</h2>
+<p>Use Node.js 24.x and the official Svelte CLI. This creates a minimal SvelteKit project with TypeScript.</p>
+<div class="codeblock"><pre class="code"><code>npx sv create task-board --template minimal --types ts --no-add-ons --install npm
+cd task-board</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Examples</h2>
+<p>Replace <code>src/routes/+page.svelte</code>. The example requires Svelte 5 and uses local component state.</p>
+<p>&lt;!-- frontend-framework-smoke --&gt;</p>
 <div class="codeblock"><pre class="code"><code>&lt;script lang=&quot;ts&quot;&gt;
-  let count = $state(0);
-  const doubled = $derived(count * 2);
+  let tasks = $state([
+    { id: 1, title: &#x27;Write notes&#x27;, done: false },
+    { id: 2, title: &#x27;Review changes&#x27;, done: true },
+  ]);
+  let onlyOpen = $state(false);
+  let visible = $derived(onlyOpen ? tasks.filter(task =&gt; !task.done) : tasks);
+  let remaining = $derived(tasks.filter(task =&gt; !task.done).length);
 &lt;/script&gt;
 
-&lt;button onclick={() =&gt; count++}&gt;Count: {count}&lt;/button&gt;
-&lt;p&gt;Doubled: {doubled}&lt;/p&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>&lt;script&gt;
-  let { title, done = false } = $props();
-&lt;/script&gt;
-
-&lt;h2&gt;{title}&lt;/h2&gt;
-{#if done}&lt;span&gt;done&lt;/span&gt;{/if}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>&lt;script&gt;
-  import { writable } from &quot;svelte/store&quot;;
-
-  const cart = writable&lt;string[]&gt;([]);
-  function add(item: string) {
-    cart.update(items =&gt; [...items, item]);
-  }
-&lt;/script&gt;
-
-{#each $cart as item}&lt;p&gt;{item}&lt;/p&gt;{/each}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>&lt;!-- Transitions and keyed blocks --&gt;
-&lt;script&gt;
-  import { fade } from &quot;svelte/transition&quot;;
-  let items = $state([1, 2, 3]);
-&lt;/script&gt;
-
-{#each items as item, i (item)}
-  &lt;p transition:fade&gt;{item}&lt;/p&gt;
-{/each}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+&lt;h1&gt;Task board&lt;/h1&gt;
+&lt;p role=&quot;status&quot;&gt;Remaining: {remaining}&lt;/p&gt;
+&lt;label&gt;&lt;input type=&quot;checkbox&quot; bind:checked={onlyOpen} /&gt; Open only&lt;/label&gt;
+&lt;ul&gt;
+  {#each visible as task (task.id)}
+    &lt;li&gt;&lt;label&gt;&lt;input type=&quot;checkbox&quot; bind:checked={task.done} /&gt; {task.title}&lt;/label&gt;&lt;/li&gt;
+  {:else}
+    &lt;li&gt;No matching tasks&lt;/li&gt;
+  {/each}
+&lt;/ul&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>npm run check
+npm run build
+npm run dev</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Scaffold with SvelteKit.</li>
-<li>Set up routing and a global layout.</li>
-<li>Build pages with runes and components.</li>
-<li>Extract shared logic into stores.</li>
-<li>Add transitions and animations.</li>
-<li>Load data with SvelteKit load functions.</li>
-<li>Optimize with lazy loading.</li>
-<li>Write tests with Vitest + Testing Library.</li>
+<li>Keep writable task data in the page component.</li>
+<li>Derive the visible rows and remaining count from the same data.</li>
+<li>Bind the controls, then verify the empty list and restore the filter.</li>
 </ol>
 <h2>Validation</h2>
 <ol>
-<li><code>npm run build</code> passes</li>
-<li>State updates reflect in the DOM</li>
-<li>Stores update subscribers correctly</li>
-<li>No memory leaks from subscriptions</li>
-<li>Bundle size stays small</li>
+<li>Confirm both tasks are visible and the status reads <code>Remaining: 1</code>.</li>
+<li>Turn on <code>Open only</code>; the completed task disappears. Turn it off and verify the completed task remains checked.</li>
+<li>Turn the filter on again and mark the first task done. Expect <code>Remaining: 0</code> and <code>No matching tasks</code>. Remove the filter and verify both tasks are checked.</li>
 </ol>
+<h2>Best Practices</h2>
+<p>Use a store or context only when state spans consumers. Do not keep per-user state in SvelteKit server module globals. A universal load function may run during SSR; keep browser-only APIs in client code such as <code>onMount</code>. Return a synchronous cleanup function if you register resources there.</p>
 <h2>Troubleshooting</h2>
+<p>If a value stops updating after destructuring, read it directly from the reactive object or derive it. Do not recreate keyed blocks just to force a render. The example does not verify SSR, server routes or bundle size.</p>
+<h2>References</h2>
 <ul>
-<li>State not reactive: use <code>$state</code>, not plain <code>let</code>.</li>
-<li>Store leaks: unsubscribe in <code>onDestroy</code>.</li>
-<li>SSR mismatch: avoid browser-only APIs in load.</li>
+<li><a href="https://svelte.dev/docs/cli/sv-create" rel="noopener">CLI create</a></li>
+<li><a href="https://svelte.dev/docs/svelte/$state" rel="noopener">State</a></li>
+<li><a href="https://svelte.dev/docs/svelte/$derived" rel="noopener">Derived state</a></li>
+<li><a href="https://svelte.dev/docs/svelte/lifecycle-hooks" rel="noopener">Lifecycle</a></li>
+<li><a href="https://svelte.dev/docs/kit/state-management" rel="noopener">SvelteKit state management</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Svelte (Свелт)</h1>
-<blockquote>Компиляторно-реактивные UI на Svelte.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>npm create svelte@latest my-app
-cd my-app &amp;&amp; npm install &amp;&amp; npm run dev</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Svelte</h1>
+<blockquote>Svelte удобен, когда хочется компактных компонентов с компиляцией. SvelteKit добавляет маршрутизацию, SSR и загрузку серверных данных. Код клиентского runtime в Svelte есть там, где он нужен.</blockquote>
 <h2>Когда использовать</h2>
-<ul>
-<li>Очень интерактивные фронтенды</li>
-<li>Маленькие бандлы (компиляция, без runtime)</li>
-<li>Команды, которым нужна простая реактивность</li>
-<li>Full-stack приложения SvelteKit</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Runes (Svelte 5)</h3>
-<ul>
-<li><code>$state</code> для реактивного состояния</li>
-<li><code>$derived</code> для вычисляемых значений</li>
-<li><code>$props</code> для входов компонентов</li>
-<li>Избегайте прямой мутации <code>$state</code> извне</li>
-</ul>
-<h3>Компоненты</h3>
-<ul>
-<li>Компонуйте мелкие сфокусированные компоненты</li>
-<li>Данные через props; события через callbacks</li>
-<li>Сниппеты для переиспользуемой разметки</li>
-<li>Сторы для общего состояния</li>
-</ul>
-<h3>Сторы</h3>
-<ul>
-<li>writable/readable для общего состояния</li>
-<li>Производные через <code>derived</code></li>
-<li>Подписки минимальны; отписывайтесь</li>
-<li>Для локального состояния предпочитайте runes</li>
-</ul>
-<h3>Производительность</h3>
-<ul>
-<li>Компилятор сам убирает неиспользуемый код</li>
-<li><code>{#key}</code> для пересоздания блоков</li>
-<li>Лениво грузите маршруты и тяжёлые компоненты</li>
-<li>Виртуализируйте длинные списки</li>
-</ul>
-<h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code>npm create svelte@latest my-app -- --template demo
-npm i svelte</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Примеры</h2>
+<p><code>$state</code> делает массив и простые объекты в примере реактивными. Для чистых вычислений используйте <code>$derived</code>, для входов — <code>$props</code>, для событий — callback props. Строкам списка с полями формы задавайте стабильные ID.</p>
+<h2>Быстрый старт</h2>
+<p>Используйте Node.js 24.x и официальный Svelte CLI. Команда создаст минимальный проект SvelteKit с TypeScript.</p>
+<div class="codeblock"><pre class="code"><code>npx sv create task-board --template minimal --types ts --no-add-ons --install npm
+cd task-board</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пример</h2>
+<p>Замените <code>src/routes/+page.svelte</code>. Для примера нужен Svelte 5; используется только локальное состояние компонента.</p>
+<p>&lt;!-- frontend-framework-smoke --&gt;</p>
 <div class="codeblock"><pre class="code"><code>&lt;script lang=&quot;ts&quot;&gt;
-  let count = $state(0);
-  const doubled = $derived(count * 2);
+  let tasks = $state([
+    { id: 1, title: &#x27;Write notes&#x27;, done: false },
+    { id: 2, title: &#x27;Review changes&#x27;, done: true },
+  ]);
+  let onlyOpen = $state(false);
+  let visible = $derived(onlyOpen ? tasks.filter(task =&gt; !task.done) : tasks);
+  let remaining = $derived(tasks.filter(task =&gt; !task.done).length);
 &lt;/script&gt;
 
-&lt;button onclick={() =&gt; count++}&gt;Count: {count}&lt;/button&gt;
-&lt;p&gt;Doubled: {doubled}&lt;/p&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>&lt;script&gt;
-  let { title, done = false } = $props();
-&lt;/script&gt;
-
-&lt;h2&gt;{title}&lt;/h2&gt;
-{#if done}&lt;span&gt;done&lt;/span&gt;{/if}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>&lt;script&gt;
-  import { writable } from &quot;svelte/store&quot;;
-
-  const cart = writable&lt;string[]&gt;([]);
-  function add(item: string) {
-    cart.update(items =&gt; [...items, item]);
-  }
-&lt;/script&gt;
-
-{#each $cart as item}&lt;p&gt;{item}&lt;/p&gt;{/each}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>&lt;!-- Транзишены и keyed blocks --&gt;
-&lt;script&gt;
-  import { fade } from &quot;svelte/transition&quot;;
-  let items = $state([1, 2, 3]);
-&lt;/script&gt;
-
-{#each items as item, i (item)}
-  &lt;p transition:fade&gt;{item}&lt;/p&gt;
-{/each}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+&lt;h1&gt;Task board&lt;/h1&gt;
+&lt;p role=&quot;status&quot;&gt;Remaining: {remaining}&lt;/p&gt;
+&lt;label&gt;&lt;input type=&quot;checkbox&quot; bind:checked={onlyOpen} /&gt; Open only&lt;/label&gt;
+&lt;ul&gt;
+  {#each visible as task (task.id)}
+    &lt;li&gt;&lt;label&gt;&lt;input type=&quot;checkbox&quot; bind:checked={task.done} /&gt; {task.title}&lt;/label&gt;&lt;/li&gt;
+  {:else}
+    &lt;li&gt;No matching tasks&lt;/li&gt;
+  {/each}
+&lt;/ul&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<div class="codeblock"><pre class="code"><code>npm run check
+npm run build
+npm run dev</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошаговая сборка</h2>
 <ol>
-<li>Скаффолд через SvelteKit.</li>
-<li>Настройте роутинг и глобальный layout.</li>
-<li>Соберите страницы на runes и компонентах.</li>
-<li>Вынесите общую логику в сторы.</li>
-<li>Добавьте транзишены и анимации.</li>
-<li>Грузите данные через load-функции SvelteKit.</li>
-<li>Оптимизируйте ленивой загрузкой.</li>
-<li>Тесты на Vitest + Testing Library.</li>
+<li>Храните изменяемые задачи в компоненте страницы.</li>
+<li>Вычисляйте видимые строки и остаток из одних и тех же данных.</li>
+<li>Привяжите поля, затем проверьте пустой список и отключите фильтр.</li>
 </ol>
-<h2>Валидация</h2>
+<h2>Проверка</h2>
 <ol>
-<li><code>npm run build</code> проходит</li>
-<li>Изменения состояния отражаются в DOM</li>
-<li>Сторы корректно уведомляют подписчиков</li>
-<li>Нет утечек памяти от подписок</li>
-<li>Размер бандла небольшой</li>
+<li>Убедитесь, что видны обе задачи, а статус показывает <code>Remaining: 1</code>.</li>
+<li>Включите <code>Open only</code>: выполненная задача исчезает. Отключите фильтр и проверьте, что отметка сохранилась.</li>
+<li>Снова включите фильтр и отметьте первую задачу выполненной. Ожидайте <code>Remaining: 0</code> и <code>No matching tasks</code>. Снимите фильтр и проверьте обе отметки.</li>
 </ol>
+<h2>Лучшие практики</h2>
+<p>Используйте хранилище или контекст, когда состояние нужно нескольким потребителям. Не храните данные отдельных пользователей в глобальных переменных серверного модуля SvelteKit. Универсальный load может работать при SSR, поэтому к браузерным API обращайтесь в клиентском коде, например <code>onMount</code>. Если зарегистрировали ресурсы, верните синхронную функцию очистки.</p>
 <h2>Устранение неполадок</h2>
+<p>Если значение перестало обновляться после деструктуризации, обращайтесь к реактивному объекту напрямую или используйте вычисление. Не пересоздавайте keyed-блок ради перерисовки. Пример не проверяет SSR, серверные маршруты и размер сборки.</p>
+<h2>Источники</h2>
 <ul>
-<li>Состояние не реактивно: используйте <code>$state</code>, не простые <code>let</code>.</li>
-<li>Утечки сторов: отписывайтесь в <code>onDestroy</code>.</li>
-<li>SSR-рассогласование: избегайте browser-only API в load.</li>
+<li><a href="https://svelte.dev/docs/cli/sv-create" rel="noopener">CLI create</a></li>
+<li><a href="https://svelte.dev/docs/svelte/$state" rel="noopener">State</a></li>
+<li><a href="https://svelte.dev/docs/svelte/$derived" rel="noopener">Derived state</a></li>
+<li><a href="https://svelte.dev/docs/svelte/lifecycle-hooks" rel="noopener">Lifecycle</a></li>
+<li><a href="https://svelte.dev/docs/kit/state-management" rel="noopener">SvelteKit state management</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="react-19.html">← react-19</a><a class="page-nav-link" href="tailwind-v4.html">tailwind-v4 →</a></div>
     </article>

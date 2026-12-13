@@ -12,12 +12,22 @@
     var raw = badge.textContent.trim();
     if (Object.prototype.hasOwnProperty.call(families, raw)) badge.textContent = families[raw];
   });
-  function lang() { try { return localStorage.getItem('lang') || ((navigator.language || 'en').slice(0, 2) === 'ru' ? 'ru' : 'en'); } catch (e) { return 'en'; } }
+  var activeUiLanguage;
+  function lang() {
+    if (activeUiLanguage) return activeUiLanguage;
+    try {
+      var saved = localStorage.getItem('lang');
+      if (saved === 'en' || saved === 'ru') return saved;
+    } catch (e) { /* Storage can be blocked independently of the locale. */ }
+    return (navigator.language || 'en').slice(0, 2).toLowerCase() === 'ru' ? 'ru' : 'en';
+  }
   function usesSiteContentLanguage() {
     return /\/roadmaps\/[a-z0-9-]+\.html$/.test(location.pathname) ||
       /\/guides\.html$/.test(location.pathname) || Boolean(document.querySelector('.guide-body[lang]'));
   }
   function setLang(l, initial) {
+    if (l !== 'en' && l !== 'ru') return;
+    activeUiLanguage = l;
     try { localStorage.setItem('lang', l); } catch (e) {}
     document.documentElement.setAttribute('lang', l);
     document.querySelectorAll('[data-academy-entry]').forEach(function(link) {

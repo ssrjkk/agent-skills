@@ -4,141 +4,75 @@ description: "Run JavaScript/TypeScript with Bun: fast installs and builds, hot 
 category: frontend
 tags: [bun, javascript, typescript, runtime, bundler]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-05-14
-updated: 2026-09-29
+updated: 2026-12-13
 ---
 # Bun Runtime
 
-> Build and run JavaScript/TypeScript applications with Bun — the all-in-one toolkit.
+Use Bun as a JavaScript/TypeScript runtime, package manager, bundler, or test runner. You can adopt these tools independently: installing dependencies with Bun does not require deploying the app on Bun.
+
+## When to Use
+
+- Use `bun run` for local scripts or services where the target runtime is verified. Keep Node.js for workloads depending on APIs or native addons your tests have not proved compatible.
+- Use `bun test` for tests written against `bun:test`; verify migrated tests individually rather than assuming all Jest or Vitest behavior is identical.
+- Use `bun:sqlite` for local SQLite access through Bun. Use a file-backed fixture and real deployment storage to test persistence or concurrency; `:memory:` proves neither.
 
 ## Quick Start
-```bash
-# Install Bun
-powershell -c "irm bun.sh/install.ps1 | iex"
 
-# Create a new project
-bun init
+Install Bun using its official installation guide. Compare `bun --version` locally and in CI; this recipe used Bun 1.4.5. Use a maintained release with current fixes for real applications and pin that release per environment. Generate and commit `bun.lock` for a Bun-managed project; use `bun install --frozen-lockfile` in CI and do not delete the lockfile to resolve an installation failure.
 
-# Run TypeScript directly (no ts-node needed)
-bun run server.ts
+## Step-by-Step
 
-# Package scripts (3-5x faster than npm)
-bun install
-bun add express
-bun add -d typescript
+1. Record the current runtime, dependency policy, lockfile, and baseline test results before a migration.
+2. Try the in-memory SQLite fixture first. If the application needs persistence, test a file-backed database on the actual target platform next.
+3. Roll out one Bun responsibility at a time. A package-manager change can retain Node.js in production; changing the runtime calls for a separate integration check.
 
-# Run package.json scripts
-bun run dev
-bun run build
+## Examples
 
-# Test runner (Jest-compatible)
-bun test
-
-# Bun's built-in bundler
-bun build ./src/index.ts --outdir=./dist
-```
+Save as `todos.test.ts` in an empty directory. No package install is needed for the example. Strict mode supports named parameters without the prefix in the binding object; bind values instead of interpolating them.
 
 ```typescript
-// bun自带 features
-
-// Fetch API (built-in, no polyfill needed)
-const response = await fetch("https://api.example.com/data");
-const data = await response.json();
-
-// SQLite (built-in)
+// todos.test.ts
 import { Database } from "bun:sqlite";
-const db = new Database(":memory:");
-db.run("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)");
-db.run("INSERT INTO users (name) VALUES ($name)", { name: "Alice" });
-const users = db.query("SELECT * FROM users").all();
+import { expect, test } from "bun:test";
 
-// File I/O (Bun native)
-const file = Bun.file("data.json");
-const contents = await file.json();
-
-// Environment variables (built-in)
-const apiKey = Bun.env.API_KEY;
-
-// WebSocket server
-Bun.serve({
-  port: 3000,
-  fetch(req, server) {
-    if (server.upgrade(req)) return; // upgrade to WebSocket
-    return new Response("Hello");
-  },
-  websocket: {
-    message(ws, message) {
-      ws.send(`Echo: ${message}`);
-    }
+test("stores a literal title and rejects an empty one", () => {
+  const db = new Database(":memory:", { strict: true });
+  try {
+    db.run("CREATE TABLE todos (title TEXT NOT NULL CHECK (length(title) > 0))");
+    const insert = db.query("INSERT INTO todos (title) VALUES ($title)");
+    const title = "Ada's first task";
+    insert.run({ title });
+    expect(() => insert.run({ title: "" })).toThrow();
+    expect(db.query("SELECT title FROM todos").all()).toEqual([{ title }]);
+  } finally {
+    db.close();
   }
 });
 ```
 
-## Key Concepts
-Bun is a JavaScript runtime, bundler, test runner, and package manager in one. Uses JavaScriptCore (not V8), starts faster than Node.js, and is fully compatible with Node.js APIs.
-
-## When to Use
-- New TypeScript/JavaScript projects
-- CI/CD pipelines needing faster installs and builds
-- Development servers requiring hot reload
-- Projects wanting built-in SQLite, fetch, and WebSocket support
-
-## Step-by-Step
-1. Install: run the one-line installer (`irm bun.sh/install.ps1 | iex` on Windows) and verify `bun --version`.
-2. Scaffold: `bun init` creates `package.json`, `tsconfig.json`, and entry `index.ts`.
-3. Write code natively: use built-in `fetch`, `Bun.file`, `bun:sqlite`, and `Bun.serve` — no polyfills, no framework.
-4. Manage deps fast: `bun install`; install exact versions with `bun add <pkg>@<version>`.
-5. Run and test: `bun run dev` (watch mode), `bun test` (Jest-compatible API), debug with `bun --inspect`.
-6. Bundle and ship: `bun build ./src/index.ts --outdir=./dist --minify --target=bun` for a deployment artifact.
-
-## Examples
-```typescript
-// REST API with built-in SQLite and typed routes
-import { Database } from "bun:sqlite";
-
-const db = new Database(":memory:");
-db.run("CREATE TABLE todos (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, done INTEGER DEFAULT 0)");
-
-Bun.serve({
-  port: 3000,
-  async fetch(req: Request) {
-    const url = new URL(req.url);
-    if (req.method === "POST" && url.pathname === "/todos") {
-      const { title } = await req.json();
-      const res = db.query("INSERT INTO todos (title) VALUES (?) RETURNING *").get(title);
-      return Response.json(res, { status: 201 });
-    }
-    if (url.pathname === "/todos") {
-      return Response.json(db.query("SELECT * FROM todos").all());
-    }
-    return Response.json({ error: "not found" }, { status: 404 });
-  },
-});
-```
 ```bash
-# Serve the built SPA/SSR artifact and run tests
-bun run --watch src/index.ts
-bun test
-bun build src/index.ts --outdir=dist --minify --target=bun && bun dist/index.js
+bun --version
+bun test ./todos.test.ts
 ```
-
-## Best Practices
-- Use Bun for fast JS/TS runtimes, bundling, and tests.
-- Prefer `bun install` for lockfile speed and compatibility.
-- Use `bun test` for built-in test runner with coverage.
-- Leverage `Bun.serve` for high-throughput HTTP.
-- Keep dependencies minimal; Bun has many built-ins.
-- Pin the Bun version in CI for reproducibility.
-
-## Troubleshooting
-- Install conflicts: clear node_modules and regenerate lockfile.
-- Native bindings: match Bun version with the package.
-- Runtime differences: check the Bun version in CI vs local.
-- Slow cold start: use `--smol` or tweak the runtime flags.
 
 ## Validation
-1. `bun --version` shows installed version
-2. `bun run` executes TypeScript without compilation step
-3. `bun install` is faster than npm/pnpm on the same project
-4. `bun test` runs existing Jest/Vitest test suites
+
+1. Run `bun test ./todos.test.ts`. The test checks a bound value with an apostrophe and a failed write against a database constraint.
+2. For application code, run your project's type checker separately (e.g. `bun run typecheck` when the script exists). Executing TypeScript is not type checking.
+3. For a Node-to-Bun migration, check dependency install policy and run the existing service’s integration tests with the real target runtime, including native addons and startup/shutdown. Measure install or startup performance on the same project and state whether caches were warm; do not assume a fixed speedup.
+
+## Troubleshooting
+
+- Missing packages after a frozen install: check the pinned version, lockfile and package manifest; check if a required dependency postinstall was allowed for that specific reviewed dependency.
+- Runtime-specific imports fail on Node: `bun:sqlite` is a Bun built-in. Keep it behind a Bun-specific boundary or use a portable driver.
+- Bundle starts locally but fails in release: confirm the bundle target and exercise the actual artifact on the intended runtime and platform.
+
+## References
+
+- [Install Bun](https://bun.com/docs/installation)
+- [SQLite](https://bun.com/docs/runtime/sqlite)
+- [Test runner](https://bun.com/docs/test)
+- [Node.js compatibility](https://bun.com/docs/runtime/nodejs-compat)
+- [Package installation](https://bun.com/docs/pm/cli/install)

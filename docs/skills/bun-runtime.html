@@ -59,10 +59,10 @@
         <h1 class="skill-page-title">bun-runtime</h1>
         <p class="skill-page-desc">Run JavaScript/TypeScript with Bun: fast installs and builds, hot reload, built-in SQLite, fetch, and WebSocket. Use for all-in-one JS tooling.</p>
         <div class="skill-page-meta">
-          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
-          <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>145</strong></span>
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>79</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,258 +75,120 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Bun Runtime</h1>
-<blockquote>Build and run JavaScript/TypeScript applications with Bun — the all-in-one toolkit.</blockquote>
-<h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code># Install Bun
-powershell -c &quot;irm bun.sh/install.ps1 | iex&quot;
-
-# Create a new project
-bun init
-
-# Run TypeScript directly (no ts-node needed)
-bun run server.ts
-
-# Package scripts (3-5x faster than npm)
-bun install
-bun add express
-bun add -d typescript
-
-# Run package.json scripts
-bun run dev
-bun run build
-
-# Test runner (Jest-compatible)
-bun test
-
-# Bun&#x27;s built-in bundler
-bun build ./src/index.ts --outdir=./dist</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// bun自带 features
-
-// Fetch API (built-in, no polyfill needed)
-const response = await fetch(&quot;https://api.example.com/data&quot;);
-const data = await response.json();
-
-// SQLite (built-in)
-import { Database } from &quot;bun:sqlite&quot;;
-const db = new Database(&quot;:memory:&quot;);
-db.run(&quot;CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)&quot;);
-db.run(&quot;INSERT INTO users (name) VALUES ($name)&quot;, { name: &quot;Alice&quot; });
-const users = db.query(&quot;SELECT * FROM users&quot;).all();
-
-// File I/O (Bun native)
-const file = Bun.file(&quot;data.json&quot;);
-const contents = await file.json();
-
-// Environment variables (built-in)
-const apiKey = Bun.env.API_KEY;
-
-// WebSocket server
-Bun.serve({
-  port: 3000,
-  fetch(req, server) {
-    if (server.upgrade(req)) return; // upgrade to WebSocket
-    return new Response(&quot;Hello&quot;);
-  },
-  websocket: {
-    message(ws, message) {
-      ws.send(`Echo: ${message}`);
-    }
-  }
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Key Concepts</h2>
-<p>Bun is a JavaScript runtime, bundler, test runner, and package manager in one. Uses JavaScriptCore (not V8), starts faster than Node.js, and is fully compatible with Node.js APIs.</p>
+<p>Use Bun as a JavaScript/TypeScript runtime, package manager, bundler, or test runner. You can adopt these tools independently: installing dependencies with Bun does not require deploying the app on Bun.</p>
 <h2>When to Use</h2>
 <ul>
-<li>New TypeScript/JavaScript projects</li>
-<li>CI/CD pipelines needing faster installs and builds</li>
-<li>Development servers requiring hot reload</li>
-<li>Projects wanting built-in SQLite, fetch, and WebSocket support</li>
+<li>Use <code>bun run</code> for local scripts or services where the target runtime is verified. Keep Node.js for workloads depending on APIs or native addons your tests have not proved compatible.</li>
+<li>Use <code>bun test</code> for tests written against <code>bun:test</code>; verify migrated tests individually rather than assuming all Jest or Vitest behavior is identical.</li>
+<li>Use <code>bun:sqlite</code> for local SQLite access through Bun. Use a file-backed fixture and real deployment storage to test persistence or concurrency; <code>:memory:</code> proves neither.</li>
 </ul>
+<h2>Quick Start</h2>
+<p>Install Bun using its official installation guide. Compare <code>bun --version</code> locally and in CI; this recipe used Bun 1.4.5. Use a maintained release with current fixes for real applications and pin that release per environment. Generate and commit <code>bun.lock</code> for a Bun-managed project; use <code>bun install --frozen-lockfile</code> in CI and do not delete the lockfile to resolve an installation failure.</p>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Install: run the one-line installer (<code>irm bun.sh/install.ps1 | iex</code> on Windows) and verify <code>bun --version</code>.</li>
-<li>Scaffold: <code>bun init</code> creates <code>package.json</code>, <code>tsconfig.json</code>, and entry <code>index.ts</code>.</li>
-<li>Write code natively: use built-in <code>fetch</code>, <code>Bun.file</code>, <code>bun:sqlite</code>, and <code>Bun.serve</code> — no polyfills, no framework.</li>
-<li>Manage deps fast: <code>bun install</code>; install exact versions with <code>bun add &lt;pkg&gt;@&lt;version&gt;</code>.</li>
-<li>Run and test: <code>bun run dev</code> (watch mode), <code>bun test</code> (Jest-compatible API), debug with <code>bun --inspect</code>.</li>
-<li>Bundle and ship: <code>bun build ./src/index.ts --outdir=./dist --minify --target=bun</code> for a deployment artifact.</li>
+<li>Record the current runtime, dependency policy, lockfile, and baseline test results before a migration.</li>
+<li>Try the in-memory SQLite fixture first. If the application needs persistence, test a file-backed database on the actual target platform next.</li>
+<li>Roll out one Bun responsibility at a time. A package-manager change can retain Node.js in production; changing the runtime calls for a separate integration check.</li>
 </ol>
 <h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>// REST API with built-in SQLite and typed routes
+<p>Save as <code>todos.test.ts</code> in an empty directory. No package install is needed for the example. Strict mode supports named parameters without the prefix in the binding object; bind values instead of interpolating them.</p>
+<div class="codeblock"><pre class="code"><code>// todos.test.ts
 import { Database } from &quot;bun:sqlite&quot;;
+import { expect, test } from &quot;bun:test&quot;;
 
-const db = new Database(&quot;:memory:&quot;);
-db.run(&quot;CREATE TABLE todos (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, done INTEGER DEFAULT 0)&quot;);
-
-Bun.serve({
-  port: 3000,
-  async fetch(req: Request) {
-    const url = new URL(req.url);
-    if (req.method === &quot;POST&quot; &amp;&amp; url.pathname === &quot;/todos&quot;) {
-      const { title } = await req.json();
-      const res = db.query(&quot;INSERT INTO todos (title) VALUES (?) RETURNING *&quot;).get(title);
-      return Response.json(res, { status: 201 });
-    }
-    if (url.pathname === &quot;/todos&quot;) {
-      return Response.json(db.query(&quot;SELECT * FROM todos&quot;).all());
-    }
-    return Response.json({ error: &quot;not found&quot; }, { status: 404 });
-  },
-});</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Serve the built SPA/SSR artifact and run tests
-bun run --watch src/index.ts
-bun test
-bun build src/index.ts --outdir=dist --minify --target=bun &amp;&amp; bun dist/index.js</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Best Practices</h2>
-<ul>
-<li>Use Bun for fast JS/TS runtimes, bundling, and tests.</li>
-<li>Prefer <code>bun install</code> for lockfile speed and compatibility.</li>
-<li>Use <code>bun test</code> for built-in test runner with coverage.</li>
-<li>Leverage <code>Bun.serve</code> for high-throughput HTTP.</li>
-<li>Keep dependencies minimal; Bun has many built-ins.</li>
-<li>Pin the Bun version in CI for reproducibility.</li>
-</ul>
-<h2>Troubleshooting</h2>
-<ul>
-<li>Install conflicts: clear node_modules and regenerate lockfile.</li>
-<li>Native bindings: match Bun version with the package.</li>
-<li>Runtime differences: check the Bun version in CI vs local.</li>
-<li>Slow cold start: use <code>--smol</code> or tweak the runtime flags.</li>
-</ul>
-<h2>Validation</h2>
-<ol>
-<li><code>bun --version</code> shows installed version</li>
-<li><code>bun run</code> executes TypeScript without compilation step</li>
-<li><code>bun install</code> is faster than npm/pnpm on the same project</li>
-<li><code>bun test</code> runs existing Jest/Vitest test suites</li>
-</ol>
-      </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Bun Runtime</h1>
-<blockquote>Создавайте и запускайте JavaScript/TypeScript-приложения на Bun — универсальном тулките.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code># Установка Bun
-powershell -c &quot;irm bun.sh/install.ps1 | iex&quot;
-
-# Новый проект
-bun init
-
-# Запуск TypeScript напрямую (ts-node не нужен)
-bun run server.ts
-
-# Пакетные скрипты (в 3-5 раз быстрее npm)
-bun install
-bun add express
-bun add -d typescript
-
-# Скрипты из package.json
-bun run dev
-bun run build
-
-# Тест-раннер (совместим с Jest)
-bun test
-
-# Встроенный бандлер
-bun build ./src/index.ts --outdir=./dist</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>// Встроенные возможности Bun
-
-// Fetch API (встроенный, полифилл не нужен)
-const response = await fetch(&quot;https://api.example.com/data&quot;);
-const data = await response.json();
-
-// SQLite (встроенный)
-import { Database } from &quot;bun:sqlite&quot;;
-const db = new Database(&quot;:memory:&quot;);
-db.run(&quot;CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)&quot;);
-db.run(&quot;INSERT INTO users (name) VALUES ($name)&quot;, { name: &quot;Alice&quot; });
-const users = db.query(&quot;SELECT * FROM users&quot;).all();
-
-// Файловый I/O (нативный Bun)
-const file = Bun.file(&quot;data.json&quot;);
-const contents = await file.json();
-
-// Переменные окружения (встроенные)
-const apiKey = Bun.env.API_KEY;
-
-// WebSocket-сервер
-Bun.serve({
-  port: 3000,
-  fetch(req, server) {
-    if (server.upgrade(req)) return; // апгрейд до WebSocket
-    return new Response(&quot;Hello&quot;);
-  },
-  websocket: {
-    message(ws, message) {
-      ws.send(`Echo: ${message}`);
-    }
+test(&quot;stores a literal title and rejects an empty one&quot;, () =&gt; {
+  const db = new Database(&quot;:memory:&quot;, { strict: true });
+  try {
+    db.run(&quot;CREATE TABLE todos (title TEXT NOT NULL CHECK (length(title) &gt; 0))&quot;);
+    const insert = db.query(&quot;INSERT INTO todos (title) VALUES ($title)&quot;);
+    const title = &quot;Ada&#x27;s first task&quot;;
+    insert.run({ title });
+    expect(() =&gt; insert.run({ title: &quot;&quot; })).toThrow();
+    expect(db.query(&quot;SELECT title FROM todos&quot;).all()).toEqual([{ title }]);
+  } finally {
+    db.close();
   }
 });</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Ключевые концепции</h2>
-<p>Bun — это runtime, бандлер, тест-раннер и пакетный менеджер в одном. Использует JavaScriptCore (не V8), стартует быстрее Node.js и полностью совместим с Node.js API.</p>
+<div class="codeblock"><pre class="code"><code>bun --version
+bun test ./todos.test.ts</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Validation</h2>
+<ol>
+<li>Run <code>bun test ./todos.test.ts</code>. The test checks a bound value with an apostrophe and a failed write against a database constraint.</li>
+<li>For application code, run your project&#x27;s type checker separately (e.g. <code>bun run typecheck</code> when the script exists). Executing TypeScript is not type checking.</li>
+<li>For a Node-to-Bun migration, check dependency install policy and run the existing service’s integration tests with the real target runtime, including native addons and startup/shutdown. Measure install or startup performance on the same project and state whether caches were warm; do not assume a fixed speedup.</li>
+</ol>
+<h2>Troubleshooting</h2>
+<ul>
+<li>Missing packages after a frozen install: check the pinned version, lockfile and package manifest; check if a required dependency postinstall was allowed for that specific reviewed dependency.</li>
+<li>Runtime-specific imports fail on Node: <code>bun:sqlite</code> is a Bun built-in. Keep it behind a Bun-specific boundary or use a portable driver.</li>
+<li>Bundle starts locally but fails in release: confirm the bundle target and exercise the actual artifact on the intended runtime and platform.</li>
+</ul>
+<h2>References</h2>
+<ul>
+<li><a href="https://bun.com/docs/installation" rel="noopener">Install Bun</a></li>
+<li><a href="https://bun.com/docs/runtime/sqlite" rel="noopener">SQLite</a></li>
+<li><a href="https://bun.com/docs/test" rel="noopener">Test runner</a></li>
+<li><a href="https://bun.com/docs/runtime/nodejs-compat" rel="noopener">Node.js compatibility</a></li>
+<li><a href="https://bun.com/docs/pm/cli/install" rel="noopener">Package installation</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Bun Runtime</h1>
+<p>Используйте Bun как среду исполнения JavaScript/TypeScript, пакетный менеджер, сборщик или раннер тестов. Эти инструменты независимы: установка зависимостей через Bun не требует запуска приложения на Bun.</p>
 <h2>Когда использовать</h2>
 <ul>
-<li>Новые TypeScript/JavaScript проекты</li>
-<li>CI/CD пайплайны со скоростной установкой и сборкой</li>
-<li>Dev-серверы с hot reload</li>
-<li>Проекты, которым нужны встроенные SQLite, fetch и WebSocket</li>
+<li>Используйте <code>bun run</code> для скриптов и сервисов, проверенных на целевой среде. Оставьте Node.js для кода, совместимость API или нативных модулей которого ещё не подтверждена тестами.</li>
+<li>Для тестов с <code>bun:test</code> используйте <code>bun test</code>; при миграции проверяйте поведение тестов, а не рассчитывайте на полную замену Jest или Vitest.</li>
+<li>Используйте <code>bun:sqlite</code> для локальной SQLite. Тестируйте сохранность данных и конкурентный доступ отдельно на файловой БД и целевом хранилище: <code>:memory:</code> этого не проверяет.</li>
 </ul>
-<h2>Пошаговое руководство</h2>
+<h2>Быстрый старт</h2>
+<p>Установите Bun по официальной инструкции. Сверьте <code>bun --version</code> локально и в CI; пример проверен на Bun 1.4.5. Для реальных приложений выбирайте поддерживаемый выпуск с актуальными исправлениями и фиксируйте его версию. Сгенерируйте и закоммитьте <code>bun.lock</code> при использовании Bun как пакетного менеджера. В CI запускайте <code>bun install --frozen-lockfile</code> и не удаляйте lockfile в ответ на ошибку установки.</p>
+<h2>Порядок работы</h2>
 <ol>
-<li>Установите: однострочный инсталлятор (<code>irm bun.sh/install.ps1 | iex</code> на Windows) и проверьте <code>bun --version</code>.</li>
-<li>Скаффолд: <code>bun init</code> создаёт <code>package.json</code>, <code>tsconfig.json</code> и entry <code>index.ts</code>.</li>
-<li>Пишите код нативно: встроенные <code>fetch</code>, <code>Bun.file</code>, <code>bun:sqlite</code> и <code>Bun.serve</code> — без полифиллов и фреймворков.</li>
-<li>Быстрое управление зависимостями: <code>bun install</code>; точные версии через <code>bun add &lt;pkg&gt;@&lt;version&gt;</code>.</li>
-<li>Запуск и тесты: <code>bun run dev</code> (watch mode), <code>bun test</code> (Jest-совместимый API), отладка через <code>bun --inspect</code>.</li>
-<li>Сборка и релиз: <code>bun build ./src/index.ts --outdir=./dist --minify --target=bun</code> для деплой-артефакта.</li>
+<li>Перед миграцией зафиксируйте исходный рантайм, правила установки зависимостей, lockfile и результаты тестов.</li>
+<li>Начните с примера SQLite в памяти. Если приложению нужно сохранять данные, затем протестируйте файловую БД на реальной целевой платформе.</li>
+<li>Внедряйте инструменты Bun по одному. После замены пакетного менеджера в продакшене можно оставить Node.js; замена рантайма требует отдельной интеграционной проверки.</li>
 </ol>
 <h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>// REST API со встроенным SQLite и типизированными маршрутами
+<p>Сохраните код как <code>todos.test.ts</code> в пустой папке. Дополнительные пакеты не нужны. В строгом режиме именованные параметры передаются в объекте без префикса; передавайте значения отдельно от SQL.</p>
+<div class="codeblock"><pre class="code"><code>// todos.test.ts
 import { Database } from &quot;bun:sqlite&quot;;
+import { expect, test } from &quot;bun:test&quot;;
 
-const db = new Database(&quot;:memory:&quot;);
-db.run(&quot;CREATE TABLE todos (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, done INTEGER DEFAULT 0)&quot;);
-
-Bun.serve({
-  port: 3000,
-  async fetch(req: Request) {
-    const url = new URL(req.url);
-    if (req.method === &quot;POST&quot; &amp;&amp; url.pathname === &quot;/todos&quot;) {
-      const { title } = await req.json();
-      const res = db.query(&quot;INSERT INTO todos (title) VALUES (?) RETURNING *&quot;).get(title);
-      return Response.json(res, { status: 201 });
-    }
-    if (url.pathname === &quot;/todos&quot;) {
-      return Response.json(db.query(&quot;SELECT * FROM todos&quot;).all());
-    }
-    return Response.json({ error: &quot;not found&quot; }, { status: 404 });
-  },
+test(&quot;stores a literal title and rejects an empty one&quot;, () =&gt; {
+  const db = new Database(&quot;:memory:&quot;, { strict: true });
+  try {
+    db.run(&quot;CREATE TABLE todos (title TEXT NOT NULL CHECK (length(title) &gt; 0))&quot;);
+    const insert = db.query(&quot;INSERT INTO todos (title) VALUES ($title)&quot;);
+    const title = &quot;Ada&#x27;s first task&quot;;
+    insert.run({ title });
+    expect(() =&gt; insert.run({ title: &quot;&quot; })).toThrow();
+    expect(db.query(&quot;SELECT title FROM todos&quot;).all()).toEqual([{ title }]);
+  } finally {
+    db.close();
+  }
 });</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code># Запуск собранного артефакта и тесты
-bun run --watch src/index.ts
-bun test
-bun build src/index.ts --outdir=dist --minify --target=bun &amp;&amp; bun dist/index.js</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Лучшие практики</h2>
-<ul>
-<li>Bun для быстрых JS/TS рантаймов, бандлинга и тестов.</li>
-<li><code>bun install</code> для скорости локфайла и совместимости.</li>
-<li><code>bun test</code> — встроенный тест-раннер с покрытием.</li>
-<li><code>Bun.serve</code> для высокопропускного HTTP.</li>
-<li>Минимум зависимостей; у Bun много встроенного.</li>
-<li>Фиксируйте версию Bun в CI для воспроизводимости.</li>
-</ul>
-<h2>Устранение неполадок</h2>
-<ul>
-<li>Конфликты установки: очистите node_modules и перегенерируйте локфайл.</li>
-<li>Нативные биндинги: сведите версию Bun с пакетом.</li>
-<li>Различия рантайма: версия Bun в CI против локальной.</li>
-<li>Медленный cold start: <code>--smol</code> или твик флагов рантайма.</li>
-</ul>
-<h2>Валидация</h2>
+<div class="codeblock"><pre class="code"><code>bun --version
+bun test ./todos.test.ts</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Проверка</h2>
 <ol>
-<li><code>bun --version</code> показывает установленную версию</li>
-<li><code>bun run</code> выполняет TypeScript без шага компиляции</li>
-<li><code>bun install</code> быстрее npm/pnpm на том же проекте</li>
-<li><code>bun test</code> прогоняет существующие Jest/Vitest наборы</li>
-</ol></div>
+<li>Запустите <code>bun test ./todos.test.ts</code>. Тест проверяет запись значения с апострофом через параметр и отказ при нарушении ограничения БД.</li>
+<li>Отдельно запустите проверку типов проекта, например <code>bun run typecheck</code>, если такой скрипт есть. Выполнение TypeScript не заменяет проверку типов.</li>
+<li>При переходе с Node на Bun проверьте правила установки зависимостей, запустите интеграционные тесты сервиса на реальном целевом рантайме и проверьте нативные модули, запуск и остановку. Измеряйте время установки или старта на одном проекте, отмечая состояние кеша; не обещайте фиксированный прирост скорости.</li>
+</ol>
+<h2>Диагностика</h2>
+<ul>
+<li>После замороженной установки не хватает пакета: сверьте версию, lockfile и манифест. Если зависимости нужен postinstall, проверьте разрешение именно этой проверенной зависимости.</li>
+<li>Импорт не работает в Node: <code>bun:sqlite</code> встроен в Bun. Изолируйте его в Bun-специфичном модуле или используйте переносимый драйвер.</li>
+<li>Сборка запускается локально, но падает в релизе: проверьте цель сборки и протестируйте сам артефакт на целевой платформе и рантайме.</li>
+</ul>
+<h2>Источники</h2>
+<ul>
+<li><a href="https://bun.com/docs/installation" rel="noopener">Установка Bun</a></li>
+<li><a href="https://bun.com/docs/runtime/sqlite" rel="noopener">SQLite</a></li>
+<li><a href="https://bun.com/docs/test" rel="noopener">Раннер тестов</a></li>
+<li><a href="https://bun.com/docs/runtime/nodejs-compat" rel="noopener">Совместимость с Node.js</a></li>
+<li><a href="https://bun.com/docs/pm/cli/install" rel="noopener">Установка пакетов</a></li>
+</ul></div>
       <div class="page-nav"><a class="page-nav-link" href="astro.html">← astro</a><a class="page-nav-link" href="catalog-photo-mapper.html">catalog-photo-mapper →</a></div>
     </article>
   </div>

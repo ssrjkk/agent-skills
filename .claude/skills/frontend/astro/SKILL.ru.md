@@ -4,112 +4,90 @@ description: "Build content-focused websites with Astro: islands architecture, c
 category: frontend
 tags: [astro, frontend, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: "1.1.0"
 language: ru
 original: astro
 author: ssrjkk
 ---
-# Astro (АстроДжейЭс)
+# Astro
 
-> Быстрые контентные сайты на Astro.
-
-## Быстрый старт
-```bash
-npm create astro@latest
-cd my-site && npm run dev
-```
+Создавайте и проверяйте контентные сайты на Astro 7 с Content Layer. Выбирайте статическую сборку, если публикации можно обновлять пересборкой.
 
 ## Когда использовать
-- Блоги, доки, маркетинговые сайты
-- Контентные статические сайты
-- Сайты с минимумом JS
-- Острова (islands) для интерактива
 
-## Лучшие практики
+- Astro подходит для документации, блогов и лендингов, где основной результат работы — HTML.
+- Добавляйте «остров» для отдельного интерактивного элемента, а не для всей статичной страницы. Гидратация компонента UI-фреймворка требует соответствующей интеграции и директивы `client:*`.
+- Если маршруту нужны данные или авторизация на каждый запрос, выберите адаптер для целевой платформы и отключите предрендеринг этого маршрута. Не включайте персональные данные в статическую сборку.
 
-### Islands архитектура
-- Ноль JS по умолчанию
-- Интерактив через `client:load`, `client:visible`
-- Острова маленькие и изолированные
-- Framework-острова только где нужно
+## Быстрый старт
 
-### Content collections
-- `src/content` с схемами
-- Zod-схемы для frontmatter
-- Запросы через `getCollection`
-- Валидация контента в CI
+Используйте версию Node, которую поддерживает установленная версия Astro. Пример проверен с Astro 7.5.1 и Node 24.24.0. В пустой папке выполните `npm install --save-exact astro@7.5.1`, затем создайте три файла ниже. Для обычного проекта используйте официальный генератор `npm create astro@latest`.
 
-### Маршрутизация и рендер
-- Статическая генерация (`output: 'static'`)
-- `getStaticPaths` для динамических маршрутов
-- SSR только для динамики
-- Оптимизация изображений через `astro:assets`
+## Порядок работы
 
-### Производительность
-- Размеры и форматы изображений
-- `preload` для критичных ассетов
-- Без layout shift
-- JS-бюджет на страницу
-
-## Зависимости
-```bash
-npm create astro@latest -- --template blog
-npm i astro
-```
+1. Определите схему до добавления контента. Используйте ID записи как входной параметр маршрута.
+2. Применяйте один и тот же путь на странице-оглавлении и в `getStaticPaths()`; при смене опубликованных ID обновите перенаправления.
+3. Перед публикацией проверьте сборку с корректным и некорректным frontmatter.
 
 ## Примеры
-```astro
----
-// Frontmatter страницы
-import Layout from "../layouts/Base.astro";
-export const title = "Home";
----
-<Layout>
-  <h1>Welcome</h1>
-</Layout>
+
+Сохраните второй блок в `src/content/posts/hello.md`, начиная с первого разделителя frontmatter.
+
+```typescript
+// src/content.config.ts
+import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
+
+const posts = defineCollection({
+  loader: glob({ base: "./src/content/posts", pattern: "**/*.md" }),
+  schema: z.object({ title: z.string().min(1) }),
+});
+
+export const collections = { posts };
 ```
-```astro
+
+```markdown
 ---
-// Запрос content collection
-import { getCollection } from "astro:content";
-const posts = await getCollection("blog");
+title: Hello Astro
 ---
-<ul>
-  {posts.map(p => <li><a href={`/blog/${p.slug}`}>{p.data.title}</a></li>)}
-</ul>
+This post is **rendered Markdown**.
 ```
-```astro
-<!-- Интерактивный остров -->
-<Counter client:visible />
-```
+
 ```astro
 ---
+// src/pages/posts/[slug].astro
+import { getCollection, render } from "astro:content";
+
 export async function getStaticPaths() {
-  const posts = await getCollection("blog");
-  return posts.map(p => ({ params: { slug: p.slug }, props: { post: p } }));
+  const posts = await getCollection("posts");
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
+
+const { post } = Astro.props;
+const { Content } = await render(post);
 ---
-<p>{Astro.props.post.data.body}</p>
+<main>
+  <h1>{post.data.title}</h1>
+  <Content />
+</main>
 ```
 
-## Пошаговое руководство
-1. Скаффолд через `create astro`.
-2. Настройте content collections со схемами.
-3. Соберите страницы и layout.
-4. Добавьте острова для интерактива.
-5. Статические пути для динамического контента.
-6. Оптимизируйте изображения и ассеты.
-7. Добавьте SEO-мету и RSS.
-8. Деплой на статический хост.
+## Проверка
 
-## Валидация
-1. `npm run build` даёт статический вывод
-2. Страницы отдают минимум JS
-3. Content collections валидны
-4. Изображения оптимизированы
-5. Lighthouse высокий
+1. Запустите `npm exec -- astro build` и проверьте `dist/posts/hello/index.html`: в HTML должны быть `Hello Astro` и элемент `<strong>` для выделения Markdown. Пример работает без адаптера, UI-фреймворка и клиентского JavaScript.
+2. Удалите заголовок из frontmatter: чистая сборка должна завершиться ошибкой схемы. Восстановите его перед коммитом.
+3. Для интерактивной страницы соберите реальный маршрут и проверьте скрипты и работу страницы в браузере. Сравните объём JS с островом и без него; выбирайте `client:visible`, только если элемент может оставаться неактивным до появления в области просмотра.
 
-## Устранение неполадок
-- Слишком много JS: конвертируйте компоненты в острова или статику.
-- Ошибки коллекций: исправьте zod-схему.
-- Медленные сборки: кэшируйте и распараллеливайте.
+## Диагностика
+
+- Коллекция не обнаружена: имя в `src/content.config.ts` должно совпадать с аргументом `getCollection()`. Проверьте папку и шаблон загрузчика.
+- Динамический маршрут не создан: при предрендеринге нужен `getStaticPaths()`; ключ результата должен совпадать с параметром имени файла. Для вложенных путей, занимающих несколько сегментов, предусмотрите rest-параметр.
+- Виджет отображается, но не реагирует: проверьте интеграцию и директиву гидратации. Серверный рендеринг HTML не запускает код на клиенте.
+
+## Источники
+
+- [Коллекции контента](https://docs.astro.build/en/guides/content-collections/)
+- [Маршрутизация](https://docs.astro.build/en/guides/routing/)
+- [Островная архитектура](https://docs.astro.build/en/concepts/islands/)
+- [Переход на Astro 7](https://docs.astro.build/en/guides/upgrade-to/v7/)

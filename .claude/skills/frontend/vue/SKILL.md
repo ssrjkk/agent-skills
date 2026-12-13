@@ -11,128 +11,82 @@ author: ssrjkk
 ---
 # Vue
 
-> Building reactive UIs with Vue 3 and the Composition API.
-
-## Quick Start
-```bash
-npm create vue@latest my-app
-cd my-app
-npm install
-npm run dev
-```
+> Use Vue for incrementally adopting reactivity or building a full application with single-file components. Keep component state local until independent features need to share it.
 
 ## When to Use
-- Progressive enhancement on existing pages
-- Single-file-component SPAs
-- Teams wanting a gentle learning curve
-- Reusable component libraries
 
-## Best Practices
+A `ref` can hold both objects and primitives. Use `.value` in script; top-level refs unwrap in templates. Key each `v-for` item by a stable ID, not the index, so a form control stays attached to the correct data.
 
-### Composition API
-- Use `<script setup>` for concise components
-- Compose logic into reusable `composables`
-- Keep reactive state minimal and explicit
-- Use `ref` for primitives, `reactive` for objects
+## Quick Start
 
-### Components
-- Split UI into small focused components
-- Define props with types and defaults
-- Emit typed events instead of mutating props
-- Use slots for flexible composition
+Use Node.js 24.x. Select TypeScript in the official scaffold; Router and Pinia are not needed.
 
-### Performance
-- Use `computed` for derived state
-- Virtualize long lists
-- Lazy-load routes and heavy components
-- Use `v-memo` and `shallowRef` where appropriate
-
-### State
-- Local state with `ref`/`reactive` first
-- Add Pinia for shared app state
-- Keep stores focused and typed
-- Avoid over-engineering with global state
-
-## Dependencies
 ```bash
-npm create vue@latest my-app -- --typescript --router --pinia
-npm i vue
+npm create vue@latest task-board
+cd task-board
+npm install
 ```
 
 ## Examples
+
+Replace `src/App.vue` with this component. If you picked the demo scaffold, you can remove demo CSS imports from `src/main.ts`.
+
+<!-- frontend-framework-smoke -->
 ```vue
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { computed, ref } from 'vue'
 
-const count = ref(0);
-const doubled = computed(() => count.value * 2);
-
-function increment() {
-  count.value += 1;
-}
+const tasks = ref([
+  { id: 1, title: 'Write notes', done: false },
+  { id: 2, title: 'Review changes', done: true },
+])
+const onlyOpen = ref(false)
+const visible = computed(() => onlyOpen.value ? tasks.value.filter(task => !task.done) : tasks.value)
+const remaining = computed(() => tasks.value.filter(task => !task.done).length)
 </script>
 
 <template>
-  <button @click="increment">Count: {{ count }}</button>
-  <p>Doubled: {{ doubled }}</p>
+  <h1>Task board</h1>
+  <p role="status">Remaining: {{ remaining }}</p>
+  <label><input v-model="onlyOpen" type="checkbox"> Open only</label>
+  <ul>
+    <li v-for="task in visible" :key="task.id">
+      <label><input v-model="task.done" type="checkbox"> {{ task.title }}</label>
+    </li>
+    <li v-if="visible.length === 0">No matching tasks</li>
+  </ul>
 </template>
 ```
-```ts
-// Reusable composable
-import { ref } from "vue";
 
-export function useCounter(start = 0) {
-  const count = ref(start);
-  const increment = () => count.value++;
-  const decrement = () => count.value--;
-  return { count, increment, decrement };
-}
-```
-```vue
-<script setup lang="ts">
-// Props with types and events
-interface Props {
-  title: string;
-  done?: boolean;
-}
-const props = withDefaults(defineProps<Props>(), { done: false });
-const emit = defineEmits<{ (e: "toggle", id: number): void }>();
-</script>
-```
-```ts
-// Pinia store
-import { defineStore } from "pinia";
-import { ref } from "vue";
-
-export const useCartStore = defineStore("cart", () => {
-  const items = ref<string[]>([]);
-  const total = ref(0);
-  const add = (item: string, price: number) => {
-    items.value.push(item);
-    total.value += price;
-  };
-  return { items, total, add };
-});
+```bash
+npx vue-tsc --build
+npm run build
+npm run dev
 ```
 
 ## Step-by-Step
-1. Scaffold with `create-vue` (TypeScript, Router, Pinia).
-2. Set up a global layout with navigation.
-3. Build pages as route components.
-4. Extract shared logic into composables.
-5. Add Pinia stores for shared state.
-6. Create reusable components with typed props.
-7. Optimize: lazy routes, computed, virtualization.
-8. Write tests with Vitest + Vue Test Utils.
+
+1. Keep writable task data in the page component.
+2. Derive the visible rows and remaining count from the same data.
+3. Bind the controls, then verify the empty list and restore the filter.
 
 ## Validation
-1. `npm run build` passes with type checking
-2. `npm run lint` is clean
-3. Components render and update reactively
-4. No unnecessary re-renders (Vue DevTools)
-5. Tests pass for core logic and components
+
+1. Confirm both tasks are visible and the status reads `Remaining: 1`.
+2. Turn on `Open only`; the completed task disappears. Turn it off and verify the completed task remains checked.
+3. Turn the filter on again and mark the first task done. Expect `Remaining: 0` and `No matching tasks`. Remove the filter and verify both tasks are checked.
+
+## Best Practices
+
+Use `computed` instead of maintaining a watched copy of a filtered list or total. Use watchers for side effects, and cancel stale requests when necessary. Leave child props read-only and notify the owner through an emitted event or callback.
 
 ## Troubleshooting
-- Reactive loss: unwrap refs in templates; use `reactive` for objects.
-- "Cannot find module": check path aliases and `tsconfig`.
-- Devtools missing state: check Pinia installation and plugin order.
+
+A plain Vite build does not guarantee template type checking; run the explicit Vue checker. If a destructured property stops updating, access it through the original reactive object or use `toRef`. The example does not cover Pinia or SSR.
+
+## References
+
+- [Quick start](https://vuejs.org/guide/quick-start.html)
+- [Computed properties](https://vuejs.org/guide/essentials/computed.html)
+- [Keyed lists](https://vuejs.org/guide/essentials/list.html)
+- [TypeScript tooling](https://vuejs.org/guide/typescript/overview.html)

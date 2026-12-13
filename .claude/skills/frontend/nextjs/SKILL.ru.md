@@ -1,128 +1,99 @@
 ---
 name: nextjs
-description: "Build full-stack React applications with Next.js App Router, Server Components, API routes, middleware, and deployment. Use for production web apps."
+description: "Создавайте и проверяйте страницы App Router и типизированные Route Handlers в Next.js."
 category: frontend
 tags: [nextjs, frontend, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: 1.1
 author: ssrjkk
 language: ru
 original: nextjs
 ---
-# Next.js (НекстДжей-Эс)
 
-> Full-stack React-фреймворк с App Router, SSR и бессерверным деплоем.
+# Next.js
+
+> Разделите серверную страницу и небольшой JSON-эндпоинт через App Router.
 
 ## Быстрый старт
+Возьмите пустой каталог и Node.js 20.9+ (проверено на Node.js 24). Tailwind, база, аккаунт хостинга и внешний API не нужны.
+
 ```bash
-npx create-next-app@latest my-app -- --typescript --tailwind --app
-cd my-app
-npm run dev
-# http://localhost:3000
+mkdir next-stock-lab
+cd next-stock-lab
+npm init -y
+npm pkg set type=module
+npm install --save-exact next@16.5.1 react@19.3.1 react-dom@19.3.1
+npm install --save-dev --save-exact typescript@6.0.3 @types/node@24.19.5 @types/react@19.3.3 @types/react-dom@19.3.0
+mkdir -p 'app/api/stock/[sku]'
 ```
 
 ## Когда использовать
-- Full-stack React-приложения, которым нужны SSR, SSG или ISR
-- SEO-критичные страницы и маркетинговые сайты
-- API и серверная логика рядом с фронтендом
-- Приложения, деплоящиеся на Vercel, Netlify или Node-серверы
+- Для страниц с серверным рендерингом и HTTP-эндпоинтов в том же проекте.
+- Обработчики кладите в `route.ts`, страницы в `page.tsx`; не объявляйте оба файла для одного сегмента URL.
 
 ## Лучшие практики
-
-### App Router
-- По умолчанию Server Components; добавляйте `"use client"` только для интерактивности
-- Загружайте данные в Server Components или Route Handlers
-- Используйте `loading.tsx`, `error.tsx` и `not-found.tsx` для каждого сегмента маршрута
-- Стримите через `<Suspense>` вместо блокировки целых маршрутов
-
-### Маршрутизация
-- Файловая маршрутизация в `app/` через `page.tsx`, `layout.tsx`, `route.ts`
-- Динамические сегменты через `[slug]`; catch-all через `[...slug]`
-- `generateStaticParams` для SSG на динамических маршрутах
-
-### Производительность
-- Оптимизируйте изображения через `next/image`
-- Используйте `next/font` для self-hosted шрифтов
-- Реализуйте ISR через `revalidate` или `export const dynamic`
-- Добавляйте метаданные через `export const metadata`
+- Страницы App Router по умолчанию серверные. Укажите `"use client"` на границе для состояния, обработчиков и браузерных API.
+- Ожидайте `params` через await. GET в Route Handler по умолчанию не кешируется; включайте кеш явно и проверяйте свежесть.
+- В Next 16 вместо `middleware.ts` используется `proxy.ts`. Proxy не заменяет проверку прав в обработчике или мутации.
 
 ## Зависимости
-```bash
-npx create-next-app@latest my-app -- --typescript --tailwind --app
-npm i next react react-dom
-npm i -D typescript @types/node @types/react @types/react-dom
-```
+Пример использует Next 16.5.1, React/React DOM 19.3.1 и TypeScript 6.0.3 как проверенную основу сборки Next. Нативный CLI 7.x показан отдельно в скилле TypeScript.
 
 ## Примеры
+Создайте эти файлы в каталоге лаборатории.
+
+`app/layout.tsx`
+
 ```tsx
-// Server Component страница с метаданными и ISR
-export const metadata = { title: "Blog", description: "Posts" };
+import type { ReactNode } from "react";
 
-export const revalidate = 3600; // ISR каждый час
-
-export default async function BlogPage() {
-  const posts = await fetch("https://api.example.com/posts").then((r) => r.json());
-  return (
-    <main>
-      <h1>Blog</h1>
-      {posts.map((p) => <article key={p.id}>{p.title}</article>)}
-    </main>
-  );
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return <html lang="en"><body>{children}</body></html>;
 }
 ```
-```tsx
-// Route Handler (API) с валидацией
-import { NextResponse } from "next/server";
 
-export async function POST(req: Request) {
-  const { email } = await req.json();
-  if (!email || !email.includes("@")) {
-    return NextResponse.json({ error: "Invalid email" }, { status: 400 });
+`app/page.tsx`
+
+```tsx
+export const metadata = { title: "Inventory lab" };
+
+export default function Home() {
+  return <main><h1>Inventory lab</h1><p>Try /api/stock/demo.</p></main>;
+}
+```
+
+`app/api/stock/[sku]/route.ts`
+
+```ts
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ sku: string }> },
+) {
+  const { sku } = await params;
+  if (!/^[a-z0-9-]{1,20}$/.test(sku)) {
+    return Response.json({ error: "invalid_sku" }, { status: 400 });
   }
-  return NextResponse.json({ ok: true }, { status: 201 });
-}
-```
-```tsx
-// Клиентский компонент для интерактивного UI
-"use client";
-import { useState } from "react";
-
-export function Counter() {
-  const [count, setCount] = useState(0);
-  return <button onClick={() => setCount(count + 1)}>Count: {count}</button>;
-}
-```
-```tsx
-// Динамический маршрут с generateStaticParams (SSG)
-export async function generateStaticParams() {
-  const posts = await fetch("https://api.example.com/posts").then((r) => r.json());
-  return posts.map((p) => ({ slug: p.slug }));
-}
-
-export default function PostPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  return <h1>Post: {slug}</h1>;
+  if (sku !== "demo") {
+    return Response.json({ error: "not_found" }, { status: 404 });
+  }
+  return Response.json({ sku, available: 3 });
 }
 ```
 
-## Пошаговое руководство
-1. Создайте проект через `create-next-app` с App Router и TypeScript.
-2. Спланируйте маршруты как папки в `app/`; добавьте `layout.tsx` и `page.tsx` на сегмент.
-3. По умолчанию Server Components; `"use client"` — только для интерактивных частей.
-4. Загружайте данные в Server Components или Route Handlers; кэшируйте через ISR или revalidate.
-5. Добавьте `loading.tsx`/`error.tsx` для устойчивости и Suspense для стриминга.
-6. Добавьте middleware для auth, редиректов или i18n при необходимости.
-7. Оптимизируйте ассеты через `next/image` и `next/font`.
-8. Деплойте на Vercel или ваш Node-хост; настройте переменные окружения на платформе.
+## По шагам
+1. Создайте layout, страницу и обработчик.
+2. Соберите и запустите сервер в production-режиме на локальной машине.
+3. Завершите работу через Ctrl+C.
 
-## Валидация
-1. `npm run build` проходит без ошибок типов
-2. `npm run lint` проходит (next/core-web-vitals)
-3. Маршруты отдают корректные метаданные и статус-коды
-4. API-маршруты валидируют вход и возвращают корректные статус-коды
-5. Lighthouse >= 90 на ключевых страницах
+```bash
+npx next build
+npx next start -H 127.0.0.1 -p 5175
+```
 
-## Устранение неполадок
-- Ошибки гидрации: разметка Server и Client должна совпадать; избегайте случайных значений в рендере.
-- 404 на динамическом маршруте: проверьте имя папки маршрута и `generateStaticParams`.
-- Сбой fetch на этапе сборки: пометьте маршрут динамическим или дайте fallback.
+## Проверка
+На http://127.0.0.1:5175/ проверьте заголовок страницы. Для `/api/stock/`: `demo` → 200 и `{"sku":"demo","available":3}`; `missing` → 404 / `not_found`; `ABC` → 400 / `invalid_sku`. Это не проверяет авторизацию, деплой или кеш под нагрузкой.
+
+## Решение проблем
+Если динамический эндпоинт отсутствует, проверьте скобки в имени папки и файл App Router `route.ts`. Не добавляйте API-маршрут Pages Router для того же URL.
+
+[Installation](https://nextjs.org/docs/app/getting-started/installation) · [Route Handlers](https://nextjs.org/docs/app/getting-started/route-handlers) · [Proxy](https://nextjs.org/docs/app/getting-started/proxy)

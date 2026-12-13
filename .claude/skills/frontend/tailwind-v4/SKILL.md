@@ -4,141 +4,111 @@ description: "Style with Tailwind CSS v4: smaller config, container queries, 3D 
 category: frontend
 tags: [tailwind, css, v4, design, styling]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: 1.1.0
 created: 2026-05-14
-updated: 2026-09-29
+updated: 2026-12-13
 ---
 # Tailwind CSS v4
 
-> Harness Tailwind CSS v4's CSS-first configuration, new utilities, and performance improvements.
-
-## Quick Start
-```css
-/* app.css — Tailwind v4 CSS-first configuration */
-@import "tailwindcss";
-
-/* Native CSS custom properties for theme */
-@theme {
-  --color-brand: #6c5ce7;
-  --color-brand-light: #a29bfe;
-  --font-display: "Inter", sans-serif;
-  --breakpoint-3xl: 120rem;
-  --animate-fade-in: fade-in 0.5s ease-in-out;
-}
-
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* @apply with modern CSS features */
-.btn-primary {
-  @apply bg-brand text-white px-4 py-2 rounded-lg 
-         hover:bg-brand-light transition-colors
-         focus-visible:outline-2 focus-visible:outline-brand;
-}
-
-/* Container queries with @cq-* */
-.card-grid {
-  @apply grid grid-cols-1 gap-4;
-  @container (min-width: 30rem) {
-    @apply grid-cols-2;
-  }
-  @container (min-width: 50rem) {
-    @apply grid-cols-3;
-  }
-}
-```
-
-```html
-<!-- v4 new features -->
-<div class="
-  /* 3D transforms */
-  perspective-1000 rotate-x-45 rotate-y-30
-  
-  /* Scroll-driven animations */
-  scroll-mt-20 scroll-snap-align-start
-  
-  /* New color functions */
-  bg-linear-to-r from-red-500 to-blue-500
-  
-  /* Field sizing */
-  field-sizing-content
-
-  /* Text balancing */
-  text-balance
-  
-  /* Inset shadows */
-  shadow-inner-sm
-
-  /* Container queries */  
-  @max-md:flex-col @min-lg:flex-row
-">
-```
-
-## Key Concepts
-Tailwind v4 is CSS-first (no tailwind.config.js). New features: `@theme` directive, container queries, 3D transforms, scroll-driven animations, CSS `@layer` support, `text-balance`, and `field-sizing`.
+> Set up CSS-first tokens and responsive utilities, build the stylesheet, and prove the classes work in a browser.
 
 ## When to Use
-- New projects starting with Tailwind v4
-- Upgrading from v3 for smaller config and new features
-- Projects needing container queries or 3D transforms
+- New utility-first UIs or incremental v3 migrations with a compatible browser matrix.
+- A shared design system with build-time Tailwind classes and CSS custom properties.
+- Stay on v3.4 if your production targets require older browsers than v4 supports. Do not treat the migration as just a CSS import change.
 
-## Step-by-Step
-1. Install v4: `npm install tailwindcss @tailwindcss/vite` and add the Vite plugin (or the PostCSS equivalent).
-2. Create CSS entry: `@import "tailwindcss";` in your main CSS file — no `tailwind.config.js` needed.
-3. Theme via `@theme`: define design tokens (colors, fonts, breakpoints, animations) as CSS custom properties.
-4. Use v4 utilities: container queries (`@container`, `@min-*`/`@max-*`), 3D transforms, `text-balance`, `field-sizing`.
-5. Compose with `@apply` inside modern CSS (`@layer`, nesting) and reference `@theme` tokens.
-6. Build and verify: run the dev server, then compare production CSS size vs a v3 baseline; no v3 migration warnings.
+## Dependencies
 
-## Examples
+The isolated demo pins Tailwind CSS and its CLI to 4.3.5 (tested with Node 24). The upstream v4 upgrade guide lists Safari 16.4+, Chrome 111+ and Firefox 128+ as the baseline. Check the features you actually ship in your supported browsers.
+
+## Quick Start
+
+In a new, empty directory:
+
+```bash
+npm init -y
+npm install --save-dev --save-exact tailwindcss@4.3.5 @tailwindcss/cli@4.3.5
+```
+
+Save as `input.css`:
+
 ```css
-/* app.css — custom variant + data attribute styling */
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "./index.html";
 
 @theme {
-  --color-brand: #6c5ce7;
-  --font-display: "Inter", sans-serif;
-}
-
-@custom-variant data-active (&[data-active="true"]);
-
-.card[data-active="true"] {
-  @apply border-brand text-brand bg-brand/10;
+  --color-brand: #3730a3;
 }
 ```
+
+Save as `index.html`:
+
 ```html
-<!-- v4 responsive + container query combo -->
-<div class="@container">
-  <div class="
-    grid grid-cols-1
-    @min-lg:grid-cols-3
-    max-md:flex-col
-    space-y-4
-  ">
-    <section class="text-balance shadow-inner-sm">Card A</section>
-    <section class="bg-linear-to-r from-violet-500 to-fuchsia-500">Card B</section>
-  </div>
-</div>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive tools</title>
+<link rel="stylesheet" href="output.css">
+<main class="mx-auto max-w-4xl space-y-6 px-4 py-8">
+  <section class="@container/cards max-w-xs" aria-label="Narrow placement">
+    <div class="grid grid-cols-1 gap-3 @md/cards:grid-cols-2">
+      <a href="#guide" class="rounded bg-brand px-4 py-2 text-white focus-visible:outline-2 focus-visible:outline-offset-4">Read the guide</a>
+      <p class="text-balance inset-shadow-sm p-2">Check sources and test the result.</p>
+    </div>
+  </section>
+  <section class="@container/cards" aria-label="Wide placement">
+    <div class="grid grid-cols-1 gap-3 @md/cards:grid-cols-2">
+      <a href="#guide" class="rounded bg-brand px-4 py-2 text-white focus-visible:outline-2 focus-visible:outline-offset-4">Read the guide</a>
+      <p class="text-balance inset-shadow-sm p-2">Check sources and test the result.</p>
+    </div>
+  </section>
+  <h2 id="guide" class="font-semibold">Guide</h2>
+</main>
+</html>
 ```
 
-## Best Practices
-- Configure the theme via CSS `@theme` tokens, not config files.
-- Use utility-first classes; extract components only when repeated.
-- Leverage responsive and state variants (`hover:`, `md:`).
-- Use `@apply` sparingly; prefer utilities in markup.
-- Add custom utilities with `@utility` for repeated patterns.
-- Enable content scanning for your template paths.
+Build before opening the HTML:
 
-## Troubleshooting
-- Classes not generated: check the content globs.
-- Build too slow: narrow the content paths.
-- Override issues: use variant ordering or `!` for important.
-- v4 vs v3 config: migrate `tailwind.config` to CSS `@theme`.
+```bash
+npx @tailwindcss/cli -i input.css -o output.css --minify
+```
+
+`@theme` generates the `bg-brand` utility from the top-level color token. `@container/cards` marks each wrapper; `@md/cards:grid-cols-2` queries the named wrapper at the default 28rem container threshold. Unlike the `md:` viewport variant, it can match the wide wrapper without matching the narrow wrapper in the same window.
+
+## Examples
+
+The scanner needs complete class strings. Keep a finite mapping in a registered template or JS file (e.g. add `@source "./status.js";` in this demo before using this fragment in `status.js`):
+
+```js
+const statusClass = {
+  ready: "bg-emerald-700 text-white",
+  paused: "bg-amber-200 text-amber-950",
+};
+element.className = statusClass[status] ?? "bg-slate-100 text-slate-950";
+```
+
+Do not interpolate fragments such as `bg-${color}-700`. If a dynamic value cannot be enumerated, set a validated CSS custom property and use a static utility that consumes it rather than assembling classes dynamically.
+
+## Step-by-Step
+1. Select one integration: CLI for static pages, the official Vite plugin for Vite, or the dedicated PostCSS package for a PostCSS pipeline. Keep the lockfile in the project.
+2. Import Tailwind, then define named tokens with top-level `@theme`. Use regular custom properties for values that should not create utilities.
+3. Let the scanner discover ordinary sources, or use explicit `@source` for ignored files/shared packages. This demo disables auto-detection to show exactly what is scanned.
+4. On migration, review the browser baseline, Preflight changes, renamed defaults like `shadow-sm`, and border/ring defaults. A legacy JS config can be loaded via `@config` but is not auto-detected in v4. The official upgrade tool requires Node 20+.
+5. Build production CSS and test computed styles and keyboard access. Compare size or performance only against equivalent pages and settings, not a v3/v4 version label.
 
 ## Validation
-1. `@theme` custom properties are available in all utility classes
-2. Container queries respond at correct breakpoints
-3. Build output is smaller than equivalent v3 configuration
-4. No v3 migration warnings during build
+- The minified build emits `bg-brand`, `inset-shadow-sm`, and the named container rule. The build does not emit an unrelated utility from an unregistered file.
+- In Chromium at 1100px, the first grid has one column and the second two; at 320px, both have one column without horizontal overflow. The brand background resolves to `rgb(55, 48, 163)`.
+- Tab to the first link and check the focus outline. This demo does not verify Vite/PostCSS, v3 migration, minifier comparisons, or cross-browser compatibility.
+
+## Troubleshooting
+- **No output styles:** verify the separate CLI package is installed, build completed, and HTML links to `output.css`, not the unprocessed input.
+- **Only some classes missing:** check complete class literals and `@source` paths relative to the input stylesheet. Use `@source inline("…")` for a small, intentionally forced set.
+- **Wrong responsive behavior:** distinguish viewport breakpoints from container thresholds. Apply containment to the wrapper and the variant to a descendant.
+
+## Primary Sources
+- [Tailwind CLI](https://tailwindcss.com/docs/installation/tailwind-cli)
+- [Theme variables](https://tailwindcss.com/docs/theme) · [Container queries](https://tailwindcss.com/docs/responsive-design#container-queries)
+- [Source detection](https://tailwindcss.com/docs/detecting-classes-in-source-files)
+- [V4 upgrade guide](https://tailwindcss.com/docs/upgrade-guide) · [4.3.5 release](https://github.com/tailwindlabs/tailwindcss/releases/tag/v4.3.5)

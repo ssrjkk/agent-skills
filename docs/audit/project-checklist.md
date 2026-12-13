@@ -30,3 +30,12 @@ built wheel only, not the registry release or every platform.
 and Russian site preferences, labelled destinations and authored language,
 keyboard entry, return navigation, and a no-JavaScript fallback. Other
 assistive technology and the final revision still need separate checks.
+
+## December 13: language settings with blocked storage
+
+A Chromium replay reproduced a stuck language toggle when localStorage was
+blocked: after selecting Russian, another click kept the menu in Russian.
+The site now uses an in-page preference during the session and takes the
+browser locale as the initial fallback. Unrecognized persisted values are
+ignored. The EN/RU guide index toggles both ways at 320 px with storage
+blocked; a Russian browser also ignores an invalid stored locale.

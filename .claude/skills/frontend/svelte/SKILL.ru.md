@@ -9,114 +9,81 @@ language: ru
 original: svelte
 author: ssrjkk
 ---
-# Svelte (Свелт)
+# Svelte
 
-> Компиляторно-реактивные UI на Svelte.
-
-## Быстрый старт
-```bash
-npm create svelte@latest my-app
-cd my-app && npm install && npm run dev
-```
+> Svelte удобен, когда хочется компактных компонентов с компиляцией. SvelteKit добавляет маршрутизацию, SSR и загрузку серверных данных. Код клиентского runtime в Svelte есть там, где он нужен.
 
 ## Когда использовать
-- Очень интерактивные фронтенды
-- Маленькие бандлы (компиляция, без runtime)
-- Команды, которым нужна простая реактивность
-- Full-stack приложения SvelteKit
+
+`$state` делает массив и простые объекты в примере реактивными. Для чистых вычислений используйте `$derived`, для входов — `$props`, для событий — callback props. Строкам списка с полями формы задавайте стабильные ID.
+
+## Быстрый старт
+
+Используйте Node.js 24.x и официальный Svelte CLI. Команда создаст минимальный проект SvelteKit с TypeScript.
+
+```bash
+npx sv create task-board --template minimal --types ts --no-add-ons --install npm
+cd task-board
+```
+
+## Пример
+
+Замените `src/routes/+page.svelte`. Для примера нужен Svelte 5; используется только локальное состояние компонента.
+
+<!-- frontend-framework-smoke -->
+```svelte
+<script lang="ts">
+  let tasks = $state([
+    { id: 1, title: 'Write notes', done: false },
+    { id: 2, title: 'Review changes', done: true },
+  ]);
+  let onlyOpen = $state(false);
+  let visible = $derived(onlyOpen ? tasks.filter(task => !task.done) : tasks);
+  let remaining = $derived(tasks.filter(task => !task.done).length);
+</script>
+
+<h1>Task board</h1>
+<p role="status">Remaining: {remaining}</p>
+<label><input type="checkbox" bind:checked={onlyOpen} /> Open only</label>
+<ul>
+  {#each visible as task (task.id)}
+    <li><label><input type="checkbox" bind:checked={task.done} /> {task.title}</label></li>
+  {:else}
+    <li>No matching tasks</li>
+  {/each}
+</ul>
+```
+
+```bash
+npm run check
+npm run build
+npm run dev
+```
+
+## Пошаговая сборка
+
+1. Храните изменяемые задачи в компоненте страницы.
+2. Вычисляйте видимые строки и остаток из одних и тех же данных.
+3. Привяжите поля, затем проверьте пустой список и отключите фильтр.
+
+## Проверка
+
+1. Убедитесь, что видны обе задачи, а статус показывает `Remaining: 1`.
+2. Включите `Open only`: выполненная задача исчезает. Отключите фильтр и проверьте, что отметка сохранилась.
+3. Снова включите фильтр и отметьте первую задачу выполненной. Ожидайте `Remaining: 0` и `No matching tasks`. Снимите фильтр и проверьте обе отметки.
 
 ## Лучшие практики
 
-### Runes (Svelte 5)
-- `$state` для реактивного состояния
-- `$derived` для вычисляемых значений
-- `$props` для входов компонентов
-- Избегайте прямой мутации `$state` извне
-
-### Компоненты
-- Компонуйте мелкие сфокусированные компоненты
-- Данные через props; события через callbacks
-- Сниппеты для переиспользуемой разметки
-- Сторы для общего состояния
-
-### Сторы
-- writable/readable для общего состояния
-- Производные через `derived`
-- Подписки минимальны; отписывайтесь
-- Для локального состояния предпочитайте runes
-
-### Производительность
-- Компилятор сам убирает неиспользуемый код
-- `{#key}` для пересоздания блоков
-- Лениво грузите маршруты и тяжёлые компоненты
-- Виртуализируйте длинные списки
-
-## Зависимости
-```bash
-npm create svelte@latest my-app -- --template demo
-npm i svelte
-```
-
-## Примеры
-```svelte
-<script lang="ts">
-  let count = $state(0);
-  const doubled = $derived(count * 2);
-</script>
-
-<button onclick={() => count++}>Count: {count}</button>
-<p>Doubled: {doubled}</p>
-```
-```svelte
-<script>
-  let { title, done = false } = $props();
-</script>
-
-<h2>{title}</h2>
-{#if done}<span>done</span>{/if}
-```
-```svelte
-<script>
-  import { writable } from "svelte/store";
-
-  const cart = writable<string[]>([]);
-  function add(item: string) {
-    cart.update(items => [...items, item]);
-  }
-</script>
-
-{#each $cart as item}<p>{item}</p>{/each}
-```
-```svelte
-<!-- Транзишены и keyed blocks -->
-<script>
-  import { fade } from "svelte/transition";
-  let items = $state([1, 2, 3]);
-</script>
-
-{#each items as item, i (item)}
-  <p transition:fade>{item}</p>
-{/each}
-```
-
-## Пошаговое руководство
-1. Скаффолд через SvelteKit.
-2. Настройте роутинг и глобальный layout.
-3. Соберите страницы на runes и компонентах.
-4. Вынесите общую логику в сторы.
-5. Добавьте транзишены и анимации.
-6. Грузите данные через load-функции SvelteKit.
-7. Оптимизируйте ленивой загрузкой.
-8. Тесты на Vitest + Testing Library.
-
-## Валидация
-1. `npm run build` проходит
-2. Изменения состояния отражаются в DOM
-3. Сторы корректно уведомляют подписчиков
-4. Нет утечек памяти от подписок
-5. Размер бандла небольшой
+Используйте хранилище или контекст, когда состояние нужно нескольким потребителям. Не храните данные отдельных пользователей в глобальных переменных серверного модуля SvelteKit. Универсальный load может работать при SSR, поэтому к браузерным API обращайтесь в клиентском коде, например `onMount`. Если зарегистрировали ресурсы, верните синхронную функцию очистки.
 
 ## Устранение неполадок
-- Состояние не реактивно: используйте `$state`, не простые `let`.
-- Утечки сторов: отписывайтесь в `onDestroy`.
-- SSR-рассогласование: избегайте browser-only API в load.
+
+Если значение перестало обновляться после деструктуризации, обращайтесь к реактивному объекту напрямую или используйте вычисление. Не пересоздавайте keyed-блок ради перерисовки. Пример не проверяет SSR, серверные маршруты и размер сборки.
+
+## Источники
+
+- [CLI create](https://svelte.dev/docs/cli/sv-create)
+- [State](https://svelte.dev/docs/svelte/$state)
+- [Derived state](https://svelte.dev/docs/svelte/$derived)
+- [Lifecycle](https://svelte.dev/docs/svelte/lifecycle-hooks)
+- [SvelteKit state management](https://svelte.dev/docs/kit/state-management)

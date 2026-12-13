@@ -60,9 +60,9 @@
         <p class="skill-page-desc">Use modern CSS: layout (grid/flex), custom properties, container queries, cascade layers, and responsive design. Use for maintainable styling.</p>
         <div class="skill-page-meta">
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
-          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>112</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>136</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -75,189 +75,219 @@
       <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
       <div class="skill-page-body" data-slang-body="en" lang="en">
         <h1>Modern CSS</h1>
-<blockquote>Maintainable, performant styling with modern CSS.</blockquote>
-<h2>Quick Start</h2>
-<div class="codeblock"><pre class="code"><code>:root { --accent: #8b5cf6; }
-.card { padding: 1rem; border: 1px solid color-mix(in srgb, var(--accent), white 40%); }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<blockquote>Build responsive components with native CSS and a usable fallback, not a bundle of viewport breakpoints.</blockquote>
 <h2>When to Use</h2>
 <ul>
-<li>Any styling without heavy frameworks</li>
-<li>Responsive and maintainable layouts</li>
-<li>Design systems with tokens</li>
-<li>Component libraries</li>
-</ul>
-<h2>Best Practices</h2>
-<h3>Layout</h3>
-<ul>
-<li>Use Grid for page/component layout</li>
-<li>Use Flexbox for one-dimensional alignment</li>
-<li>Prefer logical properties (inline/block)</li>
-<li>Use <code>auto-fit</code>/<code>minmax</code> for responsive grids</li>
-</ul>
-<h3>Custom Properties</h3>
-<ul>
-<li>Define design tokens as <code>--*</code> variables</li>
-<li>Use them consistently across components</li>
-<li>Scope overrides with <code>:root</code> or components</li>
-<li>Use <code>color-mix()</code> for derived colors</li>
-</ul>
-<h3>Container Queries</h3>
-<ul>
-<li>Use container queries for component-level responsiveness</li>
-<li>Define <code>container-type</code> on the container</li>
-<li>Combine with media queries for viewport</li>
-<li>Test components in isolation</li>
-</ul>
-<h3>Cascade &amp; Layers</h3>
-<ul>
-<li>Organize with <code>@layer</code> (reset, tokens, base, components)</li>
-<li>Keep specificity low</li>
-<li>Avoid <code>!important</code> unless forced</li>
-<li>Prefer modern units (rem, ch, dvh)</li>
+<li>Reusable components that appear in a sidebar, main column, or embedded panel.</li>
+<li>Design systems that need predictable overrides, logical spacing, and support for more than one writing direction.</li>
+<li>Use a viewport media query for page-wide changes or user preferences (e.g. reduced motion), not to infer a component&#x27;s available width.</li>
 </ul>
 <h2>Dependencies</h2>
-<div class="codeblock"><pre class="code"><code># No build step required — modern CSS works natively</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Examples</h2>
-<div class="codeblock"><pre class="code"><code>/* Responsive grid layout */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1rem;
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>/* Design tokens */
-:root {
-  --color-bg: #0b0b1a;
-  --color-accent: #8b5cf6;
-  --space-1: 0.5rem;
-  --radius: 12px;
+<p>No framework or CSS build step. Use a current browser for this demo. For a production change, set your supported browser versions first and establish the single-column baseline before enabling newer features.</p>
+<h2>Quick Start</h2>
+<p>Save this as <code>index.html</code>:</p>
+<div class="codeblock"><pre class="code"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Adaptive cards&lt;/title&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;cards.css&quot;&gt;
+&lt;main class=&quot;demo&quot;&gt;
+  &lt;section class=&quot;slot narrow&quot; aria-label=&quot;Narrow placement&quot;&gt;
+    &lt;article class=&quot;card&quot;&gt;
+      &lt;h2&gt;Getting started&lt;/h2&gt;
+      &lt;div&gt;&lt;p&gt;Start with the guide.&lt;/p&gt;&lt;a href=&quot;#guide&quot;&gt;Read the guide&lt;/a&gt;&lt;/div&gt;
+    &lt;/article&gt;
+  &lt;/section&gt;
+  &lt;section class=&quot;slot&quot; aria-label=&quot;Wide placement&quot;&gt;
+    &lt;article class=&quot;card&quot;&gt;
+      &lt;h2&gt;Getting started&lt;/h2&gt;
+      &lt;div&gt;&lt;p&gt;Start with the guide.&lt;/p&gt;&lt;a href=&quot;#guide&quot;&gt;Read the guide&lt;/a&gt;&lt;/div&gt;
+    &lt;/article&gt;
+  &lt;/section&gt;
+  &lt;h2 id=&quot;guide&quot;&gt;Guide&lt;/h2&gt;
+&lt;/main&gt;
+&lt;/html&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Save this as <code>cards.css</code> in the same directory, then open <code>index.html</code>:</p>
+<div class="codeblock"><pre class="code"><code>@layer base, components;
+@layer base {
+  :root { color-scheme: light dark; }
+  body { font: 1rem/1.5 system-ui, sans-serif; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 }
-.card { background: var(--color-bg); border-radius: var(--radius); padding: var(--space-1); }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>/* Container queries */
-.cards { container-type: inline-size; }
-@container (min-width: 500px) {
-  .card { display: grid; grid-template-columns: 1fr 2fr; }
+@layer components {
+  .demo { display: grid; gap: 1rem; max-inline-size: 60rem; margin-inline: auto; }
+  .slot { container: card-slot / inline-size; }
+  .narrow { max-inline-size: 18rem; }
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    overflow-wrap: anywhere;
+    padding: 1rem;
+    border: 1px solid GrayText;
+    border-color: color-mix(in srgb, CanvasText 50%, Canvas);
+  }
+  @container card-slot (inline-size &gt;= 32rem) {
+    .card { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  }
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>/* Cascade layers */
-@layer reset, tokens, base, components;
-@layer tokens { :root { --accent: #8b5cf6; } }
-@layer components { .btn { background: var(--accent); } }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Both placements share the same viewport. On a wide screen only the second card uses two columns. Below the breakpoint both cards stack. The named size query styles a <strong>descendant</strong>: the wrapper provides the size; it cannot change its own layout based on that size query. Inline-size containment can interfere with a wrapper that depends on its contents for its own inline size, so place it in a sized track or let it stretch.</p>
+<h2>Examples</h2>
+<p>The inner minimum prevents a 15rem track from overflowing a host narrower than 15rem:</p>
+<div class="codeblock"><pre class="code"><code>.catalog {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Use column subgrid when sibling rows should share the parent tracks. Each row spans both tracks; unsupported browsers keep an independent two-column grid:</p>
+<div class="codeblock"><pre class="code"><code>.aligned-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1rem;
+}
+.aligned-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: inherit;
+}
+@supports (grid-template-columns: subgrid) {
+  .aligned-row { grid-template-columns: subgrid; }
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <ol>
-<li>Define design tokens as custom properties.</li>
-<li>Structure with @layer for maintainability.</li>
-<li>Build layouts with Grid and Flexbox.</li>
-<li>Use logical properties and modern units.</li>
-<li>Add container queries for components.</li>
-<li>Use color-mix and modern functions.</li>
-<li>Scope styles and keep specificity low.</li>
-<li>Test responsive behavior at breakpoints.</li>
+<li>Identify a small-width baseline and choose Grid for track alignment or Flexbox for a single axis.</li>
+<li>Define component tokens with custom properties, logical sizes/spacings, and intentional text wrapping.</li>
+<li>Set layer order once. For <strong>normal</strong> declarations, later layers beat earlier layers and unlayered styles beat all layers; for important declarations the order reverses.</li>
+<li>Add a named container query for the dimensional threshold. Keep the baseline outside the query; use a fallback declaration before an optional newer value.</li>
+<li>Open the component in a narrow and a wide host at the same viewport size. Retest keyboard focus, dark mode, zoom, long translated labels, and RTL before shipping.</li>
 </ol>
 <h2>Validation</h2>
-<ol>
-<li>Layouts adapt without media-query sprawl</li>
-<li>Tokens are consistent across components</li>
-<li>Container queries work in isolation</li>
-<li>No specificity wars or !important</li>
-<li>Performance: no layout thrash or huge stylesheets</li>
-</ol>
+<ul>
+<li>At 1100px: the first card has one column, the second two. At 320px: both have one column and the document has no horizontal overflow.</li>
+<li>Tabbing from the start focuses the first link with a visible outline. The smoke test checks an outline, not WCAG compliance.</li>
+<li>The browser smoke test covers this example in Chromium only; verify required WebKit/Firefox versions separately. No stylesheet speed or accessibility claims follow from successful compilation.</li>
+</ul>
 <h2>Troubleshooting</h2>
 <ul>
-<li>Specificity issues: use @layer and low-specificity selectors.</li>
-<li>Responsive breakpoints piling up: use container queries.</li>
-<li>Old browser support: check target browsers for modern features.</li>
+<li><strong>Query never fires:</strong> confirm the target is a descendant of an eligible named container and inspect its actual inline size.</li>
+<li><strong>A grid overflows:</strong> check fixed track minimums, intrinsic sizes and long strings. Use <code>minmax(0, 1fr)</code> only where a track is intended to shrink, and decide how content should wrap.</li>
+<li><strong>An override loses:</strong> inspect cascade origin, importance and layer order before trying a more specific selector.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://drafts.csswg.org/css-conditional-5/#size-container" rel="noopener">CSSWG size container queries</a></li>
+<li><a href="https://www.w3.org/TR/css-cascade-5/#layer-order" rel="noopener">W3C cascade layers</a></li>
+<li><a href="https://www.w3.org/TR/css-grid-2/#subgrids" rel="noopener">W3C Grid Level 2: subgrid</a></li>
 </ul>
       </div>
-      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Modern CSS (Современный CSS)</h1>
-<blockquote>Поддерживаемые и производительные стили на современном CSS.</blockquote>
-<h2>Быстрый старт</h2>
-<div class="codeblock"><pre class="code"><code>:root { --accent: #8b5cf6; }
-.card { padding: 1rem; border: 1px solid color-mix(in srgb, var(--accent), white 40%); }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Современный CSS</h1>
+<blockquote>Адаптируйте компонент к месту на странице, сохраняя рабочий базовый вариант без новых возможностей CSS.</blockquote>
 <h2>Когда использовать</h2>
 <ul>
-<li>Стилизация без тяжёлых фреймворков</li>
-<li>Адаптивные и поддерживаемые макеты</li>
-<li>Дизайн-системы с токенами</li>
-<li>Библиотеки компонентов</li>
-</ul>
-<h2>Лучшие практики</h2>
-<h3>Layout</h3>
-<ul>
-<li>Grid для макета страницы/компонента</li>
-<li>Flexbox для одномерного выравнивания</li>
-<li>Логические свойства (inline/block)</li>
-<li><code>auto-fit</code>/<code>minmax</code> для адаптивных гридов</li>
-</ul>
-<h3>Custom properties</h3>
-<ul>
-<li>Токены дизайна как <code>--*</code> переменные</li>
-<li>Консистентное использование</li>
-<li>Переопределения через <code>:root</code> или компоненты</li>
-<li><code>color-mix()</code> для производных цветов</li>
-</ul>
-<h3>Container queries</h3>
-<ul>
-<li>Компонентная адаптивность</li>
-<li><code>container-type</code> на контейнере</li>
-<li>Комбинируйте с media queries</li>
-<li>Тестируйте компоненты изолированно</li>
-</ul>
-<h3>Cascade и слои</h3>
-<ul>
-<li>Организация через <code>@layer</code> (reset, tokens, base, components)</li>
-<li>Низкая специфичность</li>
-<li>Избегайте <code>!important</code> без крайней нужды</li>
-<li>Современные единицы (rem, ch, dvh)</li>
+<li>Один компонент показывается в боковой панели, основной колонке или встроенном блоке.</li>
+<li>Дизайн-системе нужны предсказуемые переопределения и поддержка разных направлений письма.</li>
+<li>Для изменений всей страницы и настроек пользователя (например, уменьшенного движения) лучше медиазапрос. Не выводите из ширины окна доступную ширину компонента.</li>
 </ul>
 <h2>Зависимости</h2>
-<div class="codeblock"><pre class="code"><code># Сборка не нужна — современный CSS работает нативно</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Примеры</h2>
-<div class="codeblock"><pre class="code"><code>/* Адаптивный grid */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1rem;
-}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>/* Токены дизайна */
-:root {
-  --color-bg: #0b0b1a;
-  --color-accent: #8b5cf6;
-  --space-1: 0.5rem;
-  --radius: 12px;
+<p>Фреймворк и сборка не нужны. Для демо нужен современный браузер. В проекте сначала определите список поддерживаемых версий и сделайте базовую раскладку в одну колонку.</p>
+<h2>Быстрый старт</h2>
+<p>Сохраните как <code>index.html</code>:</p>
+<div class="codeblock"><pre class="code"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;ru&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Адаптивные карточки&lt;/title&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;cards.css&quot;&gt;
+&lt;main class=&quot;demo&quot;&gt;
+  &lt;section class=&quot;slot narrow&quot; aria-label=&quot;Узкая область&quot;&gt;
+    &lt;article class=&quot;card&quot;&gt;
+      &lt;h2&gt;Начало работы&lt;/h2&gt;
+      &lt;div&gt;&lt;p&gt;Начните с руководства.&lt;/p&gt;&lt;a href=&quot;#guide&quot;&gt;Читать руководство&lt;/a&gt;&lt;/div&gt;
+    &lt;/article&gt;
+  &lt;/section&gt;
+  &lt;section class=&quot;slot&quot; aria-label=&quot;Широкая область&quot;&gt;
+    &lt;article class=&quot;card&quot;&gt;
+      &lt;h2&gt;Начало работы&lt;/h2&gt;
+      &lt;div&gt;&lt;p&gt;Начните с руководства.&lt;/p&gt;&lt;a href=&quot;#guide&quot;&gt;Читать руководство&lt;/a&gt;&lt;/div&gt;
+    &lt;/article&gt;
+  &lt;/section&gt;
+  &lt;h2 id=&quot;guide&quot;&gt;Руководство&lt;/h2&gt;
+&lt;/main&gt;
+&lt;/html&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Рядом сохраните <code>cards.css</code>, затем откройте <code>index.html</code>:</p>
+<div class="codeblock"><pre class="code"><code>@layer base, components;
+@layer base {
+  :root { color-scheme: light dark; }
+  body { font: 1rem/1.5 system-ui, sans-serif; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 }
-.card { background: var(--color-bg); border-radius: var(--radius); padding: var(--space-1); }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>/* Container queries */
-.cards { container-type: inline-size; }
-@container (min-width: 500px) {
-  .card { display: grid; grid-template-columns: 1fr 2fr; }
+@layer components {
+  .demo { display: grid; gap: 1rem; max-inline-size: 60rem; margin-inline: auto; }
+  .slot { container: card-slot / inline-size; }
+  .narrow { max-inline-size: 18rem; }
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    overflow-wrap: anywhere;
+    padding: 1rem;
+    border: 1px solid GrayText;
+    border-color: color-mix(in srgb, CanvasText 50%, Canvas);
+  }
+  @container card-slot (inline-size &gt;= 32rem) {
+    .card { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  }
 }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<div class="codeblock"><pre class="code"><code>/* Cascade layers */
-@layer reset, tokens, base, components;
-@layer tokens { :root { --accent: #8b5cf6; } }
-@layer components { .btn { background: var(--accent); } }</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
-<h2>Пошаговое руководство</h2>
+<p>Обе карточки находятся в одном окне. При большой ширине только вторая раскладывается в две колонки; ниже порога обе остаются в одной. Запрос измеряет именованную обёртку и применяет стили к <strong>потомку</strong>, не к самой обёртке. Ограничение <code>inline-size</code> может изменить размер обёртки, если та зависит от содержимого; задайте ей доступную ширину через родительский трек или растягивание.</p>
+<h2>Примеры</h2>
+<p>Внутренний минимум не даёт колонке шириной 15rem выйти за границы более узкой области:</p>
+<div class="codeblock"><pre class="code"><code>.catalog {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Чтобы строки использовали колонки родительской сетки, растяните каждую на обе колонки и включите subgrid. Без поддержки останутся независимые сетки с двумя колонками:</p>
+<div class="codeblock"><pre class="code"><code>.aligned-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1rem;
+}
+.aligned-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: inherit;
+}
+@supports (grid-template-columns: subgrid) {
+  .aligned-row { grid-template-columns: subgrid; }
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Пошагово</h2>
 <ol>
-<li>Определите токены дизайна как custom properties.</li>
-<li>Структурируйте через @layer.</li>
-<li>Макеты на Grid и Flexbox.</li>
-<li>Логические свойства и современные единицы.</li>
-<li>Container queries для компонентов.</li>
-<li>color-mix и современные функции.</li>
-<li>Скоуп стилей и низкая специфичность.</li>
-<li>Тестируйте адаптивность на брейкпоинтах.</li>
+<li>Сделайте узкий базовый вариант. Берите Grid для выравнивания по трекам, Flexbox для одной оси.</li>
+<li>Задайте токены через пользовательские свойства, используйте логические размеры и отступы, проверьте перенос текста.</li>
+<li>Объявите порядок слоёв один раз. Для <strong>обычных</strong> деклараций поздние слои побеждают ранние, стили без слоя побеждают все слои. Для важных деклараций порядок обратный.</li>
+<li>Добавьте именованный контейнерный запрос. Оставьте базовые свойства вне условия; запасное значение объявите перед новым.</li>
+<li>Проверьте узкую и широкую область в одном окне. Перед релизом проверьте фокус с клавиатуры, тёмную тему, масштаб, длинные переводы и RTL.</li>
 </ol>
-<h2>Валидация</h2>
-<ol>
-<li>Макеты адаптируются без разрастания media queries</li>
-<li>Токены консистентны между компонентами</li>
-<li>Container queries работают изолированно</li>
-<li>Нет войн специфичности или !important</li>
-<li>Производительность: без layout thrash и гигантских таблиц стилей</li>
-</ol>
+<h2>Проверка</h2>
+<ul>
+<li>При ширине окна 1100px первая карточка занимает одну колонку, вторая две. При 320px обе в одну колонку, горизонтальной прокрутки нет.</li>
+<li>Tab переводит фокус на первую ссылку с видимой рамкой. Проверка рамки не заменяет аудит доступности.</li>
+<li>Автопроверка примера покрывает только Chromium. Дополнительно проверьте нужные версии WebKit и Firefox; успешный запуск не измеряет производительность.</li>
+</ul>
 <h2>Устранение неполадок</h2>
 <ul>
-<li>Проблемы специфичности: используйте @layer и низкоспецифичные селекторы.</li>
-<li>Много брейкпоинтов: применяйте container queries.</li>
-<li>Поддержка старых браузеров: проверьте целевые браузеры для новых фич.</li>
+<li><strong>Запрос не срабатывает:</strong> проверьте, что целевой элемент вложен в подходящий именованный контейнер, и измерьте ширину контейнера.</li>
+<li><strong>Сетка выходит за границы:</strong> проверьте минимальные размеры треков и длинные строки. Используйте <code>minmax(0, 1fr)</code> только там, где трек должен сжиматься, и задайте правила переноса.</li>
+<li><strong>Переопределение проигрывает:</strong> проверьте источник правила, важность и слой, прежде чем увеличивать специфичность.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://drafts.csswg.org/css-conditional-5/#size-container" rel="noopener">CSSWG: контейнерные запросы размеров</a></li>
+<li><a href="https://www.w3.org/TR/css-cascade-5/#layer-order" rel="noopener">W3C: порядок слоёв каскада</a></li>
+<li><a href="https://www.w3.org/TR/css-grid-2/#subgrids" rel="noopener">W3C Grid Level 2: subgrid</a></li>
 </ul></div>
       <div class="page-nav"><a class="page-nav-link" href="catalog-photo-mapper.html">← catalog-photo-mapper</a><a class="page-nav-link" href="nextjs.html">nextjs →</a></div>
     </article>

@@ -186,6 +186,32 @@ def verify_guide_localization(browser, base_url: str) -> None:
         fallback.close()
 
 
+def verify_locale_without_storage(browser, base_url: str) -> None:
+    for initial, locale in (("en", "en-US"), ("ru", "ru-RU")):
+        page = browser.new_page(locale=locale, viewport={"width": 320, "height": 850})
+        try:
+            page.add_init_script(
+                "Object.defineProperty(window,'localStorage',{get(){throw new DOMException('denied','SecurityError')}})"
+            )
+            assert page.goto(f"{base_url}/guides.html").ok
+            for index, expected in enumerate((initial, "ru" if initial == "en" else "en", initial)):
+                expect(page.locator("html")).to_have_attribute("lang", expected)
+                expect(page.locator("h1")).to_have_text(
+                    "Библиотека мап" if expected == "ru" else "The Maps Library", use_inner_text=True
+                )
+                if index < 2:
+                    page.locator(".lang-toggle").click()
+        finally:
+            page.close()
+    page = browser.new_page(locale="ru-RU")
+    try:
+        page.add_init_script("localStorage.setItem('lang','not-a-supported-locale')")
+        assert page.goto(f"{base_url}/guides.html").ok
+        expect(page.locator("html")).to_have_attribute("lang", "ru")
+    finally:
+        page.close()
+
+
 def verify_qa_course(browser, base_url: str, lang: str) -> None:
     tail = ".ru" if lang == "ru" else ""
     context = browser.new_context(viewport={"width": 320 if lang == "ru" else 1440, "height": 900})
@@ -643,6 +669,7 @@ def main() -> None:
                 verify_data_roadmaps(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_ai_roadmap(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_guide_localization(browser, f"http://127.0.0.1:{server.server_port}")
+                verify_locale_without_storage(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_catalog_progressive_loading(browser, f"http://127.0.0.1:{server.server_port}/")
                 verify_theme_system(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_matrix_entry(browser, f"http://127.0.0.1:{server.server_port}/")
