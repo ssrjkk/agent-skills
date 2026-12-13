@@ -375,6 +375,7 @@ CLI) · `scripts/` (CI helpers) · `docs/` (generated site, do not hand-edit).
 ## Links
 
 - [Live Catalog Site](https://ssrjkk.github.io/agent-skills/)
+- [Learning Library](https://ssrjkk.github.io/agent-skills/academy/library.html) · [Русская версия](https://ssrjkk.github.io/agent-skills/academy/library.ru.html)
 - [Registry JSON](https://ssrjkk.github.io/agent-skills/skills_catalog.json)
 - [Telegram Bot](https://t.me/ssrjkk_bot)
 - [Architecture Guide](docs/ARCHITECTURE.md)
@@ -386,15 +387,12 @@ CLI) · `scripts/` (CI helpers) · `docs/` (generated site, do not hand-edit).
 
 ## Why this library
 
-- **Curated, not generated** — hand-reviewed skills that pass a 5-dimension
-  quality pipeline (completeness, depth, code quality, freshness, bilingual).
+- **Evidence you can inspect** — the [verification log](https://ssrjkk.github.io/agent-skills/academy/library.html#verification) separates content review from executed examples. A structure score does not establish that an example ran.
 - **Agent Skills format** — the same `SKILL.md` convention native to
   Claude Code and supported by OpenCode, Cursor, Windsurf, and others. No
-  lock-in: install once, use anywhere.
-- **Bilingual (EN + RU)** — every skill ships a real Russian translation, not
-  a machine one.
-- **Works across every LLM/GLM ecosystem** — skills are written to work with
-  Claude (Sonnet/Opus), OpenAI (GPT), Google (Gemini), and Zhipu GLM models.
+  global configuration is modified by the portable exporter.
+- **Bilingual (EN + RU)** — English and Russian sources are available for every skill.
+- **Agent compatibility** — use the published [compatibility notes](.claude/MODELS.md); support depends on the client, model and enabled tools.
 - **Quality enforced in CI** — validation, quality scoring, anti-pattern
   detection, cross-agent interop checks, and a minimum coverage gate. What you see in
   `main` is what passes the bar.

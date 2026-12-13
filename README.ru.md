@@ -6,7 +6,7 @@
 
 Актуальные [модели и условия совместимости](.claude/MODELS.md).
 
-Библиотека из 121 двуязычного навыков в формате Agent Skills: английский `SKILL.md`
+Библиотека из 121 двуязычного навыка в формате Agent Skills: английский `SKILL.md`
 и русский `SKILL.ru.md` в каждой директории. Каталог, IT-roadmaps и руководства
 опубликованы на отдельном сайте; Python SDK и CLI проверяют структуру, качество
 и синхронность данных.
@@ -120,6 +120,7 @@ make ci
 ## Документация
 
 - [Каталог](https://ssrjkk.github.io/agent-skills/)
+- [Учебная библиотека](https://ssrjkk.github.io/agent-skills/academy/library.ru.html) · [Журнал проверок](https://ssrjkk.github.io/agent-skills/academy/library.ru.html#verification)
 - [Academy: практики QA, AI/ML и Web3](https://ssrjkk.github.io/agent-skills/academy/index.ru.html)
 - [Реестр JSON](https://ssrjkk.github.io/agent-skills/skills_catalog.json)
 - [IT Roadmaps](https://ssrjkk.github.io/agent-skills/roadmaps.html)
