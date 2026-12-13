@@ -132,10 +132,18 @@ def verify_career(page, base_url: str, lang: str) -> None:
     page.on("request", lambda request: outgoing.append(request.url))
     button.click()
     expect(status).to_have_text("Верно: 3 из 4." if lang == "ru" else "Correct: 3 of 4.")
-    page.locator("#evidence-production").select_option("related")
+    field = page.locator("#evidence-production")
+    reason = page.locator("#career-feedback-production")
+    verdict = reason.locator("[data-claim-verdict]")
+    expect(verdict).to_have_text("Нужно пересмотреть." if lang == "ru" else "Needs review.")
+    expect(field).to_have_attribute("aria-describedby", "career-feedback-production")
+    field.select_option("related")
+    expect(reason).to_be_hidden()
+    assert field.get_attribute("aria-describedby") is None
     expect(download).to_be_hidden()
     button.click()
     expect(status).to_have_text("Верно: 4 из 4." if lang == "ru" else "Correct: 4 of 4.")
+    expect(verdict).to_have_text("Верно." if lang == "ru" else "Correct.")
     with page.expect_download() as exported:
         download.click()
     artifact = exported.value

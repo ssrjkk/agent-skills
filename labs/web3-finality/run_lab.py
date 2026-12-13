@@ -6,10 +6,27 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 
 FIXTURE = Path(__file__).with_name("snapshots.json")
 STATUSES = {"observed", "orphaned", "confirmed", "wrong_chain"}
+
+
+def load_json(path: Path) -> object:
+    """Reject ambiguous learner answers instead of silently keeping the last key."""
+    def unique(pairs: Iterable[tuple[str, object]]) -> dict[str, object]:
+        data: dict[str, object] = {}
+        for key, value in pairs:
+            if key in data:
+                raise ValueError(f"Duplicate JSON key: {key}")
+            data[key] = value
+        return data
+
+    def invalid_constant(value: str) -> object:
+        raise ValueError(f"Not a JSON value: {value}")
+
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique, parse_constant=invalid_constant)
 
 
 def classify(snapshot: dict, expected_chain: str, required: int) -> dict[str, str | int | None]:
@@ -71,10 +88,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.evidence is not None and args.answers is None:
         parser.error("--evidence requires --answers")
     try:
-        fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
-        report = fixture if args.answers is None else compare(
-            fixture, json.loads(args.answers.read_text(encoding="utf-8"))
-        )
+        fixture = load_json(FIXTURE)
+        if not isinstance(fixture, dict):
+            raise ValueError("Expected a JSON object for the local fixture")
+        report = fixture if args.answers is None else compare(fixture, load_json(args.answers))
         payload = json.dumps(report, indent=2) + "\n"
         if args.evidence is not None:
             with args.evidence.open("x", encoding="utf-8") as handle:

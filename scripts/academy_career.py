@@ -35,7 +35,7 @@ def build_career(dest: Path, source: Path, atlas: dict) -> None:
         <select id="evidence-{name}" data-expected="{value}" required>
           <option value="">{d['select']}</option>{options}
         </select>
-        <p data-explanation hidden><strong>{d[value]}.</strong> {why}</p>
+        <p id="career-feedback-{name}" data-explanation hidden><strong data-claim-verdict></strong> <strong>{d[value]}.</strong> {why}</p>
       </div>""")
         tail = suffix(lang)
         other = "ru" if lang == "en" else "en"
@@ -67,7 +67,7 @@ def build_career(dest: Path, source: Path, atlas: dict) -> None:
     </header>
     <section class="ac-case"><h2>{d['card']}</h2><ol>{''.join(cards)}</ol></section>
     <noscript><p>{d['fallback']}</p></noscript>
-    <form class="ac-career" data-career data-score="{d['score']}" hidden>
+    <form class="ac-career" data-career data-score="{d['score']}" data-claim-correct="{d['claim_correct']}" data-claim-review="{d['claim_review']}" hidden>
       <h2>{d['exercise']}</h2>
       {''.join(questions)}
       <button type="submit" class="ac-button">{d['submit']}</button>

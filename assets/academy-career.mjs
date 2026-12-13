@@ -3,8 +3,8 @@ const LEVELS = ["direct", "related", "gap"];
 
 export function grade(expected, selected) {
   if (!Array.isArray(expected) || expected.length !== IDS.length ||
-      !expected.every(x => LEVELS.includes(x)) || !Array.isArray(selected) ||
-      selected.length !== IDS.length || !selected.every(x => LEVELS.includes(x))) {
+      !Array.from(expected).every(x => LEVELS.includes(x)) || !Array.isArray(selected) ||
+      selected.length !== IDS.length || !Array.from(selected).every(x => LEVELS.includes(x))) {
     throw new TypeError("A classified decision is required for every claim.");
   }
   const checks = IDS.map((id, i) => ({id, passed: expected[i] === selected[i]}));
@@ -24,7 +24,10 @@ if (typeof document !== "undefined") {
     form.addEventListener("change", () => {
       report = null;
       status.textContent = "";
-      for (const summary of summaries) summary.hidden = true;
+      summaries.forEach((summary, i) => {
+        summary.hidden = true;
+        fields[i].removeAttribute("aria-describedby");
+      });
       download.hidden = true;
     });
     form.addEventListener("submit", event => {
@@ -33,7 +36,12 @@ if (typeof document !== "undefined") {
       const correct = report.checks.filter(check => check.passed).length;
       status.textContent = form.dataset.score.replace("{correct}", String(correct))
         .replace("{total}", String(fields.length));
-      for (const summary of summaries) summary.hidden = false;
+      summaries.forEach((summary, i) => {
+        summary.querySelector("[data-claim-verdict]").textContent =
+          report.checks[i].passed ? form.dataset.claimCorrect : form.dataset.claimReview;
+        summary.hidden = false;
+        fields[i].setAttribute("aria-describedby", summary.id);
+      });
       download.hidden = false;
     });
     download.addEventListener("click", () => {

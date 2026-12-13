@@ -79,7 +79,7 @@ def test_different_block_hash_and_chain_id_cannot_be_overruled_by_depth(package:
     assert (package / "report.json").read_bytes() == original
 
 
-@pytest.mark.parametrize("bad", ("invalid-json", "invalid-depth", "missing-snapshot", "null-on-same-chain"))
+@pytest.mark.parametrize("bad", ("invalid-json", "invalid-depth", "missing-snapshot", "null-on-same-chain", "duplicate-key", "non-json-number"))
 def test_invalid_answer_input_does_not_write_evidence(package: Path, bad: str) -> None:
     attempted = answers()
     if bad == "invalid-depth":
@@ -88,9 +88,21 @@ def test_invalid_answer_input_does_not_write_evidence(package: Path, bad: str) -
         attempted.pop("seen_again")
     elif bad == "null-on-same-chain":
         attempted["first_seen"]["depth"] = None
-    payload = "{" if bad == "invalid-json" else json.dumps(attempted)
+    payload = json.dumps(attempted)
+    if bad == "duplicate-key":
+        good = json.dumps(attempted["first_seen"])
+        payload = payload.replace(good, '{"status": "confirmed", "status": "observed", "depth": 1}', 1)
+        assert payload != json.dumps(attempted)
+    elif bad == "invalid-json":
+        payload = "{"
+    elif bad == "non-json-number":
+        payload = payload.replace('"depth": 1', '"depth": NaN', 1)
     (package / "answers.json").write_text(payload, encoding="utf-8")
     result = run_lab(package, "--answers", "answers.json", "--evidence", "report.json")
     assert result.returncode == 2
     assert "Cannot run the local exercise" in result.stderr
     assert not (package / "report.json").exists()
+    if bad == "duplicate-key":
+        assert "Duplicate JSON key: status" in result.stderr
+    elif bad == "non-json-number":
+        assert "Not a JSON value: NaN" in result.stderr

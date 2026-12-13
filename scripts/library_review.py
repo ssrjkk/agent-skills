@@ -20,6 +20,19 @@ SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 # Review inputs exclude generated pages and ZIPs. The assignment builders and
 # download tests independently verify that those artifacts match these sources.
 PRACTICE_SOURCES = {
+    "practice:career-evidence": ("academy/career-evidence.json", "scripts/academy_career.py", "assets/academy-career.mjs"),
+    "practice:web3-receipts": ("academy/web3-receipts.json", "scripts/academy_web3.py", "assets/web3-receipts.js"),
+    "practice:web3-finality-lab": (
+        "academy/web3-finality-lab.json", "scripts/academy_offline_assignments.py",
+        "labs/web3-finality/README.md", "labs/web3-finality/README.ru.md", "labs/web3-finality/run_lab.py",
+        "labs/web3-finality/answers-template.json", "labs/web3-finality/snapshots.json",
+    ),
+    "practice:web3-reconciliation-capstone": (
+        "academy/web3-reconciliation-capstone.json", "scripts/academy_offline_assignments.py",
+        "labs/web3-reconciliation/README.md", "labs/web3-reconciliation/README.ru.md",
+        "labs/web3-reconciliation/run_lab.py", "labs/web3-reconciliation/checks.py",
+        "labs/web3-reconciliation/reconcile.py", "labs/web3-reconciliation/fixtures.json",
+    ),
     "practice:qa": ("academy/qa.json", "scripts/build_academy.py", "assets/academy.js"),
     "practice:qa-api": ("academy/qa-api.json", "academy/qa.json", "scripts/build_academy.py", "assets/academy-api.js"),
     "practice:qa-design": ("academy/qa-design.json", "scripts/academy_qa_path.py", "assets/qa-design.js"),
