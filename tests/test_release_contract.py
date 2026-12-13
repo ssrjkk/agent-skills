@@ -70,16 +70,17 @@ def test_academy_routes_use_packaged_favicon() -> None:
 
 
 def test_generated_body_uses_system_fonts_only_on_catalog() -> None:
-    def link_hosts(html: str) -> set[str | None]:
-        return {urlsplit(href).hostname for href in re.findall(r'<link\b[^>]*\bhref="([^"]+)"', html)}
+    def uses_google_fonts(html: str) -> bool:
+        links = re.findall(r'<link\b[^>]*\bhref="([^"]+)"', html)
+        return any(urlsplit(href).hostname == "fonts.googleapis.com" for href in links)
 
     page_head = load_script("build_docs.py").page_head
     catalog = page_head("Catalog", "Skills", "https://example.org/", system_fonts=True)
     elsewhere = page_head("Guide", "Skills", "https://example.org/guide")
     assert '<body data-theme="dark" class="catalog-system-fonts">' in catalog
-    assert "fonts.googleapis.com" not in link_hosts(catalog)
+    assert not uses_google_fonts(catalog)
     assert '<body data-theme="dark">' in elsewhere
-    assert "fonts.googleapis.com" in link_hosts(elsewhere)
+    assert uses_google_fonts(elsewhere)
 
 
 def test_pypi_cannot_publish_unverified_artifacts_or_skip_existing_version() -> None:
