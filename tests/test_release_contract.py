@@ -35,6 +35,15 @@ def test_package_check_is_required_on_linux_and_windows() -> None:
     run = job["steps"][-1]["run"]
     assert "scripts/check_installed_package.py dist/*.whl dist/*.tar.gz" in run
 
+    npm_steps = [step for step in job["steps"] if "npm.cmd" in step.get("run", "")]
+    assert npm_steps == [{
+        "name": "Test the npm CLI on Windows",
+        "if": "runner.os == 'Windows'",
+        "working-directory": "npm",
+        "shell": "pwsh",
+        "run": "npm.cmd test",
+    }]
+
 
 def test_codeql_checkout_has_no_saved_credentials() -> None:
     job = workflows("codeql.yml")["analyze"]
