@@ -44,7 +44,7 @@
 
 ### Корпоративные SaaS & E-Commerce
 - **[Verso](https://github.com/ssrjkk/verso)** / Corvid CMS / **[Corvid CRM](https://github.com/ssrjkk/corvid_crm)** — модульная Headless CMS на TypeScript, **Prisma 7** и **tRPC**: визуальный конструктор блоков, ревизии, API-ключи, SEO-инспектор, вебхук-синхронизация с CRM.
-- **[Shopwatch](https://github.com/ssrjkk/shopwatch)** / **[Our-Jamon](https://github.com/ssrjkk/our-jamon)** — коммерческие E-Commerce платформы: Zero-CLS витрины, маппинг каталогов без коллизий, весовой/штучный расчёт, Telegram-боты, интеграция с **1С:УНФ 3.0**.
+- **[Shopwatch](https://github.com/ssrjkk/shopwatch)** / **[CORTE](https://github.com/ssrjkk/corte-deli)** — проекты для электронной коммерции. В демомагазине CORTE реализованы расчёт стоимости по весу, резервирование остатков, имитация оплаты и возврата, автоматические проверки и публикация через GitHub Actions.
 
 ---
 
