@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>security-headers — Agent Skills Library</title>
+  <meta name="description" content="Audit HTTP response headers and Content Security Policy for a site: required headers, a restrictive CSP, CORS and cookie flags, with a repeatable header checker.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/security-headers.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="security-headers — Agent Skills Library">
+  <meta property="og:description" content="Audit HTTP response headers and Content Security Policy for a site: required headers, a restrictive CSP, CORS and cookie flags, with a repeatable header checker.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/security-headers.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="security-headers — Agent Skills Library">
+  <meta name="twitter:description" content="Audit HTTP response headers and Content Security Policy for a site: required headers, a restrictive CSP, CORS and cookie flags, with a repeatable header checker.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#dc26261a;color:#dc2626;border-color:#dc262644">security</span>
+          <span class="tag">security</span><span class="tag">headers</span><span class="tag">csp</span><span class="tag">hsts</span><span class="tag">cookies</span><span class="tag">cors</span><span class="tag">http</span><span class="tag">audit</span>
+        </div>
+        <h1 class="skill-page-title">security-headers</h1>
+        <p class="skill-page-desc">Audit HTTP response headers and Content Security Policy for a site: required headers, a restrictive CSP, CORS and cookie flags, with a repeatable header checker.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>226</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/security/security-headers" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/security/security-headers" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><a class="page-nav-link" href="secrets-management.html">← secrets-management</a><a class="page-nav-link" href="supply-chain.html">supply-chain →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Security Headers</h1>
+<blockquote>Headers are the cheap half of defense in depth: a few lines of configuration that remove whole classes of attacks — if they are actually strict and actually sent.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Capture the real response headers (<code>curl -sI https://example.com/</code>) into <code>headers.txt</code>; do not audit the middleware config instead of the response.</li>
+<li>Run the header audit from Examples; fix missing headers, short HSTS, weak referrer policy, CSP holes, permissive CORS and cookie flags.</li>
+<li>Roll out CSP with <code>Content-Security-Policy-Report-Only</code> first, read the reports, then switch to enforcement and keep the audit in CI.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>Before launching a site or after adding a CDN, reverse proxy, payment widget or third-party script that may change response headers.</li>
+<li>When a penetration test or bug bounty reports missing CSP, weak HSTS or cookies without flags.</li>
+<li>When hardening an API: CORS policy, cookie flags and headers on JSON responses as well as HTML.</li>
+<li>For the wider application checklist use <code>security/owasp-web-security</code>; for authentication flows use <code>security/oauth2-jwt</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Audit the response, not the intention.</strong> Headers can be dropped or rewritten by proxies, load balancers and CDNs; capture the real response with <code>curl -sI</code> or browser DevTools for every host, scheme and environment.</li>
+<li><strong>Baseline set for HTML responses.</strong> <code>Content-Security-Policy</code>, <code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code>, <code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy: strict-origin-when-cross-origin</code> (or stricter), <code>Permissions-Policy</code> denying unused features, <code>Cross-Origin-Opener-Policy: same-origin</code>. Add <code>Cross-Origin-Resource-Policy: same-origin</code> where cross-origin embedding is not required.</li>
+<li><strong>CSP starts restrictive.</strong> <code>default-src &#x27;self&#x27;</code> as fallback; no <code>&#x27;unsafe-inline&#x27;</code> or <code>&#x27;unsafe-eval&#x27;</code> in <code>script-src</code> — use nonces or hashes for the inline scripts you truly need; no <code>*</code> or bare <code>https:</code> in script sources; <code>object-src &#x27;none&#x27;</code>, <code>base-uri &#x27;self&#x27;</code> or <code>&#x27;none&#x27;</code>, <code>frame-ancestors &#x27;none&#x27;</code> or <code>&#x27;self&#x27;</code>, <code>form-action &#x27;self&#x27;</code>, <code>upgrade-insecure-requests</code>. <code>frame-ancestors</code> replaces <code>X-Frame-Options</code>, which stays only for legacy clients.</li>
+<li><strong>Roll CSP out in two steps.</strong> Send <code>Content-Security-Policy-Report-Only</code> with <code>report-to</code>/<code>report-uri</code>, collect violations for the real pages, fix the policy, then enforce. Keep a report endpoint in production to notice breakage.</li>
+<li><strong>HSTS for a year and beyond.</strong> Only after HTTPS works on every subdomain: <code>max-age=31536000; includeSubDomains</code>; add <code>preload</code> only when you accept the commitment. A short max-age protects almost nobody.</li>
+<li><strong>Cookies carry flags.</strong> Session cookies: <code>Secure; HttpOnly; SameSite=Lax</code> (or <code>Strict</code>). Client-readable preferences: <code>Secure; SameSite=Lax</code>, HttpOnly not required. Never <code>SameSite=None</code> without <code>Secure</code>; never session tokens in <code>localStorage</code> if an HttpOnly cookie works.</li>
+<li><strong>CORS is an allowlist.</strong> Never <code>Access-Control-Allow-Origin: *</code> together with credentials or on authenticated responses; echo only exact origins from an allowlist and set <code>Vary: Origin</code>.</li>
+<li><strong>Do not advertise versions.</strong> Remove <code>X-Powered-By</code> and version banners in <code>Server</code>; keep the information an attacker needs out of every response.</li>
+<li><strong>Headers are not a substitute for input validation.</strong> They reduce impact (XSS, clickjacking, sniffing, downgrade) and never fix injection, broken authorization or leaked secrets.</li>
+</ul>
+<h2>Dependencies</h2>
+<p><code>curl</code> or browser DevTools to capture real responses. Python 3.10+ and no packages for the audit.</p>
+<h2>Examples</h2>
+<p>The audit reads a saved response header block (<code>curl -sI URL &gt; headers.txt</code>) and exits 1 on every problem it finds:</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import re
+import sys
+
+REQUIRED = (
+    (&quot;content-security-policy&quot;, &quot;add a restrictive Content-Security-Policy&quot;),
+    (&quot;strict-transport-security&quot;, &quot;add HSTS with at least one year max-age&quot;),
+    (&quot;x-content-type-options&quot;, &quot;set X-Content-Type-Options: nosniff&quot;),
+    (&quot;referrer-policy&quot;, &quot;set an explicit Referrer-Policy&quot;),
+    (&quot;permissions-policy&quot;, &quot;set Permissions-Policy to disable unused features&quot;),
+    (&quot;cross-origin-opener-policy&quot;, &quot;set Cross-Origin-Opener-Policy: same-origin&quot;),
+)
+WEAK_REFERRER = {&quot;&quot;, &quot;unsafe-url&quot;, &quot;no-referrer-when-downgrade&quot;}
+SESSION_COOKIE = re.compile(r&quot;(sess|sid|token|auth|login|remember)&quot;, re.I)
+
+
+def parse(text: str) -&gt; tuple[dict[str, str], list[str]]:
+    headers: dict[str, str] = {}
+    cookies: list[str] = []
+    for line in text.splitlines():
+        if &quot;:&quot; not in line or line.startswith((&quot;HTTP/&quot;, &quot;#&quot;)):
+            continue
+        name, value = line.split(&quot;:&quot;, 1)
+        key = name.strip().lower()
+        if key == &quot;set-cookie&quot;:
+            cookies.append(value.strip())
+        else:
+            headers[key] = value.strip()
+    return headers, cookies
+
+
+def max_age(value: str) -&gt; int:
+    match = re.search(r&quot;max-age=(\d+)&quot;, value, re.I)
+    return int(match.group(1)) if match else 0
+
+
+def csp_directives(policy: str) -&gt; dict[str, str]:
+    directives: dict[str, str] = {}
+    for part in policy.split(&quot;;&quot;):
+        tokens = part.split()
+        if tokens:
+            directives[tokens[0].lower()] = &quot; &quot;.join(tokens[1:]).lower()
+    return directives
+
+
+def audit(headers: dict[str, str], cookies: list[str] | None = None, authenticated: bool = True) -&gt; list[str]:
+    problems: list[str] = []
+    for name, hint in REQUIRED:
+        if not headers.get(name, &quot;&quot;).strip():
+            problems.append(f&quot;missing-header {name}: {hint}&quot;)
+    xcto = headers.get(&quot;x-content-type-options&quot;, &quot;&quot;)
+    if xcto and xcto.lower() != &quot;nosniff&quot;:
+        problems.append(&quot;x-content-type-options: must be nosniff&quot;)
+    hsts = headers.get(&quot;strict-transport-security&quot;, &quot;&quot;)
+    if hsts and max_age(hsts) &lt; 31536000:
+        problems.append(f&quot;hsts-max-age: max-age is {max_age(hsts)} seconds; use at least 31536000&quot;)
+    referrer = headers.get(&quot;referrer-policy&quot;, &quot;&quot;).lower()
+    if referrer and referrer in WEAK_REFERRER:
+        problems.append(f&quot;weak-referrer-policy: {referrer}&quot;)
+    policy = headers.get(&quot;content-security-policy&quot;, &quot;&quot;)
+    if policy:
+        directives = csp_directives(policy)
+        script = directives.get(&quot;script-src&quot;, directives.get(&quot;default-src&quot;, &quot;&quot;))
+        if &quot;default-src&quot; not in directives:
+            problems.append(&quot;csp-default-src: add default-src &#x27;self&#x27; as the fallback&quot;)
+        if &quot;&#x27;unsafe-inline&#x27;&quot; in script or &quot;&#x27;unsafe-eval&#x27;&quot; in script:
+            problems.append(&quot;csp-unsafe-script: replace &#x27;unsafe-inline&#x27; and &#x27;unsafe-eval&#x27; with nonces or hashes&quot;)
+        if &quot;*&quot; in script.split() or &quot;https:&quot; in script.split():
+            problems.append(&quot;csp-wildcard-script: list explicit script origins instead of * or https:&quot;)
+        if directives.get(&quot;object-src&quot;) != &quot;&#x27;none&#x27;&quot;:
+            problems.append(&quot;csp-object-src: set object-src &#x27;none&#x27;&quot;)
+        if &quot;frame-ancestors&quot; not in directives:
+            problems.append(&quot;csp-frame-ancestors: add frame-ancestors &#x27;none&#x27; or &#x27;self&#x27;&quot;)
+        if &quot;base-uri&quot; not in directives:
+            problems.append(&quot;csp-base-uri: add base-uri &#x27;self&#x27; or &#x27;none&#x27;&quot;)
+    if &quot;x-powered-by&quot; in headers:
+        problems.append(&quot;info-leak: remove X-Powered-By&quot;)
+    server = headers.get(&quot;server&quot;, &quot;&quot;)
+    if server and re.search(r&quot;\d&quot;, server):
+        problems.append(f&quot;info-leak: hide the server version in Server: {server}&quot;)
+    origin = headers.get(&quot;access-control-allow-origin&quot;, &quot;&quot;)
+    credentials = headers.get(&quot;access-control-allow-credentials&quot;, &quot;&quot;).lower() == &quot;true&quot;
+    if origin == &quot;*&quot; and (credentials or authenticated):
+        problems.append(&quot;cors-wildcard: do not combine Access-Control-Allow-Origin: * with credentials or authenticated responses&quot;)
+    for cookie in cookies or []:
+        name = cookie.split(&quot;=&quot;, 1)[0].strip()
+        attributes = {part.strip().split(&quot;=&quot;, 1)[0].lower() for part in cookie.split(&quot;;&quot;)[1:]}
+        if &quot;secure&quot; not in attributes:
+            problems.append(f&quot;cookie-secure: {name} is missing Secure&quot;)
+        if &quot;samesite&quot; not in attributes:
+            problems.append(f&quot;cookie-samesite: {name} is missing SameSite=Lax or Strict&quot;)
+        if SESSION_COOKIE.search(name) and &quot;httponly&quot; not in attributes:
+            problems.append(f&quot;cookie-httponly: session cookie {name} is missing HttpOnly&quot;)
+    return problems
+
+
+if __name__ == &quot;__main__&quot;:
+    text = Path(sys.argv[1]).read_text(encoding=&quot;utf-8&quot;)
+    headers, cookies = parse(text)
+    problems = audit(headers, cookies)
+    print(&quot;\n&quot;.join(problems) if problems else &quot;Headers OK&quot;)
+    raise SystemExit(1 if problems else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>A weak response (<code>headers-weak.txt</code>): 15 problems, including missing headers, a one-hour HSTS, unsafe CSP, wildcard CORS and a session cookie without flags.</p>
+<div class="codeblock"><pre class="code"><code>HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Server: nginx/1.18.0
+X-Powered-By: Express
+Referrer-Policy: unsafe-url
+Strict-Transport-Security: max-age=3600
+Content-Security-Policy: default-src &#x27;self&#x27;; script-src &#x27;self&#x27; &#x27;unsafe-inline&#x27; https:; frame-ancestors &#x27;self&#x27;
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Set-Cookie: session=abc123; Path=/</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The hardened response (<code>headers-strong.txt</code>) passes every check:</p>
+<div class="codeblock"><pre class="code"><code>HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Content-Security-Policy: default-src &#x27;self&#x27;; script-src &#x27;self&#x27; &#x27;nonce-r4nd0m&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; form-action &#x27;self&#x27;; frame-ancestors &#x27;none&#x27;; upgrade-insecure-requests
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Set-Cookie: session=r4nd0m; Path=/; Secure; HttpOnly; SameSite=Lax
+Set-Cookie: theme=dark; Path=/; Secure; SameSite=Lax</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>CSP directives to start from:</p>
+<div class="codeblock"><pre class="code"><code>directive        what it limits                              safe starting value
+default-src      everything not listed below                 &#x27;self&#x27;
+script-src       JavaScript sources; nonces or hashes        &#x27;self&#x27; &#x27;nonce-&lt;random&gt;&#x27;
+style-src        stylesheets                                 &#x27;self&#x27;
+img-src          images                                      &#x27;self&#x27; data:
+connect-src      fetch, XHR, WebSocket                       &#x27;self&#x27;
+object-src       plugins and &lt;object&gt;                        &#x27;none&#x27;
+base-uri         &lt;base&gt; hijacking                            &#x27;self&#x27; or &#x27;none&#x27;
+form-action      where forms may submit                      &#x27;self&#x27;
+frame-ancestors  who may embed this page                     &#x27;none&#x27; or &#x27;self&#x27;
+Roll out Content-Security-Policy-Report-Only first, read the reports, then enforce.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Capture headers with <code>curl -sI</code> for every host, scheme and environment: apex, <code>www</code>, app, API, static assets, behind each CDN.</li>
+<li>Run the audit on each response and group findings by header; fix the missing baseline headers first.</li>
+<li>Raise HSTS to one year with <code>includeSubDomains</code> once every subdomain serves HTTPS; never add <code>preload</code> casually.</li>
+<li>Build the CSP from the real resource list; replace inline scripts with nonces or hashes and ship it in report-only mode.</li>
+<li>Read the reports for real traffic, tighten exceptions, then switch to <code>Content-Security-Policy</code> and keep a report endpoint.</li>
+<li>Fix cookies (Secure, HttpOnly for sessions, SameSite) and CORS (exact origins, <code>Vary: Origin</code>, no wildcard with credentials).</li>
+<li>Remove version banners and add the audit as a scheduled or CI check; re-run after every proxy or CDN change.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li>The audit exits 1 on the weak response and lists <code>missing-header</code>, <code>hsts-max-age</code>, <code>weak-referrer-policy</code>, <code>csp-unsafe-script</code>, <code>csp-wildcard-script</code>, <code>csp-object-src</code>, <code>csp-base-uri</code>, <code>info-leak</code>, <code>cors-wildcard</code>, <code>cookie-secure</code>, <code>cookie-samesite</code> and <code>cookie-httponly</code>.</li>
+<li>The audit exits 0 with <code>Headers OK</code> on the hardened response; a client-readable <code>theme</code> cookie without HttpOnly passes, while a <code>session</code> cookie without HttpOnly is flagged.</li>
+<li>Captured headers come from the deployed response, not only from local middleware; the report names host, environment and capture date.</li>
+<li>The checker covers common headers and cookies; it is not a CSP evaluator, a penetration test or proof that the application validates input or authorizes requests correctly.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>A header set in the app is missing in production: a proxy or CDN strips or overrides it; fix it at the outermost layer that actually sends the response.</li>
+<li>CSP breaks the page in enforce mode: compare the report-only violations with the policy, add nonces or hashes for legitimate inline scripts and avoid widening all of <code>script-src</code>.</li>
+<li>Some third-party widget requires <code>&#x27;unsafe-inline&#x27;</code>: isolate it on its own route or iframe, or replace it; do not weaken the policy for the whole site.</li>
+<li>HSTS ignored by browsers: it is only honored over HTTPS; fix certificate and redirect issues first, then raise max-age.</li>
+<li>Login breaks after adding <code>SameSite=Strict</code>: use <code>Lax</code> for session cookies that must survive top-level navigation from email links.</li>
+<li><code>Access-Control-Allow-Origin: *</code> is flagged on a public API: if the endpoint is truly anonymous and credential-less, document the exception and pass <code>authenticated=False</code>; never relax it on authenticated routes.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html" rel="noopener">OWASP: HTTP Security Response Headers Cheat Sheet</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html" rel="noopener">OWASP: Content Security Policy Cheat Sheet</a></li>
+<li><a href="https://www.w3.org/TR/CSP3/" rel="noopener">W3C: Content Security Policy Level 3</a> · <a href="https://www.rfc-editor.org/rfc/rfc6797" rel="noopener">RFC 6797: HTTP Strict Transport Security</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP" rel="noopener">MDN: Content Security Policy</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security" rel="noopener">MDN: Strict-Transport-Security</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options" rel="noopener">MDN: X-Content-Type-Options</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy" rel="noopener">MDN: Referrer-Policy</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy" rel="noopener">MDN: Permissions-Policy</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Opener-Policy" rel="noopener">MDN: Cross-Origin-Opener-Policy</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie" rel="noopener">MDN: Set-Cookie</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Заголовки безопасности</h1>
+<blockquote>Заголовки — дешёвая половина эшелонированной защиты: несколько строк конфигурации убирают целые классы атак — если они действительно строгие и действительно отправляются.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Снимите реальные заголовки ответа (<code>curl -sI https://example.com/</code>) в <code>headers.txt</code>; не проверяйте конфиг middleware вместо ответа.</li>
+<li>Запустите аудит заголовков из раздела «Примеры»; почините отсутствующие заголовки, короткий HSTS, слабую referrer policy, дыры в CSP, всеядный CORS и флаги cookie.</li>
+<li>Внедряйте CSP сначала как <code>Content-Security-Policy-Report-Only</code>, прочитайте отчёты, затем переключите на принудительный режим и держите аудит в CI.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Перед запуском сайта или после добавления CDN, обратного прокси, платёжного виджета или стороннего скрипта, которые могут изменить заголовки ответа.</li>
+<li>Когда пентест или баг-баунти сообщает об отсутствии CSP, слабом HSTS или cookie без флагов.</li>
+<li>Когда укрепляете API: политика CORS, флаги cookie и заголовки для JSON-ответов не меньше, чем для HTML.</li>
+<li>Для более широкого чек-листа приложения используйте <code>security/owasp-web-security</code>; для сценариев аутентификации — <code>security/oauth2-jwt</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Проверяйте ответ, а не намерение.</strong> Прокси, балансировщики и CDN могут выкинуть или переписать заголовки; снимайте реальный ответ через <code>curl -sI</code> или DevTools для каждого хоста, схемы и окружения.</li>
+<li><strong>Базовый набор для HTML-ответов.</strong> <code>Content-Security-Policy</code>, <code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code>, <code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy: strict-origin-when-cross-origin</code> (или строже), <code>Permissions-Policy</code> с запретом неиспользуемых возможностей, <code>Cross-Origin-Opener-Policy: same-origin</code>. Добавьте <code>Cross-Origin-Resource-Policy: same-origin</code>, если кросс-доменное встраивание не требуется.</li>
+<li><strong>CSP начинается со строгой политики.</strong> <code>default-src &#x27;self&#x27;</code> как запасной вариант; никаких <code>&#x27;unsafe-inline&#x27;</code> и <code>&#x27;unsafe-eval&#x27;</code> в <code>script-src</code> — nonce или хеши для действительно нужных inline-скриптов; никаких <code>*</code> и голых <code>https:</code> в источниках скриптов; <code>object-src &#x27;none&#x27;</code>, <code>base-uri &#x27;self&#x27;</code> или <code>&#x27;none&#x27;</code>, <code>frame-ancestors &#x27;none&#x27;</code> или <code>&#x27;self&#x27;</code>, <code>form-action &#x27;self&#x27;</code>, <code>upgrade-insecure-requests</code>. <code>frame-ancestors</code> заменяет <code>X-Frame-Options</code>, который остаётся только для старых клиентов.</li>
+<li><strong>Внедряйте CSP в два шага.</strong> Отправьте <code>Content-Security-Policy-Report-Only</code> с <code>report-to</code>/<code>report-uri</code>, соберите нарушения с реальных страниц, поправьте политику и включите принудительный режим. Эндпоинт отчётов держите и в продакшене, чтобы замечать поломки.</li>
+<li><strong>HSTS на год и дольше.</strong> Только когда HTTPS работает на всех поддоменах: <code>max-age=31536000; includeSubDomains</code>; <code>preload</code> добавляйте, только если готовы к обязательствам. Короткий max-age почти никого не защищает.</li>
+<li><strong>Cookie несут флаги.</strong> Сессионные cookie: <code>Secure; HttpOnly; SameSite=Lax</code> (или <code>Strict</code>). Читаемые клиентом настройки: <code>Secure; SameSite=Lax</code>, HttpOnly не обязателен. Никогда <code>SameSite=None</code> без <code>Secure</code>; никогда токены сессии в <code>localStorage</code>, если подходит HttpOnly-cookie.</li>
+<li><strong>CORS — это allowlist.</strong> Никогда <code>Access-Control-Allow-Origin: *</code> вместе с credentials или на аутентифицированных ответах; отражайте только точные origin из allowlist и ставьте <code>Vary: Origin</code>.</li>
+<li><strong>Не рекламируйте версии.</strong> Уберите <code>X-Powered-By</code> и версии в <code>Server</code>; держите информацию, нужную атакующему, подальше от каждого ответа.</li>
+<li><strong>Заголовки не заменяют валидацию ввода.</strong> Они уменьшают последствия (XSS, кликджекинг, sniffing, downgrade) и никогда не чинят инъекции, сломанную авторизацию или утёкшие секреты.</li>
+</ul>
+<h2>Зависимости</h2>
+<p><code>curl</code> или DevTools браузера, чтобы снять реальные ответы. Для аудита нужен Python 3.10+ и никаких пакетов.</p>
+<h2>Примеры</h2>
+<p>Аудит читает сохранённый блок заголовков ответа (<code>curl -sI URL &gt; headers.txt</code>) и завершается с кодом 1 на каждой найденной проблеме:</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import re
+import sys
+
+REQUIRED = (
+    (&quot;content-security-policy&quot;, &quot;add a restrictive Content-Security-Policy&quot;),
+    (&quot;strict-transport-security&quot;, &quot;add HSTS with at least one year max-age&quot;),
+    (&quot;x-content-type-options&quot;, &quot;set X-Content-Type-Options: nosniff&quot;),
+    (&quot;referrer-policy&quot;, &quot;set an explicit Referrer-Policy&quot;),
+    (&quot;permissions-policy&quot;, &quot;set Permissions-Policy to disable unused features&quot;),
+    (&quot;cross-origin-opener-policy&quot;, &quot;set Cross-Origin-Opener-Policy: same-origin&quot;),
+)
+WEAK_REFERRER = {&quot;&quot;, &quot;unsafe-url&quot;, &quot;no-referrer-when-downgrade&quot;}
+SESSION_COOKIE = re.compile(r&quot;(sess|sid|token|auth|login|remember)&quot;, re.I)
+
+
+def parse(text: str) -&gt; tuple[dict[str, str], list[str]]:
+    headers: dict[str, str] = {}
+    cookies: list[str] = []
+    for line in text.splitlines():
+        if &quot;:&quot; not in line or line.startswith((&quot;HTTP/&quot;, &quot;#&quot;)):
+            continue
+        name, value = line.split(&quot;:&quot;, 1)
+        key = name.strip().lower()
+        if key == &quot;set-cookie&quot;:
+            cookies.append(value.strip())
+        else:
+            headers[key] = value.strip()
+    return headers, cookies
+
+
+def max_age(value: str) -&gt; int:
+    match = re.search(r&quot;max-age=(\d+)&quot;, value, re.I)
+    return int(match.group(1)) if match else 0
+
+
+def csp_directives(policy: str) -&gt; dict[str, str]:
+    directives: dict[str, str] = {}
+    for part in policy.split(&quot;;&quot;):
+        tokens = part.split()
+        if tokens:
+            directives[tokens[0].lower()] = &quot; &quot;.join(tokens[1:]).lower()
+    return directives
+
+
+def audit(headers: dict[str, str], cookies: list[str] | None = None, authenticated: bool = True) -&gt; list[str]:
+    problems: list[str] = []
+    for name, hint in REQUIRED:
+        if not headers.get(name, &quot;&quot;).strip():
+            problems.append(f&quot;missing-header {name}: {hint}&quot;)
+    xcto = headers.get(&quot;x-content-type-options&quot;, &quot;&quot;)
+    if xcto and xcto.lower() != &quot;nosniff&quot;:
+        problems.append(&quot;x-content-type-options: must be nosniff&quot;)
+    hsts = headers.get(&quot;strict-transport-security&quot;, &quot;&quot;)
+    if hsts and max_age(hsts) &lt; 31536000:
+        problems.append(f&quot;hsts-max-age: max-age is {max_age(hsts)} seconds; use at least 31536000&quot;)
+    referrer = headers.get(&quot;referrer-policy&quot;, &quot;&quot;).lower()
+    if referrer and referrer in WEAK_REFERRER:
+        problems.append(f&quot;weak-referrer-policy: {referrer}&quot;)
+    policy = headers.get(&quot;content-security-policy&quot;, &quot;&quot;)
+    if policy:
+        directives = csp_directives(policy)
+        script = directives.get(&quot;script-src&quot;, directives.get(&quot;default-src&quot;, &quot;&quot;))
+        if &quot;default-src&quot; not in directives:
+            problems.append(&quot;csp-default-src: add default-src &#x27;self&#x27; as the fallback&quot;)
+        if &quot;&#x27;unsafe-inline&#x27;&quot; in script or &quot;&#x27;unsafe-eval&#x27;&quot; in script:
+            problems.append(&quot;csp-unsafe-script: replace &#x27;unsafe-inline&#x27; and &#x27;unsafe-eval&#x27; with nonces or hashes&quot;)
+        if &quot;*&quot; in script.split() or &quot;https:&quot; in script.split():
+            problems.append(&quot;csp-wildcard-script: list explicit script origins instead of * or https:&quot;)
+        if directives.get(&quot;object-src&quot;) != &quot;&#x27;none&#x27;&quot;:
+            problems.append(&quot;csp-object-src: set object-src &#x27;none&#x27;&quot;)
+        if &quot;frame-ancestors&quot; not in directives:
+            problems.append(&quot;csp-frame-ancestors: add frame-ancestors &#x27;none&#x27; or &#x27;self&#x27;&quot;)
+        if &quot;base-uri&quot; not in directives:
+            problems.append(&quot;csp-base-uri: add base-uri &#x27;self&#x27; or &#x27;none&#x27;&quot;)
+    if &quot;x-powered-by&quot; in headers:
+        problems.append(&quot;info-leak: remove X-Powered-By&quot;)
+    server = headers.get(&quot;server&quot;, &quot;&quot;)
+    if server and re.search(r&quot;\d&quot;, server):
+        problems.append(f&quot;info-leak: hide the server version in Server: {server}&quot;)
+    origin = headers.get(&quot;access-control-allow-origin&quot;, &quot;&quot;)
+    credentials = headers.get(&quot;access-control-allow-credentials&quot;, &quot;&quot;).lower() == &quot;true&quot;
+    if origin == &quot;*&quot; and (credentials or authenticated):
+        problems.append(&quot;cors-wildcard: do not combine Access-Control-Allow-Origin: * with credentials or authenticated responses&quot;)
+    for cookie in cookies or []:
+        name = cookie.split(&quot;=&quot;, 1)[0].strip()
+        attributes = {part.strip().split(&quot;=&quot;, 1)[0].lower() for part in cookie.split(&quot;;&quot;)[1:]}
+        if &quot;secure&quot; not in attributes:
+            problems.append(f&quot;cookie-secure: {name} is missing Secure&quot;)
+        if &quot;samesite&quot; not in attributes:
+            problems.append(f&quot;cookie-samesite: {name} is missing SameSite=Lax or Strict&quot;)
+        if SESSION_COOKIE.search(name) and &quot;httponly&quot; not in attributes:
+            problems.append(f&quot;cookie-httponly: session cookie {name} is missing HttpOnly&quot;)
+    return problems
+
+
+if __name__ == &quot;__main__&quot;:
+    text = Path(sys.argv[1]).read_text(encoding=&quot;utf-8&quot;)
+    headers, cookies = parse(text)
+    problems = audit(headers, cookies)
+    print(&quot;\n&quot;.join(problems) if problems else &quot;Headers OK&quot;)
+    raise SystemExit(1 if problems else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Слабый ответ (<code>headers-weak.txt</code>): 15 проблем, включая отсутствующие заголовки, HSTS на час, небезопасный CSP, CORS с wildcard и сессионную cookie без флагов.</p>
+<div class="codeblock"><pre class="code"><code>HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Server: nginx/1.18.0
+X-Powered-By: Express
+Referrer-Policy: unsafe-url
+Strict-Transport-Security: max-age=3600
+Content-Security-Policy: default-src &#x27;self&#x27;; script-src &#x27;self&#x27; &#x27;unsafe-inline&#x27; https:; frame-ancestors &#x27;self&#x27;
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Set-Cookie: session=abc123; Path=/</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Укреплённый ответ (<code>headers-strong.txt</code>) проходит все проверки:</p>
+<div class="codeblock"><pre class="code"><code>HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Content-Security-Policy: default-src &#x27;self&#x27;; script-src &#x27;self&#x27; &#x27;nonce-r4nd0m&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; form-action &#x27;self&#x27;; frame-ancestors &#x27;none&#x27;; upgrade-insecure-requests
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Set-Cookie: session=r4nd0m; Path=/; Secure; HttpOnly; SameSite=Lax
+Set-Cookie: theme=dark; Path=/; Secure; SameSite=Lax</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Директивы CSP, с которых стоит начать:</p>
+<div class="codeblock"><pre class="code"><code>directive        what it limits                              safe starting value
+default-src      everything not listed below                 &#x27;self&#x27;
+script-src       JavaScript sources; nonces or hashes        &#x27;self&#x27; &#x27;nonce-&lt;random&gt;&#x27;
+style-src        stylesheets                                 &#x27;self&#x27;
+img-src          images                                      &#x27;self&#x27; data:
+connect-src      fetch, XHR, WebSocket                       &#x27;self&#x27;
+object-src       plugins and &lt;object&gt;                        &#x27;none&#x27;
+base-uri         &lt;base&gt; hijacking                            &#x27;self&#x27; or &#x27;none&#x27;
+form-action      where forms may submit                      &#x27;self&#x27;
+frame-ancestors  who may embed this page                     &#x27;none&#x27; or &#x27;self&#x27;
+Roll out Content-Security-Policy-Report-Only first, read the reports, then enforce.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Снимите заголовки через <code>curl -sI</code> для каждого хоста, схемы и окружения: apex, <code>www</code>, приложение, API, статика, за каждым CDN.</li>
+<li>Прогоните аудит по каждому ответу и сгруппируйте находки по заголовкам; сначала почините отсутствующий базовый набор.</li>
+<li>Поднимите HSTS до года с <code>includeSubDomains</code>, когда все поддомены отдают HTTPS; не добавляйте <code>preload</code> сгоряча.</li>
+<li>Соберите CSP по реальному списку ресурсов; замените inline-скрипты на nonce или хеши и отдайте политику в режиме report-only.</li>
+<li>Прочитайте отчёты по реальному трафику, сузьте исключения, затем переключитесь на <code>Content-Security-Policy</code> и оставьте эндпоинт отчётов.</li>
+<li>Почините cookie (Secure, HttpOnly для сессий, SameSite) и CORS (точные origin, <code>Vary: Origin</code>, никакого wildcard с credentials).</li>
+<li>Уберите баннеры версий и добавьте аудит в расписание или CI; перезапускайте после каждого изменения прокси или CDN.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li>Аудит завершается с кодом 1 на слабом ответе и перечисляет <code>missing-header</code>, <code>hsts-max-age</code>, <code>weak-referrer-policy</code>, <code>csp-unsafe-script</code>, <code>csp-wildcard-script</code>, <code>csp-object-src</code>, <code>csp-base-uri</code>, <code>info-leak</code>, <code>cors-wildcard</code>, <code>cookie-secure</code>, <code>cookie-samesite</code> и <code>cookie-httponly</code>.</li>
+<li>Аудит завершается с кодом 0 и <code>Headers OK</code> на укреплённом ответе; читаемая клиентом cookie <code>theme</code> без HttpOnly проходит, а сессионная cookie <code>session</code> без HttpOnly помечается.</li>
+<li>Снятые заголовки взяты из задеплоенного ответа, а не только из локального middleware; отчёт называет хост, окружение и дату съёма.</li>
+<li>Проверка покрывает распространённые заголовки и cookie; это не вычислитель CSP, не пентест и не доказательство того, что приложение корректно валидирует ввод и авторизует запросы.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Заголовок задан в приложении, но пропал в продакшене: прокси или CDN вырезает или переопределяет его; чините на самом внешнем слое, который реально отправляет ответ.</li>
+<li>CSP ломает страницу в принудительном режиме: сравните нарушения report-only с политикой, добавьте nonce или хеши для легитимных inline-скриптов и не расширяйте весь <code>script-src</code>.</li>
+<li>Стороннему виджету нужен <code>&#x27;unsafe-inline&#x27;</code>: изолируйте его на отдельном маршруте или в iframe либо замените; не ослабляйте политику всего сайта.</li>
+<li>Браузеры игнорируют HSTS: он действует только по HTTPS; сначала почините сертификат и редиректы, потом поднимайте max-age.</li>
+<li>Вход ломается после <code>SameSite=Strict</code>: используйте <code>Lax</code> для сессионных cookie, которые должны переживать переход по ссылке из письма.</li>
+<li><code>Access-Control-Allow-Origin: *</code> помечается на публичном API: если эндпоинт действительно анонимный и без credentials, задокументируйте исключение и передайте <code>authenticated=False</code>; никогда не ослабляйте его на аутентифицированных маршрутах.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html" rel="noopener">OWASP: HTTP Security Response Headers Cheat Sheet</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html" rel="noopener">OWASP: Content Security Policy Cheat Sheet</a></li>
+<li><a href="https://www.w3.org/TR/CSP3/" rel="noopener">W3C: Content Security Policy Level 3</a> · <a href="https://www.rfc-editor.org/rfc/rfc6797" rel="noopener">RFC 6797: HTTP Strict Transport Security</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP" rel="noopener">MDN: Content Security Policy</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security" rel="noopener">MDN: Strict-Transport-Security</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options" rel="noopener">MDN: X-Content-Type-Options</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy" rel="noopener">MDN: Referrer-Policy</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy" rel="noopener">MDN: Permissions-Policy</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Opener-Policy" rel="noopener">MDN: Cross-Origin-Opener-Policy</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie" rel="noopener">MDN: Set-Cookie</a></li>
+</ul></div>
+      <div class="page-nav"><a class="page-nav-link" href="secrets-management.html">← secrets-management</a><a class="page-nav-link" href="supply-chain.html">supply-chain →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

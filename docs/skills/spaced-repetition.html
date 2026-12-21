@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>spaced-repetition — Agent Skills Library</title>
+  <meta name="description" content="Schedule reviews with the SM-2 algorithm: ease factor, growing intervals, lapse handling, honest grading and a deterministic review plan checked by a small scheduler.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/spaced-repetition.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="spaced-repetition — Agent Skills Library">
+  <meta property="og:description" content="Schedule reviews with the SM-2 algorithm: ease factor, growing intervals, lapse handling, honest grading and a deterministic review plan checked by a small scheduler.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/spaced-repetition.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="spaced-repetition — Agent Skills Library">
+  <meta name="twitter:description" content="Schedule reviews with the SM-2 algorithm: ease factor, growing intervals, lapse handling, honest grading and a deterministic review plan checked by a small scheduler.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#a3e6351a;color:#a3e635;border-color:#a3e63544">education</span>
+          <span class="tag">education</span><span class="tag">spaced-repetition</span><span class="tag">sm-2</span><span class="tag">flashcards</span><span class="tag">memory</span><span class="tag">scheduler</span><span class="tag">learning</span>
+        </div>
+        <h1 class="skill-page-title">spaced-repetition</h1>
+        <p class="skill-page-desc">Schedule reviews with the SM-2 algorithm: ease factor, growing intervals, lapse handling, honest grading and a deterministic review plan checked by a small scheduler.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>152</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/education/spaced-repetition" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/education/spaced-repetition" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><a class="page-nav-link" href="explain-anything.html">← explain-anything</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Spaced Repetition</h1>
+<blockquote>Memory fades on a curve; reviews should meet it just before it gets away. Grade honestly and let the intervals grow.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Write one fact per card, question on the front and a short answer on the back; test yourself before flipping.</li>
+<li>After each attempt grade recall from 0 to 5 and feed the grade to <code>review(card, quality, today)</code> from Examples; it returns the next interval, ease factor and due date.</li>
+<li>Review every day: show cards whose <code>due</code> date is today or earlier, most overdue first, and add new cards slowly so the queue stays manageable.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>When building a flashcard app, a study planner or a spaced-review queue for vocabulary, formulas, symptoms, APIs or any durable knowledge.</li>
+<li>When learners cram, forget and blame motivation instead of the schedule.</li>
+<li>When comparing scheduling policies (fixed intervals, SM-2, FSRS) with a reproducible simulation.</li>
+<li>For explaining concepts from first principles see <code>education/explain-anything</code>; for where review data lives see <code>database/schema-migrations</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Retrieval before recognition.</strong> Ask a question that forces recall, not a page to reread; keep one atomic fact per card (or a cloze deletion with enough context) and reveal the answer only after an honest attempt.</li>
+<li><strong>Grade honestly on the 0–5 scale.</strong> 5 perfect and instant, 4 correct after a short pause, 3 correct with serious difficulty, 2 wrong but the answer feels familiar, 1 wrong but remembered on sight, 0 complete blackout. Inflating grades pushes cards to intervals you cannot sustain and brings them back as lapses.</li>
+<li><strong>SM-2 mechanics.</strong> Ease factor starts at 2.5 with a floor of 1.3; grades 5, 4 and 3 adjust it by +0.10, 0 and −0.14; grades below 3 are lapses: repetitions reset and the interval returns to one day, the ease stays; otherwise intervals are 1 day, 6 days, then <code>round(previous interval × ease)</code>.</li>
+<li><strong>Keep the queue bounded.</strong> Introduce new cards gradually (for example 10–20 a day) and stop adding when reviews pile up; a daily queue is all cards due on or before today, most overdue first, and it shrinks only if new cards do not outpace finished ones.</li>
+<li><strong>Handle leeches.</strong> A card with many lapses (around 8) is badly written or too large: split it, add a cue, or suspend it instead of reviewing it forever.</li>
+<li><strong>Use dates in the learner&#x27;s timezone.</strong> Store the due date as a calendar date (not a UTC timestamp) and compute &quot;today&quot; in the learner&#x27;s zone; an overdue card stays due until reviewed.</li>
+<li><strong>Prefer FSRS when you can.</strong> SM-2 is a simple, explainable baseline; modern schedulers such as FSRS model stability and difficulty from review history and usually schedule with fewer reviews for the same retention. Store every grade and timestamp so history survives a scheduler change.</li>
+<li><strong>Measure retention, not streak.</strong> Track the share of correct reviews on mature cards (for example 85–90 % target); falling retention means intervals grow too fast or grades are inflated.</li>
+<li><strong>Keep your cards portable.</strong> Export to a plain format (Markdown, CSV, JSON) and keep it in version control or a backup; flashcards outlive the app you built them in.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ and the standard library (<code>dataclasses</code>, <code>datetime</code>) for the scheduler. No packages and no network.</p>
+<h2>Examples</h2>
+<p>The SM-2 scheduler, <code>scheduler.py</code>: an immutable card, a pure <code>review</code> function and a deterministic simulation starting on 2026-01-01.</p>
+<div class="codeblock"><pre class="code"><code>from dataclasses import dataclass
+from datetime import date, timedelta
+
+MIN_EASE = 1.3
+
+
+@dataclass(frozen=True)
+class Card:
+    ease: float = 2.5
+    interval: int = 0
+    reps: int = 0
+    due: date | None = None
+
+
+def review(card: Card, quality: int, today: date) -&gt; Card:
+    &quot;&quot;&quot;Apply one SM-2 grade (0-5): a lapse resets the streak, recall grows the interval by the ease factor.&quot;&quot;&quot;
+    if not 0 &lt;= quality &lt;= 5:
+        raise ValueError(&quot;quality must be between 0 and 5&quot;)
+    if quality &lt; 3:
+        return Card(ease=card.ease, interval=1, reps=0, due=today + timedelta(days=1))
+    ease = max(MIN_EASE, card.ease + 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02))
+    reps = card.reps + 1
+    if reps == 1:
+        interval = 1
+    elif reps == 2:
+        interval = 6
+    else:
+        interval = round(card.interval * ease)
+    return Card(ease=round(ease, 4), interval=interval, reps=reps, due=today + timedelta(days=interval))
+
+
+if __name__ == &quot;__main__&quot;:
+    card = Card(due=date(2026, 1, 1))
+    print(&quot;start:&quot;, card.due, &quot;ease&quot;, f&quot;{card.ease:.2f}&quot;)
+    for quality in (4, 5, 4, 5, 2, 4, 5):
+        card = review(card, quality, card.due)
+        print(f&quot;q={quality} -&gt; reps {card.reps}, interval {card.interval}, ease {card.ease:.2f}, due {card.due}&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What each grade means and how SM-2 reacts:</p>
+<div class="codeblock"><pre class="code"><code>grade  meaning                                     effect in SM-2
+5      perfect recall, instant answer             ease +0.10, next interval = previous interval x ease
+4      correct after a short pause                 ease unchanged
+3      correct with serious difficulty             ease -0.14 (factor 0.1 - 0.24), still scheduled
+2      wrong, but the answer feels familiar        lapse: reps 0, interval 1 day, ease unchanged
+1      wrong, remembered once the answer is shown lapse: reps 0, interval 1 day, ease unchanged
+0      complete blackout                           lapse: reps 0, interval 1 day, ease unchanged
+Ease starts at 2.5 and never drops below 1.3; the first two good reviews schedule 1 day and 6 days.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What the simulation prints — growth, a lapse, and the streak building again:</p>
+<div class="codeblock"><pre class="code"><code>start: 2026-01-01 ease 2.50
+q=4 -&gt; reps 1, interval 1, ease 2.50, due 2026-01-02
+q=5 -&gt; reps 2, interval 6, ease 2.60, due 2026-01-08
+q=4 -&gt; reps 3, interval 16, ease 2.60, due 2026-01-24
+q=5 -&gt; reps 4, interval 43, ease 2.70, due 2026-03-08
+q=2 -&gt; reps 0, interval 1, ease 2.70, due 2026-03-09
+q=4 -&gt; reps 1, interval 1, ease 2.70, due 2026-03-10
+q=5 -&gt; reps 2, interval 6, ease 2.80, due 2026-03-16</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Rules for the queue around the scheduler:</p>
+<div class="codeblock"><pre class="code"><code>1. One atomic fact per card; test recall, then reveal.
+2. Review queue = cards with due &lt;= today in the learner&#x27;s timezone, most overdue first.
+3. A lapse (grade below 3) resets repetitions and returns the card after one day; ease stays.
+4. New cards: add gradually (10-20 a day) and pause additions when reviews backlog.
+5. Leech: about 8 lapses -&gt; split, rewrite or suspend the card.
+6. Cap very long intervals if you want a yearly check-up (for example 365 days).
+7. Store every grade and timestamp so FSRS or another scheduler can reuse the history.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Write cards: one question per fact, a short answer, a source reference and an optional cue.</li>
+<li>Store per card: ease, interval in days, repetitions and due date; store per review: grade, timestamp and interval before/after.</li>
+<li>Apply <code>review</code> after every attempt and persist the returned card; never reschedule by hand without recording it.</li>
+<li>Build the daily queue from <code>due &lt;= today</code>, sorted by due date ascending; show the count and allow postponing a card by a day.</li>
+<li>Grade honestly, and review the grade distribution weekly: a pile of 5s with poor test results means the scale is being inflated.</li>
+<li>Watch retention on mature cards and the number of leeches; rewrite, split or suspend cards that keep failing.</li>
+<li>Export cards and history to a portable format; when switching to FSRS, replay the stored grades to seed the model.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>python scheduler.py</code> exits 0 and prints the eight documented lines: intervals 1, 6, 16, 43 days over the first four successful reviews, a lapse (q=2) that resets reps to 0 with a one-day interval, then 1 and 6 days again.</li>
+<li><code>review</code> raises <code>ValueError</code> for grades outside 0–5, keeps ease at or above 1.3, leaves ease unchanged on a lapse and computes intervals as 1, 6, then <code>round(previous interval × ease)</code>.</li>
+<li>The demo is deterministic: the same starting date and grade sequence always yields the same due dates; due dates are calendar dates in the learner&#x27;s timezone.</li>
+<li>The simulator checks scheduling math only; it does not measure learning, so validate retention targets with real review history.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>Reviews pile up every day: too many new cards; pause additions until the due queue is near zero and lower the daily new-card limit.</li>
+<li>A card comes back far too often: repeated lapses lower its ease (down to 1.3) or keep it in short intervals; rewrite or split it — it is a leech.</li>
+<li>A card disappears for a year too early: the ease grew after a few easy recalls; use a maximum interval cap or switch to FSRS, which estimates stability per card.</li>
+<li>Grades are almost all 5 but the exam goes badly: recognition replaced recall; rewrite cards as questions and grade 5 only for an instant, unaided answer.</li>
+<li>Due dates land on the wrong day for travellers: dates were stored as UTC timestamps; store the calendar date and compute &quot;today&quot; in the learner&#x27;s zone.</li>
+<li>A new scheduler loses all progress: review history was not stored; persist grades and timestamps from day one so FSRS or another algorithm can be seeded.</li>
+<li>Today&#x27;s queue is empty but nothing is remembered: new cards were never introduced; the queue needs a steady trickle of new material, not only overdue reviews.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://www.supermemo.com/en/blog/application-of-a-computer-to-improve-the-results-obtained-in-working-with-the-supermemo-method" rel="noopener">SuperMemo: the SM-2 algorithm</a> · <a href="https://docs.ankiweb.net/deck-options.html" rel="noopener">Anki manual: deck options</a></li>
+<li><a href="https://github.com/open-spaced-repetition/fsrs4anki" rel="noopener">FSRS: free spaced repetition scheduler</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Spaced_repetition" rel="noopener">Wikipedia: spaced repetition</a> · <a href="https://en.wikipedia.org/wiki/Testing_effect" rel="noopener">Wikipedia: testing effect</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Интервальные повторения</h1>
+<blockquote>Память угасает по кривой; повторения должны встречать её чуть раньше, чем она ускользнёт. Оценивайте честно — и интервалы будут расти.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Пишите одну мысль на карточку: вопрос на лицевой стороне и короткий ответ на обороте; проверяйте себя до переворота.</li>
+<li>После каждой попытки оцените припоминание от 0 до 5 и передайте оценку в <code>review(card, quality, today)</code> из раздела «Примеры»; функция вернёт следующий интервал, фактор лёгкости и дату повторения.</li>
+<li>Повторяйте каждый день: показывайте карточки с <code>due</code> сегодня или раньше, сначала самые просроченные, и добавляйте новые карточки медленно, чтобы очередь оставалась управляемой.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Когда строите приложение для карточек, учебный планировщик или очередь интервальных повторений для слов, формул, симптомов, API или любых прочных знаний.</li>
+<li>Когда учащиеся зубрят, забывают и винят мотивацию вместо расписания.</li>
+<li>Когда сравниваете политики планирования (фиксированные интервалы, SM-2, FSRS) в воспроизводимой симуляции.</li>
+<li>Для объяснения понятий с нуля смотрите <code>education/explain-anything</code>; для того, где живут данные повторений, — <code>database/schema-migrations</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Припоминание раньше узнавания.</strong> Задавайте вопрос, который заставляет вспомнить, а не страницу для перечитывания; держите одну атомарную мысль на карточку (или cloze-пропуск с достаточным контекстом) и открывайте ответ только после честной попытки.</li>
+<li><strong>Оценивайте честно по шкале 0–5.</strong> 5 — идеально и мгновенно, 4 — верно после короткой паузы, 3 — верно с большим трудом, 2 — неверно, но ответ кажется знакомым, 1 — неверно, но вспомнилось при взгляде на ответ, 0 — полный провал. Завышенные оценки отправляют карточки на интервалы, которые вы не выдержите, и возвращают их как срывы.</li>
+<li><strong>Механика SM-2.</strong> Фактор лёгкости стартует с 2.5 с минимумом 1.3; оценки 5, 4 и 3 меняют его на +0.10, 0 и −0.14; оценки ниже 3 — срыв: число повторений сбрасывается, интервал возвращается к одному дню, фактор не меняется; иначе интервалы — 1 день, 6 дней, затем <code>round(предыдущий интервал × ease)</code>.</li>
+<li><strong>Держите очередь ограниченной.</strong> Вводите новые карточки постепенно (например, 10–20 в день) и останавливайте добавление, когда повторения копятся; дневная очередь — это все карточки с <code>due</code> сегодня или раньше, сначала самые просроченные, и она уменьшается, только если новые не обгоняют завершённые.</li>
+<li><strong>Разбирайтесь с пиявками.</strong> Карточка с множеством срывов (около 8) плохо написана или слишком велика: разделите её, добавьте подсказку или отложите, вместо того чтобы повторять её вечно.</li>
+<li><strong>Используйте даты в часовом поясе ученика.</strong> Храните дату повторения как календарную дату (а не UTC-метку) и вычисляйте «сегодня» в зоне ученика; просроченная карточка остаётся в очереди до повторения.</li>
+<li><strong>По возможности выбирайте FSRS.</strong> SM-2 — простая и объяснимая база; современные планировщики вроде FSRS моделируют стабильность и сложность по истории повторений и обычно дают меньше повторений при той же удерживаемости. Храните каждую оценку и метку времени, чтобы история пережила смену планировщика.</li>
+<li><strong>Измеряйте удерживаемость, а не серию.</strong> Отслеживайте долю верных ответов на зрелых карточках (цель, например, 85–90 %); падение удерживаемости значит, что интервалы растут слишком быстро или оценки завышены.</li>
+<li><strong>Держите карточки переносимыми.</strong> Экспортируйте в простой формат (Markdown, CSV, JSON) и храните его в системе контроля версий или в резервной копии; карточки переживают приложение, в котором вы их создали.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.10+ и стандартная библиотека (<code>dataclasses</code>, <code>datetime</code>) для планировщика. Без пакетов и сети.</p>
+<h2>Примеры</h2>
+<p>Планировщик SM-2, <code>scheduler.py</code>: неизменяемая карточка, чистая функция <code>review</code> и детерминированная симуляция, начинающаяся 2026-01-01.</p>
+<div class="codeblock"><pre class="code"><code>from dataclasses import dataclass
+from datetime import date, timedelta
+
+MIN_EASE = 1.3
+
+
+@dataclass(frozen=True)
+class Card:
+    ease: float = 2.5
+    interval: int = 0
+    reps: int = 0
+    due: date | None = None
+
+
+def review(card: Card, quality: int, today: date) -&gt; Card:
+    &quot;&quot;&quot;Apply one SM-2 grade (0-5): a lapse resets the streak, recall grows the interval by the ease factor.&quot;&quot;&quot;
+    if not 0 &lt;= quality &lt;= 5:
+        raise ValueError(&quot;quality must be between 0 and 5&quot;)
+    if quality &lt; 3:
+        return Card(ease=card.ease, interval=1, reps=0, due=today + timedelta(days=1))
+    ease = max(MIN_EASE, card.ease + 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02))
+    reps = card.reps + 1
+    if reps == 1:
+        interval = 1
+    elif reps == 2:
+        interval = 6
+    else:
+        interval = round(card.interval * ease)
+    return Card(ease=round(ease, 4), interval=interval, reps=reps, due=today + timedelta(days=interval))
+
+
+if __name__ == &quot;__main__&quot;:
+    card = Card(due=date(2026, 1, 1))
+    print(&quot;start:&quot;, card.due, &quot;ease&quot;, f&quot;{card.ease:.2f}&quot;)
+    for quality in (4, 5, 4, 5, 2, 4, 5):
+        card = review(card, quality, card.due)
+        print(f&quot;q={quality} -&gt; reps {card.reps}, interval {card.interval}, ease {card.ease:.2f}, due {card.due}&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что значит каждая оценка и как реагирует SM-2:</p>
+<div class="codeblock"><pre class="code"><code>grade  meaning                                     effect in SM-2
+5      perfect recall, instant answer             ease +0.10, next interval = previous interval x ease
+4      correct after a short pause                 ease unchanged
+3      correct with serious difficulty             ease -0.14 (factor 0.1 - 0.24), still scheduled
+2      wrong, but the answer feels familiar        lapse: reps 0, interval 1 day, ease unchanged
+1      wrong, remembered once the answer is shown lapse: reps 0, interval 1 day, ease unchanged
+0      complete blackout                           lapse: reps 0, interval 1 day, ease unchanged
+Ease starts at 2.5 and never drops below 1.3; the first two good reviews schedule 1 day and 6 days.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что печатает симуляция — рост, срыв и новое накопление серии:</p>
+<div class="codeblock"><pre class="code"><code>start: 2026-01-01 ease 2.50
+q=4 -&gt; reps 1, interval 1, ease 2.50, due 2026-01-02
+q=5 -&gt; reps 2, interval 6, ease 2.60, due 2026-01-08
+q=4 -&gt; reps 3, interval 16, ease 2.60, due 2026-01-24
+q=5 -&gt; reps 4, interval 43, ease 2.70, due 2026-03-08
+q=2 -&gt; reps 0, interval 1, ease 2.70, due 2026-03-09
+q=4 -&gt; reps 1, interval 1, ease 2.70, due 2026-03-10
+q=5 -&gt; reps 2, interval 6, ease 2.80, due 2026-03-16</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Правила очереди вокруг планировщика:</p>
+<div class="codeblock"><pre class="code"><code>1. One atomic fact per card; test recall, then reveal.
+2. Review queue = cards with due &lt;= today in the learner&#x27;s timezone, most overdue first.
+3. A lapse (grade below 3) resets repetitions and returns the card after one day; ease stays.
+4. New cards: add gradually (10-20 a day) and pause additions when reviews backlog.
+5. Leech: about 8 lapses -&gt; split, rewrite or suspend the card.
+6. Cap very long intervals if you want a yearly check-up (for example 365 days).
+7. Store every grade and timestamp so FSRS or another scheduler can reuse the history.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Напишите карточки: один вопрос на факт, короткий ответ, ссылка на источник и необязательная подсказка.</li>
+<li>Храните по карточке: ease, интервал в днях, число повторений и дату <code>due</code>; по повторению — оценку, метку времени и интервал до/после.</li>
+<li>Применяйте <code>review</code> после каждой попытки и сохраняйте возвращённую карточку; никогда не переносите вручную без записи.</li>
+<li>Стройте дневную очередь из <code>due &lt;= today</code>, отсортированную по дате по возрастанию; показывайте количество и разрешайте отложить карточку на день.</li>
+<li>Оценивайте честно и раз в неделю смотрите распределение оценок: куча 5 при плохих результатах тестов значит, что шкала завышается.</li>
+<li>Следите за удерживаемостью на зрелых карточках и числом пиявок; переписывайте, делите или откладывайте карточки, которые постоянно проваливаются.</li>
+<li>Экспортируйте карточки и историю в переносимый формат; при переходе на FSRS прогоните сохранённые оценки, чтобы инициализировать модель.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>python scheduler.py</code> завершается с кодом 0 и печатает восемь задокументированных строк: интервалы 1, 6, 16, 43 дня за первые четыре успешных повторения, срыв (q=2) сбрасывает reps в 0 с интервалом в один день, затем снова 1 и 6 дней.</li>
+<li><code>review</code> вызывает <code>ValueError</code> для оценок вне 0–5, держит ease не ниже 1.3, не меняет ease при срыве и считает интервалы как 1, 6, затем <code>round(предыдущий интервал × ease)</code>.</li>
+<li>Демо детерминировано: одна и та же стартовая дата и последовательность оценок всегда дают одни и те же даты повторений; даты — календарные, в часовом поясе ученика.</li>
+<li>Симулятор проверяет только арифметику расписания и не измеряет научение, поэтому цели удерживаемости подтверждайте реальной историей повторений.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Повторения копятся каждый день: слишком много новых карточек; остановите добавление, пока очередь <code>due</code> не опустеет, и снизьте дневной лимит новых.</li>
+<li>Карточка возвращается слишком часто: повторные срывы снижают её ease (до 1.3) или держат на коротких интервалах; перепишите или разделите её — это пиявка.</li>
+<li>Карточка исчезает на год слишком рано: ease вырос после нескольких лёгких припоминаний; используйте потолок максимального интервала или переходите на FSRS, который оценивает стабильность каждой карточки.</li>
+<li>Оценки почти все 5, а экзамен плохой: узнавание подменило припоминание; перепишите карточки вопросами и ставьте 5 только за мгновенный ответ без подсказки.</li>
+<li>Даты повторений приходятся не на тот день в поездках: даты хранились как UTC-метки; храните календарную дату и считайте «сегодня» в зоне ученика.</li>
+<li>Новый планировщик теряет весь прогресс: история повторений не сохранялась; храните оценки и метки времени с первого дня, чтобы FSRS или другой алгоритм можно было инициализировать.</li>
+<li>Сегодняшняя очередь пуста, а ничего не помнится: новые карточки так и не вводились; очереди нужен ровный поток нового материала, а не только просроченные повторения.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://www.supermemo.com/en/blog/application-of-a-computer-to-improve-the-results-obtained-in-working-with-the-supermemo-method" rel="noopener">SuperMemo: the SM-2 algorithm</a> · <a href="https://docs.ankiweb.net/deck-options.html" rel="noopener">Anki manual: deck options</a></li>
+<li><a href="https://github.com/open-spaced-repetition/fsrs4anki" rel="noopener">FSRS: free spaced repetition scheduler</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Spaced_repetition" rel="noopener">Wikipedia: spaced repetition</a> · <a href="https://en.wikipedia.org/wiki/Testing_effect" rel="noopener">Wikipedia: testing effect</a></li>
+</ul></div>
+      <div class="page-nav"><a class="page-nav-link" href="explain-anything.html">← explain-anything</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

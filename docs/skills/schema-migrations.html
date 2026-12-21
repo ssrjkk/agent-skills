@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>schema-migrations — Agent Skills Library</title>
+  <meta name="description" content="Ship database schema migrations safely with expand/contract phases, a recorded version table, batched backfills and a rollback drill that runs on SQLite.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/schema-migrations.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="schema-migrations — Agent Skills Library">
+  <meta property="og:description" content="Ship database schema migrations safely with expand/contract phases, a recorded version table, batched backfills and a rollback drill that runs on SQLite.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/schema-migrations.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="schema-migrations — Agent Skills Library">
+  <meta name="twitter:description" content="Ship database schema migrations safely with expand/contract phases, a recorded version table, batched backfills and a rollback drill that runs on SQLite.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#14b8a61a;color:#14b8a6;border-color:#14b8a644">database</span>
+          <span class="tag">database</span><span class="tag">migrations</span><span class="tag">schema</span><span class="tag">sqlite</span><span class="tag">sql</span><span class="tag">zero-downtime</span><span class="tag">backfill</span><span class="tag">deploy</span>
+        </div>
+        <h1 class="skill-page-title">schema-migrations</h1>
+        <p class="skill-page-desc">Ship database schema migrations safely with expand/contract phases, a recorded version table, batched backfills and a rollback drill that runs on SQLite.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>183</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/database/schema-migrations" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/database/schema-migrations" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><a class="page-nav-link" href="redis.html">← redis</a><a class="page-nav-link" href="sqlite.html">sqlite →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Schema Migrations</h1>
+<blockquote>A migration is a deploy, not a script: it runs while the old and the new code are both live, on data you cannot see, with no second chance at the same lock.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Name the change and split it into expand (add alongside), migrate (backfill in batches) and contract (remove the old shape) phases.</li>
+<li>Save <code>migrate.py</code> from Examples next to <code>0001…</code>, <code>0002…</code> entries; each entry runs in its own transaction and is recorded in <code>schema_migrations</code>.</li>
+<li>Run it twice: the second run must report <code>applied: none</code>; rehearse a failed migration on a copy to confirm the transaction rolls back.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>When adding a column, index, constraint or table to a database that is already serving traffic.</li>
+<li>When a change requires backfilling rows, renaming a column or tightening a constraint.</li>
+<li>When a migration framework exists but nobody has rehearsed a failure, a rollback or a second run.</li>
+<li>For ORM-specific migration commands see <code>database/prisma-orm</code>; for query-level design see <code>database/postgresql</code>, <code>database/mysql</code> or <code>database/sqlite</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Migrations are append-only.</strong> Never edit or reorder an applied migration; add a new one. Use ordered names (<code>0001_create_accounts</code>) or timestamps and keep one logical change per file.</li>
+<li><strong>Two deploys, three phases.</strong> Expand: add the new nullable column, table or index while old code ignores it. Migrate: backfill and dual-write. Contract: remove the old reads, then the old column or table in a later deploy. Never pair a destructive change with the code that stops using the old shape in the same release.</li>
+<li><strong>Backfill in bounded batches.</strong> <code>UPDATE … WHERE new IS NULL LIMIT 1000</code> (or keyset pagination), commit per batch, throttle and make it resumable; never run one unbounded <code>UPDATE</code> on a large table inside a held transaction.</li>
+<li><strong>Respect locks and DDL rules.</strong> Set <code>lock_timeout</code> and <code>statement_timeout</code> in PostgreSQL before DDL, create indexes with <code>CREATE INDEX CONCURRENTLY</code> outside a transaction, and know that MySQL DDL is not transactional while SQLite and PostgreSQL DDL are.</li>
+<li><strong>Record applied versions.</strong> A <code>schema_migrations</code> table with the migration name and timestamp makes runs idempotent and auditable; the runner skips what is already applied and applies the rest in order.</li>
+<li><strong>Failure is part of the test.</strong> Rehearse a failing statement on a copy: the migration must roll back completely, keep the previous version recorded and leave no half-created objects.</li>
+<li><strong>Verify after deploy.</strong> Check applied versions, row counts, null counts and constraint presence; alert on failures instead of reading logs after the incident.</li>
+<li><strong>Protect data.</strong> Do not copy personal data into scripts or logs; destructive migrations need a verified backup and a restore drill, and rollback is a forward fix or a restore, not an edited migration.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ and the standard library <code>sqlite3</code> for the runnable example. Production rules apply equally to PostgreSQL and MySQL, whose DDL details differ from SQLite.</p>
+<h2>Examples</h2>
+<p>The three phases for a new <code>display_name</code> column and a plan constraint:</p>
+<div class="codeblock"><pre class="code"><code>Phase 1 expand   add display_name as a nullable column; old code keeps working
+                 deploy the code that writes display_name alongside the old source
+Phase 2 migrate  backfill display_name in batches (WHERE display_name IS NULL)
+                 verify null counts; switch reads to display_name
+Phase 3 contract create the new table/constraint, copy rows, drop and rename in a later deploy
+                 remove the old writes first; keep the previous app version compatible
+Never combine phase 3 with the release that stops writing the old column.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p><code>migrate.py</code>: one transaction per migration, a recorded version table, idempotent re-runs and a rollback on failure.</p>
+<div class="codeblock"><pre class="code"><code>import sqlite3
+import sys
+
+MIGRATIONS = (
+    (&quot;0001_create_accounts&quot;, (
+        &quot;CREATE TABLE accounts (id INTEGER PRIMARY KEY, email TEXT NOT NULL, plan TEXT NOT NULL DEFAULT &#x27;free&#x27;)&quot;,
+        &quot;CREATE UNIQUE INDEX accounts_email ON accounts (email)&quot;,
+    )),
+    (&quot;0002_add_display_name&quot;, (
+        &quot;ALTER TABLE accounts ADD COLUMN display_name TEXT&quot;,
+        &quot;UPDATE accounts SET display_name = substr(email, 1, instr(email, &#x27;@&#x27;) - 1) WHERE display_name IS NULL&quot;,
+    )),
+    (&quot;0003_plan_check&quot;, (
+        &quot;CREATE TABLE accounts_new (id INTEGER PRIMARY KEY, email TEXT NOT NULL, display_name TEXT, &quot;
+        &quot;plan TEXT NOT NULL DEFAULT &#x27;free&#x27; CHECK (plan IN (&#x27;free&#x27;, &#x27;team&#x27;, &#x27;business&#x27;)))&quot;,
+        &quot;INSERT INTO accounts_new (id, email, display_name, plan) SELECT id, email, display_name, plan FROM accounts&quot;,
+        &quot;DROP TABLE accounts&quot;,
+        &quot;ALTER TABLE accounts_new RENAME TO accounts&quot;,
+        &quot;CREATE UNIQUE INDEX accounts_email ON accounts (email)&quot;,
+    )),
+)
+
+
+def applied(conn: sqlite3.Connection) -&gt; set[str]:
+    conn.execute(&quot;CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)&quot;)
+    return {row[0] for row in conn.execute(&quot;SELECT name FROM schema_migrations&quot;)}
+
+
+def apply(conn: sqlite3.Connection, migrations=MIGRATIONS) -&gt; list[str]:
+    &quot;&quot;&quot;Apply pending migrations in order, one transaction per migration; return the names applied now.&quot;&quot;&quot;
+    done: list[str] = []
+    for name, statements in migrations:
+        if name in applied(conn):
+            continue
+        try:
+            conn.execute(&quot;BEGIN&quot;)
+            for statement in statements:
+                conn.execute(statement)
+            conn.execute(&quot;INSERT INTO schema_migrations (name) VALUES (?)&quot;, (name,))
+            conn.commit()
+        except sqlite3.Error:
+            conn.rollback()
+            raise
+        done.append(name)
+    return done
+
+
+def pending(conn: sqlite3.Connection, migrations=MIGRATIONS) -&gt; list[str]:
+    done = applied(conn)
+    return [name for name, _ in migrations if name not in done]
+
+
+if __name__ == &quot;__main__&quot;:
+    connection = sqlite3.connect(sys.argv[1], isolation_level=None)
+    try:
+        ran = apply(connection)
+        left = pending(connection)
+        print(f&quot;applied: {&#x27;, &#x27;.join(ran) if ran else &#x27;none&#x27;}&quot;)
+        print(f&quot;pending: {&#x27;, &#x27;.join(left) if left else &#x27;none&#x27;}&quot;)
+    finally:
+        connection.close()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>A rehearsal script, <code>check_migrate.py</code>: expands first, inserts a legacy row, backfills it, then runs the second migration twice to prove idempotency and the constraint.</p>
+<div class="codeblock"><pre class="code"><code>import sqlite3
+
+import migrate
+
+connection = sqlite3.connect(&quot;:memory:&quot;, isolation_level=None)
+print(migrate.apply(connection, migrate.MIGRATIONS[:1]))  # [&#x27;0001_create_accounts&#x27;]
+connection.execute(&quot;INSERT INTO accounts (email, plan) VALUES (&#x27;ada@example.org&#x27;, &#x27;team&#x27;)&quot;)
+print(migrate.apply(connection))    # [&#x27;0002_add_display_name&#x27;, &#x27;0003_plan_check&#x27;]: backfill, then the contract step
+print(migrate.apply(connection))    # [] on the second run: applied migrations are skipped
+print(migrate.pending(connection))  # []
+print(connection.execute(&quot;SELECT email, display_name, plan FROM accounts&quot;).fetchall())  # [(&#x27;ada@example.org&#x27;, &#x27;ada&#x27;, &#x27;team&#x27;)]
+try:
+    connection.execute(&quot;INSERT INTO accounts (email, plan) VALUES (&#x27;bad@example.org&#x27;, &#x27;platinum&#x27;)&quot;)
+except sqlite3.IntegrityError as error:
+    print(&quot;check constraint:&quot;, error)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The review checklist before a production run:</p>
+<div class="codeblock"><pre class="code"><code>1. Is the migration append-only and one logical change?
+2. Does the old app version still work after this migration (expand phase)?
+3. Is the backfill batched, resumable, idempotent and throttled?
+4. Are lock and statement timeouts set, and is the index built concurrently where required?
+5. Has a failing statement been rehearsed on a copy, with a full rollback?
+6. Is the destructive step in a separate deploy, after the old writes are gone?
+7. Is there a backup, a restore drill and a forward-fix plan?
+8. After deploy: versions, row counts, null counts and constraints verified?</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Write the target schema and the data rules; decide the expand, migrate and contract steps and which deploy carries each.</li>
+<li>Create the migration entries with ordered names, one logical change per entry and no edits to history.</li>
+<li>Add the version table and runner; ensure each migration runs in its own transaction and a failure rolls back completely.</li>
+<li>Rehearse on a copy with production-like volumes: run twice for idempotency, then inject a failing statement and verify the rollback.</li>
+<li>Deploy the expand migration; ship code that writes both shapes and keep the old reads.</li>
+<li>Run the backfill in batches with progress logging; verify null counts and data checks before switching reads.</li>
+<li>Ship the contract migration in a later deploy; remove old code first, then drop the old column or table.</li>
+<li>Verify applied versions, counts and constraints in production and keep a forward-fix or restore path ready.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>python migrate.py app.db</code> prints <code>applied: 0001_create_accounts, 0002_add_display_name, 0003_plan_check</code> and <code>pending: none</code>; the second run prints <code>applied: none</code> and <code>pending: none</code>.</li>
+<li><code>check_migrate.py</code> backfills a legacy row (<code>display_name</code> becomes <code>ada</code>), applies the contract step, rejects a <code>platinum</code> plan with a check constraint and exits 0.</li>
+<li>A deliberately failing migration leaves no partially created objects: after the error, only the previously applied table and <code>schema_migrations</code> remain and the broken migration is still pending.</li>
+<li>The example proves transaction and runner mechanics on SQLite; the lock, index and DDL guidance for production databases is not exercised by it and must be tested on a staging copy.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>A migration hangs on a large table: an unbounded <code>UPDATE</code> or a blocking index build holds locks; cancel, add batching and build indexes concurrently.</li>
+<li>The second run fails: the runner is not idempotent — check that applied versions are recorded before commit and that the table name matches exactly.</li>
+<li>Data is half-migrated after a crash: a database with non-transactional DDL needs small steps, checkpoints and idempotent statements; verify counts before continuing.</li>
+<li>The old app version breaks after the migration: the change was not backward compatible; move the destructive part to a later deploy and keep the old shape until the old version is gone.</li>
+<li>A check constraint fails during contract: legacy rows violate the rule; clean or quarantine them in the migrate phase before tightening the constraint.</li>
+<li>Rollback seems impossible after a destructive change: that is why it is a separate deploy with a verified backup; roll forward with a new migration and restore only as a last resort.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://martinfowler.com/bliki/ParallelChange.html" rel="noopener">Martin Fowler: Parallel Change (expand/contract)</a> · <a href="https://martinfowler.com/articles/evodb.html" rel="noopener">Refactoring databases</a></li>
+<li><a href="https://www.postgresql.org/docs/current/sql-altertable.html" rel="noopener">PostgreSQL: ALTER TABLE</a> · <a href="https://www.postgresql.org/docs/current/sql-createindex.html" rel="noopener">PostgreSQL: CREATE INDEX and CONCURRENTLY</a> · <a href="https://www.postgresql.org/docs/current/runtime-config-client.html#GUC-LOCK-TIMEOUT" rel="noopener">PostgreSQL: lock and statement timeouts</a></li>
+<li><a href="https://sqlite.org/lang_altertable.html" rel="noopener">SQLite: ALTER TABLE</a> · <a href="https://sqlite.org/lang_transaction.html" rel="noopener">SQLite: transaction</a> · <a href="https://dev.mysql.com/doc/refman/8.0/en/atomic-ddl.html" rel="noopener">MySQL: atomic DDL</a></li>
+<li><a href="https://documentation.red-gate.com/flyway" rel="noopener">Flyway documentation</a> · <a href="https://docs.python.org/3/library/sqlite3.html#transaction-control" rel="noopener">Python sqlite3 transaction control</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Миграции схемы</h1>
+<blockquote>Миграция — это деплой, а не скрипт: она выполняется, пока живы и старый, и новый код, на данных, которых вы не видите, и без второго шанса взять ту же блокировку.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Назовите изменение и разделите его на фазы expand (добавить рядом), migrate (бэкфилл пакетами) и contract (убрать старую форму).</li>
+<li>Сохраните <code>migrate.py</code> из раздела «Примеры» рядом с записями <code>0001…</code>, <code>0002…</code>; каждая запись идёт в своей транзакции и фиксируется в <code>schema_migrations</code>.</li>
+<li>Запустите дважды: второй запуск обязан сообщить <code>applied: none</code>; отрепетируйте упавшую миграцию на копии и убедитесь, что транзакция откатилась.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Когда добавляете столбец, индекс, ограничение или таблицу в базу, которая уже обслуживает трафик.</li>
+<li>Когда изменение требует бэкфилла строк, переименования столбца или ужесточения ограничения.</li>
+<li>Когда фреймворк миграций есть, но никто не репетировал сбой, откат и повторный запуск.</li>
+<li>Для команд миграций конкретной ORM смотрите <code>database/prisma-orm</code>; для проектирования запросов — <code>database/postgresql</code>, <code>database/mysql</code> или <code>database/sqlite</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Миграции только дописываются.</strong> Никогда не редактируйте и не переставляйте применённую миграцию; добавляйте новую. Используйте упорядоченные имена (<code>0001_create_accounts</code>) или метки времени и одно логическое изменение на файл.</li>
+<li><strong>Два деплоя, три фазы.</strong> Expand: добавьте новый nullable-столбец, таблицу или индекс, пока старый код их игнорирует. Migrate: бэкфилл и двойная запись. Contract: уберите старое чтение, затем старый столбец или таблицу в следующем деплое. Никогда не соединяйте разрушительное изменение с кодом, который перестаёт использовать старую форму, в одном релизе.</li>
+<li><strong>Бэкфилл ограниченными пакетами.</strong> <code>UPDATE … WHERE new IS NULL LIMIT 1000</code> (или по keyset-пагинации), коммит на пакет, троттлинг и возобновляемость; никогда не запускайте один безграничный <code>UPDATE</code> по большой таблице в удерживаемой транзакции.</li>
+<li><strong>Уважайте блокировки и правила DDL.</strong> Ставьте <code>lock_timeout</code> и <code>statement_timeout</code> в PostgreSQL до DDL, создавайте индексы через <code>CREATE INDEX CONCURRENTLY</code> вне транзакции и помните, что DDL в MySQL не транзакционный, а в SQLite и PostgreSQL — транзакционный.</li>
+<li><strong>Записывайте применённые версии.</strong> Таблица <code>schema_migrations</code> с именем миграции и временем делает запуски идемпотентными и проверяемыми; раннер пропускает уже применённое и применяет остальное по порядку.</li>
+<li><strong>Сбой — часть теста.</strong> Отрепетируйте падающий оператор на копии: миграция должна откатиться целиком, оставить записанной предыдущую версию и не создать полуготовых объектов.</li>
+<li><strong>Проверяйте после деплоя.</strong> Сверяйте применённые версии, число строк, число NULL и наличие ограничений; оповещайте о сбоях, а не читайте логи после инцидента.</li>
+<li><strong>Берегите данные.</strong> Не копируйте персональные данные в скрипты и логи; разрушительным миграциям нужны проверенная резервная копия и репетиция восстановления, а откат — это исправление вперёд или восстановление, а не отредактированная миграция.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.10+ и стандартная библиотека <code>sqlite3</code> для запускаемого примера. Производственные правила одинаково относятся к PostgreSQL и MySQL, чьи детали DDL отличаются от SQLite.</p>
+<h2>Примеры</h2>
+<p>Три фазы для нового столбца <code>display_name</code> и ограничения на план:</p>
+<div class="codeblock"><pre class="code"><code>Phase 1 expand   add display_name as a nullable column; old code keeps working
+                 deploy the code that writes display_name alongside the old source
+Phase 2 migrate  backfill display_name in batches (WHERE display_name IS NULL)
+                 verify null counts; switch reads to display_name
+Phase 3 contract create the new table/constraint, copy rows, drop and rename in a later deploy
+                 remove the old writes first; keep the previous app version compatible
+Never combine phase 3 with the release that stops writing the old column.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p><code>migrate.py</code>: одна транзакция на миграцию, таблица версий, идемпотентные повторы и откат при сбое.</p>
+<div class="codeblock"><pre class="code"><code>import sqlite3
+import sys
+
+MIGRATIONS = (
+    (&quot;0001_create_accounts&quot;, (
+        &quot;CREATE TABLE accounts (id INTEGER PRIMARY KEY, email TEXT NOT NULL, plan TEXT NOT NULL DEFAULT &#x27;free&#x27;)&quot;,
+        &quot;CREATE UNIQUE INDEX accounts_email ON accounts (email)&quot;,
+    )),
+    (&quot;0002_add_display_name&quot;, (
+        &quot;ALTER TABLE accounts ADD COLUMN display_name TEXT&quot;,
+        &quot;UPDATE accounts SET display_name = substr(email, 1, instr(email, &#x27;@&#x27;) - 1) WHERE display_name IS NULL&quot;,
+    )),
+    (&quot;0003_plan_check&quot;, (
+        &quot;CREATE TABLE accounts_new (id INTEGER PRIMARY KEY, email TEXT NOT NULL, display_name TEXT, &quot;
+        &quot;plan TEXT NOT NULL DEFAULT &#x27;free&#x27; CHECK (plan IN (&#x27;free&#x27;, &#x27;team&#x27;, &#x27;business&#x27;)))&quot;,
+        &quot;INSERT INTO accounts_new (id, email, display_name, plan) SELECT id, email, display_name, plan FROM accounts&quot;,
+        &quot;DROP TABLE accounts&quot;,
+        &quot;ALTER TABLE accounts_new RENAME TO accounts&quot;,
+        &quot;CREATE UNIQUE INDEX accounts_email ON accounts (email)&quot;,
+    )),
+)
+
+
+def applied(conn: sqlite3.Connection) -&gt; set[str]:
+    conn.execute(&quot;CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)&quot;)
+    return {row[0] for row in conn.execute(&quot;SELECT name FROM schema_migrations&quot;)}
+
+
+def apply(conn: sqlite3.Connection, migrations=MIGRATIONS) -&gt; list[str]:
+    &quot;&quot;&quot;Apply pending migrations in order, one transaction per migration; return the names applied now.&quot;&quot;&quot;
+    done: list[str] = []
+    for name, statements in migrations:
+        if name in applied(conn):
+            continue
+        try:
+            conn.execute(&quot;BEGIN&quot;)
+            for statement in statements:
+                conn.execute(statement)
+            conn.execute(&quot;INSERT INTO schema_migrations (name) VALUES (?)&quot;, (name,))
+            conn.commit()
+        except sqlite3.Error:
+            conn.rollback()
+            raise
+        done.append(name)
+    return done
+
+
+def pending(conn: sqlite3.Connection, migrations=MIGRATIONS) -&gt; list[str]:
+    done = applied(conn)
+    return [name for name, _ in migrations if name not in done]
+
+
+if __name__ == &quot;__main__&quot;:
+    connection = sqlite3.connect(sys.argv[1], isolation_level=None)
+    try:
+        ran = apply(connection)
+        left = pending(connection)
+        print(f&quot;applied: {&#x27;, &#x27;.join(ran) if ran else &#x27;none&#x27;}&quot;)
+        print(f&quot;pending: {&#x27;, &#x27;.join(left) if left else &#x27;none&#x27;}&quot;)
+    finally:
+        connection.close()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Скрипт репетиции, <code>check_migrate.py</code>: сначала expand, вставка старой строки, бэкфилл, затем вторая миграция дважды — идемпотентность и ограничение.</p>
+<div class="codeblock"><pre class="code"><code>import sqlite3
+
+import migrate
+
+connection = sqlite3.connect(&quot;:memory:&quot;, isolation_level=None)
+print(migrate.apply(connection, migrate.MIGRATIONS[:1]))  # [&#x27;0001_create_accounts&#x27;]
+connection.execute(&quot;INSERT INTO accounts (email, plan) VALUES (&#x27;ada@example.org&#x27;, &#x27;team&#x27;)&quot;)
+print(migrate.apply(connection))    # [&#x27;0002_add_display_name&#x27;, &#x27;0003_plan_check&#x27;]: backfill, then the contract step
+print(migrate.apply(connection))    # [] on the second run: applied migrations are skipped
+print(migrate.pending(connection))  # []
+print(connection.execute(&quot;SELECT email, display_name, plan FROM accounts&quot;).fetchall())  # [(&#x27;ada@example.org&#x27;, &#x27;ada&#x27;, &#x27;team&#x27;)]
+try:
+    connection.execute(&quot;INSERT INTO accounts (email, plan) VALUES (&#x27;bad@example.org&#x27;, &#x27;platinum&#x27;)&quot;)
+except sqlite3.IntegrityError as error:
+    print(&quot;check constraint:&quot;, error)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Чек-лист ревью перед производственным запуском:</p>
+<div class="codeblock"><pre class="code"><code>1. Is the migration append-only and one logical change?
+2. Does the old app version still work after this migration (expand phase)?
+3. Is the backfill batched, resumable, idempotent and throttled?
+4. Are lock and statement timeouts set, and is the index built concurrently where required?
+5. Has a failing statement been rehearsed on a copy, with a full rollback?
+6. Is the destructive step in a separate deploy, after the old writes are gone?
+7. Is there a backup, a restore drill and a forward-fix plan?
+8. After deploy: versions, row counts, null counts and constraints verified?</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Опишите целевую схему и правила данных; определите шаги expand, migrate и contract и то, какой деплой несёт каждый.</li>
+<li>Создайте записи миграций с упорядоченными именами, одно логическое изменение на запись и без правок истории.</li>
+<li>Добавьте таблицу версий и раннер; убедитесь, что каждая миграция идёт в своей транзакции, а сбой откатывается целиком.</li>
+<li>Отрепетируйте на копии с производственными объёмами: два запуска на идемпотентность, затем внесите падающий оператор и проверьте откат.</li>
+<li>Задеплойте expand-миграцию; выпустите код, пишущий обе формы, и оставьте старое чтение.</li>
+<li>Запустите бэкфилл пакетами с журналом прогресса; проверьте число NULL и контрольные суммы данных до переключения чтения.</li>
+<li>Выпустите contract-миграцию отдельным деплоем; сначала уберите старый код, затем удалите старый столбец или таблицу.</li>
+<li>Проверьте в продакшене применённые версии, счётчики и ограничения и держите наготове исправление вперёд или восстановление.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>python migrate.py app.db</code> печатает <code>applied: 0001_create_accounts, 0002_add_display_name, 0003_plan_check</code> и <code>pending: none</code>; второй запуск печатает <code>applied: none</code> и <code>pending: none</code>.</li>
+<li><code>check_migrate.py</code> заполняет старую строку (<code>display_name</code> становится <code>ada</code>), применяет contract-шаг, отклоняет план <code>platinum</code> ограничением CHECK и завершается с кодом 0.</li>
+<li>Намеренно падающая миграция не оставляет частично созданных объектов: после ошибки остаются только ранее применённая таблица и <code>schema_migrations</code>, а сломанная миграция всё ещё в ожидании.</li>
+<li>Пример доказывает механику транзакций и раннера на SQLite; рекомендации по блокировкам, индексам и DDL для производственных баз им не проверяются и должны тестироваться на staging-копии.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Миграция зависает на большой таблице: безграничный <code>UPDATE</code> или блокирующая сборка индекса держат блокировки; отмените, добавьте пакетность и стройте индексы конкурентно.</li>
+<li>Второй запуск падает: раннер не идемпотентен — проверьте, что применённые версии фиксируются до коммита и имя таблицы совпадает точно.</li>
+<li>Данные мигрированы наполовину после сбоя: базе с нетранзакционным DDL нужны мелкие шаги, контрольные точки и идемпотентные операторы; сверяйте счётчики перед продолжением.</li>
+<li>Старая версия приложения ломается после миграции: изменение не было обратно совместимым; перенесите разрушительную часть в более поздний деплой и держите старую форму, пока старая версия не уйдёт.</li>
+<li>Ограничение CHECK падает на contract-шаге: старые строки нарушают правило; очистите или изолируйте их на фазе migrate до ужесточения ограничения.</li>
+<li>Откат кажется невозможным после разрушительного изменения: поэтому это отдельный деплой с проверенной резервной копией; откатывайтесь вперёд новой миграцией и восстанавливайте только в крайнем случае.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://martinfowler.com/bliki/ParallelChange.html" rel="noopener">Martin Fowler: Parallel Change (expand/contract)</a> · <a href="https://martinfowler.com/articles/evodb.html" rel="noopener">Refactoring databases</a></li>
+<li><a href="https://www.postgresql.org/docs/current/sql-altertable.html" rel="noopener">PostgreSQL: ALTER TABLE</a> · <a href="https://www.postgresql.org/docs/current/sql-createindex.html" rel="noopener">PostgreSQL: CREATE INDEX and CONCURRENTLY</a> · <a href="https://www.postgresql.org/docs/current/runtime-config-client.html#GUC-LOCK-TIMEOUT" rel="noopener">PostgreSQL: lock and statement timeouts</a></li>
+<li><a href="https://sqlite.org/lang_altertable.html" rel="noopener">SQLite: ALTER TABLE</a> · <a href="https://sqlite.org/lang_transaction.html" rel="noopener">SQLite: transaction</a> · <a href="https://dev.mysql.com/doc/refman/8.0/en/atomic-ddl.html" rel="noopener">MySQL: atomic DDL</a></li>
+<li><a href="https://documentation.red-gate.com/flyway" rel="noopener">Flyway documentation</a> · <a href="https://docs.python.org/3/library/sqlite3.html#transaction-control" rel="noopener">Python sqlite3 transaction control</a></li>
+</ul></div>
+      <div class="page-nav"><a class="page-nav-link" href="redis.html">← redis</a><a class="page-nav-link" href="sqlite.html">sqlite →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

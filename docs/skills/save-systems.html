@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>save-systems — Agent Skills Library</title>
+  <meta name="description" content="Save player progress safely: a versioned envelope with checksums, atomic writes, forward-only schema migrations, recovery from corrupted saves and honest limits against cheating.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/save-systems.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="save-systems — Agent Skills Library">
+  <meta property="og:description" content="Save player progress safely: a versioned envelope with checksums, atomic writes, forward-only schema migrations, recovery from corrupted saves and honest limits against cheating.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/save-systems.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="save-systems — Agent Skills Library">
+  <meta name="twitter:description" content="Save player progress safely: a versioned envelope with checksums, atomic writes, forward-only schema migrations, recovery from corrupted saves and honest limits against cheating.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#ef44441a;color:#ef4444;border-color:#ef444444">gamedev</span>
+          <span class="tag">gamedev</span><span class="tag">save-games</span><span class="tag">persistence</span><span class="tag">migrations</span><span class="tag">checksum</span><span class="tag">atomic-write</span><span class="tag">reliability</span>
+        </div>
+        <h1 class="skill-page-title">save-systems</h1>
+        <p class="skill-page-desc">Save player progress safely: a versioned envelope with checksums, atomic writes, forward-only schema migrations, recovery from corrupted saves and honest limits against cheating.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>185</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/gamedev/save-systems" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/gamedev/save-systems" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><a class="page-nav-link" href="game-physics.html">← game-physics</a><a class="page-nav-link" href="unity-ecs.html">unity-ecs →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Save Systems</h1>
+<blockquote>A save file is the one artifact a player cannot forgive losing. Write it atomically, version it from day one and treat every byte as untrusted on load.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Wrap the state in an envelope: <code>{&quot;version&quot;, &quot;checksum&quot;, &quot;payload&quot;}</code>, where the checksum hashes the canonical payload, not the file bytes.</li>
+<li>Write atomically: temp file in the same folder, flush and fsync, then <code>os.replace</code>; delete the temp on any failure.</li>
+<li>On load verify the checksum first, then migrate older versions step by step; refuse saves from a newer build instead of dropping fields.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>When adding save slots, cloud sync, autosave or checkpoints to a game or interactive app.</li>
+<li>When a schema change adds, renames or removes a field and existing players already have saves on disk.</li>
+<li>When players report corrupted saves after a crash, a full disk or a power loss.</li>
+<li>For the shape of stored data see <code>database/schema-migrations</code>; for anti-cheat and server authority see <code>security/owasp-web-security</code>; for what to keep out of logs and files see <code>security/secrets-management</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Envelope every save from the first release.</strong> <code>version</code> (integer schema version), <code>checksum</code> (SHA-256 of the canonical payload) and <code>payload</code>. Without a version there is no safe way to change the format later; without a checksum you cannot tell corruption from a legitimate edit.</li>
+<li><strong>Hash the canonical payload.</strong> Serialise the payload with sorted keys and fixed separators before hashing, so pretty-printing or key order never breaks verification. A checksum detects corruption and truncation; it is not a security boundary.</li>
+<li><strong>Write atomically, never in place.</strong> Write a temp file in the target directory, <code>flush()</code>, <code>os.fsync()</code>, close, then <code>os.replace()</code> — an atomic rename on the same filesystem. Clean up the temp on exception. A crash leaves either the old save or the new one, never a half-written file.</li>
+<li><strong>Verify before you trust.</strong> On load check envelope fields, recompute the checksum over the stored payload, and only then migrate and use it. Catch JSON errors and checksum mismatches and treat them as a corrupt slot, not a crash.</li>
+<li><strong>Migrate forward only.</strong> One function per step (<code>v1 → v2</code>, <code>v2 → v3</code>), chained until the current version. Keep a fixture of every historical version in tests, and never edit an old step: players&#x27; old saves still travel through it.</li>
+<li><strong>Refuse the future.</strong> A save written by a newer build (<code>version &gt; CURRENT_VERSION</code>) must be rejected with a clear message rather than partially loaded with silent data loss.</li>
+<li><strong>Keep a last known good copy.</strong> Rotate two slots (A/B) or keep the previous file as a backup: if the newest fails the checksum, fall back to the older slot and tell the player what happened. Cloud saves keep server-side versions too.</li>
+<li><strong>Be honest about cheating.</strong> A save on the player&#x27;s device is under the player&#x27;s control: checksums catch accidents, not cheats. Keep anything that matters economically (currency, purchases, leaderboards) authoritative on the server; encrypting or signing client saves only helps if the key never reaches the client.</li>
+<li><strong>Save small and off the hot path.</strong> Write at checkpoints rather than every frame; for large worlds persist changed sections only; do disk I/O off the render thread and never block the game loop on it.</li>
+<li><strong>Keep private data out.</strong> No passwords, tokens or unnecessary personal data in plain saves; store the minimum you need and honour deletion requests from cloud saves as well as local ones.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ and the standard library (<code>json</code>, <code>hashlib</code>, <code>os</code>, <code>tempfile</code>) for the example. No packages.</p>
+<h2>Examples</h2>
+<p>What the envelopes look like: a legacy v1 save written by an old build, and the v2 envelope written after loading and saving it.</p>
+<div class="codeblock"><pre class="code"><code>legacy v1 (old build):
+{&quot;version&quot;: 1, &quot;checksum&quot;: &quot;&lt;sha256 of the canonical payload&gt;&quot;, &quot;payload&quot;: {&quot;player&quot;: &quot;Ada&quot;, &quot;gold&quot;: 120, &quot;level&quot;: 3}}
+
+current v2 (after load + save):
+{&quot;version&quot;: 2, &quot;checksum&quot;: &quot;&lt;sha256 of the canonical payload&gt;&quot;, &quot;payload&quot;: {&quot;checkpoint&quot;: &quot;pier&quot;, &quot;coins&quot;: 150, &quot;level&quot;: 4, &quot;player&quot;: &quot;Ada&quot;}}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The save system, <code>save_system.py</code>: canonical checksum, atomic write, integrity check before migration, forward-only v1 → v2 step and refusal of future versions.</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import hashlib
+import json
+import os
+import tempfile
+
+CURRENT_VERSION = 2
+
+
+def checksum(payload: dict) -&gt; str:
+    &quot;&quot;&quot;Hash the canonical payload, so key order and whitespace never change the result.&quot;&quot;&quot;
+    canonical = json.dumps(payload, sort_keys=True, separators=(&quot;,&quot;, &quot;:&quot;)).encode(&quot;utf-8&quot;)
+    return hashlib.sha256(canonical).hexdigest()
+
+
+def save(path: Path, payload: dict) -&gt; None:
+    &quot;&quot;&quot;Write atomically: a crash leaves either the old file or the new one, never a torn file.&quot;&quot;&quot;
+    envelope = {&quot;version&quot;: CURRENT_VERSION, &quot;checksum&quot;: checksum(payload), &quot;payload&quot;: payload}
+    data = json.dumps(envelope, ensure_ascii=False, sort_keys=True).encode(&quot;utf-8&quot;)
+    handle, temp_name = tempfile.mkstemp(dir=path.parent, prefix=path.name, suffix=&quot;.tmp&quot;)
+    try:
+        with os.fdopen(handle, &quot;wb&quot;) as temp:
+            temp.write(data)
+            temp.flush()
+            os.fsync(temp.fileno())
+        os.replace(temp_name, path)
+    except BaseException:
+        if os.path.exists(temp_name):
+            os.unlink(temp_name)
+        raise
+
+
+def load(path: Path) -&gt; dict:
+    &quot;&quot;&quot;Verify integrity first, then migrate an older envelope to the current schema.&quot;&quot;&quot;
+    envelope = json.loads(path.read_text(encoding=&quot;utf-8&quot;))
+    if not {&quot;version&quot;, &quot;checksum&quot;, &quot;payload&quot;} &lt;= set(envelope):
+        raise ValueError(&quot;save file is missing envelope fields&quot;)
+    if envelope[&quot;checksum&quot;] != checksum(envelope[&quot;payload&quot;]):
+        raise ValueError(&quot;save file checksum mismatch&quot;)
+    payload, version = envelope[&quot;payload&quot;], int(envelope[&quot;version&quot;])
+    if version &gt; CURRENT_VERSION:
+        raise ValueError(f&quot;save version {version} is newer than this build ({CURRENT_VERSION})&quot;)
+    if version == 1:
+        payload = {&quot;player&quot;: payload[&quot;player&quot;], &quot;coins&quot;: payload.get(&quot;gold&quot;, 0), &quot;level&quot;: payload[&quot;level&quot;], &quot;checkpoint&quot;: &quot;start&quot;}
+    elif version != CURRENT_VERSION:
+        raise ValueError(f&quot;no migration path from version {version}&quot;)
+    return payload
+
+
+if __name__ == &quot;__main__&quot;:
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        legacy = {&quot;player&quot;: &quot;Ada&quot;, &quot;gold&quot;: 120, &quot;level&quot;: 3}
+        (root / &quot;legacy.json&quot;).write_text(
+            json.dumps({&quot;version&quot;: 1, &quot;checksum&quot;: checksum(legacy), &quot;payload&quot;: legacy}), encoding=&quot;utf-8&quot;
+        )
+        print(&quot;migrated:&quot;, load(root / &quot;legacy.json&quot;))
+        save(root / &quot;slot_a.json&quot;, {&quot;player&quot;: &quot;Ada&quot;, &quot;coins&quot;: 150, &quot;level&quot;: 4, &quot;checkpoint&quot;: &quot;pier&quot;})
+        print(&quot;roundtrip:&quot;, load(root / &quot;slot_a.json&quot;))
+        envelope = json.loads((root / &quot;slot_a.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+        envelope[&quot;payload&quot;][&quot;coins&quot;] = 999999
+        (root / &quot;tampered.json&quot;).write_text(json.dumps(envelope), encoding=&quot;utf-8&quot;)
+        try:
+            load(root / &quot;tampered.json&quot;)
+        except ValueError as error:
+            print(&quot;tampered:&quot;, error)
+        (root / &quot;future.json&quot;).write_text(
+            json.dumps({&quot;version&quot;: 99, &quot;checksum&quot;: checksum(legacy), &quot;payload&quot;: legacy}), encoding=&quot;utf-8&quot;
+        )
+        try:
+            load(root / &quot;future.json&quot;)
+        except ValueError as error:
+            print(&quot;future:&quot;, error)
+        print(&quot;temp files left:&quot;, len(list(root.glob(&quot;*.tmp&quot;))))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What the script prints: the v1 save is migrated, a fresh save round-trips, a tampered payload is rejected, a future version is refused and no temp files remain.</p>
+<div class="codeblock"><pre class="code"><code>migrated: {&#x27;player&#x27;: &#x27;Ada&#x27;, &#x27;coins&#x27;: 120, &#x27;level&#x27;: 3, &#x27;checkpoint&#x27;: &#x27;start&#x27;}
+roundtrip: {&#x27;checkpoint&#x27;: &#x27;pier&#x27;, &#x27;coins&#x27;: 150, &#x27;level&#x27;: 4, &#x27;player&#x27;: &#x27;Ada&#x27;}
+tampered: save file checksum mismatch
+future: save version 99 is newer than this build (2)
+temp files left: 0</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The rules worth keeping on the wall:</p>
+<div class="codeblock"><pre class="code"><code>1. Envelope every save: {&quot;version&quot;, &quot;checksum&quot;, &quot;payload&quot;}; checksum covers the canonical payload, not the whole file.
+2. Write atomically: temp file in the same folder, flush + fsync, then os.replace; clean the temp file on failure.
+3. Verify before migrating: check the envelope and checksum on the stored payload, then migrate v1 -&gt; v2 -&gt; v3 step by step.
+4. Never rewrite an old migration step; keep a stored fixture of every released version in tests.
+5. Refuse saves from a newer build instead of silently dropping fields.
+6. Keep the last known good save (slots A/B): if the newest fails the checksum, fall back and tell the player.
+7. No secrets or personal data in plain saves; checksums detect corruption, not cheating - keep economies server-side.
+8. Test: tamper with one byte, truncate the file, load a v1 fixture, simulate a crash mid-write.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Define the payload schema and set <code>version = 1</code> in an envelope from the first public build.</li>
+<li>Implement <code>checksum</code> over the canonical payload and wrap every write in the envelope.</li>
+<li>Implement <code>save</code> with a temp file in the target directory, flush, fsync and <code>os.replace</code>, cleaning the temp on failure.</li>
+<li>Implement <code>load</code> in the order: parse JSON, check envelope fields, verify checksum, check version, migrate, return.</li>
+<li>Add one migration function per version step and fixtures for every released version in the test suite.</li>
+<li>Add slot rotation (A/B) or a backup copy and a recovery message when the newest slot is corrupt.</li>
+<li>Keep authoritative economy data on the server; document what is client-side and why.</li>
+<li>Test tampering, truncation, future versions, missing fields, a crash during save and a read-only directory.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>python save_system.py</code> exits 0 and prints the five lines above: the legacy v1 payload is migrated (<code>gold</code> → <code>coins</code>, <code>checkpoint: start</code>), the new save round-trips, tampering with <code>coins</code> yields <code>save file checksum mismatch</code>, version 99 yields <code>save version 99 is newer than this build (2)</code> and no <code>.tmp</code> files remain.</li>
+<li><code>checksum</code> gives the same digest regardless of key order or whitespace, and a different digest when any value changes.</li>
+<li><code>load</code> rejects missing envelope fields, truncated or non-JSON files and unknown older versions with a <code>ValueError</code>; a failed <code>save</code> leaves the previous file intact.</li>
+<li>The checksum protects against corruption only; the example makes no anti-cheat claim and stores nothing secret.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>Saves are corrupt after a crash: the file was written in place; switch to temp file + fsync + <code>os.replace</code> in the same directory.</li>
+<li>A checksum fails after a legitimate update: the payload was serialised differently before hashing; always hash the canonical form, not the raw text.</li>
+<li>Old saves stop loading after a refactor: an old migration step was edited or removed; restore it and keep version fixtures in tests.</li>
+<li>The game freezes while saving: disk I/O runs on the main thread or every frame; save at checkpoints, only changed sections, off the render thread.</li>
+<li>A newer build&#x27;s save is destroyed by an older build: reject <code>version &gt; CURRENT_VERSION</code> before touching the payload and ask the player to update.</li>
+<li>Players edit their coins: expected — client saves are editable; move purchases, currency and rankings to server authority.</li>
+<li>The save folder is read-only or full: catch the I/O error, keep the previous slot untouched and show a clear message instead of crashing.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/os.html#os.replace" rel="noopener">Python: os.replace</a> · <a href="https://docs.python.org/3/library/tempfile.html" rel="noopener">Python: tempfile</a> · <a href="https://docs.python.org/3/library/hashlib.html" rel="noopener">Python: hashlib</a> · <a href="https://docs.python.org/3/library/json.html" rel="noopener">Python: json</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8785" rel="noopener">RFC 8785: JSON Canonicalization Scheme</a> · <a href="https://www.sqlite.org/atomiccommit.html" rel="noopener">SQLite: atomic commit</a> · <a href="https://learn.microsoft.com/en-us/gaming/gdk/" rel="noopener">Microsoft GDK: gaming documentation</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Системы сохранений</h1>
+<blockquote>Сохранение — единственный артефакт, потерю которого игрок не простит. Пишите его атомарно, версионируйте с первого дня и считайте каждый байт недоверенным при загрузке.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Оберните состояние в конверт: <code>{&quot;version&quot;, &quot;checksum&quot;, &quot;payload&quot;}</code>, где checksum хеширует канонический payload, а не байты файла.</li>
+<li>Пишите атомарно: временный файл в той же папке, flush и fsync, затем <code>os.replace</code>; при любой ошибке удаляйте временный файл.</li>
+<li>При загрузке сначала проверяйте checksum, затем мигрируйте старые версии шаг за шагом; сохранения из более новой сборки отклоняйте, а не теряйте поля молча.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Когда добавляете слоты сохранений, облачную синхронизацию, автосохранение или чекпоинты в игру или интерактивное приложение.</li>
+<li>Когда изменение схемы добавляет, переименовывает или удаляет поле, а у игроков уже есть сохранения на диске.</li>
+<li>Когда игроки сообщают о повреждённых сохранениях после сбоя, заполненного диска или потери питания.</li>
+<li>Для формы хранимых данных смотрите <code>database/schema-migrations</code>; для анти-чита и серверной авторитетности — <code>security/owasp-web-security</code>; что не хранить в логах и файлах — <code>security/secrets-management</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Оборачивайте в конверт с первого релиза.</strong> <code>version</code> (целая версия схемы), <code>checksum</code> (SHA-256 канонического payload) и <code>payload</code>. Без версии нет безопасного способа поменять формат позже; без контрольной суммы не отличить повреждение от легитимной правки.</li>
+<li><strong>Хешируйте канонический payload.</strong> Сериализуйте payload с отсортированными ключами и фиксированными разделителями до хеширования, чтобы форматирование и порядок ключей никогда не ломали проверку. Контрольная сумма ловит повреждения и обрезку, но не является границей безопасности.</li>
+<li><strong>Пишите атомарно, никогда на месте.</strong> Временный файл в целевой папке, <code>flush()</code>, <code>os.fsync()</code>, закрытие, затем <code>os.replace()</code> — атомарное переименование на той же файловой системе. Убирайте временный файл при исключении. Сбой оставляет либо старое сохранение, либо новое, но не полузаписанный файл.</li>
+<li><strong>Проверяйте до доверия.</strong> При загрузке проверьте поля конверта, пересчитайте checksum по сохранённому payload и только потом мигрируйте и используйте. Ловите ошибки JSON и несовпадение checksum как повреждённый слот, а не как падение.</li>
+<li><strong>Мигрируйте только вперёд.</strong> Одна функция на шаг (<code>v1 → v2</code>, <code>v2 → v3</code>), сцепляемые до текущей версии. Держите фикстуру каждой исторической версии в тестах и никогда не правьте старый шаг: старые сохранения игроков всё ещё проходят через него.</li>
+<li><strong>Отклоняйте будущее.</strong> Сохранение от более новой сборки (<code>version &gt; CURRENT_VERSION</code>) должно отклоняться с понятным сообщением, а не загружаться частично с молчаливой потерей данных.</li>
+<li><strong>Держите последнюю рабочую копию.</strong> Ротируйте два слота (A/B) или храните предыдущий файл как резервную копию: если новейшее сохранение не прошло checksum, откатитесь на старый слот и скажите игроку, что произошло. Облачные сохранения хранят серверные версии.</li>
+<li><strong>Будьте честны насчёт читерства.</strong> Сохранение на устройстве игрока подконтрольно игроку: контрольные суммы ловят аварии, а не читы. Всё экономически важное (валюта, покупки, таблицы лидеров) держите авторитетным на сервере; шифрование или подпись клиентских сохранений помогают, только если ключ никогда не попадает на клиент.</li>
+<li><strong>Сохраняйте малым и вне горячего пути.</strong> Пишите на чекпоинтах, а не каждый кадр; для больших миров сохраняйте только изменённые секции; дисковый ввод-вывод выполняйте вне потока рендера и никогда не блокируйте игровой цикл.</li>
+<li><strong>Не храните приватные данные.</strong> Никаких паролей, токенов и лишних персональных данных в открытых сохранениях; храните минимум необходимого и выполняйте запросы на удаление и в облачных, и в локальных сохранениях.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.10+ и стандартная библиотека (<code>json</code>, <code>hashlib</code>, <code>os</code>, <code>tempfile</code>) для примера. Без пакетов.</p>
+<h2>Примеры</h2>
+<p>Как выглядят конверты: старое сохранение v1 от прежней сборки и конверт v2, записанный после загрузки и сохранения.</p>
+<div class="codeblock"><pre class="code"><code>legacy v1 (old build):
+{&quot;version&quot;: 1, &quot;checksum&quot;: &quot;&lt;sha256 of the canonical payload&gt;&quot;, &quot;payload&quot;: {&quot;player&quot;: &quot;Ada&quot;, &quot;gold&quot;: 120, &quot;level&quot;: 3}}
+
+current v2 (after load + save):
+{&quot;version&quot;: 2, &quot;checksum&quot;: &quot;&lt;sha256 of the canonical payload&gt;&quot;, &quot;payload&quot;: {&quot;checkpoint&quot;: &quot;pier&quot;, &quot;coins&quot;: 150, &quot;level&quot;: 4, &quot;player&quot;: &quot;Ada&quot;}}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Система сохранений, <code>save_system.py</code>: канонический checksum, атомарная запись, проверка целостности до миграции, шаг v1 → v2 только вперёд и отказ от будущих версий.</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import hashlib
+import json
+import os
+import tempfile
+
+CURRENT_VERSION = 2
+
+
+def checksum(payload: dict) -&gt; str:
+    &quot;&quot;&quot;Hash the canonical payload, so key order and whitespace never change the result.&quot;&quot;&quot;
+    canonical = json.dumps(payload, sort_keys=True, separators=(&quot;,&quot;, &quot;:&quot;)).encode(&quot;utf-8&quot;)
+    return hashlib.sha256(canonical).hexdigest()
+
+
+def save(path: Path, payload: dict) -&gt; None:
+    &quot;&quot;&quot;Write atomically: a crash leaves either the old file or the new one, never a torn file.&quot;&quot;&quot;
+    envelope = {&quot;version&quot;: CURRENT_VERSION, &quot;checksum&quot;: checksum(payload), &quot;payload&quot;: payload}
+    data = json.dumps(envelope, ensure_ascii=False, sort_keys=True).encode(&quot;utf-8&quot;)
+    handle, temp_name = tempfile.mkstemp(dir=path.parent, prefix=path.name, suffix=&quot;.tmp&quot;)
+    try:
+        with os.fdopen(handle, &quot;wb&quot;) as temp:
+            temp.write(data)
+            temp.flush()
+            os.fsync(temp.fileno())
+        os.replace(temp_name, path)
+    except BaseException:
+        if os.path.exists(temp_name):
+            os.unlink(temp_name)
+        raise
+
+
+def load(path: Path) -&gt; dict:
+    &quot;&quot;&quot;Verify integrity first, then migrate an older envelope to the current schema.&quot;&quot;&quot;
+    envelope = json.loads(path.read_text(encoding=&quot;utf-8&quot;))
+    if not {&quot;version&quot;, &quot;checksum&quot;, &quot;payload&quot;} &lt;= set(envelope):
+        raise ValueError(&quot;save file is missing envelope fields&quot;)
+    if envelope[&quot;checksum&quot;] != checksum(envelope[&quot;payload&quot;]):
+        raise ValueError(&quot;save file checksum mismatch&quot;)
+    payload, version = envelope[&quot;payload&quot;], int(envelope[&quot;version&quot;])
+    if version &gt; CURRENT_VERSION:
+        raise ValueError(f&quot;save version {version} is newer than this build ({CURRENT_VERSION})&quot;)
+    if version == 1:
+        payload = {&quot;player&quot;: payload[&quot;player&quot;], &quot;coins&quot;: payload.get(&quot;gold&quot;, 0), &quot;level&quot;: payload[&quot;level&quot;], &quot;checkpoint&quot;: &quot;start&quot;}
+    elif version != CURRENT_VERSION:
+        raise ValueError(f&quot;no migration path from version {version}&quot;)
+    return payload
+
+
+if __name__ == &quot;__main__&quot;:
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        legacy = {&quot;player&quot;: &quot;Ada&quot;, &quot;gold&quot;: 120, &quot;level&quot;: 3}
+        (root / &quot;legacy.json&quot;).write_text(
+            json.dumps({&quot;version&quot;: 1, &quot;checksum&quot;: checksum(legacy), &quot;payload&quot;: legacy}), encoding=&quot;utf-8&quot;
+        )
+        print(&quot;migrated:&quot;, load(root / &quot;legacy.json&quot;))
+        save(root / &quot;slot_a.json&quot;, {&quot;player&quot;: &quot;Ada&quot;, &quot;coins&quot;: 150, &quot;level&quot;: 4, &quot;checkpoint&quot;: &quot;pier&quot;})
+        print(&quot;roundtrip:&quot;, load(root / &quot;slot_a.json&quot;))
+        envelope = json.loads((root / &quot;slot_a.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+        envelope[&quot;payload&quot;][&quot;coins&quot;] = 999999
+        (root / &quot;tampered.json&quot;).write_text(json.dumps(envelope), encoding=&quot;utf-8&quot;)
+        try:
+            load(root / &quot;tampered.json&quot;)
+        except ValueError as error:
+            print(&quot;tampered:&quot;, error)
+        (root / &quot;future.json&quot;).write_text(
+            json.dumps({&quot;version&quot;: 99, &quot;checksum&quot;: checksum(legacy), &quot;payload&quot;: legacy}), encoding=&quot;utf-8&quot;
+        )
+        try:
+            load(root / &quot;future.json&quot;)
+        except ValueError as error:
+            print(&quot;future:&quot;, error)
+        print(&quot;temp files left:&quot;, len(list(root.glob(&quot;*.tmp&quot;))))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что печатает скрипт: сохранение v1 мигрируется, новое сохранение проходит круговой путь, подменённый payload отклоняется, будущая версия отклоняется, временных файлов не осталось.</p>
+<div class="codeblock"><pre class="code"><code>migrated: {&#x27;player&#x27;: &#x27;Ada&#x27;, &#x27;coins&#x27;: 120, &#x27;level&#x27;: 3, &#x27;checkpoint&#x27;: &#x27;start&#x27;}
+roundtrip: {&#x27;checkpoint&#x27;: &#x27;pier&#x27;, &#x27;coins&#x27;: 150, &#x27;level&#x27;: 4, &#x27;player&#x27;: &#x27;Ada&#x27;}
+tampered: save file checksum mismatch
+future: save version 99 is newer than this build (2)
+temp files left: 0</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Правила, которые стоит держать на стене:</p>
+<div class="codeblock"><pre class="code"><code>1. Envelope every save: {&quot;version&quot;, &quot;checksum&quot;, &quot;payload&quot;}; checksum covers the canonical payload, not the whole file.
+2. Write atomically: temp file in the same folder, flush + fsync, then os.replace; clean the temp file on failure.
+3. Verify before migrating: check the envelope and checksum on the stored payload, then migrate v1 -&gt; v2 -&gt; v3 step by step.
+4. Never rewrite an old migration step; keep a stored fixture of every released version in tests.
+5. Refuse saves from a newer build instead of silently dropping fields.
+6. Keep the last known good save (slots A/B): if the newest fails the checksum, fall back and tell the player.
+7. No secrets or personal data in plain saves; checksums detect corruption, not cheating - keep economies server-side.
+8. Test: tamper with one byte, truncate the file, load a v1 fixture, simulate a crash mid-write.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Определите схему payload и поставьте <code>version = 1</code> в конверте с первой публичной сборки.</li>
+<li>Реализуйте <code>checksum</code> по каноническому payload и оборачивайте каждую запись в конверт.</li>
+<li>Реализуйте <code>save</code> с временным файлом в целевой папке, flush, fsync и <code>os.replace</code>, удаляя временный файл при сбое.</li>
+<li>Реализуйте <code>load</code> в порядке: разбор JSON, проверка полей конверта, проверка checksum, проверка версии, миграция, возврат.</li>
+<li>Добавьте по одной функции миграции на шаг версии и фикстуры каждой выпущенной версии в набор тестов.</li>
+<li>Добавьте ротацию слотов (A/B) или резервную копию и сообщение о восстановлении, когда новейший слот повреждён.</li>
+<li>Держите авторитетные экономические данные на сервере; задокументируйте, что остаётся на клиенте и почему.</li>
+<li>Протестируйте подмену, обрезку, будущие версии, отсутствующие поля, сбой во время сохранения и папку только для чтения.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>python save_system.py</code> завершается с кодом 0 и печатает пять строк выше: старый payload v1 мигрирован (<code>gold</code> → <code>coins</code>, <code>checkpoint: start</code>), новое сохранение проходит круговой путь, подмена <code>coins</code> даёт <code>save file checksum mismatch</code>, версия 99 — <code>save version 99 is newer than this build (2)</code>, временных <code>.tmp</code>-файлов не осталось.</li>
+<li><code>checksum</code> даёт одинаковый дайджест независимо от порядка ключей и пробелов и другой дайджест при изменении любого значения.</li>
+<li><code>load</code> отклоняет отсутствующие поля конверта, обрезанные или не-JSON файлы и неизвестные старые версии через <code>ValueError</code>; неудачный <code>save</code> оставляет предыдущий файл нетронутым.</li>
+<li>Контрольная сумма защищает только от повреждений; пример не заявляет анти-чит защиту и не хранит секретов.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Сохранения повреждены после сбоя: файл писали на месте; перейдите на временный файл + fsync + <code>os.replace</code> в той же папке.</li>
+<li>Checksum не сходится после легитимного обновления: payload сериализовали по-другому до хеширования; всегда хешируйте каноническую форму, а не сырой текст.</li>
+<li>Старые сохранения перестали загружаться после рефакторинга: старый шаг миграции отредактировали или удалили; восстановите его и держите фикстуры версий в тестах.</li>
+<li>Игра зависает во время сохранения: дисковый ввод-вывод идёт в главном потоке или каждый кадр; сохраняйте на чекпоинтах, только изменённые секции, вне потока рендера.</li>
+<li>Сохранение новой сборки уничтожено старой: отклоняйте <code>version &gt; CURRENT_VERSION</code> до касания payload и попросите игрока обновиться.</li>
+<li>Игроки правят монеты: ожидаемо — клиентские сохранения редактируемы; переносите покупки, валюту и рейтинги на серверную авторитетность.</li>
+<li>Папка сохранений только для чтения или заполнена: ловите ошибку ввода-вывода, не трогайте предыдущий слот и покажите понятное сообщение вместо падения.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/os.html#os.replace" rel="noopener">Python: os.replace</a> · <a href="https://docs.python.org/3/library/tempfile.html" rel="noopener">Python: tempfile</a> · <a href="https://docs.python.org/3/library/hashlib.html" rel="noopener">Python: hashlib</a> · <a href="https://docs.python.org/3/library/json.html" rel="noopener">Python: json</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8785" rel="noopener">RFC 8785: JSON Canonicalization Scheme</a> · <a href="https://www.sqlite.org/atomiccommit.html" rel="noopener">SQLite: atomic commit</a> · <a href="https://learn.microsoft.com/en-us/gaming/gdk/" rel="noopener">Microsoft GDK: gaming documentation</a></li>
+</ul></div>
+      <div class="page-nav"><a class="page-nav-link" href="game-physics.html">← game-physics</a><a class="page-nav-link" href="unity-ecs.html">unity-ecs →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

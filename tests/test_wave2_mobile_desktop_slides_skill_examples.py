@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import re
+import shlex
 import shutil
 import subprocess
 from pathlib import Path
@@ -11,6 +12,20 @@ import pytest
 
 SKILLS = Path(__file__).resolve().parents[1] / ".claude/skills"
 FENCE = re.compile(r"(?m)^\x60\x60\x60(\w+)\n([\s\S]*?)^\x60\x60\x60$")
+
+
+def _posix_shell() -> str | None:
+    """Return a shell that really runs; Windows ships a WSL stub that fails without a distro."""
+    for shell in ("bash", "sh"):
+        if shutil.which(shell) is None:
+            continue
+        try:
+            probe = subprocess.run([shell, "-c", "exit 0"], capture_output=True, timeout=20, check=False)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if probe.returncode == 0:
+            return shell
+    return None
 
 
 def _examples(skill: str, language: str) -> list[str]:
@@ -34,7 +49,15 @@ def test_expo_rn_pure_logic_example(tmp_path: Path) -> None:
         pytest.skip("Node.js is needed for the pure Expo logic check")
     (tmp_path / "counter.js").write_text(source, encoding="utf-8")
     _, example = _examples("mobile/expo-rn", "bash")
-    _run(tmp_path, "bash", "-ec", example.splitlines()[0])
+    command = example.splitlines()[0]
+    shell = _posix_shell()
+    if shell is not None:
+        _run(tmp_path, shell, "-ec", command)
+    else:
+        # No POSIX shell on this host: the documented check is a single `node -e '...'` command.
+        parts = shlex.split(command, posix=True)
+        assert parts[:2] == ["node", "-e"], command
+        _run(tmp_path, *parts)
     _run(tmp_path, "node", "-e", """
       const { strictEqual } = require("node:assert");
       const { increment } = require("./counter.js");

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>release-versioning — Agent Skills Library</title>
+  <meta name="description" content="Version releases with SemVer from Conventional Commits: parse commit subjects, choose the bump, generate a user-facing changelog and refuse breaking changes without a major bump.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/release-versioning.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="release-versioning — Agent Skills Library">
+  <meta property="og:description" content="Version releases with SemVer from Conventional Commits: parse commit subjects, choose the bump, generate a user-facing changelog and refuse breaking changes without a major bump.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/release-versioning.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="release-versioning — Agent Skills Library">
+  <meta name="twitter:description" content="Version releases with SemVer from Conventional Commits: parse commit subjects, choose the bump, generate a user-facing changelog and refuse breaking changes without a major bump.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#a855f71a;color:#a855f7;border-color:#a855f744">engineering</span>
+          <span class="tag">release</span><span class="tag">semver</span><span class="tag">changelog</span><span class="tag">conventional-commits</span><span class="tag">versioning</span><span class="tag">automation</span><span class="tag">engineering</span>
+        </div>
+        <h1 class="skill-page-title">release-versioning</h1>
+        <p class="skill-page-desc">Version releases with SemVer from Conventional Commits: parse commit subjects, choose the bump, generate a user-facing changelog and refuse breaking changes without a major bump.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>10</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>180</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/engineering/release-versioning" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/engineering/release-versioning" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><a class="page-nav-link" href="git-workflow.html">← git-workflow</a><a class="page-nav-link" href="system-design.html">system-design →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Release Versioning</h1>
+<blockquote>A version number is a promise about compatibility. Let the commit log decide the next one — mechanically, not by mood.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Write commit subjects as Conventional Commits (<code>feat(scope): …</code>, <code>fix: …</code>, <code>feat!: …</code>) and mark breaking changes with <code>!</code> or a <code>BREAKING CHANGE:</code> footer.</li>
+<li>Save the subjects since the last tag as <code>commits.txt</code> and run <code>python release_bump.py 1.4.2 commits.txt</code>; it prints the next SemVer and the changelog section.</li>
+<li>Tag the release <code>vX.Y.Z</code> on the commit you build, keep the version in one source of truth and put the bump step into CI.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>When publishing a library, CLI, API, service or app and consumers depend on version numbers.</li>
+<li>When release notes are assembled by hand at the last minute and always forget the breaking change.</li>
+<li>When several files carry a version and one of them is already out of date.</li>
+<li>For the tag and branch mechanics see <code>engineering/git-workflow</code>; for deciding what changed see <code>engineering/adr</code>; for how the notes read see <code>communications/no-slop-writing</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>SemVer is a contract.</strong> <code>MAJOR.MINOR.PATCH</code>: a breaking change to the public API bumps MAJOR, a backward-compatible feature bumps MINOR, a backward-compatible fix bumps PATCH. Pre-releases add a suffix (<code>1.5.0-rc.1</code>); build metadata (<code>+build.7</code>) never affects precedence.</li>
+<li><strong>Pre-1.0 is honest about instability.</strong> In <code>0.y.z</code> anything may change; consumers pin the exact version and treat MINOR bumps as potentially breaking. <code>1.0.0</code> is the moment you promise the public API is stable.</li>
+<li><strong>Conventional Commits make the log machine-readable.</strong> <code>type(scope)!: subject</code> with types <code>feat</code>, <code>fix</code>, <code>perf</code>, <code>docs</code>, <code>refactor</code>, <code>test</code>, <code>build</code>, <code>ci</code>, <code>chore</code>; <code>!</code> in the header or a <code>BREAKING CHANGE:</code> footer marks a breaking change; the subject is imperative, lowercase and one logical change per commit. Lint commit messages in CI so the release tool can trust them.</li>
+<li><strong>Bump by the highest rule, not by count.</strong> Any breaking change → major; otherwise any <code>feat</code> → minor; otherwise any <code>fix</code> or <code>perf</code> → patch; <code>docs</code>, <code>chore</code>, <code>refactor</code>, <code>test</code>, <code>ci</code> and <code>build</code> alone do not trigger a release. Many fixes still bump the patch once.</li>
+<li><strong>The release tool owns the version.</strong> Bump in CI from the last tag, not inside feature pull requests; keep the version in one source of truth (<code>pyproject.toml</code>, <code>package.json</code>), write it in the release commit and tag <code>vX.Y.Z</code> on the commit that is built.</li>
+<li><strong>Changelog for people, not for git.</strong> Group by Breaking changes, Features, Fixes and Performance; rewrite subjects into user-facing wording with the scope (&quot;parser: support aliases&quot;), link issues or pull requests and add a migration note to every breaking entry.</li>
+<li><strong>Deprecate before you remove.</strong> Announce, warn for at least one minor release and remove in the next major with a migration section in the notes. A breaking change hidden under <code>refactor:</code> or <code>fix:</code> is a review failure — the tool only sees markers, reviewers must see the change.</li>
+<li><strong>Hotfixes branch from the tag.</strong> Patch the released line, tag the new patch version, then merge forward into the main branch; never swap artifacts under an existing version.</li>
+<li><strong>Verify the artifact.</strong> After publishing, check that the installed package reports the tag&#x27;s version and that the tag points to the built commit; an immutable artifact under a moved tag is a supply-chain problem (see <code>security/supply-chain</code>).</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ and no packages for the example. A repository with Conventional Commit subjects and a CI or release script for the real automation.</p>
+<h2>Examples</h2>
+<p>Commit subjects since the last tag (<code>commits.txt</code>), one breaking, one feature, one fix, one performance change and two non-user-facing commits:</p>
+<div class="codeblock"><pre class="code"><code>feat(parser): support aliases for repeatable flags
+fix: handle an empty config file without crashing
+docs: update the install guide
+chore: bump dev dependencies
+feat!: drop Python 3.8 support
+perf(search): cache the token index per request</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The release helper, <code>release_bump.py</code>: parses subjects, picks the next version by the highest rule and prints the grouped changelog; non-conventional lines are counted and skipped.</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import re
+import sys
+
+PATTERN = re.compile(r&quot;^(?P&lt;type&gt;[a-z]+)(?:\((?P&lt;scope&gt;[^)]+)\))?(?P&lt;breaking&gt;!)?: (?P&lt;subject&gt;.+)$&quot;)
+SEMVER = re.compile(r&quot;^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$&quot;)
+SECTIONS = ((&quot;Breaking changes&quot;, &quot;breaking&quot;), (&quot;Features&quot;, &quot;feat&quot;), (&quot;Fixes&quot;, &quot;fix&quot;), (&quot;Performance&quot;, &quot;perf&quot;))
+
+
+def parse_commits(text: str) -&gt; tuple[list[dict], list[str]]:
+    &quot;&quot;&quot;Split a commit subject log into conventional commits and skipped lines.&quot;&quot;&quot;
+    commits: list[dict] = []
+    skipped: list[str] = []
+    for line in text.splitlines():
+        if not line.strip() or line.startswith(&quot;#&quot;):
+            continue
+        match = PATTERN.match(line.strip())
+        if match is None:
+            skipped.append(line.strip())
+            continue
+        commit = match.groupdict()
+        commit[&quot;breaking&quot;] = bool(commit[&quot;breaking&quot;])
+        commits.append(commit)
+    return commits, skipped
+
+
+def bump(current: str, commits: list[dict]) -&gt; tuple[str, str]:
+    &quot;&quot;&quot;Choose the next semantic version: breaking -&gt; major, feat -&gt; minor, fix/perf -&gt; patch.&quot;&quot;&quot;
+    match = SEMVER.match(current)
+    if match is None:
+        raise ValueError(f&quot;not a semantic version: {current}&quot;)
+    major, minor, patch = (int(part) for part in match.groups())
+    if any(commit[&quot;breaking&quot;] for commit in commits):
+        return f&quot;{major + 1}.0.0&quot;, &quot;major&quot;
+    if any(commit[&quot;type&quot;] == &quot;feat&quot; for commit in commits):
+        return f&quot;{major}.{minor + 1}.0&quot;, &quot;minor&quot;
+    if any(commit[&quot;type&quot;] in (&quot;fix&quot;, &quot;perf&quot;) for commit in commits):
+        return f&quot;{major}.{minor}.{patch + 1}&quot;, &quot;patch&quot;
+    return current, &quot;none&quot;
+
+
+def changelog(version: str, commits: list[dict]) -&gt; list[str]:
+    &quot;&quot;&quot;Group user-facing entries by kind; docs, chores and refactors stay out of the release notes.&quot;&quot;&quot;
+    lines = [f&quot;## {version}&quot;]
+    for title, kind in SECTIONS:
+        if kind == &quot;breaking&quot;:
+            entries = [commit for commit in commits if commit[&quot;breaking&quot;]]
+        else:
+            entries = [commit for commit in commits if not commit[&quot;breaking&quot;] and commit[&quot;type&quot;] == kind]
+        if not entries:
+            continue
+        lines.append(f&quot;### {title}&quot;)
+        for commit in entries:
+            scope = f&quot;{commit[&#x27;scope&#x27;]}: &quot; if commit[&quot;scope&quot;] else &quot;&quot;
+            lines.append(f&quot;- {scope}{commit[&#x27;subject&#x27;]}&quot;)
+    return lines
+
+
+if __name__ == &quot;__main__&quot;:
+    commits, skipped = parse_commits(Path(sys.argv[2]).read_text(encoding=&quot;utf-8&quot;))
+    next_version, kind = bump(sys.argv[1], commits)
+    print(f&quot;current: {sys.argv[1]}&quot;)
+    print(f&quot;next: {next_version} ({kind})&quot;)
+    print(&quot;\n&quot;.join(changelog(next_version, commits)))
+    if skipped:
+        print(f&quot;skipped non-conventional lines: {len(skipped)}&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What the helper prints for <code>python release_bump.py 1.4.2 commits.txt</code> — a major bump, breaking entry first, and <code>docs</code>/<code>chore</code> kept out of the notes:</p>
+<div class="codeblock"><pre class="code"><code>current: 1.4.2
+next: 2.0.0 (major)
+## 2.0.0
+### Breaking changes
+- drop Python 3.8 support
+### Features
+- parser: support aliases for repeatable flags
+### Fixes
+- handle an empty config file without crashing
+### Performance
+- search: cache the token index per request</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>How the bump is chosen:</p>
+<div class="codeblock"><pre class="code"><code>commit contains            next version from 1.4.2     example
+breaking (! or footer)     2.0.0  major                feat!: drop Python 3.8 support
+feat without breaking      1.5.0  minor                feat(parser): support aliases
+fix or perf only           1.4.3  patch                fix: handle an empty config file
+docs, chore, refactor,     1.4.2  none (no release)     docs, test, ci, build, style
+test, ci, build, style
+0.y.z caveat               treat minor as major        0.4.2 + feat -&gt; 0.5.0 may break consumers</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Agree on the public API and on the commit convention; add a commit-message linter to CI for pull requests and squash titles.</li>
+<li>Collect the Conventional Commit subjects since the last tag; mark breaking changes with <code>!</code> or a <code>BREAKING CHANGE:</code> footer in the commit or PR description.</li>
+<li>Run <code>python release_bump.py &lt;current-version&gt; commits.txt</code> and review the generated section: rewrite vague subjects into user-facing lines, add migration notes for breaking entries.</li>
+<li>Update the version in the single source of truth, commit the release, tag it <code>vX.Y.Z</code> and build the artifact from that tag.</li>
+<li>Publish, verify the installed artifact reports the tag version and point the changelog link at the tag.</li>
+<li>Merge forward or cherry-pick the release commit so the main branch and the tag never diverge.</li>
+<li>After an incident, check that no breaking change slipped in under <code>fix:</code> or <code>refactor:</code>; tighten the review checklist if it did.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>python release_bump.py 1.4.2 commits.txt</code> exits 0 and prints the nine documented lines: <code>next: 2.0.0 (major)</code>, four grouped sections and no <code>docs</code>/<code>chore</code> entries.</li>
+<li><code>bump(&quot;1.4.2&quot;, …)</code> returns <code>1.4.2</code>/<code>none</code> for docs-only commits, <code>1.4.3</code>/<code>patch</code> for a fix or perf commit, <code>1.5.0</code>/<code>minor</code> for a feature and <code>2.0.0</code>/<code>major</code> when any commit is breaking; invalid current versions raise <code>ValueError</code>.</li>
+<li>Non-conventional lines are skipped and counted, never silently treated as a fix or a feature; the changelog lists breaking entries before features, fixes and performance.</li>
+<li>The helper works on one-line subjects; breaking changes declared only in a <code>BREAKING CHANGE:</code> footer need that footer folded into the subject or parsed by your release tool before running it.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>The release tool missed a breaking change: it was described only in prose or hidden under <code>refactor:</code>; mark it with <code>!</code> or a footer and change the API review habit, not the tool.</li>
+<li>Two pull requests bump the version differently: versions are bumped in CI from the last tag, never in feature branches.</li>
+<li>The changelog reads like a git log: rewrite subjects with user-facing wording and scopes in the pull request; keep the raw subject in the commit.</li>
+<li>A consumer broke on a patch release: a bug fix changed observable behavior; revert it, ship it as a major, or document why the old behavior was never part of the contract.</li>
+<li>The installed package reports a different version than the tag: the build did not read the single source of truth or the wrong commit was tagged; fix the pipeline and republish a new version, never move the tag.</li>
+<li>Hotfix and main diverge: branch hotfixes from the tag and merge forward immediately; add a check that the tag commit is an ancestor of main.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://semver.org/" rel="noopener">Semantic Versioning 2.0.0</a> · <a href="https://www.conventionalcommits.org/en/v1.0.0/" rel="noopener">Conventional Commits 1.0.0</a></li>
+<li><a href="https://keepachangelog.com/en/1.1.0/" rel="noopener">Keep a Changelog 1.1.0</a> · <a href="https://commitlint.js.org/" rel="noopener">commitlint</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Версионирование релизов</h1>
+<blockquote>Номер версии — обещание совместимости. Пусть следующую версию выбирает журнал коммитов — механически, а не по настроению.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Пишите темы коммитов как Conventional Commits (<code>feat(scope): …</code>, <code>fix: …</code>, <code>feat!: …</code>) и помечайте breaking changes через <code>!</code> или футер <code>BREAKING CHANGE:</code>.</li>
+<li>Сохраните темы коммитов с прошлого тега в <code>commits.txt</code> и запустите <code>python release_bump.py 1.4.2 commits.txt</code>; скрипт напечатает следующую версию SemVer и секцию changelog.</li>
+<li>Ставьте тег <code>vX.Y.Z</code> на коммит, из которого собираете артефакт, держите версию в одном источнике правды и встройте шаг повышения в CI.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Когда публикуете библиотеку, CLI, API, сервис или приложение, а потребители зависят от номеров версий.</li>
+<li>Когда release notes собирают вручную в последний момент и каждый раз забывают breaking change.</li>
+<li>Когда версия лежит в нескольких файлах и один из них уже отстал.</li>
+<li>Для механики тегов и веток смотрите <code>engineering/git-workflow</code>; для решения, что именно изменилось, — <code>engineering/adr</code>; о том, как читаются заметки, — <code>communications/no-slop-writing</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>SemVer — это контракт.</strong> <code>MAJOR.MINOR.PATCH</code>: несовместимое изменение публичного API повышает MAJOR, обратно совместимая функция — MINOR, обратно совместимое исправление — PATCH. Пре-релизы добавляют суффикс (<code>1.5.0-rc.1</code>); метаданные сборки (<code>+build.7</code>) на старшинство не влияют.</li>
+<li><strong>До 1.0 честно говорите о нестабильности.</strong> В <code>0.y.z</code> может измениться что угодно; потребители фиксируют точную версию и считают MINOR-повышения потенциально ломающими. <code>1.0.0</code> — момент, когда вы обещаете стабильность публичного API.</li>
+<li><strong>Conventional Commits делают журнал машиночитаемым.</strong> <code>type(scope)!: subject</code> с типами <code>feat</code>, <code>fix</code>, <code>perf</code>, <code>docs</code>, <code>refactor</code>, <code>test</code>, <code>build</code>, <code>ci</code>, <code>chore</code>; <code>!</code> в заголовке или футер <code>BREAKING CHANGE:</code> помечает breaking change; тема в повелительном наклонении, со строчной буквы, одно логическое изменение на коммит. Линтуйте сообщения коммитов в CI, чтобы релиз-инструмент мог им доверять.</li>
+<li><strong>Повышайте по самому старшему правилу, а не по количеству.</strong> Есть breaking change → major; иначе есть <code>feat</code> → minor; иначе есть <code>fix</code> или <code>perf</code> → patch; одни только <code>docs</code>, <code>chore</code>, <code>refactor</code>, <code>test</code>, <code>ci</code>, <code>build</code> релиз не запускают. Много исправлений всё равно повышают patch один раз.</li>
+<li><strong>Версией владеет релиз-инструмент.</strong> Повышайте версию в CI от прошлого тега, а не в feature pull request; держите версию в одном источнике правды (<code>pyproject.toml</code>, <code>package.json</code>), записывайте её в релизном коммите и ставьте тег <code>vX.Y.Z</code> на собираемый коммит.</li>
+<li><strong>Changelog для людей, а не для git.</strong> Группируйте по Breaking changes, Features, Fixes и Performance; переписывайте темы в пользовательские формулировки со scope («parser: support aliases»), ссылайтесь на issue или pull request и добавляйте заметку о миграции к каждой breaking-записи.</li>
+<li><strong>Сначала deprecated, потом удаление.</strong> Объявите, предупреждайте минимум один minor-релиз и удаляйте в следующем major с разделом миграции в заметках. Breaking change, спрятанный под <code>refactor:</code> или <code>fix:</code>, — провал ревью: инструмент видит только маркеры, а ревьюеры должны видеть изменение.</li>
+<li><strong>Хотфиксы ветвятся от тега.</strong> Патчите выпущенную линию, ставьте тег нового patch, затем вливайте вперёд в основную ветку; никогда не подменяйте артефакт под существующей версией.</li>
+<li><strong>Проверяйте артефакт.</strong> После публикации убедитесь, что установленный пакет сообщает версию тега, а тег указывает на собранный коммит; неизменяемый артефакт под переставленным тегом — проблема цепочки поставки (см. <code>security/supply-chain</code>).</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.10+ и никаких пакетов для примера. Для настоящей автоматизации нужен репозиторий с Conventional Commit и CI или релизный скрипт.</p>
+<h2>Примеры</h2>
+<p>Темы коммитов с прошлого тега (<code>commits.txt</code>): одно breaking-изменение, одна функция, одно исправление, одно изменение производительности и два коммита без пользовательского эффекта:</p>
+<div class="codeblock"><pre class="code"><code>feat(parser): support aliases for repeatable flags
+fix: handle an empty config file without crashing
+docs: update the install guide
+chore: bump dev dependencies
+feat!: drop Python 3.8 support
+perf(search): cache the token index per request</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Релизный помощник <code>release_bump.py</code>: разбирает темы, выбирает следующую версию по самому старшему правилу и печатает сгруппированный changelog; неконвенциональные строки считаются и пропускаются.</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import re
+import sys
+
+PATTERN = re.compile(r&quot;^(?P&lt;type&gt;[a-z]+)(?:\((?P&lt;scope&gt;[^)]+)\))?(?P&lt;breaking&gt;!)?: (?P&lt;subject&gt;.+)$&quot;)
+SEMVER = re.compile(r&quot;^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$&quot;)
+SECTIONS = ((&quot;Breaking changes&quot;, &quot;breaking&quot;), (&quot;Features&quot;, &quot;feat&quot;), (&quot;Fixes&quot;, &quot;fix&quot;), (&quot;Performance&quot;, &quot;perf&quot;))
+
+
+def parse_commits(text: str) -&gt; tuple[list[dict], list[str]]:
+    &quot;&quot;&quot;Split a commit subject log into conventional commits and skipped lines.&quot;&quot;&quot;
+    commits: list[dict] = []
+    skipped: list[str] = []
+    for line in text.splitlines():
+        if not line.strip() or line.startswith(&quot;#&quot;):
+            continue
+        match = PATTERN.match(line.strip())
+        if match is None:
+            skipped.append(line.strip())
+            continue
+        commit = match.groupdict()
+        commit[&quot;breaking&quot;] = bool(commit[&quot;breaking&quot;])
+        commits.append(commit)
+    return commits, skipped
+
+
+def bump(current: str, commits: list[dict]) -&gt; tuple[str, str]:
+    &quot;&quot;&quot;Choose the next semantic version: breaking -&gt; major, feat -&gt; minor, fix/perf -&gt; patch.&quot;&quot;&quot;
+    match = SEMVER.match(current)
+    if match is None:
+        raise ValueError(f&quot;not a semantic version: {current}&quot;)
+    major, minor, patch = (int(part) for part in match.groups())
+    if any(commit[&quot;breaking&quot;] for commit in commits):
+        return f&quot;{major + 1}.0.0&quot;, &quot;major&quot;
+    if any(commit[&quot;type&quot;] == &quot;feat&quot; for commit in commits):
+        return f&quot;{major}.{minor + 1}.0&quot;, &quot;minor&quot;
+    if any(commit[&quot;type&quot;] in (&quot;fix&quot;, &quot;perf&quot;) for commit in commits):
+        return f&quot;{major}.{minor}.{patch + 1}&quot;, &quot;patch&quot;
+    return current, &quot;none&quot;
+
+
+def changelog(version: str, commits: list[dict]) -&gt; list[str]:
+    &quot;&quot;&quot;Group user-facing entries by kind; docs, chores and refactors stay out of the release notes.&quot;&quot;&quot;
+    lines = [f&quot;## {version}&quot;]
+    for title, kind in SECTIONS:
+        if kind == &quot;breaking&quot;:
+            entries = [commit for commit in commits if commit[&quot;breaking&quot;]]
+        else:
+            entries = [commit for commit in commits if not commit[&quot;breaking&quot;] and commit[&quot;type&quot;] == kind]
+        if not entries:
+            continue
+        lines.append(f&quot;### {title}&quot;)
+        for commit in entries:
+            scope = f&quot;{commit[&#x27;scope&#x27;]}: &quot; if commit[&quot;scope&quot;] else &quot;&quot;
+            lines.append(f&quot;- {scope}{commit[&#x27;subject&#x27;]}&quot;)
+    return lines
+
+
+if __name__ == &quot;__main__&quot;:
+    commits, skipped = parse_commits(Path(sys.argv[2]).read_text(encoding=&quot;utf-8&quot;))
+    next_version, kind = bump(sys.argv[1], commits)
+    print(f&quot;current: {sys.argv[1]}&quot;)
+    print(f&quot;next: {next_version} ({kind})&quot;)
+    print(&quot;\n&quot;.join(changelog(next_version, commits)))
+    if skipped:
+        print(f&quot;skipped non-conventional lines: {len(skipped)}&quot;)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что печатает помощник для <code>python release_bump.py 1.4.2 commits.txt</code> — major-повышение, breaking-запись первой, а <code>docs</code>/<code>chore</code> не попадают в заметки:</p>
+<div class="codeblock"><pre class="code"><code>current: 1.4.2
+next: 2.0.0 (major)
+## 2.0.0
+### Breaking changes
+- drop Python 3.8 support
+### Features
+- parser: support aliases for repeatable flags
+### Fixes
+- handle an empty config file without crashing
+### Performance
+- search: cache the token index per request</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Как выбирается повышение:</p>
+<div class="codeblock"><pre class="code"><code>commit contains            next version from 1.4.2     example
+breaking (! or footer)     2.0.0  major                feat!: drop Python 3.8 support
+feat without breaking      1.5.0  minor                feat(parser): support aliases
+fix or perf only           1.4.3  patch                fix: handle an empty config file
+docs, chore, refactor,     1.4.2  none (no release)     docs, test, ci, build, style
+test, ci, build, style
+0.y.z caveat               treat minor as major        0.4.2 + feat -&gt; 0.5.0 may break consumers</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Согласуйте публичный API и конвенцию коммитов; добавьте линтер сообщений коммитов в CI для pull request и squash-заголовков.</li>
+<li>Соберите темы Conventional Commit с прошлого тега; помечайте breaking changes через <code>!</code> или футер <code>BREAKING CHANGE:</code> в коммите или описании PR.</li>
+<li>Запустите <code>python release_bump.py &lt;текущая-версия&gt; commits.txt</code> и просмотрите сгенерированную секцию: перепишите размытые темы в пользовательские строки, добавьте заметки о миграции для breaking-записей.</li>
+<li>Обновите версию в единственном источнике правды, закоммитьте релиз, поставьте тег <code>vX.Y.Z</code> и соберите артефакт из этого тега.</li>
+<li>Опубликуйте, проверьте, что установленный артефакт сообщает версию тега, и направьте ссылку changelog на тег.</li>
+<li>Влейте вперёд или перенесите релизный коммит, чтобы основная ветка и тег никогда не расходились.</li>
+<li>После инцидента проверьте, не просочилось ли breaking change под <code>fix:</code> или <code>refactor:</code>; если да — ужесточите чек-лист ревью.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>python release_bump.py 1.4.2 commits.txt</code> завершается с кодом 0 и печатает девять задокументированных строк: <code>next: 2.0.0 (major)</code>, четыре сгруппированные секции и ни одной записи <code>docs</code>/<code>chore</code>.</li>
+<li><code>bump(&quot;1.4.2&quot;, …)</code> возвращает <code>1.4.2</code>/<code>none</code> для коммитов только с документацией, <code>1.4.3</code>/<code>patch</code> для fix или perf, <code>1.5.0</code>/<code>minor</code> для функции и <code>2.0.0</code>/<code>major</code>, если есть хотя бы один breaking-коммит; некорректная текущая версия вызывает <code>ValueError</code>.</li>
+<li>Неконвенциональные строки пропускаются и считаются, а не молча трактуются как fix или feat; changelog перечисляет breaking-записи раньше features, fixes и performance.</li>
+<li>Помощник работает с однострочными темами; breaking change, объявленный только в футере <code>BREAKING CHANGE:</code>, нужно перенести в тему или разобрать своим релиз-инструментом до запуска.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Релиз-инструмент пропустил breaking change: его описали только прозой или спрятали под <code>refactor:</code>; пометьте через <code>!</code> или футер и меняйте привычку ревью API, а не инструмент.</li>
+<li>Два pull request повышают версию по-разному: версия повышается в CI от прошлого тега и никогда в feature-ветках.</li>
+<li>Changelog читается как git log: переписывайте темы в пользовательские формулировки со scope в pull request, а сырую тему оставляйте в коммите.</li>
+<li>Потребитель сломался на patch-релизе: исправление изменило наблюдаемое поведение; откатите его, выпустите как major или задокументируйте, почему старое поведение не входило в контракт.</li>
+<li>Установленный пакет сообщает не ту версию, что тег: сборка не прочитала единственный источник правды или тегнут не тот коммит; почините конвейер и опубликуйте новую версию, никогда не двигайте тег.</li>
+<li>Хотфикс и main расходятся: ветвите хотфиксы от тега и сразу вливайте вперёд; добавьте проверку, что коммит тега — предок main.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://semver.org/" rel="noopener">Semantic Versioning 2.0.0</a> · <a href="https://www.conventionalcommits.org/en/v1.0.0/" rel="noopener">Conventional Commits 1.0.0</a></li>
+<li><a href="https://keepachangelog.com/en/1.1.0/" rel="noopener">Keep a Changelog 1.1.0</a> · <a href="https://commitlint.js.org/" rel="noopener">commitlint</a></li>
+</ul></div>
+      <div class="page-nav"><a class="page-nav-link" href="git-workflow.html">← git-workflow</a><a class="page-nav-link" href="system-design.html">system-design →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

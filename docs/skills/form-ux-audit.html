@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>form-ux-audit — Agent Skills Library</title>
+  <meta name="description" content="Audit and rebuild a web form so labels, validation timing, errors, autofill tokens and pending states work with a keyboard and a screen reader.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/form-ux-audit.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="form-ux-audit — Agent Skills Library">
+  <meta property="og:description" content="Audit and rebuild a web form so labels, validation timing, errors, autofill tokens and pending states work with a keyboard and a screen reader.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/form-ux-audit.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="form-ux-audit — Agent Skills Library">
+  <meta name="twitter:description" content="Audit and rebuild a web form so labels, validation timing, errors, autofill tokens and pending states work with a keyboard and a screen reader.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#f472b61a;color:#f472b6;border-color:#f472b644">design</span>
+          <span class="tag">forms</span><span class="tag">design</span><span class="tag">ux</span><span class="tag">validation</span><span class="tag">autofill</span><span class="tag">accessibility</span><span class="tag">frontend</span>
+        </div>
+        <h1 class="skill-page-title">form-ux-audit</h1>
+        <p class="skill-page-desc">Audit and rebuild a web form so labels, validation timing, errors, autofill tokens and pending states work with a keyboard and a screen reader.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>272</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/design/form-ux-audit" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/design/form-ux-audit" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><a class="page-nav-link" href="diagram-as-code.html">← diagram-as-code</a><a class="page-nav-link" href="interface-motion.html">interface-motion →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Form UX Audit</h1>
+<blockquote>A form is judged by its worst moment: the error, the wait, or the field the browser refused to autofill.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>List every field with its label, hint, error text, <code>type</code>, <code>autocomplete</code> and <code>inputmode</code> in one table.</li>
+<li>Check the table against the rules below: persistent labels, specific errors, native autofill tokens, a pending state.</li>
+<li>Save the checks as <code>fields.py</code> from Examples, run it, then rebuild the markup with the form contract in place.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>When a form shows errors only as a red border, clears answers on failure, or validates on every keystroke.</li>
+<li>When signup, checkout, booking or settings forms feel slow because the browser does not autofill them.</li>
+<li>When the submit button can be double-clicked, or a pending request leaves the user without feedback.</li>
+<li>For framework wiring of React 19 form Actions see <code>frontend/react-19</code>; for the page around the form use <code>design/landing-page-pro</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Labels stay visible.</strong> Every control has a <code>&lt;label for&gt;</code> outside the field; placeholders are examples, never labels. Mark required fields in the label text, not with a colour or a bare asterisk, and link hints with <code>aria-describedby</code>.</li>
+<li><strong>Validate late, then early.</strong> On the first pass validate a field on blur (only when the user typed something) and everything on submit; after a field already shows an error, re-validate it on every input so the error clears the moment it is fixed.</li>
+<li><strong>Errors explain the fix.</strong> Put one message per field next to it, set <code>aria-invalid=&quot;true&quot;</code> and link the message with <code>aria-describedby</code>. On a failed submit, show an error summary with links to the fields and move focus to it — do not rely on colour alone or on a toast.</li>
+<li><strong>Never destroy answers.</strong> Keep every value after a failed submit or a validation error; do not reset the form, and do not disable fields while the error is shown.</li>
+<li><strong>Use native autofill tokens.</strong> <code>autocomplete=&quot;name|email|tel|postal-code|street-address|cc-number|current-password|new-password|one-time-code&quot;</code>, <code>type=&quot;email|tel|number&quot;</code> and <code>inputmode=&quot;numeric|decimal|tel|email&quot;</code> so mobile keyboards and password managers do the right thing. Use <code>autocomplete=&quot;off&quot;</code> only where autofill would be wrong, such as seat counts.</li>
+<li><strong>Name the pending state.</strong> Disable only the submit button, keep it in place, change its text (&quot;Reserving…&quot;), set <code>aria-busy</code> on the form, prevent double submission and announce the result in a <code>role=&quot;status&quot;</code> region. Keep the button at least 44 px high with a visible focus ring.</li>
+<li><strong>One column, logical order.</strong> Group related controls in <code>&lt;fieldset&gt;</code> with a <code>&lt;legend&gt;</code>; keep tab order equal to visual order; do not split one question into side-by-side boxes.</li>
+<li><strong>Confirm before harm.</strong> For payments or destructive actions, show a review step or confirmation and give the user a way back without losing input.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>A current browser for the specimen. The checks need Python 3.10+ and no packages.</p>
+<h2>Examples</h2>
+<p>Timing rules that the specimen implements:</p>
+<div class="codeblock"><pre class="code"><code>before the first submit: validate a field on blur, only when it is not empty
+after a field shows an error: re-validate on input so the error clears as soon as it is fixed
+on submit: validate every field, focus the error summary, keep all answers
+while submitting: disable only the submit button, change its label, set aria-busy, announce the result</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What a helpful message looks like:</p>
+<div class="codeblock"><pre class="code"><code>Good: &quot;Enter an email like name@company.com.&quot;    says what to type
+Good: &quot;Enter a whole number from 1 to 6.&quot;         states the accepted range
+Bad:  &quot;Invalid input.&quot; / &quot;Error 422.&quot;             blames the user or the server
+Rules: one problem per message, next to its field, linked with aria-describedby, and repeated in the error summary.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>A dependency-free field audit and validator: exit code 1 lists every field or answer that breaks the contract.</p>
+<div class="codeblock"><pre class="code"><code>import re
+
+FIELDS = (
+    {&quot;name&quot;: &quot;full_name&quot;, &quot;type&quot;: &quot;text&quot;, &quot;autocomplete&quot;: &quot;name&quot;, &quot;label&quot;: &quot;Full name&quot;},
+    {&quot;name&quot;: &quot;email&quot;, &quot;type&quot;: &quot;email&quot;, &quot;autocomplete&quot;: &quot;email&quot;, &quot;label&quot;: &quot;Work email&quot;},
+    {&quot;name&quot;: &quot;seats&quot;, &quot;type&quot;: &quot;number&quot;, &quot;autocomplete&quot;: &quot;off&quot;, &quot;inputmode&quot;: &quot;numeric&quot;, &quot;label&quot;: &quot;Seats&quot;},
+)
+
+
+def audit_fields(fields=FIELDS) -&gt; list[str]:
+    problems: list[str] = []
+    for field in fields:
+        if not str(field.get(&quot;label&quot;, &quot;&quot;)).strip():
+            problems.append(f&quot;{field[&#x27;name&#x27;]}: missing persistent label&quot;)
+        if field.get(&quot;type&quot;) == &quot;email&quot; and field.get(&quot;autocomplete&quot;) != &quot;email&quot;:
+            problems.append(f&quot;{field[&#x27;name&#x27;]}: autocomplete should be email&quot;)
+        if field.get(&quot;type&quot;) == &quot;tel&quot; and field.get(&quot;autocomplete&quot;) != &quot;tel&quot;:
+            problems.append(f&quot;{field[&#x27;name&#x27;]}: autocomplete should be tel&quot;)
+        if field.get(&quot;type&quot;) == &quot;number&quot; and field.get(&quot;inputmode&quot;) != &quot;numeric&quot;:
+            problems.append(f&quot;{field[&#x27;name&#x27;]}: inputmode should be numeric&quot;)
+    return problems
+
+
+def validate(answers: dict[str, str]) -&gt; dict[str, str]:
+    errors: dict[str, str] = {}
+    if not answers.get(&quot;full_name&quot;, &quot;&quot;).strip():
+        errors[&quot;full_name&quot;] = &quot;Enter the name for the badge.&quot;
+    email = answers.get(&quot;email&quot;, &quot;&quot;).strip()
+    if not email:
+        errors[&quot;email&quot;] = &quot;Enter your work email so we can send the ticket.&quot;
+    elif not re.fullmatch(r&quot;[^@\s]+@[^@\s]+\.[^@\s]+&quot;, email):
+        errors[&quot;email&quot;] = &quot;Enter an email like name@company.com.&quot;
+    seats = answers.get(&quot;seats&quot;, &quot;&quot;).strip()
+    if not seats.isdigit() or not 1 &lt;= int(seats) &lt;= 6:
+        errors[&quot;seats&quot;] = &quot;Enter a whole number from 1 to 6.&quot;
+    return errors
+
+
+if __name__ == &quot;__main__&quot;:
+    problems = audit_fields() + [f&quot;{name}: {message}&quot; for name, message in validate({&quot;full_name&quot;: &quot;&quot;, &quot;email&quot;: &quot;name@&quot;, &quot;seats&quot;: &quot;9&quot;}).items()]
+    print(&quot;\n&quot;.join(problems) if problems else &quot;Form OK&quot;)
+    raise SystemExit(1 if problems else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>A runnable specimen: save as <code>index.html</code>. It keeps labels visible, validates on blur and submit, focuses the error summary, keeps answers and shows a pending state without a real network call.</p>
+<div class="codeblock"><pre class="code"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Workshop registration: form specimen&lt;/title&gt;
+&lt;style&gt;
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; color: #16202c; background: #f5f7fa; }
+  main { max-inline-size: 34rem; margin-inline: auto; padding: 1rem; }
+  h1 { font-size: 1.6rem; line-height: 1.2; }
+  .field { margin-block-end: 1.1rem; }
+  label { display: block; font-weight: 600; margin-block-end: .25rem; }
+  .hint { margin: 0 0 .3rem; color: #44526a; font-size: .925rem; }
+  input { inline-size: 100%; min-block-size: 44px; padding: .5rem .65rem; font: inherit; border: 1px solid #6b7890; border-radius: .5rem; background: #fff; color: inherit; }
+  input[aria-invalid=&quot;true&quot;] { border-color: #b42318; border-inline-start-width: .4rem; }
+  input:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid #1b4fd8; outline-offset: 2px; }
+  .error { margin: .35rem 0 0; color: #b42318; font-weight: 600; }
+  .summary { border: 2px solid #b42318; border-radius: .5rem; padding: .75rem 1rem; margin-block-end: 1rem; background: #fdf1ef; }
+  .summary h2 { font-size: 1.05rem; margin: 0 0 .25rem; }
+  .summary ul { margin: 0; padding-inline-start: 1.2rem; }
+  .summary a { color: #8f1c13; }
+  button { min-block-size: 44px; padding: .5rem 1.1rem; border-radius: .5rem; border: 1px solid #1b4fd8; background: #1b4fd8; color: #fff; font: inherit; cursor: pointer; }
+  button:disabled { background: #fff; color: #1b4fd8; border-style: dashed; cursor: progress; }
+  #status { min-block-size: 1.5rem; font-weight: 600; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main&gt;
+  &lt;h1&gt;Workshop registration&lt;/h1&gt;
+
+  &lt;div id=&quot;summary&quot; class=&quot;summary&quot; role=&quot;alert&quot; tabindex=&quot;-1&quot; hidden&gt;
+    &lt;h2 id=&quot;summary-title&quot;&gt;&lt;/h2&gt;
+    &lt;ul id=&quot;summary-list&quot;&gt;&lt;/ul&gt;
+  &lt;/div&gt;
+
+  &lt;form id=&quot;registration&quot; novalidate&gt;
+    &lt;div class=&quot;field&quot;&gt;
+      &lt;label for=&quot;full_name&quot;&gt;Full name&lt;/label&gt;
+      &lt;p class=&quot;hint&quot; id=&quot;full_name_hint&quot;&gt;As it should appear on the badge.&lt;/p&gt;
+      &lt;input id=&quot;full_name&quot; name=&quot;full_name&quot; type=&quot;text&quot; autocomplete=&quot;name&quot; required aria-describedby=&quot;full_name_hint full_name_error&quot;&gt;
+      &lt;p class=&quot;error&quot; id=&quot;full_name_error&quot; hidden&gt;&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;field&quot;&gt;
+      &lt;label for=&quot;email&quot;&gt;Work email&lt;/label&gt;
+      &lt;p class=&quot;hint&quot; id=&quot;email_hint&quot;&gt;We send the ticket here.&lt;/p&gt;
+      &lt;input id=&quot;email&quot; name=&quot;email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot; inputmode=&quot;email&quot; required aria-describedby=&quot;email_hint email_error&quot;&gt;
+      &lt;p class=&quot;error&quot; id=&quot;email_error&quot; hidden&gt;&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;field&quot;&gt;
+      &lt;label for=&quot;seats&quot;&gt;Seats (1 to 6)&lt;/label&gt;
+      &lt;p class=&quot;hint&quot; id=&quot;seats_hint&quot;&gt;One seat per colleague; you can add more later.&lt;/p&gt;
+      &lt;input id=&quot;seats&quot; name=&quot;seats&quot; type=&quot;number&quot; autocomplete=&quot;off&quot; inputmode=&quot;numeric&quot; min=&quot;1&quot; max=&quot;6&quot; step=&quot;1&quot; required aria-describedby=&quot;seats_hint seats_error&quot;&gt;
+      &lt;p class=&quot;error&quot; id=&quot;seats_error&quot; hidden&gt;&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button type=&quot;submit&quot; id=&quot;submit&quot;&gt;Reserve seats&lt;/button&gt;
+    &lt;p id=&quot;status&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+  &lt;/form&gt;
+&lt;/main&gt;
+&lt;script&gt;
+  const form = document.querySelector(&quot;#registration&quot;);
+  const summary = document.querySelector(&quot;#summary&quot;);
+  const summaryTitle = document.querySelector(&quot;#summary-title&quot;);
+  const summaryList = document.querySelector(&quot;#summary-list&quot;);
+  const status = document.querySelector(&quot;#status&quot;);
+  const submit = document.querySelector(&quot;#submit&quot;);
+  const inputs = [...form.querySelectorAll(&quot;input&quot;)];
+
+  function messageFor(input) {
+    const value = input.value.trim();
+    if (input.name === &quot;full_name&quot;) return value ? &quot;&quot; : &quot;Enter the name for the badge.&quot;;
+    if (input.name === &quot;email&quot;) {
+      if (!value) return &quot;Enter your work email so we can send the ticket.&quot;;
+      return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value) ? &quot;&quot; : &quot;Enter an email like name@company.com.&quot;;
+    }
+    return /^[1-6]$/.test(value) ? &quot;&quot; : &quot;Enter a whole number from 1 to 6.&quot;;
+  }
+
+  function renderError(input, message) {
+    const error = document.querySelector(`#${input.id}_error`);
+    error.textContent = message;
+    error.hidden = !message;
+    if (message) input.setAttribute(&quot;aria-invalid&quot;, &quot;true&quot;);
+    else input.removeAttribute(&quot;aria-invalid&quot;);
+  }
+
+  function validateField(input) {
+    const message = messageFor(input);
+    renderError(input, message);
+    return message;
+  }
+
+  form.addEventListener(&quot;focusout&quot;, (event) =&gt; {
+    if (event.target.matches(&quot;input&quot;) &amp;&amp; event.target.value.trim()) validateField(event.target);
+  });
+
+  form.addEventListener(&quot;input&quot;, (event) =&gt; {
+    if (event.target.matches(&quot;input&quot;) &amp;&amp; event.target.getAttribute(&quot;aria-invalid&quot;) === &quot;true&quot;) validateField(event.target);
+  });
+
+  form.addEventListener(&quot;submit&quot;, async (event) =&gt; {
+    event.preventDefault();
+    const failed = inputs.map((input) =&gt; [input, validateField(input)]).filter(([, message]) =&gt; message);
+    if (failed.length) {
+      summaryTitle.textContent = `Check ${failed.length} ${failed.length === 1 ? &quot;field&quot; : &quot;fields&quot;}`;
+      summaryList.replaceChildren(...failed.map(([input, message]) =&gt; {
+        const item = document.createElement(&quot;li&quot;);
+        const link = document.createElement(&quot;a&quot;);
+        link.href = `#${input.id}`;
+        link.textContent = `${input.labels[0].textContent}: ${message}`;
+        item.append(link);
+        return item;
+      }));
+      summary.hidden = false;
+      summary.focus();
+      return;
+    }
+    summary.hidden = true;
+    submit.disabled = true;
+    submit.textContent = &quot;Reserving…&quot;;
+    form.setAttribute(&quot;aria-busy&quot;, &quot;true&quot;);
+    await new Promise((resolve) =&gt; setTimeout(resolve, 600));
+    form.removeAttribute(&quot;aria-busy&quot;);
+    submit.disabled = false;
+    submit.textContent = &quot;Reserve seats&quot;;
+    status.textContent = `Reserved for ${document.querySelector(&quot;#email&quot;).value.trim()}. The ticket is on its way.`;
+  });
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Inventory every field: label, hint, error text, <code>type</code>, <code>autocomplete</code>, <code>inputmode</code>, required flag.</li>
+<li>Run the field audit; fix labels, autofill tokens and input modes before touching validation code.</li>
+<li>Rewrite error messages so each one names the fix; move them next to their fields and link them with <code>aria-describedby</code>.</li>
+<li>Implement the timing from the rules: blur for touched fields, input after an error, full validation on submit.</li>
+<li>Add the error summary with links to fields, make it focusable and focus it on a failed submit; keep all answers.</li>
+<li>Add the pending state on the submit button only, block double submission, announce success in <code>role=&quot;status&quot;</code>.</li>
+<li>Test with the keyboard alone, with autofill, with a screen reader if available, at 320 px and at 200 % zoom.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>audit_fields()</code> returns no problems on the field list and flags a missing label, a wrong <code>autocomplete</code> or a missing <code>inputmode</code>.</li>
+<li><code>validate()</code> returns three specific messages for the sample bad answers and an empty dict for valid ones; the specimen shows the same texts.</li>
+<li>The specimen focuses the summary after a failed submit, links reach each field, answers survive the error, and the pending button prevents a second submit.</li>
+<li>Keyboard order follows the visual order, every control has a visible focus ring, labels stay visible when the field is filled.</li>
+<li>This is a browser smoke specimen, not a claim of WCAG conformance or a payment-security review.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>Errors appear while the user is still typing the first time: move the check from <code>input</code> to <code>blur</code> until the field has been submitted or already shows an error.</li>
+<li>Autofill fills the wrong field: correct the <code>autocomplete</code> token and <code>name</code>; do not add hidden fields that confuse password managers.</li>
+<li>The error summary is skipped by screen readers: keep <code>role=&quot;alert&quot;</code> or <code>role=&quot;status&quot;</code> on it and only fill it on submit; make it focusable with <code>tabindex=&quot;-1&quot;</code>.</li>
+<li>Native validation bubbles cover your messages: add <code>novalidate</code> to the form and keep the <code>type</code>, <code>required</code> and <code>min</code>/<code>max</code> attributes for keyboards and semantics.</li>
+<li>The button stays disabled after a network error: re-enable it in the error path, keep the answers and show the error inside the form.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html" rel="noopener">W3C/WAI: Labels or Instructions (SC 3.3.2)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html" rel="noopener">W3C/WAI: Error Identification (SC 3.3.1)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html" rel="noopener">W3C/WAI: Error Suggestion (SC 3.3.3)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html" rel="noopener">W3C/WAI: Error Prevention (SC 3.3.4)</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete" rel="noopener">MDN: autocomplete attribute</a> · <a href="https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill" rel="noopener">WHATWG: autofill</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Аудит UX форм</h1>
+<blockquote>Форму судят по худшему моменту: ошибке, ожиданию или полю, которое браузер отказался автозаполнять.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Выпишите каждое поле с подписью, подсказкой, текстом ошибки, <code>type</code>, <code>autocomplete</code> и <code>inputmode</code> в одну таблицу.</li>
+<li>Сверьте таблицу с правилами ниже: постоянные подписи, конкретные ошибки, нативные токены автозаполнения, состояние ожидания.</li>
+<li>Сохраните проверки как <code>fields.py</code> из раздела «Примеры», запустите их и пересоберите разметку с этим контрактом формы.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Когда форма показывает ошибки только красной рамкой, очищает ответы при сбое или валидирует на каждое нажатие клавиши.</li>
+<li>Когда регистрация, оплата, бронирование или настройки тормозят, потому что браузер их не автозаполняет.</li>
+<li>Когда кнопку отправки можно нажать дважды, а ожидающий запрос оставляет пользователя без обратной связи.</li>
+<li>Для обвязки React 19 form Actions смотрите <code>frontend/react-19</code>; для страницы вокруг формы — <code>design/landing-page-pro</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Подписи остаются видимыми.</strong> У каждого элемента управления есть <code>&lt;label for&gt;</code> вне поля; placeholder — это пример, а не подпись. Обязательность отмечайте в тексте подписи, а не цветом или голой звёздочкой, а подсказки связывайте через <code>aria-describedby</code>.</li>
+<li><strong>Валидируйте поздно, затем рано.</strong> На первом проходе проверяйте поле на blur (только если пользователь что-то ввёл) и всё — при отправке; если у поля уже показана ошибка, перепроверяйте его на каждый ввод, чтобы ошибка исчезала сразу после исправления.</li>
+<li><strong>Ошибка объясняет, как исправить.</strong> Одно сообщение на поле рядом с ним, <code>aria-invalid=&quot;true&quot;</code> и связь сообщения через <code>aria-describedby</code>. При неудачной отправке покажите сводку ошибок со ссылками на поля и переведите на неё фокус — не полагайтесь только на цвет или тост.</li>
+<li><strong>Никогда не уничтожайте ответы.</strong> Сохраняйте все значения после неудачной отправки или ошибки валидации; не сбрасывайте форму и не блокируйте поля, пока показана ошибка.</li>
+<li><strong>Используйте нативные токены автозаполнения.</strong> <code>autocomplete=&quot;name|email|tel|postal-code|street-address|cc-number|current-password|new-password|one-time-code&quot;</code>, <code>type=&quot;email|tel|number&quot;</code> и <code>inputmode=&quot;numeric|decimal|tel|email&quot;</code>, чтобы мобильные клавиатуры и менеджеры паролей делали правильное. <code>autocomplete=&quot;off&quot;</code> — только там, где автозаполнение было бы ошибкой, например для числа мест.</li>
+<li><strong>Называйте состояние ожидания.</strong> Блокируйте только кнопку отправки, оставляйте её на месте, меняйте текст («Бронируем…»), ставьте <code>aria-busy</code> на форму, предотвращайте двойную отправку и объявляйте результат в регионе <code>role=&quot;status&quot;</code>. Кнопка — не ниже 44 px с видимым кольцом фокуса.</li>
+<li><strong>Одна колонка, логичный порядок.</strong> Объединяйте связанные элементы в <code>&lt;fieldset&gt;</code> с <code>&lt;legend&gt;</code>; порядок Tab совпадает с визуальным; не дробите один вопрос на стоящие рядом поля.</li>
+<li><strong>Подтверждайте перед опасным.</strong> Для оплаты или необратимых действий покажите шаг проверки или подтверждения и дайте вернуться назад без потери ввода.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Для образца нужен современный браузер. Проверкам нужен Python 3.10+ и никаких пакетов.</p>
+<h2>Примеры</h2>
+<p>Правила момента проверки, которые реализует образец:</p>
+<div class="codeblock"><pre class="code"><code>before the first submit: validate a field on blur, only when it is not empty
+after a field shows an error: re-validate on input so the error clears as soon as it is fixed
+on submit: validate every field, focus the error summary, keep all answers
+while submitting: disable only the submit button, change its label, set aria-busy, announce the result</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Как выглядит полезное сообщение:</p>
+<div class="codeblock"><pre class="code"><code>Good: &quot;Enter an email like name@company.com.&quot;    says what to type
+Good: &quot;Enter a whole number from 1 to 6.&quot;         states the accepted range
+Bad:  &quot;Invalid input.&quot; / &quot;Error 422.&quot;             blames the user or the server
+Rules: one problem per message, next to its field, linked with aria-describedby, and repeated in the error summary.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Аудит полей и валидатор без зависимостей: код выхода 1 перечисляет каждое поле или ответ, нарушившие контракт.</p>
+<div class="codeblock"><pre class="code"><code>import re
+
+FIELDS = (
+    {&quot;name&quot;: &quot;full_name&quot;, &quot;type&quot;: &quot;text&quot;, &quot;autocomplete&quot;: &quot;name&quot;, &quot;label&quot;: &quot;Full name&quot;},
+    {&quot;name&quot;: &quot;email&quot;, &quot;type&quot;: &quot;email&quot;, &quot;autocomplete&quot;: &quot;email&quot;, &quot;label&quot;: &quot;Work email&quot;},
+    {&quot;name&quot;: &quot;seats&quot;, &quot;type&quot;: &quot;number&quot;, &quot;autocomplete&quot;: &quot;off&quot;, &quot;inputmode&quot;: &quot;numeric&quot;, &quot;label&quot;: &quot;Seats&quot;},
+)
+
+
+def audit_fields(fields=FIELDS) -&gt; list[str]:
+    problems: list[str] = []
+    for field in fields:
+        if not str(field.get(&quot;label&quot;, &quot;&quot;)).strip():
+            problems.append(f&quot;{field[&#x27;name&#x27;]}: missing persistent label&quot;)
+        if field.get(&quot;type&quot;) == &quot;email&quot; and field.get(&quot;autocomplete&quot;) != &quot;email&quot;:
+            problems.append(f&quot;{field[&#x27;name&#x27;]}: autocomplete should be email&quot;)
+        if field.get(&quot;type&quot;) == &quot;tel&quot; and field.get(&quot;autocomplete&quot;) != &quot;tel&quot;:
+            problems.append(f&quot;{field[&#x27;name&#x27;]}: autocomplete should be tel&quot;)
+        if field.get(&quot;type&quot;) == &quot;number&quot; and field.get(&quot;inputmode&quot;) != &quot;numeric&quot;:
+            problems.append(f&quot;{field[&#x27;name&#x27;]}: inputmode should be numeric&quot;)
+    return problems
+
+
+def validate(answers: dict[str, str]) -&gt; dict[str, str]:
+    errors: dict[str, str] = {}
+    if not answers.get(&quot;full_name&quot;, &quot;&quot;).strip():
+        errors[&quot;full_name&quot;] = &quot;Enter the name for the badge.&quot;
+    email = answers.get(&quot;email&quot;, &quot;&quot;).strip()
+    if not email:
+        errors[&quot;email&quot;] = &quot;Enter your work email so we can send the ticket.&quot;
+    elif not re.fullmatch(r&quot;[^@\s]+@[^@\s]+\.[^@\s]+&quot;, email):
+        errors[&quot;email&quot;] = &quot;Enter an email like name@company.com.&quot;
+    seats = answers.get(&quot;seats&quot;, &quot;&quot;).strip()
+    if not seats.isdigit() or not 1 &lt;= int(seats) &lt;= 6:
+        errors[&quot;seats&quot;] = &quot;Enter a whole number from 1 to 6.&quot;
+    return errors
+
+
+if __name__ == &quot;__main__&quot;:
+    problems = audit_fields() + [f&quot;{name}: {message}&quot; for name, message in validate({&quot;full_name&quot;: &quot;&quot;, &quot;email&quot;: &quot;name@&quot;, &quot;seats&quot;: &quot;9&quot;}).items()]
+    print(&quot;\n&quot;.join(problems) if problems else &quot;Form OK&quot;)
+    raise SystemExit(1 if problems else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Запускаемый образец: сохраните как <code>index.html</code>. Подписи остаются видимыми, проверка идёт на blur и при отправке, фокус уходит на сводку ошибок, ответы сохраняются, а ожидание показывается без реального сетевого запроса.</p>
+<div class="codeblock"><pre class="code"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Workshop registration: form specimen&lt;/title&gt;
+&lt;style&gt;
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; color: #16202c; background: #f5f7fa; }
+  main { max-inline-size: 34rem; margin-inline: auto; padding: 1rem; }
+  h1 { font-size: 1.6rem; line-height: 1.2; }
+  .field { margin-block-end: 1.1rem; }
+  label { display: block; font-weight: 600; margin-block-end: .25rem; }
+  .hint { margin: 0 0 .3rem; color: #44526a; font-size: .925rem; }
+  input { inline-size: 100%; min-block-size: 44px; padding: .5rem .65rem; font: inherit; border: 1px solid #6b7890; border-radius: .5rem; background: #fff; color: inherit; }
+  input[aria-invalid=&quot;true&quot;] { border-color: #b42318; border-inline-start-width: .4rem; }
+  input:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid #1b4fd8; outline-offset: 2px; }
+  .error { margin: .35rem 0 0; color: #b42318; font-weight: 600; }
+  .summary { border: 2px solid #b42318; border-radius: .5rem; padding: .75rem 1rem; margin-block-end: 1rem; background: #fdf1ef; }
+  .summary h2 { font-size: 1.05rem; margin: 0 0 .25rem; }
+  .summary ul { margin: 0; padding-inline-start: 1.2rem; }
+  .summary a { color: #8f1c13; }
+  button { min-block-size: 44px; padding: .5rem 1.1rem; border-radius: .5rem; border: 1px solid #1b4fd8; background: #1b4fd8; color: #fff; font: inherit; cursor: pointer; }
+  button:disabled { background: #fff; color: #1b4fd8; border-style: dashed; cursor: progress; }
+  #status { min-block-size: 1.5rem; font-weight: 600; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main&gt;
+  &lt;h1&gt;Workshop registration&lt;/h1&gt;
+
+  &lt;div id=&quot;summary&quot; class=&quot;summary&quot; role=&quot;alert&quot; tabindex=&quot;-1&quot; hidden&gt;
+    &lt;h2 id=&quot;summary-title&quot;&gt;&lt;/h2&gt;
+    &lt;ul id=&quot;summary-list&quot;&gt;&lt;/ul&gt;
+  &lt;/div&gt;
+
+  &lt;form id=&quot;registration&quot; novalidate&gt;
+    &lt;div class=&quot;field&quot;&gt;
+      &lt;label for=&quot;full_name&quot;&gt;Full name&lt;/label&gt;
+      &lt;p class=&quot;hint&quot; id=&quot;full_name_hint&quot;&gt;As it should appear on the badge.&lt;/p&gt;
+      &lt;input id=&quot;full_name&quot; name=&quot;full_name&quot; type=&quot;text&quot; autocomplete=&quot;name&quot; required aria-describedby=&quot;full_name_hint full_name_error&quot;&gt;
+      &lt;p class=&quot;error&quot; id=&quot;full_name_error&quot; hidden&gt;&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;field&quot;&gt;
+      &lt;label for=&quot;email&quot;&gt;Work email&lt;/label&gt;
+      &lt;p class=&quot;hint&quot; id=&quot;email_hint&quot;&gt;We send the ticket here.&lt;/p&gt;
+      &lt;input id=&quot;email&quot; name=&quot;email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot; inputmode=&quot;email&quot; required aria-describedby=&quot;email_hint email_error&quot;&gt;
+      &lt;p class=&quot;error&quot; id=&quot;email_error&quot; hidden&gt;&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;field&quot;&gt;
+      &lt;label for=&quot;seats&quot;&gt;Seats (1 to 6)&lt;/label&gt;
+      &lt;p class=&quot;hint&quot; id=&quot;seats_hint&quot;&gt;One seat per colleague; you can add more later.&lt;/p&gt;
+      &lt;input id=&quot;seats&quot; name=&quot;seats&quot; type=&quot;number&quot; autocomplete=&quot;off&quot; inputmode=&quot;numeric&quot; min=&quot;1&quot; max=&quot;6&quot; step=&quot;1&quot; required aria-describedby=&quot;seats_hint seats_error&quot;&gt;
+      &lt;p class=&quot;error&quot; id=&quot;seats_error&quot; hidden&gt;&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button type=&quot;submit&quot; id=&quot;submit&quot;&gt;Reserve seats&lt;/button&gt;
+    &lt;p id=&quot;status&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+  &lt;/form&gt;
+&lt;/main&gt;
+&lt;script&gt;
+  const form = document.querySelector(&quot;#registration&quot;);
+  const summary = document.querySelector(&quot;#summary&quot;);
+  const summaryTitle = document.querySelector(&quot;#summary-title&quot;);
+  const summaryList = document.querySelector(&quot;#summary-list&quot;);
+  const status = document.querySelector(&quot;#status&quot;);
+  const submit = document.querySelector(&quot;#submit&quot;);
+  const inputs = [...form.querySelectorAll(&quot;input&quot;)];
+
+  function messageFor(input) {
+    const value = input.value.trim();
+    if (input.name === &quot;full_name&quot;) return value ? &quot;&quot; : &quot;Enter the name for the badge.&quot;;
+    if (input.name === &quot;email&quot;) {
+      if (!value) return &quot;Enter your work email so we can send the ticket.&quot;;
+      return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value) ? &quot;&quot; : &quot;Enter an email like name@company.com.&quot;;
+    }
+    return /^[1-6]$/.test(value) ? &quot;&quot; : &quot;Enter a whole number from 1 to 6.&quot;;
+  }
+
+  function renderError(input, message) {
+    const error = document.querySelector(`#${input.id}_error`);
+    error.textContent = message;
+    error.hidden = !message;
+    if (message) input.setAttribute(&quot;aria-invalid&quot;, &quot;true&quot;);
+    else input.removeAttribute(&quot;aria-invalid&quot;);
+  }
+
+  function validateField(input) {
+    const message = messageFor(input);
+    renderError(input, message);
+    return message;
+  }
+
+  form.addEventListener(&quot;focusout&quot;, (event) =&gt; {
+    if (event.target.matches(&quot;input&quot;) &amp;&amp; event.target.value.trim()) validateField(event.target);
+  });
+
+  form.addEventListener(&quot;input&quot;, (event) =&gt; {
+    if (event.target.matches(&quot;input&quot;) &amp;&amp; event.target.getAttribute(&quot;aria-invalid&quot;) === &quot;true&quot;) validateField(event.target);
+  });
+
+  form.addEventListener(&quot;submit&quot;, async (event) =&gt; {
+    event.preventDefault();
+    const failed = inputs.map((input) =&gt; [input, validateField(input)]).filter(([, message]) =&gt; message);
+    if (failed.length) {
+      summaryTitle.textContent = `Check ${failed.length} ${failed.length === 1 ? &quot;field&quot; : &quot;fields&quot;}`;
+      summaryList.replaceChildren(...failed.map(([input, message]) =&gt; {
+        const item = document.createElement(&quot;li&quot;);
+        const link = document.createElement(&quot;a&quot;);
+        link.href = `#${input.id}`;
+        link.textContent = `${input.labels[0].textContent}: ${message}`;
+        item.append(link);
+        return item;
+      }));
+      summary.hidden = false;
+      summary.focus();
+      return;
+    }
+    summary.hidden = true;
+    submit.disabled = true;
+    submit.textContent = &quot;Reserving…&quot;;
+    form.setAttribute(&quot;aria-busy&quot;, &quot;true&quot;);
+    await new Promise((resolve) =&gt; setTimeout(resolve, 600));
+    form.removeAttribute(&quot;aria-busy&quot;);
+    submit.disabled = false;
+    submit.textContent = &quot;Reserve seats&quot;;
+    status.textContent = `Reserved for ${document.querySelector(&quot;#email&quot;).value.trim()}. The ticket is on its way.`;
+  });
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Соберите инвентарь полей: подпись, подсказка, текст ошибки, <code>type</code>, <code>autocomplete</code>, <code>inputmode</code>, обязательность.</li>
+<li>Запустите аудит полей; исправьте подписи, токены автозаполнения и режимы ввода до работы с кодом валидации.</li>
+<li>Перепишите сообщения об ошибках так, чтобы каждое называло исправление; перенесите их к полям и свяжите через <code>aria-describedby</code>.</li>
+<li>Реализуйте момент проверки из правил: blur для тронутых полей, input после ошибки, полная проверка при отправке.</li>
+<li>Добавьте сводку ошибок со ссылками на поля, сделайте её фокусируемой и переводите на неё фокус при неудачной отправке; сохраняйте все ответы.</li>
+<li>Добавьте ожидание только на кнопку отправки, заблокируйте двойную отправку, объявите успех в <code>role=&quot;status&quot;</code>.</li>
+<li>Проверьте только клавиатурой, с автозаполнением, со скринридером при возможности, на 320 px и при масштабе 200 %.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>audit_fields()</code> не возвращает проблем на списке полей и ловит отсутствующую подпись, неверный <code>autocomplete</code> или отсутствующий <code>inputmode</code>.</li>
+<li><code>validate()</code> возвращает три конкретных сообщения для плохих ответов из образца и пустой словарь для корректных; образец показывает те же тексты.</li>
+<li>Образец переводит фокус на сводку после неудачной отправки, ссылки доходят до каждого поля, ответы переживают ошибку, а ожидающая кнопка предотвращает вторую отправку.</li>
+<li>Порядок с клавиатуры совпадает с визуальным, у каждого элемента есть видимое кольцо фокуса, подписи остаются видны при заполненном поле.</li>
+<li>Это браузерный дымовой образец, а не заявление о соответствии WCAG и не аудит безопасности платежей.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Ошибки появляются, пока пользователь впервые печатает: перенесите проверку с <code>input</code> на <code>blur</code>, пока поле не отправлено и не показывает ошибку.</li>
+<li>Автозаполнение заполняет не то поле: исправьте токен <code>autocomplete</code> и <code>name</code>; не добавляйте скрытые поля, которые путают менеджеры паролей.</li>
+<li>Скринридер пропускает сводку ошибок: держите на ней <code>role=&quot;alert&quot;</code> или <code>role=&quot;status&quot;</code> и заполняйте её только при отправке; сделайте её фокусируемой через <code>tabindex=&quot;-1&quot;</code>.</li>
+<li>Нативные пузыри валидации перекрывают ваши сообщения: добавьте <code>novalidate</code> форме и сохраните <code>type</code>, <code>required</code> и <code>min</code>/<code>max</code> ради клавиатур и семантики.</li>
+<li>Кнопка остаётся заблокированной после сетевой ошибки: разблокируйте её в ветке ошибки, сохраните ответы и покажите ошибку внутри формы.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html" rel="noopener">W3C/WAI: Labels or Instructions (SC 3.3.2)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html" rel="noopener">W3C/WAI: Error Identification (SC 3.3.1)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html" rel="noopener">W3C/WAI: Error Suggestion (SC 3.3.3)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html" rel="noopener">W3C/WAI: Error Prevention (SC 3.3.4)</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete" rel="noopener">MDN: autocomplete attribute</a> · <a href="https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill" rel="noopener">WHATWG: autofill</a></li>
+</ul></div>
+      <div class="page-nav"><a class="page-nav-link" href="diagram-as-code.html">← diagram-as-code</a><a class="page-nav-link" href="interface-motion.html">interface-motion →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

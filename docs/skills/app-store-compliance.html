@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>app-store-compliance — Agent Skills Library</title>
+  <meta name="description" content="Audit iOS and Android release settings before store submission: manifest flags, exported components, cleartext traffic, backup rules, App Transport Security and usage descriptions.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/app-store-compliance.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="app-store-compliance — Agent Skills Library">
+  <meta property="og:description" content="Audit iOS and Android release settings before store submission: manifest flags, exported components, cleartext traffic, backup rules, App Transport Security and usage descriptions.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/app-store-compliance.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="app-store-compliance — Agent Skills Library">
+  <meta name="twitter:description" content="Audit iOS and Android release settings before store submission: manifest flags, exported components, cleartext traffic, backup rules, App Transport Security and usage descriptions.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#ec48991a;color:#ec4899;border-color:#ec489944">mobile</span>
+          <span class="tag">mobile</span><span class="tag">android</span><span class="tag">ios</span><span class="tag">release</span><span class="tag">app-store</span><span class="tag">play-store</span><span class="tag">manifest</span><span class="tag">plist</span><span class="tag">privacy</span><span class="tag">audit</span>
+        </div>
+        <h1 class="skill-page-title">app-store-compliance</h1>
+        <p class="skill-page-desc">Audit iOS and Android release settings before store submission: manifest flags, exported components, cleartext traffic, backup rules, App Transport Security and usage descriptions.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>198</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/mobile/app-store-compliance" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/mobile/app-store-compliance" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><span></span><a class="page-nav-link" href="expo-rn.html">expo-rn →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>App Store Release Compliance</h1>
+<blockquote>Reviewers reject in minutes what a debug flag ships for years. Check the manifest and the property list before the build reaches the store.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Export the release <code>AndroidManifest.xml</code> and <code>Info.plist</code> from the build you are about to upload, not from the source tree.</li>
+<li>Run <code>python release_lint.py AndroidManifest.xml Info.plist</code>; fix debug flags, cleartext traffic, backup settings, unprotected exported components, ATS exceptions, empty usage descriptions and missing export compliance.</li>
+<li>Re-export the merged manifest and plist from the release build, rerun the check, then finish the manual privacy and store-listing review.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>Before the first submission and before every release that adds a permission, a deep link, a share target or an SDK.</li>
+<li>When Android lint fails on <code>android:exported</code> or the Play Console data safety form asks questions nobody can answer.</li>
+<li>When App Review rejects a build for a missing or vague usage description, an ATS exception or missing export-compliance answers.</li>
+<li>For the iOS and Android platform code see <code>mobile/swift-ios</code> and <code>mobile/kotlin-android</code>; for cross-platform builds see <code>mobile/expo-rn</code> and <code>mobile/flutter</code>; for web headers see <code>security/security-headers</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Least privilege, requested at runtime.</strong> Declare only permissions a shipped feature uses, ask when the user reaches that feature and explain the benefit in one sentence. Every extra permission is a store question, a privacy label entry and a reason for users to decline.</li>
+<li><strong>No debug or cleartext settings in release.</strong> <code>android:debuggable=&quot;true&quot;</code> belongs only to debug build types; <code>android:usesCleartextTraffic=&quot;true&quot;</code> opens the app to interception — keep HTTPS everywhere and use a network security config with per-domain exceptions if a legacy host truly needs it.</li>
+<li><strong>Control what leaves the device.</strong> <code>android:allowBackup=&quot;false&quot;</code> (or explicit data extraction rules) keeps app data out of adb and cloud backups; keep secrets in the keystore, not in preferences.</li>
+<li><strong>Export only what must be reachable.</strong> Since Android 12 every component with an intent filter declares <code>android:exported</code>; launcher activities may be exported, everything else needs <code>exported=&quot;false&quot;</code> or a <code>android:permission</code>. Validate and authorize every deep link, share intent and bound service call as untrusted input.</li>
+<li><strong>No blanket ATS exceptions.</strong> <code>NSAllowsArbitraryLoads</code> disables App Transport Security for the whole app and needs justification; prefer fixing the server to HTTPS, or scope exceptions to specific domains with <code>NSExceptionDomains</code> and document why.</li>
+<li><strong>Usage descriptions are user-facing copy.</strong> Every <code>NS*UsageDescription</code> (camera, photos, location, microphone, contacts, tracking) is a specific, honest sentence: &quot;Used to attach a photo to your note.&quot; An empty or generic description fails review and can crash the app on first request.</li>
+<li><strong>Answer export compliance once.</strong> Set <code>ITSAppUsesNonExemptEncryption</code> accurately in Info.plist — <code>false</code> when the app only uses standard HTTPS and OS encryption — to avoid a manual question on every upload; declare custom cryptography when you use it.</li>
+<li><strong>Privacy labels must match reality, including SDKs.</strong> Fill Apple&#x27;s privacy manifest (<code>PrivacyInfo.xcprivacy</code>, including required-reason APIs) and Google Play&#x27;s Data safety form from what the app and its third-party SDKs actually collect; support account deletion if accounts exist.</li>
+<li><strong>Version and build numbers move forward.</strong> Marketing version follows SemVer-like rules, build number strictly increases per upload; tag the shipped commit and keep the mapping build-to-commit.</li>
+<li><strong>Use staged rollout and pre-launch reports.</strong> TestFlight or an internal track, then a staged rollout; watch crashes, ANRs and vitals before 100 %, and halt the rollout on regressions. Automated lint covers static settings only — permission justification, privacy forms and review guidelines stay manual.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ and the standard library (<code>xml.etree.ElementTree</code>, <code>plistlib</code>) for the linter. A release build of the app to export the merged manifest and <code>Info.plist</code>.</p>
+<h2>Examples</h2>
+<p>A release manifest with debug flags, cleartext traffic, backups enabled and two unprotected exported components (<code>AndroidManifest.xml</code>):</p>
+<div class="codeblock"><pre class="code"><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;manifest xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;&gt;
+    &lt;uses-permission android:name=&quot;android.permission.INTERNET&quot;/&gt;
+    &lt;application android:label=&quot;Fieldnotes&quot; android:debuggable=&quot;true&quot; android:usesCleartextTraffic=&quot;true&quot; android:allowBackup=&quot;true&quot;&gt;
+        &lt;activity android:name=&quot;.MainActivity&quot; android:exported=&quot;true&quot;&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name=&quot;android.intent.action.MAIN&quot;/&gt;
+                &lt;category android:name=&quot;android.intent.category.LAUNCHER&quot;/&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=&quot;.ShareActivity&quot; android:exported=&quot;true&quot;&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name=&quot;android.intent.action.SEND&quot;/&gt;
+                &lt;category android:name=&quot;android.intent.category.DEFAULT&quot;/&gt;
+                &lt;data android:mimeType=&quot;text/plain&quot;/&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;service android:name=&quot;.SyncService&quot; android:exported=&quot;true&quot;/&gt;
+        &lt;receiver android:name=&quot;.BootReceiver&quot; android:exported=&quot;false&quot;/&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>An <code>Info.plist</code> with a blanket ATS exception, an empty camera description and no export-compliance answer:</p>
+<div class="codeblock"><pre class="code"><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;!DOCTYPE plist PUBLIC &quot;-//Apple//DTD PLIST 1.0//EN&quot; &quot;http://www.apple.com/DTDs/PropertyList-1.0.dtd&quot;&gt;
+&lt;plist version=&quot;1.0&quot;&gt;
+&lt;dict&gt;
+    &lt;key&gt;CFBundleIdentifier&lt;/key&gt;
+    &lt;string&gt;org.example.fieldnotes&lt;/string&gt;
+    &lt;key&gt;NSAppTransportSecurity&lt;/key&gt;
+    &lt;dict&gt;
+        &lt;key&gt;NSAllowsArbitraryLoads&lt;/key&gt;
+        &lt;true/&gt;
+    &lt;/dict&gt;
+    &lt;key&gt;NSCameraUsageDescription&lt;/key&gt;
+    &lt;string&gt;&lt;/string&gt;
+    &lt;key&gt;NSLocationWhenInUseUsageDescription&lt;/key&gt;
+    &lt;string&gt;Used to tag notes with your location.&lt;/string&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The linter, <code>release_lint.py</code>: exit code 1 lists every finding with its file; a clean build prints <code>Release settings OK</code>.</p>
+<div class="codeblock"><pre class="code"><code>import plistlib
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ANDROID = &quot;{http://schemas.android.com/apk/res/android}&quot;
+COMPONENTS = (&quot;activity&quot;, &quot;activity-alias&quot;, &quot;service&quot;, &quot;receiver&quot;, &quot;provider&quot;)
+
+
+def lint_manifest(path: Path) -&gt; list[str]:
+    problems: list[str] = []
+    root = ET.parse(path).getroot()
+    app = root.find(&quot;application&quot;)
+    if app is None:
+        return [&quot;AndroidManifest.xml: missing &lt;application&gt; element&quot;]
+    if app.get(ANDROID + &quot;debuggable&quot;, &quot;false&quot;).lower() == &quot;true&quot;:
+        problems.append(&#x27;AndroidManifest.xml: debuggable: remove android:debuggable=&quot;true&quot; from release builds&#x27;)
+    if app.get(ANDROID + &quot;usesCleartextTraffic&quot;, &quot;false&quot;).lower() == &quot;true&quot;:
+        problems.append(&quot;AndroidManifest.xml: cleartext-traffic: disable android:usesCleartextTraffic or use a network security config&quot;)
+    if app.get(ANDROID + &quot;allowBackup&quot;, &quot;&quot;).lower() != &quot;false&quot;:
+        problems.append(&#x27;AndroidManifest.xml: allow-backup: set android:allowBackup=&quot;false&quot; or define data extraction rules&#x27;)
+    for component in app:
+        if component.tag not in COMPONENTS or component.get(ANDROID + &quot;exported&quot;, &quot;false&quot;).lower() != &quot;true&quot;:
+            continue
+        if component.get(ANDROID + &quot;permission&quot;):
+            continue
+        actions = {item.get(ANDROID + &quot;name&quot;) for item in component.iter(&quot;action&quot;)}
+        if component.tag == &quot;activity&quot; and &quot;android.intent.action.MAIN&quot; in actions:
+            continue
+        name = (component.get(ANDROID + &quot;name&quot;) or &quot;?&quot;).rsplit(&quot;.&quot;, 1)[-1]
+        problems.append(f&quot;AndroidManifest.xml: exported-component: {name} is exported without android:permission&quot;)
+    return problems
+
+
+def lint_plist(path: Path) -&gt; list[str]:
+    problems: list[str] = []
+    with path.open(&quot;rb&quot;) as handle:
+        data = plistlib.load(handle)
+    ats = data.get(&quot;NSAppTransportSecurity&quot;) or {}
+    if ats.get(&quot;NSAllowsArbitraryLoads&quot;):
+        problems.append(&quot;Info.plist: ats-arbitrary-loads: remove NSAllowsArbitraryLoads; scope exceptions per domain&quot;)
+    for key, value in sorted(data.items()):
+        if key.startswith(&quot;NS&quot;) and key.endswith(&quot;UsageDescription&quot;) and len(str(value).strip()) &lt; 10:
+            problems.append(f&quot;Info.plist: empty-usage-description: {key} is empty or too short&quot;)
+    if not isinstance(data.get(&quot;ITSAppUsesNonExemptEncryption&quot;), bool):
+        problems.append(&quot;Info.plist: export-compliance: add ITSAppUsesNonExemptEncryption (false for standard HTTPS only)&quot;)
+    return problems
+
+
+if __name__ == &quot;__main__&quot;:
+    findings = lint_manifest(Path(sys.argv[1])) + lint_plist(Path(sys.argv[2]))
+    print(&quot;\n&quot;.join(findings) if findings else &quot;Release settings OK&quot;)
+    raise SystemExit(1 if findings else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What the linter prints for the two files above, and the fixes that make the build pass:</p>
+<div class="codeblock"><pre class="code"><code>AndroidManifest.xml: debuggable: remove android:debuggable=&quot;true&quot; from release builds
+AndroidManifest.xml: cleartext-traffic: disable android:usesCleartextTraffic or use a network security config
+AndroidManifest.xml: allow-backup: set android:allowBackup=&quot;false&quot; or define data extraction rules
+AndroidManifest.xml: exported-component: ShareActivity is exported without android:permission
+AndroidManifest.xml: exported-component: SyncService is exported without android:permission
+Info.plist: ats-arbitrary-loads: remove NSAllowsArbitraryLoads; scope exceptions per domain
+Info.plist: empty-usage-description: NSCameraUsageDescription is empty or too short
+Info.plist: export-compliance: add ITSAppUsesNonExemptEncryption (false for standard HTTPS only)
+
+Fix: remove android:debuggable; set usesCleartextTraffic=&quot;false&quot; and allowBackup=&quot;false&quot;; give ShareActivity
+android:permission or exported=&quot;false&quot;; set SyncService exported=&quot;false&quot; or guard it with a permission;
+remove NSAllowsArbitraryLoads; describe the camera use; add ITSAppUsesNonExemptEncryption=false.
+Second run: Release settings OK</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Build the release variant and export the merged <code>AndroidManifest.xml</code> and the final <code>Info.plist</code> from the artifact.</li>
+<li>Run <code>python release_lint.py AndroidManifest.xml Info.plist</code> and fix every finding in the source or build configuration (build types, manifest placeholders), then re-export and rerun.</li>
+<li>Review declared permissions and usage descriptions against the features actually shipped; remove what is unused and make each description specific.</li>
+<li>Check every exported component and deep link: who can call it, what it validates and whether it needs a permission.</li>
+<li>Answer privacy disclosures from the real data map: Apple privacy manifest and required-reason APIs, Google Play Data safety, account deletion, third-party SDK data collection.</li>
+<li>Confirm export compliance, version and build numbers, then ship to TestFlight or an internal track and run the pre-launch report.</li>
+<li>Roll out in stages and watch crashes, ANRs and vitals; halt the rollout on regressions before reaching 100 %.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>python release_lint.py AndroidManifest.xml Info.plist</code> exits 1 on the draft with eight findings: debuggable, cleartext traffic, allow-backup, two exported components without permission, <code>NSAllowsArbitraryLoads</code>, the empty camera usage description and the missing export-compliance key.</li>
+<li>After the listed fixes the same command exits 0 and prints <code>Release settings OK</code>; the launcher activity remains exported, a component with <code>android:permission</code> or <code>exported=&quot;false&quot;</code> passes, and a real <code>ITSAppUsesNonExemptEncryption</code> boolean is accepted.</li>
+<li>A manifest without <code>&lt;application&gt;</code> is reported; a short but meaningful usage description of at least ten characters passes.</li>
+<li>The linter reads static settings only: permission justification, privacy manifests, Data safety answers and App Review guidelines require a manual review and cannot be proven by this script.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>The source manifest looks clean but the release build fails the check: a library manifest merged debug flags; fix the merged manifest via build types or <code>tools:node=&quot;remove&quot;</code> and lint the exported artifact.</li>
+<li>Android 12 build error about <code>android:exported</code>: every component with an intent filter must declare it explicitly; set <code>true</code> only for the launcher and intentionally public entry points.</li>
+<li>App Review rejects a usage description: the string is empty, generic or does not match the actual use; write what the user gets from the permission.</li>
+<li>ATS exception is questioned by review: remove <code>NSAllowsArbitraryLoads</code>, move the server to HTTPS or use <code>NSExceptionDomains</code> for the specific host with a documented reason.</li>
+<li>Data safety form mismatch: an SDK collects identifiers or location your form omits; audit SDK data collection and update both the privacy manifest and the store forms.</li>
+<li>Build number rejected as already used: bump the build number for every upload; never reuse a build number even for an identical binary.</li>
+<li>Play Console asks for encryption or export answers per release: set <code>ITSAppUsesNonExemptEncryption</code> correctly and keep the export answer documented in the release checklist.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://developer.android.com/guide/topics/manifest/application-element" rel="noopener">Android: `&lt;application&gt;` manifest element</a> · <a href="https://developer.android.com/guide/topics/manifest/activity-element" rel="noopener">Android: `&lt;activity&gt;` and android:exported</a> · <a href="https://developer.android.com/privacy-and-security/security-best-practices" rel="noopener">Android security best practices</a></li>
+<li><a href="https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity" rel="noopener">Apple: NSAppTransportSecurity</a> · <a href="https://developer.apple.com/documentation/bundleresources/information-property-list/nscamerausagedescription" rel="noopener">Apple: NSCameraUsageDescription</a></li>
+<li><a href="https://developer.apple.com/documentation/bundleresources/privacy-manifest-files" rel="noopener">Apple: privacy manifest files</a> · <a href="https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption" rel="noopener">Apple: ITSAppUsesNonExemptEncryption</a></li>
+<li><a href="https://support.google.com/googleplay/android-developer/answer/10787469" rel="noopener">Google Play: Data safety section</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Соответствие требованиям магазинов приложений</h1>
+<blockquote>Ревьюер отклоняет за минуты то, что debug-флаг отгружает годами. Проверьте манифест и property list до того, как сборка дойдёт до магазина.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Экспортируйте релизные <code>AndroidManifest.xml</code> и <code>Info.plist</code> из сборки, которую собираетесь загружать, а не из исходников.</li>
+<li>Запустите <code>python release_lint.py AndroidManifest.xml Info.plist</code>; почините debug-флаги, cleartext-трафик, настройки резервного копирования, незащищённые экспортируемые компоненты, исключения ATS, пустые описания разрешений и отсутствие ответа об экспортном контроле.</li>
+<li>Переэкспортируйте объединённый манифест и plist из релизной сборки, повторите проверку и завершите ручной обзор приватности и карточки магазина.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Перед первой отправкой и перед каждым релизом, который добавляет разрешение, deep link, share target или SDK.</li>
+<li>Когда Android lint падает на <code>android:exported</code>, а форма Data safety в Play Console задаёт вопросы, на которые никто не знает ответа.</li>
+<li>Когда App Review отклоняет сборку из-за пустого или размытого описания разрешения, исключения ATS или отсутствия ответа об экспортном контроле.</li>
+<li>Для платформенного кода iOS и Android смотрите <code>mobile/swift-ios</code> и <code>mobile/kotlin-android</code>; для кроссплатформенных сборок — <code>mobile/expo-rn</code> и <code>mobile/flutter</code>; для веб-заголовков — <code>security/security-headers</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Минимальные привилегии, запрос во время работы.</strong> Объявляйте только разрешения, которые использует отгруженная функция, спрашивайте, когда пользователь дошёл до неё, и объясняйте пользу одним предложением. Каждое лишнее разрешение — вопрос магазина, пункт в этикетке приватности и повод для пользователя отказать.</li>
+<li><strong>Никаких debug- и cleartext-настроек в релизе.</strong> <code>android:debuggable=&quot;true&quot;</code> живёт только в debug-типах сборки; <code>android:usesCleartextTraffic=&quot;true&quot;</code> открывает приложение для перехвата — держите HTTPS везде и используйте network security config с исключениями по домену, если устаревший хост действительно требует этого.</li>
+<li><strong>Контролируйте, что уходит с устройства.</strong> <code>android:allowBackup=&quot;false&quot;</code> (или явные правила извлечения данных) не пускает данные приложения в adb- и облачные резервные копии; секреты держите в keystore, а не в preferences.</li>
+<li><strong>Экспортируйте только необходимое.</strong> С Android 12 каждый компонент с intent filter объявляет <code>android:exported</code>; launcher-activity может быть экспортирована, остальным нужно <code>exported=&quot;false&quot;</code> или <code>android:permission</code>. Проверяйте и авторизуйте каждый deep link, share intent и вызов привязанного сервиса как недоверенный ввод.</li>
+<li><strong>Никаких сплошных исключений ATS.</strong> <code>NSAllowsArbitraryLoads</code> отключает App Transport Security для всего приложения и требует обоснования; лучше почините сервер до HTTPS или ограничьте исключение конкретными доменами через <code>NSExceptionDomains</code> и задокументируйте причину.</li>
+<li><strong>Описания разрешений — пользовательский текст.</strong> Каждый <code>NS*UsageDescription</code> (камера, фото, геолокация, микрофон, контакты, трекинг) — конкретное честное предложение: «Used to attach a photo to your note.» Пустое или шаблонное описание не проходит ревью и может уронить приложение при первом запросе.</li>
+<li><strong>Ответьте об экспортном контроле один раз.</strong> Корректно ставьте <code>ITSAppUsesNonExemptEncryption</code> в Info.plist — <code>false</code>, если приложение использует только стандартный HTTPS и шифрование ОС, — чтобы не отвечать вручную на каждую загрузку; объявляйте собственную криптографию, если она есть.</li>
+<li><strong>Этикетки приватности должны совпадать с реальностью, включая SDK.</strong> Заполняйте privacy manifest Apple (<code>PrivacyInfo.xcprivacy</code>, включая required-reason API) и форму Data safety Google Play по тому, что реально собирает приложение и его сторонние SDK; поддерживайте удаление аккаунта, если аккаунты есть.</li>
+<li><strong>Номера версии и сборки идут только вперёд.</strong> Маркетинговая версия следует правилам в духе SemVer, номер сборки строго растёт с каждой загрузкой; тегируйте отгружаемый коммит и держите соответствие сборки и коммита.</li>
+<li><strong>Поэтапный rollout и pre-launch отчёты.</strong> TestFlight или внутренний трек, затем поэтапный выпуск; следите за падениями, ANR и vitals до 100 % и останавливайте rollout при регрессиях. Автоматический линтер покрывает только статические настройки — обоснование разрешений, формы приватности и гайдлайны ревью остаются ручными.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.10+ и стандартная библиотека (<code>xml.etree.ElementTree</code>, <code>plistlib</code>) для линтера. Релизная сборка приложения для экспорта объединённого манифеста и <code>Info.plist</code>.</p>
+<h2>Примеры</h2>
+<p>Релизный манифест с debug-флагами, cleartext-трафиком, включёнными резервными копиями и двумя незащищёнными экспортируемыми компонентами (<code>AndroidManifest.xml</code>):</p>
+<div class="codeblock"><pre class="code"><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;manifest xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;&gt;
+    &lt;uses-permission android:name=&quot;android.permission.INTERNET&quot;/&gt;
+    &lt;application android:label=&quot;Fieldnotes&quot; android:debuggable=&quot;true&quot; android:usesCleartextTraffic=&quot;true&quot; android:allowBackup=&quot;true&quot;&gt;
+        &lt;activity android:name=&quot;.MainActivity&quot; android:exported=&quot;true&quot;&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name=&quot;android.intent.action.MAIN&quot;/&gt;
+                &lt;category android:name=&quot;android.intent.category.LAUNCHER&quot;/&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=&quot;.ShareActivity&quot; android:exported=&quot;true&quot;&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name=&quot;android.intent.action.SEND&quot;/&gt;
+                &lt;category android:name=&quot;android.intent.category.DEFAULT&quot;/&gt;
+                &lt;data android:mimeType=&quot;text/plain&quot;/&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;service android:name=&quot;.SyncService&quot; android:exported=&quot;true&quot;/&gt;
+        &lt;receiver android:name=&quot;.BootReceiver&quot; android:exported=&quot;false&quot;/&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p><code>Info.plist</code> со сплошным исключением ATS, пустым описанием камеры и без ответа об экспортном контроле:</p>
+<div class="codeblock"><pre class="code"><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;!DOCTYPE plist PUBLIC &quot;-//Apple//DTD PLIST 1.0//EN&quot; &quot;http://www.apple.com/DTDs/PropertyList-1.0.dtd&quot;&gt;
+&lt;plist version=&quot;1.0&quot;&gt;
+&lt;dict&gt;
+    &lt;key&gt;CFBundleIdentifier&lt;/key&gt;
+    &lt;string&gt;org.example.fieldnotes&lt;/string&gt;
+    &lt;key&gt;NSAppTransportSecurity&lt;/key&gt;
+    &lt;dict&gt;
+        &lt;key&gt;NSAllowsArbitraryLoads&lt;/key&gt;
+        &lt;true/&gt;
+    &lt;/dict&gt;
+    &lt;key&gt;NSCameraUsageDescription&lt;/key&gt;
+    &lt;string&gt;&lt;/string&gt;
+    &lt;key&gt;NSLocationWhenInUseUsageDescription&lt;/key&gt;
+    &lt;string&gt;Used to tag notes with your location.&lt;/string&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Линтер <code>release_lint.py</code>: код выхода 1 перечисляет каждую находку с именем файла; чистая сборка печатает <code>Release settings OK</code>.</p>
+<div class="codeblock"><pre class="code"><code>import plistlib
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ANDROID = &quot;{http://schemas.android.com/apk/res/android}&quot;
+COMPONENTS = (&quot;activity&quot;, &quot;activity-alias&quot;, &quot;service&quot;, &quot;receiver&quot;, &quot;provider&quot;)
+
+
+def lint_manifest(path: Path) -&gt; list[str]:
+    problems: list[str] = []
+    root = ET.parse(path).getroot()
+    app = root.find(&quot;application&quot;)
+    if app is None:
+        return [&quot;AndroidManifest.xml: missing &lt;application&gt; element&quot;]
+    if app.get(ANDROID + &quot;debuggable&quot;, &quot;false&quot;).lower() == &quot;true&quot;:
+        problems.append(&#x27;AndroidManifest.xml: debuggable: remove android:debuggable=&quot;true&quot; from release builds&#x27;)
+    if app.get(ANDROID + &quot;usesCleartextTraffic&quot;, &quot;false&quot;).lower() == &quot;true&quot;:
+        problems.append(&quot;AndroidManifest.xml: cleartext-traffic: disable android:usesCleartextTraffic or use a network security config&quot;)
+    if app.get(ANDROID + &quot;allowBackup&quot;, &quot;&quot;).lower() != &quot;false&quot;:
+        problems.append(&#x27;AndroidManifest.xml: allow-backup: set android:allowBackup=&quot;false&quot; or define data extraction rules&#x27;)
+    for component in app:
+        if component.tag not in COMPONENTS or component.get(ANDROID + &quot;exported&quot;, &quot;false&quot;).lower() != &quot;true&quot;:
+            continue
+        if component.get(ANDROID + &quot;permission&quot;):
+            continue
+        actions = {item.get(ANDROID + &quot;name&quot;) for item in component.iter(&quot;action&quot;)}
+        if component.tag == &quot;activity&quot; and &quot;android.intent.action.MAIN&quot; in actions:
+            continue
+        name = (component.get(ANDROID + &quot;name&quot;) or &quot;?&quot;).rsplit(&quot;.&quot;, 1)[-1]
+        problems.append(f&quot;AndroidManifest.xml: exported-component: {name} is exported without android:permission&quot;)
+    return problems
+
+
+def lint_plist(path: Path) -&gt; list[str]:
+    problems: list[str] = []
+    with path.open(&quot;rb&quot;) as handle:
+        data = plistlib.load(handle)
+    ats = data.get(&quot;NSAppTransportSecurity&quot;) or {}
+    if ats.get(&quot;NSAllowsArbitraryLoads&quot;):
+        problems.append(&quot;Info.plist: ats-arbitrary-loads: remove NSAllowsArbitraryLoads; scope exceptions per domain&quot;)
+    for key, value in sorted(data.items()):
+        if key.startswith(&quot;NS&quot;) and key.endswith(&quot;UsageDescription&quot;) and len(str(value).strip()) &lt; 10:
+            problems.append(f&quot;Info.plist: empty-usage-description: {key} is empty or too short&quot;)
+    if not isinstance(data.get(&quot;ITSAppUsesNonExemptEncryption&quot;), bool):
+        problems.append(&quot;Info.plist: export-compliance: add ITSAppUsesNonExemptEncryption (false for standard HTTPS only)&quot;)
+    return problems
+
+
+if __name__ == &quot;__main__&quot;:
+    findings = lint_manifest(Path(sys.argv[1])) + lint_plist(Path(sys.argv[2]))
+    print(&quot;\n&quot;.join(findings) if findings else &quot;Release settings OK&quot;)
+    raise SystemExit(1 if findings else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что линтер печатает для двух файлов выше и какие исправления делают сборку проходящей:</p>
+<div class="codeblock"><pre class="code"><code>AndroidManifest.xml: debuggable: remove android:debuggable=&quot;true&quot; from release builds
+AndroidManifest.xml: cleartext-traffic: disable android:usesCleartextTraffic or use a network security config
+AndroidManifest.xml: allow-backup: set android:allowBackup=&quot;false&quot; or define data extraction rules
+AndroidManifest.xml: exported-component: ShareActivity is exported without android:permission
+AndroidManifest.xml: exported-component: SyncService is exported without android:permission
+Info.plist: ats-arbitrary-loads: remove NSAllowsArbitraryLoads; scope exceptions per domain
+Info.plist: empty-usage-description: NSCameraUsageDescription is empty or too short
+Info.plist: export-compliance: add ITSAppUsesNonExemptEncryption (false for standard HTTPS only)
+
+Fix: remove android:debuggable; set usesCleartextTraffic=&quot;false&quot; and allowBackup=&quot;false&quot;; give ShareActivity
+android:permission or exported=&quot;false&quot;; set SyncService exported=&quot;false&quot; or guard it with a permission;
+remove NSAllowsArbitraryLoads; describe the camera use; add ITSAppUsesNonExemptEncryption=false.
+Second run: Release settings OK</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Соберите релизный вариант и экспортируйте объединённые <code>AndroidManifest.xml</code> и итоговый <code>Info.plist</code> из артефакта.</li>
+<li>Запустите <code>python release_lint.py AndroidManifest.xml Info.plist</code> и исправьте каждую находку в исходниках или конфигурации сборки (build types, manifest placeholders), затем переэкспортируйте и повторите.</li>
+<li>Сверьте объявленные разрешения и описания с реально отгруженными функциями; уберите неиспользуемое и сделайте каждое описание конкретным.</li>
+<li>Проверьте каждый экспортируемый компонент и deep link: кто его может вызвать, что он валидирует и нужно ли ему разрешение.</li>
+<li>Заполните раскрытия приватности по реальной карте данных: privacy manifest Apple и required-reason API, Data safety Google Play, удаление аккаунта, сбор данных сторонними SDK.</li>
+<li>Подтвердите экспортный контроль, версию и номер сборки, затем отправьте в TestFlight или внутренний трек и запустите pre-launch отчёт.</li>
+<li>Раскатывайте поэтапно и следите за падениями, ANR и vitals; останавливайте rollout при регрессиях до достижения 100 %.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>python release_lint.py AndroidManifest.xml Info.plist</code> завершается с кодом 1 на черновике и восемью находками: debuggable, cleartext-трафик, allow-backup, два экспортируемых компонента без разрешения, <code>NSAllowsArbitraryLoads</code>, пустое описание камеры и отсутствующий ключ экспортного контроля.</li>
+<li>После перечисленных исправлений та же команда завершается с кодом 0 и печатает <code>Release settings OK</code>; launcher-activity остаётся экспортируемой, компонент с <code>android:permission</code> или <code>exported=&quot;false&quot;</code> проходит, а настоящий булев <code>ITSAppUsesNonExemptEncryption</code> принимается.</li>
+<li>Манифест без <code>&lt;application&gt;</code> помечается; короткое, но осмысленное описание разрешения от десяти символов проходит.</li>
+<li>Линтер читает только статические настройки: обоснование разрешений, privacy manifest, ответы Data safety и гайдлайны App Review требуют ручного обзора и этим скриптом не доказываются.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Исходный манифест выглядит чистым, а релизная сборка не проходит проверку: манифест библиотеки подмешал debug-флаги; чините объединённый манифест через build types или <code>tools:node=&quot;remove&quot;</code> и проверяйте экспортированный артефакт.</li>
+<li>Ошибка сборки Android 12 про <code>android:exported</code>: каждый компонент с intent filter обязан объявить его явно; ставьте <code>true</code> только лаунчеру и намеренно публичным точкам входа.</li>
+<li>App Review отклоняет описание разрешения: строка пустая, шаблонная или не соответствует реальному использованию; напишите, что пользователь получает от разрешения.</li>
+<li>Ревью спрашивает про исключение ATS: уберите <code>NSAllowsArbitraryLoads</code>, переведите сервер на HTTPS или используйте <code>NSExceptionDomains</code> для конкретного хоста с задокументированной причиной.</li>
+<li>Форма Data safety не совпадает с реальностью: SDK собирает идентификаторы или геолокацию, которых нет в форме; проверьте сбор данных SDK и обновите и privacy manifest, и формы магазина.</li>
+<li>Номер сборки отклонён как уже использованный: повышайте номер сборки для каждой загрузки; никогда не переиспользуйте номер даже для идентичного бинарника.</li>
+<li>Play Console спрашивает про шифрование или экспортный контроль на каждом релизе: корректно ставьте <code>ITSAppUsesNonExemptEncryption</code> и держите ответ об экспорте в релизном чек-листе.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://developer.android.com/guide/topics/manifest/application-element" rel="noopener">Android: `&lt;application&gt;` manifest element</a> · <a href="https://developer.android.com/guide/topics/manifest/activity-element" rel="noopener">Android: `&lt;activity&gt;` and android:exported</a> · <a href="https://developer.android.com/privacy-and-security/security-best-practices" rel="noopener">Android security best practices</a></li>
+<li><a href="https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity" rel="noopener">Apple: NSAppTransportSecurity</a> · <a href="https://developer.apple.com/documentation/bundleresources/information-property-list/nscamerausagedescription" rel="noopener">Apple: NSCameraUsageDescription</a></li>
+<li><a href="https://developer.apple.com/documentation/bundleresources/privacy-manifest-files" rel="noopener">Apple: privacy manifest files</a> · <a href="https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption" rel="noopener">Apple: ITSAppUsesNonExemptEncryption</a></li>
+<li><a href="https://support.google.com/googleplay/android-developer/answer/10787469" rel="noopener">Google Play: Data safety section</a></li>
+</ul></div>
+      <div class="page-nav"><span></span><a class="page-nav-link" href="expo-rn.html">expo-rn →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

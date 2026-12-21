@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>merkle-proofs — Agent Skills Library</title>
+  <meta name="description" content="Build Merkle trees and verify inclusion proofs: domain-separated leaf and node hashing, sorted-pair proofs any verifier can check, trusted roots, odd-node promotion and on-chain allowlist verification.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/merkle-proofs.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="merkle-proofs — Agent Skills Library">
+  <meta property="og:description" content="Build Merkle trees and verify inclusion proofs: domain-separated leaf and node hashing, sorted-pair proofs any verifier can check, trusted roots, odd-node promotion and on-chain allowlist verification.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/merkle-proofs.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="merkle-proofs — Agent Skills Library">
+  <meta name="twitter:description" content="Build Merkle trees and verify inclusion proofs: domain-separated leaf and node hashing, sorted-pair proofs any verifier can check, trusted roots, odd-node promotion and on-chain allowlist verification.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#f59e0b1a;color:#f59e0b;border-color:#f59e0b44">blockchain</span>
+          <span class="tag">merkle-tree</span><span class="tag">proofs</span><span class="tag">allowlist</span><span class="tag">inclusion-proof</span><span class="tag">hashing</span><span class="tag">blockchain</span><span class="tag">integrity</span><span class="tag">solidity</span>
+        </div>
+        <h1 class="skill-page-title">merkle-proofs</h1>
+        <p class="skill-page-desc">Build Merkle trees and verify inclusion proofs: domain-separated leaf and node hashing, sorted-pair proofs any verifier can check, trusted roots, odd-node promotion and on-chain allowlist verification.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>175</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/blockchain/merkle-proofs" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/blockchain/merkle-proofs" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><span></span><a class="page-nav-link" href="zk-proofs.html">zk-proofs →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Merkle Proofs</h1>
+<blockquote>One root commits to a whole list; one path of hashes proves an item is on it. Get the convention wrong and anything proves everything.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Decide what one leaf is (an address, <code>address + amount</code>, a file chunk) and encode it canonically before hashing; hash leaves as <code>H(0x00 || leaf)</code> and internal nodes as <code>H(0x01 || left || right)</code>.</li>
+<li>Build the tree off-chain with <code>build_tree</code>, publish only the root through a trusted path, and give each user the sibling hashes from <code>proof(levels, index)</code>.</li>
+<li>Verify on the other side with <code>verify(leaf, siblings, root)</code>; a single changed byte in the leaf, a sibling or the root turns the result to <code>False</code>.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>Allowlists for airdrops, presales, mint passes or gated features, where storing every address on-chain costs more than storing one 32-byte root and each user submits a proof.</li>
+<li>Light clients, bridges and rollups proving that a transaction or state entry belongs to a block or state root.</li>
+<li>Transparency logs and integrity checks for large data sets: publish a root now, reveal an item later together with its proof.</li>
+<li>Not for hiding the item: a Merkle proof reveals the leaf and its siblings to the verifier; when membership itself must stay private use a commitment or zero-knowledge proof instead (see <code>blockchain/zk-proofs</code>).</li>
+<li>For the trust chain around published artifacts see <code>security/supply-chain</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Domain-separate leaves from nodes.</strong> Hash leaves as <code>H(0x00 || leaf)</code> and internal nodes as <code>H(0x01 || left || right)</code>. Without prefixes an attacker can pass an internal node&#x27;s bytes off as a leaf (second-preimage) and &quot;prove&quot; a value nobody added; RFC 6962 (Certificate Transparency) uses exactly these prefixes for that reason.</li>
+<li><strong>Freeze the leaf encoding before hashing.</strong> Hash one canonical byte encoding: in Solidity <code>keccak256(abi.encode(address, amount))</code> or a double-hashed leaf (<code>keccak256(bytes.concat(keccak256(abi.encode(...))))</code>), never <code>abi.encodePacked</code> over variable-length fields, whose concatenation is ambiguous. Pick either prefixes or double hashing and use the same choice in the builder, the verifier and the tests.</li>
+<li><strong>Sort pairs, keep the list bottom-up.</strong> Sorting <code>(left, right)</code> before hashing makes <code>H(a, b) == H(b, a)</code>, so each proof element carries no left/right bit and OpenZeppelin&#x27;s <code>MerkleProof.verify</code> accepts a flat proof array. The array itself must stay ordered from the leaf level upwards: reversing it folds siblings at the wrong levels and fails. A sorted builder paired with an ordered verifier, or the reverse, disagrees on every proof.</li>
+<li><strong>The root is the trust anchor.</strong> Anyone can build a tree containing any leaf; what proves membership is that the root came from the trusted authority (contract storage set in deployment, a signed message, a block header). Never take the root from the same untrusted payload that carries the proof.</li>
+<li><strong>Build off-chain, verify on-chain.</strong> The full tree takes O(N) memory and hashing; a proof is O(log N) hashes: 3 for 5 leaves, 20 for a million, 32 for 2^32. Do not store the tree on-chain and do not send the whole allowlist to the contract to save a few thousand gas.</li>
+<li><strong>Promote the odd node; never duplicate the last leaf.</strong> Padding an odd level by hashing the last node with itself lets two different leaf lists produce the same root (the flaw behind Bitcoin&#x27;s 2012 Merkle-tree CVE-2012-2459). Promote the leftover node unchanged, as <code>build_tree</code> does. Note the layout here is simple pairwise promotion, not Certificate Transparency&#x27;s largest-power-of-two split.</li>
+<li><strong>Bind the proof to its context.</strong> Put the chain id, verifying contract and purpose (or a per-user nonce) into the leaf, or verify a signed root, so a proof from one allowlist cannot be replayed in another. For single-use claims, record each used leaf hash on-chain inside the same transaction as the claim.</li>
+<li><strong>Test negative cases and one real cross-check.</strong> Wrong leaf, outsider leaf, tampered sibling, reversed proof, modified root, empty list, single leaf, odd leaf count and an internal node presented as a leaf must all fail or behave as documented. Add one vector generated by this script and verified by the real Solidity verifier (<code>MerkleProof.verify</code> in Foundry or Hardhat) before deploying, because SHA-256 here and <code>keccak256</code> on the EVM are different functions and never share roots.</li>
+<li><strong>Count the gas.</strong> On-chain verification hashes once per proof element (tens of thousands of gas in total); keep trees balanced, proofs shortest for the most frequent callers, and avoid extra hashing you do not need.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ and the standard library (<code>hashlib</code>) for the example. For on-chain verification: OpenZeppelin Contracts <code>MerkleProof</code> plus Foundry or Hardhat for the cross-check.</p>
+<h2>Examples</h2>
+<p>The five-entry allowlist, the tree shape and the proof sizes the helper produces:</p>
+<div class="codeblock"><pre class="code"><code>leaves:   0xada   0xgrace  0xalan  0xedsger  0xbarbara
+level 0:  L0      L1       L2      L3        L4        L = H(0x00 || entry)
+level 1:  N01     N23      L4                          N = H(0x01 || sorted pair); odd node promoted
+level 2:  N0123   L4
+root:     H(0x01 || sorted(N0123, L4))
+proof(0xada) = [L1, N23, L4] -&gt; 3 hashes     proof(0xbarbara) = [N0123] -&gt; 1 hash</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The builder and verifier, <code>merkle.py</code>: leaves and nodes are domain-separated, pairs are sorted, an odd node moves up unchanged, and the demo checks every allowlisted entry plus one outsider.</p>
+<div class="codeblock"><pre class="code"><code>import hashlib
+
+
+def leaf_hash(data: bytes) -&gt; bytes:
+    &quot;&quot;&quot;Domain-separated leaf: the 0x00 prefix stops an internal node being passed off as a leaf.&quot;&quot;&quot;
+    return hashlib.sha256(b&quot;\x00&quot; + data).digest()
+
+
+def node_hash(left: bytes, right: bytes) -&gt; bytes:
+    &quot;&quot;&quot;Sorted pair hashing makes a proof independent of which side a sibling is on.&quot;&quot;&quot;
+    a, b = sorted((left, right))
+    return hashlib.sha256(b&quot;\x01&quot; + a + b).digest()
+
+
+def build_tree(leaves: list[bytes]) -&gt; list[list[bytes]]:
+    &quot;&quot;&quot;Return levels bottom-up; an odd node is promoted to the next level unchanged.&quot;&quot;&quot;
+    if not leaves:
+        raise ValueError(&quot;at least one leaf is required&quot;)
+    levels = [[leaf_hash(item) for item in leaves]]
+    while len(levels[-1]) &gt; 1:
+        current = levels[-1]
+        nxt = [
+            node_hash(current[i], current[i + 1]) if i + 1 &lt; len(current) else current[i]
+            for i in range(0, len(current), 2)
+        ]
+        levels.append(nxt)
+    return levels
+
+
+def root(levels: list[list[bytes]]) -&gt; bytes:
+    return levels[-1][0]
+
+
+def proof(levels: list[list[bytes]], index: int) -&gt; list[bytes]:
+    siblings: list[bytes] = []
+    for level in levels[:-1]:
+        if index % 2 == 0:
+            if index + 1 &lt; len(level):
+                siblings.append(level[index + 1])
+        else:
+            siblings.append(level[index - 1])
+        index //= 2
+    return siblings
+
+
+def verify(data: bytes, siblings: list[bytes], expected_root: bytes) -&gt; bool:
+    node = leaf_hash(data)
+    for sibling in siblings:
+        node = node_hash(node, sibling)
+    return node == expected_root
+
+
+if __name__ == &quot;__main__&quot;:
+    allowlist = [b&quot;0xada&quot;, b&quot;0xgrace&quot;, b&quot;0xalan&quot;, b&quot;0xedsger&quot;, b&quot;0xbarbara&quot;]
+    levels = build_tree(allowlist)
+    print(&quot;root:&quot;, root(levels).hex())
+    for index, who in enumerate((&quot;ada&quot;, &quot;grace&quot;, &quot;alan&quot;, &quot;edsger&quot;, &quot;barbara&quot;)):
+        siblings = proof(levels, index)
+        print(f&quot;{who}: proof {len(siblings)} hashes, valid {verify(allowlist[index], siblings, root(levels))}&quot;)
+    print(&quot;outsider:&quot;, verify(b&quot;0xmallory&quot;, proof(levels, 4), root(levels)))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What <code>python merkle.py</code> prints — the root, a valid proof for every allowlisted entry and a rejected outsider:</p>
+<div class="codeblock"><pre class="code"><code>root: e766936e9a856599e8c66deff25572076e62236f10413b843e88a6be6c728d63
+ada: proof 3 hashes, valid True
+grace: proof 3 hashes, valid True
+alan: proof 3 hashes, valid True
+edsger: proof 3 hashes, valid True
+barbara: proof 1 hashes, valid True
+outsider: False</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What changes the verdict, and why:</p>
+<div class="codeblock"><pre class="code"><code>situation                                    verify()    why
+honest leaf, proof and root                   True       the sibling path rebuilds the root
+outsider leaf (0xmallory), barbara&#x27;s proof    False      the leaf hash is not in the tree
+one byte changed in the leaf                  False      a new leaf hash cannot rebuild the root
+siblings reversed or from the wrong level     False      each sibling must be folded bottom-up
+one sibling replaced by another hash          False      the path ends at a different digest
+internal node hash passed as leaf data        False      0x01-prefixed bytes are re-hashed with 0x00
+single-leaf tree, empty proof                 True       the root is the leaf hash itself
+empty leaf list                               ValueError a tree needs at least one leaf</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Define the leaf payload and its canonical encoding (for example <code>(address, amount)</code>); write it down in a spec comment or interface doc so the builder and every verifier share it.</li>
+<li>Build the tree off-chain: hash leaves with <code>0x00</code>, pair nodes with <code>0x01</code> in sorted order, promote odd nodes; record the root and every proof.</li>
+<li>Publish the root through the trusted path (initialize contract storage with it, sign it, or anchor it in a block header) and keep it immutable for that list version.</li>
+<li>Distribute each user&#x27;s leaf and sibling path; never send the whole allowlist to every user.</li>
+<li>On the verifier: recompute the leaf hash, fold the siblings bottom-up, compare with the trusted root, and for single-use claims mark the leaf as used in the same transaction.</li>
+<li>Cross-check one proof with the real verifier your users run (OpenZeppelin <code>MerkleProof.verify</code> plus the identical leaf encoding) before deploying.</li>
+<li>When the list changes, build a new tree, publish a new versioned root and keep the old root&#x27;s claims open or migrate explicitly; never swap the root under an existing claim.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>python merkle.py</code> exits 0 and prints the seven documented lines: the 64-hex root, <code>ada</code>, <code>grace</code>, <code>alan</code>, <code>edsger</code> with 3-hash proofs and <code>valid True</code>, <code>barbara</code> with a 1-hash proof and <code>valid True</code>, and <code>outsider: False</code>.</li>
+<li><code>build_tree([])</code> raises <code>ValueError</code>; a single leaf yields a root equal to <code>leaf_hash(leaf)</code> and an empty proof that verifies.</li>
+<li>Every allowlisted entry verifies with its proof; changing the leaf, replacing a sibling, reversing the proof list or changing the root returns <code>False</code>; an internal node hash passed as leaf data does not verify, which is what the <code>0x00</code>/<code>0x01</code> prefixes buy.</li>
+<li>The output is deterministic: the same leaves in the same order always give the same root; odd leaf counts (1, 3, 5) promote the leftover node rather than hashing it with itself.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>On-chain verification returns false for every proof: the verifier and builder disagree on leaf encoding (<code>abi.encodePacked</code> vs <code>abi.encode</code>), hash function (keccak256 vs SHA-256), pair order (sorted vs ordered) or prefixes; reproduce the verification off-chain with the exact on-chain convention and fix the builder.</li>
+<li>Any leaf seems to verify: leaf and node hashing may be the same function without prefixes, or the root is read from the same payload as the proof; add <code>0x00</code>/<code>0x01</code> separation and test with an internal node presented as a leaf.</li>
+<li>A proof from a small tree fails only for some users: check odd-level promotion and the <code>index + 1 &lt; len(level)</code> bound; a promoted node adds no sibling at that level.</li>
+<li>Proofs got shorter or longer than expected after a list edit: the tree was rebuilt with a different leaf count or order; regenerate all proofs from the same build output that produced the root.</li>
+<li>A user&#x27;s proof stops working after an update: the root changed; version roots, keep old claims tied to the old root or migrate them deliberately.</li>
+<li>The same leaf can claim twice: nothing records usage; store <code>claimed[leafHash] = true</code> on-chain in the same transaction as the transfer or mint.</li>
+<li>A generated proof points at the wrong sibling or looks like nonsense: <code>proof</code> does not range-check <code>index</code>; validate <code>index &lt; len(leaves)</code>, keep the index next to each user&#x27;s entry and regenerate proofs from the same build output that produced the root.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Merkle_tree" rel="noopener">Wikipedia: Merkle tree</a> · <a href="https://datatracker.ietf.org/doc/html/rfc6962" rel="noopener">RFC 6962: Certificate Transparency</a> · <a href="https://www.rfc-editor.org/rfc/rfc9162.html" rel="noopener">RFC 9162: Certificate Transparency 2.0</a></li>
+<li><a href="https://docs.openzeppelin.com/contracts/5.x/api/utils/cryptography" rel="noopener">OpenZeppelin: cryptography utilities (MerkleProof)</a> · <a href="https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/utils/cryptography/MerkleProof.sol" rel="noopener">MerkleProof.sol</a></li>
+<li><a href="https://ethereum.org/en/developers/docs/data-structures-and-encoding/patricia-merkle-trie/" rel="noopener">Ethereum: Patricia Merkle Trie</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Доказательства Меркла</h1>
+<blockquote>Один корень фиксирует целый список, а путь из хешей доказывает, что элемент в нём есть. Ошибётесь в конвенции — и доказать можно будет что угодно.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Решите, что такое один лист (адрес, <code>address + amount</code>, фрагмент файла), и кодируйте его канонически до хеширования; хешируйте листья как <code>H(0x00 || leaf)</code>, а внутренние узлы как <code>H(0x01 || left || right)</code>.</li>
+<li>Постройте дерево вне сети через <code>build_tree</code>, опубликуйте только корень через доверенный путь и выдайте каждому пользователю хеши-соседи из <code>proof(levels, index)</code>.</li>
+<li>Проверяйте на другой стороне через <code>verify(leaf, siblings, root)</code>; один изменённый байт в листе, соседе или корне превращает результат в <code>False</code>.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Allowlist для аирдропов, пресейлов, пропусков на минт или закрытых функций, когда хранить все адреса в контракте дороже, чем один 32-байтовый корень, а каждый пользователь присылает доказательство.</li>
+<li>Лёгкие клиенты, мосты и роллапы, доказывающие, что транзакция или запись состояния входит в корень блока или состояния.</li>
+<li>Журналы прозрачности и проверки целостности больших данных: опубликуйте корень сейчас, а элемент раскройте позже вместе с доказательством.</li>
+<li>Не для сокрытия элемента: доказательство Меркла раскрывает проверяющему лист и соседей; если само членство должно оставаться приватным, используйте обязательство или zero-knowledge доказательство (см. <code>blockchain/zk-proofs</code>).</li>
+<li>Для цепочки доверия вокруг опубликованных артефактов смотрите <code>security/supply-chain</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Разделяйте домены листьев и узлов.</strong> Хешируйте листья как <code>H(0x00 || leaf)</code>, а внутренние узлы как <code>H(0x01 || left || right)</code>. Без префиксов атакующий может выдать байты внутреннего узла за лист (second-preimage) и «доказать» значение, которого никто не добавлял; RFC 6962 (Certificate Transparency) использует именно эти префиксы по этой причине.</li>
+<li><strong>Зафиксируйте кодирование листа до хеширования.</strong> Хешируйте одно каноническое байтовое представление: в Solidity <code>keccak256(abi.encode(address, amount))</code> или двойной хеш листа (<code>keccak256(bytes.concat(keccak256(abi.encode(...))))</code>), но никогда <code>abi.encodePacked</code> по полям переменной длины, чья конкатенация неоднозначна. Выберите либо префиксы, либо двойное хеширование и используйте один выбор в построителе, проверяющем и тестах.</li>
+<li><strong>Сортируйте пары, список держите снизу вверх.</strong> Сортировка <code>(left, right)</code> до хеширования даёт <code>H(a, b) == H(b, a)</code>, поэтому элементу доказательства не нужен бит стороны, а <code>MerkleProof.verify</code> из OpenZeppelin принимает плоский массив. Сам массив обязан идти от уровня листьев вверх: обратный порядок сворачивает соседей на неверных уровнях и не сходится. Сортированный построитель с упорядоченным проверяющим (или наоборот) расходятся на каждом доказательстве.</li>
+<li><strong>Корень — якорь доверия.</strong> Дерево с любым листом может построить кто угодно; членство доказывает только то, что корень пришёл от доверенного источника (хранилище контракта, заданное при деплое, подписанное сообщение, заголовок блока). Никогда не берите корень из того же недоверенного payload, что и доказательство.</li>
+<li><strong>Стройте вне сети, проверяйте в контракте.</strong> Полное дерево занимает O(N) памяти и хеширований; доказательство — O(log N) хешей: 3 для 5 листьев, 20 для миллиона, 32 для 2^32. Не храните дерево в контракте и не отправляйте весь allowlist в контракт ради экономии нескольких тысяч газа.</li>
+<li><strong>Продвигайте нечётный узел, никогда не дублируйте последний лист.</strong> Дополнение нечётного уровня хешированием последнего узла с самим собой позволяет двум разным спискам листьев дать один корень (это уязвимость CVE-2012-2459 в деревьях Меркла Bitcoin 2012 года). Продвигайте оставшийся узел без изменений, как делает <code>build_tree</code>. Учтите: здесь раскладка — простое попарное продвижение, а не разбиение Certificate Transparency по наибольшей степени двойки.</li>
+<li><strong>Привяжите доказательство к контексту.</strong> Включите в лист chain id, адрес проверяющего контракта и назначение (или одноразовый nonce пользователя) либо проверяйте подписанный корень, чтобы доказательство из одного allowlist нельзя было повторить в другом. Для одноразовых заявок записывайте использованный хеш листа в контракте в той же транзакции, что и заявку.</li>
+<li><strong>Тестируйте негативные случаи и одну настоящую сверку.</strong> Чужой лист, посторонний лист, подменённый сосед, перевёрнутое доказательство, изменённый корень, пустой список, один лист, нечётное число листьев и внутренний узел, выданный за лист, должны падать или вести себя как задокументировано. Добавьте один вектор из этого скрипта, проверенный настоящим Solidity-верификатором (<code>MerkleProof.verify</code> в Foundry или Hardhat), до деплоя: SHA-256 здесь и <code>keccak256</code> в EVM — разные функции, и корни у них не совпадают.</li>
+<li><strong>Считайте газ.</strong> Проверка в контракте хеширует по разу на элемент доказательства (десятки тысяч газа суммарно); держите деревья сбалансированными, доказательства короче для частых вызывающих и не делайте лишних хеширований.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.10+ и стандартная библиотека (<code>hashlib</code>) для примера. Для проверки в контракте: OpenZeppelin Contracts <code>MerkleProof</code> и Foundry или Hardhat для сверки.</p>
+<h2>Примеры</h2>
+<p>Allowlist из пяти записей, форма дерева и размеры доказательств, которые выдаёт помощник:</p>
+<div class="codeblock"><pre class="code"><code>leaves:   0xada   0xgrace  0xalan  0xedsger  0xbarbara
+level 0:  L0      L1       L2      L3        L4        L = H(0x00 || entry)
+level 1:  N01     N23      L4                          N = H(0x01 || sorted pair); odd node promoted
+level 2:  N0123   L4
+root:     H(0x01 || sorted(N0123, L4))
+proof(0xada) = [L1, N23, L4] -&gt; 3 hashes     proof(0xbarbara) = [N0123] -&gt; 1 hash</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Построитель и проверяющий <code>merkle.py</code>: листья и узлы разделены по доменам, пары отсортированы, нечётный узел поднимается без изменений, а демо проверяет каждую запись allowlist и одного постороннего.</p>
+<div class="codeblock"><pre class="code"><code>import hashlib
+
+
+def leaf_hash(data: bytes) -&gt; bytes:
+    &quot;&quot;&quot;Domain-separated leaf: the 0x00 prefix stops an internal node being passed off as a leaf.&quot;&quot;&quot;
+    return hashlib.sha256(b&quot;\x00&quot; + data).digest()
+
+
+def node_hash(left: bytes, right: bytes) -&gt; bytes:
+    &quot;&quot;&quot;Sorted pair hashing makes a proof independent of which side a sibling is on.&quot;&quot;&quot;
+    a, b = sorted((left, right))
+    return hashlib.sha256(b&quot;\x01&quot; + a + b).digest()
+
+
+def build_tree(leaves: list[bytes]) -&gt; list[list[bytes]]:
+    &quot;&quot;&quot;Return levels bottom-up; an odd node is promoted to the next level unchanged.&quot;&quot;&quot;
+    if not leaves:
+        raise ValueError(&quot;at least one leaf is required&quot;)
+    levels = [[leaf_hash(item) for item in leaves]]
+    while len(levels[-1]) &gt; 1:
+        current = levels[-1]
+        nxt = [
+            node_hash(current[i], current[i + 1]) if i + 1 &lt; len(current) else current[i]
+            for i in range(0, len(current), 2)
+        ]
+        levels.append(nxt)
+    return levels
+
+
+def root(levels: list[list[bytes]]) -&gt; bytes:
+    return levels[-1][0]
+
+
+def proof(levels: list[list[bytes]], index: int) -&gt; list[bytes]:
+    siblings: list[bytes] = []
+    for level in levels[:-1]:
+        if index % 2 == 0:
+            if index + 1 &lt; len(level):
+                siblings.append(level[index + 1])
+        else:
+            siblings.append(level[index - 1])
+        index //= 2
+    return siblings
+
+
+def verify(data: bytes, siblings: list[bytes], expected_root: bytes) -&gt; bool:
+    node = leaf_hash(data)
+    for sibling in siblings:
+        node = node_hash(node, sibling)
+    return node == expected_root
+
+
+if __name__ == &quot;__main__&quot;:
+    allowlist = [b&quot;0xada&quot;, b&quot;0xgrace&quot;, b&quot;0xalan&quot;, b&quot;0xedsger&quot;, b&quot;0xbarbara&quot;]
+    levels = build_tree(allowlist)
+    print(&quot;root:&quot;, root(levels).hex())
+    for index, who in enumerate((&quot;ada&quot;, &quot;grace&quot;, &quot;alan&quot;, &quot;edsger&quot;, &quot;barbara&quot;)):
+        siblings = proof(levels, index)
+        print(f&quot;{who}: proof {len(siblings)} hashes, valid {verify(allowlist[index], siblings, root(levels))}&quot;)
+    print(&quot;outsider:&quot;, verify(b&quot;0xmallory&quot;, proof(levels, 4), root(levels)))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что печатает <code>python merkle.py</code> — корень, валидное доказательство для каждой записи allowlist и отклонённый посторонний:</p>
+<div class="codeblock"><pre class="code"><code>root: e766936e9a856599e8c66deff25572076e62236f10413b843e88a6be6c728d63
+ada: proof 3 hashes, valid True
+grace: proof 3 hashes, valid True
+alan: proof 3 hashes, valid True
+edsger: proof 3 hashes, valid True
+barbara: proof 1 hashes, valid True
+outsider: False</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что меняет вердикт и почему:</p>
+<div class="codeblock"><pre class="code"><code>situation                                    verify()    why
+honest leaf, proof and root                   True       the sibling path rebuilds the root
+outsider leaf (0xmallory), barbara&#x27;s proof    False      the leaf hash is not in the tree
+one byte changed in the leaf                  False      a new leaf hash cannot rebuild the root
+siblings reversed or from the wrong level     False      each sibling must be folded bottom-up
+one sibling replaced by another hash          False      the path ends at a different digest
+internal node hash passed as leaf data        False      0x01-prefixed bytes are re-hashed with 0x00
+single-leaf tree, empty proof                 True       the root is the leaf hash itself
+empty leaf list                               ValueError a tree needs at least one leaf</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Определите payload листа и его каноническое кодирование (например, <code>(address, amount)</code>); запишите это в комментарий-спецификацию или интерфейс, чтобы построитель и все проверяющие использовали одно и то же.</li>
+<li>Постройте дерево вне сети: листья с <code>0x00</code>, узлы с <code>0x01</code> по отсортированным парам, нечётные узлы продвигаются; сохраните корень и все доказательства.</li>
+<li>Опубликуйте корень через доверенный путь (инициализируйте им хранилище контракта, подпишите или закрепите в заголовке блока) и не меняйте его для этой версии списка.</li>
+<li>Раздайте каждому пользователю его лист и путь соседей; никогда не отправляйте весь allowlist каждому.</li>
+<li>На проверяющей стороне: пересчитайте хеш листа, сверните соседей снизу вверх, сравните с доверенным корнем, а для одноразовых заявок отметьте лист использованным в той же транзакции.</li>
+<li>Сверьте одно доказательство настоящим верификатором, который используют ваши пользователи (OpenZeppelin <code>MerkleProof.verify</code> и идентичное кодирование листа), до деплоя.</li>
+<li>При изменении списка постройте новое дерево, опубликуйте новый версионированный корень и оставьте заявки по старому корню открытыми или явно мигрируйте; никогда не подменяйте корень под существующей заявкой.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>python merkle.py</code> завершается с кодом 0 и печатает семь задокументированных строк: 64-символьный hex-корень, <code>ada</code>, <code>grace</code>, <code>alan</code>, <code>edsger</code> с 3-хешевыми доказательствами и <code>valid True</code>, <code>barbara</code> с 1-хешевым доказательством и <code>valid True</code>, а также <code>outsider: False</code>.</li>
+<li><code>build_tree([])</code> вызывает <code>ValueError</code>; один лист даёт корень, равный <code>leaf_hash(leaf)</code>, и пустое доказательство, которое проходит проверку.</li>
+<li>Каждая запись allowlist проходит с её доказательством; изменение листа, замена соседа, обратный порядок доказательства или изменённый корень дают <code>False</code>; внутренний узел, выданный за лист, не проходит — ровно за это отвечают префиксы <code>0x00</code>/<code>0x01</code>.</li>
+<li>Вывод детерминирован: одни и те же листья в одном порядке всегда дают один корень; при нечётном числе листьев (1, 3, 5) оставшийся узел продвигается, а не хешируется сам с собой.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Проверка в контракте возвращает false для всех доказательств: проверяющий и построитель разошлись в кодировании листа (<code>abi.encodePacked</code> против <code>abi.encode</code>), хеш-функции (keccak256 против SHA-256), порядке пар (сортировка против порядка) или префиксах; воспроизведите проверку вне сети с точной контрактной конвенцией и чините построитель.</li>
+<li>Кажется, что проходит любой лист: возможно, листья и узлы хешируются одной функцией без префиксов или корень читается из того же payload, что и доказательство; добавьте разделение <code>0x00</code>/<code>0x01</code> и тест с внутренним узлом, выданным за лист.</li>
+<li>Доказательство из маленького дерева не проходит только у части пользователей: проверьте продвижение нечётного уровня и границу <code>index + 1 &lt; len(level)</code>; продвинутый узел не добавляет соседа на этом уровне.</li>
+<li>Доказательства стали короче или длиннее после правки списка: дерево перестроено с другим числом или порядком листьев; перегенерируйте все доказательства из того же вывода сборки, что дал корень.</li>
+<li>Доказательство пользователя перестало работать после обновления: корень изменился; версионируйте корни, держите старые заявки привязанными к старому корню или мигрируйте их осознанно.</li>
+<li>Один лист можно заявить дважды: использование нигде не записывается; сохраняйте <code>claimed[leafHash] = true</code> в контракте в той же транзакции, что и перевод или минт.</li>
+<li>Сгенерированное доказательство указывает на не того соседа или выглядит бессмыслицей: <code>proof</code> не проверяет границы <code>index</code>; проверяйте <code>index &lt; len(leaves)</code>, храните индекс рядом с записью каждого пользователя и перегенерируйте доказательства из того же вывода сборки, что дал корень.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Merkle_tree" rel="noopener">Wikipedia: Merkle tree</a> · <a href="https://datatracker.ietf.org/doc/html/rfc6962" rel="noopener">RFC 6962: Certificate Transparency</a> · <a href="https://www.rfc-editor.org/rfc/rfc9162.html" rel="noopener">RFC 9162: Certificate Transparency 2.0</a></li>
+<li><a href="https://docs.openzeppelin.com/contracts/5.x/api/utils/cryptography" rel="noopener">OpenZeppelin: cryptography utilities (MerkleProof)</a> · <a href="https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/utils/cryptography/MerkleProof.sol" rel="noopener">MerkleProof.sol</a></li>
+<li><a href="https://ethereum.org/en/developers/docs/data-structures-and-encoding/patricia-merkle-trie/" rel="noopener">Ethereum: Patricia Merkle Trie</a></li>
+</ul></div>
+      <div class="page-nav"><span></span><a class="page-nav-link" href="zk-proofs.html">zk-proofs →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

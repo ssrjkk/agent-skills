@@ -52,12 +52,12 @@ def test_rejects_inconsistent_course_data(tmp_path, defect):
     module = load_script("build_academy.py")
     path = tmp_path / "academy" / "qa.json"
     path.parent.mkdir()
-    course = json.loads((ROOT / "academy" / "qa.json").read_text())
+    course = json.loads((ROOT / "academy" / "qa.json").read_text(encoding="utf-8"))
     if defect == "bad-fixture":
         course["fixture"][1]["actual_shipping"] = 0
     else:
         course["ru"]["columns"].pop()
-    path.write_text(json.dumps(course))
+    path.write_text(json.dumps(course), encoding="utf-8")
     with pytest.raises(ValueError):
         module.read_course(tmp_path)
 
@@ -66,7 +66,7 @@ def test_api_regression_fixtures_are_tied_to_the_first_lesson(tmp_path):
     module = load_script("build_academy.py")
     assert module.build_academy(tmp_path, ROOT)
     base = tmp_path / "academy"
-    observed, corrected = (json.loads((base / f"qa-api-{variant}.json").read_text())
+    observed, corrected = (json.loads((base / f"qa-api-{variant}.json").read_text(encoding="utf-8"))
                            for variant in ("observed", "corrected"))
     assert observed["case_id"] == corrected["case_id"] == "qa-checkout-01"
     assert [row["subtotal_rub"] for row in observed["cases"]] == [2999, 3000, 3001]
@@ -75,8 +75,8 @@ def test_api_regression_fixtures_are_tied_to_the_first_lesson(tmp_path):
         True, False, True
     ]
     assert [row["shipping_rub"] for row in corrected["cases"]] == expectation
-    assert 'data-fixed-lang="ru"' in (base / "qa-api.ru.html").read_text()
-    assert 'href="qa-api.html"' in (base / "qa.html").read_text()
+    assert 'data-fixed-lang="ru"' in (base / "qa-api.ru.html").read_text(encoding="utf-8")
+    assert 'href="qa-api.html"' in (base / "qa.html").read_text(encoding="utf-8")
 
 
 def test_atlas_routes_keep_roadmaps_distinct_from_interactive_practice(tmp_path):

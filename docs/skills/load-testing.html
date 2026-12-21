@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>load-testing — Agent Skills Library</title>
+  <meta name="description" content="Model load tests honestly: open versus closed workload models, nearest-rank percentiles from raw samples, error budgets and SLO thresholds checked by a report script.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/load-testing.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="load-testing — Agent Skills Library">
+  <meta property="og:description" content="Model load tests honestly: open versus closed workload models, nearest-rank percentiles from raw samples, error budgets and SLO thresholds checked by a report script.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/load-testing.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="load-testing — Agent Skills Library">
+  <meta name="twitter:description" content="Model load tests honestly: open versus closed workload models, nearest-rank percentiles from raw samples, error budgets and SLO thresholds checked by a report script.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#22c55e1a;color:#22c55e;border-color:#22c55e44">qa</span>
+          <span class="tag">load-testing</span><span class="tag">performance</span><span class="tag">slo</span><span class="tag">percentiles</span><span class="tag">latency</span><span class="tag">qa</span><span class="tag">k6</span><span class="tag">locust</span>
+        </div>
+        <h1 class="skill-page-title">load-testing</h1>
+        <p class="skill-page-desc">Model load tests honestly: open versus closed workload models, nearest-rank percentiles from raw samples, error budgets and SLO thresholds checked by a report script.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>192</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/qa/load-testing" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/qa/load-testing" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><a class="page-nav-link" href="jest.html">← jest</a><a class="page-nav-link" href="mutation-testing.html">mutation-testing →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Load Testing</h1>
+<blockquote>An average latency of 346 ms with a p99 of 2.2 seconds is not a fast API. Load tests exist to find that out before your customers do.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Write the question and the SLO first: for example &quot;p95 ≤ 600 ms, p99 ≤ 1000 ms, error rate ≤ 1 % at 2 RPS for 10 minutes&quot;.</li>
+<li>Save the latency samples (<code>latency_ms status</code> per line) and run <code>python load_report.py samples.txt 10</code>; the script reports nearest-rank percentiles, throughput, error rate and every SLO breach.</li>
+<li>Rerun after each fix on the same profile and keep the raw samples with the report.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>Before launching or scaling a feature, changing a database or adding a heavy dependency on the request path.</li>
+<li>When someone quotes an average response time and you need the tail: p95, p99 and the error rate.</li>
+<li>When choosing between load generator settings and you cannot explain what open and closed models measure.</li>
+<li>For server-side resource analysis see <code>devops/sre-slos</code> and <code>devops/observability-sre-highload</code>; for browser-side metrics see <code>frontend/web-performance</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Question and SLO before the tool.</strong> Write the load profile, the duration and numeric pass/fail thresholds (latency percentiles and error rate) before running anything. A load test without thresholds is just traffic.</li>
+<li><strong>Pick the workload model on purpose.</strong> An open model sends requests at a fixed arrival rate (k6 <code>constant-arrival-rate</code>, Gatling open injection): when the server slows, requests queue and latency grows honestly. A closed model keeps N users looping with think time (Locust <code>wait_time</code>): when the server slows, the generator sends less — coordinated omission hides the tail. Use open arrival for SLO checks; state the model in the report.</li>
+<li><strong>Report percentiles from raw samples.</strong> Use nearest-rank or histogram percentiles: p50, p95, p99 and the maximum. Show the mean only next to them, never instead of them; one 2.2 s request disappears in an average of 20 samples.</li>
+<li><strong>Ramp up, hold, ramp down.</strong> Exclude warm-up (JIT, caches, connection pools, autoscaling) from the measurement window, hold the steady state long enough to catch garbage collection, pool exhaustion and queue growth (usually 10–30 minutes), and record the generator&#x27;s own resource usage so you know it was not the bottleneck.</li>
+<li><strong>Count errors correctly.</strong> Separate 5xx and timeouts (server failures) from 4xx (often bad test data) and from connection resets; put an error budget in the SLO and fail the run on it, not only on latency.</li>
+<li><strong>Make the load realistic.</strong> Production-like data volumes, authentication, payload mix and network distance; use test accounts, never real customer data; never point a load test at third-party services without permission.</li>
+<li><strong>Know when to stop.</strong> Define abort conditions (for example error rate above 10 % for 60 seconds or p95 above five times the SLO) so the test stops before it becomes an incident; run in staging, or in production only with approval and a rollback plan.</li>
+<li><strong>Read latency with Little&#x27;s law.</strong> Requests in flight = arrival rate × average latency; a pool of 20 connections at 2 RPS tolerates 10 s of latency, at 200 RPS only 100 ms. Correlate breaches with pools, CPU, locks and queue depth instead of guessing.</li>
+<li><strong>Keep profiles and results in version control.</strong> The scenario script, the seed data version and the report belong together so two runs can be compared; a regression is a change against a baseline.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ and the standard library (<code>math</code>, <code>pathlib</code>) for the report script. A load generator (k6, Locust, Gatling, JMeter, vegeta) for the real test.</p>
+<h2>Examples</h2>
+<p>Raw samples from a slow run, <code>samples-slow.txt</code> (one request per line: milliseconds and HTTP status):</p>
+<div class="codeblock"><pre class="code"><code>50 200
+55 200
+60 200
+65 200
+70 200
+75 200
+80 200
+85 200
+90 200
+95 200
+100 200
+105 200
+110 200
+115 200
+120 200
+400 200
+650 200
+900 200
+1500 200
+2200 503</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The report script <code>load_report.py</code>: nearest-rank percentiles, throughput, error rate and SLO breaches; exit code 1 when any threshold is exceeded.</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import math
+import sys
+
+SLO = {&quot;p95_ms&quot;: 600, &quot;p99_ms&quot;: 1000, &quot;error_rate_pct&quot;: 1.0}
+
+
+def percentile(values: list[float], pct: float) -&gt; float:
+    &quot;&quot;&quot;Nearest-rank percentile: the value a real request saw, with no interpolation.&quot;&quot;&quot;
+    ordered = sorted(values)
+    rank = math.ceil(len(ordered) * pct / 100)
+    return ordered[max(1, rank) - 1]
+
+
+def report(rows: list[tuple[float, int]], seconds: float) -&gt; dict[str, float]:
+    latencies = [ms for ms, _ in rows]
+    errors = sum(1 for _, status in rows if status &gt;= 500)
+    return {
+        &quot;requests&quot;: len(rows),
+        &quot;rps&quot;: round(len(rows) / seconds, 1),
+        &quot;error_rate_pct&quot;: round(100 * errors / len(rows), 2),
+        &quot;mean_ms&quot;: round(sum(latencies) / len(latencies), 1),
+        &quot;p50_ms&quot;: percentile(latencies, 50),
+        &quot;p95_ms&quot;: percentile(latencies, 95),
+        &quot;p99_ms&quot;: percentile(latencies, 99),
+    }
+
+
+def breaches(metrics: dict[str, float]) -&gt; list[str]:
+    return [f&quot;{key} {metrics[key]} &gt; {limit}&quot; for key, limit in SLO.items() if metrics[key] &gt; limit]
+
+
+if __name__ == &quot;__main__&quot;:
+    rows: list[tuple[float, int]] = []
+    for line in Path(sys.argv[1]).read_text(encoding=&quot;utf-8&quot;).splitlines():
+        if line.strip():
+            latency, status = line.split()
+            rows.append((float(latency), int(status)))
+    metrics = report(rows, float(sys.argv[2]))
+    print(&quot; &quot;.join(f&quot;{key}={value}&quot; for key, value in metrics.items()))
+    problems = breaches(metrics)
+    print(&quot;\n&quot;.join(f&quot;breach: {problem}&quot; for problem in problems) if problems else &quot;SLO OK&quot;)
+    raise SystemExit(1 if problems else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What the report prints for the slow run, and the same report on a clean run (<code>samples-ok.txt</code>) that passes:</p>
+<div class="codeblock"><pre class="code"><code>$ python load_report.py samples-slow.txt 10
+requests=20 rps=2.0 error_rate_pct=5.0 mean_ms=346.2 p50_ms=95.0 p95_ms=1500.0 p99_ms=2200.0
+breach: p95_ms 1500.0 &gt; 600
+breach: p99_ms 2200.0 &gt; 1000
+breach: error_rate_pct 5.0 &gt; 1.0
+
+Clean sample samples-ok.txt:
+50 200
+55 200
+60 200
+65 200
+70 200
+75 200
+80 200
+85 200
+90 200
+95 200
+100 200
+105 200
+110 200
+115 200
+120 200
+300 200
+350 200
+400 200
+500 200
+550 200
+
+$ python load_report.py samples-ok.txt 10
+requests=20 rps=2.0 error_rate_pct=0.0 mean_ms=168.8 p50_ms=95.0 p95_ms=500.0 p99_ms=550.0
+SLO OK</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Choosing the workload model and the SLO:</p>
+<div class="codeblock"><pre class="code"><code>question        open model (arrival rate)                 closed model (fixed users + think time)
+what it models  requests arrive at a target RPS           N users, each waits and then sends the next request
+tool setting    k6 constant-arrival-rate, Gatling open    Locust users + wait_time, k6 constant-vus
+failure mode    true saturation: latency grows with load  generator slows down when the server slows (coordinated omission)
+report          percentiles from raw samples              percentiles, remembering the generator&#x27;s pacing bias
+SLO example     p95 &lt;= 600 ms, p99 &lt;= 1000 ms, errors &lt;= 1 % over a 10-minute steady state</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Write the question, the load profile (arrival rate or users, ramp, steady state, duration) and numeric SLO thresholds.</li>
+<li>Pick an open model for SLO checks or a closed model when modelling real user pacing; write down which one and why.</li>
+<li>Warm up and discard the warm-up period; keep raw per-request samples (<code>latency status</code>) from the steady state.</li>
+<li>Run the report script; compare p50/p95/p99 and the error rate against the SLO; do not average away the tail.</li>
+<li>For each breach, find the bottleneck on the server: connection pool, CPU, locks, slow query, downstream call; use <code>database/query-plans</code> for SQL.</li>
+<li>Fix one cause, rerun the identical profile, and compare with the baseline report stored next to the scenario script.</li>
+<li>Record the final numbers, the model, the duration and the commit in the release notes or pull request.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>python load_report.py samples-slow.txt 10</code> exits 1, prints <code>p50_ms=95.0 p95_ms=1500.0 p99_ms=2200.0</code> inside the metrics line and three breaches: <code>p95_ms 1500.0 &gt; 600</code>, <code>p99_ms 2200.0 &gt; 1000</code>, <code>error_rate_pct 5.0 &gt; 1.0</code>.</li>
+<li><code>python load_report.py samples-ok.txt 10</code> exits 0 and prints <code>p95_ms=500.0 p99_ms=550.0</code> with <code>SLO OK</code>.</li>
+<li>Percentiles use the nearest-rank method (no interpolation): with 20 sorted samples, p95 is the 19th value and p99 the 20th; errors count only statuses 500 and above.</li>
+<li>The script measures a sample file, not a live system: the real test still needs a generator, a production-like environment and the chosen workload model recorded in the report.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>The generator reports a fast API while users complain: it is probably a closed model hiding coordinated omission; switch to constant arrival rate and compare p99.</li>
+<li>Average looks fine but the SLO fails: expected — the mean hides the tail; report percentiles and look for the slow subset (endpoint, payload, tenant).</li>
+<li>p99 is high only at the end of the run: check ramp-down or a queue draining; measure the steady-state window only.</li>
+<li>Errors spike immediately: bad test data or auth (4xx) is not server capacity; separate 4xx from 5xx and fix the scenario first.</li>
+<li>Latency grows linearly with test duration: look for a leak or an unbounded queue; compare memory and pool metrics with the ramp.</li>
+<li>The load generator CPU is saturated: the tool, not the system, is the bottleneck; add generators or lower the per-generator rate.</li>
+<li>Numbers change every run: pin the data set, seeds, instance sizes and duration; compare only identical profiles.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/" rel="noopener">Grafana k6: open and closed models</a> · <a href="https://grafana.com/docs/k6/latest/using-k6/thresholds/" rel="noopener">k6: thresholds</a></li>
+<li><a href="https://docs.locust.io/en/stable/" rel="noopener">Locust documentation</a> · <a href="https://docs.gatling.io/" rel="noopener">Gatling documentation</a></li>
+<li><a href="https://www.infoq.com/presentations/latency-response-time/" rel="noopener">Gil Tene: how NOT to measure latency (coordinated omission)</a> · <a href="https://sre.google/sre-book/handling-overload/" rel="noopener">Google SRE Book: handling overload</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Нагрузочное тестирование</h1>
+<blockquote>Средняя задержка 346 мс при p99 в 2,2 секунды — это не быстрый API. Нагрузочные тесты нужны, чтобы узнать это раньше клиентов.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Сначала напишите вопрос и SLO: например, «p95 ≤ 600 мс, p99 ≤ 1000 мс, доля ошибок ≤ 1 % при 2 RPS в течение 10 минут».</li>
+<li>Сохраните выборку задержек (<code>latency_ms status</code> на строку) и запустите <code>python load_report.py samples.txt 10</code>; скрипт покажет перцентили по ближайшему рангу, пропускную способность, долю ошибок и каждое нарушение SLO.</li>
+<li>Повторяйте после каждой правки на том же профиле и храните сырые выборки вместе с отчётом.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Перед запуском или масштабированием функции, изменением базы или добавлением тяжёлой зависимости на пути запроса.</li>
+<li>Когда кто-то цитирует среднее время ответа, а вам нужен хвост: p95, p99 и доля ошибок.</li>
+<li>Когда выбираете настройки генератора нагрузки и не можете объяснить, что измеряют открытая и закрытая модели.</li>
+<li>Для анализа серверных ресурсов смотрите <code>devops/sre-slos</code> и <code>devops/observability-sre-highload</code>; для метрик в браузере — <code>frontend/web-performance</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Сначала вопрос и SLO, потом инструмент.</strong> До запуска напишите профиль нагрузки, длительность и числовые пороги прохождения (перцентили задержки и доля ошибок). Нагрузочный тест без порогов — это просто трафик.</li>
+<li><strong>Выбирайте модель нагрузки осознанно.</strong> Открытая модель шлёт запросы с фиксированной интенсивностью прихода (k6 <code>constant-arrival-rate</code>, открытая инъекция Gatling): когда сервер тормозит, запросы встают в очередь и задержка растёт честно. Закрытая модель держит N пользователей в цикле с think time (Locust <code>wait_time</code>): когда сервер тормозит, генератор шлёт меньше — coordinated omission прячет хвост. Для проверки SLO используйте открытый приход; модель указывайте в отчёте.</li>
+<li><strong>Считайте перцентили из сырых выборок.</strong> Используйте ближайший ранг или гистограммы: p50, p95, p99 и максимум. Среднее показывайте только рядом с ними, никогда вместо них; один запрос на 2,2 с растворяется в среднем из 20 выборок.</li>
+<li><strong>Разгон, полка, спад.</strong> Исключайте прогрев (JIT, кэши, пулы соединений, автомасштабирование) из окна измерения, держите полку достаточно долго, чтобы поймать сборку мусора, исчерпание пула и рост очередей (обычно 10–30 минут), и записывайте ресурсы самого генератора, чтобы знать, что узким местом был не он.</li>
+<li><strong>Правильно считайте ошибки.</strong> Отделяйте 5xx и таймауты (сбои сервера) от 4xx (часто плохие тестовые данные) и от сбросов соединений; заложите бюджет ошибок в SLO и валите прогон по нему, а не только по задержке.</li>
+<li><strong>Делайте нагрузку реалистичной.</strong> Объёмы данных, аутентификация, смесь payload и сетевая дистанция как в продакшене; используйте тестовые аккаунты, никогда — данные реальных клиентов; никогда не направляйте нагрузочный тест на сторонние сервисы без разрешения.</li>
+<li><strong>Знайте, когда остановиться.</strong> Задайте условия аварийной остановки (например, доля ошибок выше 10 % в течение 60 секунд или p95 выше пяти SLO), чтобы тест остановился до того, как станет инцидентом; запускайте на staging или в продакшене только с одобрением и планом отката.</li>
+<li><strong>Читайте задержку через закон Литтла.</strong> Запросов в полёте = интенсивность прихода × средняя задержка; пул из 20 соединений при 2 RPS выдерживает 10 с задержки, а при 200 RPS — только 100 мс. Связывайте нарушения с пулами, CPU, блокировками и глубиной очередей, а не угадывайте.</li>
+<li><strong>Храните профили и результаты в системе контроля версий.</strong> Сценарий, версия данных и отчёт лежат вместе, чтобы два прогона можно было сравнить; регрессия — это изменение относительно базовой линии.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.10+ и стандартная библиотека (<code>math</code>, <code>pathlib</code>) для скрипта отчёта. Для настоящего теста нужен генератор нагрузки (k6, Locust, Gatling, JMeter, vegeta).</p>
+<h2>Примеры</h2>
+<p>Сырые выборки медленного прогона, <code>samples-slow.txt</code> (один запрос на строку: миллисекунды и HTTP-статус):</p>
+<div class="codeblock"><pre class="code"><code>50 200
+55 200
+60 200
+65 200
+70 200
+75 200
+80 200
+85 200
+90 200
+95 200
+100 200
+105 200
+110 200
+115 200
+120 200
+400 200
+650 200
+900 200
+1500 200
+2200 503</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Скрипт отчёта <code>load_report.py</code>: перцентили по ближайшему рангу, пропускная способность, доля ошибок и нарушения SLO; код выхода 1 при превышении любого порога.</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import math
+import sys
+
+SLO = {&quot;p95_ms&quot;: 600, &quot;p99_ms&quot;: 1000, &quot;error_rate_pct&quot;: 1.0}
+
+
+def percentile(values: list[float], pct: float) -&gt; float:
+    &quot;&quot;&quot;Nearest-rank percentile: the value a real request saw, with no interpolation.&quot;&quot;&quot;
+    ordered = sorted(values)
+    rank = math.ceil(len(ordered) * pct / 100)
+    return ordered[max(1, rank) - 1]
+
+
+def report(rows: list[tuple[float, int]], seconds: float) -&gt; dict[str, float]:
+    latencies = [ms for ms, _ in rows]
+    errors = sum(1 for _, status in rows if status &gt;= 500)
+    return {
+        &quot;requests&quot;: len(rows),
+        &quot;rps&quot;: round(len(rows) / seconds, 1),
+        &quot;error_rate_pct&quot;: round(100 * errors / len(rows), 2),
+        &quot;mean_ms&quot;: round(sum(latencies) / len(latencies), 1),
+        &quot;p50_ms&quot;: percentile(latencies, 50),
+        &quot;p95_ms&quot;: percentile(latencies, 95),
+        &quot;p99_ms&quot;: percentile(latencies, 99),
+    }
+
+
+def breaches(metrics: dict[str, float]) -&gt; list[str]:
+    return [f&quot;{key} {metrics[key]} &gt; {limit}&quot; for key, limit in SLO.items() if metrics[key] &gt; limit]
+
+
+if __name__ == &quot;__main__&quot;:
+    rows: list[tuple[float, int]] = []
+    for line in Path(sys.argv[1]).read_text(encoding=&quot;utf-8&quot;).splitlines():
+        if line.strip():
+            latency, status = line.split()
+            rows.append((float(latency), int(status)))
+    metrics = report(rows, float(sys.argv[2]))
+    print(&quot; &quot;.join(f&quot;{key}={value}&quot; for key, value in metrics.items()))
+    problems = breaches(metrics)
+    print(&quot;\n&quot;.join(f&quot;breach: {problem}&quot; for problem in problems) if problems else &quot;SLO OK&quot;)
+    raise SystemExit(1 if problems else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что печатает отчёт для медленного прогона и тот же отчёт для чистой выборки (<code>samples-ok.txt</code>), которая проходит:</p>
+<div class="codeblock"><pre class="code"><code>$ python load_report.py samples-slow.txt 10
+requests=20 rps=2.0 error_rate_pct=5.0 mean_ms=346.2 p50_ms=95.0 p95_ms=1500.0 p99_ms=2200.0
+breach: p95_ms 1500.0 &gt; 600
+breach: p99_ms 2200.0 &gt; 1000
+breach: error_rate_pct 5.0 &gt; 1.0
+
+Clean sample samples-ok.txt:
+50 200
+55 200
+60 200
+65 200
+70 200
+75 200
+80 200
+85 200
+90 200
+95 200
+100 200
+105 200
+110 200
+115 200
+120 200
+300 200
+350 200
+400 200
+500 200
+550 200
+
+$ python load_report.py samples-ok.txt 10
+requests=20 rps=2.0 error_rate_pct=0.0 mean_ms=168.8 p50_ms=95.0 p95_ms=500.0 p99_ms=550.0
+SLO OK</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Выбор модели нагрузки и SLO:</p>
+<div class="codeblock"><pre class="code"><code>question        open model (arrival rate)                 closed model (fixed users + think time)
+what it models  requests arrive at a target RPS           N users, each waits and then sends the next request
+tool setting    k6 constant-arrival-rate, Gatling open    Locust users + wait_time, k6 constant-vus
+failure mode    true saturation: latency grows with load  generator slows down when the server slows (coordinated omission)
+report          percentiles from raw samples              percentiles, remembering the generator&#x27;s pacing bias
+SLO example     p95 &lt;= 600 ms, p99 &lt;= 1000 ms, errors &lt;= 1 % over a 10-minute steady state</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Напишите вопрос, профиль нагрузки (интенсивность прихода или число пользователей, разгон, полка, длительность) и числовые пороги SLO.</li>
+<li>Выберите открытую модель для проверки SLO или закрытую, когда моделируете реальный темп пользователей; запишите, какую и почему.</li>
+<li>Прогрейтесь и отбросьте период прогрева; сохраните сырые выборки (<code>latency status</code>) с полки.</li>
+<li>Запустите скрипт отчёта; сравните p50/p95/p99 и долю ошибок с SLO; не усредняйте хвост.</li>
+<li>Для каждого нарушения найдите узкое место на сервере: пул соединений, CPU, блокировки, медленный запрос, вызов вниз по потоку; для SQL используйте <code>database/query-plans</code>.</li>
+<li>Исправьте одну причину, перезапустите тот же профиль и сравните с базовым отчётом, сохранённым рядом со сценарием.</li>
+<li>Запишите итоговые числа, модель, длительность и коммит в release notes или pull request.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>python load_report.py samples-slow.txt 10</code> завершается с кодом 1, печатает <code>p50_ms=95.0 p95_ms=1500.0 p99_ms=2200.0</code> в строке метрик и три нарушения: <code>p95_ms 1500.0 &gt; 600</code>, <code>p99_ms 2200.0 &gt; 1000</code>, <code>error_rate_pct 5.0 &gt; 1.0</code>.</li>
+<li><code>python load_report.py samples-ok.txt 10</code> завершается с кодом 0 и печатает <code>p95_ms=500.0 p99_ms=550.0</code> и <code>SLO OK</code>.</li>
+<li>Перцентили используют метод ближайшего ранга (без интерполяции): на 20 отсортированных выборках p95 — 19-е значение, p99 — 20-е; ошибками считаются только статусы 500 и выше.</li>
+<li>Скрипт измеряет файл выборки, а не живую систему: для настоящего теста всё ещё нужны генератор, среда, похожая на продакшен, и записанная в отчёт модель нагрузки.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Генератор показывает быстрый API, а пользователи жалуются: вероятно, закрытая модель прячет coordinated omission; переключитесь на постоянную интенсивность прихода и сравните p99.</li>
+<li>Среднее выглядит нормально, а SLO провален: так и должно быть — среднее прячет хвост; показывайте перцентили и ищите медленное подмножество (эндпоинт, payload, клиент).</li>
+<li>p99 высок только в конце прогона: проверьте спад нагрузки или слив очереди; измеряйте только окно полки.</li>
+<li>Ошибки подскакивают сразу: плохие тестовые данные или аутентификация (4xx) — это не ёмкость сервера; отделите 4xx от 5xx и сначала почините сценарий.</li>
+<li>Задержка растёт линейно с длительностью теста: ищите утечку или неограниченную очередь; сравните память и метрики пула с разгоном.</li>
+<li>CPU генератора нагрузки насыщен: узкое место — инструмент, а не система; добавьте генераторы или снизьте интенсивность на генератор.</li>
+<li>Числа меняются от прогона к прогону: зафиксируйте набор данных, seed, размеры инстансов и длительность; сравнивайте только одинаковые профили.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/" rel="noopener">Grafana k6: open and closed models</a> · <a href="https://grafana.com/docs/k6/latest/using-k6/thresholds/" rel="noopener">k6: thresholds</a></li>
+<li><a href="https://docs.locust.io/en/stable/" rel="noopener">Locust documentation</a> · <a href="https://docs.gatling.io/" rel="noopener">Gatling documentation</a></li>
+<li><a href="https://www.infoq.com/presentations/latency-response-time/" rel="noopener">Gil Tene: how NOT to measure latency (coordinated omission)</a> · <a href="https://sre.google/sre-book/handling-overload/" rel="noopener">Google SRE Book: handling overload</a></li>
+</ul></div>
+      <div class="page-nav"><a class="page-nav-link" href="jest.html">← jest</a><a class="page-nav-link" href="mutation-testing.html">mutation-testing →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

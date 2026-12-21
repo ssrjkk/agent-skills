@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>adr — Agent Skills Library</title>
+  <meta name="description" content="Write and lint architecture decision records: numbered files, status lifecycle, supersession links, required sections and dates checked by a validator.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/adr.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="adr — Agent Skills Library">
+  <meta property="og:description" content="Write and lint architecture decision records: numbered files, status lifecycle, supersession links, required sections and dates checked by a validator.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/adr.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="adr — Agent Skills Library">
+  <meta name="twitter:description" content="Write and lint architecture decision records: numbered files, status lifecycle, supersession links, required sections and dates checked by a validator.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#a855f71a;color:#a855f7;border-color:#a855f744">engineering</span>
+          <span class="tag">adr</span><span class="tag">architecture</span><span class="tag">documentation</span><span class="tag">decision-record</span><span class="tag">governance</span><span class="tag">engineering</span><span class="tag">lint</span>
+        </div>
+        <h1 class="skill-page-title">adr</h1>
+        <p class="skill-page-desc">Write and lint architecture decision records: numbered files, status lifecycle, supersession links, required sections and dates checked by a validator.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>20</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>233</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/engineering/adr" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/engineering/adr" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><span></span><a class="page-nav-link" href="ai-testing.html">ai-testing →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Architecture Decision Records</h1>
+<blockquote>Code shows what you built. The ADR explains why, what you traded away and what would make you change your mind.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Create <code>adr/</code> in the repository and save the validator from Examples as <code>adr_lint.py</code>.</li>
+<li>Copy the template: <code>NNNN-kebab-title.md</code> with a numbered <code># NNNN Title</code>, <code>- Status:</code>, <code>- Date:</code> and four sections — Context, Decision, Consequences, Alternatives considered.</li>
+<li>Run <code>python adr_lint.py adr</code>; fix every finding, then open the ADR as a pull request so the decision is reviewed like code.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>When the team makes a decision that is expensive to reverse: architecture style, database or queue choice, framework, auth model, data retention, build-versus-buy.</li>
+<li>When the same debate keeps returning because nobody remembers what was decided or why.</li>
+<li>When onboarding engineers or auditors ask &quot;why is it built this way?&quot;.</li>
+<li>For the design itself use <code>engineering/clean-architecture</code>; for review practice see <code>engineering/code-review</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>One decision per record.</strong> If the title needs &quot;and&quot;, split it. An ADR is one to two pages a future teammate can read in five minutes.</li>
+<li><strong>Write the four sections honestly.</strong> Context: forces, constraints and numbers at the time. Decision: one sentence in the active voice (&quot;We use…&quot;). Consequences: what becomes easier and what becomes harder, including accepted costs. Alternatives considered: real options and why each lost — this is the section that stops relitigating.</li>
+<li><strong>Records are immutable.</strong> Fix typos, but never rewrite an accepted decision. A changed decision is a new ADR that supersedes the old one; the old record gets <code>Status: superseded by NNNN</code> and the new one lists <code>- Supersedes: NNNN</code>.</li>
+<li><strong>Use the status lifecycle.</strong> <code>proposed</code> while in review, then <code>accepted</code> or <code>rejected</code>; later <code>deprecated</code>, <code>amended by NNNN</code> or <code>superseded by NNNN</code>. The validator refuses a supersession where the two records disagree.</li>
+<li><strong>Number sequentially and never reuse.</strong> Files are <code>NNNN-kebab-case.md</code>, numbers start at 0001 with no gaps, and a deleted ADR number is never handed out again. Renumbering a draft before merge is fine; after merge it is history.</li>
+<li><strong>Store records next to the code and review them in pull requests.</strong> <code>adr/</code> or <code>docs/adr/</code> in the same repository; link the ADR number in the PR, commit message or code comment near the affected module.</li>
+<li><strong>Record the rejected options with their reasons.</strong> &quot;We chose X over Y because Z&quot; is the expensive knowledge; without it the same discussion restarts in six months.</li>
+<li><strong>Do not over-document.</strong> A linter or a variable rename needs no ADR. Choose the threshold (for example: affects more than one team, costs more than a sprint to reverse, or changes a public contract) and apply it consistently.</li>
+<li><strong>Lint the set in CI.</strong> The validator checks numbering, titles, status, dates, required sections, empty sections and supersession links on every pull request.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ and no packages for the validator. No other tools are required.</p>
+<h2>Examples</h2>
+<p>Record <code>0001</code>, the decision to keep ADRs at all (<code>adr/0001-record-architecture-decisions.md</code>):</p>
+<div class="codeblock"><pre class="code"><code># 0001 Record architecture decisions
+
+- Status: accepted
+- Date: 2026-12-10
+
+## Context
+Architecture choices were discussed in chat and lost after a few months.
+
+## Decision
+We record every significant decision as a numbered ADR in `adr/`.
+
+## Consequences
+Decisions have an owner, a date and a status; changing one means superseding it.
+
+## Alternatives considered
+A wiki page: no review trail. Nothing: cheaper, but unsearchable.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Record <code>0002</code>, a later-accepted decision (<code>adr/0002-use-shared-postgres-cache.md</code>):</p>
+<div class="codeblock"><pre class="code"><code># 0002 Use a shared Postgres cache for reporting
+
+- Status: accepted
+- Date: 2026-12-14
+
+## Context
+The reporting worker reads report results from a shared PostgreSQL cache table.
+
+## Decision
+Use a shared PostgreSQL table as the reporting cache.
+
+## Consequences
+Every report query pays a network hop; cache growth needs a cleanup job.
+
+## Alternatives considered
+SQLite: local, but harder to share between workers. No cache: simpler, slower.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Record <code>0004</code>, a draft that breaks four rules (<code>adr/0004-use-sqlite-for-local-cache.md</code>):</p>
+<div class="codeblock"><pre class="code"><code># Use SQLite for the local cache
+
+- Status: accepted
+- Date: 2026-12-18
+- Supersedes: 0002
+
+## Context
+The reporting worker needs a local, rebuildable cache; network hops to the shared cache dominate report time.
+
+## Decision
+Use SQLite files for the reporting cache and drop the shared PostgreSQL cache.
+
+## Consequences
+The cache is disposable and local; each worker rebuilds its own copy.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The validator, <code>adr_lint.py</code>: exit code 1 lists every finding; a clean directory prints <code>ADRs OK</code>.</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import re
+import sys
+
+NAME = re.compile(r&quot;^(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$&quot;)
+STATUS = re.compile(r&quot;^(proposed|accepted|rejected|deprecated|superseded by \d{4}|amended by \d{4})$&quot;)
+DATE = re.compile(r&quot;^\d{4}-\d{2}-\d{2}$&quot;)
+SECTIONS = (&quot;Context&quot;, &quot;Decision&quot;, &quot;Consequences&quot;, &quot;Alternatives considered&quot;)
+
+
+def parse(path: Path) -&gt; dict:
+    lines = path.read_text(encoding=&quot;utf-8&quot;).splitlines()
+    title = next((line[2:].strip() for line in lines if line.startswith(&quot;# &quot;)), &quot;&quot;)
+    meta: dict[str, str] = {}
+    sections: dict[str, list[str]] = {}
+    current: str | None = None
+    for line in lines:
+        meta_match = re.match(r&quot;^- ([A-Za-z ]+):\s*(.*)$&quot;, line)
+        if meta_match:
+            meta[meta_match[1].strip().lower()] = meta_match[2].strip()
+        elif line.startswith(&quot;## &quot;):
+            current = line[3:].strip()
+            sections[current] = []
+        elif current is not None:
+            sections[current].append(line.strip())
+    return {&quot;title&quot;: title, &quot;meta&quot;: meta, &quot;sections&quot;: sections}
+
+
+def lint(folder: Path) -&gt; list[str]:
+    problems: list[str] = []
+    records: dict[str, dict] = {}
+    for path in sorted(folder.iterdir()):
+        if not path.is_file() or path.suffix != &quot;.md&quot;:
+            continue
+        match = NAME.fullmatch(path.name)
+        if not match:
+            if path.name[:1].isdigit():
+                problems.append(f&quot;{path.name}: filename: use NNNN-kebab-case.md&quot;)
+            continue
+        number = match[1]
+        record = parse(path)
+        records[number] = record
+        if not record[&quot;title&quot;].startswith(f&quot;{number} &quot;):
+            problems.append(f&#x27;{number}: title: heading must start with &quot;{number} &quot;&#x27;)
+        status = record[&quot;meta&quot;].get(&quot;status&quot;, &quot;&quot;)
+        if not STATUS.fullmatch(status):
+            problems.append(f&quot;{number}: status: invalid or missing Status ({status or &#x27;empty&#x27;})&quot;)
+        if not DATE.fullmatch(record[&quot;meta&quot;].get(&quot;date&quot;, &quot;&quot;)):
+            problems.append(f&quot;{number}: date: use YYYY-MM-DD&quot;)
+        for section in SECTIONS:
+            if section not in record[&quot;sections&quot;]:
+                problems.append(f&quot;{number}: missing-section ## {section}&quot;)
+            elif not any(line for line in record[&quot;sections&quot;][section]):
+                problems.append(f&quot;{number}: empty-section ## {section}&quot;)
+    expected = 1
+    for number in sorted(records):
+        while expected &lt; int(number):
+            problems.append(f&quot;sequence: missing ADR {expected:04d}&quot;)
+            expected += 1
+        expected = int(number) + 1
+    for number, record in sorted(records.items()):
+        superseded = record[&quot;meta&quot;].get(&quot;supersedes&quot;, &quot;&quot;)
+        for target in (part.strip() for part in superseded.split(&quot;,&quot;) if part.strip()):
+            other = records.get(target)
+            if other is None:
+                problems.append(f&quot;{number}: supersession: supersedes missing ADR {target}&quot;)
+            elif other[&quot;meta&quot;].get(&quot;status&quot;) != f&quot;superseded by {number}&quot;:
+                problems.append(f&#x27;{number}: supersession: supersedes {target}, so {target} status must be &quot;superseded by {number}&quot;&#x27;)
+        status = record[&quot;meta&quot;].get(&quot;status&quot;, &quot;&quot;)
+        if status.startswith(&quot;superseded by &quot;):
+            newer = status.removeprefix(&quot;superseded by &quot;)
+            other = records.get(newer)
+            listed = [part.strip() for part in other[&quot;meta&quot;].get(&quot;supersedes&quot;, &quot;&quot;).split(&quot;,&quot;)] if other else []
+            if other is None or int(newer) &lt;= int(number) or number not in listed:
+                problems.append(f&quot;{number}: supersession: status says superseded by {newer}, but {newer} does not supersede it&quot;)
+    return problems
+
+
+if __name__ == &quot;__main__&quot;:
+    problems = lint(Path(sys.argv[1]))
+    print(&quot;\n&quot;.join(problems) if problems else &quot;ADRs OK&quot;)
+    raise SystemExit(1 if problems else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What the validator prints for the three files above, and the fixes that make the set pass:</p>
+<div class="codeblock"><pre class="code"><code>0004: title: heading must start with &quot;0004 &quot;
+0004: missing-section ## Alternatives considered
+sequence: missing ADR 0003
+0004: supersession: supersedes 0002, so 0002 status must be &quot;superseded by 0004&quot;
+
+Fix: rename the file to 0003-use-sqlite-for-local-cache.md, start the heading with &quot;# 0003 &quot;,
+add &quot;## Alternatives considered&quot; with at least one line, and set 0002 Status to &quot;superseded by 0003&quot;.
+Second run: ADRs OK</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Check that the decision meets your ADR threshold; if not, write a comment in the pull request instead.</li>
+<li>Pick the next free number; never reuse a merged one. Create <code>adr/NNNN-kebab-title.md</code> from the template.</li>
+<li>Write the Context with the constraints and numbers as they are today, not the solution in disguise.</li>
+<li>Write the Decision in one active sentence; add the key implementation details the team must follow.</li>
+<li>List Consequences: gains, costs, risks and follow-up work; then Alternatives considered with the reason each lost.</li>
+<li>Set <code>- Status: proposed</code>, open a pull request and move it to <code>accepted</code> or <code>rejected</code> after review.</li>
+<li>When a later decision replaces this one, write a new ADR with <code>- Supersedes: NNNN</code> and update the old record to <code>superseded by NNNN</code> in the same change.</li>
+<li>Run <code>python adr_lint.py adr</code> in CI so numbering, sections and supersession links stay consistent.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>python adr_lint.py adr</code> exits 1 on the draft set with four findings: the <code>0004</code> title prefix, the missing <code>Alternatives considered</code> section, the missing ADR <code>0003</code> in the sequence and the supersession mismatch with <code>0002</code>.</li>
+<li>After the listed fixes the same command exits 0 and prints <code>ADRs OK</code>; every superseded record points to an existing newer ADR that lists it under <code>- Supersedes:</code>.</li>
+<li>Filenames match <code>NNNN-kebab-case.md</code>, numbers start at <code>0001</code> without gaps, statuses are from the allowed set and dates are ISO <code>YYYY-MM-DD</code>.</li>
+<li>The validator checks form and cross-references, not writing quality: a reviewer still has to confirm that the context is honest and the alternatives are real.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>An accepted ADR contains a mistake: fix typos in place; for a changed decision, write a new ADR that supersedes the old one instead of editing history.</li>
+<li>The sequence check fails after deleting a draft: renumber unmerged drafts, or leave a tombstone ADR with <code>Status: rejected</code> and a one-line reason; never reuse a merged number.</li>
+<li>A supersession error appears: the pair must agree — the new ADR lists <code>- Supersedes: NNNN</code>, the old one has <code>- Status: superseded by NNNN</code>, and NNNN is newer than the old number.</li>
+<li>A status is rejected by the validator: use one of <code>proposed</code>, <code>accepted</code>, <code>rejected</code>, <code>deprecated</code>, <code>superseded by NNNN</code>, <code>amended by NNNN</code>; free-form statuses break the lifecycle checks.</li>
+<li>The <code>adr/</code> directory has a README or template: the validator ignores markdown files whose names do not start with a digit.</li>
+<li>Teams argue that ADRs are bureaucracy: lower the count, not the quality — record only irreversible decisions and keep each one to a page.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener">Michael Nygard: Documenting architecture decisions</a> · <a href="https://adr.github.io/" rel="noopener">ADR GitHub organization</a></li>
+<li><a href="https://adr.github.io/madr/" rel="noopener">MADR: Markdown architectural decision records</a> · <a href="https://www.thoughtworks.com/radar/techniques/lightweight-architecture-decision-records" rel="noopener">Thoughtworks: lightweight architecture decision records</a></li>
+<li><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html" rel="noopener">AWS Prescriptive Guidance: architectural decision records</a> · <a href="https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record" rel="noopener">Microsoft Azure Well-Architected: maintain an architecture decision record</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Архитектурные решенческие записи (ADR)</h1>
+<blockquote>Код показывает, что вы построили. ADR объясняет почему, чем вы пожертвовали и что заставило бы вас передумать.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Создайте <code>adr/</code> в репозитории и сохраните валидатор из раздела «Примеры» как <code>adr_lint.py</code>.</li>
+<li>Скопируйте шаблон: <code>NNNN-kebab-title.md</code> с нумерованным <code># NNNN Title</code>, <code>- Status:</code>, <code>- Date:</code> и четырьмя разделами — Context, Decision, Consequences, Alternatives considered.</li>
+<li>Запустите <code>python adr_lint.py adr</code>; исправьте все находки и откройте ADR как pull request, чтобы решение ревьюилось как код.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Когда команда принимает решение, которое дорого откатить: стиль архитектуры, выбор базы или очереди, фреймворка, модели аутентификации, хранения данных, «сделать или купить».</li>
+<li>Когда одни и те же споры возвращаются, потому что никто не помнит, что решили и почему.</li>
+<li>Когда новые инженеры или аудиторы спрашивают «почему так построено?».</li>
+<li>Для самой архитектуры используйте <code>engineering/clean-architecture</code>; для практики ревью — <code>engineering/code-review</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Одно решение на запись.</strong> Если в заголовке нужно «и» — разделите. ADR — это одна-две страницы, которые будущий коллега прочитает за пять минут.</li>
+<li><strong>Пишите четыре раздела честно.</strong> Context: силы, ограничения и числа на тот момент. Decision: одно предложение в активном залоге («We use…»). Consequences: что стало проще и что сложнее, включая принятые издержки. Alternatives considered: реальные варианты и почему каждый проиграл — именно этот раздел останавливает повторные споры.</li>
+<li><strong>Записи неизменяемы.</strong> Исправляйте опечатки, но никогда не переписывайте принятое решение. Изменённое решение — это новый ADR, который заменяет старый; старый получает <code>Status: superseded by NNNN</code>, а новый указывает <code>- Supersedes: NNNN</code>.</li>
+<li><strong>Используйте жизненный цикл статусов.</strong> <code>proposed</code> на ревью, затем <code>accepted</code> или <code>rejected</code>; позже <code>deprecated</code>, <code>amended by NNNN</code> или <code>superseded by NNNN</code>. Валидатор не пропустит замену, если две записи противоречат друг другу.</li>
+<li><strong>Нумеруйте последовательно и никогда не переиспользуйте номера.</strong> Файлы — <code>NNNN-kebab-case.md</code>, номера с 0001 без пропусков, удалённый номер ADR больше никому не выдаётся. Перенумеровать черновик до merge можно; после merge это история.</li>
+<li><strong>Храните записи рядом с кодом и ревьюйте их в pull request.</strong> <code>adr/</code> или <code>docs/adr/</code> в том же репозитории; ссылайтесь на номер ADR в PR, сообщении коммита или комментарии кода рядом с затронутым модулем.</li>
+<li><strong>Записывайте отклонённые варианты с причинами.</strong> «Мы выбрали X вместо Y, потому что Z» — дорогое знание; без него тот же спор начнётся через полгода.</li>
+<li><strong>Не документируйте лишнее.</strong> Линтеру или переименованию переменной ADR не нужен. Выберите порог (например: затрагивает больше одной команды, дороже спринта на откат или меняет публичный контракт) и применяйте его последовательно.</li>
+<li><strong>Проверяйте набор в CI.</strong> Валидатор проверяет нумерацию, заголовки, статусы, даты, обязательные секции, пустые секции и ссылки замены на каждом pull request.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Для валидатора нужен Python 3.10+ и никаких пакетов. Другие инструменты не требуются.</p>
+<h2>Примеры</h2>
+<p>Запись <code>0001</code> — решение вообще вести ADR (<code>adr/0001-record-architecture-decisions.md</code>):</p>
+<div class="codeblock"><pre class="code"><code># 0001 Record architecture decisions
+
+- Status: accepted
+- Date: 2026-12-10
+
+## Context
+Architecture choices were discussed in chat and lost after a few months.
+
+## Decision
+We record every significant decision as a numbered ADR in `adr/`.
+
+## Consequences
+Decisions have an owner, a date and a status; changing one means superseding it.
+
+## Alternatives considered
+A wiki page: no review trail. Nothing: cheaper, but unsearchable.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Запись <code>0002</code> — принятое позже решение (<code>adr/0002-use-shared-postgres-cache.md</code>):</p>
+<div class="codeblock"><pre class="code"><code># 0002 Use a shared Postgres cache for reporting
+
+- Status: accepted
+- Date: 2026-12-14
+
+## Context
+The reporting worker reads report results from a shared PostgreSQL cache table.
+
+## Decision
+Use a shared PostgreSQL table as the reporting cache.
+
+## Consequences
+Every report query pays a network hop; cache growth needs a cleanup job.
+
+## Alternatives considered
+SQLite: local, but harder to share between workers. No cache: simpler, slower.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Запись <code>0004</code> — черновик, нарушающий четыре правила (<code>adr/0004-use-sqlite-for-local-cache.md</code>):</p>
+<div class="codeblock"><pre class="code"><code># Use SQLite for the local cache
+
+- Status: accepted
+- Date: 2026-12-18
+- Supersedes: 0002
+
+## Context
+The reporting worker needs a local, rebuildable cache; network hops to the shared cache dominate report time.
+
+## Decision
+Use SQLite files for the reporting cache and drop the shared PostgreSQL cache.
+
+## Consequences
+The cache is disposable and local; each worker rebuilds its own copy.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Валидатор, <code>adr_lint.py</code>: код выхода 1 перечисляет каждую находку; чистый каталог печатает <code>ADRs OK</code>.</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import re
+import sys
+
+NAME = re.compile(r&quot;^(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$&quot;)
+STATUS = re.compile(r&quot;^(proposed|accepted|rejected|deprecated|superseded by \d{4}|amended by \d{4})$&quot;)
+DATE = re.compile(r&quot;^\d{4}-\d{2}-\d{2}$&quot;)
+SECTIONS = (&quot;Context&quot;, &quot;Decision&quot;, &quot;Consequences&quot;, &quot;Alternatives considered&quot;)
+
+
+def parse(path: Path) -&gt; dict:
+    lines = path.read_text(encoding=&quot;utf-8&quot;).splitlines()
+    title = next((line[2:].strip() for line in lines if line.startswith(&quot;# &quot;)), &quot;&quot;)
+    meta: dict[str, str] = {}
+    sections: dict[str, list[str]] = {}
+    current: str | None = None
+    for line in lines:
+        meta_match = re.match(r&quot;^- ([A-Za-z ]+):\s*(.*)$&quot;, line)
+        if meta_match:
+            meta[meta_match[1].strip().lower()] = meta_match[2].strip()
+        elif line.startswith(&quot;## &quot;):
+            current = line[3:].strip()
+            sections[current] = []
+        elif current is not None:
+            sections[current].append(line.strip())
+    return {&quot;title&quot;: title, &quot;meta&quot;: meta, &quot;sections&quot;: sections}
+
+
+def lint(folder: Path) -&gt; list[str]:
+    problems: list[str] = []
+    records: dict[str, dict] = {}
+    for path in sorted(folder.iterdir()):
+        if not path.is_file() or path.suffix != &quot;.md&quot;:
+            continue
+        match = NAME.fullmatch(path.name)
+        if not match:
+            if path.name[:1].isdigit():
+                problems.append(f&quot;{path.name}: filename: use NNNN-kebab-case.md&quot;)
+            continue
+        number = match[1]
+        record = parse(path)
+        records[number] = record
+        if not record[&quot;title&quot;].startswith(f&quot;{number} &quot;):
+            problems.append(f&#x27;{number}: title: heading must start with &quot;{number} &quot;&#x27;)
+        status = record[&quot;meta&quot;].get(&quot;status&quot;, &quot;&quot;)
+        if not STATUS.fullmatch(status):
+            problems.append(f&quot;{number}: status: invalid or missing Status ({status or &#x27;empty&#x27;})&quot;)
+        if not DATE.fullmatch(record[&quot;meta&quot;].get(&quot;date&quot;, &quot;&quot;)):
+            problems.append(f&quot;{number}: date: use YYYY-MM-DD&quot;)
+        for section in SECTIONS:
+            if section not in record[&quot;sections&quot;]:
+                problems.append(f&quot;{number}: missing-section ## {section}&quot;)
+            elif not any(line for line in record[&quot;sections&quot;][section]):
+                problems.append(f&quot;{number}: empty-section ## {section}&quot;)
+    expected = 1
+    for number in sorted(records):
+        while expected &lt; int(number):
+            problems.append(f&quot;sequence: missing ADR {expected:04d}&quot;)
+            expected += 1
+        expected = int(number) + 1
+    for number, record in sorted(records.items()):
+        superseded = record[&quot;meta&quot;].get(&quot;supersedes&quot;, &quot;&quot;)
+        for target in (part.strip() for part in superseded.split(&quot;,&quot;) if part.strip()):
+            other = records.get(target)
+            if other is None:
+                problems.append(f&quot;{number}: supersession: supersedes missing ADR {target}&quot;)
+            elif other[&quot;meta&quot;].get(&quot;status&quot;) != f&quot;superseded by {number}&quot;:
+                problems.append(f&#x27;{number}: supersession: supersedes {target}, so {target} status must be &quot;superseded by {number}&quot;&#x27;)
+        status = record[&quot;meta&quot;].get(&quot;status&quot;, &quot;&quot;)
+        if status.startswith(&quot;superseded by &quot;):
+            newer = status.removeprefix(&quot;superseded by &quot;)
+            other = records.get(newer)
+            listed = [part.strip() for part in other[&quot;meta&quot;].get(&quot;supersedes&quot;, &quot;&quot;).split(&quot;,&quot;)] if other else []
+            if other is None or int(newer) &lt;= int(number) or number not in listed:
+                problems.append(f&quot;{number}: supersession: status says superseded by {newer}, but {newer} does not supersede it&quot;)
+    return problems
+
+
+if __name__ == &quot;__main__&quot;:
+    problems = lint(Path(sys.argv[1]))
+    print(&quot;\n&quot;.join(problems) if problems else &quot;ADRs OK&quot;)
+    raise SystemExit(1 if problems else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что валидатор печатает для трёх файлов выше и какие исправления делают набор проходящим:</p>
+<div class="codeblock"><pre class="code"><code>0004: title: heading must start with &quot;0004 &quot;
+0004: missing-section ## Alternatives considered
+sequence: missing ADR 0003
+0004: supersession: supersedes 0002, so 0002 status must be &quot;superseded by 0004&quot;
+
+Fix: rename the file to 0003-use-sqlite-for-local-cache.md, start the heading with &quot;# 0003 &quot;,
+add &quot;## Alternatives considered&quot; with at least one line, and set 0002 Status to &quot;superseded by 0003&quot;.
+Second run: ADRs OK</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Проверьте, проходит ли решение ваш порог для ADR; если нет — напишите комментарий в pull request.</li>
+<li>Возьмите следующий свободный номер; никогда не переиспользуйте номер после merge. Создайте <code>adr/NNNN-kebab-title.md</code> по шаблону.</li>
+<li>Напишите Context с ограничениями и числами на сегодня, а не замаскированное решение.</li>
+<li>Напишите Decision одним предложением в активном залоге; добавьте ключевые детали реализации, которых должна держаться команда.</li>
+<li>Перечислите Consequences: выгоды, издержки, риски и последующую работу; затем Alternatives considered с причиной, почему каждый вариант проиграл.</li>
+<li>Поставьте <code>- Status: proposed</code>, откройте pull request и после ревью переведите в <code>accepted</code> или <code>rejected</code>.</li>
+<li>Когда более позднее решение заменяет это, напишите новый ADR с <code>- Supersedes: NNNN</code> и в том же изменении обновите старую запись на <code>superseded by NNNN</code>.</li>
+<li>Запускайте <code>python adr_lint.py adr</code> в CI, чтобы нумерация, секции и ссылки замены оставались согласованными.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>python adr_lint.py adr</code> завершается с кодом 1 на наборе черновиков и четырьмя находками: префикс заголовка <code>0004</code>, пропущенная секция <code>Alternatives considered</code>, пропущенный ADR <code>0003</code> в последовательности и несовпадение замены с <code>0002</code>.</li>
+<li>После перечисленных исправлений та же команда завершается с кодом 0 и печатает <code>ADRs OK</code>; каждая заменённая запись указывает на существующий более новый ADR, который перечисляет её в <code>- Supersedes:</code>.</li>
+<li>Имена файлов соответствуют <code>NNNN-kebab-case.md</code>, номера начинаются с <code>0001</code> без пропусков, статусы — из допустимого набора, даты — ISO <code>YYYY-MM-DD</code>.</li>
+<li>Валидатор проверяет форму и перекрёстные ссылки, а не качество текста: ревьюер всё равно подтверждает, что контекст честный, а альтернативы настоящие.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>В принятом ADR есть ошибка: опечатки правьте на месте; для изменившегося решения пишите новый ADR, заменяющий старый, вместо правки истории.</li>
+<li>Проверка последовательности падает после удаления черновика: перенумеруйте неслитые черновики или оставьте ADR-надгробие со <code>Status: rejected</code> и причиной в одну строку; никогда не переиспользуйте номер после merge.</li>
+<li>Появилась ошибка замены: пара должна быть согласована — новый ADR перечисляет <code>- Supersedes: NNNN</code>, старый имеет <code>- Status: superseded by NNNN</code>, а NNNN новее старого номера.</li>
+<li>Валидатор отклоняет статус: используйте один из <code>proposed</code>, <code>accepted</code>, <code>rejected</code>, <code>deprecated</code>, <code>superseded by NNNN</code>, <code>amended by NNNN</code>; свободные статусы ломают проверки жизненного цикла.</li>
+<li>В каталоге <code>adr/</code> лежит README или шаблон: валидатор игнорирует markdown-файлы, чьи имена не начинаются с цифры.</li>
+<li>Команда считает ADR бюрократией: снижайте количество, а не качество — записывайте только необратимые решения и держите каждое на одной странице.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener">Michael Nygard: Documenting architecture decisions</a> · <a href="https://adr.github.io/" rel="noopener">ADR GitHub organization</a></li>
+<li><a href="https://adr.github.io/madr/" rel="noopener">MADR: Markdown architectural decision records</a> · <a href="https://www.thoughtworks.com/radar/techniques/lightweight-architecture-decision-records" rel="noopener">Thoughtworks: lightweight architecture decision records</a></li>
+<li><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html" rel="noopener">AWS Prescriptive Guidance: architectural decision records</a> · <a href="https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record" rel="noopener">Microsoft Azure Well-Architected: maintain an architecture decision record</a></li>
+</ul></div>
+      <div class="page-nav"><span></span><a class="page-nav-link" href="ai-testing.html">ai-testing →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

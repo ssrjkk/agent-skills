@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>supply-chain — Agent Skills Library</title>
+  <meta name="description" content="Harden the dependency and build supply chain: pinned hashes, lockfiles, immutable CI actions, SBOM and provenance, checked by a requirements auditor.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/supply-chain.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="supply-chain — Agent Skills Library">
+  <meta property="og:description" content="Harden the dependency and build supply chain: pinned hashes, lockfiles, immutable CI actions, SBOM and provenance, checked by a requirements auditor.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/supply-chain.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="supply-chain — Agent Skills Library">
+  <meta name="twitter:description" content="Harden the dependency and build supply chain: pinned hashes, lockfiles, immutable CI actions, SBOM and provenance, checked by a requirements auditor.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#dc26261a;color:#dc2626;border-color:#dc262644">security</span>
+          <span class="tag">security</span><span class="tag">supply-chain</span><span class="tag">dependencies</span><span class="tag">lockfile</span><span class="tag">sbom</span><span class="tag">slsa</span><span class="tag">provenance</span><span class="tag">ci</span><span class="tag">audit</span>
+        </div>
+        <h1 class="skill-page-title">supply-chain</h1>
+        <p class="skill-page-desc">Harden the dependency and build supply chain: pinned hashes, lockfiles, immutable CI actions, SBOM and provenance, checked by a requirements auditor.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>166</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/security/supply-chain" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/security/supply-chain" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><a class="page-nav-link" href="security-headers.html">← security-headers</a><a class="page-nav-link" href="threat-modeling.html">threat-modeling →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Software Supply Chain</h1>
+<blockquote>Your product is every dependency, every build step and every action you did not write — and an attacker only needs one of them.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Find the file that actually installs dependencies in deploy: <code>requirements.txt</code>, a lockfile, <code>package.json</code> or a CI workflow.</li>
+<li>Run the requirements auditor from Examples on the deploy requirements file; fix unpinned ranges, missing hashes, extra indexes, editable installs and mutable sources.</li>
+<li>Move outward: lockfiles everywhere, CI actions pinned by commit SHA, least-privilege tokens, an SBOM per release and provenance for published artifacts.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>When adding or updating dependencies, a package registry, a build step or a GitHub Action.</li>
+<li>When preparing a release pipeline or answering a security questionnaire about SBOM, provenance or dependency review.</li>
+<li>When a deploy installs with <code>pip install -r requirements.txt</code> without hashes or <code>npm install</code> instead of <code>npm ci</code>.</li>
+<li>For secrets in code and CI use <code>security/secrets-management</code>; for application vulnerabilities use <code>security/owasp-web-security</code>; for HTTP headers use <code>security/security-headers</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Pin everything that reaches production.</strong> Python: <code>name==version</code> with <code>--hash=sha256:…</code> in a compiled lock file and <code>pip install --require-hashes --no-deps -r requirements.txt</code>. Node: <code>package-lock.json</code> committed and <code>npm ci</code>. Go: <code>go.sum</code> with <code>-mod=readonly</code>. Rust: <code>Cargo.lock</code> with <code>--locked</code>. Ranges (<code>&gt;=</code>, <code>^</code>, <code>~=</code>) belong to development, not to a deploy lock.</li>
+<li><strong>No extra indexes, no trusted hosts, no editable installs in deploy.</strong> <code>--extra-index-url</code> and <code>--find-links</code> open dependency confusion; <code>--trusted-host</code> disables TLS checks; <code>-e .</code> and local paths make builds unreproducible. One HTTPS index, exact versions, verified hashes.</li>
+<li><strong>Mutable references are a backdoor.</strong> Direct URLs must pin a 40-character commit hash or an archive with <code>#sha256=</code>; <code>@main</code>, <code>latest</code> and tags can be moved by whoever owns the repository.</li>
+<li><strong>Pin CI actions by commit SHA.</strong> <code>uses: owner/action@&lt;40-char-sha&gt; # v4.1.2</code>; a tag is mutable. Keep <code>permissions: {}</code> at workflow level and grant the minimum per job, especially for <code>pull_request_target</code> and workflows with secrets.</li>
+<li><strong>Generate and keep an SBOM.</strong> CycloneDX or SPDX for every release, stored with the artifact; it is what lets you answer &quot;are we affected?&quot; in minutes when the next incident lands.</li>
+<li><strong>Provenance and signing for what you publish.</strong> Build in CI from a tagged commit, publish with npm provenance, PyPI attestations or Sigstore/cosign signatures, and let consumers verify the artifact came from your pipeline, not a laptop.</li>
+<li><strong>Watch for typosquatting and takeovers.</strong> Before adding a dependency check the exact package name, maintainers, release history and download counts; prefer fewer, well-maintained packages; be careful with post-install scripts (<code>npm ci --ignore-scripts</code> where possible).</li>
+<li><strong>Automate the boring checks.</strong> Dependency review on pull requests, <code>pip-audit</code>/<code>npm audit</code>/Dependabot or Renovate with grouped updates, OpenSSF Scorecard for critical dependencies, and a job that runs this auditor on the deploy lock file.</li>
+<li><strong>Respond with a plan.</strong> Know which versions are deployed where, how to rebuild from source, and how to patch or roll back within your SLA; a vulnerability you cannot locate in production is an outage waiting to happen.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ and no packages for the auditor. <code>pip</code>, <code>npm</code> or other package managers are only needed to generate real lock files.</p>
+<h2>Examples</h2>
+<p>The auditor reads a deploy requirements file and exits 1 on every problem it finds:</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import re
+import sys
+
+PINNED = re.compile(r&quot;^[A-Za-z0-9][A-Za-z0-9._-]*(\[[A-Za-z0-9,._-]+\])?==[^\s;=]+$&quot;)
+HASH = re.compile(r&quot;--hash=sha256:[0-9a-f]{64}\b&quot;)
+COMMIT = re.compile(r&quot;@[0-9a-f]{40}\b&quot;)
+ARCHIVE = re.compile(r&quot;#sha256=[0-9a-f]{64}\b&quot;)
+
+
+def audit(text: str) -&gt; list[str]:
+    problems: list[str] = []
+    for number, raw in enumerate(text.splitlines(), 1):
+        line = raw.split(&quot; #&quot;, 1)[0].strip()
+        if not line or line.startswith(&quot;#&quot;):
+            continue
+        if line.startswith((&quot;-e &quot;, &quot;--editable&quot;)):
+            problems.append(f&quot;{number}: editable-install remove editable or local installs from a deploy lock file&quot;)
+            continue
+        if line.startswith(&quot;--trusted-host&quot;):
+            problems.append(f&quot;{number}: trusted-host remove --trusted-host; TLS verification must stay on&quot;)
+            continue
+        if line.startswith((&quot;--extra-index-url&quot;, &quot;--find-links&quot;, &quot;-f &quot;)):
+            problems.append(f&quot;{number}: extra-index avoid extra indexes: they enable dependency confusion&quot;)
+            continue
+        if line.startswith((&quot;--index-url&quot;, &quot;-i &quot;)):
+            if &quot;https://&quot; not in line:
+                problems.append(f&quot;{number}: index-url use an https index URL&quot;)
+            continue
+        if line.startswith(&quot;-&quot;):
+            problems.append(f&quot;{number}: option unexpected option {line.split()[0]}&quot;)
+            continue
+        if &quot; @ &quot; in line:
+            if &quot;https://&quot; not in line or not (COMMIT.search(line) or ARCHIVE.search(line)):
+                problems.append(f&quot;{number}: mutable-source pin direct references to https URLs with a 40-character commit hash or #sha256=&quot;)
+            continue
+        if line.startswith((&quot;./&quot;, &quot;../&quot;, &quot;/&quot;, &quot;http://&quot;, &quot;file:&quot;)):
+            problems.append(f&quot;{number}: mutable-source install from an index or a pinned https URL, not a local path&quot;)
+            continue
+        spec = line.split()[0]
+        if not PINNED.fullmatch(spec):
+            problems.append(f&quot;{number}: unpinned pin exact versions with == and no range operators: {spec}&quot;)
+        if not HASH.search(line):
+            problems.append(f&quot;{number}: missing-hash add --hash=sha256:... so pip can run with --require-hashes: {spec}&quot;)
+    return problems
+
+
+if __name__ == &quot;__main__&quot;:
+    problems = audit(Path(sys.argv[1]).read_text(encoding=&quot;utf-8&quot;))
+    print(&quot;\n&quot;.join(problems) if problems else &quot;Requirements OK&quot;)
+    raise SystemExit(1 if problems else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>A typical weak deploy file (<code>requirements-weak.txt</code>): eight findings covering ranges, missing hashes, a branch reference, an editable install, a trusted host and an extra index.</p>
+<div class="codeblock"><pre class="code"><code># requirements.txt used for deploys
+requests&gt;=2.31
+flask==3.0.0
+internal-tools @ git+https://github.com/acme/internal-tools.git@main
+-e ./local-pkg
+--trusted-host pypi.example.com
+--extra-index-url http://mirror.example.com/simple
+numpy==2.1.0 --hash=sha256:abc123</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>A hardened deploy lock file (<code>requirements-strong.txt</code>): one HTTPS index, exact pins, hashes, an environment marker and immutable direct references.</p>
+<div class="codeblock"><pre class="code"><code># Deploy lock file. Install with: pip install --require-hashes --no-deps -r requirements.txt
+--index-url https://pypi.org/simple
+flask==3.0.0 --hash=sha256:1111111111111111111111111111111111111111111111111111111111111111
+numpy==2.1.0 --hash=sha256:2222222222222222222222222222222222222222222222222222222222222222
+requests==2.32.3 --hash=sha256:3333333333333333333333333333333333333333333333333333333333333333
+tomli==2.0.1 ; python_version &lt; &quot;3.11&quot; --hash=sha256:4444444444444444444444444444444444444444444444444444444444444444
+internal-tools @ https://files.example.com/internal_tools-1.0.0-py3-none-any.whl#sha256=5555555555555555555555555555555555555555555555555555555555555555</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The wider checklist this skill covers, beyond one file:</p>
+<div class="codeblock"><pre class="code"><code>pins        exact versions + hashes in deploy locks (pip --require-hashes, npm ci, go -mod=readonly, cargo --locked)
+sources     one HTTPS index; no extra-index-url, find-links, trusted-host, editable or local paths
+references  direct URLs pinned by 40-char commit hash or #sha256=; never @main, tags or &quot;latest&quot;
+ci          actions pinned by commit SHA; permissions: {} at top; minimal per-job tokens; no secrets on pull_request_target
+sbom        CycloneDX or SPDX per release, stored with the artifact
+provenance  build in CI from a tag; npm provenance, PyPI attestations or Sigstore signatures
+hygiene     verify names against typosquatting; review post-install scripts; dependency review on PRs</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Inventory every place dependencies enter production: lock files, Dockerfiles, CI workflows, serverless build steps and registry settings.</li>
+<li>Run the auditor on each deploy requirements file; fix unpinned ranges, missing hashes, extra indexes, trusted hosts and editable installs.</li>
+<li>Regenerate lock files with hashes (<code>pip-compile --generate-hashes</code>, <code>pip download</code> + hashes, <code>npm install --package-lock-only</code>) and switch installs to <code>--require-hashes --no-deps</code> or <code>npm ci</code>.</li>
+<li>Pin every CI action to a commit SHA, set workflow-level <code>permissions: {}</code> with minimal per-job grants, and check triggers that expose secrets.</li>
+<li>Add dependency review, an audit step and SBOM generation to the pipeline; store the SBOM and provenance next to the release artifact.</li>
+<li>Before adding a new dependency, check its exact name, maintainers, release history and install scripts; prefer fewer packages.</li>
+<li>Rehearse the incident: pick a known vulnerable version, find it through the SBOM, patch it and redeploy within your target time.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li>The auditor exits 1 on the weak file with eight findings: <code>unpinned</code>, <code>missing-hash</code>, <code>mutable-source</code>, <code>editable-install</code>, <code>trusted-host</code> and <code>extra-index</code>; it exits 0 with <code>Requirements OK</code> on the hardened file.</li>
+<li>Every deploy requirements file in the repository passes the auditor in CI, and installs run with <code>--require-hashes --no-deps</code> (or the ecosystem&#x27;s frozen-install equivalent).</li>
+<li>CI workflows pin third-party actions by 40-character commit SHA and declare minimal <code>permissions</code>.</li>
+<li>A release artifact has an SBOM and provenance or signature attached, and the rehearsal in Step-by-Step found and patched a known vulnerable version.</li>
+<li>The auditor checks one requirements format; it does not replace vulnerability scanning, lock-file review for npm, Go or Rust, or a build-system audit.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li><code>pip install --require-hashes</code> rejects a requirement: every transitive dependency must also be pinned with a hash; generate the whole lock file, not a subset.</li>
+<li>A private package needs another index: host it on the same index or mirror it behind one HTTPS index with hashes; do not add <code>--extra-index-url</code> and hope names do not collide.</li>
+<li>CI breaks after pinning actions by SHA: keep the version in a trailing comment (<code>@&lt;sha&gt; # v4.1.2</code>) and use Dependabot or Renovate to update the SHA with the tag.</li>
+<li><code>npm ci --ignore-scripts</code> breaks a native package: allow scripts only for the specific package (npm <code>allow-scripts</code> tooling) or rebuild it in a controlled step; do not re-enable scripts for everything.</li>
+<li>The SBOM misses OS packages: generate a second SBOM for the container image (for example Syft) and keep both with the release.</li>
+<li>Dependencies cannot be patched within the SLA: remove the feature that needs the package or isolate it behind a boundary and document the residual risk.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://slsa.dev/" rel="noopener">SLSA: supply-chain levels for software artifacts</a> · <a href="https://github.com/ossf/scorecard" rel="noopener">OpenSSF Scorecard</a></li>
+<li><a href="https://pip.pypa.io/en/stable/topics/secure-installs/" rel="noopener">pip: secure installs and hash-checking mode</a> · <a href="https://cyclonedx.org/" rel="noopener">CycloneDX SBOM standard</a> · <a href="https://spdx.dev/" rel="noopener">SPDX</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html" rel="noopener">OWASP: Vulnerable Dependency Management Cheat Sheet</a></li>
+<li><a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions" rel="noopener">GitHub Docs: security hardening for GitHub Actions</a> · <a href="https://docs.npmjs.com/generating-provenance-statements" rel="noopener">npm provenance</a> · <a href="https://docs.pypi.org/attestations/" rel="noopener">PyPI attestations</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Цепочка поставки ПО</h1>
+<blockquote>Ваш продукт — это каждая зависимость, каждый шаг сборки и каждый экшен, который вы не писали, — и атакующему нужен только один из них.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Найдите файл, который реально ставит зависимости при деплое: <code>requirements.txt</code>, lock-файл, <code>package.json</code> или CI-workflow.</li>
+<li>Прогоните аудитор requirements из раздела «Примеры» по deploy-файлу; почините диапазоны версий, отсутствующие хеши, лишние индексы, editable-установки и изменяемые источники.</li>
+<li>Идите дальше: lock-файлы везде, CI-экшены, закреплённые по SHA коммита, токены с минимальными правами, SBOM на релиз и провенанс для публикуемых артефактов.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Когда добавляете или обновляете зависимости, реестр пакетов, шаг сборки или GitHub Action.</li>
+<li>Когда готовите релизный конвейер или отвечаете на опросник безопасности про SBOM, провенанс и dependency review.</li>
+<li>Когда деплой ставит зависимости через <code>pip install -r requirements.txt</code> без хешей или <code>npm install</code> вместо <code>npm ci</code>.</li>
+<li>Для секретов в коде и CI используйте <code>security/secrets-management</code>; для уязвимостей приложений — <code>security/owasp-web-security</code>; для HTTP-заголовков — <code>security/security-headers</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Закрепляйте всё, что доходит до продакшена.</strong> Python: <code>name==version</code> с <code>--hash=sha256:…</code> в скомпилированном lock-файле и <code>pip install --require-hashes --no-deps -r requirements.txt</code>. Node: закоммиченный <code>package-lock.json</code> и <code>npm ci</code>. Go: <code>go.sum</code> с <code>-mod=readonly</code>. Rust: <code>Cargo.lock</code> с <code>--locked</code>. Диапазоны (<code>&gt;=</code>, <code>^</code>, <code>~=</code>) — для разработки, а не для deploy-лока.</li>
+<li><strong>Никаких лишних индексов, trusted-host и editable-установок в деплое.</strong> <code>--extra-index-url</code> и <code>--find-links</code> открывают dependency confusion; <code>--trusted-host</code> отключает проверку TLS; <code>-e .</code> и локальные пути делают сборку невоспроизводимой. Один HTTPS-индекс, точные версии, проверенные хеши.</li>
+<li><strong>Изменяемые ссылки — это чёрный ход.</strong> Прямые URL должны закреплять 40-символьный SHA коммита или архив с <code>#sha256=</code>; <code>@main</code>, <code>latest</code> и теги может подвинуть любой владелец репозитория.</li>
+<li><strong>Закрепляйте CI-экшены по SHA коммита.</strong> <code>uses: owner/action@&lt;40-char-sha&gt; # v4.1.2</code>; тег изменяем. Держите <code>permissions: {}</code> на уровне workflow и выдавайте минимум на задачу, особенно для <code>pull_request_target</code> и workflow с секретами.</li>
+<li><strong>Генерируйте и храните SBOM.</strong> CycloneDX или SPDX на каждый релиз, рядом с артефактом; именно он позволяет за минуты ответить «нас это затронуло?», когда случится очередной инцидент.</li>
+<li><strong>Провенанс и подпись для публикуемого.</strong> Собирайте в CI из тегированного коммита, публикуйте с npm provenance, аттестациями PyPI или подписями Sigstore/cosign, и пусть потребители проверяют, что артефакт вышел из вашего конвейера, а не с ноутбука.</li>
+<li><strong>Следите за тайпсквоттингом и захватами пакетов.</strong> Перед добавлением зависимости проверьте точное имя пакета, мейнтейнеров, историю релизов и число загрузок; предпочитайте меньше хорошо поддерживаемых пакетов; осторожно с post-install скриптами (<code>npm ci --ignore-scripts</code>, где возможно).</li>
+<li><strong>Автоматизируйте скучное.</strong> Dependency review в pull request, <code>pip-audit</code>/<code>npm audit</code>/Dependabot или Renovate с групповыми обновлениями, OpenSSF Scorecard для критичных зависимостей и задача, запускающая этот аудитор по deploy-локу.</li>
+<li><strong>Готовьте план реакции.</strong> Знайте, какие версии где задеплоены, как пересобрать из исходников и как пропатчить или откатиться в рамках SLA; уязвимость, которую нельзя найти в продакшене, — это отложенный инцидент.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Для аудитора нужен Python 3.10+ и никаких пакетов. <code>pip</code>, <code>npm</code> и другие пакетные менеджеры нужны только для генерации настоящих lock-файлов.</p>
+<h2>Примеры</h2>
+<p>Аудитор читает deploy-файл requirements и завершается с кодом 1 на каждой найденной проблеме:</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import re
+import sys
+
+PINNED = re.compile(r&quot;^[A-Za-z0-9][A-Za-z0-9._-]*(\[[A-Za-z0-9,._-]+\])?==[^\s;=]+$&quot;)
+HASH = re.compile(r&quot;--hash=sha256:[0-9a-f]{64}\b&quot;)
+COMMIT = re.compile(r&quot;@[0-9a-f]{40}\b&quot;)
+ARCHIVE = re.compile(r&quot;#sha256=[0-9a-f]{64}\b&quot;)
+
+
+def audit(text: str) -&gt; list[str]:
+    problems: list[str] = []
+    for number, raw in enumerate(text.splitlines(), 1):
+        line = raw.split(&quot; #&quot;, 1)[0].strip()
+        if not line or line.startswith(&quot;#&quot;):
+            continue
+        if line.startswith((&quot;-e &quot;, &quot;--editable&quot;)):
+            problems.append(f&quot;{number}: editable-install remove editable or local installs from a deploy lock file&quot;)
+            continue
+        if line.startswith(&quot;--trusted-host&quot;):
+            problems.append(f&quot;{number}: trusted-host remove --trusted-host; TLS verification must stay on&quot;)
+            continue
+        if line.startswith((&quot;--extra-index-url&quot;, &quot;--find-links&quot;, &quot;-f &quot;)):
+            problems.append(f&quot;{number}: extra-index avoid extra indexes: they enable dependency confusion&quot;)
+            continue
+        if line.startswith((&quot;--index-url&quot;, &quot;-i &quot;)):
+            if &quot;https://&quot; not in line:
+                problems.append(f&quot;{number}: index-url use an https index URL&quot;)
+            continue
+        if line.startswith(&quot;-&quot;):
+            problems.append(f&quot;{number}: option unexpected option {line.split()[0]}&quot;)
+            continue
+        if &quot; @ &quot; in line:
+            if &quot;https://&quot; not in line or not (COMMIT.search(line) or ARCHIVE.search(line)):
+                problems.append(f&quot;{number}: mutable-source pin direct references to https URLs with a 40-character commit hash or #sha256=&quot;)
+            continue
+        if line.startswith((&quot;./&quot;, &quot;../&quot;, &quot;/&quot;, &quot;http://&quot;, &quot;file:&quot;)):
+            problems.append(f&quot;{number}: mutable-source install from an index or a pinned https URL, not a local path&quot;)
+            continue
+        spec = line.split()[0]
+        if not PINNED.fullmatch(spec):
+            problems.append(f&quot;{number}: unpinned pin exact versions with == and no range operators: {spec}&quot;)
+        if not HASH.search(line):
+            problems.append(f&quot;{number}: missing-hash add --hash=sha256:... so pip can run with --require-hashes: {spec}&quot;)
+    return problems
+
+
+if __name__ == &quot;__main__&quot;:
+    problems = audit(Path(sys.argv[1]).read_text(encoding=&quot;utf-8&quot;))
+    print(&quot;\n&quot;.join(problems) if problems else &quot;Requirements OK&quot;)
+    raise SystemExit(1 if problems else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Типичный слабый deploy-файл (<code>requirements-weak.txt</code>): восемь находок — диапазоны, отсутствующие хеши, ссылка на ветку, editable-установка, доверенный хост и лишний индекс.</p>
+<div class="codeblock"><pre class="code"><code># requirements.txt used for deploys
+requests&gt;=2.31
+flask==3.0.0
+internal-tools @ git+https://github.com/acme/internal-tools.git@main
+-e ./local-pkg
+--trusted-host pypi.example.com
+--extra-index-url http://mirror.example.com/simple
+numpy==2.1.0 --hash=sha256:abc123</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Укреплённый deploy-лок (<code>requirements-strong.txt</code>): один HTTPS-индекс, точные версии, хеши, маркер окружения и неизменяемые прямые ссылки.</p>
+<div class="codeblock"><pre class="code"><code># Deploy lock file. Install with: pip install --require-hashes --no-deps -r requirements.txt
+--index-url https://pypi.org/simple
+flask==3.0.0 --hash=sha256:1111111111111111111111111111111111111111111111111111111111111111
+numpy==2.1.0 --hash=sha256:2222222222222222222222222222222222222222222222222222222222222222
+requests==2.32.3 --hash=sha256:3333333333333333333333333333333333333333333333333333333333333333
+tomli==2.0.1 ; python_version &lt; &quot;3.11&quot; --hash=sha256:4444444444444444444444444444444444444444444444444444444444444444
+internal-tools @ https://files.example.com/internal_tools-1.0.0-py3-none-any.whl#sha256=5555555555555555555555555555555555555555555555555555555555555555</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Более широкий чек-лист, который покрывает skill помимо одного файла:</p>
+<div class="codeblock"><pre class="code"><code>pins        exact versions + hashes in deploy locks (pip --require-hashes, npm ci, go -mod=readonly, cargo --locked)
+sources     one HTTPS index; no extra-index-url, find-links, trusted-host, editable or local paths
+references  direct URLs pinned by 40-char commit hash or #sha256=; never @main, tags or &quot;latest&quot;
+ci          actions pinned by commit SHA; permissions: {} at top; minimal per-job tokens; no secrets on pull_request_target
+sbom        CycloneDX or SPDX per release, stored with the artifact
+provenance  build in CI from a tag; npm provenance, PyPI attestations or Sigstore signatures
+hygiene     verify names against typosquatting; review post-install scripts; dependency review on PRs</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Проведите инвентаризацию всех мест, где зависимости попадают в продакшен: lock-файлы, Dockerfile, CI-workflow, шаги сборки serverless и настройки реестров.</li>
+<li>Прогоните аудитор по каждому deploy-файлу requirements; почините диапазоны, отсутствующие хеши, лишние индексы, trusted-host и editable-установки.</li>
+<li>Перегенерируйте lock-файлы с хешами (<code>pip-compile --generate-hashes</code>, <code>pip download</code> + хеши, <code>npm install --package-lock-only</code>) и переведите установку на <code>--require-hashes --no-deps</code> или <code>npm ci</code>.</li>
+<li>Закрепите каждый CI-экшен по SHA коммита, задайте <code>permissions: {}</code> на уровне workflow с минимальными правами на задачу и проверьте триггеры, открывающие доступ к секретам.</li>
+<li>Добавьте в конвейер dependency review, шаг аудита и генерацию SBOM; храните SBOM и провенанс рядом с релизным артефактом.</li>
+<li>Перед добавлением новой зависимости проверьте точное имя, мейнтейнеров, историю релизов и install-скрипты; предпочитайте меньше пакетов.</li>
+<li>Отрепетируйте инцидент: возьмите известную уязвимую версию, найдите её по SBOM, пропатчьте и передеплойте в пределах целевого времени.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li>Аудитор завершается с кодом 1 на слабом файле с восемью находками: <code>unpinned</code>, <code>missing-hash</code>, <code>mutable-source</code>, <code>editable-install</code>, <code>trusted-host</code> и <code>extra-index</code>; на укреплённом файле — код 0 и <code>Requirements OK</code>.</li>
+<li>Каждый deploy-файл requirements в репозитории проходит аудитор в CI, а установка идёт с <code>--require-hashes --no-deps</code> (или эквивалентом замороженной установки в своей экосистеме).</li>
+<li>CI-workflow закрепляют сторонние экшены 40-символьным SHA коммита и объявляют минимальные <code>permissions</code>.</li>
+<li>У релизного артефакта есть SBOM и провенанс или подпись, а репетиция из шага 7 нашла и пропатчила известную уязвимую версию.</li>
+<li>Аудитор проверяет один формат requirements; он не заменяет сканирование уязвимостей, ревью lock-файлов npm, Go или Rust и аудит системы сборки.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li><code>pip install --require-hashes</code> отклоняет требование: каждая транзитивная зависимость тоже должна быть закреплена с хешем; генерируйте весь lock-файл, а не подмножество.</li>
+<li>Приватному пакету нужен другой индекс: разместите его на том же индексе или отзеркальте за одним HTTPS-индексом с хешами; не добавляйте <code>--extra-index-url</code> в надежде, что имена не совпадут.</li>
+<li>CI ломается после закрепления экшенов по SHA: держите версию в комментарии (<code>@&lt;sha&gt; # v4.1.2</code>) и обновляйте SHA вместе с тегом через Dependabot или Renovate.</li>
+<li><code>npm ci --ignore-scripts</code> ломает нативный пакет: разрешите скрипты только конкретному пакету (инструменты <code>allow-scripts</code> для npm) или пересоберите его отдельным контролируемым шагом; не включайте скрипты для всего сразу.</li>
+<li>В SBOM нет пакетов ОС: сгенерируйте второй SBOM для образа контейнера (например, Syft) и храните оба с релизом.</li>
+<li>Зависимость нельзя пропатчить в рамках SLA: уберите функцию, которой нужен пакет, или изолируйте её за границей и задокументируйте остаточный риск.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://slsa.dev/" rel="noopener">SLSA: supply-chain levels for software artifacts</a> · <a href="https://github.com/ossf/scorecard" rel="noopener">OpenSSF Scorecard</a></li>
+<li><a href="https://pip.pypa.io/en/stable/topics/secure-installs/" rel="noopener">pip: secure installs and hash-checking mode</a> · <a href="https://cyclonedx.org/" rel="noopener">CycloneDX SBOM standard</a> · <a href="https://spdx.dev/" rel="noopener">SPDX</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html" rel="noopener">OWASP: Vulnerable Dependency Management Cheat Sheet</a></li>
+<li><a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions" rel="noopener">GitHub Docs: security hardening for GitHub Actions</a> · <a href="https://docs.npmjs.com/generating-provenance-statements" rel="noopener">npm provenance</a> · <a href="https://docs.pypi.org/attestations/" rel="noopener">PyPI attestations</a></li>
+</ul></div>
+      <div class="page-nav"><a class="page-nav-link" href="security-headers.html">← security-headers</a><a class="page-nav-link" href="threat-modeling.html">threat-modeling →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

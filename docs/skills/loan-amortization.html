@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>loan-amortization — Agent Skills Library</title>
+  <meta name="description" content="Build a fixed-rate loan amortization schedule with exact Decimal cents: annuity payment, monthly interest and principal split, final-payment adjustment, extra payments and interest saved.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/loan-amortization.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="loan-amortization — Agent Skills Library">
+  <meta property="og:description" content="Build a fixed-rate loan amortization schedule with exact Decimal cents: annuity payment, monthly interest and principal split, final-payment adjustment, extra payments and interest saved.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/loan-amortization.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="loan-amortization — Agent Skills Library">
+  <meta name="twitter:description" content="Build a fixed-rate loan amortization schedule with exact Decimal cents: annuity payment, monthly interest and principal split, final-payment adjustment, extra payments and interest saved.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#eab3081a;color:#eab308;border-color:#eab30844">finance</span>
+          <span class="tag">finance</span><span class="tag">amortization</span><span class="tag">loans</span><span class="tag">mortgage</span><span class="tag">decimal</span><span class="tag">interest</span><span class="tag">schedule</span><span class="tag">repayment</span>
+        </div>
+        <h1 class="skill-page-title">loan-amortization</h1>
+        <p class="skill-page-desc">Build a fixed-rate loan amortization schedule with exact Decimal cents: annuity payment, monthly interest and principal split, final-payment adjustment, extra payments and interest saved.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>173</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/finance/loan-amortization" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/finance/loan-amortization" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><a class="page-nav-link" href="algorithmic-trading.html">← algorithmic-trading</a><a class="page-nav-link" href="risk-modeling.html">risk-modeling →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Loan Amortization</h1>
+<blockquote>A fixed-rate payment never changes; what it buys changes every month. The schedule is where the interest hides and where extra payments quietly win.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Write the principal, annual note rate (percent), term in months and any extra monthly payment as <code>Decimal</code> strings, never floats.</li>
+<li>Call <code>monthly_payment(principal, rate, months)</code> for the fixed payment and <code>schedule(principal, rate, months, extra)</code> for rows of <code>(month, interest, principal paid, balance)</code>; the final month settles the remaining balance so the loan ends at exactly 0.00.</li>
+<li>Compare the baseline totals with an extra-payment run, and treat the result as arithmetic for planning — loan offers are compared by APR and total cost from the lender&#x27;s disclosures.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>Comparing fixed-rate loan or mortgage offers: monthly payment, total interest, payoff month, and what paying extra each month changes.</li>
+<li>Building an amortization table for a product, a spreadsheet model or a test fixture where cents must reconcile exactly.</li>
+<li>Auditing a lender-provided schedule: the principal column must sum to the amount borrowed, the interest column must match the rate, and the balance must end at 0.00.</li>
+<li>Not for adjustable or variable rates, interest-only or negative-amortization products, fees, escrow, taxes or insurance, or APR disclosure — APR folds in fees and is defined by Regulation Z. For market risk see <code>finance/risk-modeling</code>; for simulator bookkeeping see <code>finance/algorithmic-trading</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>The annuity formula.</strong> For principal <code>P</code>, monthly rate <code>r = annual rate / 100 / 12</code> and <code>n</code> months, the fixed payment is <code>P × r × (1 + r)^n / ((1 + r)^n − 1)</code>; at 0 % it is <code>P / n</code>. Each month: <code>interest = balance × r</code>, <code>principal = payment − interest</code>, <code>balance -= principal</code>. Early payments are mostly interest, late payments mostly principal.</li>
+<li><strong>Choose a rounding convention and state it.</strong> Compute the payment from the unrounded formula and round it once, half up, to cents. Round each month&#x27;s interest half up to cents and let the principal be the remainder. Lenders may round differently, use day-count conventions (actual/360) or daily balances; a few cents of difference over hundreds of months is expected, so never present your table as the lender&#x27;s exact ledger.</li>
+<li><strong>Let the last payment absorb the rounding.</strong> A payment rounded to cents almost never clears the balance on the cent in month <code>n</code>; in the final month the principal paid is the whole remaining balance, so the schedule ends at 0.00. With extra payments, settle the month the balance is reached and stop adding rows.</li>
+<li><strong>Extra payments go straight to principal.</strong> Assuming the lender allows it and there is no prepayment penalty, every extra cent lowers the balance immediately, so every later month&#x27;s interest is smaller. In the example, 200.00 a month removes 95 payments and saves 97,618.44 of interest — a number worth showing next to the payment.</li>
+<li><strong>APR is not the note rate.</strong> The schedule uses the nominal note rate. The annual percentage rate on a loan estimate (Regulation Z, 12 CFR 1026) includes fees and is computed on the amount financed, so compare offers by APR and total paid (principal + interest + fees), not by the monthly payment alone — a longer term lowers the payment and raises the interest.</li>
+<li><strong>Keep units consistent.</strong> Rate is annual in percent, divided by 12 for monthly rows; term is in months. For biweekly or weekly payments, build a separate schedule with the matching rate per period instead of halving the monthly payment in a monthly table.</li>
+<li><strong>Use Decimal, not float.</strong> Binary floats cannot represent 0.01 exactly; over 360 rows the drift breaks reconciliation. Keep every amount in <code>Decimal</code> (or integer cents) from the first input and only convert at the edges.</li>
+<li><strong>Escrow is not interest.</strong> A real mortgage payment often bundles taxes, insurance and escrow; only principal and interest belong in the amortization, and only interest counts as the cost of borrowing.</li>
+<li><strong>Check the invariants before trusting a table.</strong> Each row: <code>balance = previous balance − principal</code>, <code>interest = round(previous balance × r)</code>, and <code>interest + principal = payment</code> (except the final row). Across rows: principal sums exactly to the amount borrowed, the final balance is 0.00, total interest is the sum of the interest column, and extra payments never increase total interest.</li>
+<li><strong>Label estimates as estimates.</strong> A schedule ignores fees, late charges, rate changes after a fixed period and payment-date day counts. Say which rate, term and convention it assumes.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ and the standard library (<code>decimal</code>) only. No packages and no network.</p>
+<h2>Examples</h2>
+<p>The inputs, the formula and the per-month rule the script implements:</p>
+<div class="codeblock"><pre class="code"><code>inputs         principal 250000.00, annual rate 6.50 %, term 360 months, extra 200.00 per month
+monthly rate   r = 0.065 / 12; payment = P * r * (1 + r)^n / ((1 + r)^n - 1), rounded half up to cents
+each month     interest = round(balance * r, 2); principal = payment - interest (+ extra); balance -= principal
+final month    principal = remaining balance, so the balance ends at exactly 0.00 (also when extra pays it off early)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The scheduler, <code>amortization.py</code>: the payment function, the schedule generator and a demo that prints the first three months, the last month, totals and the extra-payment comparison.</p>
+<div class="codeblock"><pre class="code"><code>from decimal import Decimal, ROUND_HALF_UP
+
+CENT = Decimal(&quot;0.01&quot;)
+ZERO = Decimal(&quot;0.00&quot;)
+
+
+def money(value: Decimal) -&gt; Decimal:
+    &quot;&quot;&quot;Round a Decimal to cents, half up (the usual statement convention).&quot;&quot;&quot;
+    return value.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def monthly_payment(principal: Decimal, annual_rate: Decimal, months: int) -&gt; Decimal:
+    &quot;&quot;&quot;Annuity payment rounded to cents; a 0 % loan divides the principal evenly.&quot;&quot;&quot;
+    if principal &lt;= 0 or months &lt; 1 or annual_rate &lt; 0:
+        raise ValueError(&quot;principal and rate must be &gt;= 0, months &gt;= 1, principal &gt; 0&quot;)
+    rate = annual_rate / Decimal(100) / Decimal(12)
+    if rate == 0:
+        return money(principal / months)
+    growth = (Decimal(1) + rate) ** months
+    return money(principal * rate * growth / (growth - Decimal(1)))
+
+
+def schedule(principal: Decimal, annual_rate: Decimal, months: int, extra: Decimal = ZERO) -&gt; list[tuple[int, Decimal, Decimal, Decimal]]:
+    &quot;&quot;&quot;Rows of (month, interest, principal paid, balance); any remaining balance is settled in the last month.&quot;&quot;&quot;
+    if extra &lt; 0:
+        raise ValueError(&quot;extra payment must be &gt;= 0&quot;)
+    payment = monthly_payment(principal, annual_rate, months)
+    rate = annual_rate / Decimal(100) / Decimal(12)
+    balance: Decimal = money(principal)
+    rows: list[tuple[int, Decimal, Decimal, Decimal]] = []
+    for month in range(1, months + 1):
+        interest = money(balance * rate)
+        principal_part = payment - interest + extra
+        if principal_part &lt;= 0:
+            raise ValueError(&quot;payment does not cover the monthly interest&quot;)
+        if principal_part &gt;= balance or month == months:
+            principal_part = balance
+        balance -= principal_part
+        rows.append((month, interest, principal_part, balance))
+        if balance == 0:
+            break
+    return rows
+
+
+if __name__ == &quot;__main__&quot;:
+    principal, rate, months, extra = Decimal(&quot;250000.00&quot;), Decimal(&quot;6.5&quot;), 360, Decimal(&quot;200.00&quot;)
+    payment = monthly_payment(principal, rate, months)
+    rows = schedule(principal, rate, months)
+    print(f&quot;loan: {principal} at {rate}% for {months} months, payment {payment}&quot;)
+    for month, interest, paid, balance in rows[:3]:
+        print(f&quot;month {month}: interest {interest}, principal {paid}, balance {balance}&quot;)
+    month, interest, paid, balance = rows[-1]
+    print(f&quot;month {month}: interest {interest}, principal {paid}, balance {balance}&quot;)
+    total_interest = sum((row[1] for row in rows), ZERO)
+    total_paid = sum((row[1] + row[2] for row in rows), ZERO)
+    print(f&quot;total interest: {total_interest}, total paid: {total_paid}, months: {len(rows)}&quot;)
+    faster = schedule(principal, rate, months, extra)
+    faster_interest = sum((row[1] for row in faster), ZERO)
+    print(
+        f&quot;extra {extra}: months {len(faster)}, interest {faster_interest}, &quot;
+        f&quot;saved {total_interest - faster_interest}, months saved {len(rows) - len(faster)}&quot;
+    )</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What <code>python amortization.py</code> prints — a 1,580.17 payment on 250,000.00 at 6.5 %, the 0.00 final balance in month 360, and an extra 200.00 a month cutting 95 payments and 97,618.44 of interest:</p>
+<div class="codeblock"><pre class="code"><code>loan: 250000.00 at 6.5% for 360 months, payment 1580.17
+month 1: interest 1354.17, principal 226.00, balance 249774.00
+month 2: interest 1352.94, principal 227.23, balance 249546.77
+month 3: interest 1351.71, principal 228.46, balance 249318.31
+month 360: interest 8.52, principal 1572.03, balance 0.00
+total interest: 318861.58, total paid: 568861.58, months: 360
+extra 200.00: months 265, interest 221243.14, saved 97618.44, months saved 95</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The invariants a trustworthy schedule satisfies, and what they check:</p>
+<div class="codeblock"><pre class="code"><code>invariant                                example value           what it proves
+sum of principal column = principal      250000.00               no money invented or lost to rounding
+last balance                             0.00                    the final payment absorbed the rounding
+total paid = principal + interest        568861.58               the number to compare across offers
+interest = sum of interest column        318861.58               the cost of borrowing, before fees
+extra 200.00: months / interest saved    95 / 97618.44           extra principal cuts later interest
+0 % loan: payment = principal / months   1200.00 / 12 = 100.00   twelve equal payments, zero interest
+1 month at 12 %: 1000.00 -&gt; 10.00        1010.00 payment         one row: interest 10.00, principal 1000.00</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Collect the amount borrowed, the note rate as an annual percentage, the term in months and any extra monthly payment; store them as <code>Decimal</code> strings.</li>
+<li>Compute the fixed payment with <code>monthly_payment</code> and show it rounded to cents; write down the rounding convention.</li>
+<li>Generate rows with <code>schedule</code> and run the invariant checks: principal sum, final balance, total interest, total paid.</li>
+<li>Run the extra-payment scenario and report months saved and interest saved next to the baseline.</li>
+<li>Compare real offers by total paid and the APR from the official loan estimates, not by the monthly payment alone.</li>
+<li>Present the table as an estimate under stated assumptions; reconcile any difference with a lender&#x27;s schedule through rounding and day-count conventions before calling it an error.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>python amortization.py</code> exits 0 and prints the seven documented lines: payment 1580.17; month 1 interest 1354.17, principal 226.00, balance 249774.00; month 360 interest 8.52, principal 1572.03, balance 0.00; total interest 318861.58 and total paid 568861.58; extra 200.00 → 265 months, interest 221243.14, saved 97618.44, 95 months saved.</li>
+<li><code>monthly_payment(250000.00, 6.5, 360)</code> returns <code>1580.17</code>; a 0 % loan returns <code>money(principal / months)</code>; <code>principal &lt;= 0</code>, <code>months &lt; 1</code>, a negative rate or a negative extra raise <code>ValueError</code>.</li>
+<li>Invariants: the principal column sums to the amount borrowed exactly, the last balance is <code>0.00</code>, the schedule has at most <code>months</code> rows, extra payments never increase total interest, and a 1-month 12 % loan on 1000.00 gives interest 10.00 and principal 1000.00.</li>
+<li>Rounding: every amount is quantized to cents half up; the table is arithmetic only and does not claim to reproduce any particular lender&#x27;s statement.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>The schedule ends with a few cents still owed or a negative balance: the final month was not settled; let the last payment&#x27;s principal equal the remaining balance.</li>
+<li>Your table differs from the lender&#x27;s by a few cents: rounding or day-count conventions differ; state yours, check the total interest difference is small, and do not chase the cent.</li>
+<li>Total interest looks larger than the principal: with a long term and a positive rate that is compounding, not a bug — on the example 318,861.58 of interest accrues on 250,000.00. Recheck rate and term before suspecting the math.</li>
+<li>Extra payments show no benefit: the extra was not added to the principal portion or the loop did not stop at zero balance; extra must reduce principal and shorten the row count.</li>
+<li>Comparing offers by monthly payment picks the worst loan: longer terms lower payments and raise total cost; compare APR and total paid including fees.</li>
+<li>A residual balance like 1e-10 or <code>sum(principal) != principal</code>: floats crept in; switch to <code>Decimal</code> or integer cents and round explicitly.</li>
+<li>Payment does not cover monthly interest (<code>ValueError</code>): the term or rate was passed in different units (rate as a fraction instead of a percent, or months as years).</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://www.consumerfinance.gov/ask-cfpb/what-is-an-amortization-schedule-en-1797/" rel="noopener">CFPB: What is an amortization schedule?</a></li>
+<li><a href="https://www.consumerfinance.gov/rules-policy/regulations/1026/" rel="noopener">CFPB: Regulation Z (12 CFR Part 1026)</a> · <a href="https://en.wikipedia.org/wiki/Annual_percentage_rate" rel="noopener">Wikipedia: Annual percentage rate</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Amortization_calculator" rel="noopener">Wikipedia: Amortization calculator</a> · <a href="https://mathworld.wolfram.com/Amortization.html" rel="noopener">MathWorld: Amortization</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>График погашения кредита</h1>
+<blockquote>Фиксированный платёж не меняется никогда; меняется то, что он покупает каждый месяц. В графике видно, где прячутся проценты и где тихо выигрывают досрочные платежи.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Запишите сумму кредита, годовую номинальную ставку (в процентах), срок в месяцах и дополнительный ежемесячный платёж как строки <code>Decimal</code>, никогда не float.</li>
+<li>Вызовите <code>monthly_payment(principal, rate, months)</code> для фиксированного платежа и <code>schedule(principal, rate, months, extra)</code> для строк <code>(month, interest, principal paid, balance)</code>; последний месяц закрывает остаток, поэтому кредит заканчивается ровно на 0.00.</li>
+<li>Сравните итоги базового графика с прогоном с досрочными платежами и относитесь к результату как к арифметике для планирования — предложения кредиторов сравниваются по APR и полной стоимости из официальных раскрытий.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Для сравнения предложений по кредиту или ипотеке с фиксированной ставкой: ежемесячный платёж, общие проценты, месяц закрытия и что меняет досрочный платёж.</li>
+<li>Для построения графика погашения для продукта, табличной модели или тестовой фикстуры, где центы должны сходиться точно.</li>
+<li>Для аудита графика от кредитора: столбец основного долга должен суммироваться в сумму займа, столбец процентов — соответствовать ставке, а остаток — заканчиваться на 0.00.</li>
+<li>Не для плавающих ставок, кредитов «только проценты» или с отрицательной амортизацией, комиссий, эскроу, налогов и страховки, а также раскрытия APR — APR включает комиссии и определяется Regulation Z. Для рыночного риска смотрите <code>finance/risk-modeling</code>; для учёта в симуляторах — <code>finance/algorithmic-trading</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Формула аннуитета.</strong> Для суммы <code>P</code>, месячной ставки <code>r = годовая ставка / 100 / 12</code> и <code>n</code> месяцев фиксированный платёж равен <code>P × r × (1 + r)^n / ((1 + r)^n − 1)</code>; при 0 % — <code>P / n</code>. Каждый месяц: <code>interest = balance × r</code>, <code>principal = payment − interest</code>, <code>balance -= principal</code>. Ранние платежи — в основном проценты, поздние — в основном основной долг.</li>
+<li><strong>Выберите правило округления и заявите его.</strong> Считайте платёж из неокруглённой формулы и округлите один раз, половина вверх, до центов. Округляйте месячные проценты половина вверх до центов, а основной долг берите как остаток. Кредиторы могут округлять иначе, использовать соглашения о числе дней (actual/360) или ежедневный остаток; разница в несколько центов за сотни месяцев ожидаема, поэтому никогда не выдавайте свою таблицу за точную выписку кредитора.</li>
+<li><strong>Пусть последний платёж поглощает округление.</strong> Платёж, округлённый до центов, почти никогда не закрывает остаток с точностью до цента в месяце <code>n</code>; в последнем месяце основной долг равен всему оставшемуся остатку, и график заканчивается на 0.00. При досрочных платежах закрывайте кредит в месяц достижения нуля и прекращайте добавлять строки.</li>
+<li><strong>Досрочные платежи идут прямо в основной долг.</strong> Если кредитор это разрешает и нет штрафа за досрочное погашение, каждый лишний цент сразу уменьшает остаток, поэтому проценты всех последующих месяцев меньше. В примере 200.00 в месяц убирают 95 платежей и экономят 97 618.44 процентов — эту цифру стоит показывать рядом с платежом.</li>
+<li><strong>APR — не номинальная ставка.</strong> График использует номинальную ставку. Годовая процентная ставка (APR) в раскрытии кредита (Regulation Z, 12 CFR 1026) включает комиссии и считается от профинансированной суммы, поэтому сравнивайте предложения по APR и полной выплате (основной долг + проценты + комиссии), а не только по месячному платежу — длинный срок снижает платёж и повышает проценты.</li>
+<li><strong>Держите единицы согласованными.</strong> Ставка годовая в процентах, делится на 12 для месячных строк; срок — в месяцах. Для двухнедельных или недельных платежей стройте отдельный график со ставкой за соответствующий период, а не делите месячный платёж пополам в месячной таблице.</li>
+<li><strong>Используйте Decimal, а не float.</strong> Двоичные float не представляют 0.01 точно; за 360 строк дрейф ломает сверку. Держите все суммы в <code>Decimal</code> (или целых центах) с первого ввода и конвертируйте только на границах.</li>
+<li><strong>Эскроу — не проценты.</strong> Реальный ипотечный платёж часто включает налоги, страховку и эскроу; в амортизации только основной долг и проценты, и только проценты являются стоимостью заимствования.</li>
+<li><strong>Проверяйте инварианты до доверия к таблице.</strong> Каждая строка: <code>balance = предыдущий остаток − основной долг</code>, <code>interest = round(предыдущий остаток × r)</code> и <code>interest + principal = payment</code> (кроме последней строки). По всем строкам: основной долг в сумме точно равен сумме займа, итоговый остаток 0.00, общие проценты равны сумме столбца процентов, а досрочные платежи никогда не увеличивают общие проценты.</li>
+<li><strong>Помечайте оценки как оценки.</strong> График игнорирует комиссии, пени, изменение ставки после фиксированного периода и число дней между датами платежей. Указывайте, какую ставку, срок и конвенцию он предполагает.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.10+ и только стандартная библиотека (<code>decimal</code>). Без пакетов и сети.</p>
+<h2>Примеры</h2>
+<p>Входы, формула и помесячное правило, которые реализует скрипт:</p>
+<div class="codeblock"><pre class="code"><code>inputs         principal 250000.00, annual rate 6.50 %, term 360 months, extra 200.00 per month
+monthly rate   r = 0.065 / 12; payment = P * r * (1 + r)^n / ((1 + r)^n - 1), rounded half up to cents
+each month     interest = round(balance * r, 2); principal = payment - interest (+ extra); balance -= principal
+final month    principal = remaining balance, so the balance ends at exactly 0.00 (also when extra pays it off early)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Планировщик <code>amortization.py</code>: функция платежа, генератор графика и демо, печатающее первые три месяца, последний месяц, итоги и сравнение с досрочным платежом.</p>
+<div class="codeblock"><pre class="code"><code>from decimal import Decimal, ROUND_HALF_UP
+
+CENT = Decimal(&quot;0.01&quot;)
+ZERO = Decimal(&quot;0.00&quot;)
+
+
+def money(value: Decimal) -&gt; Decimal:
+    &quot;&quot;&quot;Round a Decimal to cents, half up (the usual statement convention).&quot;&quot;&quot;
+    return value.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def monthly_payment(principal: Decimal, annual_rate: Decimal, months: int) -&gt; Decimal:
+    &quot;&quot;&quot;Annuity payment rounded to cents; a 0 % loan divides the principal evenly.&quot;&quot;&quot;
+    if principal &lt;= 0 or months &lt; 1 or annual_rate &lt; 0:
+        raise ValueError(&quot;principal and rate must be &gt;= 0, months &gt;= 1, principal &gt; 0&quot;)
+    rate = annual_rate / Decimal(100) / Decimal(12)
+    if rate == 0:
+        return money(principal / months)
+    growth = (Decimal(1) + rate) ** months
+    return money(principal * rate * growth / (growth - Decimal(1)))
+
+
+def schedule(principal: Decimal, annual_rate: Decimal, months: int, extra: Decimal = ZERO) -&gt; list[tuple[int, Decimal, Decimal, Decimal]]:
+    &quot;&quot;&quot;Rows of (month, interest, principal paid, balance); any remaining balance is settled in the last month.&quot;&quot;&quot;
+    if extra &lt; 0:
+        raise ValueError(&quot;extra payment must be &gt;= 0&quot;)
+    payment = monthly_payment(principal, annual_rate, months)
+    rate = annual_rate / Decimal(100) / Decimal(12)
+    balance: Decimal = money(principal)
+    rows: list[tuple[int, Decimal, Decimal, Decimal]] = []
+    for month in range(1, months + 1):
+        interest = money(balance * rate)
+        principal_part = payment - interest + extra
+        if principal_part &lt;= 0:
+            raise ValueError(&quot;payment does not cover the monthly interest&quot;)
+        if principal_part &gt;= balance or month == months:
+            principal_part = balance
+        balance -= principal_part
+        rows.append((month, interest, principal_part, balance))
+        if balance == 0:
+            break
+    return rows
+
+
+if __name__ == &quot;__main__&quot;:
+    principal, rate, months, extra = Decimal(&quot;250000.00&quot;), Decimal(&quot;6.5&quot;), 360, Decimal(&quot;200.00&quot;)
+    payment = monthly_payment(principal, rate, months)
+    rows = schedule(principal, rate, months)
+    print(f&quot;loan: {principal} at {rate}% for {months} months, payment {payment}&quot;)
+    for month, interest, paid, balance in rows[:3]:
+        print(f&quot;month {month}: interest {interest}, principal {paid}, balance {balance}&quot;)
+    month, interest, paid, balance = rows[-1]
+    print(f&quot;month {month}: interest {interest}, principal {paid}, balance {balance}&quot;)
+    total_interest = sum((row[1] for row in rows), ZERO)
+    total_paid = sum((row[1] + row[2] for row in rows), ZERO)
+    print(f&quot;total interest: {total_interest}, total paid: {total_paid}, months: {len(rows)}&quot;)
+    faster = schedule(principal, rate, months, extra)
+    faster_interest = sum((row[1] for row in faster), ZERO)
+    print(
+        f&quot;extra {extra}: months {len(faster)}, interest {faster_interest}, &quot;
+        f&quot;saved {total_interest - faster_interest}, months saved {len(rows) - len(faster)}&quot;
+    )</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что печатает <code>python amortization.py</code> — платёж 1580.17 на 250 000.00 под 6.5 %, остаток 0.00 в месяце 360 и досрочные 200.00 в месяц, убирающие 95 платежей и 97 618.44 процентов:</p>
+<div class="codeblock"><pre class="code"><code>loan: 250000.00 at 6.5% for 360 months, payment 1580.17
+month 1: interest 1354.17, principal 226.00, balance 249774.00
+month 2: interest 1352.94, principal 227.23, balance 249546.77
+month 3: interest 1351.71, principal 228.46, balance 249318.31
+month 360: interest 8.52, principal 1572.03, balance 0.00
+total interest: 318861.58, total paid: 568861.58, months: 360
+extra 200.00: months 265, interest 221243.14, saved 97618.44, months saved 95</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Инварианты, которым удовлетворяет заслуживающий доверия график, и что они проверяют:</p>
+<div class="codeblock"><pre class="code"><code>invariant                                example value           what it proves
+sum of principal column = principal      250000.00               no money invented or lost to rounding
+last balance                             0.00                    the final payment absorbed the rounding
+total paid = principal + interest        568861.58               the number to compare across offers
+interest = sum of interest column        318861.58               the cost of borrowing, before fees
+extra 200.00: months / interest saved    95 / 97618.44           extra principal cuts later interest
+0 % loan: payment = principal / months   1200.00 / 12 = 100.00   twelve equal payments, zero interest
+1 month at 12 %: 1000.00 -&gt; 10.00        1010.00 payment         one row: interest 10.00, principal 1000.00</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Соберите сумму займа, номинальную ставку в годовых процентах, срок в месяцах и дополнительный ежемесячный платёж; храните их как строки <code>Decimal</code>.</li>
+<li>Посчитайте фиксированный платёж через <code>monthly_payment</code> и покажите его округлённым до центов; зафиксируйте правило округления.</li>
+<li>Сгенерируйте строки через <code>schedule</code> и прогоните проверки инвариантов: сумма основного долга, итоговый остаток, общие проценты, полная выплата.</li>
+<li>Прогоните сценарий с досрочными платежами и покажите рядом с базовым экономию месяцев и процентов.</li>
+<li>Сравнивайте реальные предложения по полной выплате и APR из официальных раскрытий кредитора, а не только по месячному платежу.</li>
+<li>Подавайте таблицу как оценку при заявленных допущениях; расхождение с графиком кредитора сначала объясняйте округлением и числом дней, а не ошибкой.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>python amortization.py</code> завершается с кодом 0 и печатает семь задокументированных строк: платёж 1580.17; месяц 1 — проценты 1354.17, основной долг 226.00, остаток 249774.00; месяц 360 — проценты 8.52, основной долг 1572.03, остаток 0.00; общие проценты 318861.58 и полная выплата 568861.58; досрочные 200.00 → 265 месяцев, проценты 221243.14, экономия 97618.44, 95 месяцев.</li>
+<li><code>monthly_payment(250000.00, 6.5, 360)</code> возвращает <code>1580.17</code>; кредит под 0 % возвращает <code>money(principal / months)</code>; <code>principal &lt;= 0</code>, <code>months &lt; 1</code>, отрицательная ставка или отрицательный досрочный платёж вызывают <code>ValueError</code>.</li>
+<li>Инварианты: столбец основного долга в сумме точно равен сумме займа, итоговый остаток <code>0.00</code>, строк не больше <code>months</code>, досрочные платежи никогда не увеличивают общие проценты, а кредит на 1000.00 под 12 % на 1 месяц даёт проценты 10.00 и основной долг 1000.00.</li>
+<li>Округление: каждая сумма квантуется до центов половина вверх; таблица — только арифметика и не претендует на воспроизведение выписки конкретного кредитора.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>График заканчивается с несколькими центами долга или отрицательным остатком: последний месяц не закрыт; пусть основной долг последнего платежа равен оставшемуся остатку.</li>
+<li>Ваша таблица отличается от графика кредитора на несколько центов: различаются округление или конвенция числа дней; заявите свою, убедитесь, что разница в общих процентах мала, и не гоняйтесь за центом.</li>
+<li>Общие проценты выглядят больше суммы займа: при длинном сроке и положительной ставке это компаундинг, а не баг — в примере на 250 000.00 набегает 318 861.58 процентов. Перепроверьте ставку и срок, прежде чем подозревать математику.</li>
+<li>Досрочные платежи не дают эффекта: добавка не пошла в основной долг или цикл не остановился на нулевом остатке; досрочный платёж обязан уменьшать основной долг и укорачивать число строк.</li>
+<li>Сравнение предложений по месячному платежу выбирает худший кредит: длинный срок снижает платёж и повышает полную стоимость; сравнивайте APR и полную выплату с комиссиями.</li>
+<li>Остаточный баланс вида 1e-10 или <code>sum(principal) != principal</code>: закрались float; переходите на <code>Decimal</code> или целые центы и округляйте явно.</li>
+<li>Платёж не покрывает месячные проценты (<code>ValueError</code>): срок или ставка переданы в других единицах (ставка долей вместо процентов или месяцы годами).</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://www.consumerfinance.gov/ask-cfpb/what-is-an-amortization-schedule-en-1797/" rel="noopener">CFPB: What is an amortization schedule?</a></li>
+<li><a href="https://www.consumerfinance.gov/rules-policy/regulations/1026/" rel="noopener">CFPB: Regulation Z (12 CFR Part 1026)</a> · <a href="https://en.wikipedia.org/wiki/Annual_percentage_rate" rel="noopener">Wikipedia: Annual percentage rate</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Amortization_calculator" rel="noopener">Wikipedia: Amortization calculator</a> · <a href="https://mathworld.wolfram.com/Amortization.html" rel="noopener">MathWorld: Amortization</a></li>
+</ul></div>
+      <div class="page-nav"><a class="page-nav-link" href="algorithmic-trading.html">← algorithmic-trading</a><a class="page-nav-link" href="risk-modeling.html">risk-modeling →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

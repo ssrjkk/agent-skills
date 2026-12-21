@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>rate-limiting — Agent Skills Library</title>
+  <meta name="description" content="Design fair API rate limits: token bucket and sliding-window algorithms, identity-based keys, atomic shared counters, 429 with accurate Retry-After and client retry guidance.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/rate-limiting.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="rate-limiting — Agent Skills Library">
+  <meta property="og:description" content="Design fair API rate limits: token bucket and sliding-window algorithms, identity-based keys, atomic shared counters, 429 with accurate Retry-After and client retry guidance.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/rate-limiting.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="rate-limiting — Agent Skills Library">
+  <meta name="twitter:description" content="Design fair API rate limits: token bucket and sliding-window algorithms, identity-based keys, atomic shared counters, 429 with accurate Retry-After and client retry guidance.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#0ea5e91a;color:#0ea5e9;border-color:#0ea5e944">backend</span>
+          <span class="tag">rate-limiting</span><span class="tag">api</span><span class="tag">throttling</span><span class="tag">token-bucket</span><span class="tag">redis</span><span class="tag">backend</span><span class="tag">resilience</span><span class="tag">retry-after</span>
+        </div>
+        <h1 class="skill-page-title">rate-limiting</h1>
+        <p class="skill-page-desc">Design fair API rate limits: token bucket and sliding-window algorithms, identity-based keys, atomic shared counters, 429 with accurate Retry-After and client retry guidance.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>162</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/backend/rate-limiting" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/backend/rate-limiting" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><a class="page-nav-link" href="nestjs.html">← nestjs</a><a class="page-nav-link" href="rest-api-design.html">rest-api-design →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Rate Limiting</h1>
+<blockquote>A rate limit is a promise about fairness under pressure. Get the key, the algorithm and the rejection right, or it becomes an outage generator.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Decide what you are protecting and whom you are limiting: per API key or user, per route, per plan, per IP only for anonymous traffic.</li>
+<li>Pick the algorithm for the shape: token bucket for burst plus sustained rate, sliding-window log for exact small limits such as login and OTP.</li>
+<li>On rejection return <code>429</code> with <code>Retry-After</code> computed from the bucket state, plus <code>RateLimit-Limit</code>, <code>RateLimit-Remaining</code> and <code>RateLimit-Reset</code>; keep counters atomic across replicas.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>When exposing an API, login, OTP, signup, search, export or webhook endpoint to untrusted or shared traffic.</li>
+<li>When one tenant&#x27;s batch job starves everyone else, or retries turn a small slowdown into a retry storm.</li>
+<li>When limits exist only per process and adding replicas silently multiplied them.</li>
+<li>For webhook retry behaviour on the client side see <code>backend/webhooks</code>; for overload handling at the SRE level see <code>devops/sre-slos</code>; for abuse and auth see <code>security/oauth2-jwt</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Key on identity, then scope.</strong> Prefer API key, user or tenant id, then route or method, then plan. IP-only limits break users behind NAT and carrier-grade NAT and punish shared offices; use IP only for unauthenticated traffic as a coarse outer layer. Never derive the key from a client-supplied header you do not verify.</li>
+<li><strong>Match the algorithm to the shape.</strong> Token bucket: <code>capacity</code> tokens refilled at <code>refill_rate</code> per second — one number for burst, one for sustained rate, O(1) memory, smooth for public APIs. Sliding-window log: exact count in any window, O(limit) memory — good for small strict limits like 5 OTPs per 10 minutes. Fixed windows allow double bursts at the boundary; avoid them for enforcement.</li>
+<li><strong>Refill lazily and survive clock trouble.</strong> Store tokens and the last update time per key; refill on access as <code>min(capacity, tokens + max(0, now - last) × refill_rate)</code>. A timestamp that moves backwards must not mint tokens. Use integer milliseconds or a monotonic clock to avoid floating-point boundary surprises.</li>
+<li><strong>Make the decision atomic.</strong> In-process buckets multiply the limit by the number of replicas. Keep counters in a shared store with an atomic operation (Redis <code>INCR</code> + <code>EXPIRE</code>, a Lua script or GCRA), or accept a documented approximate limit with a local token bucket per instance.</li>
+<li><strong>Reject usefully.</strong> Reply <code>429 Too Many Requests</code> with <code>Retry-After</code> in whole seconds, rounded up from the real wait (<code>(cost − tokens) / refill_rate</code>), and <code>RateLimit-Limit</code>, <code>RateLimit-Remaining</code>, <code>RateLimit-Reset</code> headers. An accurate <code>Retry-After</code> lets well-behaved clients wait instead of hammering.</li>
+<li><strong>Layer the limits.</strong> Coarse per-IP at the edge or WAF, per-key at the gateway, per-tenant and per-route in the application; separate, stricter limits for authentication, OTP and password reset; cost-based limits (weighted tokens) for expensive exports and searches.</li>
+<li><strong>Decide the outage behaviour up front.</strong> If the limiter store is unavailable: fail-open with a coarse local limit and an alert keeps the API serving; fail-closed protects a fragile backend. Write down which one you chose and why.</li>
+<li><strong>Do not turn rate limits into account lockouts.</strong> An attacker can spend a victim&#x27;s quota by guessing their key; keep abuse detection and temporary blocks separate from ordinary throttling, and never lock accounts permanently from 429s.</li>
+<li><strong>Tell clients how to retry.</strong> Exponential backoff with jitter on <code>429</code> and <code>503</code>, honour <code>Retry-After</code>, and stop retrying other <code>4xx</code>. Document the limits per plan and return the headers on every response, not only on rejections.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ and the standard library (<code>collections</code>) for the example. Production counters need an atomic shared store such as Redis; the example runs in process for clarity.</p>
+<h2>Examples</h2>
+<p>Token bucket and sliding-window log, <code>rate_limit.py</code>: lazy refill with O(1) state per key and an exact window log for small strict limits.</p>
+<div class="codeblock"><pre class="code"><code>from collections import deque
+
+
+class TokenBucket:
+    &quot;&quot;&quot;Per-key token bucket with lazy refill: capacity tokens, refill_rate tokens per second.&quot;&quot;&quot;
+
+    def __init__(self, capacity: int, refill_rate: float) -&gt; None:
+        self.capacity = capacity
+        self.refill_rate = refill_rate
+        self._tokens: dict[str, float] = {}
+        self._updated: dict[str, float] = {}
+
+    def allow(self, key: str, now: float, cost: int = 1) -&gt; tuple[bool, float]:
+        &quot;&quot;&quot;Return (allowed, retry_after_seconds); refill happens before the decision.&quot;&quot;&quot;
+        tokens = self._tokens.get(key, float(self.capacity))
+        last = self._updated.get(key, now)
+        anchor = max(last, now)  # a clock that moves backwards never mints tokens
+        tokens = min(self.capacity, tokens + (anchor - last) * self.refill_rate)
+        allowed = tokens &gt;= cost
+        self._tokens[key] = tokens - cost if allowed else tokens
+        self._updated[key] = anchor
+        return (True, 0.0) if allowed else (False, round((cost - tokens) / self.refill_rate, 2))
+
+
+class SlidingWindow:
+    &quot;&quot;&quot;Exact sliding-window log: at most `limit` accepted requests in any window of `seconds`.&quot;&quot;&quot;
+
+    def __init__(self, limit: int, seconds: float) -&gt; None:
+        self.limit = limit
+        self.seconds = seconds
+        self._hits: dict[str, deque[float]] = {}
+
+    def allow(self, key: str, now: float) -&gt; bool:
+        hits = self._hits.setdefault(key, deque())
+        while hits and hits[0] &lt;= now - self.seconds:
+            hits.popleft()
+        if len(hits) &gt;= self.limit:
+            return False
+        hits.append(now)
+        return True
+
+
+if __name__ == &quot;__main__&quot;:
+    bucket = TokenBucket(capacity=3, refill_rate=1.0)
+    for key, now in [(&quot;a&quot;, 0.0), (&quot;a&quot;, 0.0), (&quot;a&quot;, 0.0), (&quot;a&quot;, 0.0), (&quot;a&quot;, 0.5), (&quot;a&quot;, 1.0), (&quot;b&quot;, 1.0)]:
+        allowed, retry = bucket.allow(key, now)
+        print(f&quot;{key} t={now:.1f} allowed={allowed} retry_after={retry}&quot;)
+    window = SlidingWindow(limit=2, seconds=10.0)
+    print(&quot;window:&quot;, [window.allow(&quot;k&quot;, t) for t in (0, 1, 9, 10, 11, 20)])</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What the script prints: a burst of three is allowed, the fourth and the half-refilled fifth are rejected with the exact wait, a second key has its own bucket, and the window frees slots exactly at the boundary.</p>
+<div class="codeblock"><pre class="code"><code>a t=0.0 allowed=True retry_after=0.0
+a t=0.0 allowed=True retry_after=0.0
+a t=0.0 allowed=True retry_after=0.0
+a t=0.0 allowed=False retry_after=1.0
+a t=0.5 allowed=False retry_after=0.5
+a t=1.0 allowed=True retry_after=0.0
+b t=1.0 allowed=True retry_after=0.0
+window: [True, True, False, True, True, True]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Choosing an algorithm and what goes on the wire:</p>
+<div class="codeblock"><pre class="code"><code>algorithm      burst behaviour                 memory per key    best for
+token bucket   burst up to capacity, then rate O(1)              public APIs, per-user quotas, smooth throttling
+sliding log    exact count in any window      O(limit)          strict contracts, low limits, login and OTP endpoints
+fixed window   double burst at window edges   O(1)              coarse dashboards only; avoid for enforcement
+
+Rejection: HTTP 429, Retry-After: &lt;whole seconds, rounded up&gt;, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset
+Headers on every response, not only on 429; document limits per plan; key = identity first, route second, IP last.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Edges worth a test before shipping:</p>
+<div class="codeblock"><pre class="code"><code>1. Exactly at capacity: request number capacity + 1 is the first 429, with Retry-After &gt;= 1.
+2. Refill math: at half the refill period a request costs one token and reports the remaining half period.
+3. Clock: a timestamp earlier than the last update never adds tokens; prefer integer milliseconds or a monotonic clock.
+4. Key isolation: tenant B is not affected by tenant A exhausting its bucket.
+5. Atomicity: two concurrent requests cannot both spend the last token (use a shared store with an atomic operation).
+6. Outage: with the limiter store down the API follows the documented fail-open or fail-closed behaviour and alerts.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>List endpoints, their cost and who calls them; assign a key (API key or user, then route, then IP for anonymous only) and a plan limit.</li>
+<li>Choose token bucket for burst plus sustained rate or a sliding log for small exact limits; write the numbers as configuration, not constants in code.</li>
+<li>Implement the atomic decision in the shared store; keep a per-instance fallback only as a documented coarse layer.</li>
+<li>Emit <code>RateLimit-*</code> headers on every response and <code>429</code> with <code>Retry-After</code> computed from the real wait.</li>
+<li>Define the store-outage behaviour, alerting on it and on rejection rates per key.</li>
+<li>Test the edges listed above, including concurrent requests and clock rollback.</li>
+<li>Document limits per plan and client retry guidance (backoff with jitter, honour <code>Retry-After</code>); review limits after incidents.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>python rate_limit.py</code> exits 0 and prints the eight lines shown above: three allowed requests, <code>retry_after=1.0</code> on the fourth, <code>retry_after=0.5</code> after half a second, refill at <code>t=1.0</code>, an isolated bucket for key <code>b</code>, and the window result <code>[True, True, False, True, True, True]</code>.</li>
+<li><code>TokenBucket.allow</code> returns <code>False</code> only when <code>tokens &lt; cost</code>, never refills beyond <code>capacity</code>, never adds tokens when time moves backwards and computes <code>retry_after</code> as <code>(cost − tokens) / refill_rate</code>.</li>
+<li><code>SlidingWindow.allow</code> accepts exactly <code>limit</code> requests inside any window of <code>seconds</code> and frees a slot at <code>now − seconds</code> inclusive.</li>
+<li>The example is in-process: production validation must show that the shared store makes the check atomic across replicas and that <code>429</code> responses carry accurate <code>Retry-After</code> and <code>RateLimit-*</code> headers.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>Limits seem multiplied after scaling: buckets live in each process; move counters to a shared store with an atomic decrement or divide the per-instance limit deliberately.</li>
+<li>Clients ignore <code>Retry-After</code>: it is missing, zero or far too large; compute it from the real token deficit and send it on every 429.</li>
+<li>Legitimate users behind one office IP get blocked: switch from IP keys to authenticated keys for logged-in traffic and raise the anonymous IP layer.</li>
+<li>A burst passes although the limit is low: that is token bucket capacity — lower capacity for strict limits or use a sliding log.</li>
+<li>Retries make overload worse: add jittered backoff on clients, honour <code>Retry-After</code>, and consider shedding load before the backend saturates.</li>
+<li>Limits flap around midnight or on clock changes: fixed windows and wall clocks; use monotonic time or store time and sliding or token-bucket algorithms.</li>
+<li>The limiter store outage takes the API down: decide fail-open with a local coarse limit or fail-closed on purpose, alert on the condition and document it.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6585" rel="noopener">RFC 6585: 429 Too Many Requests</a> · <a href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/" rel="noopener">IETF draft: RateLimit header fields for HTTP</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Token_bucket" rel="noopener">Token bucket</a> · <a href="https://en.wikipedia.org/wiki/Generic_cell_rate_algorithm" rel="noopener">Generic cell rate algorithm</a></li>
+<li><a href="https://docs.stripe.com/rate-limits" rel="noopener">Stripe: rate limits</a> · <a href="https://blog.nginx.org/blog/rate-limiting-nginx" rel="noopener">NGINX: rate limiting with limit_req</a> · <a href="https://redis.io/docs/latest/develop/use/patterns/" rel="noopener">Redis: usage patterns</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Ограничение частоты запросов</h1>
+<blockquote>Rate limit — это обещание справедливости под нагрузкой. Ошибётесь с ключом, алгоритмом или отказом — и он сам станет генератором инцидентов.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Решите, что защищаете и кого ограничиваете: на API-ключ или пользователя, на маршрут, на тариф; IP — только для анонимного трафика.</li>
+<li>Выберите алгоритм под форму нагрузки: token bucket для всплеска плюс устойчивой скорости, скользящее окно-лог для маленьких точных лимитов вроде входа и OTP.</li>
+<li>При отказе возвращайте <code>429</code> с <code>Retry-After</code>, посчитанным из состояния корзины, плюс <code>RateLimit-Limit</code>, <code>RateLimit-Remaining</code> и <code>RateLimit-Reset</code>; держите счётчики атомарными на всех репликах.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Когда открываете API, вход, OTP, регистрацию, поиск, экспорт или вебхук-эндпоинт для недоверенного или общего трафика.</li>
+<li>Когда пакетная задача одного арендатора морит голодом всех остальных, а повторы превращают небольшое замедление в шторм ретраев.</li>
+<li>Когда лимиты существуют только в каждом процессе и добавление реплик молча умножило их.</li>
+<li>Для поведения повторов вебхуков на стороне клиента смотрите <code>backend/webhooks</code>; для обработки перегрузки на уровне SRE — <code>devops/sre-slos</code>; для злоупотреблений и аутентификации — <code>security/oauth2-jwt</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Ключ по идентичности, затем по области.</strong> Сначала API-ключ, пользователь или арендатор, затем маршрут или метод, затем тариф. Лимиты только по IP ломают пользователей за NAT и carrier-grade NAT и наказывают общие офисы; IP используйте только для неаутентифицированного трафика как грубый внешний слой. Никогда не выводите ключ из клиентского заголовка, который не проверили.</li>
+<li><strong>Подбирайте алгоритм под форму.</strong> Token bucket: <code>capacity</code> токенов, пополняемых со скоростью <code>refill_rate</code> в секунду, — одно число для всплеска, одно для устойчивой скорости, память O(1), гладко для публичных API. Скользящее окно-лог: точный подсчёт в любом окне, память O(limit) — хорошо для маленьких строгих лимитов вроде 5 OTP за 10 минут. Фиксированные окна допускают двойной всплеск на границе; не используйте их для принуждения.</li>
+<li><strong>Пополняйте лениво и переживайте сбои часов.</strong> Храните токены и время последнего обновления на ключ; пополняйте при обращении как <code>min(capacity, tokens + max(0, now - last) × refill_rate)</code>. Метка времени, ушедшая назад, не должна печатать токены. Используйте целые миллисекунды или монотонные часы, чтобы избежать сюрпризов на границе из-за плавающей точки.</li>
+<li><strong>Делайте решение атомарным.</strong> Корзины внутри процесса умножают лимит на число реплик. Держите счётчики в общем хранилище с атомарной операцией (Redis <code>INCR</code> + <code>EXPIRE</code>, Lua-скрипт или GCRA) либо примите задокументированный приблизительный лимит с локальной корзиной на инстанс.</li>
+<li><strong>Отказывайте полезно.</strong> Отвечайте <code>429 Too Many Requests</code> с <code>Retry-After</code> в целых секундах, округлённых вверх от реального ожидания (<code>(cost − tokens) / refill_rate</code>), и заголовками <code>RateLimit-Limit</code>, <code>RateLimit-Remaining</code>, <code>RateLimit-Reset</code>. Точный <code>Retry-After</code> позволяет воспитанным клиентам подождать вместо долбёжки.</li>
+<li><strong>Слои лимитов.</strong> Грубый по IP на краю или в WAF, по ключу на шлюзе, по арендатору и маршруту в приложении; отдельные, более строгие лимиты для аутентификации, OTP и сброса пароля; лимиты по стоимости (взвешенные токены) для дорогих экспортов и поиска.</li>
+<li><strong>Определите поведение при сбое заранее.</strong> Если хранилище лимитера недоступно: fail-open с грубым локальным лимитом и оповещением сохраняет работу API; fail-closed защищает хрупкий бэкенд. Запишите, что выбрали и почему.</li>
+<li><strong>Не превращайте лимиты в блокировку аккаунтов.</strong> Атакующий может израсходовать квоту жертвы, угадывая её ключ; держите обнаружение злоупотреблений и временные блокировки отдельно от обычного троттлинга и никогда не блокируйте аккаунты навсегда из-за 429.</li>
+<li><strong>Скажите клиентам, как повторять.</strong> Экспоненциальная задержка с джиттером на <code>429</code> и <code>503</code>, уважайте <code>Retry-After</code> и прекращайте повторять остальные <code>4xx</code>. Документируйте лимиты по тарифам и возвращайте заголовки на каждом ответе, а не только при отказе.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.10+ и стандартная библиотека (<code>collections</code>) для примера. Для продакшен-счётчиков нужно атомарное общее хранилище вроде Redis; пример выполняется в процессе для наглядности.</p>
+<h2>Примеры</h2>
+<p>Token bucket и скользящее окно-лог, <code>rate_limit.py</code>: ленивое пополнение с памятью O(1) на ключ и точный лог окна для маленьких строгих лимитов.</p>
+<div class="codeblock"><pre class="code"><code>from collections import deque
+
+
+class TokenBucket:
+    &quot;&quot;&quot;Per-key token bucket with lazy refill: capacity tokens, refill_rate tokens per second.&quot;&quot;&quot;
+
+    def __init__(self, capacity: int, refill_rate: float) -&gt; None:
+        self.capacity = capacity
+        self.refill_rate = refill_rate
+        self._tokens: dict[str, float] = {}
+        self._updated: dict[str, float] = {}
+
+    def allow(self, key: str, now: float, cost: int = 1) -&gt; tuple[bool, float]:
+        &quot;&quot;&quot;Return (allowed, retry_after_seconds); refill happens before the decision.&quot;&quot;&quot;
+        tokens = self._tokens.get(key, float(self.capacity))
+        last = self._updated.get(key, now)
+        anchor = max(last, now)  # a clock that moves backwards never mints tokens
+        tokens = min(self.capacity, tokens + (anchor - last) * self.refill_rate)
+        allowed = tokens &gt;= cost
+        self._tokens[key] = tokens - cost if allowed else tokens
+        self._updated[key] = anchor
+        return (True, 0.0) if allowed else (False, round((cost - tokens) / self.refill_rate, 2))
+
+
+class SlidingWindow:
+    &quot;&quot;&quot;Exact sliding-window log: at most `limit` accepted requests in any window of `seconds`.&quot;&quot;&quot;
+
+    def __init__(self, limit: int, seconds: float) -&gt; None:
+        self.limit = limit
+        self.seconds = seconds
+        self._hits: dict[str, deque[float]] = {}
+
+    def allow(self, key: str, now: float) -&gt; bool:
+        hits = self._hits.setdefault(key, deque())
+        while hits and hits[0] &lt;= now - self.seconds:
+            hits.popleft()
+        if len(hits) &gt;= self.limit:
+            return False
+        hits.append(now)
+        return True
+
+
+if __name__ == &quot;__main__&quot;:
+    bucket = TokenBucket(capacity=3, refill_rate=1.0)
+    for key, now in [(&quot;a&quot;, 0.0), (&quot;a&quot;, 0.0), (&quot;a&quot;, 0.0), (&quot;a&quot;, 0.0), (&quot;a&quot;, 0.5), (&quot;a&quot;, 1.0), (&quot;b&quot;, 1.0)]:
+        allowed, retry = bucket.allow(key, now)
+        print(f&quot;{key} t={now:.1f} allowed={allowed} retry_after={retry}&quot;)
+    window = SlidingWindow(limit=2, seconds=10.0)
+    print(&quot;window:&quot;, [window.allow(&quot;k&quot;, t) for t in (0, 1, 9, 10, 11, 20)])</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что печатает скрипт: всплеск из трёх проходит, четвёртый и наполовину пополненный пятый отклоняются с точным ожиданием, у второго ключа своя корзина, а окно освобождает слоты ровно на границе.</p>
+<div class="codeblock"><pre class="code"><code>a t=0.0 allowed=True retry_after=0.0
+a t=0.0 allowed=True retry_after=0.0
+a t=0.0 allowed=True retry_after=0.0
+a t=0.0 allowed=False retry_after=1.0
+a t=0.5 allowed=False retry_after=0.5
+a t=1.0 allowed=True retry_after=0.0
+b t=1.0 allowed=True retry_after=0.0
+window: [True, True, False, True, True, True]</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Выбор алгоритма и что уходит по проводу:</p>
+<div class="codeblock"><pre class="code"><code>algorithm      burst behaviour                 memory per key    best for
+token bucket   burst up to capacity, then rate O(1)              public APIs, per-user quotas, smooth throttling
+sliding log    exact count in any window      O(limit)          strict contracts, low limits, login and OTP endpoints
+fixed window   double burst at window edges   O(1)              coarse dashboards only; avoid for enforcement
+
+Rejection: HTTP 429, Retry-After: &lt;whole seconds, rounded up&gt;, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset
+Headers on every response, not only on 429; document limits per plan; key = identity first, route second, IP last.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Граничные случаи, которые стоит протестировать до релиза:</p>
+<div class="codeblock"><pre class="code"><code>1. Exactly at capacity: request number capacity + 1 is the first 429, with Retry-After &gt;= 1.
+2. Refill math: at half the refill period a request costs one token and reports the remaining half period.
+3. Clock: a timestamp earlier than the last update never adds tokens; prefer integer milliseconds or a monotonic clock.
+4. Key isolation: tenant B is not affected by tenant A exhausting its bucket.
+5. Atomicity: two concurrent requests cannot both spend the last token (use a shared store with an atomic operation).
+6. Outage: with the limiter store down the API follows the documented fail-open or fail-closed behaviour and alerts.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Перечислите эндпоинты, их стоимость и кто их вызывает; назначьте ключ (API-ключ или пользователь, затем маршрут, IP — только для анонимов) и лимит тарифа.</li>
+<li>Выберите token bucket для всплеска и устойчивой скорости или скользящий лог для маленьких точных лимитов; запишите числа как конфигурацию, а не константы в коде.</li>
+<li>Реализуйте атомарное решение в общем хранилище; локальный резерв на инстанс держите только как задокументированный грубый слой.</li>
+<li>Отдавайте заголовки <code>RateLimit-*</code> на каждом ответе и <code>429</code> с <code>Retry-After</code>, посчитанным из реального ожидания.</li>
+<li>Определите поведение при недоступности хранилища, оповещения о нём и о доле отказов по ключам.</li>
+<li>Протестируйте перечисленные границы, включая конкурентные запросы и откат часов.</li>
+<li>Задокументируйте лимиты по тарифам и рекомендации клиентам по повторам (задержка с джиттером, уважение <code>Retry-After</code>); пересматривайте лимиты после инцидентов.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>python rate_limit.py</code> завершается с кодом 0 и печатает восемь строк выше: три разрешённых запроса, <code>retry_after=1.0</code> на четвёртом, <code>retry_after=0.5</code> через полсекунды, пополнение на <code>t=1.0</code>, изолированную корзину ключа <code>b</code> и результат окна <code>[True, True, False, True, True, True]</code>.</li>
+<li><code>TokenBucket.allow</code> возвращает <code>False</code>, только когда <code>tokens &lt; cost</code>, никогда не пополняет сверх <code>capacity</code>, не добавляет токены при ходе времени назад и считает <code>retry_after</code> как <code>(cost − tokens) / refill_rate</code>.</li>
+<li><code>SlidingWindow.allow</code> принимает ровно <code>limit</code> запросов внутри любого окна <code>seconds</code> и освобождает слот на <code>now − seconds</code> включительно.</li>
+<li>Пример работает в процессе: продакшен-проверка должна показать, что общее хранилище делает проверку атомарной на всех репликах, а ответы <code>429</code> несут точные заголовки <code>Retry-After</code> и <code>RateLimit-*</code>.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Лимиты будто умножились после масштабирования: корзины живут в каждом процессе; перенесите счётчики в общее хранилище с атомарным уменьшением или осознанно делите лимит на инстанс.</li>
+<li>Клиенты игнорируют <code>Retry-After</code>: он отсутствует, равен нулю или сильно завышен; считайте его из реального дефицита токенов и отправляйте на каждом 429.</li>
+<li>Легитимные пользователи из одного офисного IP заблокированы: для залогиненного трафика перейдите с IP-ключей на ключи по аутентификации, а анонимный IP-слой поднимите.</li>
+<li>Проходит всплеск, хотя лимит низкий: это ёмкость token bucket — уменьшите capacity для строгих лимитов или возьмите скользящий лог.</li>
+<li>Повторы усугубляют перегрузку: добавьте клиентам задержку с джиттером, уважение <code>Retry-After</code> и рассмотрите сброс нагрузки до насыщения бэкенда.</li>
+<li>Лимиты скачут около полуночи или при смене часов: фиксированные окна и настенные часы; используйте монотонное время или время хранилища и алгоритмы скользящего окна либо token bucket.</li>
+<li>Сбой хранилища лимитера роняет API: осознанно выберите fail-open с локальным грубым лимитом или fail-closed, оповещайте об условии и задокументируйте выбор.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6585" rel="noopener">RFC 6585: 429 Too Many Requests</a> · <a href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/" rel="noopener">IETF draft: RateLimit header fields for HTTP</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Token_bucket" rel="noopener">Token bucket</a> · <a href="https://en.wikipedia.org/wiki/Generic_cell_rate_algorithm" rel="noopener">Generic cell rate algorithm</a></li>
+<li><a href="https://docs.stripe.com/rate-limits" rel="noopener">Stripe: rate limits</a> · <a href="https://blog.nginx.org/blog/rate-limiting-nginx" rel="noopener">NGINX: rate limiting with limit_req</a> · <a href="https://redis.io/docs/latest/develop/use/patterns/" rel="noopener">Redis: usage patterns</a></li>
+</ul></div>
+      <div class="page-nav"><a class="page-nav-link" href="nestjs.html">← nestjs</a><a class="page-nav-link" href="rest-api-design.html">rest-api-design →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

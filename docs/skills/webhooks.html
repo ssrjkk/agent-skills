@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>webhooks — Agent Skills Library</title>
+  <meta name="description" content="Deliver and verify webhooks safely: HMAC signatures with timestamp tolerance, rotatable secrets, idempotent receivers, retry policy with full jitter and a dead-letter path.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/webhooks.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="webhooks — Agent Skills Library">
+  <meta property="og:description" content="Deliver and verify webhooks safely: HMAC signatures with timestamp tolerance, rotatable secrets, idempotent receivers, retry policy with full jitter and a dead-letter path.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/webhooks.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="webhooks — Agent Skills Library">
+  <meta name="twitter:description" content="Deliver and verify webhooks safely: HMAC signatures with timestamp tolerance, rotatable secrets, idempotent receivers, retry policy with full jitter and a dead-letter path.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#0ea5e91a;color:#0ea5e9;border-color:#0ea5e944">backend</span>
+          <span class="tag">webhooks</span><span class="tag">hmac</span><span class="tag">signatures</span><span class="tag">idempotency</span><span class="tag">retries</span><span class="tag">backend</span><span class="tag">security</span><span class="tag">integration</span>
+        </div>
+        <h1 class="skill-page-title">webhooks</h1>
+        <p class="skill-page-desc">Deliver and verify webhooks safely: HMAC signatures with timestamp tolerance, rotatable secrets, idempotent receivers, retry policy with full jitter and a dead-letter path.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>155</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/backend/webhooks" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/backend/webhooks" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><a class="page-nav-link" href="spring-boot.html">← spring-boot</a><a class="page-nav-link" href="websockets.html">websockets →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Webhooks</h1>
+<blockquote>A webhook is an unauthenticated HTTP request until you prove otherwise — and it will arrive twice, late and out of order.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Sign every delivery: HMAC-SHA256 over <code>timestamp + &quot;.&quot; + raw_body</code>, sent as <code>X-Webhook-Signature: v1=&lt;hex&gt;</code> next to <code>X-Webhook-Timestamp</code> and <code>X-Webhook-Id</code>.</li>
+<li>On the receiver, verify the signature in constant time against the raw bytes, reject timestamps outside a short tolerance, then deduplicate by event id before doing any work.</li>
+<li>On the sender, retry only retryable failures with exponential backoff and full jitter, and move exhausted deliveries to a dead-letter queue with an alert and manual replay.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>When integrating two systems by events: payments, invoices, orders, user lifecycle, CI results.</li>
+<li>When a receiver must decide whether a request really came from the sender and is not a replay.</li>
+<li>When senders retry and your handler is not idempotent yet, or when failed deliveries disappear without a trace.</li>
+<li>For request authentication with user tokens see <code>security/oauth2-jwt</code>; for outbound API design see <code>backend/rest-api-design</code>; for signing keys storage see <code>security/secrets-management</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Sign the raw bytes and the timestamp.</strong> Compute <code>HMAC-SHA256(secret, &quot;{timestamp}.{raw_body}&quot;)</code> before JSON parsing and send both values in headers. Signing only the parsed payload loses canonicalisation; signing without the timestamp lets an old delivery be replayed forever.</li>
+<li><strong>Verify in constant time and with a tolerance.</strong> Compare digests with <code>hmac.compare_digest</code>, not <code>==</code>. Reject timestamps further than a small window (for example five minutes) from your clock; keep servers on NTP. Return <code>401</code> for a bad signature and <code>400</code> for a stale or malformed header.</li>
+<li><strong>Make secrets rotatable.</strong> Give each endpoint a long random secret, send every active signature during rotation (<code>X-Webhook-Signature: v1=&lt;old&gt; v1=&lt;new&gt;</code>), let the receiver accept any valid <code>v1</code> value, then retire the old secret. Never put secrets in URLs, query strings or logs.</li>
+<li><strong>Design for at-least-once delivery.</strong> Receivers must be idempotent: store processed <code>X-Webhook-Id</code> values (unique constraint or dedupe table with TTL), return <code>2xx</code> for duplicates without repeating side effects, and tolerate out-of-order events using event timestamps or version numbers.</li>
+<li><strong>Acknowledge fast, process asynchronously.</strong> Verify, enqueue and return <code>2xx</code> within a short timeout; do the work in a worker. A handler that does slow work before responding causes timeouts and duplicate retries.</li>
+<li><strong>Treat the payload as a hint.</strong> For sensitive actions (refunds, permission changes, deletions) confirm the new state by fetching the resource from the sender&#x27;s API by id; do not trust amounts, statuses or identities from the body alone.</li>
+<li><strong>Retry only what can succeed.</strong> Use exponential backoff with full jitter (<code>random(0, min(cap, base × 2^attempt))</code>, base around 10 s, cap around 1 h, 5–8 attempts), honour <code>Retry-After</code> for <code>429</code>/<code>503</code>, treat other <code>4xx</code> as permanent failures and stop. Random jitter prevents retry storms.</li>
+<li><strong>Keep a dead-letter path.</strong> After the last attempt move the delivery to a dead-letter queue or table with the last response, alert the endpoint owner and offer replay by event id. Silent drops are how invoices stop syncing for a month.</li>
+<li><strong>Version the event contract.</strong> Send <code>id</code>, <code>type</code>, <code>api_version</code>, <code>created_at</code> and <code>data</code>; add fields compatibly, never change the meaning of existing ones, and let consumers ignore unknown fields.</li>
+<li><strong>Test the ugly paths.</strong> Replay an old timestamp, tamper with one byte of the body, send the same event twice, rotate the secret, return <code>500</code> then <code>200</code>, and verify the receiver did the side effect exactly once.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ and the standard library (<code>hmac</code>, <code>hashlib</code>, <code>random</code>) for the example. No packages and no network. The sender side needs an HTTPS endpoint that answers with status codes.</p>
+<h2>Examples</h2>
+<p>Wire format of one delivery:</p>
+<div class="codeblock"><pre class="code"><code>POST /hooks/invoices HTTP/1.1
+Content-Type: application/json
+User-Agent: Acme-Webhooks/1.0
+X-Webhook-Id: evt_01J8Z3
+X-Webhook-Timestamp: 1800000000
+X-Webhook-Signature: v1=&lt;hex HMAC-SHA256 of &quot;1800000000.{raw body}&quot;&gt;
+
+{&quot;id&quot;:&quot;evt_01J8Z3&quot;,&quot;type&quot;:&quot;invoice.paid&quot;,&quot;api_version&quot;:&quot;2026-12-01&quot;,&quot;created_at&quot;:&quot;2026-12-21T09:40:00Z&quot;,&quot;data&quot;:{&quot;invoice_id&quot;:&quot;inv_42&quot;}}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The signing and retry helpers, <code>webhook_security.py</code>: verify accepts any valid <code>v1</code> signature (for secret rotation), retry policy keeps permanent failures permanent and backoff uses full jitter.</p>
+<div class="codeblock"><pre class="code"><code>import hashlib
+import hmac
+import random
+
+
+def sign(secret: str, timestamp: int, body: bytes) -&gt; str:
+    &quot;&quot;&quot;Sign the timestamp and the raw request body so neither can be swapped.&quot;&quot;&quot;
+    message = f&quot;{timestamp}.&quot;.encode() + body
+    return &quot;v1=&quot; + hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
+
+
+def verify(secret: str, timestamp: str, signature: str, body: bytes, now: int, tolerance: int = 300) -&gt; bool:
+    &quot;&quot;&quot;Accept a signature for this secret, a fresh timestamp and the exact body (any v1 signature, for rotation).&quot;&quot;&quot;
+    if not timestamp.isdigit() or abs(now - int(timestamp)) &gt; tolerance:
+        return False
+    expected = sign(secret, int(timestamp), body).removeprefix(&quot;v1=&quot;)
+    candidates = [part.strip().removeprefix(&quot;v1=&quot;) for part in signature.split() if part.strip().startswith(&quot;v1=&quot;)]
+    return any(hmac.compare_digest(expected, candidate) for candidate in candidates)
+
+
+def should_retry(status: int) -&gt; bool:
+    &quot;&quot;&quot;Retry timeouts, rate limits and server errors; treat other 4xx responses as permanent failures.&quot;&quot;&quot;
+    return status in (408, 429) or status &gt;= 500
+
+
+def retry_delays(attempts: int, base: float = 10.0, cap: float = 3600.0, seed: int = 0) -&gt; list[float]:
+    &quot;&quot;&quot;Full-jitter exponential backoff: a random delay between 0 and min(cap, base * 2**attempt).&quot;&quot;&quot;
+    rng = random.Random(seed)
+    return [round(rng.uniform(0, min(cap, base * 2 ** attempt)), 1) for attempt in range(attempts)]
+
+
+if __name__ == &quot;__main__&quot;:
+    secret, body, now = &quot;whsec_demo&quot;, b&#x27;{&quot;id&quot;:&quot;evt_1&quot;,&quot;type&quot;:&quot;invoice.paid&quot;}&#x27;, 1_800_000_000
+    header = sign(secret, now, body)
+    print(&quot;valid:&quot;, verify(secret, str(now), header, body, now))
+    print(&quot;tampered body:&quot;, verify(secret, str(now), header, body + b&quot; &quot;, now))
+    print(&quot;stale timestamp:&quot;, verify(secret, str(now - 301), sign(secret, now - 301, body), body, now))
+    print(&quot;rotating:&quot;, verify(&quot;whsec_new&quot;, str(now), sign(&quot;whsec_old&quot;, now, body) + &quot; &quot; + sign(&quot;whsec_new&quot;, now, body), body, now))
+    print(&quot;retry delays:&quot;, &quot;, &quot;.join(f&quot;{delay:.1f}s&quot; for delay in retry_delays(4, seed=7)))
+    print(&quot;retry statuses:&quot;, {status: should_retry(status) for status in (200, 400, 408, 429, 500, 503)})</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The retry policy behind <code>should_retry</code> and <code>retry_delays</code>:</p>
+<div class="codeblock"><pre class="code"><code>response            action
+2xx                 delivered; record the result and stop
+408, 429, 5xx       retry with exponential backoff and full jitter (base 10 s, cap 1 h, 5-8 attempts)
+other 4xx           permanent failure: fix the endpoint or the payload, do not retry
+timeouts, resets    treated like 5xx
+after last attempt  move to the dead-letter queue, alert the owner, allow manual replay by event id
+Retry-After header  honour it for 429 and 503 before the next attempt</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What the script prints when run as is (<code>python webhook_security.py</code>):</p>
+<div class="codeblock"><pre class="code"><code>valid: True
+tampered body: False
+stale timestamp: False
+rotating: True
+retry delays: 3.2s, 3.0s, 26.0s, 5.8s
+retry statuses: {200: False, 400: False, 408: True, 429: True, 500: True, 503: True}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Define the event envelope (<code>id</code>, <code>type</code>, <code>api_version</code>, <code>created_at</code>, <code>data</code>) and write it down as a contract.</li>
+<li>On the sender: generate a long random secret per endpoint, sign <code>timestamp.body</code>, attach the three headers and send JSON over HTTPS only.</li>
+<li>On the receiver: read the raw body before parsing, verify the signature and timestamp tolerance, return <code>401</code>/<code>400</code> on failure and log the event id without secrets.</li>
+<li>Add idempotency: insert the event id into a dedupe table inside the same transaction as the side effect; duplicates return <code>200</code> and change nothing.</li>
+<li>Enqueue accepted events and return <code>2xx</code> quickly; process in a worker with retries of its own for downstream failures.</li>
+<li>Implement sender retries with full jitter and <code>Retry-After</code> support; stop on permanent <code>4xx</code>; dead-letter exhausted deliveries and alert.</li>
+<li>Rotate secrets with dual signatures; rehearse replay, tampering, duplicate and <code>500 → 200</code> scenarios in tests before launch.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>python webhook_security.py</code> exits 0 and prints <code>valid: True</code>, <code>tampered body: False</code>, <code>stale timestamp: False</code>, <code>rotating: True</code>, the jittered delays and the status map <code>{200: False, 400: False, 408: True, 429: True, 500: True, 503: True}</code>.</li>
+<li><code>verify</code> accepts a signature when the timestamp is exactly at the tolerance edge and rejects it one second beyond; it rejects non-numeric timestamps and signatures with an unknown version prefix.</li>
+<li>A receiver test sends the same event id twice and asserts the side effect happened once; a tampered body and a replayed old timestamp both return <code>401</code>/<code>400</code>.</li>
+<li><code>retry_delays</code> is deterministic for a fixed seed, stays within <code>[0, min(cap, base × 2^attempt)]</code> and never exceeds the cap.</li>
+<li>The helpers cover signing, verification and retry classification; delivery queues, dead-letter storage and secret storage are integration work that must be tested in the target system.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>Signatures never match: sign the exact raw bytes you send, not a re-serialised JSON; check that the timestamp string in the header is the same one used in the signed message.</li>
+<li>A proxy changes the body: verify before any middleware re-writes or parses the payload, or disable transformation on that route.</li>
+<li>Valid deliveries are rejected after a clock jump: sync servers with NTP and keep a tolerance of a few minutes, not seconds; reject only clearly stale timestamps.</li>
+<li>Retries hammer a struggling endpoint: add full jitter and a cap, honour <code>Retry-After</code>, and back off per endpoint, not globally across all customers.</li>
+<li>The same event is processed twice: the dedupe check and the side effect are not atomic; put both in one transaction with a unique constraint on the event id.</li>
+<li>A webhook URL leaked and forged events arrive: signatures stop forgeries; rotate the secret, verify the sender&#x27;s source, and never rely on URL secrecy alone.</li>
+<li>Deliveries vanish with no alert: add the dead-letter queue, an alert on queue depth and a replay tool keyed by event id.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md" rel="noopener">Standard Webhooks specification</a> · <a href="https://www.standardwebhooks.com/" rel="noopener">Standard Webhooks</a></li>
+<li><a href="https://docs.stripe.com/webhooks" rel="noopener">Stripe: webhooks and signature verification</a> · <a href="https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries" rel="noopener">GitHub: validating webhook deliveries</a> · <a href="https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks" rel="noopener">GitHub: best practices for using webhooks</a></li>
+<li><a href="https://docs.python.org/3/library/hmac.html" rel="noopener">Python hmac: compare_digest</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Вебхуки</h1>
+<blockquote>Вебхук — это неаутентифицированный HTTP-запрос, пока вы не докажете обратное; и он придёт дважды, с опозданием и не по порядку.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Подписывайте каждую доставку: HMAC-SHA256 по <code>timestamp + &quot;.&quot; + raw_body</code>, в заголовке <code>X-Webhook-Signature: v1=&lt;hex&gt;</code> рядом с <code>X-Webhook-Timestamp</code> и <code>X-Webhook-Id</code>.</li>
+<li>На получателе проверяйте подпись за константное время по сырым байтам, отклоняйте метки времени вне короткого допуска и дедуплицируйте по id события до любой работы.</li>
+<li>На отправителе повторяйте только повторяемые сбои с экспоненциальной задержкой и полным джиттером, а исчерпавшие попытки доставки отправляйте в dead-letter с оповещением и ручным повтором.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Когда интегрируете две системы событиями: платежи, счета, заказы, жизненный цикл пользователя, результаты CI.</li>
+<li>Когда получатель должен решить, действительно ли запрос пришёл от отправителя и не является ли повтором.</li>
+<li>Когда отправитель повторяет доставку, а обработчик ещё не идемпотентен, или когда неудачные доставки исчезают бесследно.</li>
+<li>Для аутентификации запросов пользовательскими токенами смотрите <code>security/oauth2-jwt</code>; для проектирования исходящего API — <code>backend/rest-api-design</code>; для хранения ключей подписи — <code>security/secrets-management</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Подписывайте сырые байты и метку времени.</strong> Считайте <code>HMAC-SHA256(secret, &quot;{timestamp}.{raw_body}&quot;)</code> до разбора JSON и передавайте оба значения в заголовках. Подпись только разобранного payload теряет канонизацию; подпись без метки времени позволяет повторять старую доставку вечно.</li>
+<li><strong>Проверяйте за константное время и с допуском.</strong> Сравнивайте дайджесты через <code>hmac.compare_digest</code>, а не <code>==</code>. Отклоняйте метки времени дальше небольшого окна (например, пять минут) от ваших часов; держите серверы на NTP. Возвращайте <code>401</code> при плохой подписи и <code>400</code> при устаревшем или некорректном заголовке.</li>
+<li><strong>Делайте секреты ротируемыми.</strong> Дайте каждому эндпоинту длинный случайный секрет, во время ротации отправляйте обе активные подписи (<code>X-Webhook-Signature: v1=&lt;old&gt; v1=&lt;new&gt;</code>), пусть получатель принимает любое валидное значение <code>v1</code>, затем выведите старый секрет. Никогда не кладите секреты в URL, query-строку или логи.</li>
+<li><strong>Проектируйте под доставку «хотя бы раз».</strong> Получатели обязаны быть идемпотентными: храните обработанные <code>X-Webhook-Id</code> (уникальное ограничение или таблица дедупликации с TTL), на дубликаты отвечайте <code>2xx</code> без повторных побочных эффектов и терпите события не по порядку, используя метки времени или номера версий.</li>
+<li><strong>Подтверждайте быстро, обрабатывайте асинхронно.</strong> Проверьте, поставьте в очередь и верните <code>2xx</code> за короткий таймаут; работу делайте в воркере. Обработчик, выполняющий медленную работу до ответа, вызывает таймауты и повторные доставки.</li>
+<li><strong>Считайте payload подсказкой.</strong> Для чувствительных действий (возвраты, смена прав, удаления) подтверждайте новое состояние, запросив ресурс по id в API отправителя; не доверяйте суммам, статусам и личностям из тела.</li>
+<li><strong>Повторяйте только то, что может завершиться успехом.</strong> Используйте экспоненциальную задержку с полным джиттером (<code>random(0, min(cap, base × 2^attempt))</code>, base около 10 с, cap около 1 ч, 5–8 попыток), уважайте <code>Retry-After</code> для <code>429</code>/<code>503</code>, остальные <code>4xx</code> — постоянный сбой, остановитесь. Случайный джиттер предотвращает штормы повторов.</li>
+<li><strong>Держите путь в dead-letter.</strong> После последней попытки переносите доставку в dead-letter очередь или таблицу с последним ответом, оповещайте владельца эндпоинта и давайте ручной повтор по id события. Тихие потери — это когда счета перестают синхронизироваться на месяц.</li>
+<li><strong>Версионируйте контракт событий.</strong> Передавайте <code>id</code>, <code>type</code>, <code>api_version</code>, <code>created_at</code> и <code>data</code>; добавляйте поля совместимо, никогда не меняйте смысл существующих, а потребители игнорируют неизвестные поля.</li>
+<li><strong>Тестируйте неудобные пути.</strong> Повторите старую метку времени, измените один байт тела, отправьте одно событие дважды, ротируйте секрет, верните <code>500</code>, затем <code>200</code> и убедитесь, что получатель выполнил побочный эффект ровно один раз.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Для примера нужен Python 3.10+ и стандартная библиотека (<code>hmac</code>, <code>hashlib</code>, <code>random</code>). Без пакетов и сети. Стороне отправителя нужен HTTPS-эндпоинт, отвечающий кодами статуса.</p>
+<h2>Примеры</h2>
+<p>Формат одной доставки по проводу:</p>
+<div class="codeblock"><pre class="code"><code>POST /hooks/invoices HTTP/1.1
+Content-Type: application/json
+User-Agent: Acme-Webhooks/1.0
+X-Webhook-Id: evt_01J8Z3
+X-Webhook-Timestamp: 1800000000
+X-Webhook-Signature: v1=&lt;hex HMAC-SHA256 of &quot;1800000000.{raw body}&quot;&gt;
+
+{&quot;id&quot;:&quot;evt_01J8Z3&quot;,&quot;type&quot;:&quot;invoice.paid&quot;,&quot;api_version&quot;:&quot;2026-12-01&quot;,&quot;created_at&quot;:&quot;2026-12-21T09:40:00Z&quot;,&quot;data&quot;:{&quot;invoice_id&quot;:&quot;inv_42&quot;}}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Помощники подписи и повторов, <code>webhook_security.py</code>: проверка принимает любую валидную подпись <code>v1</code> (для ротации секрета), политика повторов оставляет постоянные сбои постоянными, а задержка использует полный джиттер.</p>
+<div class="codeblock"><pre class="code"><code>import hashlib
+import hmac
+import random
+
+
+def sign(secret: str, timestamp: int, body: bytes) -&gt; str:
+    &quot;&quot;&quot;Sign the timestamp and the raw request body so neither can be swapped.&quot;&quot;&quot;
+    message = f&quot;{timestamp}.&quot;.encode() + body
+    return &quot;v1=&quot; + hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
+
+
+def verify(secret: str, timestamp: str, signature: str, body: bytes, now: int, tolerance: int = 300) -&gt; bool:
+    &quot;&quot;&quot;Accept a signature for this secret, a fresh timestamp and the exact body (any v1 signature, for rotation).&quot;&quot;&quot;
+    if not timestamp.isdigit() or abs(now - int(timestamp)) &gt; tolerance:
+        return False
+    expected = sign(secret, int(timestamp), body).removeprefix(&quot;v1=&quot;)
+    candidates = [part.strip().removeprefix(&quot;v1=&quot;) for part in signature.split() if part.strip().startswith(&quot;v1=&quot;)]
+    return any(hmac.compare_digest(expected, candidate) for candidate in candidates)
+
+
+def should_retry(status: int) -&gt; bool:
+    &quot;&quot;&quot;Retry timeouts, rate limits and server errors; treat other 4xx responses as permanent failures.&quot;&quot;&quot;
+    return status in (408, 429) or status &gt;= 500
+
+
+def retry_delays(attempts: int, base: float = 10.0, cap: float = 3600.0, seed: int = 0) -&gt; list[float]:
+    &quot;&quot;&quot;Full-jitter exponential backoff: a random delay between 0 and min(cap, base * 2**attempt).&quot;&quot;&quot;
+    rng = random.Random(seed)
+    return [round(rng.uniform(0, min(cap, base * 2 ** attempt)), 1) for attempt in range(attempts)]
+
+
+if __name__ == &quot;__main__&quot;:
+    secret, body, now = &quot;whsec_demo&quot;, b&#x27;{&quot;id&quot;:&quot;evt_1&quot;,&quot;type&quot;:&quot;invoice.paid&quot;}&#x27;, 1_800_000_000
+    header = sign(secret, now, body)
+    print(&quot;valid:&quot;, verify(secret, str(now), header, body, now))
+    print(&quot;tampered body:&quot;, verify(secret, str(now), header, body + b&quot; &quot;, now))
+    print(&quot;stale timestamp:&quot;, verify(secret, str(now - 301), sign(secret, now - 301, body), body, now))
+    print(&quot;rotating:&quot;, verify(&quot;whsec_new&quot;, str(now), sign(&quot;whsec_old&quot;, now, body) + &quot; &quot; + sign(&quot;whsec_new&quot;, now, body), body, now))
+    print(&quot;retry delays:&quot;, &quot;, &quot;.join(f&quot;{delay:.1f}s&quot; for delay in retry_delays(4, seed=7)))
+    print(&quot;retry statuses:&quot;, {status: should_retry(status) for status in (200, 400, 408, 429, 500, 503)})</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Политика повторов за <code>should_retry</code> и <code>retry_delays</code>:</p>
+<div class="codeblock"><pre class="code"><code>response            action
+2xx                 delivered; record the result and stop
+408, 429, 5xx       retry with exponential backoff and full jitter (base 10 s, cap 1 h, 5-8 attempts)
+other 4xx           permanent failure: fix the endpoint or the payload, do not retry
+timeouts, resets    treated like 5xx
+after last attempt  move to the dead-letter queue, alert the owner, allow manual replay by event id
+Retry-After header  honour it for 429 and 503 before the next attempt</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что печатает скрипт при запуске как есть (<code>python webhook_security.py</code>):</p>
+<div class="codeblock"><pre class="code"><code>valid: True
+tampered body: False
+stale timestamp: False
+rotating: True
+retry delays: 3.2s, 3.0s, 26.0s, 5.8s
+retry statuses: {200: False, 400: False, 408: True, 429: True, 500: True, 503: True}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Определите конверт события (<code>id</code>, <code>type</code>, <code>api_version</code>, <code>created_at</code>, <code>data</code>) и запишите его как контракт.</li>
+<li>На отправителе: сгенерируйте длинный случайный секрет на эндпоинт, подписывайте <code>timestamp.body</code>, прикладывайте три заголовка и отправляйте JSON только по HTTPS.</li>
+<li>На получателе: читайте сырое тело до разбора, проверяйте подпись и допуск метки времени, на сбой возвращайте <code>401</code>/<code>400</code> и логируйте id события без секретов.</li>
+<li>Добавьте идемпотентность: вставляйте id события в таблицу дедупликации в той же транзакции, что и побочный эффект; дубликаты возвращают <code>200</code> и ничего не меняют.</li>
+<li>Ставьте принятые события в очередь и возвращайте <code>2xx</code> быстро; обрабатывайте в воркере со своими повторами для сбоев ниже по потоку.</li>
+<li>Реализуйте повторы отправителя с полным джиттером и поддержкой <code>Retry-After</code>; останавливайтесь на постоянных <code>4xx</code>; исчерпавшие попытки доставки отправляйте в dead-letter и оповещайте.</li>
+<li>Ротируйте секреты двойной подписью; до запуска отрепетируйте в тестах повтор, подмену тела, дубликат и сценарий <code>500 → 200</code>.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>python webhook_security.py</code> завершается с кодом 0 и печатает <code>valid: True</code>, <code>tampered body: False</code>, <code>stale timestamp: False</code>, <code>rotating: True</code>, джиттер-задержки и карту статусов <code>{200: False, 400: False, 408: True, 429: True, 500: True, 503: True}</code>.</li>
+<li><code>verify</code> принимает подпись, когда метка времени ровно на границе допуска, и отклоняет её на секунду дальше; отклоняет нечисловые метки времени и подписи с неизвестным префиксом версии.</li>
+<li>Тест получателя отправляет один id события дважды и проверяет, что побочный эффект выполнен один раз; подменённое тело и повтор старой метки времени оба дают <code>401</code>/<code>400</code>.</li>
+<li><code>retry_delays</code> детерминирован при фиксированном seed, лежит в <code>[0, min(cap, base × 2^attempt)]</code> и никогда не превышает cap.</li>
+<li>Помощники покрывают подпись, проверку и классификацию повторов; очереди доставки, dead-letter хранилище и хранение секретов — интеграционная работа, которую нужно тестировать в целевой системе.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Подписи никогда не совпадают: подписывайте ровно те сырые байты, что отправляете, а не пересериализованный JSON; проверьте, что строка метки времени в заголовке та же, что в подписанном сообщении.</li>
+<li>Прокси меняет тело: проверяйте до любого middleware, которое переписывает или разбирает payload, либо отключите трансформацию на этом маршруте.</li>
+<li>Валидные доставки отклоняются после скачка часов: синхронизируйте серверы по NTP и держите допуск в несколько минут, а не секунд; отклоняйте только явно устаревшие метки.</li>
+<li>Повторы добивают и так перегруженный эндпоинт: добавьте полный джиттер и cap, уважайте <code>Retry-After</code> и отступайте по эндпоинту, а не глобально по всем клиентам.</li>
+<li>Одно событие обрабатывается дважды: проверка дедупликации и побочный эффект не атомарны; положите оба в одну транзакцию с уникальным ограничением на id события.</li>
+<li>URL вебхука утёк и приходят поддельные события: подписи останавливают подделки; ротируйте секрет, проверяйте источник отправителя и никогда не полагайтесь только на секретность URL.</li>
+<li>Доставки исчезают без оповещений: добавьте dead-letter очередь, алерт на её глубину и инструмент повтора по id события.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md" rel="noopener">Standard Webhooks specification</a> · <a href="https://www.standardwebhooks.com/" rel="noopener">Standard Webhooks</a></li>
+<li><a href="https://docs.stripe.com/webhooks" rel="noopener">Stripe: webhooks and signature verification</a> · <a href="https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries" rel="noopener">GitHub: validating webhook deliveries</a> · <a href="https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks" rel="noopener">GitHub: best practices for using webhooks</a></li>
+<li><a href="https://docs.python.org/3/library/hmac.html" rel="noopener">Python hmac: compare_digest</a></li>
+</ul></div>
+      <div class="page-nav"><a class="page-nav-link" href="spring-boot.html">← spring-boot</a><a class="page-nav-link" href="websockets.html">websockets →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

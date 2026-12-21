@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ui-states-audit — Agent Skills Library</title>
+  <meta name="description" content="Audit a data-bearing UI region for missing loading, empty, error, offline and long-content states, and ship a state matrix with a runnable specimen.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/ui-states-audit.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="ui-states-audit — Agent Skills Library">
+  <meta property="og:description" content="Audit a data-bearing UI region for missing loading, empty, error, offline and long-content states, and ship a state matrix with a runnable specimen.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/ui-states-audit.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ui-states-audit — Agent Skills Library">
+  <meta name="twitter:description" content="Audit a data-bearing UI region for missing loading, empty, error, offline and long-content states, and ship a state matrix with a runnable specimen.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#f472b61a;color:#f472b6;border-color:#f472b644">design</span>
+          <span class="tag">ui-states</span><span class="tag">design</span><span class="tag">ux</span><span class="tag">loading</span><span class="tag">empty-state</span><span class="tag">error-handling</span><span class="tag">accessibility</span><span class="tag">frontend</span>
+        </div>
+        <h1 class="skill-page-title">ui-states-audit</h1>
+        <p class="skill-page-desc">Audit a data-bearing UI region for missing loading, empty, error, offline and long-content states, and ship a state matrix with a runnable specimen.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>261</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/design/ui-states-audit" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/design/ui-states-audit" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><a class="page-nav-link" href="ui-polish-audit.html">← ui-polish-audit</a><a class="page-nav-link" href="ui-ux-system-pro.html">ui-ux-system-pro →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>UI States Audit</h1>
+<blockquote>Agents build the happy path and call it done. The missing states are where users actually live.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Pick one data-bearing region (a list, a card, a panel) and list every state it can be in before writing any markup.</li>
+<li>Mark each state with where the user sees or hears it: heading, inline text, button, live region. Blank means missing.</li>
+<li>Save the filled matrix as <code>states.txt</code> and run the checker from Examples; fix every <code>missing:</code> line, then build the specimen.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>When a screen only shows the success state and everyone assumes loading, empty and error &quot;will be handled later&quot;.</li>
+<li>When a review finds &quot;Something went wrong&quot;, an endless spinner, or &quot;No data&quot; shown for a failed request.</li>
+<li>When adding a list, dashboard, search results, inbox or any region that fetches data asynchronously.</li>
+<li>Not for static marketing pages without data (<code>design/landing-page-pro</code>) or for visual polish unrelated to state logic (<code>design/ui-polish-audit</code>).</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Separate loading from refreshing.</strong> First load may show a skeleton with <code>aria-busy=&quot;true&quot;</code>; a refresh keeps the old content in place and announces progress instead of blanking the screen.</li>
+<li><strong>Split empty into three states.</strong> First use (what this is and the primary action), cleared (confirm the deletion and offer Undo), and no results (repeat the active query and offer Clear filters). An error is never an empty state.</li>
+<li><strong>Put errors inside the failing region.</strong> Say what failed and what to do next, keep whatever the user typed or selected, and offer Retry. Add a timeout so a pending request always ends in a retryable error instead of an endless spinner.</li>
+<li><strong>Show partial and stale data honestly.</strong> Tell the user what is missing (&quot;Showing 20 of 214&quot;), when data was last updated, and whether actions are disabled while offline. Do not silently present cached data as fresh.</li>
+<li><strong>Plan for long content.</strong> Pagination or &quot;Show more&quot; with the total count, a stable row height, and an explicit end marker. Do not let a thousand rows push the footer out of reach.</li>
+<li><strong>Confirm success where the action happened.</strong> A short <code>role=&quot;status&quot;</code> message near the control, not only a toast in the corner.</li>
+<li><strong>Keep layout stable.</strong> Reserve the region&#x27;s minimum height so the page does not jump between skeleton, empty and error; keep controls at least 44 px high and reachable by keyboard.</li>
+<li><strong>Announce sparingly.</strong> Use <code>role=&quot;status&quot;</code> for polite updates and <code>role=&quot;alert&quot;</code> only for errors that need immediate attention; set <code>aria-busy</code> on the region while it loads, and never move focus on a background refresh.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>A current browser for the specimen. The checker needs Python 3.10+ and no packages.</p>
+<h2>Examples</h2>
+<p>The matrix for a saved-searches panel, saved as <code>states.txt</code> (one line per state):</p>
+<div class="codeblock"><pre class="code"><code>loading = skeleton rows, aria-busy on the panel, status &quot;Loading saved searches&quot;
+refreshing = previous rows stay visible, status &quot;Refreshing&quot;, controls remain usable
+empty_first_use = &quot;No saved searches yet&quot; + Save current search
+empty_cleared = &quot;Saved search deleted&quot; + Undo
+no_results = active query in the heading + Clear filters
+error = inline alert with reason + Retry, filters kept
+offline = banner &quot;You are offline&quot; + cached data marked as local
+partial = &quot;Showing 20 of 214&quot; + what is missing + Retry
+success = status &quot;Saved Invoices Q3&quot; next to the save button
+long_content = page size 20 + &quot;Show 20 more (214 total)&quot; + end marker</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The state gate: exit code 1 lists every state that has no visible or announced answer.</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import sys
+
+REQUIRED = (
+    &quot;loading&quot;, &quot;refreshing&quot;, &quot;empty_first_use&quot;, &quot;empty_cleared&quot;, &quot;no_results&quot;,
+    &quot;error&quot;, &quot;offline&quot;, &quot;partial&quot;, &quot;success&quot;, &quot;long_content&quot;,
+)
+
+
+def parse_matrix(text: str) -&gt; dict[str, str]:
+    covered: dict[str, str] = {}
+    for line in text.splitlines():
+        if &quot;=&quot; in line and not line.lstrip().startswith(&quot;#&quot;):
+            key, value = line.split(&quot;=&quot;, 1)
+            covered[key.strip()] = value.strip()
+    return covered
+
+
+def missing_states(covered: dict[str, str]) -&gt; list[str]:
+    return [state for state in REQUIRED if not covered.get(state, &quot;&quot;).strip()]
+
+
+if __name__ == &quot;__main__&quot;:
+    covered = parse_matrix(Path(sys.argv[1]).read_text(encoding=&quot;utf-8&quot;))
+    missing = missing_states(covered)
+    print(&quot;\n&quot;.join(f&quot;missing: {state}&quot; for state in missing) if missing else &quot;All states covered&quot;)
+    raise SystemExit(1 if missing else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Questions to ask about every state in the matrix:</p>
+<div class="codeblock"><pre class="code"><code>1. What happened?            (plain words, no raw error codes)
+2. What can I do now?        (one primary action: retry, clear filters, save, undo)
+3. What happens next?        (loading ends in data or a retryable error, never in a spinner forever)
+Never: &quot;No data&quot; for a failure, a toast as the only error, a disabled whole page while one region loads.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>A runnable specimen: save as <code>index.html</code> and switch states with the radio group to check messages, announcements and layout stability at 320 px and desktop width.</p>
+<div class="codeblock"><pre class="code"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Saved searches: state specimen&lt;/title&gt;
+&lt;style&gt;
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; color: #16202c; background: #f5f7fa; }
+  main { max-inline-size: 42rem; margin-inline: auto; padding: 1rem; }
+  [hidden] { display: none !important; }
+  fieldset { border: 1px solid #77839a; border-radius: .5rem; padding: .75rem; margin: 0 0 1rem; }
+  legend { font-weight: 600; padding-inline: .25rem; }
+  .switcher { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+  .switcher label { display: inline-flex; align-items: center; gap: .35rem; min-block-size: 44px; cursor: pointer; }
+  #panel { min-block-size: 21rem; background: #fff; border: 1px solid #77839a; border-radius: .75rem; padding: 1rem; }
+  h1 { font-size: 1.6rem; line-height: 1.2; }
+  h2 { font-size: 1.15rem; line-height: 1.3; margin-block: 0 0.5rem; }
+  button, a { font: inherit; }
+  button { min-block-size: 44px; padding: .4rem 1rem; border-radius: .5rem; border: 1px solid #1b4fd8; background: #1b4fd8; color: #fff; cursor: pointer; }
+  button.secondary { background: #fff; color: #1b4fd8; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #1b4fd8; outline-offset: 2px; }
+  #status { min-block-size: 1.5rem; margin: 0 0 .5rem; color: #3d4a5c; }
+  .skeleton { block-size: 1rem; border-radius: .25rem; background: #d9e0ea; margin-block: .6rem; }
+  .alert { border-inline-start: .35rem solid #b42318; background: #fdf1ef; padding: .75rem; border-radius: .25rem; }
+  .banner { background: #fff4d6; border: 1px solid #8a4b00; padding: .5rem .75rem; border-radius: .25rem; }
+  ol { margin-block: .5rem; padding-inline-start: 1.25rem; }
+  li { padding-block: .2rem; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main&gt;
+  &lt;h1&gt;Saved searches&lt;/h1&gt;
+  &lt;fieldset class=&quot;switcher&quot;&gt;
+    &lt;legend&gt;Preview a state&lt;/legend&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;loading&quot; checked&gt; Loading&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;refreshing&quot;&gt; Refreshing&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;empty_first_use&quot;&gt; First use&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;empty_cleared&quot;&gt; Cleared&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;no_results&quot;&gt; No results&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;error&quot;&gt; Error&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;offline&quot;&gt; Offline&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;partial&quot;&gt; Partial&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;success&quot;&gt; Saved&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;long_content&quot;&gt; Long list&lt;/label&gt;
+  &lt;/fieldset&gt;
+
+  &lt;section id=&quot;panel&quot; aria-labelledby=&quot;panel-title&quot; aria-busy=&quot;true&quot;&gt;
+    &lt;h2 id=&quot;panel-title&quot;&gt;Saved searches&lt;/h2&gt;
+    &lt;p id=&quot;status&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+
+    &lt;div data-state=&quot;loading&quot;&gt;
+      &lt;div class=&quot;skeleton&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;skeleton&quot; aria-hidden=&quot;true&quot; style=&quot;inline-size: 80%&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;skeleton&quot; aria-hidden=&quot;true&quot; style=&quot;inline-size: 60%&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;refreshing&quot; hidden&gt;
+      &lt;p&gt;Showing the last loaded results while the list refreshes.&lt;/p&gt;
+      &lt;ol&gt;&lt;li&gt;Invoices Q3 · overdue&lt;/li&gt;&lt;li&gt;Renewals · next 30 days&lt;/li&gt;&lt;/ol&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;empty_first_use&quot; hidden&gt;
+      &lt;h3&gt;No saved searches yet&lt;/h3&gt;
+      &lt;p&gt;Save a search to reuse its filters the next time you open this page.&lt;/p&gt;
+      &lt;button type=&quot;button&quot;&gt;Save current search&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;empty_cleared&quot; hidden&gt;
+      &lt;p&gt;Saved search &quot;Renewals&quot; deleted.&lt;/p&gt;
+      &lt;button type=&quot;button&quot; class=&quot;secondary&quot;&gt;Undo&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;no_results&quot; hidden&gt;
+      &lt;h3&gt;No saved searches match &quot;invoices Q3&quot;&lt;/h3&gt;
+      &lt;p&gt;The search covers names only. The query and the folder filter are still active.&lt;/p&gt;
+      &lt;button type=&quot;button&quot; class=&quot;secondary&quot;&gt;Clear filters&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;error&quot; hidden&gt;
+      &lt;p class=&quot;alert&quot; role=&quot;alert&quot;&gt;We could not load saved searches. Your filters were not changed.&lt;/p&gt;
+      &lt;button type=&quot;button&quot;&gt;Retry&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;offline&quot; hidden&gt;
+      &lt;p class=&quot;banner&quot;&gt;You are offline. Showing searches saved on this device; deleting is unavailable.&lt;/p&gt;
+      &lt;ol&gt;&lt;li&gt;Invoices Q3 · overdue&lt;/li&gt;&lt;li&gt;Renewals · next 30 days&lt;/li&gt;&lt;/ol&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;partial&quot; hidden&gt;
+      &lt;p&gt;Showing 20 of 214 saved searches. Two shared folders could not be read.&lt;/p&gt;
+      &lt;ol&gt;&lt;li&gt;Invoices Q3 · overdue&lt;/li&gt;&lt;li&gt;Renewals · next 30 days&lt;/li&gt;&lt;/ol&gt;
+      &lt;button type=&quot;button&quot; class=&quot;secondary&quot;&gt;Retry the missing folders&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;success&quot; hidden&gt;
+      &lt;p&gt;&quot;Invoices Q3&quot; was saved to your account.&lt;/p&gt;
+      &lt;ol&gt;&lt;li&gt;Invoices Q3 · overdue&lt;/li&gt;&lt;li&gt;Renewals · next 30 days&lt;/li&gt;&lt;/ol&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;long_content&quot; hidden&gt;
+      &lt;p&gt;Showing 20 of 214 saved searches.&lt;/p&gt;
+      &lt;ol&gt;&lt;li&gt;Invoices Q3 · overdue&lt;/li&gt;&lt;li&gt;Renewals · next 30 days&lt;/li&gt;&lt;li&gt;Unpaid estimates · this month&lt;/li&gt;&lt;/ol&gt;
+      &lt;button type=&quot;button&quot; class=&quot;secondary&quot;&gt;Show 20 more (214 total)&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/main&gt;
+&lt;script&gt;
+  const panel = document.querySelector(&quot;#panel&quot;);
+  const status = document.querySelector(&quot;#status&quot;);
+  const labels = {
+    loading: &quot;Loading saved searches.&quot;,
+    refreshing: &quot;Refreshing saved searches. Previous results stay visible.&quot;,
+    empty_first_use: &quot;No saved searches yet. Save current search.&quot;,
+    empty_cleared: &quot;Saved search deleted. Undo is available.&quot;,
+    no_results: &quot;No saved searches match the current query. Clear filters is available.&quot;,
+    error: &quot;Saved searches could not be loaded. Retry is available.&quot;,
+    offline: &quot;You are offline. Local saved searches are shown.&quot;,
+    partial: &quot;Showing 20 of 214 saved searches. Two folders are unavailable.&quot;,
+    success: &quot;Saved Invoices Q3.&quot;,
+    long_content: &quot;Showing 20 of 214 saved searches. Show 20 more.&quot;,
+  };
+  const sections = [...panel.querySelectorAll(&quot;[data-state]&quot;)];
+
+  function show(state) {
+    panel.setAttribute(&quot;aria-busy&quot;, String(state === &quot;loading&quot; || state === &quot;refreshing&quot;));
+    for (const section of sections) section.hidden = section.dataset.state !== state;
+    status.textContent = labels[state];
+  }
+
+  for (const input of document.querySelectorAll(&#x27;input[name=&quot;state&quot;]&#x27;)) {
+    input.addEventListener(&quot;change&quot;, () =&gt; show(input.value));
+  }
+  show(document.querySelector(&#x27;input[name=&quot;state&quot;]:checked&#x27;).value);
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Name the region and every async source that feeds it; write the state list before touching the UI.</li>
+<li>Fill <code>states.txt</code> for the region: what the user sees, which action is offered and what is announced for each state.</li>
+<li>Run the state gate and fix every missing or empty line; split &quot;empty&quot; into first use, cleared and no results where they differ.</li>
+<li>Build the specimen from the matrix, keep one state model (a <code>data-state</code> switch or equivalent) instead of scattered booleans.</li>
+<li>Check the region at 320 px and desktop width; confirm <code>aria-busy</code> during loading and that success and error text is announced.</li>
+<li>Test the ugly paths: slow network, timeout then Retry, refresh while data is visible, offline delete, 200+ rows.</li>
+<li>Record the matrix next to the component or in the design spec (<code>design/design-spec-md</code>) so the states survive the next refactor.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li>The state gate exits 0 on the filled matrix and exits 1 with <code>missing:</code> lines when any required state has no visible or announced answer.</li>
+<li>The specimen switches all ten states without layout jumps; the panel reserves its minimum height and controls stay at least 44 px high.</li>
+<li>Loading and refreshing set <code>aria-busy</code>; error uses <code>role=&quot;alert&quot;</code> inside the region; polite updates use <code>role=&quot;status&quot;</code>.</li>
+<li>Error, offline and partial states keep existing content or input and offer one clear next action; no state shows an endless spinner.</li>
+<li>This is a specimen and static audit, not a screen-reader test or a claim of WCAG conformance.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>The empty state says &quot;No data&quot; after a failed request: split the condition into error, offline and empty; check the request result before rendering the list.</li>
+<li>The screen jumps between states: reserve <code>min-block-size</code> on the region and keep skeleton rows at the final row height.</li>
+<li>A refresh blanks the list: keep previous data rendered while <code>aria-busy</code> is true and swap content only on success.</li>
+<li>Screen-reader users hear nothing on success: put the message in a persistent <code>role=&quot;status&quot;</code> element that already exists in the DOM; toggling <code>hidden</code> on the container can suppress the announcement.</li>
+<li>A spinner never ends: add a timeout and a retry path; a pending state must always have an exit.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html" rel="noopener">W3C/WAI: Status Messages (SC 4.1.3)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html" rel="noopener">W3C/WAI: Error Identification (SC 3.3.1)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html" rel="noopener">W3C/WAI: Error Suggestion (SC 3.3.3)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html" rel="noopener">W3C/WAI: Target Size (Minimum) (SC 2.5.8)</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-busy" rel="noopener">MDN: aria-busy</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-live" rel="noopener">MDN: aria-live</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Аудит состояний интерфейса</h1>
+<blockquote>Агенты делают счастливый путь и на этом останавливаются. А пользователи живут в недостающих состояниях.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Возьмите одну область с данными (список, карточку, панель) и перечислите все состояния, в которых она может находиться, до написания разметки.</li>
+<li>Для каждого состояния отметьте, где пользователь его видит или слышит: заголовок, текст, кнопка, live-регион. Пустое значение означает «пропущено».</li>
+<li>Сохраните заполненную матрицу как <code>states.txt</code> и запустите проверку из раздела «Примеры»; исправьте все строки <code>missing:</code>, затем соберите образец.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Когда экран показывает только успех, а все уверены, что загрузку, пустоту и ошибки «добавим потом».</li>
+<li>Когда на ревью находится «Что-то пошло не так», бесконечный спиннер или «Нет данных» в ответ на упавший запрос.</li>
+<li>Когда добавляете список, дашборд, результаты поиска, входящие или любую область, которая асинхронно получает данные.</li>
+<li>Не для статичных маркетинговых страниц без данных (<code>design/landing-page-pro</code>) и не для визуальной полировки, не связанной с логикой состояний (<code>design/ui-polish-audit</code>).</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Разделяйте загрузку и обновление.</strong> Первая загрузка может показать скелетон с <code>aria-busy=&quot;true&quot;</code>; обновление оставляет старый контент на месте и сообщает о прогрессе, а не очищает экран.</li>
+<li><strong>Делите пустоту на три состояния.</strong> Первый вход (что это и главное действие), очищено (подтверждение удаления и Undo) и нет результатов (повторите активный запрос и предложите «Сбросить фильтры»). Ошибка — это никогда не пустое состояние.</li>
+<li><strong>Ошибку показывайте внутри сломавшейся области.</strong> Скажите, что не получилось и что делать дальше, сохраните введённое или выбранное пользователем и предложите «Повторить». Добавьте тайм-аут, чтобы ожидающий запрос всегда заканчивался повторяемой ошибкой, а не бесконечным спиннером.</li>
+<li><strong>Честно показывайте частичные и устаревшие данные.</strong> Скажите, чего не хватает («Показано 20 из 214»), когда данные обновлялись последний раз и какие действия недоступны офлайн. Не выдавайте кэш за свежие данные молча.</li>
+<li><strong>Планируйте длинный контент.</strong> Пагинация или «Показать ещё» с общим количеством, стабильная высота строки и явный маркер конца. Тысяча строк не должна выталкивать подвал за пределы досягаемости.</li>
+<li><strong>Подтверждайте успех там, где было действие.</strong> Короткое сообщение <code>role=&quot;status&quot;</code> рядом с элементом управления, а не только тост в углу.</li>
+<li><strong>Держите раскладку стабильной.</strong> Зарезервируйте минимальную высоту области, чтобы страница не прыгала между скелетоном, пустотой и ошибкой; элементы управления — не ниже 44 px и доступны с клавиатуры.</li>
+<li><strong>Объявляйте сдержанно.</strong> <code>role=&quot;status&quot;</code> — для вежливых обновлений, <code>role=&quot;alert&quot;</code> — только для ошибок, требующих немедленного внимания; ставьте <code>aria-busy</code> на область во время загрузки и никогда не переводите фокус при фоновом обновлении.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Для образца нужен современный браузер. Проверке нужен Python 3.10+ и никаких пакетов.</p>
+<h2>Примеры</h2>
+<p>Матрица для панели сохранённых поисков, сохранённая как <code>states.txt</code> (по одной строке на состояние):</p>
+<div class="codeblock"><pre class="code"><code>loading = skeleton rows, aria-busy on the panel, status &quot;Loading saved searches&quot;
+refreshing = previous rows stay visible, status &quot;Refreshing&quot;, controls remain usable
+empty_first_use = &quot;No saved searches yet&quot; + Save current search
+empty_cleared = &quot;Saved search deleted&quot; + Undo
+no_results = active query in the heading + Clear filters
+error = inline alert with reason + Retry, filters kept
+offline = banner &quot;You are offline&quot; + cached data marked as local
+partial = &quot;Showing 20 of 214&quot; + what is missing + Retry
+success = status &quot;Saved Invoices Q3&quot; next to the save button
+long_content = page size 20 + &quot;Show 20 more (214 total)&quot; + end marker</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Гейт состояний: код выхода 1 перечисляет каждое состояние, у которого нет видимого или объявленного ответа.</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import sys
+
+REQUIRED = (
+    &quot;loading&quot;, &quot;refreshing&quot;, &quot;empty_first_use&quot;, &quot;empty_cleared&quot;, &quot;no_results&quot;,
+    &quot;error&quot;, &quot;offline&quot;, &quot;partial&quot;, &quot;success&quot;, &quot;long_content&quot;,
+)
+
+
+def parse_matrix(text: str) -&gt; dict[str, str]:
+    covered: dict[str, str] = {}
+    for line in text.splitlines():
+        if &quot;=&quot; in line and not line.lstrip().startswith(&quot;#&quot;):
+            key, value = line.split(&quot;=&quot;, 1)
+            covered[key.strip()] = value.strip()
+    return covered
+
+
+def missing_states(covered: dict[str, str]) -&gt; list[str]:
+    return [state for state in REQUIRED if not covered.get(state, &quot;&quot;).strip()]
+
+
+if __name__ == &quot;__main__&quot;:
+    covered = parse_matrix(Path(sys.argv[1]).read_text(encoding=&quot;utf-8&quot;))
+    missing = missing_states(covered)
+    print(&quot;\n&quot;.join(f&quot;missing: {state}&quot; for state in missing) if missing else &quot;All states covered&quot;)
+    raise SystemExit(1 if missing else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Вопросы, которые задают про каждое состояние матрицы:</p>
+<div class="codeblock"><pre class="code"><code>1. What happened?            (plain words, no raw error codes)
+2. What can I do now?        (one primary action: retry, clear filters, save, undo)
+3. What happens next?        (loading ends in data or a retryable error, never in a spinner forever)
+Never: &quot;No data&quot; for a failure, a toast as the only error, a disabled whole page while one region loads.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Запускаемый образец: сохраните как <code>index.html</code> и переключайте состояния радиогруппой, проверяя сообщения, объявления и стабильность раскладки на 320 px и на десктопной ширине.</p>
+<div class="codeblock"><pre class="code"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Saved searches: state specimen&lt;/title&gt;
+&lt;style&gt;
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; color: #16202c; background: #f5f7fa; }
+  main { max-inline-size: 42rem; margin-inline: auto; padding: 1rem; }
+  [hidden] { display: none !important; }
+  fieldset { border: 1px solid #77839a; border-radius: .5rem; padding: .75rem; margin: 0 0 1rem; }
+  legend { font-weight: 600; padding-inline: .25rem; }
+  .switcher { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+  .switcher label { display: inline-flex; align-items: center; gap: .35rem; min-block-size: 44px; cursor: pointer; }
+  #panel { min-block-size: 21rem; background: #fff; border: 1px solid #77839a; border-radius: .75rem; padding: 1rem; }
+  h1 { font-size: 1.6rem; line-height: 1.2; }
+  h2 { font-size: 1.15rem; line-height: 1.3; margin-block: 0 0.5rem; }
+  button, a { font: inherit; }
+  button { min-block-size: 44px; padding: .4rem 1rem; border-radius: .5rem; border: 1px solid #1b4fd8; background: #1b4fd8; color: #fff; cursor: pointer; }
+  button.secondary { background: #fff; color: #1b4fd8; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #1b4fd8; outline-offset: 2px; }
+  #status { min-block-size: 1.5rem; margin: 0 0 .5rem; color: #3d4a5c; }
+  .skeleton { block-size: 1rem; border-radius: .25rem; background: #d9e0ea; margin-block: .6rem; }
+  .alert { border-inline-start: .35rem solid #b42318; background: #fdf1ef; padding: .75rem; border-radius: .25rem; }
+  .banner { background: #fff4d6; border: 1px solid #8a4b00; padding: .5rem .75rem; border-radius: .25rem; }
+  ol { margin-block: .5rem; padding-inline-start: 1.25rem; }
+  li { padding-block: .2rem; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main&gt;
+  &lt;h1&gt;Saved searches&lt;/h1&gt;
+  &lt;fieldset class=&quot;switcher&quot;&gt;
+    &lt;legend&gt;Preview a state&lt;/legend&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;loading&quot; checked&gt; Loading&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;refreshing&quot;&gt; Refreshing&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;empty_first_use&quot;&gt; First use&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;empty_cleared&quot;&gt; Cleared&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;no_results&quot;&gt; No results&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;error&quot;&gt; Error&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;offline&quot;&gt; Offline&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;partial&quot;&gt; Partial&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;success&quot;&gt; Saved&lt;/label&gt;
+    &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;state&quot; value=&quot;long_content&quot;&gt; Long list&lt;/label&gt;
+  &lt;/fieldset&gt;
+
+  &lt;section id=&quot;panel&quot; aria-labelledby=&quot;panel-title&quot; aria-busy=&quot;true&quot;&gt;
+    &lt;h2 id=&quot;panel-title&quot;&gt;Saved searches&lt;/h2&gt;
+    &lt;p id=&quot;status&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+
+    &lt;div data-state=&quot;loading&quot;&gt;
+      &lt;div class=&quot;skeleton&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;skeleton&quot; aria-hidden=&quot;true&quot; style=&quot;inline-size: 80%&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;skeleton&quot; aria-hidden=&quot;true&quot; style=&quot;inline-size: 60%&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;refreshing&quot; hidden&gt;
+      &lt;p&gt;Showing the last loaded results while the list refreshes.&lt;/p&gt;
+      &lt;ol&gt;&lt;li&gt;Invoices Q3 · overdue&lt;/li&gt;&lt;li&gt;Renewals · next 30 days&lt;/li&gt;&lt;/ol&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;empty_first_use&quot; hidden&gt;
+      &lt;h3&gt;No saved searches yet&lt;/h3&gt;
+      &lt;p&gt;Save a search to reuse its filters the next time you open this page.&lt;/p&gt;
+      &lt;button type=&quot;button&quot;&gt;Save current search&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;empty_cleared&quot; hidden&gt;
+      &lt;p&gt;Saved search &quot;Renewals&quot; deleted.&lt;/p&gt;
+      &lt;button type=&quot;button&quot; class=&quot;secondary&quot;&gt;Undo&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;no_results&quot; hidden&gt;
+      &lt;h3&gt;No saved searches match &quot;invoices Q3&quot;&lt;/h3&gt;
+      &lt;p&gt;The search covers names only. The query and the folder filter are still active.&lt;/p&gt;
+      &lt;button type=&quot;button&quot; class=&quot;secondary&quot;&gt;Clear filters&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;error&quot; hidden&gt;
+      &lt;p class=&quot;alert&quot; role=&quot;alert&quot;&gt;We could not load saved searches. Your filters were not changed.&lt;/p&gt;
+      &lt;button type=&quot;button&quot;&gt;Retry&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;offline&quot; hidden&gt;
+      &lt;p class=&quot;banner&quot;&gt;You are offline. Showing searches saved on this device; deleting is unavailable.&lt;/p&gt;
+      &lt;ol&gt;&lt;li&gt;Invoices Q3 · overdue&lt;/li&gt;&lt;li&gt;Renewals · next 30 days&lt;/li&gt;&lt;/ol&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;partial&quot; hidden&gt;
+      &lt;p&gt;Showing 20 of 214 saved searches. Two shared folders could not be read.&lt;/p&gt;
+      &lt;ol&gt;&lt;li&gt;Invoices Q3 · overdue&lt;/li&gt;&lt;li&gt;Renewals · next 30 days&lt;/li&gt;&lt;/ol&gt;
+      &lt;button type=&quot;button&quot; class=&quot;secondary&quot;&gt;Retry the missing folders&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;success&quot; hidden&gt;
+      &lt;p&gt;&quot;Invoices Q3&quot; was saved to your account.&lt;/p&gt;
+      &lt;ol&gt;&lt;li&gt;Invoices Q3 · overdue&lt;/li&gt;&lt;li&gt;Renewals · next 30 days&lt;/li&gt;&lt;/ol&gt;
+    &lt;/div&gt;
+    &lt;div data-state=&quot;long_content&quot; hidden&gt;
+      &lt;p&gt;Showing 20 of 214 saved searches.&lt;/p&gt;
+      &lt;ol&gt;&lt;li&gt;Invoices Q3 · overdue&lt;/li&gt;&lt;li&gt;Renewals · next 30 days&lt;/li&gt;&lt;li&gt;Unpaid estimates · this month&lt;/li&gt;&lt;/ol&gt;
+      &lt;button type=&quot;button&quot; class=&quot;secondary&quot;&gt;Show 20 more (214 total)&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/main&gt;
+&lt;script&gt;
+  const panel = document.querySelector(&quot;#panel&quot;);
+  const status = document.querySelector(&quot;#status&quot;);
+  const labels = {
+    loading: &quot;Loading saved searches.&quot;,
+    refreshing: &quot;Refreshing saved searches. Previous results stay visible.&quot;,
+    empty_first_use: &quot;No saved searches yet. Save current search.&quot;,
+    empty_cleared: &quot;Saved search deleted. Undo is available.&quot;,
+    no_results: &quot;No saved searches match the current query. Clear filters is available.&quot;,
+    error: &quot;Saved searches could not be loaded. Retry is available.&quot;,
+    offline: &quot;You are offline. Local saved searches are shown.&quot;,
+    partial: &quot;Showing 20 of 214 saved searches. Two folders are unavailable.&quot;,
+    success: &quot;Saved Invoices Q3.&quot;,
+    long_content: &quot;Showing 20 of 214 saved searches. Show 20 more.&quot;,
+  };
+  const sections = [...panel.querySelectorAll(&quot;[data-state]&quot;)];
+
+  function show(state) {
+    panel.setAttribute(&quot;aria-busy&quot;, String(state === &quot;loading&quot; || state === &quot;refreshing&quot;));
+    for (const section of sections) section.hidden = section.dataset.state !== state;
+    status.textContent = labels[state];
+  }
+
+  for (const input of document.querySelectorAll(&#x27;input[name=&quot;state&quot;]&#x27;)) {
+    input.addEventListener(&quot;change&quot;, () =&gt; show(input.value));
+  }
+  show(document.querySelector(&#x27;input[name=&quot;state&quot;]:checked&#x27;).value);
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Назовите область и все асинхронные источники, которые её питают; выпишите список состояний до работы с интерфейсом.</li>
+<li>Заполните <code>states.txt</code> для области: что видит пользователь, какое действие предложено и что объявляется для каждого состояния.</li>
+<li>Запустите гейт состояний и исправьте каждую отсутствующую или пустую строку; разделите «пустоту» на первый вход, очищено и нет результатов, если они различаются.</li>
+<li>Соберите образец по матрице и держите одну модель состояний (переключатель <code>data-state</code> или аналог) вместо разрозненных булевых флагов.</li>
+<li>Проверьте область на 320 px и на десктопной ширине; убедитесь, что <code>aria-busy</code> стоит во время загрузки, а текст успеха и ошибки объявляется.</li>
+<li>Проиграйте неудобные сценарии: медленная сеть, тайм-аут и «Повторить», обновление при видимых данных, удаление офлайн, 200+ строк.</li>
+<li>Запишите матрицу рядом с компонентом или в дизайн-спеку (<code>design/design-spec-md</code>), чтобы состояния пережили следующий рефакторинг.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li>Гейт состояний завершается с кодом 0 на заполненной матрице и с кодом 1 и строками <code>missing:</code>, когда у обязательного состояния нет видимого или объявленного ответа.</li>
+<li>Образец переключает все десять состояний без скачков раскладки; панель держит минимальную высоту, элементы управления — не ниже 44 px.</li>
+<li>Загрузка и обновление ставят <code>aria-busy</code>; ошибка использует <code>role=&quot;alert&quot;</code> внутри области; вежливые обновления — <code>role=&quot;status&quot;</code>.</li>
+<li>Состояния ошибки, офлайна и частичных данных сохраняют контент или ввод и предлагают одно ясное следующее действие; ни одно состояние не показывает бесконечный спиннер.</li>
+<li>Это образец и статический аудит, а не тест со скринридером и не заявление о соответствии WCAG.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Пустое состояние говорит «Нет данных» после упавшего запроса: разделите условие на ошибку, офлайн и пустоту; проверяйте результат запроса до отрисовки списка.</li>
+<li>Экран прыгает между состояниями: зарезервируйте <code>min-block-size</code> области и держите строки скелетона высотой с финальную строку.</li>
+<li>Обновление очищает список: оставляйте прежние данные отрисованными, пока <code>aria-busy</code> истинно, и подменяйте контент только при успехе.</li>
+<li>Пользователи скринридера ничего не слышат об успехе: держите сообщение в постоянном элементе <code>role=&quot;status&quot;</code>, который уже есть в DOM; переключение <code>hidden</code> на контейнере может подавить объявление.</li>
+<li>Спиннер никогда не заканчивается: добавьте тайм-аут и путь повтора; у ожидающего состояния всегда должен быть выход.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html" rel="noopener">W3C/WAI: Status Messages (SC 4.1.3)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html" rel="noopener">W3C/WAI: Error Identification (SC 3.3.1)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html" rel="noopener">W3C/WAI: Error Suggestion (SC 3.3.3)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html" rel="noopener">W3C/WAI: Target Size (Minimum) (SC 2.5.8)</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-busy" rel="noopener">MDN: aria-busy</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-live" rel="noopener">MDN: aria-live</a></li>
+</ul></div>
+      <div class="page-nav"><a class="page-nav-link" href="ui-polish-audit.html">← ui-polish-audit</a><a class="page-nav-link" href="ui-ux-system-pro.html">ui-ux-system-pro →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>
