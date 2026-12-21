@@ -83,22 +83,22 @@ def test_record_parsers_and_error_messages(tmp_path: Path) -> None:
     script = tmp_path / "hexlint.py"
     script.write_text(_blocks()["python"], encoding="utf-8")
     module = runpy.run_path(str(script))
-    parse_ihex, parse_srec, RecordError = module["parse_ihex"], module["parse_srec"], module["RecordError"]
+    parse_ihex, parse_srec, record_error = module["parse_ihex"], module["parse_srec"], module["RecordError"]
     check = module["check"]
 
     line = _ihex(0, 0x0010, bytes(range(0x10, 0x20)))
     assert parse_ihex(line) == (0x0010, 0, bytes(range(0x10, 0x20)))
-    with pytest.raises(RecordError, match="checksum mismatch: expected 0x56, got 0x00"):
+    with pytest.raises(record_error, match="checksum mismatch: expected 0x56, got 0x00"):
         parse_ihex(":040020002021222300")
-    with pytest.raises(RecordError, match="odd number of hex digits"):
+    with pytest.raises(record_error, match="odd number of hex digits"):
         parse_ihex(":00000001F")
-    with pytest.raises(RecordError, match="non-hex characters"):
+    with pytest.raises(record_error, match="non-hex characters"):
         parse_ihex(":0000000ZFF")
-    with pytest.raises(RecordError, match="byte count 5 does not match 16 data bytes"):
+    with pytest.raises(record_error, match="byte count 5 does not match 16 data bytes"):
         parse_ihex(":05" + line[3:])
-    with pytest.raises(RecordError, match="unknown record type 06"):
+    with pytest.raises(record_error, match="unknown record type 06"):
         parse_ihex(_ihex(6, 0, b"\x00\x00"))
-    with pytest.raises(RecordError, match="too short"):
+    with pytest.raises(record_error, match="too short"):
         parse_ihex(":00")
 
     s3 = _srec(3, 0x08000000, bytes(range(0x10)), 4)
@@ -107,11 +107,11 @@ def test_record_parsers_and_error_messages(tmp_path: Path) -> None:
     assert parse_srec(_srec(5, 3, b"", 2)) == (5, 3, b"")
     assert parse_srec(_srec(1, 0x100, b"\xAA", 2)) == (1, 0x100, b"\xAA")
     bad = s3[:-2] + "00"
-    with pytest.raises(RecordError, match="checksum mismatch"):
+    with pytest.raises(record_error, match="checksum mismatch"):
         parse_srec(bad)
-    with pytest.raises(RecordError, match="malformed S-record header"):
+    with pytest.raises(record_error, match="malformed S-record header"):
         parse_srec("SX1508000000")
-    with pytest.raises(RecordError, match="too short for a 4-byte address"):
+    with pytest.raises(record_error, match="too short for a 4-byte address"):
         parse_srec("S3030000FC")
 
     def run_text(name: str, *lines: str) -> tuple[list[str], int, list[tuple[int, int]], int | None]:
