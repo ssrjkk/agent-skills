@@ -6,6 +6,7 @@ import re
 import runpy
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -84,7 +85,7 @@ def test_record_parsers_and_error_messages(tmp_path: Path) -> None:
     script.write_text(_blocks()["python"], encoding="utf-8")
     module = runpy.run_path(str(script))
     parse_ihex, parse_srec, record_error = module["parse_ihex"], module["parse_srec"], module["RecordError"]
-    check = module["check"]
+    check: Callable[[Path], tuple[list[str], int, list[tuple[int, int]], int | None]] = module["check"]
 
     line = _ihex(0, 0x0010, bytes(range(0x10, 0x20)))
     assert parse_ihex(line) == (0x0010, 0, bytes(range(0x10, 0x20)))
@@ -147,7 +148,7 @@ def test_srec_records_counts_and_termination(tmp_path: Path) -> None:
     script = tmp_path / "hexlint.py"
     script.write_text(_blocks()["python"], encoding="utf-8")
     module = runpy.run_path(str(script))
-    check = module["check"]
+    check: Callable[[Path], tuple[list[str], int, list[tuple[int, int]], int | None]] = module["check"]
 
     def run_text(name: str, *lines: str) -> tuple[list[str], int, list[tuple[int, int]], int | None]:
         path = tmp_path / name
