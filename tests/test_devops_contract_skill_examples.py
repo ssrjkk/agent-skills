@@ -4,6 +4,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -14,6 +15,21 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1] / ".claude/skills/devops"
 EXAMPLE = re.compile(r"<!-- devops-contract-smoke -->\n```\w+\n(.*?)\n```", re.S)
 LANGUAGES = pytest.mark.parametrize("suffix", ["", ".ru"])
+
+
+def _shell_works(name: str) -> bool:
+    """A shell on PATH is not enough on Windows: the WSL stub exists but fails without a distro."""
+    if shutil.which(name) is None:
+        return False
+    try:
+        result = subprocess.run([name, "-c", "exit 0"], capture_output=True, timeout=20, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return result.returncode == 0
+
+
+HAS_BASH = _shell_works("bash")
+HAS_SH = _shell_works("sh")
 
 
 def _source(skill: str, suffix: str) -> tuple[str, str]:
@@ -103,6 +119,7 @@ def test_dockerfile_fixture(tmp_path: Path, suffix: str) -> None:
 
 
 @LANGUAGES
+@pytest.mark.skipif(not HAS_BASH, reason="requires a working bash shell for the workflow step")
 def test_github_actions_fixture(tmp_path: Path, suffix: str) -> None:
     code, _ = _source("github-actions", suffix)
     config = yaml.load(code, Loader=yaml.BaseLoader)
@@ -118,6 +135,7 @@ def test_github_actions_fixture(tmp_path: Path, suffix: str) -> None:
 
 
 @LANGUAGES
+@pytest.mark.skipif(not HAS_SH, reason="requires a working POSIX sh for the job script")
 def test_gitlab_fixture(tmp_path: Path, suffix: str) -> None:
     code, _ = _source("gitlab-ci", suffix)
     data = yaml.safe_load(code)
@@ -169,6 +187,7 @@ spec:
 
 
 @LANGUAGES
+@pytest.mark.skipif(not HAS_SH, reason="requires a working POSIX sh for the pipeline step")
 def test_jenkins_fixture(tmp_path: Path, suffix: str) -> None:
     code, _ = _source("jenkins", suffix)
     shell = re.search(r"sh '''\n(.*?)'''", code, re.S)

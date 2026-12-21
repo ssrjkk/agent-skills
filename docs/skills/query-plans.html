@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>query-plans — Agent Skills Library</title>
+  <meta name="description" content="Read query plans and fix slow queries: full scans, missing or covering indexes, non-sargable predicates, sort spills, keyset pagination and N+1 patterns checked on SQLite.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/query-plans.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="query-plans — Agent Skills Library">
+  <meta property="og:description" content="Read query plans and fix slow queries: full scans, missing or covering indexes, non-sargable predicates, sort spills, keyset pagination and N+1 patterns checked on SQLite.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/query-plans.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="query-plans — Agent Skills Library">
+  <meta name="twitter:description" content="Read query plans and fix slow queries: full scans, missing or covering indexes, non-sargable predicates, sort spills, keyset pagination and N+1 patterns checked on SQLite.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#14b8a61a;color:#14b8a6;border-color:#14b8a644">database</span>
+          <span class="tag">database</span><span class="tag">sql</span><span class="tag">query-plan</span><span class="tag">indexes</span><span class="tag">performance</span><span class="tag">sqlite</span><span class="tag">explain</span><span class="tag">audit</span>
+        </div>
+        <h1 class="skill-page-title">query-plans</h1>
+        <p class="skill-page-desc">Read query plans and fix slow queries: full scans, missing or covering indexes, non-sargable predicates, sort spills, keyset pagination and N+1 patterns checked on SQLite.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>157</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/database/query-plans" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/database/query-plans" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><a class="page-nav-link" href="prisma-orm.html">← prisma-orm</a><a class="page-nav-link" href="redis.html">redis →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Query Plans</h1>
+<blockquote>A query is only as fast as its plan. Read the plan first, then add the index the plan is asking for — not the index you guessed.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Run the query under <code>EXPLAIN QUERY PLAN</code> (SQLite), <code>EXPLAIN (ANALYZE, BUFFERS)</code> (PostgreSQL) or <code>EXPLAIN</code> (MySQL) on production-like data.</li>
+<li>Look for <code>SCAN</code>, <code>USE TEMP B-TREE FOR ORDER BY</code>, large row estimates and nested loops; write the index that turns the scan into a <code>SEARCH … USING INDEX</code>.</li>
+<li>Assert the new plan in a test (<code>index_used(...)</code>) so a dropped or broken index fails CI instead of production.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>When a list, report, search or dashboard query gets slower as the table grows.</li>
+<li>When adding an index, changing a composite index or rewriting a <code>WHERE</code> / <code>ORDER BY</code> clause.</li>
+<li>When pagination uses a large <code>OFFSET</code>, or a page issues the same query once per row (N+1).</li>
+<li>For schema changes that add indexes safely see <code>database/schema-migrations</code>; for engine-specific details see <code>database/postgresql</code>, <code>database/mysql</code> or <code>database/sqlite</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Read the plan, not the stopwatch.</strong> One fast run on a warm cache hides the scan; run <code>EXPLAIN</code> on realistic row counts and look at what the engine intends to do. Measure elapsed time separately from the plan.</li>
+<li><strong>Know the nodes.</strong> <code>SCAN table</code> is a full table scan; <code>SEARCH table USING INDEX</code> is a seek plus lookup; <code>SEARCH table USING COVERING INDEX</code> answers from the index alone; <code>SCAN table USING COVERING INDEX</code> is a full index scan and still reads every entry. <code>USE TEMP B-TREE FOR ORDER BY</code> or <code>GROUP BY</code> means the sort did not fit the index.</li>
+<li><strong>Design composite indexes left to right.</strong> Equality columns first, then range or sort columns: <code>(tenant_id, kind, created_at)</code> serves <code>WHERE tenant_id = ? AND kind = ? ORDER BY created_at DESC</code> for both filtering and ordering.</li>
+<li><strong>Keep predicates sargable.</strong> Put the bare column on the left: <code>created_at &gt;= ? AND created_at &lt; ?</code> instead of <code>date(created_at) = ?</code>; <code>substr(kind, 1, 3) = &#x27;log&#x27;</code> cannot seek an index on <code>kind</code>. Rewrite the predicate or create an expression index that matches it exactly; watch for implicit casts between text and integer columns.</li>
+<li><strong>Cover hot reads.</strong> Select only the columns you need and let an index cover them (all columns in the index, or <code>INCLUDE</code> in PostgreSQL): the plan reports <code>USING COVERING INDEX</code> and skips the table lookup.</li>
+<li><strong>Index for selectivity, not for symmetry.</strong> An index on a low-cardinality column alone rarely helps; use a composite index or a partial index for the hot subset (<code>CREATE INDEX ... ON events (created_at) WHERE kind = &#x27;purchase&#x27;</code>).</li>
+<li><strong>One index per access path.</strong> Each index costs writes, storage and vacuum work; remove unused indexes and check that two indexes do not duplicate each other&#x27;s prefix.</li>
+<li><strong>Paginate by keys, not by offset.</strong> <code>WHERE (created_at, id) &lt; (?, ?) ORDER BY created_at DESC, id DESC LIMIT 20</code> uses the index; <code>OFFSET 10000</code> reads and throws away ten thousand rows.</li>
+<li><strong>Kill N+1 early.</strong> The same query once per row in a loop is a plan problem at the application level: fetch with <code>JOIN</code>, <code>IN</code> batches or a per-request loader; count queries per request as a test assertion.</li>
+<li><strong>Refresh statistics and re-check after upgrades.</strong> Run <code>ANALYZE</code> (SQLite), keep autovacuum and statistics healthy in PostgreSQL, and re-run plan tests after engine upgrades; plans change under you.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ and the standard library <code>sqlite3</code> for the runnable example. The same reading method applies to PostgreSQL and MySQL with their own <code>EXPLAIN</code> variants.</p>
+<h2>Examples</h2>
+<p>The audit script <code>plan_audit.py</code>: builds 5 000 event rows, compares the plan before and after one composite index, and shows why a wrapped predicate still scans.</p>
+<div class="codeblock"><pre class="code"><code>import sqlite3
+
+ROWS = 5000
+QUERY = &quot;&quot;&quot;
+SELECT id, created_at FROM events
+WHERE tenant_id = ? AND kind = ?
+ORDER BY created_at DESC
+LIMIT 20
+&quot;&quot;&quot;
+
+
+def seed(conn: sqlite3.Connection, rows: int = ROWS) -&gt; None:
+    conn.execute(
+        &quot;CREATE TABLE events (id INTEGER PRIMARY KEY, tenant_id INTEGER NOT NULL, kind TEXT NOT NULL, &quot;
+        &quot;created_at TEXT NOT NULL, payload TEXT NOT NULL DEFAULT &#x27;&#x27;)&quot;
+    )
+    conn.executemany(
+        &quot;INSERT INTO events (tenant_id, kind, created_at) VALUES (?, ?, ?)&quot;,
+        ((i % 50, (&quot;login&quot;, &quot;export&quot;, &quot;purchase&quot;)[i % 3], f&quot;2026-12-{1 + i % 28:02d}T{i % 24:02d}:00:00Z&quot;) for i in range(rows)),
+    )
+
+
+def plan(conn: sqlite3.Connection, sql: str, params: tuple = ()) -&gt; list[str]:
+    return [row[3] for row in conn.execute(&quot;EXPLAIN QUERY PLAN &quot; + sql, params)]
+
+
+def index_used(steps: list[str]) -&gt; bool:
+    &quot;&quot;&quot;True only for an index seek; a full table scan or a full index scan does not count.&quot;&quot;&quot;
+    return any(&quot;SEARCH&quot; in step and (&quot;USING INDEX&quot; in step or &quot;USING COVERING INDEX&quot; in step) for step in steps)
+
+
+if __name__ == &quot;__main__&quot;:
+    conn = sqlite3.connect(&quot;:memory:&quot;)
+    seed(conn)
+    sample = (7, &quot;login&quot;)
+    before = plan(conn, QUERY, sample)
+    print(&quot;before:&quot;, &quot; | &quot;.join(before), &quot;| index used:&quot;, index_used(before))
+    conn.execute(&quot;CREATE INDEX idx_events_tenant_kind_created ON events (tenant_id, kind, created_at)&quot;)
+    after = plan(conn, QUERY, sample)
+    print(&quot;after: &quot;, &quot; | &quot;.join(after), &quot;| index used:&quot;, index_used(after))
+    wrapped = plan(conn, &quot;SELECT id FROM events WHERE substr(kind, 1, 3) = &#x27;log&#x27;&quot;)
+    print(&quot;wrapped predicate:&quot;, &quot; | &quot;.join(wrapped), &quot;| index used:&quot;, index_used(wrapped))
+    ranged = plan(conn, &quot;SELECT id FROM events WHERE tenant_id = ? AND created_at &gt;= ? AND created_at &lt; ?&quot;, (7, &quot;2026-12-20&quot;, &quot;2026-12-21&quot;))
+    print(&quot;range predicate:  &quot;, &quot; | &quot;.join(ranged), &quot;| index used:&quot;, index_used(ranged))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What it prints — the scan and temporary sort disappear after one composite index, while <code>substr(kind, …)</code> keeps a full index scan:</p>
+<div class="codeblock"><pre class="code"><code>before: SCAN events | USE TEMP B-TREE FOR ORDER BY | index used: False
+after:  SEARCH events USING COVERING INDEX idx_events_tenant_kind_created (tenant_id=? AND kind=?) | index used: True
+wrapped predicate: SCAN events USING COVERING INDEX idx_events_tenant_kind_created | index used: False
+range predicate:   SEARCH events USING COVERING INDEX idx_events_tenant_kind_created (tenant_id=?) | index used: True</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>How to read the nodes you will meet:</p>
+<div class="codeblock"><pre class="code"><code>SQLite EXPLAIN QUERY PLAN          meaning                                    action
+SCAN table                         full table scan                            index a selective predicate or accept it for small tables
+SEARCH table USING INDEX           index seek, then table lookup              good; check the index matches the predicate
+SEARCH table USING COVERING INDEX  seek answered from the index alone         best for hot read paths: no table lookup
+SCAN table USING COVERING INDEX    full index scan                            usually still wrong: predicate not sargable or not selective
+USE TEMP B-TREE FOR ORDER BY       sort after reading rows                    index equality columns first, then the sort column
+PostgreSQL Seq Scan                full scan                                  check rows removed by filter and table size
+PostgreSQL Index Scan / Bitmap     index access                               compare estimated rows with actual rows (ANALYZE, BUFFERS)
+MySQL type ALL / index / range / ref                                          aim for const, eq_ref, ref, range; rows shows the estimate</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Index design rules behind the example:</p>
+<div class="codeblock"><pre class="code"><code>1. Equality columns first, then range or sort columns: (tenant_id, kind, created_at) serves WHERE tenant_id = ? AND kind = ? ORDER BY created_at DESC.
+2. Keep predicates on the bare column: created_at &gt;= ? AND created_at &lt; ? instead of date(created_at) = ?; substr(kind, 1, 3) defeats the index.
+3. Cover hot reads: include every selected column in the index (INCLUDE in PostgreSQL) so the plan says COVERING INDEX.
+4. Prefer partial indexes for a hot subset: CREATE INDEX ... ON events (created_at) WHERE kind = &#x27;purchase&#x27;.
+5. One index per access path, not per column: each index costs writes and storage; drop unused ones.
+6. Page with keyset (created_at, id) &lt; (?, ?) instead of OFFSET; OFFSET still reads and discards rows.
+7. Assert the plan in tests: index_used(plan(...)) must stay True so a dropped index fails CI.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Capture the slow query with its real parameters and the table sizes; run the engine&#x27;s <code>EXPLAIN</code> variant on production-like data.</li>
+<li>Read the plan from the innermost node: find every <code>SCAN</code>, temporary sort or large row estimate and note which predicate or sort it comes from.</li>
+<li>Rewrite non-sargable predicates (functions or casts on the column) into range conditions on the bare column.</li>
+<li>Add one composite index: equality columns first, then the range or sort column; select only the columns the index can cover.</li>
+<li>Re-run <code>EXPLAIN</code>: the expected node is <code>SEARCH … USING [COVERING] INDEX</code> and no <code>USE TEMP B-TREE FOR ORDER BY</code> for the listing query.</li>
+<li>Measure elapsed time before and after on the same data set, and check that write latency and index size are acceptable.</li>
+<li>Add a plan assertion to the test suite and review other queries that share the table for the same missing index.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>python plan_audit.py</code> prints the <code>before</code> line with <code>SCAN events</code> and <code>USE TEMP B-TREE FOR ORDER BY</code> (<code>index used: False</code>), the <code>after</code> line with <code>USING COVERING INDEX</code> (<code>index used: True</code>), a wrapped <code>substr</code> predicate that is still not an index seek (<code>False</code>) and a range predicate that uses the index (<code>True</code>).</li>
+<li><code>index_used</code> returns <code>False</code> for a full table scan and for <code>SCAN … USING COVERING INDEX</code> (a full index scan) and <code>True</code> only for <code>SEARCH … USING INDEX</code> or <code>USING COVERING INDEX</code>.</li>
+<li>The plan example runs in memory on 5 000 rows and proves plan shape, not latency; production validation compares elapsed time and buffer reads on real data volumes.</li>
+<li>A plan assertion in the test suite fails if the composite index is dropped or its column order changes.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>The plan still says <code>SCAN</code> after adding an index: the predicate uses a function, a different column order or an implicit cast, or the optimizer decides the filter is not selective enough; rewrite the predicate or make the index match equality columns first.</li>
+<li><code>USE TEMP B-TREE FOR ORDER BY</code> remains: the index&#x27;s leading columns do not match equality predicates plus the sort direction, or the query sorts by an expression or another column.</li>
+<li>PostgreSQL shows an index scan but rows estimates are far from actual rows: run <code>ANALYZE</code>, check correlated columns and consider extended statistics.</li>
+<li>A query is fast in tests and slow in production: test tables are tiny; seed realistic volumes and run <code>ANALYZE</code>, then re-check the plan.</li>
+<li><code>SELECT *</code> prevents a covering index: list the columns the caller really needs; fewer columns mean more covering opportunities and smaller payloads.</li>
+<li>Pagination gets slower on later pages: replace <code>OFFSET</code> with keyset pagination on <code>(created_at, id)</code> and add a tie-breaker column so rows are never skipped or repeated.</li>
+<li>Write latency rose after adding indexes: drop unused or duplicate indexes; every index pays on insert, update and delete.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://sqlite.org/eqp.html" rel="noopener">SQLite: EXPLAIN QUERY PLAN</a> · <a href="https://www.sqlite.org/optoverview.html" rel="noopener">SQLite: query optimizer overview</a> · <a href="https://www.sqlite.org/lang_createindex.html" rel="noopener">SQLite: CREATE INDEX</a> · <a href="https://www.sqlite.org/lang_explain.html" rel="noopener">SQLite: EXPLAIN</a></li>
+<li><a href="https://www.postgresql.org/docs/current/using-explain.html" rel="noopener">PostgreSQL: using EXPLAIN</a> · <a href="https://www.postgresql.org/docs/current/indexes.html" rel="noopener">PostgreSQL: indexes</a> · <a href="https://dev.mysql.com/doc/refman/8.0/en/explain.html" rel="noopener">MySQL: EXPLAIN output</a></li>
+<li><a href="https://use-the-index-luke.com/" rel="noopener">Use The Index, Luke: SQL indexing and query performance</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Планы запросов</h1>
+<blockquote>Запрос быстр настолько, насколько быстр его план. Сначала прочитайте план, потом добавьте индекс, который план просит, — а не индекс, который вы угадали.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Прогоните запрос под <code>EXPLAIN QUERY PLAN</code> (SQLite), <code>EXPLAIN (ANALYZE, BUFFERS)</code> (PostgreSQL) или <code>EXPLAIN</code> (MySQL) на данных, похожих на продакшен.</li>
+<li>Ищите <code>SCAN</code>, <code>USE TEMP B-TREE FOR ORDER BY</code>, большие оценки строк и вложенные циклы; выпишите индекс, который превращает скан в <code>SEARCH … USING INDEX</code>.</li>
+<li>Закрепите новый план тестом (<code>index_used(...)</code>), чтобы удалённый или сломанный индекс валил CI, а не продакшен.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Когда список, отчёт, поиск или дашборд замедляется по мере роста таблицы.</li>
+<li>Когда добавляете индекс, меняете составной индекс или переписываете <code>WHERE</code> / <code>ORDER BY</code>.</li>
+<li>Когда пагинация использует большой <code>OFFSET</code>, а страница выполняет один и тот же запрос на каждую строку (N+1).</li>
+<li>Для изменения схемы с безопасным добавлением индексов смотрите <code>database/schema-migrations</code>; для деталей конкретных СУБД — <code>database/postgresql</code>, <code>database/mysql</code> или <code>database/sqlite</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Читайте план, а не секундомер.</strong> Один быстрый прогон на прогретом кэше скрывает скан; запускайте <code>EXPLAIN</code> на реалистичном числе строк и смотрите, что движок собирается делать. Время замеряйте отдельно от плана.</li>
+<li><strong>Знайте узлы.</strong> <code>SCAN table</code> — полный скан таблицы; <code>SEARCH table USING INDEX</code> — поиск по индексу плюс чтение таблицы; <code>SEARCH table USING COVERING INDEX</code> — ответ только из индекса; <code>SCAN table USING COVERING INDEX</code> — полный скан индекса, он всё равно читает каждую запись. <code>USE TEMP B-TREE FOR ORDER BY</code> или <code>GROUP BY</code> значит, что сортировка не уложилась в индекс.</li>
+<li><strong>Стройте составной индекс слева направо.</strong> Сначала столбцы равенства, затем диапазон или сортировка: <code>(tenant_id, kind, created_at)</code> обслуживает <code>WHERE tenant_id = ? AND kind = ? ORDER BY created_at DESC</code> и для фильтра, и для порядка.</li>
+<li><strong>Держите предикаты sargable.</strong> Голый столбец слева: <code>created_at &gt;= ? AND created_at &lt; ?</code> вместо <code>date(created_at) = ?</code>; <code>substr(kind, 1, 3) = &#x27;log&#x27;</code> не может искать по индексу на <code>kind</code>. Перепишите предикат или создайте индекс по выражению, точно совпадающий с ним; следите за неявными приведениями между текстовыми и целочисленными столбцами.</li>
+<li><strong>Покрывайте горячее чтение.</strong> Выбирайте только нужные столбцы и позволяйте индексу их покрыть (все столбцы в индексе или <code>INCLUDE</code> в PostgreSQL): план покажет <code>USING COVERING INDEX</code> и пропустит чтение таблицы.</li>
+<li><strong>Индексируйте по селективности, а не по симметрии.</strong> Индекс по одному низкоселективному столбцу редко помогает; используйте составной индекс или частичный индекс для горячего подмножества (<code>CREATE INDEX ... ON events (created_at) WHERE kind = &#x27;purchase&#x27;</code>).</li>
+<li><strong>Один индекс на путь доступа.</strong> Каждый индекс стоит записи, места и vacuum; удаляйте неиспользуемые индексы и проверяйте, что два индекса не дублируют префикс друг друга.</li>
+<li><strong>Пагинация по ключу, а не по offset.</strong> <code>WHERE (created_at, id) &lt; (?, ?) ORDER BY created_at DESC, id DESC LIMIT 20</code> использует индекс; <code>OFFSET 10000</code> читает и выбрасывает десять тысяч строк.</li>
+<li><strong>Убивайте N+1 рано.</strong> Один и тот же запрос на каждую строку в цикле — проблема плана на уровне приложения: берите данные через <code>JOIN</code>, пакеты <code>IN</code> или загрузчик на запрос; считайте число запросов на запрос пользователя как проверку в тесте.</li>
+<li><strong>Обновляйте статистику и перепроверяйте после обновлений.</strong> Запускайте <code>ANALYZE</code> (SQLite), держите autovacuum и статистику здоровыми в PostgreSQL и перезапускайте тесты планов после обновления движка; планы меняются у вас под ногами.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.10+ и стандартная библиотека <code>sqlite3</code> для запускаемого примера. Тот же метод чтения применим к PostgreSQL и MySQL с их вариантами <code>EXPLAIN</code>.</p>
+<h2>Примеры</h2>
+<p>Скрипт <code>plan_audit.py</code>: создаёт 5 000 строк событий, сравнивает план до и после одного составного индекса и показывает, почему обёрнутый предикат всё ещё сканирует.</p>
+<div class="codeblock"><pre class="code"><code>import sqlite3
+
+ROWS = 5000
+QUERY = &quot;&quot;&quot;
+SELECT id, created_at FROM events
+WHERE tenant_id = ? AND kind = ?
+ORDER BY created_at DESC
+LIMIT 20
+&quot;&quot;&quot;
+
+
+def seed(conn: sqlite3.Connection, rows: int = ROWS) -&gt; None:
+    conn.execute(
+        &quot;CREATE TABLE events (id INTEGER PRIMARY KEY, tenant_id INTEGER NOT NULL, kind TEXT NOT NULL, &quot;
+        &quot;created_at TEXT NOT NULL, payload TEXT NOT NULL DEFAULT &#x27;&#x27;)&quot;
+    )
+    conn.executemany(
+        &quot;INSERT INTO events (tenant_id, kind, created_at) VALUES (?, ?, ?)&quot;,
+        ((i % 50, (&quot;login&quot;, &quot;export&quot;, &quot;purchase&quot;)[i % 3], f&quot;2026-12-{1 + i % 28:02d}T{i % 24:02d}:00:00Z&quot;) for i in range(rows)),
+    )
+
+
+def plan(conn: sqlite3.Connection, sql: str, params: tuple = ()) -&gt; list[str]:
+    return [row[3] for row in conn.execute(&quot;EXPLAIN QUERY PLAN &quot; + sql, params)]
+
+
+def index_used(steps: list[str]) -&gt; bool:
+    &quot;&quot;&quot;True only for an index seek; a full table scan or a full index scan does not count.&quot;&quot;&quot;
+    return any(&quot;SEARCH&quot; in step and (&quot;USING INDEX&quot; in step or &quot;USING COVERING INDEX&quot; in step) for step in steps)
+
+
+if __name__ == &quot;__main__&quot;:
+    conn = sqlite3.connect(&quot;:memory:&quot;)
+    seed(conn)
+    sample = (7, &quot;login&quot;)
+    before = plan(conn, QUERY, sample)
+    print(&quot;before:&quot;, &quot; | &quot;.join(before), &quot;| index used:&quot;, index_used(before))
+    conn.execute(&quot;CREATE INDEX idx_events_tenant_kind_created ON events (tenant_id, kind, created_at)&quot;)
+    after = plan(conn, QUERY, sample)
+    print(&quot;after: &quot;, &quot; | &quot;.join(after), &quot;| index used:&quot;, index_used(after))
+    wrapped = plan(conn, &quot;SELECT id FROM events WHERE substr(kind, 1, 3) = &#x27;log&#x27;&quot;)
+    print(&quot;wrapped predicate:&quot;, &quot; | &quot;.join(wrapped), &quot;| index used:&quot;, index_used(wrapped))
+    ranged = plan(conn, &quot;SELECT id FROM events WHERE tenant_id = ? AND created_at &gt;= ? AND created_at &lt; ?&quot;, (7, &quot;2026-12-20&quot;, &quot;2026-12-21&quot;))
+    print(&quot;range predicate:  &quot;, &quot; | &quot;.join(ranged), &quot;| index used:&quot;, index_used(ranged))</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что он печатает: скан и временная сортировка исчезают после одного составного индекса, а <code>substr(kind, …)</code> оставляет полный скан индекса:</p>
+<div class="codeblock"><pre class="code"><code>before: SCAN events | USE TEMP B-TREE FOR ORDER BY | index used: False
+after:  SEARCH events USING COVERING INDEX idx_events_tenant_kind_created (tenant_id=? AND kind=?) | index used: True
+wrapped predicate: SCAN events USING COVERING INDEX idx_events_tenant_kind_created | index used: False
+range predicate:   SEARCH events USING COVERING INDEX idx_events_tenant_kind_created (tenant_id=?) | index used: True</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Как читать узлы, которые встретятся:</p>
+<div class="codeblock"><pre class="code"><code>SQLite EXPLAIN QUERY PLAN          meaning                                    action
+SCAN table                         full table scan                            index a selective predicate or accept it for small tables
+SEARCH table USING INDEX           index seek, then table lookup              good; check the index matches the predicate
+SEARCH table USING COVERING INDEX  seek answered from the index alone         best for hot read paths: no table lookup
+SCAN table USING COVERING INDEX    full index scan                            usually still wrong: predicate not sargable or not selective
+USE TEMP B-TREE FOR ORDER BY       sort after reading rows                    index equality columns first, then the sort column
+PostgreSQL Seq Scan                full scan                                  check rows removed by filter and table size
+PostgreSQL Index Scan / Bitmap     index access                               compare estimated rows with actual rows (ANALYZE, BUFFERS)
+MySQL type ALL / index / range / ref                                          aim for const, eq_ref, ref, range; rows shows the estimate</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Правила проектирования индексов за примером:</p>
+<div class="codeblock"><pre class="code"><code>1. Equality columns first, then range or sort columns: (tenant_id, kind, created_at) serves WHERE tenant_id = ? AND kind = ? ORDER BY created_at DESC.
+2. Keep predicates on the bare column: created_at &gt;= ? AND created_at &lt; ? instead of date(created_at) = ?; substr(kind, 1, 3) defeats the index.
+3. Cover hot reads: include every selected column in the index (INCLUDE in PostgreSQL) so the plan says COVERING INDEX.
+4. Prefer partial indexes for a hot subset: CREATE INDEX ... ON events (created_at) WHERE kind = &#x27;purchase&#x27;.
+5. One index per access path, not per column: each index costs writes and storage; drop unused ones.
+6. Page with keyset (created_at, id) &lt; (?, ?) instead of OFFSET; OFFSET still reads and discards rows.
+7. Assert the plan in tests: index_used(plan(...)) must stay True so a dropped index fails CI.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Снимите медленный запрос с реальными параметрами и размерами таблиц; запустите <code>EXPLAIN</code> вашего движка на данных, похожих на продакшен.</li>
+<li>Читайте план с самого внутреннего узла: найдите каждый <code>SCAN</code>, временную сортировку или большую оценку строк и отметьте, из какого предиката или сортировки он берётся.</li>
+<li>Перепишите не-sargable предикаты (функции или приведения над столбцом) в диапазонные условия по голому столбцу.</li>
+<li>Добавьте один составной индекс: сначала столбцы равенства, затем диапазон или сортировку; выбирайте только столбцы, которые индекс может покрыть.</li>
+<li>Перезапустите <code>EXPLAIN</code>: ожидаемый узел — <code>SEARCH … USING [COVERING] INDEX</code> и без <code>USE TEMP B-TREE FOR ORDER BY</code> для запроса-списка.</li>
+<li>Замерьте время до и после на одном наборе данных и проверьте, что задержка записи и размер индекса приемлемы.</li>
+<li>Добавьте проверку плана в набор тестов и просмотрите другие запросы к этой таблице на тот же недостающий индекс.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>python plan_audit.py</code> печатает строку <code>before</code> со <code>SCAN events</code> и <code>USE TEMP B-TREE FOR ORDER BY</code> (<code>index used: False</code>), строку <code>after</code> с <code>USING COVERING INDEX</code> (<code>index used: True</code>), обёрнутый предикат <code>substr</code>, который всё ещё не поиск по индексу (<code>False</code>), и диапазонный предикат, использующий индекс (<code>True</code>).</li>
+<li><code>index_used</code> возвращает <code>False</code> для полного скана таблицы и для <code>SCAN … USING COVERING INDEX</code> (полный скан индекса) и <code>True</code> только для <code>SEARCH … USING INDEX</code> или <code>USING COVERING INDEX</code>.</li>
+<li>Пример с планом выполняется в памяти на 5 000 строках и доказывает форму плана, а не задержку; продакшен-проверка сравнивает время и чтение буферов на реальных объёмах.</li>
+<li>Проверка плана в наборе тестов падает, если составной индекс удалён или изменён порядок его столбцов.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>План всё ещё говорит <code>SCAN</code> после добавления индекса: предикат использует функцию, другой порядок столбцов или неявное приведение, либо оптимизатор считает фильтр недостаточно селективным; перепишите предикат или подгоните индекс так, чтобы столбцы равенства шли первыми.</li>
+<li><code>USE TEMP B-TREE FOR ORDER BY</code> остаётся: ведущие столбцы индекса не совпадают с равенствами плюс направлением сортировки, либо запрос сортирует по выражению или другому столбцу.</li>
+<li>PostgreSQL показывает индексный скан, но оценка строк сильно расходится с реальной: выполните <code>ANALYZE</code>, проверьте коррелированные столбцы и рассмотрите расширенную статистику.</li>
+<li>Запрос быстрый в тестах и медленный в продакшене: тестовые таблицы крошечные; засейте реалистичные объёмы, выполните <code>ANALYZE</code> и перепроверьте план.</li>
+<li><code>SELECT *</code> мешает покрывающему индексу: перечислите столбцы, которые реально нужны вызывающему коду; меньше столбцов — больше возможностей покрытия и меньше payload.</li>
+<li>Пагинация замедляется на поздних страницах: замените <code>OFFSET</code> на keyset-пагинацию по <code>(created_at, id)</code> и добавьте столбец-тайбрейкер, чтобы строки не пропускались и не повторялись.</li>
+<li>Задержка записи выросла после добавления индексов: удалите неиспользуемые или дублирующиеся индексы; каждый индекс платит на вставке, обновлении и удалении.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://sqlite.org/eqp.html" rel="noopener">SQLite: EXPLAIN QUERY PLAN</a> · <a href="https://www.sqlite.org/optoverview.html" rel="noopener">SQLite: query optimizer overview</a> · <a href="https://www.sqlite.org/lang_createindex.html" rel="noopener">SQLite: CREATE INDEX</a> · <a href="https://www.sqlite.org/lang_explain.html" rel="noopener">SQLite: EXPLAIN</a></li>
+<li><a href="https://www.postgresql.org/docs/current/using-explain.html" rel="noopener">PostgreSQL: using EXPLAIN</a> · <a href="https://www.postgresql.org/docs/current/indexes.html" rel="noopener">PostgreSQL: indexes</a> · <a href="https://dev.mysql.com/doc/refman/8.0/en/explain.html" rel="noopener">MySQL: EXPLAIN output</a></li>
+<li><a href="https://use-the-index-luke.com/" rel="noopener">Use The Index, Luke: SQL indexing and query performance</a></li>
+</ul></div>
+      <div class="page-nav"><a class="page-nav-link" href="prisma-orm.html">← prisma-orm</a><a class="page-nav-link" href="redis.html">redis →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>geojson-qc — Agent Skills Library</title>
+  <meta name="description" content="Validate GeoJSON against RFC 7946 before it reaches a map or spatial database: object and feature structure, positions and ranges, ring closure, right-hand-rule winding, bbox and legacy crs with a zero-dependency linter.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/geojson-qc.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="geojson-qc — Agent Skills Library">
+  <meta property="og:description" content="Validate GeoJSON against RFC 7946 before it reaches a map or spatial database: object and feature structure, positions and ranges, ring closure, right-hand-rule winding, bbox and legacy crs with a zero-dependency linter.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/geojson-qc.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="geojson-qc — Agent Skills Library">
+  <meta name="twitter:description" content="Validate GeoJSON against RFC 7946 before it reaches a map or spatial database: object and feature structure, positions and ranges, ring closure, right-hand-rule winding, bbox and legacy crs with a zero-dependency linter.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#10b9811a;color:#10b981;border-color:#10b98144">data</span>
+          <span class="tag">geojson</span><span class="tag">rfc7946</span><span class="tag">gis</span><span class="tag">validation</span><span class="tag">geometry</span><span class="tag">winding</span><span class="tag">coordinates</span><span class="tag">data</span>
+        </div>
+        <h1 class="skill-page-title">geojson-qc</h1>
+        <p class="skill-page-desc">Validate GeoJSON against RFC 7946 before it reaches a map or spatial database: object and feature structure, positions and ranges, ring closure, right-hand-rule winding, bbox and legacy crs with a zero-dependency linter.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>406</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/data/geojson-qc" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/data/geojson-qc" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><a class="page-nav-link" href="elasticsearch.html">← elasticsearch</a><a class="page-nav-link" href="pandas.html">pandas →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>GeoJSON QC</h1>
+<blockquote>GeoJSON looks like harmless JSON until a hole renders as a solid polygon, a point lands in the ocean and a strict importer refuses the file. Check structure, ranges and winding before any map sees it.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Confirm the file is a JSON object with <code>type</code> = Geometry, <code>Feature</code> or <code>FeatureCollection</code>; coordinates are WGS 84 longitude then latitude in decimal degrees.</li>
+<li>Run <code>python geojson_lint.py map.geojson</code>; findings print as locations such as <code>$.features[1].geometry.coordinates[0]: ...</code> with exit code 1, and a clean file prints <code>map-fixed.geojson: OK (5 features)</code>.</li>
+<li>Fix structure, ranges, closure and winding at the source, rerun, then load the fixed file in your real map stack.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>Before loading a dataset into a map, tile pipeline, spatial database or routing engine, especially when a layer shows nothing or polygons lose their holes.</li>
+<li>When accepting GeoJSON from users, partners or generated output: validate shape and coordinate ranges before any geometry operation.</li>
+<li>When migrating legacy GeoJSON 2008 files that still carry a <code>crs</code> member, or data reprojected from another coordinate system — reproject to WGS 84 first, then lint.</li>
+<li>For non-geographic charts see <code>data/data-visualization</code>; for tabular data gates see <code>data/data-quality-gates</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>RFC 7946 is the reference.</strong> A GeoJSON object is a JSON object with <code>type</code> in <code>Point</code>, <code>MultiPoint</code>, <code>LineString</code>, <code>MultiLineString</code>, <code>Polygon</code>, <code>MultiPolygon</code>, <code>GeometryCollection</code>, <code>Feature</code> or <code>FeatureCollection</code>. All coordinates use WGS 84 (EPSG:4326, equivalent to OGC CRS84) with longitude then latitude in decimal degrees.</li>
+<li><strong>Longitude first, and range-check it.</strong> <code>[lon, lat]</code> with longitude −180..180 and latitude −90..90. Swapped pairs often fall outside a range and get caught, but <code>[10, 45]</code> versus <code>[45, 10]</code> is valid both ways — eyeball sample points against known places. Objects crossing the antimeridian SHOULD be cut at ±180.</li>
+<li><strong>Positions have 2 or 3 numbers.</strong> The RFC allows two or more numbers (third is altitude in metres); this linter accepts 2 or 3 finite numbers and rejects strings, nulls, booleans and longer arrays. Empty <code>coordinates</code> arrays are legal and may be interpreted as null geometries.</li>
+<li><strong>Rings: 4 positions, closed, identical ends.</strong> A linear ring needs at least 4 positions and its first and last positions must contain identical values; the linter rejects unclosed rings and zero-area rings.</li>
+<li><strong>Right-hand rule for winding.</strong> Exterior rings are counterclockwise and holes are clockwise (RFC 7946 §3.1.6). Producers MUST follow it, while parsers SHOULD NOT reject polygons that do not, for backwards compatibility — so fix winding at the source instead of hoping every renderer guesses holes correctly.</li>
+<li><strong>Feature members are required.</strong> A Feature needs <code>geometry</code> (object or null) and <code>properties</code> (object or null — not an array), and <code>id</code> if present must be a string or number. <code>FeatureCollection.features</code> contains Feature objects only: no bare geometries and no nested collections.</li>
+<li><strong>Keep GeometryCollections flat.</strong> Nested GeometryCollections are allowed but hurt interoperability, and a collection holding one part or one geometry type is better written as that geometry or a Multi* type.</li>
+<li><strong>Remove the legacy `crs` member.</strong> RFC 7946 removed it; everything is WGS 84. Reproject data to WGS 84 before it becomes GeoJSON.</li>
+<li><strong>Bounding boxes follow the axes order.</strong> <code>bbox</code> has 2×n finite numbers (4 for 2D, 6 for 3D): west, south, east, north, then altitude bounds. Latitude and altitude minima cannot exceed maxima, while a bbox crossing the antimeridian legitimately has west greater than east — <code>[177.0, -20.0, -178.0, -16.0]</code> is valid and spans 5 degrees.</li>
+<li><strong>This linter is structural, not topological.</strong> It checks JSON shape, ranges, closure, winding and bbox. Self-intersections, holes outside the exterior, overlapping rings, property schemas and coordinate precision need a geometry engine or database (GEOS, PostGIS <code>ST_IsValid</code>, GDAL) on top.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ and the standard library (<code>json</code>, <code>math</code>, <code>pathlib</code>, <code>sys</code>) only. No packages and no network.</p>
+<h2>Examples</h2>
+<p>A draft file, <code>map.geojson</code>: legacy <code>crs</code>, a point at longitude 200.5, a polygon with a clockwise exterior and a counterclockwise hole, a one-point LineString, <code>properties</code> as an array and a nested GeometryCollection.</p>
+<div class="codeblock"><pre class="code"><code>{
+  &quot;type&quot;: &quot;FeatureCollection&quot;,
+  &quot;crs&quot;: {&quot;type&quot;: &quot;name&quot;, &quot;properties&quot;: {&quot;name&quot;: &quot;EPSG:4326&quot;}},
+  &quot;features&quot;: [
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {&quot;name&quot;: &quot;Pier&quot;},
+      &quot;geometry&quot;: {&quot;type&quot;: &quot;Point&quot;, &quot;coordinates&quot;: [200.5, 10.0]}
+    },
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {&quot;name&quot;: &quot;Yard&quot;},
+      &quot;geometry&quot;: {
+        &quot;type&quot;: &quot;Polygon&quot;,
+        &quot;coordinates&quot;: [
+          [[0, 0], [0, 2], [2, 2], [2, 0], [0, 0]],
+          [[0.5, 0.5], [1.5, 0.5], [1.5, 1.5], [0.5, 1.5], [0.5, 0.5]]
+        ]
+      }
+    },
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {&quot;name&quot;: &quot;Route&quot;},
+      &quot;geometry&quot;: {&quot;type&quot;: &quot;LineString&quot;, &quot;coordinates&quot;: [[13.4, 52.5]]}
+    },
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: [&quot;not&quot;, &quot;an&quot;, &quot;object&quot;],
+      &quot;geometry&quot;: null
+    },
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {&quot;name&quot;: &quot;Nested&quot;},
+      &quot;geometry&quot;: {
+        &quot;type&quot;: &quot;GeometryCollection&quot;,
+        &quot;geometries&quot;: [
+          {&quot;type&quot;: &quot;Point&quot;, &quot;coordinates&quot;: [13.4, 52.5]},
+          {&quot;type&quot;: &quot;GeometryCollection&quot;, &quot;geometries&quot;: []}
+        ]
+      }
+    }
+  ]
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The linter, <code>geojson_lint.py</code>: walks the document with location paths, checks each geometry type, validates positions, rings, winding, bbox and feature members, and exits 1 when anything is found.</p>
+<div class="codeblock"><pre class="code"><code>import json
+import math
+import sys
+from pathlib import Path
+
+GEOMETRY_TYPES = {&quot;Point&quot;, &quot;MultiPoint&quot;, &quot;LineString&quot;, &quot;MultiLineString&quot;, &quot;Polygon&quot;, &quot;MultiPolygon&quot;, &quot;GeometryCollection&quot;}
+
+
+def is_number(value: object) -&gt; bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def check_position(position: object, path: str, problems: list[str]) -&gt; bool:
+    if not isinstance(position, list) or not 2 &lt;= len(position) &lt;= 3 or not all(is_number(value) for value in position):
+        problems.append(f&quot;{path}: position must be an array of 2 or 3 numbers&quot;)
+        return False
+    if not all(math.isfinite(value) for value in position):
+        problems.append(f&quot;{path}: coordinates must be finite numbers&quot;)
+        return False
+    longitude, latitude = position[0], position[1]
+    ok = True
+    if not -180 &lt;= longitude &lt;= 180:
+        problems.append(f&quot;{path}: longitude {longitude} is outside -180..180&quot;)
+        ok = False
+    if not -90 &lt;= latitude &lt;= 90:
+        problems.append(f&quot;{path}: latitude {latitude} is outside -90..90&quot;)
+        ok = False
+    return ok
+
+
+def check_positions(coords: object, path: str, minimum: int, problems: list[str]) -&gt; bool:
+    if not isinstance(coords, list) or (minimum &gt; 0 and len(coords) &lt; minimum):
+        problems.append(f&quot;{path}: expected at least {minimum} positions&quot;)
+        return False
+    valid = True
+    for index, position in enumerate(coords):
+        valid = check_position(position, f&quot;{path}[{index}]&quot;, problems) and valid
+    return valid
+
+
+def signed_area(ring: list[list[float]]) -&gt; float:
+    &quot;&quot;&quot;Shoelace sum in degrees: positive means counterclockwise.&quot;&quot;&quot;
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:])) / 2
+
+
+def check_ring(ring: object, path: str, exterior: bool, problems: list[str]) -&gt; None:
+    if not isinstance(ring, list) or len(ring) &lt; 4:
+        problems.append(f&quot;{path}: ring must have at least 4 positions&quot;)
+        return
+    if not check_positions(ring, path, 4, problems):
+        return
+    if ring[0] != ring[-1]:
+        problems.append(f&quot;{path}: ring is not closed: first {ring[0]} != last {ring[-1]}&quot;)
+        return
+    area = signed_area(ring)
+    if area == 0:
+        problems.append(f&quot;{path}: ring has zero area&quot;)
+    elif exterior and area &lt; 0:
+        problems.append(f&quot;{path}: exterior ring is clockwise; RFC 7946 winding is counterclockwise&quot;)
+    elif not exterior and area &gt; 0:
+        problems.append(f&quot;{path}: hole is counterclockwise; RFC 7946 holes wind clockwise&quot;)
+
+
+def check_polygon(rings: object, path: str, problems: list[str]) -&gt; None:
+    if not isinstance(rings, list):
+        problems.append(f&quot;{path}: polygon coordinates must be an array of linear rings&quot;)
+        return
+    for index, ring in enumerate(rings):
+        check_ring(ring, f&quot;{path}[{index}]&quot;, index == 0, problems)
+
+
+def check_geometry(geom: object, path: str, problems: list[str]) -&gt; None:
+    if not isinstance(geom, dict):
+        problems.append(f&quot;{path}: geometry must be an object or null&quot;)
+        return
+    kind = geom.get(&quot;type&quot;)
+    if kind not in GEOMETRY_TYPES:
+        problems.append(f&quot;{path}: unknown geometry type {kind!r}&quot;)
+        return
+    if kind == &quot;GeometryCollection&quot;:
+        members = geom.get(&quot;geometries&quot;)
+        if not isinstance(members, list):
+            problems.append(f&quot;{path}.geometries: must be an array&quot;)
+            return
+        for index, member in enumerate(members):
+            if isinstance(member, dict) and member.get(&quot;type&quot;) == &quot;GeometryCollection&quot;:
+                problems.append(f&quot;{path}.geometries[{index}]: nested GeometryCollection; keep collections flat&quot;)
+            check_geometry(member, f&quot;{path}.geometries[{index}]&quot;, problems)
+        return
+    coords, where = geom.get(&quot;coordinates&quot;), f&quot;{path}.coordinates&quot;
+    if kind == &quot;Point&quot;:
+        check_position(coords, where, problems)
+    elif kind == &quot;MultiPoint&quot;:
+        if not isinstance(coords, list):
+            problems.append(f&quot;{where}: expected an array of positions&quot;)
+        else:
+            for index, position in enumerate(coords):
+                check_position(position, f&quot;{where}[{index}]&quot;, problems)
+    elif kind == &quot;LineString&quot;:
+        check_positions(coords, where, 2, problems)
+    elif kind == &quot;MultiLineString&quot;:
+        if not isinstance(coords, list):
+            problems.append(f&quot;{where}: expected an array of LineStrings&quot;)
+        else:
+            for index, line in enumerate(coords):
+                check_positions(line, f&quot;{where}[{index}]&quot;, 2, problems)
+    elif kind == &quot;Polygon&quot;:
+        check_polygon(coords, where, problems)
+    elif kind == &quot;MultiPolygon&quot;:
+        if not isinstance(coords, list):
+            problems.append(f&quot;{where}: expected an array of polygons&quot;)
+        else:
+            for index, polygon in enumerate(coords):
+                check_polygon(polygon, f&quot;{where}[{index}]&quot;, problems)
+
+
+def check_bbox(bbox: object, path: str, problems: list[str]) -&gt; None:
+    if not isinstance(bbox, list) or len(bbox) not in (4, 6) or not all(is_number(value) and math.isfinite(value) for value in bbox):
+        problems.append(f&quot;{path}: bbox must contain 4 (2D) or 6 (3D) finite numbers&quot;)
+        return
+    axes = len(bbox) // 2
+    for index in range(1, axes):  # latitude and altitude increase; longitude may wrap across the antimeridian
+        if bbox[index] &gt; bbox[index + axes]:
+            problems.append(f&quot;{path}: minimum on axis {index} is greater than the maximum&quot;)
+    if any(value &lt; -180 or value &gt; 180 for value in (bbox[0], bbox[axes])):
+        problems.append(f&quot;{path}: longitude bounds must lie within -180..180&quot;)
+    if bbox[1] &lt; -90 or bbox[1 + axes] &gt; 90:
+        problems.append(f&quot;{path}: latitude bounds must lie within -90..90&quot;)
+
+
+def check_feature(feature: object, path: str, problems: list[str]) -&gt; None:
+    if not isinstance(feature, dict) or feature.get(&quot;type&quot;) != &quot;Feature&quot;:
+        problems.append(f&quot;{path}: expected a Feature object&quot;)
+        return
+    if &quot;geometry&quot; not in feature:
+        problems.append(f&quot;{path}.geometry: missing (use null for an unlocated feature)&quot;)
+    elif feature[&quot;geometry&quot;] is not None:
+        check_geometry(feature[&quot;geometry&quot;], f&quot;{path}.geometry&quot;, problems)
+    if &quot;properties&quot; not in feature:
+        problems.append(f&quot;{path}.properties: missing (use null when there are none)&quot;)
+    elif feature[&quot;properties&quot;] is not None and not isinstance(feature[&quot;properties&quot;], dict):
+        problems.append(f&quot;{path}.properties: must be an object or null&quot;)
+    if &quot;id&quot; in feature and (isinstance(feature[&quot;id&quot;], bool) or not isinstance(feature[&quot;id&quot;], (str, int, float))):
+        problems.append(f&quot;{path}.id: must be a string or a number&quot;)
+    if &quot;bbox&quot; in feature:
+        check_bbox(feature[&quot;bbox&quot;], f&quot;{path}.bbox&quot;, problems)
+
+
+def lint(doc: object) -&gt; list[str]:
+    problems: list[str] = []
+    if not isinstance(doc, dict):
+        return [&quot;$: GeoJSON document must be a JSON object&quot;]
+    if &quot;crs&quot; in doc:
+        problems.append(&quot;$.crs: RFC 7946 uses WGS 84 only; remove the legacy crs member&quot;)
+    kind = doc.get(&quot;type&quot;)
+    if kind != &quot;Feature&quot; and &quot;bbox&quot; in doc:
+        check_bbox(doc[&quot;bbox&quot;], &quot;$.bbox&quot;, problems)
+    if kind == &quot;FeatureCollection&quot;:
+        features = doc.get(&quot;features&quot;)
+        if not isinstance(features, list):
+            problems.append(&quot;$.features: must be an array&quot;)
+        else:
+            for index, feature in enumerate(features):
+                check_feature(feature, f&quot;$.features[{index}]&quot;, problems)
+    elif kind == &quot;Feature&quot;:
+        check_feature(doc, &quot;$&quot;, problems)
+    elif kind in GEOMETRY_TYPES:
+        check_geometry(doc, &quot;$&quot;, problems)
+    else:
+        problems.append(f&quot;$.type: unknown GeoJSON type {kind!r}&quot;)
+    return problems
+
+
+def count_features(doc: object) -&gt; int:
+    if isinstance(doc, dict):
+        if doc.get(&quot;type&quot;) == &quot;FeatureCollection&quot; and isinstance(doc.get(&quot;features&quot;), list):
+            return len(doc[&quot;features&quot;])
+        if doc.get(&quot;type&quot;) == &quot;Feature&quot;:
+            return 1
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    output: list[str] = []
+    failed = False
+    for argument in sys.argv[1:]:
+        path = Path(argument)
+        try:
+            doc = json.loads(path.read_text(encoding=&quot;utf-8&quot;))
+        except json.JSONDecodeError as error:
+            failed = True
+            output.append(f&quot;{path.name}: invalid JSON: {error.msg} at line {error.lineno} column {error.colno}&quot;)
+            continue
+        problems = lint(doc)
+        if problems:
+            failed = True
+            output.extend(problems)
+        else:
+            count = count_features(doc)
+            output.append(f&quot;{path.name}: OK ({count} {&#x27;feature&#x27; if count == 1 else &#x27;features&#x27;})&quot;)
+    print(&quot;\n&quot;.join(output))
+    raise SystemExit(1 if failed else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What <code>python geojson_lint.py map.geojson</code> prints — seven findings with their locations, exit code 1:</p>
+<div class="codeblock"><pre class="code"><code>$.crs: RFC 7946 uses WGS 84 only; remove the legacy crs member
+$.features[0].geometry.coordinates: longitude 200.5 is outside -180..180
+$.features[1].geometry.coordinates[0]: exterior ring is clockwise; RFC 7946 winding is counterclockwise
+$.features[1].geometry.coordinates[1]: hole is counterclockwise; RFC 7946 holes wind clockwise
+$.features[2].geometry.coordinates: expected at least 2 positions
+$.features[3].properties: must be an object or null
+$.features[4].geometry.geometries[1]: nested GeometryCollection; keep collections flat</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The repaired file, <code>map-fixed.geojson</code>: no <code>crs</code>, a valid point, a counterclockwise exterior with a clockwise hole, a two-point LineString, object <code>properties</code>, and a flat GeometryCollection.</p>
+<div class="codeblock"><pre class="code"><code>{
+  &quot;type&quot;: &quot;FeatureCollection&quot;,
+  &quot;features&quot;: [
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {&quot;name&quot;: &quot;Pier&quot;},
+      &quot;geometry&quot;: {&quot;type&quot;: &quot;Point&quot;, &quot;coordinates&quot;: [-0.12, 51.5]}
+    },
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {&quot;name&quot;: &quot;Yard&quot;},
+      &quot;geometry&quot;: {
+        &quot;type&quot;: &quot;Polygon&quot;,
+        &quot;coordinates&quot;: [
+          [[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]],
+          [[0.5, 0.5], [0.5, 1.5], [1.5, 1.5], [1.5, 0.5], [0.5, 0.5]]
+        ]
+      }
+    },
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {&quot;name&quot;: &quot;Route&quot;},
+      &quot;geometry&quot;: {&quot;type&quot;: &quot;LineString&quot;, &quot;coordinates&quot;: [[13.4, 52.5], [13.5, 52.6]]}
+    },
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {},
+      &quot;geometry&quot;: null
+    },
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {&quot;name&quot;: &quot;Flat&quot;},
+      &quot;geometry&quot;: {
+        &quot;type&quot;: &quot;GeometryCollection&quot;,
+        &quot;geometries&quot;: [
+          {&quot;type&quot;: &quot;Point&quot;, &quot;coordinates&quot;: [13.4, 52.5]},
+          {&quot;type&quot;: &quot;Point&quot;, &quot;coordinates&quot;: [-0.12, 51.5]}
+        ]
+      }
+    }
+  ]
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p><code>python geojson_lint.py map-fixed.geojson</code> exits 0 and prints:</p>
+<div class="codeblock"><pre class="code"><code>map-fixed.geojson: OK (5 features)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The checks the linter applies, and the rules behind them:</p>
+<div class="codeblock"><pre class="code"><code>check                 RFC 7946 rule                                    example finding
+legacy crs            WGS 84 only; the crs member was removed          $.crs: RFC 7946 uses WGS 84 only; remove the legacy crs member
+position range        lon -180..180, lat -90..90, 2-3 finite numbers   longitude 200.5 is outside -180..180
+winding               exterior CCW, holes CW (right-hand rule)         exterior ring is clockwise; RFC 7946 winding is counterclockwise
+ring closure          first and last positions identical; &gt;= 4 points  ring is not closed: first [...] != last [...]
+line length           LineString needs at least 2 positions            expected at least 2 positions
+feature members       geometry object/null, properties object/null     properties: must be an object or null
+nested collections    SHOULD avoid nested GeometryCollection           nested GeometryCollection; keep collections flat
+bbox                  4 or 6 numbers, lat/alt min &lt;= max, lon wraps    bbox: minimum on axis 1 is greater than the maximum</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Pretty-print or keep the source readable and validate JSON syntax first; GIS tools and editors disagree on what a file is until it parses.</li>
+<li>Run <code>python geojson_lint.py</code> on every exported file; fix structural findings (crs, feature members, geometry nesting) before geometric ones.</li>
+<li>Reproject data to WGS 84 with a proper tool before linting coordinate ranges; never just delete the <code>crs</code> member from projected metres.</li>
+<li>Fix positions, ring closure and winding at the source (GeoPandas, QGIS, GDAL, your generator); reversing ring order is not the same as rotating the start vertex.</li>
+<li>Rerun the linter, then run topology validation in a geometry engine or database (self-intersections, holes inside exteriors) and test-render in the target map.</li>
+<li>Keep the linter in CI for files you publish or accept, next to schema checks for your own <code>properties</code> fields.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>python geojson_lint.py map.geojson</code> exits 1 and prints the seven documented findings in order: legacy crs, longitude 200.5, clockwise exterior ring, counterclockwise hole, one-position LineString, array properties, nested GeometryCollection.</li>
+<li><code>python geojson_lint.py map-fixed.geojson</code> exits 0 and prints <code>map-fixed.geojson: OK (5 features)</code>; a bare Feature prints <code>OK (1 feature)</code>.</li>
+<li>Covered edge cases: invalid JSON with line and column, non-object documents, unknown types, swapped or string coordinates, out-of-range latitude, unclosed and zero-area rings, MultiPoint, MultiLineString and MultiPolygon members, missing geometry or properties, bad feature ids, malformed and out-of-range bbox, and bboxes that cross the antimeridian (<code>[177.0, -20.0, -178.0, -16.0]</code> is accepted while south &gt; north is rejected).</li>
+<li>The linter checks structure and planar winding only; it does not validate topology, property schemas or whether a point is on land.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>Polygon holes render filled or the wrong way: hole or exterior winding is reversed; make the exterior counterclockwise and holes clockwise, then re-lint.</li>
+<li>The map shows nothing or features in the ocean: coordinates may be swapped (latitude first), strings instead of numbers, or projected metres left in a WGS 84 file; check ranges and sample points and reproject properly.</li>
+<li>A strict importer complains about <code>crs</code>: the legacy member is still present; remove it and reproject data to WGS 84 before export.</li>
+<li>A ring is reported unclosed after editing: the closure vertex was dropped or differs in the third coordinate; append the exact first position as the last one.</li>
+<li>Features appear blank in the map: <code>geometry</code> is missing, is a WKT string, or <code>properties</code> is an array; use null for unlocated features and keep WKT out of GeoJSON.</li>
+<li>A Pacific bbox looks &quot;inverted&quot; but is valid: antimeridian-crossing bboxes have west greater than east; the linter only enforces south ≤ north and longitude ranges.</li>
+<li>Everything passes but routing or overlays still fail: topology problems (self-intersections, hole outside exterior, duplicate vertices) or precision limits; run <code>ST_IsValid</code>/GEOS/GDAL checks and inspect the coordinates.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://datatracker.ietf.org/doc/html/rfc7946" rel="noopener">RFC 7946: The GeoJSON Format</a> · <a href="https://geojson.org/" rel="noopener">geojson.org</a></li>
+<li><a href="https://github.com/geojson/schema" rel="noopener">geojson/schema: JSON Schema for GeoJSON</a> · <a href="https://en.wikipedia.org/wiki/GeoJSON" rel="noopener">Wikipedia: GeoJSON</a></li>
+<li><a href="https://epsg.io/4326" rel="noopener">EPSG:4326 — WGS 84</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Контроль качества GeoJSON</h1>
+<blockquote>GeoJSON выглядит безобидным JSON, пока дырка не отрисуется сплошным полигоном, точка не упадёт в океан, а строгий импортёр не откажется от файла. Проверяйте структуру, диапазоны и обход до того, как файл увидит карта.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Убедитесь, что файл — JSON-объект с <code>type</code> = Geometry, <code>Feature</code> или <code>FeatureCollection</code>; координаты — WGS 84, сначала долгота, затем широта в десятичных градусах.</li>
+<li>Запустите <code>python geojson_lint.py map.geojson</code>; находки печатаются с путями вида <code>$.features[1].geometry.coordinates[0]: ...</code> и кодом выхода 1, а чистый файл — <code>map-fixed.geojson: OK (5 features)</code>.</li>
+<li>Исправьте структуру, диапазоны, замкнутость и обход в источнике, повторите проверку и загрузите исправленный файл в реальный картографический стек.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Перед загрузкой данных на карту, в тайловый конвейер, пространственную БД или маршрутизатор, особенно когда слой пуст или полигоны теряют дырки.</li>
+<li>Когда принимаете GeoJSON от пользователей, партнёров или генерации: проверяйте форму и диапазоны координат до любых геометрических операций.</li>
+<li>При миграции устаревших файлов GeoJSON 2008 с членом <code>crs</code> или данных, перепроецированных из другой системы координат — сначала перепроецируйте в WGS 84, затем линтуйте.</li>
+<li>Для негеографических графиков смотрите <code>data/data-visualization</code>; для табличных гейтов — <code>data/data-quality-gates</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Эталон — RFC 7946.</strong> Объект GeoJSON — это JSON-объект с <code>type</code> из <code>Point</code>, <code>MultiPoint</code>, <code>LineString</code>, <code>MultiLineString</code>, <code>Polygon</code>, <code>MultiPolygon</code>, <code>GeometryCollection</code>, <code>Feature</code> или <code>FeatureCollection</code>. Все координаты используют WGS 84 (EPSG:4326, эквивалент OGC CRS84), долгота затем широта в десятичных градусах.</li>
+<li><strong>Сначала долгота, и проверяйте диапазон.</strong> <code>[lon, lat]</code>, долгота −180..180, широта −90..90. Перепутанные пары часто выходят за диапазон и ловятся, но <code>[10, 45]</code> и <code>[45, 10]</code> валидны оба — сверяйте выборочные точки с известными местами. Объекты, пересекающие антимеридиан, СЛЕДУЕТ разрезать по ±180.</li>
+<li><strong>В позиции 2 или 3 числа.</strong> RFC допускает два и более чисел (третье — высота в метрах); этот линтер принимает 2 или 3 конечных числа и отклоняет строки, null, булевы значения и более длинные массивы. Пустые массивы <code>coordinates</code> легальны и могут трактоваться как null-геометрии.</li>
+<li><strong>Кольца: 4 позиции, замкнуто, одинаковые концы.</strong> Линейному кольцу нужно минимум 4 позиции, а первая и последняя позиции должны содержать идентичные значения; линтер отклоняет незамкнутые кольца и кольца нулевой площади.</li>
+<li><strong>Обход по правилу правой руки.</strong> Внешние кольца — против часовой стрелки, дырки — по часовой (RFC 7946 §3.1.6). Производители ОБЯЗАНЫ его соблюдать, а парсеры НЕ ДОЛЖНЫ отклонять полигоны, нарушающие правило, ради обратной совместимости — поэтому чините обход в источнике, а не надейтесь, что каждый рендерер угадает дырки.</li>
+<li><strong>Члены Feature обязательны.</strong> Feature нужны <code>geometry</code> (объект или null) и <code>properties</code> (объект или null — не массив), а <code>id</code>, если есть, должен быть строкой или числом. <code>FeatureCollection.features</code> содержит только объекты Feature: никаких голых геометрий и вложенных коллекций.</li>
+<li><strong>Держите GeometryCollection плоскими.</strong> Вложенные GeometryCollection допустимы, но вредят совместимости, а коллекцию из одной части или одного типа геометрии лучше записать самой геометрией или типом Multi*.</li>
+<li><strong>Уберите устаревший член `crs`.</strong> RFC 7946 его удалил; всё — WGS 84. Перепроецируйте данные в WGS 84 до того, как они станут GeoJSON.</li>
+<li><strong>Ограничивающие рамки следуют порядку осей.</strong> <code>bbox</code> содержит 2×n конечных чисел (4 для 2D, 6 для 3D): запад, юг, восток, север, затем границы высоты. Минимум широты и высоты не может превышать максимум, а рамка, пересекающая антимеридиан, законно имеет запад больше востока — <code>[177.0, -20.0, -178.0, -16.0]</code> валидна и покрывает 5 градусов.</li>
+<li><strong>Линтер структурный, не топологический.</strong> Он проверяет форму JSON, диапазоны, замкнутость, обход и bbox. Самопересечения, дырки вне внешнего кольца, перекрывающиеся кольца, схемы свойств и точность координат требуют геометрического движка или БД (GEOS, PostGIS <code>ST_IsValid</code>, GDAL) поверх него.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.10+ и только стандартная библиотека (<code>json</code>, <code>math</code>, <code>pathlib</code>, <code>sys</code>). Без пакетов и сети.</p>
+<h2>Примеры</h2>
+<p>Черновик <code>map.geojson</code>: устаревший <code>crs</code>, точка с долготой 200.5, полигон с внешним кольцом по часовой и дыркой против часовой, LineString из одной позиции, <code>properties</code> как массив и вложенная GeometryCollection.</p>
+<div class="codeblock"><pre class="code"><code>{
+  &quot;type&quot;: &quot;FeatureCollection&quot;,
+  &quot;crs&quot;: {&quot;type&quot;: &quot;name&quot;, &quot;properties&quot;: {&quot;name&quot;: &quot;EPSG:4326&quot;}},
+  &quot;features&quot;: [
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {&quot;name&quot;: &quot;Pier&quot;},
+      &quot;geometry&quot;: {&quot;type&quot;: &quot;Point&quot;, &quot;coordinates&quot;: [200.5, 10.0]}
+    },
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {&quot;name&quot;: &quot;Yard&quot;},
+      &quot;geometry&quot;: {
+        &quot;type&quot;: &quot;Polygon&quot;,
+        &quot;coordinates&quot;: [
+          [[0, 0], [0, 2], [2, 2], [2, 0], [0, 0]],
+          [[0.5, 0.5], [1.5, 0.5], [1.5, 1.5], [0.5, 1.5], [0.5, 0.5]]
+        ]
+      }
+    },
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {&quot;name&quot;: &quot;Route&quot;},
+      &quot;geometry&quot;: {&quot;type&quot;: &quot;LineString&quot;, &quot;coordinates&quot;: [[13.4, 52.5]]}
+    },
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: [&quot;not&quot;, &quot;an&quot;, &quot;object&quot;],
+      &quot;geometry&quot;: null
+    },
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {&quot;name&quot;: &quot;Nested&quot;},
+      &quot;geometry&quot;: {
+        &quot;type&quot;: &quot;GeometryCollection&quot;,
+        &quot;geometries&quot;: [
+          {&quot;type&quot;: &quot;Point&quot;, &quot;coordinates&quot;: [13.4, 52.5]},
+          {&quot;type&quot;: &quot;GeometryCollection&quot;, &quot;geometries&quot;: []}
+        ]
+      }
+    }
+  ]
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Линтер <code>geojson_lint.py</code>: обходит документ с путями до места, проверяет каждый тип геометрии, позиции, кольца, обход, bbox и члены Feature и завершается с кодом 1, если что-то найдено.</p>
+<div class="codeblock"><pre class="code"><code>import json
+import math
+import sys
+from pathlib import Path
+
+GEOMETRY_TYPES = {&quot;Point&quot;, &quot;MultiPoint&quot;, &quot;LineString&quot;, &quot;MultiLineString&quot;, &quot;Polygon&quot;, &quot;MultiPolygon&quot;, &quot;GeometryCollection&quot;}
+
+
+def is_number(value: object) -&gt; bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def check_position(position: object, path: str, problems: list[str]) -&gt; bool:
+    if not isinstance(position, list) or not 2 &lt;= len(position) &lt;= 3 or not all(is_number(value) for value in position):
+        problems.append(f&quot;{path}: position must be an array of 2 or 3 numbers&quot;)
+        return False
+    if not all(math.isfinite(value) for value in position):
+        problems.append(f&quot;{path}: coordinates must be finite numbers&quot;)
+        return False
+    longitude, latitude = position[0], position[1]
+    ok = True
+    if not -180 &lt;= longitude &lt;= 180:
+        problems.append(f&quot;{path}: longitude {longitude} is outside -180..180&quot;)
+        ok = False
+    if not -90 &lt;= latitude &lt;= 90:
+        problems.append(f&quot;{path}: latitude {latitude} is outside -90..90&quot;)
+        ok = False
+    return ok
+
+
+def check_positions(coords: object, path: str, minimum: int, problems: list[str]) -&gt; bool:
+    if not isinstance(coords, list) or (minimum &gt; 0 and len(coords) &lt; minimum):
+        problems.append(f&quot;{path}: expected at least {minimum} positions&quot;)
+        return False
+    valid = True
+    for index, position in enumerate(coords):
+        valid = check_position(position, f&quot;{path}[{index}]&quot;, problems) and valid
+    return valid
+
+
+def signed_area(ring: list[list[float]]) -&gt; float:
+    &quot;&quot;&quot;Shoelace sum in degrees: positive means counterclockwise.&quot;&quot;&quot;
+    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:])) / 2
+
+
+def check_ring(ring: object, path: str, exterior: bool, problems: list[str]) -&gt; None:
+    if not isinstance(ring, list) or len(ring) &lt; 4:
+        problems.append(f&quot;{path}: ring must have at least 4 positions&quot;)
+        return
+    if not check_positions(ring, path, 4, problems):
+        return
+    if ring[0] != ring[-1]:
+        problems.append(f&quot;{path}: ring is not closed: first {ring[0]} != last {ring[-1]}&quot;)
+        return
+    area = signed_area(ring)
+    if area == 0:
+        problems.append(f&quot;{path}: ring has zero area&quot;)
+    elif exterior and area &lt; 0:
+        problems.append(f&quot;{path}: exterior ring is clockwise; RFC 7946 winding is counterclockwise&quot;)
+    elif not exterior and area &gt; 0:
+        problems.append(f&quot;{path}: hole is counterclockwise; RFC 7946 holes wind clockwise&quot;)
+
+
+def check_polygon(rings: object, path: str, problems: list[str]) -&gt; None:
+    if not isinstance(rings, list):
+        problems.append(f&quot;{path}: polygon coordinates must be an array of linear rings&quot;)
+        return
+    for index, ring in enumerate(rings):
+        check_ring(ring, f&quot;{path}[{index}]&quot;, index == 0, problems)
+
+
+def check_geometry(geom: object, path: str, problems: list[str]) -&gt; None:
+    if not isinstance(geom, dict):
+        problems.append(f&quot;{path}: geometry must be an object or null&quot;)
+        return
+    kind = geom.get(&quot;type&quot;)
+    if kind not in GEOMETRY_TYPES:
+        problems.append(f&quot;{path}: unknown geometry type {kind!r}&quot;)
+        return
+    if kind == &quot;GeometryCollection&quot;:
+        members = geom.get(&quot;geometries&quot;)
+        if not isinstance(members, list):
+            problems.append(f&quot;{path}.geometries: must be an array&quot;)
+            return
+        for index, member in enumerate(members):
+            if isinstance(member, dict) and member.get(&quot;type&quot;) == &quot;GeometryCollection&quot;:
+                problems.append(f&quot;{path}.geometries[{index}]: nested GeometryCollection; keep collections flat&quot;)
+            check_geometry(member, f&quot;{path}.geometries[{index}]&quot;, problems)
+        return
+    coords, where = geom.get(&quot;coordinates&quot;), f&quot;{path}.coordinates&quot;
+    if kind == &quot;Point&quot;:
+        check_position(coords, where, problems)
+    elif kind == &quot;MultiPoint&quot;:
+        if not isinstance(coords, list):
+            problems.append(f&quot;{where}: expected an array of positions&quot;)
+        else:
+            for index, position in enumerate(coords):
+                check_position(position, f&quot;{where}[{index}]&quot;, problems)
+    elif kind == &quot;LineString&quot;:
+        check_positions(coords, where, 2, problems)
+    elif kind == &quot;MultiLineString&quot;:
+        if not isinstance(coords, list):
+            problems.append(f&quot;{where}: expected an array of LineStrings&quot;)
+        else:
+            for index, line in enumerate(coords):
+                check_positions(line, f&quot;{where}[{index}]&quot;, 2, problems)
+    elif kind == &quot;Polygon&quot;:
+        check_polygon(coords, where, problems)
+    elif kind == &quot;MultiPolygon&quot;:
+        if not isinstance(coords, list):
+            problems.append(f&quot;{where}: expected an array of polygons&quot;)
+        else:
+            for index, polygon in enumerate(coords):
+                check_polygon(polygon, f&quot;{where}[{index}]&quot;, problems)
+
+
+def check_bbox(bbox: object, path: str, problems: list[str]) -&gt; None:
+    if not isinstance(bbox, list) or len(bbox) not in (4, 6) or not all(is_number(value) and math.isfinite(value) for value in bbox):
+        problems.append(f&quot;{path}: bbox must contain 4 (2D) or 6 (3D) finite numbers&quot;)
+        return
+    axes = len(bbox) // 2
+    for index in range(1, axes):  # latitude and altitude increase; longitude may wrap across the antimeridian
+        if bbox[index] &gt; bbox[index + axes]:
+            problems.append(f&quot;{path}: minimum on axis {index} is greater than the maximum&quot;)
+    if any(value &lt; -180 or value &gt; 180 for value in (bbox[0], bbox[axes])):
+        problems.append(f&quot;{path}: longitude bounds must lie within -180..180&quot;)
+    if bbox[1] &lt; -90 or bbox[1 + axes] &gt; 90:
+        problems.append(f&quot;{path}: latitude bounds must lie within -90..90&quot;)
+
+
+def check_feature(feature: object, path: str, problems: list[str]) -&gt; None:
+    if not isinstance(feature, dict) or feature.get(&quot;type&quot;) != &quot;Feature&quot;:
+        problems.append(f&quot;{path}: expected a Feature object&quot;)
+        return
+    if &quot;geometry&quot; not in feature:
+        problems.append(f&quot;{path}.geometry: missing (use null for an unlocated feature)&quot;)
+    elif feature[&quot;geometry&quot;] is not None:
+        check_geometry(feature[&quot;geometry&quot;], f&quot;{path}.geometry&quot;, problems)
+    if &quot;properties&quot; not in feature:
+        problems.append(f&quot;{path}.properties: missing (use null when there are none)&quot;)
+    elif feature[&quot;properties&quot;] is not None and not isinstance(feature[&quot;properties&quot;], dict):
+        problems.append(f&quot;{path}.properties: must be an object or null&quot;)
+    if &quot;id&quot; in feature and (isinstance(feature[&quot;id&quot;], bool) or not isinstance(feature[&quot;id&quot;], (str, int, float))):
+        problems.append(f&quot;{path}.id: must be a string or a number&quot;)
+    if &quot;bbox&quot; in feature:
+        check_bbox(feature[&quot;bbox&quot;], f&quot;{path}.bbox&quot;, problems)
+
+
+def lint(doc: object) -&gt; list[str]:
+    problems: list[str] = []
+    if not isinstance(doc, dict):
+        return [&quot;$: GeoJSON document must be a JSON object&quot;]
+    if &quot;crs&quot; in doc:
+        problems.append(&quot;$.crs: RFC 7946 uses WGS 84 only; remove the legacy crs member&quot;)
+    kind = doc.get(&quot;type&quot;)
+    if kind != &quot;Feature&quot; and &quot;bbox&quot; in doc:
+        check_bbox(doc[&quot;bbox&quot;], &quot;$.bbox&quot;, problems)
+    if kind == &quot;FeatureCollection&quot;:
+        features = doc.get(&quot;features&quot;)
+        if not isinstance(features, list):
+            problems.append(&quot;$.features: must be an array&quot;)
+        else:
+            for index, feature in enumerate(features):
+                check_feature(feature, f&quot;$.features[{index}]&quot;, problems)
+    elif kind == &quot;Feature&quot;:
+        check_feature(doc, &quot;$&quot;, problems)
+    elif kind in GEOMETRY_TYPES:
+        check_geometry(doc, &quot;$&quot;, problems)
+    else:
+        problems.append(f&quot;$.type: unknown GeoJSON type {kind!r}&quot;)
+    return problems
+
+
+def count_features(doc: object) -&gt; int:
+    if isinstance(doc, dict):
+        if doc.get(&quot;type&quot;) == &quot;FeatureCollection&quot; and isinstance(doc.get(&quot;features&quot;), list):
+            return len(doc[&quot;features&quot;])
+        if doc.get(&quot;type&quot;) == &quot;Feature&quot;:
+            return 1
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    output: list[str] = []
+    failed = False
+    for argument in sys.argv[1:]:
+        path = Path(argument)
+        try:
+            doc = json.loads(path.read_text(encoding=&quot;utf-8&quot;))
+        except json.JSONDecodeError as error:
+            failed = True
+            output.append(f&quot;{path.name}: invalid JSON: {error.msg} at line {error.lineno} column {error.colno}&quot;)
+            continue
+        problems = lint(doc)
+        if problems:
+            failed = True
+            output.extend(problems)
+        else:
+            count = count_features(doc)
+            output.append(f&quot;{path.name}: OK ({count} {&#x27;feature&#x27; if count == 1 else &#x27;features&#x27;})&quot;)
+    print(&quot;\n&quot;.join(output))
+    raise SystemExit(1 if failed else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что печатает <code>python geojson_lint.py map.geojson</code> — семь находок с локациями, код выхода 1:</p>
+<div class="codeblock"><pre class="code"><code>$.crs: RFC 7946 uses WGS 84 only; remove the legacy crs member
+$.features[0].geometry.coordinates: longitude 200.5 is outside -180..180
+$.features[1].geometry.coordinates[0]: exterior ring is clockwise; RFC 7946 winding is counterclockwise
+$.features[1].geometry.coordinates[1]: hole is counterclockwise; RFC 7946 holes wind clockwise
+$.features[2].geometry.coordinates: expected at least 2 positions
+$.features[3].properties: must be an object or null
+$.features[4].geometry.geometries[1]: nested GeometryCollection; keep collections flat</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Исправленный файл <code>map-fixed.geojson</code>: без <code>crs</code>, валидная точка, внешнее кольцо против часовой с дыркой по часовой, LineString из двух точек, <code>properties</code>-объект и плоская GeometryCollection.</p>
+<div class="codeblock"><pre class="code"><code>{
+  &quot;type&quot;: &quot;FeatureCollection&quot;,
+  &quot;features&quot;: [
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {&quot;name&quot;: &quot;Pier&quot;},
+      &quot;geometry&quot;: {&quot;type&quot;: &quot;Point&quot;, &quot;coordinates&quot;: [-0.12, 51.5]}
+    },
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {&quot;name&quot;: &quot;Yard&quot;},
+      &quot;geometry&quot;: {
+        &quot;type&quot;: &quot;Polygon&quot;,
+        &quot;coordinates&quot;: [
+          [[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]],
+          [[0.5, 0.5], [0.5, 1.5], [1.5, 1.5], [1.5, 0.5], [0.5, 0.5]]
+        ]
+      }
+    },
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {&quot;name&quot;: &quot;Route&quot;},
+      &quot;geometry&quot;: {&quot;type&quot;: &quot;LineString&quot;, &quot;coordinates&quot;: [[13.4, 52.5], [13.5, 52.6]]}
+    },
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {},
+      &quot;geometry&quot;: null
+    },
+    {
+      &quot;type&quot;: &quot;Feature&quot;,
+      &quot;properties&quot;: {&quot;name&quot;: &quot;Flat&quot;},
+      &quot;geometry&quot;: {
+        &quot;type&quot;: &quot;GeometryCollection&quot;,
+        &quot;geometries&quot;: [
+          {&quot;type&quot;: &quot;Point&quot;, &quot;coordinates&quot;: [13.4, 52.5]},
+          {&quot;type&quot;: &quot;Point&quot;, &quot;coordinates&quot;: [-0.12, 51.5]}
+        ]
+      }
+    }
+  ]
+}</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p><code>python geojson_lint.py map-fixed.geojson</code> завершается с кодом 0 и печатает:</p>
+<div class="codeblock"><pre class="code"><code>map-fixed.geojson: OK (5 features)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Проверки линтера и правила за ними:</p>
+<div class="codeblock"><pre class="code"><code>check                 RFC 7946 rule                                    example finding
+legacy crs            WGS 84 only; the crs member was removed          $.crs: RFC 7946 uses WGS 84 only; remove the legacy crs member
+position range        lon -180..180, lat -90..90, 2-3 finite numbers   longitude 200.5 is outside -180..180
+winding               exterior CCW, holes CW (right-hand rule)         exterior ring is clockwise; RFC 7946 winding is counterclockwise
+ring closure          first and last positions identical; &gt;= 4 points  ring is not closed: first [...] != last [...]
+line length           LineString needs at least 2 positions            expected at least 2 positions
+feature members       geometry object/null, properties object/null     properties: must be an object or null
+nested collections    SHOULD avoid nested GeometryCollection           nested GeometryCollection; keep collections flat
+bbox                  4 or 6 numbers, lat/alt min &lt;= max, lon wraps    bbox: minimum on axis 1 is greater than the maximum</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Отформатируйте файл или держите исходник читаемым и сначала проверьте синтаксис JSON; ГИС-инструменты и редакторы не соглашаются, что это за файл, пока он не парсится.</li>
+<li>Запускайте <code>python geojson_lint.py</code> для каждого экспортируемого файла; сначала исправляйте структурные находки (crs, члены Feature, вложенность геометрий), затем геометрические.</li>
+<li>Перепроецируйте данные в WGS 84 нормальным инструментом до проверки диапазонов; никогда не удаляйте член <code>crs</code> из данных в метрах проекции.</li>
+<li>Исправляйте позиции, замкнутость и обход колец в источнике (GeoPandas, QGIS, GDAL, ваш генератор); разворот кольца — это не то же самое, что сдвиг стартовой вершины.</li>
+<li>Повторите линт, затем прогоните топологическую валидацию в геометрическом движке или БД (самопересечения, дырки внутри внешнего кольца) и проверьте рендер в целевой карте.</li>
+<li>Держите линтер в CI для публикуемых или принимаемых файлов рядом с проверкой схемы ваших полей <code>properties</code>.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>python geojson_lint.py map.geojson</code> завершается с кодом 1 и печатает семь задокументированных находок по порядку: устаревший crs, долгота 200.5, внешнее кольцо по часовой, дырка против часовой, LineString из одной позиции, <code>properties</code>-массив, вложенная GeometryCollection.</li>
+<li><code>python geojson_lint.py map-fixed.geojson</code> завершается с кодом 0 и печатает <code>map-fixed.geojson: OK (5 features)</code>; одиночный Feature печатает <code>OK (1 feature)</code>.</li>
+<li>Покрытые граничные случаи: невалидный JSON со строкой и столбцом, документы не-объекты, неизвестные типы, перепутанные или строковые координаты, широта вне диапазона, незамкнутые и нулевой площади кольца, элементы MultiPoint, MultiLineString и MultiPolygon, отсутствующие geometry или properties, неверные id, битый и выходящий за диапазон bbox, а также рамки, пересекающие антимеридиан (<code>[177.0, -20.0, -178.0, -16.0]</code> принимается, а юг &gt; севера отклоняется).</li>
+<li>Линтер проверяет только структуру и плоский обход; он не валидирует топологию, схемы свойств и то, лежит ли точка на суше.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Дырки полигонов отрисовываются сплошными или наоборот: обход дырки или внешнего кольца перевёрнут; сделайте внешнее кольцо против часовой, дырки по часовой и повторите линт.</li>
+<li>Карта пуста или объекты в океане: координаты могут быть перепутаны (сначала широта), заданы строками или в метрах проекции в файле WGS 84; проверьте диапазоны и выборочные точки и перепроецируйте правильно.</li>
+<li>Строгий импортёр жалуется на <code>crs</code>: устаревший член всё ещё на месте; уберите его и перепроецируйте данные в WGS 84 до экспорта.</li>
+<li>Кольцо помечено незамкнутым после правки: потеряна замыкающая вершина или она отличается третьей координатой; добавьте в конец точно первую позицию.</li>
+<li>Объекты пустые на карте: <code>geometry</code> отсутствует, задана строкой WKT или <code>properties</code> — массив; используйте null для объектов без локации и не кладите WKT в GeoJSON.</li>
+<li>Тихоокеанский bbox выглядит «перевёрнутым», но валиден: у рамок, пересекающих антимеридиан, запад больше востока; линтер требует только юг ≤ север и диапазоны долготы.</li>
+<li>Всё проходит, но маршрутизация или наложения ломаются: проблемы топологии (самопересечения, дырка вне внешнего кольца, дубли вершин) или точность; запустите проверки <code>ST_IsValid</code>/GEOS/GDAL и посмотрите координаты.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://datatracker.ietf.org/doc/html/rfc7946" rel="noopener">RFC 7946: The GeoJSON Format</a> · <a href="https://geojson.org/" rel="noopener">geojson.org</a></li>
+<li><a href="https://github.com/geojson/schema" rel="noopener">geojson/schema: JSON Schema for GeoJSON</a> · <a href="https://en.wikipedia.org/wiki/GeoJSON" rel="noopener">Wikipedia: GeoJSON</a></li>
+<li><a href="https://epsg.io/4326" rel="noopener">EPSG:4326 — WGS 84</a></li>
+</ul></div>
+      <div class="page-nav"><a class="page-nav-link" href="elasticsearch.html">← elasticsearch</a><a class="page-nav-link" href="pandas.html">pandas →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

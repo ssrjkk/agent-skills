@@ -735,8 +735,8 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
         m = metrics[s["name"]]
         score = m["score"]
         bar_color = "#22c55e" if score >= 95 else "#f59e0b" if score >= 85 else "#ef4444"
-        preview = esc(m["preview"])
-        preview_html = f'<pre class="card-code"><code>{preview}</code></pre>' if preview else ""
+        # Index cards stay lean: docs/index.html has a 300 KB first-document budget
+        # (tests/test_release_contract.py). Code previews live on each skill page.
         cards.append(
             f'<article class="card" data-name="{esc(s["name"].lower())}" '
             f'data-domain="{esc(s["category"].lower())}" data-score="{score}" '
@@ -747,10 +747,8 @@ def build_index_html(catalog_path: Path, output_dir: Path, jobs: int | None = No
             f' aria-label="Copy skill path" onclick="copyBtn(this,this.dataset.path)"'
             f' data-path=".claude/skills/{esc(s["category"])}/{esc(s["name"])}">⧉</button></span></div>'
             f'<div class="card-desc">{esc(s["description"])}</div>'
-            f'{preview_html}'
-            f'<div class="card-score"><div class="score-row"><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span><strong>{score}%</strong></div>'
+            f'<div class="card-score"><div class="score-row"><span data-i18n="quality">Structure</span><strong>{score}%</strong></div>'
             f'<div class="bar"><div class="bar-fill" style="width:{score}%;background:{bar_color}"></div></div></div>'
-            f'<div class="card-meta"><span>{m["blocks"]} blocks</span><span>{m["sections"]} sections</span><span>{m["lines"]} lines</span></div>'
             f'<div class="card-tags">{tag_html}</div>'
             f'<div class="card-domain" style="--domain-accent:{color}">{esc(s["category"])}</div>'
             "</article>"

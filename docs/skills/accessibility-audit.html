@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>accessibility-audit — Agent Skills Library</title>
+  <meta name="description" content="Audit a page against WCAG 2.2 AA with static checks, a manual keyboard and zoom pass, and a findings table that separates verified barriers from guesses.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/accessibility-audit.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="accessibility-audit — Agent Skills Library">
+  <meta property="og:description" content="Audit a page against WCAG 2.2 AA with static checks, a manual keyboard and zoom pass, and a findings table that separates verified barriers from guesses.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/accessibility-audit.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="accessibility-audit — Agent Skills Library">
+  <meta name="twitter:description" content="Audit a page against WCAG 2.2 AA with static checks, a manual keyboard and zoom pass, and a findings table that separates verified barriers from guesses.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#22c55e1a;color:#22c55e;border-color:#22c55e44">qa</span>
+          <span class="tag">accessibility</span><span class="tag">wcag</span><span class="tag">audit</span><span class="tag">qa</span><span class="tag">html</span><span class="tag">keyboard</span><span class="tag">focus</span><span class="tag">contrast</span>
+        </div>
+        <h1 class="skill-page-title">accessibility-audit</h1>
+        <p class="skill-page-desc">Audit a page against WCAG 2.2 AA with static checks, a manual keyboard and zoom pass, and a findings table that separates verified barriers from guesses.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>278</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/qa/accessibility-audit" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/qa/accessibility-audit" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><span></span><a class="page-nav-link" href="browser-automation.html">browser-automation →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Accessibility Audit</h1>
+<blockquote>Automated checks catch a minority of real barriers. The audit is static checks plus a keyboard, a zoom and a screen-reader pass — with evidence for every finding.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Run the static linter from Examples on the page HTML; fix language, title, landmarks, headings, labels and accessible names first.</li>
+<li>Do the manual pass from the checklist on every page and state: keyboard only, 200 % zoom, 320 px reflow, screen reader, contrast of real pairs.</li>
+<li>Record every barrier in the findings table with criterion, location, evidence and severity — and state plainly what was not checked.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>Before release of any page, form or component that people must operate with a keyboard, a screen reader or enlarged text.</li>
+<li>When an automated report says &quot;0 violations&quot; and nobody has yet pressed Tab through the page.</li>
+<li>When adding dialogs, menus, custom controls, carousels, drag interactions or authentication flows (WCAG 2.2 additions).</li>
+<li>For design-level contrast and token pairs see <code>design/dark-mode-tokens</code> and <code>design/ui-ux-system-pro</code>; for end-to-end browser checks see <code>qa/browser-automation</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Start with native semantics.</strong> Use <code>&lt;button&gt;</code> for actions, <code>&lt;a href&gt;</code> for navigation, real <code>&lt;table&gt;</code> for tables and <code>&lt;label for&gt;</code> for fields. ARIA only fills gaps: a <code>div</code> with <code>role=&quot;button&quot;</code> must also be focusable, operable by Enter and Space and named.</li>
+<li><strong>One page, one outline.</strong> <code>&lt;html lang&gt;</code>, a unique descriptive <code>&lt;title&gt;</code>, one <code>&lt;h1&gt;</code>, headings in order without skipped levels, landmarks (<code>header</code>, <code>nav</code>, <code>main</code>, <code>footer</code>), and a skip link to <code>#main</code> as the first focusable element.</li>
+<li><strong>Every control and image has a name.</strong> Meaningful images get <code>alt</code> text; decorative images and icons get <code>alt=&quot;&quot;</code> or <code>aria-hidden=&quot;true&quot;</code>. Icon-only buttons take <code>aria-label</code>. Link text makes sense out of context: no &quot;click here&quot;, no bare &quot;read more&quot;.</li>
+<li><strong>Keyboard is the baseline.</strong> Everything works with Tab, Shift+Tab, Enter, Space, arrows and Escape in a logical order; no positive <code>tabindex</code>; no keyboard trap; focus moves into dialogs and returns to the trigger; focus is always visible (≥ 3:1 against its background) and never hidden under sticky headers.</li>
+<li><strong>Forms explain and forgive.</strong> Persistent labels, hints via <code>aria-describedby</code>, <code>aria-invalid</code> with a message that says how to fix it, an error summary that receives focus, <code>autocomplete</code> tokens so the page does not ask twice (3.3.7), and no cognitive puzzle to sign in (3.3.8).</li>
+<li><strong>Contrast on real pairs.</strong> 4.5:1 for body text, 3:1 for large text (24 px, or 18.66 px bold), icons, input borders, chart lines and focus rings, in every state and both themes. Check the computed colors, not the palette.</li>
+<li><strong>Target size and pointer.</strong> Interactive targets at least 24 × 24 CSS px (2.5.8 AA) or spaced so that a 24 px circle does not overlap another; 44 px is a good comfort goal. Every drag action has a single-pointer alternative (2.5.7).</li>
+<li><strong>Time, motion and status.</strong> Auto-playing motion over 5 s can be paused; nothing flashes three times per second; <code>prefers-reduced-motion</code> is respected; status messages and errors are announced with <code>role=&quot;status&quot;</code> or <code>role=&quot;alert&quot;</code>.</li>
+<li><strong>Reflow and zoom.</strong> 200 % zoom and a 320 CSS px viewport work without two-dimensional scrolling (tables and maps excepted); text spacing overrides from 1.4.12 do not clip content.</li>
+<li><strong>Report honestly.</strong> Automated tools find only a subset of issues; a clean linter is not conformance. Mark each finding as verified (with steps or selector) or needs manual check, and never write &quot;fully accessible&quot; or &quot;WCAG compliant&quot; without a complete audit by people.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>A current browser for manual passes (keyboard, zoom, a screen reader or OS reader such as NVDA, VoiceOver or Orca). The static linter needs Python 3.10+ and no packages.</p>
+<h2>Examples</h2>
+<p>The manual pass and the findings table to fill after the static linter:</p>
+<div class="codeblock"><pre class="code"><code>Static checks catch only part of WCAG; run these by hand on every page and state:
+1. Keyboard only: Tab through the page, activate every control, confirm visible focus and a way out of dialogs.
+2. Zoom and reflow: 200 % zoom and 320 px width without horizontal scrolling; text spacing overrides (1.4.12).
+3. Screen reader smoke: landmarks, headings, form labels and errors, live announcements.
+4. Contrast of real pairs: text 4.5:1; large text, UI borders, icons and focus rings 3:1.
+5. Motion and time: reduced motion, pause for auto-playing content, nothing flashes 3+ times per second.
+Findings: criterion | page and state | selector or steps | evidence | severity | verified or needs manual check</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The static linter: exit code 1 lists every failed check with its line number; a clean result still requires the manual pass.</p>
+<div class="codeblock"><pre class="code"><code>from html.parser import HTMLParser
+from pathlib import Path
+import sys
+
+
+class PageAudit(HTMLParser):
+    def __init__(self) -&gt; None:
+        super().__init__(convert_charrefs=True)
+        self.problems: list[str] = []
+        self._interactive: list[dict] = []
+        self._labelled: set[str] = set()
+        self._implicit_label = 0
+        self.headings: list[tuple[int, int]] = []
+        self.title = False
+        self.has_lang = False
+        self.has_skip = False
+
+    def _flag(self, line: int, code: str, message: str) -&gt; None:
+        self.problems.append(f&quot;{line}: {code} {message}&quot;)
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -&gt; None:
+        a = {name: (value or &quot;&quot;) for name, value in attrs}
+        line = self.getpos()[0]
+        if tag == &quot;html&quot;:
+            self.has_lang = bool(a.get(&quot;lang&quot;, &quot;&quot;).strip())
+        elif tag == &quot;title&quot;:
+            self.title = True
+        elif tag == &quot;label&quot;:
+            if a.get(&quot;for&quot;):
+                self._labelled.add(a[&quot;for&quot;])
+            else:
+                self._implicit_label += 1
+        elif tag == &quot;img&quot;:
+            if &quot;alt&quot; not in a:
+                self._flag(line, &quot;img-alt&quot;, &quot;img needs alt (empty alt for decorative images)&quot;)
+            elif a[&quot;alt&quot;].strip() and self._interactive:
+                self._interactive[-1][&quot;named&quot;] = True
+        elif tag == &quot;a&quot; and a.get(&quot;href&quot;) == &quot;#main&quot;:
+            self.has_skip = True
+        elif tag == &quot;input&quot;:
+            kind = a.get(&quot;type&quot;, &quot;text&quot;).lower()
+            if kind not in (&quot;hidden&quot;, &quot;submit&quot;, &quot;button&quot;, &quot;reset&quot;, &quot;image&quot;):
+                named = (a.get(&quot;aria-label&quot;, &quot;&quot;).strip() or a.get(&quot;aria-labelledby&quot;, &quot;&quot;).strip()
+                         or (a.get(&quot;id&quot;) and a[&quot;id&quot;] in self._labelled) or self._implicit_label &gt; 0)
+                if not named:
+                    self._flag(line, &quot;input-label&quot;, f&quot;input {a.get(&#x27;id&#x27;) or a.get(&#x27;name&#x27;) or &#x27;?&#x27;} has no label&quot;)
+        elif tag in (&quot;a&quot;, &quot;button&quot;) and (tag == &quot;button&quot; or &quot;href&quot; in a):
+            named = bool(a.get(&quot;aria-label&quot;, &quot;&quot;).strip() or a.get(&quot;aria-labelledby&quot;, &quot;&quot;).strip())
+            self._interactive.append({&quot;tag&quot;: tag, &quot;line&quot;: line, &quot;named&quot;: named, &quot;text&quot;: []})
+        if len(tag) == 2 and tag[0] == &quot;h&quot; and &quot;1&quot; &lt;= tag[1] &lt;= &quot;6&quot;:
+            self.headings.append((int(tag[1]), line))
+        if &quot;tabindex&quot; in a and a[&quot;tabindex&quot;].lstrip(&quot;+&quot;).isdigit() and int(a[&quot;tabindex&quot;]) &gt; 0:
+            self._flag(line, &quot;tabindex&quot;, &quot;positive tabindex breaks the natural focus order&quot;)
+
+    def handle_data(self, data: str) -&gt; None:
+        if self._interactive:
+            self._interactive[-1][&quot;text&quot;].append(data)
+
+    def handle_endtag(self, tag: str) -&gt; None:
+        if tag == &quot;label&quot; and self._implicit_label:
+            self._implicit_label -= 1
+        if tag in (&quot;a&quot;, &quot;button&quot;) and self._interactive and self._interactive[-1][&quot;tag&quot;] == tag:
+            item = self._interactive.pop()
+            if not item[&quot;named&quot;] and not &quot;&quot;.join(item[&quot;text&quot;]).strip():
+                self._flag(item[&quot;line&quot;], &quot;name&quot;, f&quot;&lt;{tag}&gt; has no accessible name&quot;)
+
+
+def audit(html: str) -&gt; list[str]:
+    page = PageAudit()
+    page.feed(html)
+    page.close()
+    problems = list(page.problems)
+    if not page.has_lang:
+        problems.insert(0, &quot;1: html-lang &lt;html&gt; needs a lang attribute&quot;)
+    if not page.title:
+        problems.insert(0, &quot;1: title &lt;title&gt; is missing&quot;)
+    levels = [level for level, _line in page.headings]
+    if levels.count(1) != 1:
+        problems.append(f&quot;1: h1 expected exactly one &lt;h1&gt;, found {levels.count(1)}&quot;)
+    elif levels and levels[0] != 1:
+        problems.append(f&quot;{page.headings[0][1]}: h1 the first heading must be &lt;h1&gt;&quot;)
+    for (previous, _), (level, line) in zip(page.headings, page.headings[1:]):
+        if level &gt; previous + 1:
+            problems.append(f&quot;{line}: heading-skip h{previous} to h{level}&quot;)
+    if not page.has_skip:
+        problems.append(&#x27;1: skip-link add &lt;a href=&quot;#main&quot;&gt; as the first focusable element&#x27;)
+    return problems
+
+
+if __name__ == &quot;__main__&quot;:
+    source = Path(sys.argv[1]).read_text(encoding=&quot;utf-8&quot;)
+    issues = audit(source)
+    print(&quot;\n&quot;.join(issues) if issues else &quot;Static audit OK; manual keyboard, zoom and screen-reader passes still required&quot;)
+    raise SystemExit(1 if issues else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>A passing specimen: save as <code>index.html</code>. It has landmarks, a skip link, labelled fields with autofill tokens, a captioned table, a named icon button, decorative images hidden from assistive technology and visible focus styles.</p>
+<div class="codeblock"><pre class="code"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Library account: accessibility specimen&lt;/title&gt;
+&lt;style&gt;
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 1rem/1.55 system-ui, sans-serif; color: #16202c; background: #f5f7fa; }
+  a { color: #1742b5; }
+  .skip { position: absolute; inset-inline-start: -999px; top: 0; padding: .5rem .75rem; background: #fff; }
+  .skip:focus { inset-inline-start: .5rem; top: .5rem; z-index: 10; }
+  header, nav, main, footer { max-inline-size: 44rem; margin-inline: auto; padding: .75rem 1rem; }
+  nav ul { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; list-style: none; margin: 0; padding: 0; }
+  nav a, footer a { display: inline-flex; align-items: center; min-block-size: 44px; }
+  h1 { font-size: 1.6rem; line-height: 1.2; }
+  label { display: block; font-weight: 600; margin-block: .75rem .25rem; }
+  .hint { margin: 0 0 .25rem; color: #44526a; font-size: .925rem; }
+  input[type=&quot;email&quot;] { inline-size: 100%; min-block-size: 44px; padding: .5rem .65rem; font: inherit; border: 1px solid #5d6b82; border-radius: .5rem; }
+  .check { display: flex; align-items: center; gap: .5rem; font-weight: 400; }
+  .check input { inline-size: 1.25rem; block-size: 1.25rem; }
+  button { min-block-size: 44px; min-inline-size: 44px; padding: .35rem .8rem; font: inherit; border-radius: .5rem; border: 1px solid #1b4fd8; background: #1b4fd8; color: #fff; cursor: pointer; }
+  :focus-visible { outline: 3px solid #1646a0; outline-offset: 2px; }
+  table { border-collapse: collapse; inline-size: 100%; }
+  caption { text-align: start; font-weight: 600; padding-block: .5rem; }
+  th, td { padding: .45rem .6rem; border-block-end: 1px solid #77839a; text-align: start; }
+  .muted { color: #44526a; font-size: .925rem; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;a class=&quot;skip&quot; href=&quot;#main&quot;&gt;Skip to main content&lt;/a&gt;
+&lt;header&gt;
+  &lt;p&gt;&lt;strong&gt;North Pier Library&lt;/strong&gt;&lt;/p&gt;
+&lt;/header&gt;
+&lt;nav aria-label=&quot;Primary&quot;&gt;
+  &lt;ul&gt;
+    &lt;li&gt;&lt;a href=&quot;#account&quot;&gt;Account&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href=&quot;#loans&quot;&gt;Current loans&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;
+&lt;main id=&quot;main&quot; tabindex=&quot;-1&quot;&gt;
+  &lt;h1&gt;Your library account&lt;/h1&gt;
+  &lt;p&gt;Signed in as &lt;strong&gt;Ada Lovelace&lt;/strong&gt; &lt;img src=&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; width=&#x27;48&#x27; height=&#x27;24&#x27;%3E%3Crect width=&#x27;48&#x27; height=&#x27;24&#x27; rx=&#x27;4&#x27; fill=&#x27;%231b4fd8&#x27;/%3E%3C/svg%3E&quot; alt=&quot;Gold member&quot; width=&quot;48&quot; height=&quot;24&quot;&gt;&lt;/p&gt;
+
+  &lt;section id=&quot;account&quot; aria-labelledby=&quot;account-title&quot;&gt;
+    &lt;h2 id=&quot;account-title&quot;&gt;Reminder email&lt;/h2&gt;
+    &lt;form novalidate&gt;
+      &lt;label for=&quot;email&quot;&gt;Reminder email&lt;/label&gt;
+      &lt;p class=&quot;hint&quot; id=&quot;email_hint&quot;&gt;We send due-date reminders here. We never share it.&lt;/p&gt;
+      &lt;input id=&quot;email&quot; name=&quot;email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot; inputmode=&quot;email&quot; aria-describedby=&quot;email_hint&quot; value=&quot;ada@example.org&quot;&gt;
+      &lt;label class=&quot;check&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;digest&quot; name=&quot;digest&quot; checked&gt; Include the monthly new-arrivals digest&lt;/label&gt;
+      &lt;p&gt;&lt;button type=&quot;submit&quot;&gt;Save reminder settings&lt;/button&gt;&lt;/p&gt;
+    &lt;/form&gt;
+  &lt;/section&gt;
+
+  &lt;section id=&quot;loans&quot; aria-labelledby=&quot;loans-title&quot;&gt;
+    &lt;h2 id=&quot;loans-title&quot;&gt;Current loans&lt;/h2&gt;
+    &lt;table&gt;
+      &lt;caption&gt;Loans due in December 2026&lt;/caption&gt;
+      &lt;thead&gt;
+        &lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;Title&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Due&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Action&lt;/th&gt;&lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody&gt;
+        &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;The Quiet Channel&lt;/th&gt;&lt;td&gt;24 Dec 2026&lt;/td&gt;&lt;td&gt;&lt;button type=&quot;button&quot; aria-label=&quot;Renew The Quiet Channel&quot;&gt;Renew&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;Field Notes on Tides&lt;/th&gt;&lt;td&gt;02 Jan 2027&lt;/td&gt;&lt;td&gt;&lt;button type=&quot;button&quot; aria-label=&quot;Renew Field Notes on Tides&quot;&gt;Renew&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+    &lt;p class=&quot;muted&quot;&gt;Data is example content. &lt;span aria-hidden=&quot;true&quot;&gt;★&lt;/span&gt; marks staff picks.&lt;/p&gt;
+  &lt;/section&gt;
+&lt;/main&gt;
+&lt;footer&gt;
+  &lt;p&gt;&lt;a href=&quot;#account&quot;&gt;Contact the library desk&lt;/a&gt; · &lt;a href=&quot;#main&quot;&gt;Back to content&lt;/a&gt;&lt;/p&gt;
+&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What WCAG 2.2 added that older checklists miss:</p>
+<div class="codeblock"><pre class="code"><code>New in WCAG 2.2 (AA unless noted):
+2.4.11 Focus Not Obscured (Minimum): the focused control is not hidden by sticky headers or banners.
+2.5.7 Dragging Movements: every drag action has a single-pointer alternative (buttons, inputs).
+2.5.8 Target Size (Minimum): pointer targets at least 24x24 CSS px or spaced so a 24 px circle does not overlap another.
+3.2.6 Consistent Help: help mechanisms (contact, chat, phone) stay in the same relative place across pages.
+3.3.7 Redundant Entry: do not ask for the same information twice in one process; offer autofill or carry it over.
+3.3.8 Accessible Authentication (Minimum): no cognitive test to sign in; allow paste and password managers.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Freeze the scope: list pages, states, viewports and languages to audit, and record the WCAG 2.2 AA target.</li>
+<li>Run the static linter on each page; fix structure, names, labels and headings before manual testing.</li>
+<li>Do the keyboard-only pass: skip link first, logical Tab order, visible focus, Enter/Space activation, Escape and focus return for dialogs.</li>
+<li>Zoom to 200 % and set the viewport to 320 px; check reflow, text spacing overrides and that nothing is cut off or hidden.</li>
+<li>Run a screen-reader smoke pass: landmarks, headings, form labels and errors, status announcements, images.</li>
+<li>Measure contrast on computed colors for text, borders, icons and focus rings in every state; check reduced motion and timing.</li>
+<li>Fill the findings table, rate severity, mark each item verified or needs manual check, and say explicitly which passes were not performed.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li>The linter exits 0 on the specimen and exits 1 naming the line for a missing <code>lang</code>, missing <code>alt</code>, unlabelled input, unnamed button or link, a second <code>&lt;h1&gt;</code>, a skipped heading level, positive <code>tabindex</code> or a missing skip link.</li>
+<li>A keyboard-only pass reaches every control in visual order, shows a visible focus ring and can leave every dialog or menu.</li>
+<li>At 320 px and 200 % zoom the page scrolls in one dimension, and text remains readable with changed spacing.</li>
+<li>Every finding in the table names a WCAG 2.2 criterion, a location, evidence and whether it was verified; the report states what was not tested.</li>
+<li>This is a static linter and a manual checklist, not a certification; conformance requires a complete audit including assistive technology users.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>The linter flags an input that looks labelled: the label must come before the input with a matching <code>for</code>/<code>id</code>, or the input needs <code>aria-label</code>/<code>aria-labelledby</code>.</li>
+<li>A custom dropdown is unreachable by keyboard: replace it with <code>&lt;select&gt;</code> or add <code>tabindex=&quot;0&quot;</code>, Enter/Space/arrow handling, <code>aria-expanded</code> and focus management.</li>
+<li>The focus ring disappears on dark headers: style <code>:focus-visible</code> with a ring that has 3:1 contrast on every surface, or a two-tone outline.</li>
+<li>The skip link does not move focus: point it at a container with <code>tabindex=&quot;-1&quot;</code> (<code>&lt;main id=&quot;main&quot; tabindex=&quot;-1&quot;&gt;</code>).</li>
+<li>Zoom breaks the layout: replace fixed heights and pixel widths on text containers with <code>min-height</code>, <code>max-inline-size</code> and wrapping.</li>
+<li>The screen reader reads an icon as &quot;star&quot; or &quot;image&quot;: add <code>alt=&quot;&quot;</code> or <code>aria-hidden=&quot;true&quot;</code> to decorative icons and check the accessible name of icon buttons.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/" rel="noopener">W3C/WAI: WCAG 2.2 Understanding documents</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html" rel="noopener">Non-text Content (1.1.1)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html" rel="noopener">Info and Relationships (1.3.1)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html" rel="noopener">Keyboard (2.1.1)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html" rel="noopener">No Keyboard Trap (2.1.2)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html" rel="noopener">Bypass Blocks (2.4.1)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html" rel="noopener">Focus Visible (2.4.7)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html" rel="noopener">Focus Not Obscured (2.4.11)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html" rel="noopener">Dragging Movements (2.5.7)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html" rel="noopener">Target Size (2.5.8)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html" rel="noopener">Consistent Help (3.2.6)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html" rel="noopener">Redundant Entry (3.3.7)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html" rel="noopener">Accessible Authentication (3.3.8)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html" rel="noopener">Name, Role, Value (4.1.2)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html" rel="noopener">Status Messages (4.1.3)</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA" rel="noopener">MDN: ARIA</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Аудит доступности</h1>
+<blockquote>Автоматические проверки находят меньшинство реальных барьеров. Аудит — это статические проверки плюс проход с клавиатурой, масштабом и скринридером, где у каждой находки есть доказательство.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Запустите статический линтер из раздела «Примеры» по HTML страницы; сначала почините язык, заголовок, ориентиры, заголовки, подписи и доступные имена.</li>
+<li>Пройдите ручной чек-лист на каждой странице и состоянии: только клавиатура, масштаб 200 %, перекомпоновка на 320 px, скринридер, контраст реальных пар.</li>
+<li>Запишите каждый барьер в таблицу находок с критерием, местом, доказательством и серьёзностью — и прямо скажите, что не проверялось.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Перед релизом любой страницы, формы или компонента, которыми люди пользуются с клавиатуры, скринридера или увеличенного текста.</li>
+<li>Когда автоматический отчёт говорит «0 нарушений», а по странице ещё никто не прошёл клавишей Tab.</li>
+<li>Когда добавляете диалоги, меню, кастомные элементы управления, карусели, перетаскивание или вход в аккаунт (дополнения WCAG 2.2).</li>
+<li>Для контраста и пар токенов на уровне дизайна смотрите <code>design/dark-mode-tokens</code> и <code>design/ui-ux-system-pro</code>; для сквозных браузерных проверок — <code>qa/browser-automation</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Начинайте с нативной семантики.</strong> <code>&lt;button&gt;</code> для действий, <code>&lt;a href&gt;</code> для навигации, настоящая <code>&lt;table&gt;</code> для таблиц и <code>&lt;label for&gt;</code> для полей. ARIA только закрывает пробелы: <code>div</code> с <code>role=&quot;button&quot;</code> обязан быть фокусируемым, работать по Enter и Space и иметь имя.</li>
+<li><strong>Одна страница — один контур.</strong> <code>&lt;html lang&gt;</code>, уникальный описательный <code>&lt;title&gt;</code>, один <code>&lt;h1&gt;</code>, заголовки по порядку без пропусков уровней, ориентиры (<code>header</code>, <code>nav</code>, <code>main</code>, <code>footer</code>) и ссылка пропуска к <code>#main</code> первым фокусируемым элементом.</li>
+<li><strong>У каждого элемента управления и изображения есть имя.</strong> Смысловые изображения получают <code>alt</code>, декоративные и иконки — <code>alt=&quot;&quot;</code> или <code>aria-hidden=&quot;true&quot;</code>. Кнопки-иконки получают <code>aria-label</code>. Текст ссылки понятен вне контекста: никаких «нажмите здесь» и голых «подробнее».</li>
+<li><strong>Клавиатура — база.</strong> Всё работает через Tab, Shift+Tab, Enter, Space, стрелки и Escape в логичном порядке; нет положительного <code>tabindex</code>; нет клавиатурной ловушки; фокус входит в диалог и возвращается на триггер; фокус всегда виден (≥ 3:1 к фону) и никогда не скрыт под липкими шапками.</li>
+<li><strong>Формы объясняют и прощают.</strong> Постоянные подписи, подсказки через <code>aria-describedby</code>, <code>aria-invalid</code> с сообщением, как исправить, сводка ошибок, получающая фокус, токены <code>autocomplete</code>, чтобы страница не спрашивала дважды (3.3.7), и никаких когнитивных головоломок при входе (3.3.8).</li>
+<li><strong>Контраст на реальных парах.</strong> 4.5:1 для основного текста, 3:1 для крупного текста (24 px или 18.66 px жирным), иконок, границ полей, линий графиков и колец фокуса — в каждом состоянии и в обеих темах. Проверяйте вычисленные цвета, а не палитру.</li>
+<li><strong>Размер цели и указатель.</strong> Интерактивные цели не меньше 24 × 24 CSS px (2.5.8 AA) или разнесены так, чтобы круг 24 px не перекрывал соседний; 44 px — хороший ориентир комфорта. У каждого перетаскивания есть альтернатива одним указателем (2.5.7).</li>
+<li><strong>Время, движение и статус.</strong> Автоматическое движение дольше 5 с можно поставить на паузу; ничто не мигает три раза в секунду; <code>prefers-reduced-motion</code> уважается; статусные сообщения и ошибки объявляются через <code>role=&quot;status&quot;</code> или <code>role=&quot;alert&quot;</code>.</li>
+<li><strong>Перекомпоновка и масштаб.</strong> При масштабе 200 % и вьюпорте 320 CSS px страница работает без двумерной прокрутки (кроме таблиц и карт); переопределения интервалов текста из 1.4.12 не обрезают контент.</li>
+<li><strong>Отчитывайтесь честно.</strong> Автоматические инструменты находят лишь часть проблем; чистый линтер — не соответствие. Помечайте каждую находку как подтверждённую (со шагами или селектором) или «нужна ручная проверка» и никогда не пишите «полностью доступно» или «соответствует WCAG» без полного аудита людьми.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Современный браузер для ручных проходов (клавиатура, масштаб, скринридер или экранный диктор ОС: NVDA, VoiceOver, Orca). Статическому линтеру нужен Python 3.10+ и никаких пакетов.</p>
+<h2>Примеры</h2>
+<p>Ручной проход и таблица находок, которую заполняют после статического линтера:</p>
+<div class="codeblock"><pre class="code"><code>Static checks catch only part of WCAG; run these by hand on every page and state:
+1. Keyboard only: Tab through the page, activate every control, confirm visible focus and a way out of dialogs.
+2. Zoom and reflow: 200 % zoom and 320 px width without horizontal scrolling; text spacing overrides (1.4.12).
+3. Screen reader smoke: landmarks, headings, form labels and errors, live announcements.
+4. Contrast of real pairs: text 4.5:1; large text, UI borders, icons and focus rings 3:1.
+5. Motion and time: reduced motion, pause for auto-playing content, nothing flashes 3+ times per second.
+Findings: criterion | page and state | selector or steps | evidence | severity | verified or needs manual check</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Статический линтер: код выхода 1 перечисляет каждую проваленную проверку с номером строки; чистый результат всё равно требует ручного прохода.</p>
+<div class="codeblock"><pre class="code"><code>from html.parser import HTMLParser
+from pathlib import Path
+import sys
+
+
+class PageAudit(HTMLParser):
+    def __init__(self) -&gt; None:
+        super().__init__(convert_charrefs=True)
+        self.problems: list[str] = []
+        self._interactive: list[dict] = []
+        self._labelled: set[str] = set()
+        self._implicit_label = 0
+        self.headings: list[tuple[int, int]] = []
+        self.title = False
+        self.has_lang = False
+        self.has_skip = False
+
+    def _flag(self, line: int, code: str, message: str) -&gt; None:
+        self.problems.append(f&quot;{line}: {code} {message}&quot;)
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -&gt; None:
+        a = {name: (value or &quot;&quot;) for name, value in attrs}
+        line = self.getpos()[0]
+        if tag == &quot;html&quot;:
+            self.has_lang = bool(a.get(&quot;lang&quot;, &quot;&quot;).strip())
+        elif tag == &quot;title&quot;:
+            self.title = True
+        elif tag == &quot;label&quot;:
+            if a.get(&quot;for&quot;):
+                self._labelled.add(a[&quot;for&quot;])
+            else:
+                self._implicit_label += 1
+        elif tag == &quot;img&quot;:
+            if &quot;alt&quot; not in a:
+                self._flag(line, &quot;img-alt&quot;, &quot;img needs alt (empty alt for decorative images)&quot;)
+            elif a[&quot;alt&quot;].strip() and self._interactive:
+                self._interactive[-1][&quot;named&quot;] = True
+        elif tag == &quot;a&quot; and a.get(&quot;href&quot;) == &quot;#main&quot;:
+            self.has_skip = True
+        elif tag == &quot;input&quot;:
+            kind = a.get(&quot;type&quot;, &quot;text&quot;).lower()
+            if kind not in (&quot;hidden&quot;, &quot;submit&quot;, &quot;button&quot;, &quot;reset&quot;, &quot;image&quot;):
+                named = (a.get(&quot;aria-label&quot;, &quot;&quot;).strip() or a.get(&quot;aria-labelledby&quot;, &quot;&quot;).strip()
+                         or (a.get(&quot;id&quot;) and a[&quot;id&quot;] in self._labelled) or self._implicit_label &gt; 0)
+                if not named:
+                    self._flag(line, &quot;input-label&quot;, f&quot;input {a.get(&#x27;id&#x27;) or a.get(&#x27;name&#x27;) or &#x27;?&#x27;} has no label&quot;)
+        elif tag in (&quot;a&quot;, &quot;button&quot;) and (tag == &quot;button&quot; or &quot;href&quot; in a):
+            named = bool(a.get(&quot;aria-label&quot;, &quot;&quot;).strip() or a.get(&quot;aria-labelledby&quot;, &quot;&quot;).strip())
+            self._interactive.append({&quot;tag&quot;: tag, &quot;line&quot;: line, &quot;named&quot;: named, &quot;text&quot;: []})
+        if len(tag) == 2 and tag[0] == &quot;h&quot; and &quot;1&quot; &lt;= tag[1] &lt;= &quot;6&quot;:
+            self.headings.append((int(tag[1]), line))
+        if &quot;tabindex&quot; in a and a[&quot;tabindex&quot;].lstrip(&quot;+&quot;).isdigit() and int(a[&quot;tabindex&quot;]) &gt; 0:
+            self._flag(line, &quot;tabindex&quot;, &quot;positive tabindex breaks the natural focus order&quot;)
+
+    def handle_data(self, data: str) -&gt; None:
+        if self._interactive:
+            self._interactive[-1][&quot;text&quot;].append(data)
+
+    def handle_endtag(self, tag: str) -&gt; None:
+        if tag == &quot;label&quot; and self._implicit_label:
+            self._implicit_label -= 1
+        if tag in (&quot;a&quot;, &quot;button&quot;) and self._interactive and self._interactive[-1][&quot;tag&quot;] == tag:
+            item = self._interactive.pop()
+            if not item[&quot;named&quot;] and not &quot;&quot;.join(item[&quot;text&quot;]).strip():
+                self._flag(item[&quot;line&quot;], &quot;name&quot;, f&quot;&lt;{tag}&gt; has no accessible name&quot;)
+
+
+def audit(html: str) -&gt; list[str]:
+    page = PageAudit()
+    page.feed(html)
+    page.close()
+    problems = list(page.problems)
+    if not page.has_lang:
+        problems.insert(0, &quot;1: html-lang &lt;html&gt; needs a lang attribute&quot;)
+    if not page.title:
+        problems.insert(0, &quot;1: title &lt;title&gt; is missing&quot;)
+    levels = [level for level, _line in page.headings]
+    if levels.count(1) != 1:
+        problems.append(f&quot;1: h1 expected exactly one &lt;h1&gt;, found {levels.count(1)}&quot;)
+    elif levels and levels[0] != 1:
+        problems.append(f&quot;{page.headings[0][1]}: h1 the first heading must be &lt;h1&gt;&quot;)
+    for (previous, _), (level, line) in zip(page.headings, page.headings[1:]):
+        if level &gt; previous + 1:
+            problems.append(f&quot;{line}: heading-skip h{previous} to h{level}&quot;)
+    if not page.has_skip:
+        problems.append(&#x27;1: skip-link add &lt;a href=&quot;#main&quot;&gt; as the first focusable element&#x27;)
+    return problems
+
+
+if __name__ == &quot;__main__&quot;:
+    source = Path(sys.argv[1]).read_text(encoding=&quot;utf-8&quot;)
+    issues = audit(source)
+    print(&quot;\n&quot;.join(issues) if issues else &quot;Static audit OK; manual keyboard, zoom and screen-reader passes still required&quot;)
+    raise SystemExit(1 if issues else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Проходящий образец: сохраните как <code>index.html</code>. В нём есть ориентиры, ссылка пропуска, поля с подписями и токенами автозаполнения, таблица с заголовком, кнопка-иконка с именем, декоративные изображения, скрытые от вспомогательных технологий, и видимые стили фокуса.</p>
+<div class="codeblock"><pre class="code"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Library account: accessibility specimen&lt;/title&gt;
+&lt;style&gt;
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 1rem/1.55 system-ui, sans-serif; color: #16202c; background: #f5f7fa; }
+  a { color: #1742b5; }
+  .skip { position: absolute; inset-inline-start: -999px; top: 0; padding: .5rem .75rem; background: #fff; }
+  .skip:focus { inset-inline-start: .5rem; top: .5rem; z-index: 10; }
+  header, nav, main, footer { max-inline-size: 44rem; margin-inline: auto; padding: .75rem 1rem; }
+  nav ul { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; list-style: none; margin: 0; padding: 0; }
+  nav a, footer a { display: inline-flex; align-items: center; min-block-size: 44px; }
+  h1 { font-size: 1.6rem; line-height: 1.2; }
+  label { display: block; font-weight: 600; margin-block: .75rem .25rem; }
+  .hint { margin: 0 0 .25rem; color: #44526a; font-size: .925rem; }
+  input[type=&quot;email&quot;] { inline-size: 100%; min-block-size: 44px; padding: .5rem .65rem; font: inherit; border: 1px solid #5d6b82; border-radius: .5rem; }
+  .check { display: flex; align-items: center; gap: .5rem; font-weight: 400; }
+  .check input { inline-size: 1.25rem; block-size: 1.25rem; }
+  button { min-block-size: 44px; min-inline-size: 44px; padding: .35rem .8rem; font: inherit; border-radius: .5rem; border: 1px solid #1b4fd8; background: #1b4fd8; color: #fff; cursor: pointer; }
+  :focus-visible { outline: 3px solid #1646a0; outline-offset: 2px; }
+  table { border-collapse: collapse; inline-size: 100%; }
+  caption { text-align: start; font-weight: 600; padding-block: .5rem; }
+  th, td { padding: .45rem .6rem; border-block-end: 1px solid #77839a; text-align: start; }
+  .muted { color: #44526a; font-size: .925rem; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;a class=&quot;skip&quot; href=&quot;#main&quot;&gt;Skip to main content&lt;/a&gt;
+&lt;header&gt;
+  &lt;p&gt;&lt;strong&gt;North Pier Library&lt;/strong&gt;&lt;/p&gt;
+&lt;/header&gt;
+&lt;nav aria-label=&quot;Primary&quot;&gt;
+  &lt;ul&gt;
+    &lt;li&gt;&lt;a href=&quot;#account&quot;&gt;Account&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href=&quot;#loans&quot;&gt;Current loans&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;
+&lt;main id=&quot;main&quot; tabindex=&quot;-1&quot;&gt;
+  &lt;h1&gt;Your library account&lt;/h1&gt;
+  &lt;p&gt;Signed in as &lt;strong&gt;Ada Lovelace&lt;/strong&gt; &lt;img src=&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; width=&#x27;48&#x27; height=&#x27;24&#x27;%3E%3Crect width=&#x27;48&#x27; height=&#x27;24&#x27; rx=&#x27;4&#x27; fill=&#x27;%231b4fd8&#x27;/%3E%3C/svg%3E&quot; alt=&quot;Gold member&quot; width=&quot;48&quot; height=&quot;24&quot;&gt;&lt;/p&gt;
+
+  &lt;section id=&quot;account&quot; aria-labelledby=&quot;account-title&quot;&gt;
+    &lt;h2 id=&quot;account-title&quot;&gt;Reminder email&lt;/h2&gt;
+    &lt;form novalidate&gt;
+      &lt;label for=&quot;email&quot;&gt;Reminder email&lt;/label&gt;
+      &lt;p class=&quot;hint&quot; id=&quot;email_hint&quot;&gt;We send due-date reminders here. We never share it.&lt;/p&gt;
+      &lt;input id=&quot;email&quot; name=&quot;email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot; inputmode=&quot;email&quot; aria-describedby=&quot;email_hint&quot; value=&quot;ada@example.org&quot;&gt;
+      &lt;label class=&quot;check&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;digest&quot; name=&quot;digest&quot; checked&gt; Include the monthly new-arrivals digest&lt;/label&gt;
+      &lt;p&gt;&lt;button type=&quot;submit&quot;&gt;Save reminder settings&lt;/button&gt;&lt;/p&gt;
+    &lt;/form&gt;
+  &lt;/section&gt;
+
+  &lt;section id=&quot;loans&quot; aria-labelledby=&quot;loans-title&quot;&gt;
+    &lt;h2 id=&quot;loans-title&quot;&gt;Current loans&lt;/h2&gt;
+    &lt;table&gt;
+      &lt;caption&gt;Loans due in December 2026&lt;/caption&gt;
+      &lt;thead&gt;
+        &lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;Title&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Due&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Action&lt;/th&gt;&lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody&gt;
+        &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;The Quiet Channel&lt;/th&gt;&lt;td&gt;24 Dec 2026&lt;/td&gt;&lt;td&gt;&lt;button type=&quot;button&quot; aria-label=&quot;Renew The Quiet Channel&quot;&gt;Renew&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;Field Notes on Tides&lt;/th&gt;&lt;td&gt;02 Jan 2027&lt;/td&gt;&lt;td&gt;&lt;button type=&quot;button&quot; aria-label=&quot;Renew Field Notes on Tides&quot;&gt;Renew&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+    &lt;p class=&quot;muted&quot;&gt;Data is example content. &lt;span aria-hidden=&quot;true&quot;&gt;★&lt;/span&gt; marks staff picks.&lt;/p&gt;
+  &lt;/section&gt;
+&lt;/main&gt;
+&lt;footer&gt;
+  &lt;p&gt;&lt;a href=&quot;#account&quot;&gt;Contact the library desk&lt;/a&gt; · &lt;a href=&quot;#main&quot;&gt;Back to content&lt;/a&gt;&lt;/p&gt;
+&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что добавила WCAG 2.2, чего нет в старых чек-листах:</p>
+<div class="codeblock"><pre class="code"><code>New in WCAG 2.2 (AA unless noted):
+2.4.11 Focus Not Obscured (Minimum): the focused control is not hidden by sticky headers or banners.
+2.5.7 Dragging Movements: every drag action has a single-pointer alternative (buttons, inputs).
+2.5.8 Target Size (Minimum): pointer targets at least 24x24 CSS px or spaced so a 24 px circle does not overlap another.
+3.2.6 Consistent Help: help mechanisms (contact, chat, phone) stay in the same relative place across pages.
+3.3.7 Redundant Entry: do not ask for the same information twice in one process; offer autofill or carry it over.
+3.3.8 Accessible Authentication (Minimum): no cognitive test to sign in; allow paste and password managers.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Зафиксируйте объём: список страниц, состояний, вьюпортов и языков и цель WCAG 2.2 AA.</li>
+<li>Прогоните статический линтер по каждой странице; почините структуру, имена, подписи и заголовки до ручного тестирования.</li>
+<li>Пройдите только клавиатурой: сначала ссылка пропуска, затем логичный порядок Tab, видимый фокус, активация Enter/Space, Escape и возврат фокуса для диалогов.</li>
+<li>Увеличьте масштаб до 200 % и поставьте вьюпорт 320 px; проверьте перекомпоновку, переопределения интервалов текста и отсутствие обрезанного или скрытого контента.</li>
+<li>Сделайте дымовой проход скринридером: ориентиры, заголовки, подписи и ошибки форм, объявления статусов, изображения.</li>
+<li>Измерьте контраст вычисленных цветов для текста, границ, иконок и колец фокуса в каждом состоянии; проверьте reduced motion и тайминги.</li>
+<li>Заполните таблицу находок, оцените серьёзность, отметьте каждую как подтверждённую или «нужна ручная проверка» и явно напишите, какие проходы не выполнялись.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li>Линтер завершается с кодом 0 на образце и с кодом 1, называя строку, при отсутствии <code>lang</code>, <code>alt</code>, подписи у поля, имени у кнопки или ссылки, втором <code>&lt;h1&gt;</code>, пропуске уровня заголовка, положительном <code>tabindex</code> или отсутствии ссылки пропуска.</li>
+<li>Проход только клавиатурой достигает каждого элемента управления в визуальном порядке, показывает видимое кольцо фокуса и позволяет выйти из любого диалога или меню.</li>
+<li>На 320 px и при масштабе 200 % страница прокручивается в одном измерении, а текст остаётся читаемым при изменённых интервалах.</li>
+<li>Каждая находка в таблице называет критерий WCAG 2.2, место, доказательство и статус проверки; отчёт говорит, что не тестировалось.</li>
+<li>Это статический линтер и ручной чек-лист, а не сертификация; соответствие требует полного аудита с участием пользователей вспомогательных технологий.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Линтер ругается на поле, которое выглядит подписанным: <code>&lt;label&gt;</code> должен идти до поля с совпадающими <code>for</code>/<code>id</code>, либо полю нужен <code>aria-label</code>/<code>aria-labelledby</code>.</li>
+<li>Кастомный выпадающий список недоступен с клавиатуры: замените его на <code>&lt;select&gt;</code> или добавьте <code>tabindex=&quot;0&quot;</code>, обработку Enter/Space/стрелок, <code>aria-expanded</code> и управление фокусом.</li>
+<li>Кольцо фокуса теряется на тёмной шапке: стилизуйте <code>:focus-visible</code> кольцом с контрастом 3:1 на каждой поверхности или двухцветным контуром.</li>
+<li>Ссылка пропуска не переводит фокус: укажите её на контейнер с <code>tabindex=&quot;-1&quot;</code> (<code>&lt;main id=&quot;main&quot; tabindex=&quot;-1&quot;&gt;</code>).</li>
+<li>Масштаб ломает раскладку: замените фиксированные высоты и пиксельные ширины текстовых контейнеров на <code>min-height</code>, <code>max-inline-size</code> и переносы.</li>
+<li>Скринридер читает иконку как «звезда» или «изображение»: добавьте декоративным иконкам <code>alt=&quot;&quot;</code> или <code>aria-hidden=&quot;true&quot;</code> и проверьте доступное имя кнопок-иконок.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/" rel="noopener">W3C/WAI: WCAG 2.2 Understanding documents</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html" rel="noopener">Non-text Content (1.1.1)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html" rel="noopener">Info and Relationships (1.3.1)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html" rel="noopener">Keyboard (2.1.1)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html" rel="noopener">No Keyboard Trap (2.1.2)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html" rel="noopener">Bypass Blocks (2.4.1)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html" rel="noopener">Focus Visible (2.4.7)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html" rel="noopener">Focus Not Obscured (2.4.11)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html" rel="noopener">Dragging Movements (2.5.7)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html" rel="noopener">Target Size (2.5.8)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html" rel="noopener">Consistent Help (3.2.6)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html" rel="noopener">Redundant Entry (3.3.7)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html" rel="noopener">Accessible Authentication (3.3.8)</a></li>
+<li><a href="https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html" rel="noopener">Name, Role, Value (4.1.2)</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html" rel="noopener">Status Messages (4.1.3)</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA" rel="noopener">MDN: ARIA</a></li>
+</ul></div>
+      <div class="page-nav"><span></span><a class="page-nav-link" href="browser-automation.html">browser-automation →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

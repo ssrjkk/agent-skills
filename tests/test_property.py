@@ -96,12 +96,19 @@ def test_depth_never_exceeds_100(line_count):
 _SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 
 
+_BUILD_DOCS: Any = None
+
+
 def _load_build_docs() -> Any:
-    spec = importlib.util.spec_from_file_location("build_docs_prop", _SCRIPTS / "build_docs.py")
-    assert spec is not None and spec.loader is not None
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    """Load build_docs.py once: re-executing it for every generated example trips the Hypothesis deadline."""
+    global _BUILD_DOCS
+    if _BUILD_DOCS is None:
+        spec = importlib.util.spec_from_file_location("build_docs_prop", _SCRIPTS / "build_docs.py")
+        assert spec is not None and spec.loader is not None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _BUILD_DOCS = mod
+    return _BUILD_DOCS
 
 
 @given(st.text(max_size=300))

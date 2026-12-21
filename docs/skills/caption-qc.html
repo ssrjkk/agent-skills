@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>caption-qc — Agent Skills Library</title>
+  <meta name="description" content="Quality-check SRT captions before publishing: cue numbering, timing syntax, overlaps, min and max duration, 42-character lines, two-line limit and 20 cps reading speed with a zero-dependency linter.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/caption-qc.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="caption-qc — Agent Skills Library">
+  <meta property="og:description" content="Quality-check SRT captions before publishing: cue numbering, timing syntax, overlaps, min and max duration, 42-character lines, two-line limit and 20 cps reading speed with a zero-dependency linter.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/caption-qc.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="caption-qc — Agent Skills Library">
+  <meta name="twitter:description" content="Quality-check SRT captions before publishing: cue numbering, timing syntax, overlaps, min and max duration, 42-character lines, two-line limit and 20 cps reading speed with a zero-dependency linter.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#c084fc1a;color:#c084fc;border-color:#c084fc44">media</span>
+          <span class="tag">captions</span><span class="tag">subtitles</span><span class="tag">srt</span><span class="tag">accessibility</span><span class="tag">qc</span><span class="tag">video</span><span class="tag">reading-speed</span><span class="tag">media</span>
+        </div>
+        <h1 class="skill-page-title">caption-qc</h1>
+        <p class="skill-page-desc">Quality-check SRT captions before publishing: cue numbering, timing syntax, overlaps, min and max duration, 42-character lines, two-line limit and 20 cps reading speed with a zero-dependency linter.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>232</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/media/caption-qc" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/media/caption-qc" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><span></span><a class="page-nav-link" href="cinetic-studio.html">cinetic-studio →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Caption QC</h1>
+<blockquote>Captions are read in real time, once. If a line is too long, on screen too briefly or gone before the eye arrives, the viewer misses it — and there is no rewind for a first impression.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Write or export captions as SubRip (<code>.srt</code>): cue number, <code>HH:MM:SS,mmm --&gt; HH:MM:SS,mmm</code>, text lines, blank line between cues.</li>
+<li>Run <code>python captions-lint.py captions.srt</code>; exit code 1 lists every finding as <code>cue N: rule: detail</code>, exit code 0 prints <code>Captions OK (N cues)</code>.</li>
+<li>Fix breaks and timings in the source, rerun until clean, then watch the video at normal speed to check sync, names, speaker changes and sound descriptions by hand.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>Before publishing any video to a platform, course, webinar archive or product page that accepts SRT or VTT captions.</li>
+<li>When auto-generated captions arrive and you need to measure how far they are from human-readable standards before editing.</li>
+<li>When localising: run the same linter per language track with language-specific limits (children&#x27;s programmes, CJK width, dubbing conventions).</li>
+<li>Pre-recorded captions are an accessibility requirement, not a nice-to-have: WCAG 2.2 success criterion 1.2.2 requires captions for prerecorded audio content in synchronised media; for the web layer see <code>qa/accessibility-audit</code>, for motion specs see <code>media/cinetic-studio</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Captions are not a transcript.</strong> One idea per cue, breaks at phrase boundaries, text timed to the speech it transcribes. Never leave an article, preposition or auxiliary stranded alone on a line; avoid breaking between an adjective and its noun.</li>
+<li><strong>Defaults follow the Netflix English (USA) adult style.</strong> Up to 42 characters per line, at most 2 lines per cue, up to 20 characters per second (17 cps for children&#x27;s programmes), minimum 5/6 s (about 833 ms) and maximum 7 s per cue. This linter defaults to 1,000 ms as a conservative floor and expects those limits to be tuned per language and platform.</li>
+<li><strong>Count characters per second including spaces and punctuation.</strong> Reading speed is all characters of the cue divided by its duration in seconds; 44 characters at 20 cps need 2.2 s. If speech is faster, condense filler (&quot;you know&quot;, &quot;like&quot;, &quot;I mean&quot;), split the cue, or extend it into a pause — do not just raise the limit without saying so.</li>
+<li><strong>SRT format details.</strong> Comma milliseconds (<code>00:00:01,000</code>), hours always two digits, minutes and seconds 00–59, a blank line between cues, UTF-8 encoding (a BOM is tolerated), cues in ascending time order and sequential numbering starting at 1. One cue must end before the next begins; leave at least a frame or two of gap between consecutive one-line cues.</li>
+<li><strong>Duration has both ends.</strong> Below ~5/6 s the eye cannot register a new cue; above 7 s a static cue drifts from the speech and should be split or re-timed. Keep the reading speed of a two-line cue comfortable over its whole time on screen.</li>
+<li><strong>Translate to read, not to mirror.</strong> Subtitled translation is condensed: Netflix recommends shorter translated segments and target reading speeds that fit the same limits; never copy source-language timings onto a translation without re-segmenting.</li>
+<li><strong>Meaningful sounds and speaker changes.</strong> Caption non-speech sounds that carry meaning in brackets (<code>[door slams]</code>, <code>[phone rings]</code>), mark speakers when visuals do not make it obvious (&quot;ADA:&quot;), and keep a consistent spelling of names and numbers.</li>
+<li><strong>Platform and language differ.</strong> BBC broadcast teletext allows 37 characters per line and recommends 160–180 words per minute (0.33–0.375 s per word); 16:9 video recommends two lines, 9:16 vertical up to three. CJK characters are about twice as wide as Latin ones, so lower the character limit (and count width, not code points) for those tracks.</li>
+<li><strong>Sidecar first, then burned-in.</strong> Validate the SRT before importing it anywhere; keep captions as a selectable track where the player allows it so users can resize, restyle or turn them off. Automated lint is the floor — a human watch-through remains mandatory.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ and the standard library (<code>re</code>, <code>pathlib</code>) only. No packages and no network.</p>
+<h2>Examples</h2>
+<p>A draft caption file, <code>captions-slow.srt</code>: cue 1 is an 86-character line shown for 1.5 s, cue 2 starts before cue 1 ends, cue 3 lasts 0.5 s, cue 6 breaks numbering and has three lines, and cue 5 jumps backwards.</p>
+<div class="codeblock"><pre class="code"><code>1
+00:00:01,000 --&gt; 00:00:02,500
+Today we look at how the tide gauge station records the water level every ten minutes.
+
+2
+00:00:02,000 --&gt; 00:00:05,000
+The station sits on the north pier.
+
+3
+00:00:05,100 --&gt; 00:00:05,600
+Flagged.
+
+6
+00:00:06,500 --&gt; 00:00:09,000
+The chart keeps
+the flagged hour
+visible.
+
+5
+00:00:09,000 --&gt; 00:00:12,000
+Readings arrive every ten minutes.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The linter, <code>captions-lint.py</code>: parses blocks, reports each problem with the cue number and rule name, and exits 1 when anything is found.</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import re
+import sys
+
+TIME = re.compile(r&quot;^(\d{2}):(\d{2}):(\d{2}),(\d{3}) --&gt; (\d{2}):(\d{2}):(\d{2}),(\d{3})$&quot;)
+MAX_LINE = 42
+MAX_LINES = 2
+MAX_CPS = 20.0
+MIN_DURATION_MS = 1000
+MAX_DURATION_MS = 7000
+
+
+def ms(h: str, m: str, s: str, milli: str) -&gt; int:
+    return ((int(h) * 60 + int(m)) * 60 + int(s)) * 1000 + int(milli)
+
+
+def stamp(total: int) -&gt; str:
+    return f&quot;{total // 3600000:02d}:{total // 60000 % 60:02d}:{total // 1000 % 60:02d},{total % 1000:03d}&quot;
+
+
+def lint(srt: str) -&gt; list[str]:
+    srt = srt.lstrip(&quot;\ufeff&quot;)
+    if not srt.strip():
+        return [&quot;file: empty: no cues found&quot;]
+    problems: list[str] = []
+    expected, previous_end = 1, None
+    for block in re.split(r&quot;\n\s*\n&quot;, srt.strip()):
+        lines = block.splitlines()
+        number, timing, text_lines = lines[0].strip(), (lines[1].strip() if len(lines) &gt; 1 else &quot;&quot;), lines[2:]
+        if not number.isdigit():
+            problems.append(f&quot;block {expected}: malformed: expected a cue number, got {number!r}&quot;)
+            continue
+        match = TIME.match(timing)
+        if match is None:
+            problems.append(f&quot;cue {number}: timing: expected HH:MM:SS,mmm --&gt; HH:MM:SS,mmm, got {timing!r}&quot;)
+            expected = int(number) + 1
+            continue
+        fields = [int(value) for value in match.groups()]
+        if fields[1] &gt; 59 or fields[2] &gt; 59 or fields[5] &gt; 59 or fields[6] &gt; 59:
+            problems.append(f&quot;cue {number}: timing: minutes and seconds must be 00-59, got {timing!r}&quot;)
+            expected = int(number) + 1
+            continue
+        if int(number) != expected:
+            problems.append(f&quot;cue {number}: numbering: expected {expected}, got {number}&quot;)
+        start, end = ms(*match.groups()[:4]), ms(*match.groups()[4:])
+        if end &lt;= start:
+            problems.append(f&quot;cue {number}: timing: end {stamp(end)} is not after start {stamp(start)}&quot;)
+        elif end - start &lt; MIN_DURATION_MS:
+            problems.append(f&quot;cue {number}: duration: {end - start} ms is shorter than {MIN_DURATION_MS} ms&quot;)
+        elif end - start &gt; MAX_DURATION_MS:
+            problems.append(f&quot;cue {number}: duration: {end - start} ms is longer than {MAX_DURATION_MS} ms&quot;)
+        if previous_end is not None and start &lt; previous_end:
+            problems.append(f&quot;cue {number}: overlap: starts at {stamp(start)} before the previous cue ends at {stamp(previous_end)}&quot;)
+        if not any(line.strip() for line in text_lines):
+            problems.append(f&quot;cue {number}: empty: cue has no text&quot;)
+        if len(text_lines) &gt; MAX_LINES:
+            problems.append(f&quot;cue {number}: max-lines: {len(text_lines)} lines, at most {MAX_LINES}&quot;)
+        for index, line in enumerate(text_lines, 1):
+            if len(line) &gt; MAX_LINE:
+                problems.append(f&quot;cue {number}: line-length: line {index} has {len(line)} characters, at most {MAX_LINE}&quot;)
+        chars = sum(len(line) for line in text_lines)
+        if end &gt; start and chars:
+            cps = chars / ((end - start) / 1000)
+            if cps &gt; MAX_CPS:
+                problems.append(f&quot;cue {number}: reading-speed: {cps:.1f} cps &gt; {MAX_CPS:.0f}&quot;)
+        previous_end = end if previous_end is None else max(previous_end, end)
+        expected = int(number) + 1
+    return problems
+
+
+if __name__ == &quot;__main__&quot;:
+    text = Path(sys.argv[1]).read_text(encoding=&quot;utf-8&quot;)
+    problems = lint(text)
+    cues = len(re.findall(r&quot;(?m)^\d+\n\d{2}:\d{2}:\d{2},\d{3} --&gt; &quot;, text))
+    label = &quot;cue&quot; if cues == 1 else &quot;cues&quot;
+    print(&quot;\n&quot;.join(problems) if problems else f&quot;Captions OK ({cues} {label})&quot;)
+    raise SystemExit(1 if problems else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What <code>python captions-lint.py captions-slow.srt</code> prints — seven findings, exit code 1:</p>
+<div class="codeblock"><pre class="code"><code>cue 1: line-length: line 1 has 86 characters, at most 42
+cue 1: reading-speed: 57.3 cps &gt; 20
+cue 2: overlap: starts at 00:00:02,000 before the previous cue ends at 00:00:02,500
+cue 3: duration: 500 ms is shorter than 1000 ms
+cue 6: numbering: expected 4, got 6
+cue 6: max-lines: 3 lines, at most 2
+cue 5: numbering: expected 7, got 5</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The repaired file, <code>captions-fixed.srt</code>: cue 1 is split into two lines and held for 4.5 s, cues 2–5 are re-timed and renumbered with gaps between them, and cue 4 fits in two lines.</p>
+<div class="codeblock"><pre class="code"><code>1
+00:00:01,000 --&gt; 00:00:05,500
+Today we look at how the tide gauge
+records the water level every ten minutes.
+
+2
+00:00:05,600 --&gt; 00:00:08,600
+The station sits on the north pier.
+
+3
+00:00:08,700 --&gt; 00:00:10,200
+Flagged.
+
+4
+00:00:10,300 --&gt; 00:00:14,000
+The chart keeps the flagged hour
+visible.
+
+5
+00:00:14,100 --&gt; 00:00:17,000
+Readings arrive every ten minutes.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Running <code>python captions-lint.py captions-fixed.srt</code> now exits 0 and prints <code>Captions OK (5 cues)</code>; the rules behind every finding:</p>
+<div class="codeblock"><pre class="code"><code>rule           default              triggers when                            fix
+numbering      starts at 1, +1      cue number differs from expected         renumber sequentially on save
+timing         HH:MM:SS,mmm --&gt; ... pattern mismatch, or minutes/s &gt; 59      fix the timestamp; SRT uses a comma
+duration       1,000 - 7,000 ms     shorter or longer than the range         re-time the cue (Netflix: 5/6 s to 7 s)
+overlap        none                 cue starts before the previous ends      trim the earlier end or move the start
+empty          at least one line    no non-blank text line                   add the text or delete the cue
+max-lines      2                    more than two text lines                 split into two cues or merge lines
+line-length    42 characters        a text line longer than the limit        break at a phrase boundary or shorten
+reading-speed  20.0 cps             characters / duration &gt; limit            shorten the text, split or extend the cue</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Export or write the SRT in UTF-8; fix structural findings first (numbering, timing syntax, overlaps, duration) because moving timings changes everything downstream.</li>
+<li>Rerun the linter and fix reading speed and line length: split a long cue at a clause boundary, cut filler words, use the slack in a neighbouring cue, then re-check CPS and overlap.</li>
+<li>Read the captions against the audio at normal speed: names, numbers, speaker changes, sound descriptions in brackets and line breaks that respect phrases.</li>
+<li>Repeat the lint with language-specific limits for each translated track (17 cps for children&#x27;s content, narrower character limits for CJK).</li>
+<li>Import the file into the actual player or platform, seek through a few cues, check the font and encoding render correctly, then publish with captions as a selectable track.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>python captions-lint.py captions-slow.srt</code> exits 1 and prints the seven documented lines in order: line-length and reading-speed for cue 1, overlap for cue 2, duration for cue 3, numbering and max-lines for cue 6, numbering for cue 5.</li>
+<li><code>python captions-lint.py captions-fixed.srt</code> exits 0 and prints <code>Captions OK (5 cues)</code>; a single clean cue prints <code>Captions OK (1 cue)</code>.</li>
+<li><code>lint(&quot;&quot;)</code> returns <code>[&quot;file: empty: no cues found&quot;]</code>; a UTF-8 BOM at the start of the file is ignored; <code>00:00:99,000</code> is reported as <code>timing: minutes and seconds must be 00-59</code>; a block whose first line is not a number is reported as <code>block N: malformed</code>; a cue with no text is reported as <code>empty</code>.</li>
+<li>Reading speed is total characters divided by seconds: cue 1 in the draft is 86 characters over 1.5 s = 57.3 cps; a cue of over 7,000 ms is reported as <code>duration: ... longer than 7000 ms</code>.</li>
+<li>The linter checks the text file only; video sync, translation quality, speaker labels and how the target player renders fonts must be verified by watching the result.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>Adjacent cues flagged as overlap: the next cue starts at the same millisecond the previous ends or earlier; trim the previous end by a frame (about 42 ms at 24 fps) or move the next start, do not leave them touching.</li>
+<li>Almost every cue is over reading speed: the speech is too fast or the text is too literal; condense filler and contractions, split cues across pauses, and only then consider a deliberately higher limit for that platform.</li>
+<li>Translated captions fail everywhere: the translation reused the source timings; re-segment the translation to its own length and re-time it against the audio (translations are usually shorter than literal renderings).</li>
+<li>Numbering errors after manual edits: insert/reorder/delete operations leave gaps or duplicates; renumber cues sequentially from 1 (most editors do this on save; hand-edited files do not).</li>
+<li>Player shows boxes or garbled characters: the file is not UTF-8 or the player&#x27;s font lacks the script; save as UTF-8 and test the exact file in the target player.</li>
+<li>Lines wrap differently in the player than in the file: the player reflows text; keep explicit short lines in the SRT and verify on the real device, because the linter cannot see the rendering.</li>
+<li>CJK or vertical-video captions still feel cramped: code points undercount wide characters and 9:16 layouts allow more lines but fewer characters per line; set limits per script and aspect ratio.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://www.w3.org/TR/webvtt1/" rel="noopener">W3C: WebVTT</a> · <a href="https://www.w3.org/WAI/media/av/" rel="noopener">W3C WAI: Audio and Video Media</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded.html" rel="noopener">WCAG 2.2: Captions (Prerecorded)</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebVTT_API" rel="noopener">MDN: WebVTT API</a> · <a href="https://en.wikipedia.org/wiki/SubRip" rel="noopener">Wikipedia: SubRip</a></li>
+<li><a href="https://www.bbc.co.uk/accessibility/forproducts/guides/subtitles/" rel="noopener">BBC: Subtitle guidelines</a></li>
+<li><a href="https://partnerhelp.netflixstudios.com/hc/en-us/articles/215758617-Timed-Text-Style-Guide-General-Requirements" rel="noopener">Netflix: Timed Text Style Guide — General Requirements</a> · <a href="https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-USA-Timed-Text-Style-Guide" rel="noopener">Netflix: English (USA) Timed Text Style Guide</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Контроль качества субтитров</h1>
+<blockquote>Субтитры читают в реальном времени и один раз. Если строка слишком длинная, висит слишком мало или исчезает раньше, чем взгляд до неё дошёл, зритель её пропускает — и перемотки для первого впечатления нет.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Напишите или экспортируйте субтитры в SubRip (<code>.srt</code>): номер реплики, <code>HH:MM:SS,mmm --&gt; HH:MM:SS,mmm</code>, строки текста, пустая строка между репликами.</li>
+<li>Запустите <code>python captions-lint.py captions.srt</code>; код выхода 1 перечисляет находки в виде <code>cue N: rule: detail</code>, код 0 печатает <code>Captions OK (N cues)</code>.</li>
+<li>Исправьте переносы и таймкоды в исходнике, повторяйте до чистого результата, затем вручную просмотрите видео на обычной скорости: синхронизация, имена, смена говорящих и описания звуков.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Перед публикацией любого видео на платформе, в курсе, архиве вебинаров или на странице продукта, который принимает SRT или VTT.</li>
+<li>Когда пришли автосгенерированные субтитры и нужно понять, насколько они далеки от читаемых стандартов до редактирования.</li>
+<li>При локализации: запускайте тот же линтер для каждой языковой дорожки со своими лимитами (детские программы, ширина CJK, конвенции дубляжа).</li>
+<li>Субтитры для заранее записанного видео — требование доступности, а не украшение: критерий WCAG 2.2 1.2.2 требует субтитры для записанного аудиосодержания в синхронизированных медиа; для веб-слоя смотрите <code>qa/accessibility-audit</code>, для спецификаций движения — <code>media/cinetic-studio</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Субтитры — не стенограмма.</strong> Одна мысль на реплику, переносы на границах фраз, текст синхронизирован с речью, которую он передаёт. Не оставляйте артикль, предлог или вспомогательный глагол в одиночестве на строке; избегайте разрыва между прилагательным и существительным.</li>
+<li><strong>Значения по умолчанию следуют стилю Netflix для английского (США, взрослые).</strong> До 42 символов в строке, не более 2 строк на реплику, до 20 символов в секунду (17 cps для детских программ), минимум 5/6 с (около 833 мс) и максимум 7 с на реплику. Этот линтер по умолчанию берёт 1000 мс как консервативный минимум и предполагает, что лимиты настраиваются под язык и платформу.</li>
+<li><strong>Считайте символы в секунду вместе с пробелами и пунктуацией.</strong> Скорость чтения — все символы реплики, делённые на её длительность в секундах; 44 символа при 20 cps требуют 2,2 с. Если речь быстрее, сокращайте филлеры («ну», «как бы», «в общем»), делите реплику или растягивайте её в паузу — не поднимайте лимит молча.</li>
+<li><strong>Детали формата SRT.</strong> Миллисекунды через запятую (<code>00:00:01,000</code>), часы всегда две цифры, минуты и секунды 00–59, пустая строка между репликами, кодировка UTF-8 (BOM допускается), реплики по возрастанию времени и сквозная нумерация с 1. Одна реплика должна заканчиваться до начала следующей; между соседними однострочными репликами оставляйте зазор хотя бы в пару кадров.</li>
+<li><strong>У длительности есть оба предела.</strong> Короче ~5/6 с глаз не успевает заметить новую реплику; дольше 7 с статичная реплика отрывается от речи и её пора делить или переставлять. Скорость чтения двухстрочной реплики должна быть комфортной на всём её времени на экране.</li>
+<li><strong>Переводите для чтения, а не зеркально.</strong> Перевод субтитров сокращают: Netflix рекомендует более короткие переведённые сегменты и целевую скорость чтения в тех же лимитах; никогда не переносите тайминги исходного языка на перевод без повторной сегментации.</li>
+<li><strong>Значимые звуки и смена говорящих.</strong> Подписывайте в скобках неречевые звуки, несущие смысл (<code>[хлопает дверь]</code>, <code>[звонит телефон]</code>), помечайте говорящего, когда по картинке это не очевидно («АДА:»), и держите единое написание имён и чисел.</li>
+<li><strong>Платформы и языки различаются.</strong> Телетекст BBC допускает 37 символов в строке и рекомендует 160–180 слов в минуту (0,33–0,375 с на слово); для видео 16:9 рекомендуются две строки, для вертикального 9:16 — до трёх. Символы CJK примерно вдвое шире латиницы, поэтому для таких дорожек снижайте лимит символов (и считайте ширину, а не кодовые точки).</li>
+<li><strong>Сначала отдельный файл, потом вшивание.</strong> Проверьте SRT до импорта куда-либо; оставляйте субтитры переключаемой дорожкой, где плеер это позволяет, чтобы пользователь мог изменить размер, стиль или отключить их. Автоматический линтер — лишь нижняя планка, ручной просмотр обязателен.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.10+ и только стандартная библиотека (<code>re</code>, <code>pathlib</code>). Без пакетов и сети.</p>
+<h2>Примеры</h2>
+<p>Черновик субтитров <code>captions-slow.srt</code>: реплика 1 — строка из 86 символов на 1,5 с, реплика 2 начинается до конца реплики 1, реплика 3 длится 0,5 с, реплика 6 ломает нумерацию и содержит три строки, а реплика 5 прыгает назад.</p>
+<div class="codeblock"><pre class="code"><code>1
+00:00:01,000 --&gt; 00:00:02,500
+Today we look at how the tide gauge station records the water level every ten minutes.
+
+2
+00:00:02,000 --&gt; 00:00:05,000
+The station sits on the north pier.
+
+3
+00:00:05,100 --&gt; 00:00:05,600
+Flagged.
+
+6
+00:00:06,500 --&gt; 00:00:09,000
+The chart keeps
+the flagged hour
+visible.
+
+5
+00:00:09,000 --&gt; 00:00:12,000
+Readings arrive every ten minutes.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Линтер <code>captions-lint.py</code>: разбирает блоки, сообщает о каждой проблеме с номером реплики и именем правила и завершается с кодом 1, если что-то найдено.</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import re
+import sys
+
+TIME = re.compile(r&quot;^(\d{2}):(\d{2}):(\d{2}),(\d{3}) --&gt; (\d{2}):(\d{2}):(\d{2}),(\d{3})$&quot;)
+MAX_LINE = 42
+MAX_LINES = 2
+MAX_CPS = 20.0
+MIN_DURATION_MS = 1000
+MAX_DURATION_MS = 7000
+
+
+def ms(h: str, m: str, s: str, milli: str) -&gt; int:
+    return ((int(h) * 60 + int(m)) * 60 + int(s)) * 1000 + int(milli)
+
+
+def stamp(total: int) -&gt; str:
+    return f&quot;{total // 3600000:02d}:{total // 60000 % 60:02d}:{total // 1000 % 60:02d},{total % 1000:03d}&quot;
+
+
+def lint(srt: str) -&gt; list[str]:
+    srt = srt.lstrip(&quot;\ufeff&quot;)
+    if not srt.strip():
+        return [&quot;file: empty: no cues found&quot;]
+    problems: list[str] = []
+    expected, previous_end = 1, None
+    for block in re.split(r&quot;\n\s*\n&quot;, srt.strip()):
+        lines = block.splitlines()
+        number, timing, text_lines = lines[0].strip(), (lines[1].strip() if len(lines) &gt; 1 else &quot;&quot;), lines[2:]
+        if not number.isdigit():
+            problems.append(f&quot;block {expected}: malformed: expected a cue number, got {number!r}&quot;)
+            continue
+        match = TIME.match(timing)
+        if match is None:
+            problems.append(f&quot;cue {number}: timing: expected HH:MM:SS,mmm --&gt; HH:MM:SS,mmm, got {timing!r}&quot;)
+            expected = int(number) + 1
+            continue
+        fields = [int(value) for value in match.groups()]
+        if fields[1] &gt; 59 or fields[2] &gt; 59 or fields[5] &gt; 59 or fields[6] &gt; 59:
+            problems.append(f&quot;cue {number}: timing: minutes and seconds must be 00-59, got {timing!r}&quot;)
+            expected = int(number) + 1
+            continue
+        if int(number) != expected:
+            problems.append(f&quot;cue {number}: numbering: expected {expected}, got {number}&quot;)
+        start, end = ms(*match.groups()[:4]), ms(*match.groups()[4:])
+        if end &lt;= start:
+            problems.append(f&quot;cue {number}: timing: end {stamp(end)} is not after start {stamp(start)}&quot;)
+        elif end - start &lt; MIN_DURATION_MS:
+            problems.append(f&quot;cue {number}: duration: {end - start} ms is shorter than {MIN_DURATION_MS} ms&quot;)
+        elif end - start &gt; MAX_DURATION_MS:
+            problems.append(f&quot;cue {number}: duration: {end - start} ms is longer than {MAX_DURATION_MS} ms&quot;)
+        if previous_end is not None and start &lt; previous_end:
+            problems.append(f&quot;cue {number}: overlap: starts at {stamp(start)} before the previous cue ends at {stamp(previous_end)}&quot;)
+        if not any(line.strip() for line in text_lines):
+            problems.append(f&quot;cue {number}: empty: cue has no text&quot;)
+        if len(text_lines) &gt; MAX_LINES:
+            problems.append(f&quot;cue {number}: max-lines: {len(text_lines)} lines, at most {MAX_LINES}&quot;)
+        for index, line in enumerate(text_lines, 1):
+            if len(line) &gt; MAX_LINE:
+                problems.append(f&quot;cue {number}: line-length: line {index} has {len(line)} characters, at most {MAX_LINE}&quot;)
+        chars = sum(len(line) for line in text_lines)
+        if end &gt; start and chars:
+            cps = chars / ((end - start) / 1000)
+            if cps &gt; MAX_CPS:
+                problems.append(f&quot;cue {number}: reading-speed: {cps:.1f} cps &gt; {MAX_CPS:.0f}&quot;)
+        previous_end = end if previous_end is None else max(previous_end, end)
+        expected = int(number) + 1
+    return problems
+
+
+if __name__ == &quot;__main__&quot;:
+    text = Path(sys.argv[1]).read_text(encoding=&quot;utf-8&quot;)
+    problems = lint(text)
+    cues = len(re.findall(r&quot;(?m)^\d+\n\d{2}:\d{2}:\d{2},\d{3} --&gt; &quot;, text))
+    label = &quot;cue&quot; if cues == 1 else &quot;cues&quot;
+    print(&quot;\n&quot;.join(problems) if problems else f&quot;Captions OK ({cues} {label})&quot;)
+    raise SystemExit(1 if problems else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что печатает <code>python captions-lint.py captions-slow.srt</code> — семь находок, код выхода 1:</p>
+<div class="codeblock"><pre class="code"><code>cue 1: line-length: line 1 has 86 characters, at most 42
+cue 1: reading-speed: 57.3 cps &gt; 20
+cue 2: overlap: starts at 00:00:02,000 before the previous cue ends at 00:00:02,500
+cue 3: duration: 500 ms is shorter than 1000 ms
+cue 6: numbering: expected 4, got 6
+cue 6: max-lines: 3 lines, at most 2
+cue 5: numbering: expected 7, got 5</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Исправленный файл <code>captions-fixed.srt</code>: реплика 1 разделена на две строки и держится 4,5 с, реплики 2–5 переставлены по времени и перенумерованы с зазорами, а реплика 4 укладывается в две строки.</p>
+<div class="codeblock"><pre class="code"><code>1
+00:00:01,000 --&gt; 00:00:05,500
+Today we look at how the tide gauge
+records the water level every ten minutes.
+
+2
+00:00:05,600 --&gt; 00:00:08,600
+The station sits on the north pier.
+
+3
+00:00:08,700 --&gt; 00:00:10,200
+Flagged.
+
+4
+00:00:10,300 --&gt; 00:00:14,000
+The chart keeps the flagged hour
+visible.
+
+5
+00:00:14,100 --&gt; 00:00:17,000
+Readings arrive every ten minutes.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Запуск <code>python captions-lint.py captions-fixed.srt</code> теперь завершается с кодом 0 и печатает <code>Captions OK (5 cues)</code>; правила, стоящие за каждой находкой:</p>
+<div class="codeblock"><pre class="code"><code>rule           default              triggers when                            fix
+numbering      starts at 1, +1      cue number differs from expected         renumber sequentially on save
+timing         HH:MM:SS,mmm --&gt; ... pattern mismatch, or minutes/s &gt; 59      fix the timestamp; SRT uses a comma
+duration       1,000 - 7,000 ms     shorter or longer than the range         re-time the cue (Netflix: 5/6 s to 7 s)
+overlap        none                 cue starts before the previous ends      trim the earlier end or move the start
+empty          at least one line    no non-blank text line                   add the text or delete the cue
+max-lines      2                    more than two text lines                 split into two cues or merge lines
+line-length    42 characters        a text line longer than the limit        break at a phrase boundary or shorten
+reading-speed  20.0 cps             characters / duration &gt; limit            shorten the text, split or extend the cue</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Экспортируйте или напишите SRT в UTF-8; сначала исправьте структурные находки (нумерация, синтаксис таймкодов, перекрытия, длительность), потому что сдвиг таймингов меняет всё остальное.</li>
+<li>Перезапустите линтер и исправьте скорость чтения и длину строк: делите длинную реплику на границе фразы, убирайте филлеры, используйте запас в соседней реплике, затем снова проверяйте CPS и перекрытия.</li>
+<li>Прочитайте субтитры вместе со звуком на обычной скорости: имена, числа, смена говорящих, описания звуков в скобках и переносы, уважающие границы фраз.</li>
+<li>Повторите линт со своими лимитами для каждой переведённой дорожки (17 cps для детского контента, более узкие лимиты для CJK).</li>
+<li>Импортируйте файл в настоящий плеер или на платформу, пролистайте несколько реплик, проверьте отображение шрифта и кодировки и публикуйте с субтитрами как переключаемой дорожкой.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>python captions-lint.py captions-slow.srt</code> завершается с кодом 1 и печатает семь задокументированных строк по порядку: line-length и reading-speed для реплики 1, overlap для реплики 2, duration для реплики 3, numbering и max-lines для реплики 6, numbering для реплики 5.</li>
+<li><code>python captions-lint.py captions-fixed.srt</code> завершается с кодом 0 и печатает <code>Captions OK (5 cues)</code>; одна чистая реплика печатает <code>Captions OK (1 cue)</code>.</li>
+<li><code>lint(&quot;&quot;)</code> возвращает <code>[&quot;file: empty: no cues found&quot;]</code>; UTF-8 BOM в начале файла игнорируется; <code>00:00:99,000</code> помечается как <code>timing: minutes and seconds must be 00-59</code>; блок, первая строка которого не число, помечается как <code>block N: malformed</code>; реплика без текста — как <code>empty</code>.</li>
+<li>Скорость чтения — все символы, делённые на секунды: реплика 1 черновика — 86 символов за 1,5 с = 57,3 cps; реплика дольше 7000 мс помечается как <code>duration: ... longer than 7000 ms</code>.</li>
+<li>Линтер проверяет только текстовый файл; синхронизацию с видео, качество перевода, подписи говорящих и отображение шрифтов в целевом плеере нужно проверять просмотром.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Соседние реплики помечаются как overlap: следующая начинается в ту же миллисекунду, что заканчивается предыдущая, или раньше; сдвиньте конец предыдущей на кадр (около 42 мс при 24 fps) или начало следующей, не оставляйте их встык.</li>
+<li>Почти все реплики превышают скорость чтения: речь слишком быстрая или текст слишком буквальный; сокращайте филлеры и используйте стяжённые формы, делите реплики по паузам и только потом осознанно поднимайте лимит для этой платформы.</li>
+<li>Переведённые субтитры проваливаются везде: перевод скопировал тайминги исходника; переразметьте перевод под его собственную длину и переставьте по времени под аудио (перевод обычно короче буквального изложения).</li>
+<li>Ошибки нумерации после ручных правок: вставка, перестановка или удаление оставляют пропуски и дубли; перенумеруйте реплики подряд с 1 (большинство редакторов делают это при сохранении, ручные файлы — нет).</li>
+<li>Плеер показывает квадраты или кракозябры: файл не в UTF-8 или в шрифте плеера нет нужной письменности; сохраните в UTF-8 и проверьте именно этот файл в целевом плеере.</li>
+<li>Строки в плеере переносятся иначе, чем в файле: плеер переформатирует текст; держите в SRT явные короткие строки и проверяйте на реальном устройстве, потому что линтер не видит рендеринг.</li>
+<li>Субтитры для CJK или вертикального видео всё ещё тесные: кодовые точки недооценивают ширину иероглифов, а раскладка 9:16 допускает больше строк, но меньше символов в строке; задавайте лимиты под письменность и соотношение сторон.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://www.w3.org/TR/webvtt1/" rel="noopener">W3C: WebVTT</a> · <a href="https://www.w3.org/WAI/media/av/" rel="noopener">W3C WAI: Audio and Video Media</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded.html" rel="noopener">WCAG 2.2: Captions (Prerecorded)</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebVTT_API" rel="noopener">MDN: WebVTT API</a> · <a href="https://en.wikipedia.org/wiki/SubRip" rel="noopener">Wikipedia: SubRip</a></li>
+<li><a href="https://www.bbc.co.uk/accessibility/forproducts/guides/subtitles/" rel="noopener">BBC: Subtitle guidelines</a></li>
+<li><a href="https://partnerhelp.netflixstudios.com/hc/en-us/articles/215758617-Timed-Text-Style-Guide-General-Requirements" rel="noopener">Netflix: Timed Text Style Guide — General Requirements</a> · <a href="https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-USA-Timed-Text-Style-Guide" rel="noopener">Netflix: English (USA) Timed Text Style Guide</a></li>
+</ul></div>
+      <div class="page-nav"><span></span><a class="page-nav-link" href="cinetic-studio.html">cinetic-studio →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

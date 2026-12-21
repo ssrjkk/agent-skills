@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>firmware-image-formats — Agent Skills Library</title>
+  <meta name="description" content="Check Intel HEX and Motorola S-record firmware images before flashing: record checksums, extended addressing, entry points, overlapping data, region maps and termination records with a zero-dependency linter.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/firmware-image-formats.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="firmware-image-formats — Agent Skills Library">
+  <meta property="og:description" content="Check Intel HEX and Motorola S-record firmware images before flashing: record checksums, extended addressing, entry points, overlapping data, region maps and termination records with a zero-dependency linter.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/firmware-image-formats.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="firmware-image-formats — Agent Skills Library">
+  <meta name="twitter:description" content="Check Intel HEX and Motorola S-record firmware images before flashing: record checksums, extended addressing, entry points, overlapping data, region maps and termination records with a zero-dependency linter.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#84cc161a;color:#84cc16;border-color:#84cc1644">embedded</span>
+          <span class="tag">embedded</span><span class="tag">firmware</span><span class="tag">intel-hex</span><span class="tag">s-record</span><span class="tag">flashing</span><span class="tag">bootloader</span><span class="tag">validation</span><span class="tag">tooling</span>
+        </div>
+        <h1 class="skill-page-title">firmware-image-formats</h1>
+        <p class="skill-page-desc">Check Intel HEX and Motorola S-record firmware images before flashing: record checksums, extended addressing, entry points, overlapping data, region maps and termination records with a zero-dependency linter.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>6</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>293</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/embedded/firmware-image-formats" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/embedded/firmware-image-formats" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><span></span><a class="page-nav-link" href="rust-embedded.html">rust-embedded →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Firmware Image Formats</h1>
+<blockquote>A firmware image is a memory map written in ASCII. One bad checksum byte or a silent overlap between two merged images is all it takes to ship a board that does not boot.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Export the image as Intel HEX (<code>.hex</code>, <code>.ihex</code>) or Motorola S-record (<code>.s19</code>, <code>.srec</code>, <code>.mot</code>); both are plain ASCII line formats carrying addresses, data bytes and checksums.</li>
+<li>Run <code>python hexlint.py app.hex app.s19</code>; checksum errors, overlaps, malformed records, missing terminators and count mismatches print as <code>file:line: message</code> with exit code 1, clean files print <code>file: OK (records, regions, entry)</code>.</li>
+<li>Fix the image build (merge, linker or conversion step), rerun, and flash only files that pass.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>Before flashing or releasing any firmware: bootloader images, combined bootloader + application images, OTA payloads and factory programming files.</li>
+<li>When a programmer reports a checksum error at a line, or a merged image behaves differently from the two images it was built from.</li>
+<li>When converting between Intel HEX, S-record and raw binary (<code>objcopy -I ihex -O srec ...</code>) and you need to confirm the bytes, regions and entry point survived.</li>
+<li>For embedded code and toolchain structure see <code>embedded/rust-embedded</code>; for publishing and signing the raw binary see <code>security/supply-chain</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Intel HEX record anatomy.</strong> Each line is <code>:LLAAAATT[DD...]CC</code>: byte count, 16-bit address, record type, data bytes, checksum. Types: <code>00</code> data, <code>01</code> EOF (canonically <code>:00000001FF</code>), <code>02</code> extended segment address (base = value × 16), <code>03</code> start segment address (CS:IP), <code>04</code> extended linear address (base = value × 65536), <code>05</code> start linear address (EIP). The checksum is the two&#x27;s complement of the sum of every byte from <code>LL</code> through the last data byte, so the sum of the whole record&#x27;s bytes is 0 mod 256.</li>
+<li><strong>S-record anatomy.</strong> Each line is <code>S&lt;type&gt;&lt;count&gt;&lt;address&gt;&lt;DD...&gt;CC</code>: <code>count</code> is the number of bytes after the count field (address + data + checksum), and the checksum is the one&#x27;s complement of the least significant byte of the sum of count, address and data bytes (sum ≡ 0xFF mod 256). <code>S0</code> header, <code>S1</code>/<code>S2</code>/<code>S3</code> data with 16/24/32-bit addresses, <code>S5</code>/<code>S6</code> data-record count, <code>S7</code>/<code>S8</code>/<code>S9</code> termination with the start address (32/24/16-bit), <code>S4</code> reserved.</li>
+<li><strong>Addresses versus offsets.</strong> Intel HEX data records hold offsets relative to the most recent extended-address record, so changing the base affects only the records that follow it; S1/S2/S3 hold absolute addresses. Merge images with a tool that understands records, never by concatenating text files.</li>
+<li><strong>Overlaps are errors, not last-write-wins.</strong> Two records covering the same byte usually mean two input images overlapped during a merge. A programmer may reject the file or silently program different bytes than intended; the linter reports both ranges and the line that wrote first.</li>
+<li><strong>The entry point is not data.</strong> Type 03/05 records and S7/S8/S9 records set the start address (reset vector or instruction pointer); they carry no bytes and do not change the data regions. Confirm the entry in the <code>OK</code> line lands in your vector table or application, not in a gap left by the merge.</li>
+<li><strong>One terminator, nothing after it.</strong> Intel HEX ends with one type 01 record, S-records with one S7/S8/S9; any record after the terminator is an error. An S5/S6 count record, when present, must equal the number of data records (S1/S2/S3 only, not the header or count record).</li>
+<li><strong>One bad line means regenerate.</strong> Checksum failures are reported per line and the failed line is ignored; a single corrupt line usually comes from a truncated or hand-edited transfer. Regenerate the file from the build rather than guessing the checksum, unless you know exactly which byte changed.</li>
+<li><strong>&quot;It flashed&quot; proves nothing.</strong> Programmers and bootloaders validate different subsets of the format. Lint every published image in CI, and after flashing read the device memory back and compare the raw bytes with the binary the image was built from.</li>
+<li><strong>Keep the raw binary as the source of truth.</strong> Hex and S-record are transport encodings of a raw binary plus addresses. When two tools disagree, compare the raw binary and its hash, not the text lines.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ and the standard library (<code>pathlib</code>, <code>sys</code>) for the linter. Any toolchain that emits Intel HEX or S-record (<code>objcopy</code>, vendor IDEs, <code>srec_cat</code>) to produce and convert the images.</p>
+<h2>Examples</h2>
+<p>A draft Intel HEX image, <code>app.hex</code>, for a microcontroller at flash base <code>0x08000000</code>: line 4 overlaps line 3, line 7 has a corrupted checksum (<code>00</code>) and the type 05 record sets the entry point to <code>0x08000101</code>.</p>
+<div class="codeblock"><pre class="code"><code>:020000040800F2
+:10000000000102030405060708090A0B0C0D0E0F78
+:10001000101112131415161718191A1B1C1D1E1F68
+:08001800A0A1A2A3A4A5A6A7C4
+:04004000DEADBEEF84
+:0400000508000101ED
+:040020002021222300
+:00000001FF</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The linter, <code>hexlint.py</code>: detects the format from the first line, validates every record&#x27;s length and checksum, tracks overlaps and contiguous regions, and reads the entry point.</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import sys
+
+IHX_TYPES = {0, 1, 2, 3, 4, 5}
+SREC_ADDRESS = {0: 2, 1: 2, 2: 3, 3: 4, 4: 0, 5: 2, 6: 3, 7: 4, 8: 3, 9: 2}
+
+
+class RecordError(ValueError):
+    &quot;&quot;&quot;One malformed or corrupt record line.&quot;&quot;&quot;
+
+
+def parse_ihex(line: str) -&gt; tuple[int, int, bytes]:
+    &quot;&quot;&quot;Decode one Intel HEX line into (address, record type, data), verifying length and checksum.&quot;&quot;&quot;
+    if len(line) &lt; 11 or (len(line) - 1) % 2:
+        raise RecordError(&quot;record is too short or has an odd number of hex digits&quot;)
+    try:
+        raw = bytes.fromhex(line[1:])
+    except ValueError as error:
+        raise RecordError(&quot;record contains non-hex characters&quot;) from error
+    count, rtype = raw[0], raw[3]
+    if len(raw) != count + 5:
+        raise RecordError(f&quot;byte count {count} does not match {len(raw) - 5} data bytes&quot;)
+    if sum(raw) &amp; 0xFF:
+        raise RecordError(f&quot;checksum mismatch: expected 0x{(-sum(raw[:-1])) &amp; 0xFF:02x}, got 0x{raw[-1]:02x}&quot;)
+    if rtype not in IHX_TYPES:
+        raise RecordError(f&quot;unknown record type {rtype:02x}&quot;)
+    return (raw[1] &lt;&lt; 8) | raw[2], rtype, raw[4:-1]
+
+
+def parse_srec(line: str) -&gt; tuple[int, int, bytes]:
+    &quot;&quot;&quot;Decode one Motorola S-record line into (record kind, address, data), verifying checksum.&quot;&quot;&quot;
+    if len(line) &lt; 10 or (len(line) - 2) % 2 or line[1] not in &quot;0123456789&quot;:
+        raise RecordError(&quot;malformed S-record header or odd number of hex digits&quot;)
+    kind = int(line[1])
+    try:
+        raw = bytes.fromhex(line[2:])
+    except ValueError as error:
+        raise RecordError(&quot;record contains non-hex characters&quot;) from error
+    count = raw[0]
+    if len(raw) != count + 1:
+        raise RecordError(f&quot;byte count {count} does not match {len(raw) - 1} bytes&quot;)
+    if (sum(raw) &amp; 0xFF) != 0xFF:
+        raise RecordError(f&quot;checksum mismatch: expected 0x{(0xFF - sum(raw[:-1])) &amp; 0xFF:02x}, got 0x{raw[-1]:02x}&quot;)
+    width = SREC_ADDRESS[kind]
+    if len(raw) &lt; width + 2:
+        raise RecordError(f&quot;S{kind} record is too short for a {width}-byte address&quot;)
+    return kind, int.from_bytes(raw[1:1 + width], &quot;big&quot;), raw[1 + width:-1]
+
+
+def add_data(start: int, data: bytes, line: int, spans: list[tuple[int, int, int]]) -&gt; str | None:
+    &quot;&quot;&quot;Remember a written byte range; return an overlap message when it intersects an earlier one.&quot;&quot;&quot;
+    end = start + len(data) - 1
+    for first, last, seen in spans:
+        if start &lt;= last and first &lt;= end:
+            return f&quot;overlap: 0x{start:08x}-0x{end:08x} already covered by 0x{first:08x}-0x{last:08x} (line {seen})&quot;
+    spans.append((start, end, line))
+    return None
+
+
+def regions(spans: list[tuple[int, int, int]]) -&gt; list[tuple[int, int]]:
+    &quot;&quot;&quot;Merge written ranges into contiguous regions, lowest address first.&quot;&quot;&quot;
+    merged: list[tuple[int, int]] = []
+    for start, end in sorted((first, last) for first, last, _ in spans):
+        if merged and start &lt;= merged[-1][1] + 1:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    return merged
+
+
+def check_ihex(name: str, lines: list[str]) -&gt; tuple[list[str], int, list[tuple[int, int]], int | None]:
+    findings: list[str] = []
+    spans: list[tuple[int, int, int]] = []
+    base, entry, eof, records = 0, None, False, 0
+    for number, line in enumerate(lines, 1):
+        if eof:
+            findings.append(f&quot;{name}:{number}: data after EOF record&quot;)
+            continue
+        try:
+            address, rtype, data = parse_ihex(line)
+        except RecordError as error:
+            findings.append(f&quot;{name}:{number}: {error}&quot;)
+            continue
+        records += 1
+        if rtype == 0:
+            if data:
+                problem = add_data(base + address, data, number, spans)
+                if problem:
+                    findings.append(f&quot;{name}:{number}: {problem}&quot;)
+        elif rtype == 1:
+            eof = True
+        elif rtype == 2 and len(data) == 2:
+            base = int.from_bytes(data, &quot;big&quot;) &lt;&lt; 4
+        elif rtype == 3 and len(data) == 4:
+            entry = (int.from_bytes(data[:2], &quot;big&quot;) &lt;&lt; 4) + int.from_bytes(data[2:], &quot;big&quot;)
+        elif rtype == 4 and len(data) == 2:
+            base = int.from_bytes(data, &quot;big&quot;) &lt;&lt; 16
+        elif rtype == 5 and len(data) == 4:
+            entry = int.from_bytes(data, &quot;big&quot;)
+        else:
+            findings.append(f&quot;{name}:{number}: record type {rtype:02x} has the wrong data length ({len(data)})&quot;)
+    if not eof:
+        findings.append(f&quot;{name}: missing EOF record (type 01)&quot;)
+    return findings, records, regions(spans), entry
+
+
+def check_srec(name: str, lines: list[str]) -&gt; tuple[list[str], int, list[tuple[int, int]], int | None]:
+    findings: list[str] = []
+    spans: list[tuple[int, int, int]] = []
+    entry, ended, declared, data_records, records = None, False, None, 0, 0
+    for number, line in enumerate(lines, 1):
+        if ended:
+            findings.append(f&quot;{name}:{number}: record after the termination record&quot;)
+            continue
+        try:
+            kind, address, data = parse_srec(line)
+        except RecordError as error:
+            findings.append(f&quot;{name}:{number}: {error}&quot;)
+            continue
+        records += 1
+        if kind in (1, 2, 3):
+            data_records += 1
+            if data:
+                problem = add_data(address, data, number, spans)
+                if problem:
+                    findings.append(f&quot;{name}:{number}: {problem}&quot;)
+        elif kind == 0:
+            pass  # header: module name, version, date
+        elif kind in (5, 6):
+            if data:
+                findings.append(f&quot;{name}:{number}: S{kind} count record must not carry data&quot;)
+            declared = address
+        elif kind in (7, 8, 9):
+            if data:
+                findings.append(f&quot;{name}:{number}: S{kind} termination record must not carry data&quot;)
+            entry, ended = address, True
+        elif kind == 4:
+            findings.append(f&quot;{name}:{number}: S4 record is reserved&quot;)
+    if not ended:
+        findings.append(f&quot;{name}: missing termination record (S7, S8 or S9)&quot;)
+    if declared is not None and declared != data_records:
+        findings.append(f&quot;{name}: S5/S6 record count {declared} does not match {data_records} data records&quot;)
+    return findings, records, regions(spans), entry
+
+
+def check(path: Path) -&gt; tuple[list[str], int, list[tuple[int, int]], int | None]:
+    name = path.name
+    lines = [line.strip() for line in path.read_text(encoding=&quot;utf-8&quot;).splitlines() if line.strip()]
+    if not lines:
+        return [f&quot;{name}: empty file&quot;], 0, [], None
+    if lines[0].startswith(&quot;:&quot;):
+        return check_ihex(name, lines)
+    if lines[0].startswith(&quot;S&quot;):
+        return check_srec(name, lines)
+    return [f&quot;{name}:1: unknown format: expected Intel HEX (&#x27;:&#x27;) or Motorola S-record (&#x27;S&#x27;)&quot;], 0, [], None
+
+
+if __name__ == &quot;__main__&quot;:
+    output: list[str] = []
+    failed = False
+    for argument in sys.argv[1:]:
+        path = Path(argument)
+        problems, records, spans, entry = check(path)
+        if problems:
+            failed = True
+            output.extend(problems)
+        else:
+            point = f&quot;0x{entry:08x}&quot; if entry is not None else &quot;none&quot;
+            output.append(f&quot;{path.name}: OK ({records} records, {len(spans)} regions, entry {point})&quot;)
+    print(&quot;\n&quot;.join(output))
+    raise SystemExit(1 if failed else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What <code>python hexlint.py app.hex</code> prints: the overlap comes first, then the corrupted checksum, exit code 1.</p>
+<div class="codeblock"><pre class="code"><code>app.hex:4: overlap: 0x08000018-0x0800001f already covered by 0x08000010-0x0800001f (line 3)
+app.hex:7: checksum mismatch: expected 0x56, got 0x00</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>A clean S-record build of the same layout, <code>app.s19</code>: an S0 header, three S3 records with 32-bit addresses, an S5 count record (3 data records) and an S7 termination with the entry point.</p>
+<div class="codeblock"><pre class="code"><code>S0090000617070207631EE
+S31508000000000102030405060708090A0B0C0D0E0F6A
+S31508000010101112131415161718191A1B1C1D1E1F5A
+S30908000040DEADBEEF76
+S5030003F9
+S70508000101F0</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Running <code>python hexlint.py app-clean.hex app.s19</code> — the repaired Intel HEX (overlap record removed, checksum restored) and the S-record file pass with the same two regions and entry point:</p>
+<div class="codeblock"><pre class="code"><code>app-clean.hex: OK (7 records, 2 regions, entry 0x08000101)
+app.s19: OK (6 records, 2 regions, entry 0x08000101)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Both formats side by side:</p>
+<div class="codeblock"><pre class="code"><code>format     line shape                         checksum rule                           terminator and entry
+Intel HEX  :LLAAAATT[DD...]CC                 two&#x27;s complement: sum of bytes = 0      type 01 EOF; type 03 CS:IP or 05 EIP
+S-record   S&lt;type&gt;&lt;count&gt;&lt;address&gt;&lt;DD...&gt;CC   one&#x27;s complement: sum of bytes = 0xFF   S7/S8/S9 with start address; S5/S6 count
+addressing type 02 base x 16, type 04 base x 65536 (offsets);  S1/S2/S3 absolute 16/24/32-bit addresses</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Build the image and keep the raw binary and the Intel HEX / S-record output produced from the same build step.</li>
+<li>Run <code>python hexlint.py</code> on every image you publish, inside CI, and fail the build on exit code 1.</li>
+<li>Fix the cause, not the text: regenerate corrupted files from the build, resolve memory-map overlaps in the linker script or merge tool, correct the entry point in the build configuration.</li>
+<li>Convert between Intel HEX, S-record and binary with a record-aware converter (<code>objcopy</code>, <code>srec_cat</code>, vendor tool) and rerun the linter; regions, byte count and entry point must agree across formats.</li>
+<li>Flash the device, read the programmed memory back and compare it with the raw binary.</li>
+<li>Archive the exact image file, raw binary and their hashes with the release (see <code>security/supply-chain</code>).</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>python hexlint.py app.hex</code> exits 1 and prints the two documented lines: the overlap at line 4 (<code>0x08000018-0x0800001f</code> already covered by <code>0x08000010-0x0800001f</code>, line 3) and the checksum mismatch at line 7 (<code>expected 0x56, got 0x00</code>).</li>
+<li>After removing the overlapping record and restoring the checksum, <code>app-clean.hex</code> prints <code>app-clean.hex: OK (7 records, 2 regions, entry 0x08000101)</code>; <code>app.s19</code> prints <code>app.s19: OK (6 records, 2 regions, entry 0x08000101)</code>.</li>
+<li>File-level findings covered: missing EOF or termination record, records after the terminator, S5/S6 count mismatch, reserved S4, wrong data length for a record type, bad byte count, non-hex characters, odd digit counts, unknown format and an empty file.</li>
+<li>Addressing: type 04 shifts the base by 65536 and type 02 by 16 for following records only; contiguous records merge into one region while gaps stay separate; <code>app.s19</code> with a wrong S5 count is rejected.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>The programmer rejects the image at a line: compare that line with the linter&#x27;s <code>expected 0x..</code> value; regenerate the file from the build instead of editing digits unless you know which byte changed.</li>
+<li>The device boots to the wrong address after merging: the type 05 or S7 entry record still points at the bootloader or an old application; check the <code>entry</code> value in the <code>OK</code> line and fix the merge order or script.</li>
+<li>A merge silently overwrites bytes: two images share a memory range; give them disjoint linker regions or strip the duplicate vector table, and let the linter name both ranges.</li>
+<li>Addresses are off by a factor of 16: a type 02 segment record and a type 04 linear record were mixed or placed in the wrong order; the base applies only to following records.</li>
+<li>A tool rejects a valid S-record file over S0 or S5 records: some programmers do not expect the header or count; regenerate with the tool&#x27;s options and lint the result again.</li>
+<li>S5 count mismatch after adding records: the count record was not regenerated; it must equal the number of S1/S2/S3 records only.</li>
+<li>A &quot;valid&quot; image produces a checksum error on the device: the error is in a data byte or in the conversion, and both files share the same text; compare the raw binary hash before and after conversion.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Intel_HEX" rel="noopener">Wikipedia: Intel HEX</a> · <a href="https://en.wikipedia.org/wiki/SREC_%28file_format%29" rel="noopener">Wikipedia: SREC (file format)</a></li>
+<li><a href="https://sourceware.org/binutils/docs/binutils/objcopy.html" rel="noopener">GNU Binutils: objcopy</a> · <a href="https://manpages.debian.org/srecord/srec_cat.1.en.html" rel="noopener">Debian manpage: srec_cat(1)</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Форматы образов прошивки</h1>
+<blockquote>Образ прошивки — это карта памяти, записанная в ASCII. Достаточно одного испорченного байта контрольной суммы или молчаливого перекрытия двух объединённых образов, чтобы отгрузить плату, которая не загрузится.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Экспортируйте образ в Intel HEX (<code>.hex</code>, <code>.ihex</code>) или Motorola S-record (<code>.s19</code>, <code>.srec</code>, <code>.mot</code>); оба формата — обычный ASCII, построчно несущий адреса, байты данных и контрольные суммы.</li>
+<li>Запустите <code>python hexlint.py app.hex app.s19</code>; ошибки контрольных сумм, перекрытия, битые записи, отсутствующие терминаторы и несовпадения счётчиков печатаются как <code>file:line: message</code> с кодом выхода 1, чистые файлы — <code>file: OK (records, regions, entry)</code>.</li>
+<li>Почините сборку образа (шаг объединения, линкер или конвертацию), повторите проверку и прошивайте только прошедшие файлы.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Перед прошивкой или релизом любой прошивки: образы загрузчика, объединённые образы загрузчик + приложение, OTA-payload и файлы заводского программирования.</li>
+<li>Когда программатор сообщает об ошибке контрольной суммы на строке или объединённый образ ведёт себя не так, как два исходных.</li>
+<li>Когда конвертируете Intel HEX, S-record и сырой бинарник (<code>objcopy -I ihex -O srec ...</code>) и нужно убедиться, что байты, регионы и точка входа сохранились.</li>
+<li>Для встроенного кода и структуры тулчейна смотрите <code>embedded/rust-embedded</code>; для публикации и подписи сырого бинарника — <code>security/supply-chain</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Анатомия записи Intel HEX.</strong> Каждая строка — <code>:LLAAAATT[DD...]CC</code>: число байт, 16-битный адрес, тип записи, байты данных, контрольная сумма. Типы: <code>00</code> данные, <code>01</code> EOF (канонически <code>:00000001FF</code>), <code>02</code> расширенный сегментный адрес (база = значение × 16), <code>03</code> стартовый сегментный адрес (CS:IP), <code>04</code> расширенный линейный адрес (база = значение × 65536), <code>05</code> стартовый линейный адрес (EIP). Контрольная сумма — дополнение до двух суммы всех байтов от <code>LL</code> до последнего байта данных, поэтому сумма байтов всей записи равна 0 по модулю 256.</li>
+<li><strong>Анатомия S-record.</strong> Каждая строка — <code>S&lt;type&gt;&lt;count&gt;&lt;address&gt;&lt;DD...&gt;CC</code>: <code>count</code> — число байт после поля счётчика (адрес + данные + контрольная сумма), а контрольная сумма — обратное дополнение младшего байта суммы байтов счётчика, адреса и данных (сумма ≡ 0xFF по модулю 256). <code>S0</code> заголовок, <code>S1</code>/<code>S2</code>/<code>S3</code> данные с 16/24/32-битным адресом, <code>S5</code>/<code>S6</code> счётчик записей данных, <code>S7</code>/<code>S8</code>/<code>S9</code> терминатор со стартовым адресом (32/24/16 бит), <code>S4</code> зарезервирован.</li>
+<li><strong>Адреса против смещений.</strong> Записи данных Intel HEX хранят смещения относительно последней записи расширенного адреса, поэтому смена базы влияет только на следующие за ней записи; S1/S2/S3 хранят абсолютные адреса. Объединяйте образы инструментом, понимающим записи, а не склейкой текстовых файлов.</li>
+<li><strong>Перекрытия — ошибка, а не «последний перезапишет».</strong> Две записи на одном байте обычно означают, что два исходных образа перекрылись при объединении. Программатор может отклонить файл или молча записать не те байты, что вы ожидали; линтер сообщает оба диапазона и строку, записавшую первой.</li>
+<li><strong>Точка входа — не данные.</strong> Записи типа 03/05 и S7/S8/S9 задают стартовый адрес (вектор сброса или указатель инструкции); они не несут байтов и не меняют регионы данных. Убедитесь, что <code>entry</code> в строке <code>OK</code> попадает в вашу таблицу векторов или приложение, а не в разрыв, оставшийся после объединения.</li>
+<li><strong>Один терминатор, после него — ничего.</strong> Intel HEX заканчивается одной записью типа 01, S-record — одним S7/S8/S9; любая запись после терминатора — ошибка. Запись-счётчик S5/S6, если она есть, должна равняться числу записей данных (только S1/S2/S3, без заголовка и счётчика).</li>
+<li><strong>Одна плохая строка — повод пересобрать.</strong> Ошибки контрольных сумм сообщаются построчно, и сбойная строка игнорируется; единственная битая строка обычно приходит из оборванной или правленой вручную передачи. Пересоберите файл из сборки, а не угадывайте контрольную сумму, если только вы не знаете точно, какой байт изменился.</li>
+<li><strong>«Прошилось» ничего не доказывает.</strong> Программаторы и загрузчики проверяют разные подмножества формата. Линтуйте каждый публикуемый образ в CI, а после прошивки читайте память устройства обратно и сравнивайте сырые байты с бинарником, из которого собран образ.</li>
+<li><strong>Сырой бинарник — источник правды.</strong> Hex и S-record — транспортные кодировки сырого бинарника плюс адреса. Когда два инструмента расходятся, сравнивайте сырой бинарник и его хеш, а не текстовые строки.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Python 3.10+ и стандартная библиотека (<code>pathlib</code>, <code>sys</code>) для линтера. Любой тулчейн, выдающий Intel HEX или S-record (<code>objcopy</code>, вендорские IDE, <code>srec_cat</code>), чтобы получать и конвертировать образы.</p>
+<h2>Примеры</h2>
+<p>Черновик образа Intel HEX <code>app.hex</code> для микроконтроллера с флеш-базой <code>0x08000000</code>: строка 4 перекрывает строку 3, в строке 7 испорчена контрольная сумма (<code>00</code>), а запись типа 05 задаёт точку входа <code>0x08000101</code>.</p>
+<div class="codeblock"><pre class="code"><code>:020000040800F2
+:10000000000102030405060708090A0B0C0D0E0F78
+:10001000101112131415161718191A1B1C1D1E1F68
+:08001800A0A1A2A3A4A5A6A7C4
+:04004000DEADBEEF84
+:0400000508000101ED
+:040020002021222300
+:00000001FF</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Линтер <code>hexlint.py</code>: определяет формат по первой строке, проверяет длину и контрольную сумму каждой записи, отслеживает перекрытия и непрерывные регионы и читает точку входа.</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import sys
+
+IHX_TYPES = {0, 1, 2, 3, 4, 5}
+SREC_ADDRESS = {0: 2, 1: 2, 2: 3, 3: 4, 4: 0, 5: 2, 6: 3, 7: 4, 8: 3, 9: 2}
+
+
+class RecordError(ValueError):
+    &quot;&quot;&quot;One malformed or corrupt record line.&quot;&quot;&quot;
+
+
+def parse_ihex(line: str) -&gt; tuple[int, int, bytes]:
+    &quot;&quot;&quot;Decode one Intel HEX line into (address, record type, data), verifying length and checksum.&quot;&quot;&quot;
+    if len(line) &lt; 11 or (len(line) - 1) % 2:
+        raise RecordError(&quot;record is too short or has an odd number of hex digits&quot;)
+    try:
+        raw = bytes.fromhex(line[1:])
+    except ValueError as error:
+        raise RecordError(&quot;record contains non-hex characters&quot;) from error
+    count, rtype = raw[0], raw[3]
+    if len(raw) != count + 5:
+        raise RecordError(f&quot;byte count {count} does not match {len(raw) - 5} data bytes&quot;)
+    if sum(raw) &amp; 0xFF:
+        raise RecordError(f&quot;checksum mismatch: expected 0x{(-sum(raw[:-1])) &amp; 0xFF:02x}, got 0x{raw[-1]:02x}&quot;)
+    if rtype not in IHX_TYPES:
+        raise RecordError(f&quot;unknown record type {rtype:02x}&quot;)
+    return (raw[1] &lt;&lt; 8) | raw[2], rtype, raw[4:-1]
+
+
+def parse_srec(line: str) -&gt; tuple[int, int, bytes]:
+    &quot;&quot;&quot;Decode one Motorola S-record line into (record kind, address, data), verifying checksum.&quot;&quot;&quot;
+    if len(line) &lt; 10 or (len(line) - 2) % 2 or line[1] not in &quot;0123456789&quot;:
+        raise RecordError(&quot;malformed S-record header or odd number of hex digits&quot;)
+    kind = int(line[1])
+    try:
+        raw = bytes.fromhex(line[2:])
+    except ValueError as error:
+        raise RecordError(&quot;record contains non-hex characters&quot;) from error
+    count = raw[0]
+    if len(raw) != count + 1:
+        raise RecordError(f&quot;byte count {count} does not match {len(raw) - 1} bytes&quot;)
+    if (sum(raw) &amp; 0xFF) != 0xFF:
+        raise RecordError(f&quot;checksum mismatch: expected 0x{(0xFF - sum(raw[:-1])) &amp; 0xFF:02x}, got 0x{raw[-1]:02x}&quot;)
+    width = SREC_ADDRESS[kind]
+    if len(raw) &lt; width + 2:
+        raise RecordError(f&quot;S{kind} record is too short for a {width}-byte address&quot;)
+    return kind, int.from_bytes(raw[1:1 + width], &quot;big&quot;), raw[1 + width:-1]
+
+
+def add_data(start: int, data: bytes, line: int, spans: list[tuple[int, int, int]]) -&gt; str | None:
+    &quot;&quot;&quot;Remember a written byte range; return an overlap message when it intersects an earlier one.&quot;&quot;&quot;
+    end = start + len(data) - 1
+    for first, last, seen in spans:
+        if start &lt;= last and first &lt;= end:
+            return f&quot;overlap: 0x{start:08x}-0x{end:08x} already covered by 0x{first:08x}-0x{last:08x} (line {seen})&quot;
+    spans.append((start, end, line))
+    return None
+
+
+def regions(spans: list[tuple[int, int, int]]) -&gt; list[tuple[int, int]]:
+    &quot;&quot;&quot;Merge written ranges into contiguous regions, lowest address first.&quot;&quot;&quot;
+    merged: list[tuple[int, int]] = []
+    for start, end in sorted((first, last) for first, last, _ in spans):
+        if merged and start &lt;= merged[-1][1] + 1:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    return merged
+
+
+def check_ihex(name: str, lines: list[str]) -&gt; tuple[list[str], int, list[tuple[int, int]], int | None]:
+    findings: list[str] = []
+    spans: list[tuple[int, int, int]] = []
+    base, entry, eof, records = 0, None, False, 0
+    for number, line in enumerate(lines, 1):
+        if eof:
+            findings.append(f&quot;{name}:{number}: data after EOF record&quot;)
+            continue
+        try:
+            address, rtype, data = parse_ihex(line)
+        except RecordError as error:
+            findings.append(f&quot;{name}:{number}: {error}&quot;)
+            continue
+        records += 1
+        if rtype == 0:
+            if data:
+                problem = add_data(base + address, data, number, spans)
+                if problem:
+                    findings.append(f&quot;{name}:{number}: {problem}&quot;)
+        elif rtype == 1:
+            eof = True
+        elif rtype == 2 and len(data) == 2:
+            base = int.from_bytes(data, &quot;big&quot;) &lt;&lt; 4
+        elif rtype == 3 and len(data) == 4:
+            entry = (int.from_bytes(data[:2], &quot;big&quot;) &lt;&lt; 4) + int.from_bytes(data[2:], &quot;big&quot;)
+        elif rtype == 4 and len(data) == 2:
+            base = int.from_bytes(data, &quot;big&quot;) &lt;&lt; 16
+        elif rtype == 5 and len(data) == 4:
+            entry = int.from_bytes(data, &quot;big&quot;)
+        else:
+            findings.append(f&quot;{name}:{number}: record type {rtype:02x} has the wrong data length ({len(data)})&quot;)
+    if not eof:
+        findings.append(f&quot;{name}: missing EOF record (type 01)&quot;)
+    return findings, records, regions(spans), entry
+
+
+def check_srec(name: str, lines: list[str]) -&gt; tuple[list[str], int, list[tuple[int, int]], int | None]:
+    findings: list[str] = []
+    spans: list[tuple[int, int, int]] = []
+    entry, ended, declared, data_records, records = None, False, None, 0, 0
+    for number, line in enumerate(lines, 1):
+        if ended:
+            findings.append(f&quot;{name}:{number}: record after the termination record&quot;)
+            continue
+        try:
+            kind, address, data = parse_srec(line)
+        except RecordError as error:
+            findings.append(f&quot;{name}:{number}: {error}&quot;)
+            continue
+        records += 1
+        if kind in (1, 2, 3):
+            data_records += 1
+            if data:
+                problem = add_data(address, data, number, spans)
+                if problem:
+                    findings.append(f&quot;{name}:{number}: {problem}&quot;)
+        elif kind == 0:
+            pass  # header: module name, version, date
+        elif kind in (5, 6):
+            if data:
+                findings.append(f&quot;{name}:{number}: S{kind} count record must not carry data&quot;)
+            declared = address
+        elif kind in (7, 8, 9):
+            if data:
+                findings.append(f&quot;{name}:{number}: S{kind} termination record must not carry data&quot;)
+            entry, ended = address, True
+        elif kind == 4:
+            findings.append(f&quot;{name}:{number}: S4 record is reserved&quot;)
+    if not ended:
+        findings.append(f&quot;{name}: missing termination record (S7, S8 or S9)&quot;)
+    if declared is not None and declared != data_records:
+        findings.append(f&quot;{name}: S5/S6 record count {declared} does not match {data_records} data records&quot;)
+    return findings, records, regions(spans), entry
+
+
+def check(path: Path) -&gt; tuple[list[str], int, list[tuple[int, int]], int | None]:
+    name = path.name
+    lines = [line.strip() for line in path.read_text(encoding=&quot;utf-8&quot;).splitlines() if line.strip()]
+    if not lines:
+        return [f&quot;{name}: empty file&quot;], 0, [], None
+    if lines[0].startswith(&quot;:&quot;):
+        return check_ihex(name, lines)
+    if lines[0].startswith(&quot;S&quot;):
+        return check_srec(name, lines)
+    return [f&quot;{name}:1: unknown format: expected Intel HEX (&#x27;:&#x27;) or Motorola S-record (&#x27;S&#x27;)&quot;], 0, [], None
+
+
+if __name__ == &quot;__main__&quot;:
+    output: list[str] = []
+    failed = False
+    for argument in sys.argv[1:]:
+        path = Path(argument)
+        problems, records, spans, entry = check(path)
+        if problems:
+            failed = True
+            output.extend(problems)
+        else:
+            point = f&quot;0x{entry:08x}&quot; if entry is not None else &quot;none&quot;
+            output.append(f&quot;{path.name}: OK ({records} records, {len(spans)} regions, entry {point})&quot;)
+    print(&quot;\n&quot;.join(output))
+    raise SystemExit(1 if failed else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что печатает <code>python hexlint.py app.hex</code>: сначала перекрытие, затем испорченная контрольная сумма, код выхода 1.</p>
+<div class="codeblock"><pre class="code"><code>app.hex:4: overlap: 0x08000018-0x0800001f already covered by 0x08000010-0x0800001f (line 3)
+app.hex:7: checksum mismatch: expected 0x56, got 0x00</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Чистая сборка S-record с той же раскладкой, <code>app.s19</code>: заголовок S0, три записи S3 с 32-битными адресами, запись-счётчик S5 (3 записи данных) и терминатор S7 с точкой входа.</p>
+<div class="codeblock"><pre class="code"><code>S0090000617070207631EE
+S31508000000000102030405060708090A0B0C0D0E0F6A
+S31508000010101112131415161718191A1B1C1D1E1F5A
+S30908000040DEADBEEF76
+S5030003F9
+S70508000101F0</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Запуск <code>python hexlint.py app-clean.hex app.s19</code> — исправленный Intel HEX (запись с перекрытием удалена, контрольная сумма восстановлена) и файл S-record проходят с теми же двумя регионами и точкой входа:</p>
+<div class="codeblock"><pre class="code"><code>app-clean.hex: OK (7 records, 2 regions, entry 0x08000101)
+app.s19: OK (6 records, 2 regions, entry 0x08000101)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Оба формата рядом:</p>
+<div class="codeblock"><pre class="code"><code>format     line shape                         checksum rule                           terminator and entry
+Intel HEX  :LLAAAATT[DD...]CC                 two&#x27;s complement: sum of bytes = 0      type 01 EOF; type 03 CS:IP or 05 EIP
+S-record   S&lt;type&gt;&lt;count&gt;&lt;address&gt;&lt;DD...&gt;CC   one&#x27;s complement: sum of bytes = 0xFF   S7/S8/S9 with start address; S5/S6 count
+addressing type 02 base x 16, type 04 base x 65536 (offsets);  S1/S2/S3 absolute 16/24/32-bit addresses</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Соберите образ и сохраните сырой бинарник и выход Intel HEX / S-record, полученные на одном шаге сборки.</li>
+<li>Запускайте <code>python hexlint.py</code> для каждого публикуемого образа в CI и валите сборку при коде выхода 1.</li>
+<li>Исправляйте причину, а не текст: пересоберите испорченные файлы из сборки, уберите перекрытия карты памяти в линкер-скрипте или инструменте объединения, поправьте точку входа в конфигурации сборки.</li>
+<li>Конвертируйте Intel HEX, S-record и бинарник осознанным к записям конвертером (<code>objcopy</code>, <code>srec_cat</code>, вендорский инструмент) и повторите линт; регионы, число байт и точка входа должны совпадать между форматами.</li>
+<li>Прошейте устройство, прочитайте память обратно и сравните с сырым бинарником.</li>
+<li>Архивируйте сам файл образа, сырой бинарник и их хеши вместе с релизом (см. <code>security/supply-chain</code>).</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>python hexlint.py app.hex</code> завершается с кодом 1 и печатает две задокументированные строки: перекрытие в строке 4 (<code>0x08000018-0x0800001f</code> уже покрыт <code>0x08000010-0x0800001f</code>, строка 3) и несовпадение контрольной суммы в строке 7 (<code>expected 0x56, got 0x00</code>).</li>
+<li>После удаления перекрывающей записи и восстановления контрольной суммы <code>app-clean.hex</code> печатает <code>app-clean.hex: OK (7 records, 2 regions, entry 0x08000101)</code>; <code>app.s19</code> печатает <code>app.s19: OK (6 records, 2 regions, entry 0x08000101)</code>.</li>
+<li>Покрытые находки уровня файла: отсутствие EOF или терминатора, записи после терминатора, несовпадение счётчика S5/S6, зарезервированная S4, неверная длина данных для типа записи, неверный счётчик байт, не-hex символы, нечётное число цифр, неизвестный формат и пустой файл.</li>
+<li>Адресация: тип 04 сдвигает базу на 65536, тип 02 — на 16, и только для следующих записей; непрерывные записи сливаются в один регион, разрывы остаются отдельными; <code>app.s19</code> с неверным счётчиком S5 отклоняется.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Программатор отклоняет образ на строке: сравните эту строку с <code>expected 0x..</code> линтера; пересоберите файл из сборки, а не правьте цифры, если только не знаете точно, какой байт изменился.</li>
+<li>Устройство после объединения стартует не по тому адресу: запись типа 05 или S7 всё ещё указывает на загрузчик или старое приложение; проверьте <code>entry</code> в строке <code>OK</code> и поправьте порядок или скрипт объединения.</li>
+<li>Объединение молча перезаписывает байты: два образа делят диапазон памяти; дайте им непересекающиеся области линкера или уберите дублирующую таблицу векторов, а линтер назовёт оба диапазона.</li>
+<li>Адреса отличаются в 16 раз: перепутаны или неверно упорядочены сегментная запись типа 02 и линейная типа 04; база действует только на следующие записи.</li>
+<li>Инструмент отклоняет валидный S-record из-за S0 или S5: некоторые программаторы не ждут заголовок или счётчик; пересоберите с нужными опциями и проверьте результат линтером снова.</li>
+<li>Несовпадение счётчика S5 после добавления записей: запись-счётчик не пересчитана; она должна равняться числу только S1/S2/S3.</li>
+<li>«Валидный» образ даёт ошибку контрольной суммы на устройстве: ошибка в байте данных или в конвертации, и оба файла несут один и тот же текст; сравните хеш сырого бинарника до и после конвертации.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Intel_HEX" rel="noopener">Wikipedia: Intel HEX</a> · <a href="https://en.wikipedia.org/wiki/SREC_%28file_format%29" rel="noopener">Wikipedia: SREC (file format)</a></li>
+<li><a href="https://sourceware.org/binutils/docs/binutils/objcopy.html" rel="noopener">GNU Binutils: objcopy</a> · <a href="https://manpages.debian.org/srecord/srec_cat.1.en.html" rel="noopener">Debian manpage: srec_cat(1)</a></li>
+</ul></div>
+      <div class="page-nav"><span></span><a class="page-nav-link" href="rust-embedded.html">rust-embedded →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

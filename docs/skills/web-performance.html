@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>web-performance — Agent Skills Library</title>
+  <meta name="description" content="Set Core Web Vitals budgets and audit a page for render-blocking scripts, unstable layout, lazy-loading mistakes, font preloads and third-party weight.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/web-performance.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="web-performance — Agent Skills Library">
+  <meta property="og:description" content="Set Core Web Vitals budgets and audit a page for render-blocking scripts, unstable layout, lazy-loading mistakes, font preloads and third-party weight.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/web-performance.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="web-performance — Agent Skills Library">
+  <meta name="twitter:description" content="Set Core Web Vitals budgets and audit a page for render-blocking scripts, unstable layout, lazy-loading mistakes, font preloads and third-party weight.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#3b82f61a;color:#3b82f6;border-color:#3b82f644">frontend</span>
+          <span class="tag">performance</span><span class="tag">web-vitals</span><span class="tag">lcp</span><span class="tag">inp</span><span class="tag">cls</span><span class="tag">loading</span><span class="tag">frontend</span><span class="tag">audit</span>
+        </div>
+        <h1 class="skill-page-title">web-performance</h1>
+        <p class="skill-page-desc">Set Core Web Vitals budgets and audit a page for render-blocking scripts, unstable layout, lazy-loading mistakes, font preloads and third-party weight.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>5</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>200</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/frontend/web-performance" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/frontend/web-performance" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><a class="page-nav-link" href="vue.html">← vue</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Web Performance</h1>
+<blockquote>Fast is a budget, not a feeling: three numbers at the 75th percentile of real users, and markup that does not fight them.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Write the budgets first (see Examples) and find the page&#x27;s real field numbers: p75 LCP, INP and CLS for the route, split by device type.</li>
+<li>Run the static weight audit on the page HTML; fix blocking head scripts, images without dimensions, missing lazy loading and font preloads without <code>crossorigin</code>.</li>
+<li>Work on the metric that misses its budget, re-measure with field data after release and keep lab traces only as an explanation of causes.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>When a page feels slow, jumps while loading, or reacts late to clicks and typing, and the team argues from feelings instead of p75 numbers.</li>
+<li>When adding a hero image, web font, iframe, analytics tag or a new third-party script.</li>
+<li>When preparing a release gate: performance budgets per route, device class and connection type.</li>
+<li>For search-facing metadata and rendering checks use <code>frontend/vibe-seo-audit</code>; for image weight in product catalogs see <code>frontend/catalog-photo-mapper</code>; for interaction feel see <code>design/interface-motion</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Budgets before tools.</strong> Core Web Vitals (p75, mobile and desktop separately): LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1. Supporting budgets: TTFB ≤ 0.8 s, initial-view transfer ≤ 500 KB compressed, at most three third-party origins. Field data (CrUX or your own RUM) decides whether the page passes; lab traces explain why.</li>
+<li><strong>LCP is discovered in the HTML.</strong> The hero image or headline must be in the initial markup, not injected by JavaScript. Do not lazy-load the LCP image: mark it <code>fetchpriority=&quot;high&quot;</code> and preload it only if it is not discoverable otherwise. Serve modern formats at the displayed size with <code>srcset</code>.</li>
+<li><strong>Reserve layout space.</strong> Every image, video, iframe and ad slot gets <code>width</code> and <code>height</code> (or <code>aspect-ratio</code>), so late content cannot push what the user is reading. Web fonts use <code>font-display: swap</code> (or <code>optional</code>) plus a metric-matched fallback with <code>size-adjust</code>.</li>
+<li><strong>INP is about yielding.</strong> Keep event handlers short; break long work into tasks and yield with <code>scheduler.yield()</code> or <code>setTimeout</code>, defer non-urgent work, avoid layout thrash in handlers, and update the UI immediately on press before heavy computation.</li>
+<li><strong>Lazy-load below the fold only.</strong> <code>loading=&quot;lazy&quot;</code> on images and iframes that are off-screen at load; never on the first screen&#x27;s hero. In long lists consider <code>content-visibility: auto</code> with <code>contain-intrinsic-size</code>.</li>
+<li><strong>Defer what is not needed for first paint.</strong> Head scripts need <code>defer</code>, <code>async</code> or <code>type=&quot;module&quot;</code>; non-critical CSS is split or loaded with a media query; analytics and chat widgets load after interaction or idle time.</li>
+<li><strong>Count third parties.</strong> Each external origin costs DNS, TLS and main-thread time. Remove, defer or self-host tags that do not earn their place; preconnect only to origins that are actually used early.</li>
+<li><strong>Measure, then fix the largest cause.</strong> One lab run under throttled CPU and network, plus field data before and after, beats a list of guesses. Re-measure after every release; performance regressions come back silently.</li>
+<li><strong>Do not trade accessibility or privacy for speed.</strong> No <code>user-scalable=no</code>, no clickjacking of content behind fake loaders, no third-party fonts or scripts added without a privacy review.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>A current browser for the specimen and DevTools or Lighthouse for lab traces. Field data comes from the Chrome UX Report or your RUM. The static audit needs Python 3.10+ and no packages.</p>
+<h2>Examples</h2>
+<p>Budgets to write down before touching code:</p>
+<div class="codeblock"><pre class="code"><code>Core Web Vitals at the 75th percentile of real users (mobile and desktop measured separately):
+LCP  &lt;= 2.5 s    largest contentful paint: hero image, headline, video poster or background
+INP  &lt;= 200 ms   every interaction, including opening menus, typing in filters and toggling tabs
+CLS  &lt;= 0.1      unexpected layout shift across the whole visit
+Supporting budgets: TTFB &lt;= 0.8 s; transfer of the initial view &lt;= 500 KB compressed; &lt;= 3 third-party origins.
+Field data decides pass/fail; lab traces only explain the cause.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The static weight audit: exit code 1 lists each finding with its line number; a clean page prints <code>Static weight audit OK</code> and a one-line summary.</p>
+<div class="codeblock"><pre class="code"><code>from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlparse
+import sys
+
+
+class WeightAudit(HTMLParser):
+    def __init__(self) -&gt; None:
+        super().__init__(convert_charrefs=True)
+        self.in_head = False
+        self.problems: list[str] = []
+        self.origins: set[str] = set()
+        self.images = 0
+        self.prioritized = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -&gt; None:
+        a = {name: (value or &quot;&quot;) for name, value in attrs}
+        line = self.getpos()[0]
+        if tag == &quot;head&quot;:
+            self.in_head = True
+        for key in (&quot;src&quot;, &quot;href&quot;):
+            host = urlparse(a.get(key, &quot;&quot;)).netloc
+            if host and host not in (&quot;localhost&quot;, &quot;127.0.0.1&quot;):
+                self.origins.add(host)
+        if tag == &quot;img&quot;:
+            self.images += 1
+            if not (a.get(&quot;width&quot;) and a.get(&quot;height&quot;)):
+                self.problems.append(f&quot;{line}: img-dimensions add width and height to reserve layout space&quot;)
+            if a.get(&quot;fetchpriority&quot;) == &quot;high&quot;:
+                self.prioritized += 1
+                if a.get(&quot;loading&quot;) == &quot;lazy&quot;:
+                    self.problems.append(f&quot;{line}: img-lcp do not lazy-load the fetchpriority=high image&quot;)
+            elif a.get(&quot;loading&quot;) == &quot;lazy&quot;:
+                self.prioritized += 1
+            else:
+                self.problems.append(f&#x27;{line}: img-lazy add loading=&quot;lazy&quot; or mark the LCP image fetchpriority=&quot;high&quot;&#x27;)
+        elif tag == &quot;script&quot; and self.in_head and a.get(&quot;src&quot;):
+            if not ({&quot;defer&quot;, &quot;async&quot;} &amp; a.keys()) and a.get(&quot;type&quot;) != &quot;module&quot;:
+                self.problems.append(f&#x27;{line}: blocking-script add defer, async or type=&quot;module&quot; to the head script {a[&quot;src&quot;]}&#x27;)
+        elif tag == &quot;iframe&quot; and a.get(&quot;loading&quot;) != &quot;lazy&quot;:
+            self.problems.append(f&#x27;{line}: iframe-lazy add loading=&quot;lazy&quot; to the iframe&#x27;)
+        elif tag == &quot;link&quot;:
+            rel = a.get(&quot;rel&quot;, &quot;&quot;).lower()
+            if rel == &quot;preload&quot; and a.get(&quot;as&quot;) == &quot;font&quot; and &quot;crossorigin&quot; not in a:
+                self.problems.append(f&quot;{line}: font-preload-cors add crossorigin to the font preload&quot;)
+            if rel == &quot;preload&quot; and a.get(&quot;as&quot;) == &quot;image&quot; and not a.get(&quot;fetchpriority&quot;):
+                self.problems.append(f&#x27;{line}: preload-image add fetchpriority=&quot;high&quot; to the LCP image preload&#x27;)
+
+    def handle_endtag(self, tag: str) -&gt; None:
+        if tag == &quot;head&quot;:
+            self.in_head = False
+
+
+if __name__ == &quot;__main__&quot;:
+    page = WeightAudit()
+    page.feed(Path(sys.argv[1]).read_text(encoding=&quot;utf-8&quot;))
+    page.close()
+    print(&quot;\n&quot;.join(page.problems) if page.problems else &quot;Static weight audit OK&quot;)
+    print(f&quot;images: {page.images}, lazy or LCP-prioritized: {page.prioritized}, third-party origins: {len(page.origins)}&quot;)
+    raise SystemExit(1 if page.problems else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>A page that passes the static audit: save as <code>index.html</code> and <code>app.js</code> next to it. The hero image is prioritized, the second image is lazy, the iframe is lazy, and the only head script is deferred.</p>
+<div class="codeblock"><pre class="code"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Field notes: web performance specimen&lt;/title&gt;
+&lt;link rel=&quot;preload&quot; as=&quot;image&quot; href=&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; width=&#x27;640&#x27; height=&#x27;360&#x27;%3E%3Crect width=&#x27;640&#x27; height=&#x27;360&#x27; fill=&#x27;%231b4fd8&#x27;/%3E%3C/svg%3E&quot; fetchpriority=&quot;high&quot;&gt;
+&lt;script src=&quot;app.js&quot; defer&gt;&lt;/script&gt;
+&lt;style&gt;
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 1rem/1.55 system-ui, sans-serif; color: #16202c; background: #f5f7fa; }
+  main { max-inline-size: 42rem; margin-inline: auto; padding: 1rem; }
+  h1 { font-size: 1.6rem; line-height: 1.2; }
+  img { max-inline-size: 100%; height: auto; border-radius: .5rem; display: block; }
+  iframe { inline-size: 100%; block-size: 4rem; border: 1px solid #77839a; border-radius: .5rem; background: #fff; }
+  #status { min-block-size: 1.5rem; color: #3d4a5c; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main&gt;
+  &lt;h1&gt;Tide gauge field notes&lt;/h1&gt;
+  &lt;img src=&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; width=&#x27;640&#x27; height=&#x27;360&#x27;%3E%3Crect width=&#x27;640&#x27; height=&#x27;360&#x27; fill=&#x27;%231b4fd8&#x27;/%3E%3C/svg%3E&quot; alt=&quot;Tide gauge station at the north pier&quot; width=&quot;640&quot; height=&quot;360&quot; fetchpriority=&quot;high&quot; decoding=&quot;async&quot;&gt;
+  &lt;p&gt;The station logs water level every ten minutes. The first chart below is the only image on the first screen, so it is marked as the likely LCP element instead of being lazy-loaded.&lt;/p&gt;
+  &lt;img src=&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; width=&#x27;640&#x27; height=&#x27;320&#x27;%3E%3Crect width=&#x27;640&#x27; height=&#x27;320&#x27; fill=&#x27;%23116944&#x27;/%3E%3C/svg%3E&quot; alt=&quot;Hourly water level chart&quot; width=&quot;640&quot; height=&quot;320&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;
+  &lt;p&gt;Below-the-fold media waits for the browser to reach it and already carries its final dimensions, so late loading does not shift the layout.&lt;/p&gt;
+  &lt;iframe loading=&quot;lazy&quot; title=&quot;Embedded field note&quot; srcdoc=&quot;&lt;p&gt;Embedded note: the gauge was serviced on 21 December.&lt;/p&gt;&quot;&gt;&lt;/iframe&gt;
+  &lt;p id=&quot;status&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+&lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p><code>app.js</code>: the deferred script proves that head scripts run after parsing without blocking the first paint.</p>
+<div class="codeblock"><pre class="code"><code>const status = document.querySelector(&quot;#status&quot;);
+if (status) status.textContent = &quot;Deferred script loaded after the page was parsed.&quot;;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What the static audit cannot see — verify these before calling the page fast:</p>
+<div class="codeblock"><pre class="code"><code>1. Field data: p75 LCP, INP and CLS for the route, split by mobile and desktop, from CrUX or your RUM.
+2. LCP: the hero is in the HTML, sized to its slot, served in a modern format; preload only what is not discoverable.
+3. INP: long tasks on click or keydown; yield with scheduler.yield() or setTimeout and update the UI before heavy work.
+4. CLS: images, video, ads and embeds reserve space; nothing is inserted above content the user is reading.
+5. Fonts: system fonts first; self-hosted subsets with font-display and a metric-matched fallback.
+6. Third parties: every external origin costs DNS, TLS and main-thread time; remove, defer or proxy what does not earn its place.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Record the route, its template, device classes and current p75 LCP, INP and CLS from field data.</li>
+<li>Run the static audit on the server-rendered HTML; fix every finding before touching bundlers or caches.</li>
+<li>Find the LCP element in DevTools (Performance panel or the LCP badge); make sure it is in the HTML, not lazy-loaded and served at the right size and format.</li>
+<li>Profile interactions with a 4× CPU slowdown; shorten handlers, yield long work, defer non-urgent scripts and move analytics after load.</li>
+<li>Watch a reload with layout shift highlighting; reserve space for every late element and fix fonts with <code>font-display</code> and fallback metrics.</li>
+<li>List every third-party origin with its bytes and main-thread time; delete, defer or proxy the ones that do not justify their cost.</li>
+<li>Re-measure field data after release; keep the budgets in CI or a dashboard and treat regressions as bugs.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li>The static audit exits 0 on the specimen with <code>Static weight audit OK</code> and exits 1, naming the line, for a head script without <code>defer</code>/<code>async</code>, an image without dimensions, an image that is neither lazy nor LCP-prioritized, an LCP image marked lazy, an iframe without <code>loading=&quot;lazy&quot;</code>, a font preload without <code>crossorigin</code> or an image preload without <code>fetchpriority</code>.</li>
+<li>The specimen loads in a browser with the deferred script setting the status text, the hero image visible immediately and the second image and iframe loading lazily.</li>
+<li>The route&#x27;s field numbers are written next to the budgets and compared after release; lab numbers are reported only as causes, never as proof of passing.</li>
+<li>A passing static audit is not a performance guarantee: it checks markup patterns only and does not measure network, server or main-thread time.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>LCP is slow although the hero is small: check that it is in the initial HTML and not discovered late through CSS or JavaScript, and that it is not lazy-loaded.</li>
+<li>INP is high only on one control: profile that handler; split the work, yield before the expensive part and update visual feedback first.</li>
+<li>CLS appears on slow connections: late banners, cookie bars and ads are inserted above content; reserve their space or render them in a fixed overlay.</li>
+<li>The audit flags an image that is intentionally eager: mark the LCP image <code>fetchpriority=&quot;high&quot;</code> instead of adding lazy loading.</li>
+<li>Third-party count is high with zero findings: the audit reports origins but cannot judge value; remove or defer tags one by one and re-measure.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://web.dev/articles/vitals" rel="noopener">web.dev: Core Web Vitals</a> · <a href="https://web.dev/articles/lcp" rel="noopener">LCP</a> · <a href="https://web.dev/articles/inp" rel="noopener">INP</a> · <a href="https://web.dev/articles/cls" rel="noopener">CLS</a></li>
+<li><a href="https://web.dev/articles/optimize-lcp" rel="noopener">web.dev: Optimize LCP</a> · <a href="https://web.dev/articles/optimize-inp" rel="noopener">Optimize INP</a> · <a href="https://web.dev/articles/optimize-cls" rel="noopener">Optimize CLS</a></li>
+<li><a href="https://developer.chrome.com/docs/crux" rel="noopener">Chrome UX Report</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/Performance/Lazy_loading" rel="noopener">MDN: Lazy loading</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/fetchpriority" rel="noopener">MDN: fetchpriority</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/preload" rel="noopener">MDN: rel=preload</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/content-visibility" rel="noopener">MDN: content-visibility</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/yield" rel="noopener">MDN: Scheduler.yield()</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Веб-производительность</h1>
+<blockquote>Быстро — это бюджет, а не ощущение: три числа на 75-м процентиле реальных пользователей и разметка, которая им не мешает.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Сначала запишите бюджеты (см. «Примеры») и найдите реальные полевые числа страницы: p75 LCP, INP и CLS для маршрута отдельно по типам устройств.</li>
+<li>Прогоните статический аудит веса по HTML страницы; почините блокирующие скрипты в <code>&lt;head&gt;</code>, изображения без размеров, отсутствие ленивой загрузки и предзагрузку шрифтов без <code>crossorigin</code>.</li>
+<li>Работайте с той метрикой, которая не укладывается в бюджет, после релиза перемеряйте полевые данные, а лабораторные трейсы держите только как объяснение причин.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Когда страница ощущается медленной, прыгает при загрузке или поздно реагирует на клики и ввод, а команда спорит об ощущениях вместо чисел p75.</li>
+<li>Когда добавляете hero-изображение, веб-шрифт, iframe, аналитику или новый сторонний скрипт.</li>
+<li>Когда готовите релизный гейт: бюджеты производительности на маршрут, класс устройства и тип соединения.</li>
+<li>Для метаданных и рендеринга под поиск используйте <code>frontend/vibe-seo-audit</code>; для веса изображений в каталогах — <code>frontend/catalog-photo-mapper</code>; для ощущения взаимодействия — <code>design/interface-motion</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Сначала бюджеты, потом инструменты.</strong> Core Web Vitals (p75, мобильные и десктоп отдельно): LCP ≤ 2,5 с, INP ≤ 200 мс, CLS ≤ 0,1. Поддерживающие бюджеты: TTFB ≤ 0,8 с, передача первого экрана ≤ 500 КБ в сжатом виде, не больше трёх сторонних origin. Проходит ли страница, решают полевые данные (CrUX или свой RUM); лабораторные трейсы объясняют почему.</li>
+<li><strong>LCP обнаруживается в HTML.</strong> Hero-изображение или заголовок должны быть в начальной разметке, а не вставляться JavaScript. Не лениво грузите LCP-изображение: помечайте его <code>fetchpriority=&quot;high&quot;</code> и предзагружайте, только если иначе его не найти. Отдавайте современные форматы в отображаемом размере с <code>srcset</code>.</li>
+<li><strong>Резервируйте место в раскладке.</strong> Каждое изображение, видео, iframe и рекламный слот получает <code>width</code> и <code>height</code> (или <code>aspect-ratio</code>), чтобы поздний контент не сдвигал то, что читает пользователь. Веб-шрифты — с <code>font-display: swap</code> (или <code>optional</code>) и метрически близким запасным шрифтом через <code>size-adjust</code>.</li>
+<li><strong>INP — это про уступание потока.</strong> Держите обработчики короткими; разбивайте долгую работу на задачи и уступайте через <code>scheduler.yield()</code> или <code>setTimeout</code>, откладывайте несрочное, избегайте layout thrash в обработчиках и обновляйте интерфейс сразу при нажатии, до тяжёлых вычислений.</li>
+<li><strong>Ленивая загрузка — только ниже первого экрана.</strong> <code>loading=&quot;lazy&quot;</code> на изображениях и iframe, которых нет на экране при загрузке; никогда — на hero первого экрана. В длинных списках присмотритесь к <code>content-visibility: auto</code> с <code>contain-intrinsic-size</code>.</li>
+<li><strong>Откладывайте всё, что не нужно для первой отрисовки.</strong> Скриптам в <code>&lt;head&gt;</code> нужен <code>defer</code>, <code>async</code> или <code>type=&quot;module&quot;</code>; некритичный CSS выделяется или подключается через медиазапрос; аналитика и чаты грузятся после взаимодействия или простоя.</li>
+<li><strong>Считайте сторонние ресурсы.</strong> Каждый внешний origin стоит DNS, TLS и времени главного потока. Удаляйте, откладывайте или проксируйте теги, которые не оправдывают своё место; <code>preconnect</code> — только к origin, которые реально используются рано.</li>
+<li><strong>Измеряйте, затем чините главную причину.</strong> Один лабораторный прогон с замедлением CPU и сети плюс полевые данные до и после лучше списка догадок. Перемеряйте после каждого релиза: регрессии возвращаются молча.</li>
+<li><strong>Не меняйте доступность и приватность на скорость.</strong> Никакого <code>user-scalable=no</code>, никаких заглушек-лоадеров поверх контента, никаких сторонних шрифтов и скриптов без проверки приватности.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Для образца и лабораторных трейсов нужен современный браузер с DevTools или Lighthouse. Полевые данные берутся из Chrome UX Report или вашего RUM. Статическому аудиту нужен Python 3.10+ и никаких пакетов.</p>
+<h2>Примеры</h2>
+<p>Бюджеты, которые записывают до работы с кодом:</p>
+<div class="codeblock"><pre class="code"><code>Core Web Vitals at the 75th percentile of real users (mobile and desktop measured separately):
+LCP  &lt;= 2.5 s    largest contentful paint: hero image, headline, video poster or background
+INP  &lt;= 200 ms   every interaction, including opening menus, typing in filters and toggling tabs
+CLS  &lt;= 0.1      unexpected layout shift across the whole visit
+Supporting budgets: TTFB &lt;= 0.8 s; transfer of the initial view &lt;= 500 KB compressed; &lt;= 3 third-party origins.
+Field data decides pass/fail; lab traces only explain the cause.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Статический аудит веса: код выхода 1 перечисляет каждую находку с номером строки; чистая страница печатает <code>Static weight audit OK</code> и однострочную сводку.</p>
+<div class="codeblock"><pre class="code"><code>from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlparse
+import sys
+
+
+class WeightAudit(HTMLParser):
+    def __init__(self) -&gt; None:
+        super().__init__(convert_charrefs=True)
+        self.in_head = False
+        self.problems: list[str] = []
+        self.origins: set[str] = set()
+        self.images = 0
+        self.prioritized = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -&gt; None:
+        a = {name: (value or &quot;&quot;) for name, value in attrs}
+        line = self.getpos()[0]
+        if tag == &quot;head&quot;:
+            self.in_head = True
+        for key in (&quot;src&quot;, &quot;href&quot;):
+            host = urlparse(a.get(key, &quot;&quot;)).netloc
+            if host and host not in (&quot;localhost&quot;, &quot;127.0.0.1&quot;):
+                self.origins.add(host)
+        if tag == &quot;img&quot;:
+            self.images += 1
+            if not (a.get(&quot;width&quot;) and a.get(&quot;height&quot;)):
+                self.problems.append(f&quot;{line}: img-dimensions add width and height to reserve layout space&quot;)
+            if a.get(&quot;fetchpriority&quot;) == &quot;high&quot;:
+                self.prioritized += 1
+                if a.get(&quot;loading&quot;) == &quot;lazy&quot;:
+                    self.problems.append(f&quot;{line}: img-lcp do not lazy-load the fetchpriority=high image&quot;)
+            elif a.get(&quot;loading&quot;) == &quot;lazy&quot;:
+                self.prioritized += 1
+            else:
+                self.problems.append(f&#x27;{line}: img-lazy add loading=&quot;lazy&quot; or mark the LCP image fetchpriority=&quot;high&quot;&#x27;)
+        elif tag == &quot;script&quot; and self.in_head and a.get(&quot;src&quot;):
+            if not ({&quot;defer&quot;, &quot;async&quot;} &amp; a.keys()) and a.get(&quot;type&quot;) != &quot;module&quot;:
+                self.problems.append(f&#x27;{line}: blocking-script add defer, async or type=&quot;module&quot; to the head script {a[&quot;src&quot;]}&#x27;)
+        elif tag == &quot;iframe&quot; and a.get(&quot;loading&quot;) != &quot;lazy&quot;:
+            self.problems.append(f&#x27;{line}: iframe-lazy add loading=&quot;lazy&quot; to the iframe&#x27;)
+        elif tag == &quot;link&quot;:
+            rel = a.get(&quot;rel&quot;, &quot;&quot;).lower()
+            if rel == &quot;preload&quot; and a.get(&quot;as&quot;) == &quot;font&quot; and &quot;crossorigin&quot; not in a:
+                self.problems.append(f&quot;{line}: font-preload-cors add crossorigin to the font preload&quot;)
+            if rel == &quot;preload&quot; and a.get(&quot;as&quot;) == &quot;image&quot; and not a.get(&quot;fetchpriority&quot;):
+                self.problems.append(f&#x27;{line}: preload-image add fetchpriority=&quot;high&quot; to the LCP image preload&#x27;)
+
+    def handle_endtag(self, tag: str) -&gt; None:
+        if tag == &quot;head&quot;:
+            self.in_head = False
+
+
+if __name__ == &quot;__main__&quot;:
+    page = WeightAudit()
+    page.feed(Path(sys.argv[1]).read_text(encoding=&quot;utf-8&quot;))
+    page.close()
+    print(&quot;\n&quot;.join(page.problems) if page.problems else &quot;Static weight audit OK&quot;)
+    print(f&quot;images: {page.images}, lazy or LCP-prioritized: {page.prioritized}, third-party origins: {len(page.origins)}&quot;)
+    raise SystemExit(1 if page.problems else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Страница, проходящая статический аудит: сохраните как <code>index.html</code> и <code>app.js</code> рядом. Hero-изображение приоритезировано, второе — ленивое, iframe ленивый, а единственный скрипт в <code>&lt;head&gt;</code> отложен.</p>
+<div class="codeblock"><pre class="code"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Field notes: web performance specimen&lt;/title&gt;
+&lt;link rel=&quot;preload&quot; as=&quot;image&quot; href=&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; width=&#x27;640&#x27; height=&#x27;360&#x27;%3E%3Crect width=&#x27;640&#x27; height=&#x27;360&#x27; fill=&#x27;%231b4fd8&#x27;/%3E%3C/svg%3E&quot; fetchpriority=&quot;high&quot;&gt;
+&lt;script src=&quot;app.js&quot; defer&gt;&lt;/script&gt;
+&lt;style&gt;
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 1rem/1.55 system-ui, sans-serif; color: #16202c; background: #f5f7fa; }
+  main { max-inline-size: 42rem; margin-inline: auto; padding: 1rem; }
+  h1 { font-size: 1.6rem; line-height: 1.2; }
+  img { max-inline-size: 100%; height: auto; border-radius: .5rem; display: block; }
+  iframe { inline-size: 100%; block-size: 4rem; border: 1px solid #77839a; border-radius: .5rem; background: #fff; }
+  #status { min-block-size: 1.5rem; color: #3d4a5c; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main&gt;
+  &lt;h1&gt;Tide gauge field notes&lt;/h1&gt;
+  &lt;img src=&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; width=&#x27;640&#x27; height=&#x27;360&#x27;%3E%3Crect width=&#x27;640&#x27; height=&#x27;360&#x27; fill=&#x27;%231b4fd8&#x27;/%3E%3C/svg%3E&quot; alt=&quot;Tide gauge station at the north pier&quot; width=&quot;640&quot; height=&quot;360&quot; fetchpriority=&quot;high&quot; decoding=&quot;async&quot;&gt;
+  &lt;p&gt;The station logs water level every ten minutes. The first chart below is the only image on the first screen, so it is marked as the likely LCP element instead of being lazy-loaded.&lt;/p&gt;
+  &lt;img src=&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; width=&#x27;640&#x27; height=&#x27;320&#x27;%3E%3Crect width=&#x27;640&#x27; height=&#x27;320&#x27; fill=&#x27;%23116944&#x27;/%3E%3C/svg%3E&quot; alt=&quot;Hourly water level chart&quot; width=&quot;640&quot; height=&quot;320&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;
+  &lt;p&gt;Below-the-fold media waits for the browser to reach it and already carries its final dimensions, so late loading does not shift the layout.&lt;/p&gt;
+  &lt;iframe loading=&quot;lazy&quot; title=&quot;Embedded field note&quot; srcdoc=&quot;&lt;p&gt;Embedded note: the gauge was serviced on 21 December.&lt;/p&gt;&quot;&gt;&lt;/iframe&gt;
+  &lt;p id=&quot;status&quot; role=&quot;status&quot;&gt;&lt;/p&gt;
+&lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p><code>app.js</code>: отложенный скрипт доказывает, что скрипты в <code>&lt;head&gt;</code> выполняются после разбора и не блокируют первую отрисовку.</p>
+<div class="codeblock"><pre class="code"><code>const status = document.querySelector(&quot;#status&quot;);
+if (status) status.textContent = &quot;Deferred script loaded after the page was parsed.&quot;;</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Чего статический аудит не видит — проверьте это до того, как называть страницу быстрой:</p>
+<div class="codeblock"><pre class="code"><code>1. Field data: p75 LCP, INP and CLS for the route, split by mobile and desktop, from CrUX or your RUM.
+2. LCP: the hero is in the HTML, sized to its slot, served in a modern format; preload only what is not discoverable.
+3. INP: long tasks on click or keydown; yield with scheduler.yield() or setTimeout and update the UI before heavy work.
+4. CLS: images, video, ads and embeds reserve space; nothing is inserted above content the user is reading.
+5. Fonts: system fonts first; self-hosted subsets with font-display and a metric-matched fallback.
+6. Third parties: every external origin costs DNS, TLS and main-thread time; remove, defer or proxy what does not earn its place.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Запишите маршрут, его шаблон, классы устройств и текущие p75 LCP, INP и CLS из полевых данных.</li>
+<li>Прогоните статический аудит по HTML, отданному сервером; почините все находки до работы со сборщиками и кэшами.</li>
+<li>Найдите LCP-элемент в DevTools (панель Performance или бейдж LCP); убедитесь, что он в HTML, не ленивый и отдаётся в нужном размере и формате.</li>
+<li>Профилируйте взаимодействия с замедлением CPU в 4×; сокращайте обработчики, уступайте поток на долгой работе, откладывайте несрочные скрипты и переносите аналитику после загрузки.</li>
+<li>Посмотрите перезагрузку с подсветкой сдвигов раскладки; зарезервируйте место для каждого позднего элемента и почините шрифты через <code>font-display</code> и метрики запасного шрифта.</li>
+<li>Выпишите каждый сторонний origin с его байтами и временем главного потока; удалите, отложите или проксируйте те, что не оправдывают цену.</li>
+<li>Перемерьте полевые данные после релиза; держите бюджеты в CI или на дашборде и считайте регрессии багами.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li>Статический аудит завершается с кодом 0 на образце и <code>Static weight audit OK</code>, а с кодом 1 и номером строки — на скрипте в <code>&lt;head&gt;</code> без <code>defer</code>/<code>async</code>, изображении без размеров, изображении без lazy и без приоритета LCP, LCP-изображении с lazy, iframe без <code>loading=&quot;lazy&quot;</code>, предзагрузке шрифта без <code>crossorigin</code> или предзагрузке изображения без <code>fetchpriority</code>.</li>
+<li>Образец загружается в браузере: отложенный скрипт выставляет текст статуса, hero-изображение видно сразу, второе изображение и iframe грузятся лениво.</li>
+<li>Полевые числа маршрута записаны рядом с бюджетами и сравниваются после релиза; лабораторные числа приводятся только как причины, а не как доказательство прохождения.</li>
+<li>Пройденный статический аудит — не гарантия производительности: он проверяет только шаблоны разметки и не измеряет сеть, сервер и главный поток.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>LCP медленный, хотя hero маленький: проверьте, что он в начальном HTML, не обнаруживается поздно через CSS или JavaScript и не помечен ленивым.</li>
+<li>INP высокий только на одном элементе: профилируйте этот обработчик; разделите работу, уступите поток до дорогой части и сначала обновите визуальный отклик.</li>
+<li>CLS проявляется на медленном соединении: поздние баннеры, плашки cookie и реклама вставляются над контентом; зарезервируйте им место или рисуйте в фиксированном оверлее.</li>
+<li>Аудит ругается на изображение, которое намеренно грузится сразу: пометьте LCP-изображение <code>fetchpriority=&quot;high&quot;</code> вместо добавления ленивой загрузки.</li>
+<li>Сторонних origin много, а находок ноль: аудит показывает origin, но не судит ценность; удаляйте или откладывайте теги по одному и перемеряйте.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://web.dev/articles/vitals" rel="noopener">web.dev: Core Web Vitals</a> · <a href="https://web.dev/articles/lcp" rel="noopener">LCP</a> · <a href="https://web.dev/articles/inp" rel="noopener">INP</a> · <a href="https://web.dev/articles/cls" rel="noopener">CLS</a></li>
+<li><a href="https://web.dev/articles/optimize-lcp" rel="noopener">web.dev: Optimize LCP</a> · <a href="https://web.dev/articles/optimize-inp" rel="noopener">Optimize INP</a> · <a href="https://web.dev/articles/optimize-cls" rel="noopener">Optimize CLS</a></li>
+<li><a href="https://developer.chrome.com/docs/crux" rel="noopener">Chrome UX Report</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/Performance/Lazy_loading" rel="noopener">MDN: Lazy loading</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/fetchpriority" rel="noopener">MDN: fetchpriority</a></li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/preload" rel="noopener">MDN: rel=preload</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/content-visibility" rel="noopener">MDN: content-visibility</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/yield" rel="noopener">MDN: Scheduler.yield()</a></li>
+</ul></div>
+      <div class="page-nav"><a class="page-nav-link" href="vue.html">← vue</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

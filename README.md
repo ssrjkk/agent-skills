@@ -134,8 +134,8 @@ That establishes the file-format check, not behavior in every client or model.
 
 | Metric | Value |
 |--------|-------|
-| Total skills | **121** |
-| Russian translations | **121 (100%)** |
+| Total skills | **153** |
+| Russian translations | **153 (100%)** |
 | Domains | **20** |
 | Quality gate | **90% minimum automated structure score per skill** ([CI](https://github.com/ssrjkk/agent-skills/actions/workflows/validate.yml)) |
 | Test coverage | **93%** (CI gate: `--cov-fail-under=90`) |
@@ -172,20 +172,27 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 | `backend` | `go-rest-api` | Build and test Go net/http JSON endpoints with method routing, bounded input, and deterministic HTTP contract tests. |
 | `backend` | `graphql` | Design and implement GraphQL APIs: schemas, resolvers, queries, mutations, subscriptions, and N+1 avoidance. Use for flexible client-driven APIs. |
 | `backend` | `grpc` | Build and verify typed gRPC services with Python and protobuf, including unary calls, server streaming, and status errors. |
+| `backend` | `idempotency-keys` | Make retried writes safe with idempotency keys: request fingerprinting, stored responses, 409 in-flight and 422 reuse conflicts, 24-hour TTL and a key store with fresh, replay and conflict outcomes. |
 | `backend` | `laravel` | Build Laravel web backends with explicit JSON routes, validation, and HTTP contract checks. Use for PHP services. |
 | `backend` | `nestjs` | Build Node.js server-side applications with NestJS: modules, dependency injection, decorators, and API layers. |
+| `backend` | `rate-limiting` | Design fair API rate limits: token bucket and sliding-window algorithms, identity-based keys, atomic shared counters, 429 with accurate Retry-After and client retry guidance. |
 | `backend` | `rest-api-design` | Design and validate a complete OpenAPI contract for resource creation, lookup, and predictable errors. |
 | `backend` | `rust-tokio` | Build and test bounded async Rust tasks with Tokio channels, explicit shutdown, and cancellation semantics. |
 | `backend` | `spring-boot` | Build and check Spring Boot HTTP endpoints with explicit status codes and isolated JVM examples. Use for Java web backends. |
+| `backend` | `webhooks` | Deliver and verify webhooks safely: HMAC signatures with timestamp tolerance, rotatable secrets, idempotent receivers, retry policy with full jitter and a dead-letter path. |
 | `backend` | `websockets` | Build bounded WebSocket message handling with ws and verify echo, rejection, reconnect, and cleanup through a local real connection. |
+| `blockchain` | `merkle-proofs` | Build Merkle trees and verify inclusion proofs: domain-separated leaf and node hashing, sorted-pair proofs any verifier can check, trusted roots, odd-node promotion and on-chain allowlist verification. |
 | `blockchain` | `zk-proofs` | Use audited proof systems to verify a precisely specified statement without revealing all inputs. This toy Groth16 puzzle runs completely locally after installing dependencies. |
 | `communications` | `humanize-copy-pro` | Edit stiff product, engineering or release copy into a voice that fits the reader, without changing source facts or claiming to detect authorship. |
 | `communications` | `no-slop-writing` | Use an evidence-focused editing pass on RFCs, PRDs, release notes and reviews where readers must distinguish an observation from a target or open question. |
+| `communications` | `plain-language` | Edit procedures and product copy into plain language with a deterministic linter for sentence length, passive voice, nominalizations, vague words and ambiguous requirements. |
 | `data` | `airflow` | Build Apache Airflow 3 DAGs with TaskFlow, explicit data intervals, and safe retries. Use for scheduled workflows and reproducible partition replays. |
 | `data` | `apache-spark` | Build and verify Apache Spark DataFrame transformations. Includes a runnable local PySpark fixture for joins, grain, and query plans. |
+| `data` | `data-quality-gates` | Gate a dataset with runnable data-quality checks: schema and types, uniqueness, allowed values, ranges, referential integrity and freshness, with row-level findings. |
 | `data` | `data-visualization` | Create accessible static Matplotlib charts and standalone Plotly HTML. Use for honest, reproducible reporting and chart selection. |
 | `data` | `dbt` | Build and test SQL transformations with dbt. Includes an offline DuckDB walkthrough for incremental updates, seed tests, and rerun validation. |
 | `data` | `elasticsearch` | Define Elasticsearch mappings and verify text search plus exact filters. Includes a secure loopback lab with TLS, a scoped role, and a known result. |
+| `data` | `geojson-qc` | Validate GeoJSON against RFC 7946 before it reaches a map or spatial database: object and feature structure, positions and ranges, ring closure, right-hand-rule winding, bbox and legacy crs with a zero-dependency linter. |
 | `data` | `pandas` | Validate joins and compute exact tabular totals without multiplying rows in pandas. |
 | `data` | `sql-querying` | Build and verify SQLite joins and aggregates without multiplying independent facts. |
 | `database` | `clickhouse` | Use ClickHouse for read-heavy OLAP over large append-oriented fact tables. Do not substitute it for a transactional ledger or request-time row updates. |
@@ -193,14 +200,22 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 | `database` | `mysql` | Use MySQL/InnoDB for relational workloads with transactions, indexed reads and database-enforced constraints. This recipe targets the MySQL 8.4 LTS line, not MariaDB. |
 | `database` | `postgresql` | Use PostgreSQL for relational data with integrity constraints, cross-table transactions and richer querying. The exercise needs no extensions. |
 | `database` | `prisma-orm` | Use Prisma ORM when the generated client, typed queries and migration history fit a TypeScript app. Keep parameterized SQL available for operations the ORM cannot express efficiently. |
+| `database` | `query-plans` | Read query plans and fix slow queries: full scans, missing or covering indexes, non-sargable predicates, sort spills, keyset pagination and N+1 patterns checked on SQLite. |
 | `database` | `redis` | Design Redis caches with atomic expiry, invalidation, and a verified local lab. Use for cache hits, TTLs, and eviction decisions. |
+| `database` | `schema-migrations` | Ship database schema migrations safely with expand/contract phases, a recorded version table, batched backfills and a rollback drill that runs on SQLite. |
 | `database` | `sqlite` | Use SQLite for embedded relational storage: schema, WAL mode, transactions, indexing, and performance. Use for local and mobile data layers. |
 | `database` | `vector-databases` | Use vector retrieval for semantic matching when a lexical or exact lookup baseline cannot meet your relevance goals. Use the simplest approach that meets measured recall and latency. |
+| `design` | `dark-mode-tokens` | Design a real dark theme with semantic color tokens, contrast-verified pairs in both modes and predictable theme switching. |
+| `design` | `design-reference-stack` | Route design work through reference galleries and external agent skills: what to borrow, what to replace, and which checker to run before calling the interface done. |
 | `design` | `design-spec-md` | Write verifiable Markdown design handoffs with scenarios, states, tokens, and accessibility acceptance criteria. |
 | `design` | `design-taste-direction` | Develop a distinct visual direction from a real product interaction, then check layout, contrast, and keyboard using a working specimen. |
 | `design` | `diagram-as-code` | Write and render small Mermaid workflow and sequence diagrams with reproducible local validation. |
+| `design` | `form-ux-audit` | Audit and rebuild a web form so labels, validation timing, errors, autofill tokens and pending states work with a keyboard and a screen reader. |
+| `design` | `interface-motion` | Design interface motion with intent: duration and easing tokens, transform-origin, interruptible transitions and a reduced-motion path. |
 | `design` | `landing-page-pro` | Design landing pages around a clear offer, verifiable evidence, usable actions, and measurable hypotheses. |
+| `design` | `typography-scale` | Build a fluid type scale with verified sizes, readable measure, safe wrapping and steady font loading. |
 | `design` | `ui-polish-audit` | Audit visual hierarchy, alignment, stable sizing, focus, and UI states with reproducible browser checks. |
+| `design` | `ui-states-audit` | Audit a data-bearing UI region for missing loading, empty, error, offline and long-content states, and ship a state matrix with a runnable specimen. |
 | `design` | `ui-ux-system-pro` | Build a token-driven UI system with measurable color pairs, responsive sizing, and states that match component behavior. |
 | `desktop` | `electron` | Build a local Electron window with isolated rendering and one narrow read-only IPC function. |
 | `devops` | `ai-gpu-infra-llmops` | Deploys and scales production AI/LLM and GPU infrastructure in Kubernetes using NVIDIA GPU Operator, DRA/MIG, vLLM tensor parallelism, KEDA scale-to-zero, Karpenter GPU nodes, Envoy AI Gateway, and LiteLLM. Use for self-hosted LLM serving and token cost governance. |
@@ -230,20 +245,26 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 | `devops` | `terraform` | Provision infrastructure as code with Terraform: resources, modules, state, workspaces, and remote backends. Use for cloud resource management. |
 | `education` | `ai-coder-career-architect` | Build an engineering portfolio and evidence-backed resume; rehearse system-design tradeoffs without invented claims. |
 | `education` | `explain-anything` | Teach a technical concept with a concrete trace, a runnable invariant, and transfer questions. |
+| `education` | `spaced-repetition` | Schedule reviews with the SM-2 algorithm: ease factor, growing intervals, lapse handling, honest grading and a deterministic review plan checked by a small scheduler. |
+| `embedded` | `firmware-image-formats` | Check Intel HEX and Motorola S-record firmware images before flashing: record checksums, extended addressing, entry points, overlapping data, region maps and termination records with a zero-dependency linter. |
 | `embedded` | `rust-embedded` | Use a no_std library and hardware abstraction when separating small device logic from board-specific startup, clocks, pins and timers. |
+| `engineering` | `adr` | Write and lint architecture decision records: numbered files, status lifecycle, supersession links, required sections and dates checked by a validator. |
 | `engineering` | `ai-testing` | Review AI-assisted test proposals against independent expectations and deliberate local regressions. |
 | `engineering` | `claude-code-commands` | Use verified Claude Code shell flags, session commands, and an explicitly invoked read-only skill. |
 | `engineering` | `clean-architecture` | Structure codebases with clean architecture: layers, dependency rule, use cases, ports and adapters. Use for maintainable large codebases. |
 | `engineering` | `code-review` | Review a diff against its behavior using prioritized, evidence-based findings and local regression checks. |
 | `engineering` | `git-workflow` | Use Git effectively: branching, commits, rebase vs merge, history hygiene, conflict resolution, and collaboration workflows. Use for any git-based project. |
+| `engineering` | `release-versioning` | Version releases with SemVer from Conventional Commits: parse commit subjects, choose the bump, generate a user-facing changelog and refuse breaking changes without a major bump. |
 | `engineering` | `system-design` | Design scalable systems: requirements, architecture, data models, trade-offs, and scaling strategies. Use for architecture and interviews. |
 | `engineering` | `test-driven-development` | Drive a behavior change with a red-green-refactor loop and a reproducible boundary regression. |
 | `finance` | `algorithmic-trading` | Build algorithmic trading systems: backtesting, strategy design, order execution, risk management, and market data pipelines. Use for quantitative finance. |
+| `finance` | `loan-amortization` | Build a fixed-rate loan amortization schedule with exact Decimal cents: annuity payment, monthly interest and principal split, final-payment adjustment, extra payments and interest saved. |
 | `finance` | `risk-modeling` | Build financial risk models: VaR, CVaR, Monte Carlo simulation, stress testing, and portfolio risk decomposition. Use for quantitative risk management. |
 | `frontend` | `angular` | Build Angular apps with components, signals, services, dependency injection, and testing. Use for structured frontends. |
 | `frontend` | `astro` | Build content-focused websites with Astro: islands architecture, content collections, static generation, and integrations. Use for fast content sites. |
 | `frontend` | `bun-runtime` | Run JavaScript/TypeScript with Bun: fast installs and builds, hot reload, built-in SQLite, fetch, and WebSocket. Use for all-in-one JS tooling. |
 | `frontend` | `catalog-photo-mapper` | Checks local catalog image mappings for missing files, decode errors, invalid SKUs and exact cross-brand or cross-category reuse; guides a reviewed, deterministic synchronization. |
+| `frontend` | `i18n-audit` | Audit localization message catalogs for key parity across locales, placeholder and plural-category mismatches, plural shape errors and extra keys before translations ship. |
 | `frontend` | `modern-css` | Use modern CSS: layout (grid/flex), custom properties, container queries, cascade layers, and responsive design. Use for maintainable styling. |
 | `frontend` | `nextjs` | Build and verify Next.js App Router pages and typed Route Handlers. |
 | `frontend` | `react-19` | Build and validate accessible interactive React 19 form Actions. |
@@ -253,22 +274,33 @@ kept on `main` — the catalog is rebuilt and re-verified on every change.
 | `frontend` | `vibe-seo-audit` | Audits initial HTML, indexability signals, Open Graph and local performance workflows without promising search indexing or ranking. |
 | `frontend` | `vibe-shop-normalizer` | Cleans up storefront markup and measures layout regressions with responsive, accessible product cards; avoids blanket zero-CLS guarantees. |
 | `frontend` | `vue` | Build reactive user interfaces with Vue 3: Composition API, reactivity, components, state, and tooling. Use for any Vue-based UI work. |
+| `frontend` | `web-performance` | Set Core Web Vitals budgets and audit a page for render-blocking scripts, unstable layout, lazy-loading mistakes, font preloads and third-party weight. |
 | `gamedev` | `game-physics` | Use fixed-step simulation for puzzle games, platformers and other games where motion and collision should not depend on render cadence. |
+| `gamedev` | `save-systems` | Save player progress safely: a versioned envelope with checksums, atomic writes, forward-only schema migrations, recovery from corrupted saves and honest limits against cheating. |
 | `gamedev` | `unity-ecs` | Use Unity Entities when profiling shows a repeated data-driven workload where a compact component layout and batch processing are useful. |
 | `healthcare` | `hipaa-compliance` | Implement HIPAA compliance in healthcare software: PHI protection, access controls, audit logging, encryption, and breach notification. Use for health IT security. |
 | `healthcare` | `hl7-fhir` | Build healthcare integrations with HL7 FHIR: resources, operations, SMART on FHIR apps, and clinical data exchange. Use for health IT interoperability. |
+| `media` | `caption-qc` | Quality-check SRT captions before publishing: cue numbering, timing syntax, overlaps, min and max duration, 42-character lines, two-line limit and 20 cps reading speed with a zero-dependency linter. |
+| `media` | `cinetic-studio` | Direct, score and verify launch films, feature demos and motion graphics from code with the Cinetic Studio toolkit, bundled references and local Python tools. |
 | `media` | `frontend-slides-code` | Build a self-contained keyboard-ready HTML deck with working navigation and print layout. |
+| `mobile` | `app-store-compliance` | Audit iOS and Android release settings before store submission: manifest flags, exported components, cleartext traffic, backup rules, App Transport Security and usage descriptions. |
 | `mobile` | `expo-rn` | Build a small Expo screen and distinguish pure logic checks, development builds, and compatible over-the-air updates. |
 | `mobile` | `flutter` | Build a bounded Flutter counter and distinguish pure Dart from widget and device testing. |
 | `mobile` | `kotlin-android` | Build a bounded counter in Jetpack Compose; separate JVM checks, APK builds, and Android device validation. |
 | `mobile` | `swift-ios` | Build a small stateful SwiftUI screen and separate pure Swift tests from iOS simulator checks. |
+| `qa` | `accessibility-audit` | Audit a page against WCAG 2.2 AA with static checks, a manual keyboard and zoom pass, and a findings table that separates verified barriers from guesses. |
 | `qa` | `browser-automation` | Verify browser UI with Playwright: accessible locators, explicit assertions, controlled network fixtures, and CI. |
 | `qa` | `jest` | Write reliable JavaScript tests with Jest: unit tests, mocking, snapshots, coverage, and CI integration. Use for JS/TS testing. |
+| `qa` | `load-testing` | Model load tests honestly: open versus closed workload models, nearest-rank percentiles from raw samples, error budgets and SLO thresholds checked by a report script. |
+| `qa` | `mutation-testing` | Measure test quality by mutating source code: run a dependency-free mutation harness, triage survived mutants and raise the mutation score. |
 | `qa` | `pytest` | Test observable Python behavior with pytest: boundary cases, isolated fixtures, async results, and mocked dependencies. Start with examples that run without a service. |
 | `security` | `api-security` | Harden APIs with explicit authorization, bounded input and resource use, and observable policy decisions. |
 | `security` | `oauth2-jwt` | Use an established identity provider and verify the API access-token contract locally with a maintained library. |
 | `security` | `owasp-web-security` | Use OWASP Top 10:2025 for risk awareness and trace concrete defensive controls to verification evidence. |
 | `security` | `secrets-management` | Handle credentials with scoped identities, verifiable rotation, and redaction-aware configuration. |
+| `security` | `security-headers` | Audit HTTP response headers and Content Security Policy for a site: required headers, a restrictive CSP, CORS and cookie flags, with a repeatable header checker. |
+| `security` | `supply-chain` | Harden the dependency and build supply chain: pinned hashes, lockfiles, immutable CI actions, SBOM and provenance, checked by a requirements auditor. |
+| `security` | `threat-modeling` | Build and lint a STRIDE threat model: assets, trust boundaries, threats with concrete mitigations or accepted risks with review dates, checked before sign-off. |
 
 ## SDK
 

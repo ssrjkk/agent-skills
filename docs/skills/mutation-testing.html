@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mutation-testing — Agent Skills Library</title>
+  <meta name="description" content="Measure test quality by mutating source code: run a dependency-free mutation harness, triage survived mutants and raise the mutation score.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/mutation-testing.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="mutation-testing — Agent Skills Library">
+  <meta property="og:description" content="Measure test quality by mutating source code: run a dependency-free mutation harness, triage survived mutants and raise the mutation score.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/mutation-testing.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="mutation-testing — Agent Skills Library">
+  <meta name="twitter:description" content="Measure test quality by mutating source code: run a dependency-free mutation harness, triage survived mutants and raise the mutation score.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#22c55e1a;color:#22c55e;border-color:#22c55e44">qa</span>
+          <span class="tag">mutation-testing</span><span class="tag">testing</span><span class="tag">qa</span><span class="tag">python</span><span class="tag">coverage</span><span class="tag">quality-gate</span><span class="tag">unittest</span>
+        </div>
+        <h1 class="skill-page-title">mutation-testing</h1>
+        <p class="skill-page-desc">Measure test quality by mutating source code: run a dependency-free mutation harness, triage survived mutants and raise the mutation score.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>194</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/qa/mutation-testing" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/qa/mutation-testing" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><a class="page-nav-link" href="load-testing.html">← load-testing</a><a class="page-nav-link" href="pytest.html">pytest →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Mutation Testing</h1>
+<blockquote>Line coverage says the test ran the code. Mutation testing says the test would have noticed if the code was wrong.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Pick one small module with its tests; save them as <code>cart.py</code> and <code>test_cart.py</code> next to <code>mutate.py</code> from Examples.</li>
+<li>Run <code>python mutate.py</code>: it swaps one operator at a time, reruns the tests against each mutant and prints every survived mutant and the mutation score.</li>
+<li>For each survivor, add or tighten an assertion (usually the exact boundary) or delete the dead code, then rerun until the score clears the threshold.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>When coverage is high but bugs still escape: assertions exist, yet they do not check the values that matter.</li>
+<li>When writing tests for money, permissions, discounts, date boundaries or any branch-heavy logic that must be right.</li>
+<li>When reviewing a pull request&#x27;s tests: run mutation testing on the changed module only, not on the whole repository.</li>
+<li>For general test design use <code>engineering/test-driven-development</code>; for browser flows use <code>qa/browser-automation</code>; for property-style input generation see <code>qa/pytest</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Mutation score = killed / total × 100.</strong> A mutant is killed when at least one test fails on it, survived when every test still passes. Set an explicit threshold per module (start around 70–80 % on critical code) and fail below it; do not chase 100 % everywhere.</li>
+<li><strong>Start with changed files.</strong> Whole-repository runs are slow; mutate the module touched by the pull request first and keep full runs for nightly jobs.</li>
+<li><strong>Mutate operators, not text.</strong> Swap comparison and boolean operators (<code>&gt;=</code>→<code>&gt;</code>, <code>==</code>→<code>!=</code>, <code>or</code>→<code>and</code>, <code>+</code>→<code>-</code>) in real code tokens; skip strings, comments and log messages so the run is not flooded with noise (Python&#x27;s <code>tokenize</code> gives exact token positions).</li>
+<li><strong>Add assertions, not tests.</strong> A survivor usually means the tests call the code but never assert the boundary: <code>assertTrue(is_free_shipping(6000))</code> passes for both <code>&gt;= 5000</code> and <code>&gt; 5000</code>; add the exact threshold and one below it.</li>
+<li><strong>Triage every survivor.</strong> Three verdicts: missing assertion (add it), equivalent mutant (the change cannot alter behaviour — exclude it and say why), or dead code (delete it). Never mark a survivor as accepted without one of these reasons.</li>
+<li><strong>Do not weaken tests to kill mutants.</strong> Assert on observable behaviour, not on implementation details, otherwise refactoring breaks the suite; test names should still describe the rule.</li>
+<li><strong>Keep the harness honest.</strong> Each mutant runs in a fresh copy with the real test command; a syntax error or import failure counts as killed by accident — inspect crashes separately from assertion failures when you can.</li>
+<li><strong>Use a mature tool for big codebases.</strong> The harness here teaches the mechanics; for production use PIT (Java/Kotlin), Stryker (JS/TS/C#/Scala), mutmut or cosmic-ray (Python) with incremental runs and reports.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ for the harness; it uses only the standard library (<code>tokenize</code>, <code>subprocess</code>, <code>tempfile</code>, <code>unittest</code>). No packages and no network.</p>
+<h2>Examples</h2>
+<p>The module under test, <code>cart.py</code>:</p>
+<div class="codeblock"><pre class="code"><code>def total(prices: list[int], discount_percent: int = 0) -&gt; int:
+    if discount_percent &lt; 0 or discount_percent &gt; 100:
+        raise ValueError(&quot;discount must be between 0 and 100&quot;)
+    subtotal = sum(prices)
+    if discount_percent == 0:
+        return subtotal
+    return subtotal - subtotal * discount_percent // 100
+
+
+def is_free_shipping(subtotal: int, member: bool) -&gt; bool:
+    return subtotal &gt;= 5000 or member</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>A first test suite, <code>test_cart.py</code>, that looks complete but never checks the shipping threshold exactly:</p>
+<div class="codeblock"><pre class="code"><code>import unittest
+from cart import is_free_shipping, total
+
+
+class CartTests(unittest.TestCase):
+    def test_no_discount(self):
+        self.assertEqual(total([1000, 2500]), 3500)
+
+    def test_discount(self):
+        self.assertEqual(total([2000, 3000], 10), 4500)
+
+    def test_discount_bounds(self):
+        with self.assertRaises(ValueError):
+            total([100], -1)
+        with self.assertRaises(ValueError):
+            total([100], 101)
+
+    def test_free_shipping(self):
+        self.assertTrue(is_free_shipping(6000, False))
+        self.assertFalse(is_free_shipping(100, False))
+        self.assertTrue(is_free_shipping(100, True))
+
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The harness, <code>mutate.py</code>: it finds operator tokens with <code>tokenize</code>, builds one mutant per swap in a temporary folder, runs the tests and reports the score.</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import io
+import subprocess
+import sys
+import tempfile
+import tokenize
+
+OPERATORS = {&quot;&gt;=&quot;: &quot;&gt;&quot;, &quot;&lt;=&quot;: &quot;&lt;&quot;, &quot;==&quot;: &quot;!=&quot;, &quot;+&quot;: &quot;-&quot;}
+BOOLEAN = {&quot;or&quot;: &quot;and&quot;, &quot;and&quot;: &quot;or&quot;}
+THRESHOLD = 80  # percent
+
+
+def mutants(source: str) -&gt; list[tuple[int, str]]:
+    &quot;&quot;&quot;Return (line number, changed line) for each single operator swap in code, skipping strings and comments.&quot;&quot;&quot;
+    lines = source.splitlines()
+    found: list[tuple[int, str]] = []
+    for token in tokenize.generate_tokens(io.StringIO(source).readline):
+        old = new = None
+        if token.type == tokenize.OP and token.string in OPERATORS:
+            old, new = token.string, OPERATORS[token.string]
+        elif token.type == tokenize.NAME and token.string in BOOLEAN:
+            old, new = token.string, BOOLEAN[token.string]
+        if old is None:
+            continue
+        row, col = token.start
+        line = lines[row - 1]
+        end = token.end[1] if token.end[0] == row else len(line)
+        found.append((row, line[:col] + new + line[end:]))
+    return found
+
+
+def main() -&gt; int:
+    source = Path(&quot;cart.py&quot;).read_text(encoding=&quot;utf-8&quot;)
+    tests = Path(&quot;test_cart.py&quot;).read_text(encoding=&quot;utf-8&quot;)
+    all_mutants = mutants(source)
+    killed = 0
+    for number, changed in all_mutants:
+        lines = source.splitlines()
+        original = lines[number - 1]
+        lines[number - 1] = changed
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            (folder / &quot;cart.py&quot;).write_text(&quot;\n&quot;.join(lines) + &quot;\n&quot;, encoding=&quot;utf-8&quot;)
+            (folder / &quot;test_cart.py&quot;).write_text(tests, encoding=&quot;utf-8&quot;)
+            result = subprocess.run([sys.executable, &quot;test_cart.py&quot;], cwd=folder, capture_output=True, timeout=30, check=False)
+        if result.returncode != 0:
+            killed += 1
+        else:
+            print(f&quot;survived line {number}: {original.strip()} -&gt; {changed.strip()}&quot;)
+    score = 100 * killed // len(all_mutants) if all_mutants else 100
+    print(f&quot;mutation score: {killed}/{len(all_mutants)} = {score}% (threshold {THRESHOLD}%)&quot;)
+    return 0 if score &gt;= THRESHOLD else 1
+
+
+if __name__ == &quot;__main__&quot;:
+    raise SystemExit(main())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What the first run prints, and how to answer each survivor:</p>
+<div class="codeblock"><pre class="code"><code>survived line 11: return subtotal &gt;= 5000 or member -&gt; return subtotal &gt; 5000 or member
+mutation score: 3/4 = 75% (threshold 80%)
+
+Verdict: missing assertion. Add the exact boundary to test_free_shipping:
+    self.assertTrue(is_free_shipping(5000, False))
+    self.assertFalse(is_free_shipping(4999, False))
+Second run: mutation score: 4/4 = 100% (threshold 80%)
+
+Other verdicts:
+equivalent mutant - the change cannot alter any observable behaviour: exclude it and write down why.
+dead code         - no input reaches the mutated branch: delete the branch instead of testing it.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>Choose one module and make sure its tests pass before mutating; a red suite makes every mutant look killed.</li>
+<li>Run the harness on the module directory and note the score and each survived mutant.</li>
+<li>For each survivor, read the mutated line and write the concrete input where the mutant&#x27;s behaviour differs from the original.</li>
+<li>Add or tighten an assertion for that input (exact boundary, raised error, returned value), or classify the mutant as equivalent or dead code.</li>
+<li>Rerun the harness, then rerun the plain test suite to confirm the new assertions pass on the original code.</li>
+<li>Raise the threshold only when the score is stable; record the score and the equivalent-mutant list in the pull request.</li>
+<li>For production codebases, switch to an incremental mutation tool and run it on changed files in CI and nightly on the full package.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>python mutate.py</code> exits 1 with <code>mutation score: 3/4 = 75%</code> on the first suite and prints the survived <code>&gt;=</code> → <code>&gt;</code> mutant at line 11.</li>
+<li>After adding <code>is_free_shipping(5000, False)</code> and <code>is_free_shipping(4999, False)</code> to <code>test_free_shipping</code>, the same command prints <code>mutation score: 4/4 = 100%</code> and exits 0.</li>
+<li>The plain <code>python test_cart.py</code> passes both before and after mutation testing, and operators inside strings and comments are never mutated.</li>
+<li>The harness mutates one operator per run, uses a fresh temporary directory for every mutant and does not modify the working files.</li>
+<li>This is a small teaching harness, not a full mutation framework: it knows five operators and one test runner, and cannot detect equivalent mutants.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>Every mutant survives: the tests do not run against the mutated copy; check that <code>test_cart.py</code> imports <code>cart</code> from the temporary folder (it is the working directory) and that the test command returns non-zero on failure.</li>
+<li>Every mutant is killed, including nonsense ones: the mutated file may be syntactically invalid; keep indentation intact (replace only the token span) and inspect a crash to tell a syntax error from a failed assertion.</li>
+<li>A survivor comes from a string or a log line: the harness matched text instead of a token; use <code>tokenize</code> token positions as in the example.</li>
+<li>The run is slow on a large module: mutate changed functions only, run tests in parallel, or switch to an incremental tool; keep full runs for nightly CI.</li>
+<li>A survivor is an equivalent mutant: document it in an exclusion list with a reason and one line of proof; never silence a whole module.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://pitest.org/" rel="noopener">PIT mutation testing (JVM): concepts and operators</a> · <a href="https://pitest.org/quickstart/" rel="noopener">PIT: quick start</a></li>
+<li><a href="https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/" rel="noopener">Stryker Mutator: mutant states and metrics</a> · <a href="https://stryker-mutator.io/docs/stryker-js/introduction/" rel="noopener">Stryker: JavaScript/TypeScript</a></li>
+<li><a href="https://mutmut.readthedocs.io/en/latest/" rel="noopener">mutmut (Python mutation testing)</a> · <a href="https://cosmic-ray.readthedocs.io/en/latest/" rel="noopener">cosmic-ray (Python)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Mutation_testing" rel="noopener">Wikipedia: Mutation testing</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Мутационное тестирование</h1>
+<blockquote>Покрытие строк говорит, что тест запустил код. Мутационное тестирование говорит, заметил бы тест, если бы код был неправ.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Возьмите один небольшой модуль с тестами; сохраните их как <code>cart.py</code> и <code>test_cart.py</code> рядом с <code>mutate.py</code> из раздела «Примеры».</li>
+<li>Запустите <code>python mutate.py</code>: он подменяет по одному оператору, перезапускает тесты на каждом мутанте и печатает каждого выжившего мутанта и mutation score.</li>
+<li>Для каждого выжившего добавьте или ужесточите проверку (обычно — точную границу) либо удалите мёртвый код, затем повторяйте, пока оценка не перейдёт порог.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Когда покрытие высокое, а баги всё равно проскакивают: проверки есть, но не сверяют значения, которые важны.</li>
+<li>Когда пишете тесты для денег, прав, скидок, границ дат или любой ветвистой логики, которая обязана быть верной.</li>
+<li>Когда ревьюите тесты в pull request: запускайте мутационное тестирование только по изменённому модулю, а не по всему репозиторию.</li>
+<li>Для общего проектирования тестов используйте <code>engineering/test-driven-development</code>; для браузерных сценариев — <code>qa/browser-automation</code>; для генерации входов в стиле свойств — <code>qa/pytest</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Mutation score = убитые / всего × 100.</strong> Мутант убит, если хотя бы один тест падает на нём, и выжил, если все тесты проходят. Задайте явный порог на модуль (для критичного кода начните с 70–80 %) и падайте ниже него; не гонитесь за 100 % везде.</li>
+<li><strong>Начинайте с изменённых файлов.</strong> Прогоны по всему репозиторию медленные; сначала мутируйте модуль из pull request, а полные прогоны оставьте для ночных задач.</li>
+<li><strong>Мутируйте операторы, а не текст.</strong> Меняйте операторы сравнения и булевой логики (<code>&gt;=</code>→<code>&gt;</code>, <code>==</code>→<code>!=</code>, <code>or</code>→<code>and</code>, <code>+</code>→<code>-</code>) в настоящих токенах кода; пропускайте строки, комментарии и сообщения логов, чтобы прогон не тонул в шуме (в Python <code>tokenize</code> даёт точные позиции токенов).</li>
+<li><strong>Добавляйте проверки, а не тесты.</strong> Выживший мутант обычно значит, что тесты вызывают код, но не проверяют границу: <code>assertTrue(is_free_shipping(6000))</code> проходит и для <code>&gt;= 5000</code>, и для <code>&gt; 5000</code>; добавьте точный порог и значение на единицу ниже.</li>
+<li><strong>Разбирайте каждого выжившего.</strong> Три вердикта: не хватает проверки (добавить), эквивалентный мутант (изменение не может поменять поведение — исключить и объяснить почему) или мёртвый код (удалить). Никогда не помечайте выжившего как «принято» без одной из этих причин.</li>
+<li><strong>Не ослабляйте тесты ради убийства мутантов.</strong> Проверяйте наблюдаемое поведение, а не детали реализации, иначе рефакторинг сломает набор; имена тестов по-прежнему должны описывать правило.</li>
+<li><strong>Держите харнесс честным.</strong> Каждый мутант запускается в свежей копии с настоящей командой тестов; синтаксическая ошибка или сбой импорта считается случайным убийством — по возможности отличайте падения от ошибок проверок.</li>
+<li><strong>Для больших кодовых баз берите зрелый инструмент.</strong> Этот харнесс объясняет механику; в продакшене используйте PIT (Java/Kotlin), Stryker (JS/TS/C#/Scala), mutmut или cosmic-ray (Python) с инкрементальными прогонами и отчётами.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Для харнесса нужен Python 3.10+; используется только стандартная библиотека (<code>tokenize</code>, <code>subprocess</code>, <code>tempfile</code>, <code>unittest</code>). Без пакетов и сети.</p>
+<h2>Примеры</h2>
+<p>Модуль под тестом, <code>cart.py</code>:</p>
+<div class="codeblock"><pre class="code"><code>def total(prices: list[int], discount_percent: int = 0) -&gt; int:
+    if discount_percent &lt; 0 or discount_percent &gt; 100:
+        raise ValueError(&quot;discount must be between 0 and 100&quot;)
+    subtotal = sum(prices)
+    if discount_percent == 0:
+        return subtotal
+    return subtotal - subtotal * discount_percent // 100
+
+
+def is_free_shipping(subtotal: int, member: bool) -&gt; bool:
+    return subtotal &gt;= 5000 or member</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Первый набор тестов, <code>test_cart.py</code>, который выглядит полным, но ни разу не проверяет порог бесплатной доставки точно:</p>
+<div class="codeblock"><pre class="code"><code>import unittest
+from cart import is_free_shipping, total
+
+
+class CartTests(unittest.TestCase):
+    def test_no_discount(self):
+        self.assertEqual(total([1000, 2500]), 3500)
+
+    def test_discount(self):
+        self.assertEqual(total([2000, 3000], 10), 4500)
+
+    def test_discount_bounds(self):
+        with self.assertRaises(ValueError):
+            total([100], -1)
+        with self.assertRaises(ValueError):
+            total([100], 101)
+
+    def test_free_shipping(self):
+        self.assertTrue(is_free_shipping(6000, False))
+        self.assertFalse(is_free_shipping(100, False))
+        self.assertTrue(is_free_shipping(100, True))
+
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main()</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Харнесс, <code>mutate.py</code>: находит токены операторов через <code>tokenize</code>, собирает по одному мутанту на замену во временной папке, запускает тесты и печатает оценку.</p>
+<div class="codeblock"><pre class="code"><code>from pathlib import Path
+import io
+import subprocess
+import sys
+import tempfile
+import tokenize
+
+OPERATORS = {&quot;&gt;=&quot;: &quot;&gt;&quot;, &quot;&lt;=&quot;: &quot;&lt;&quot;, &quot;==&quot;: &quot;!=&quot;, &quot;+&quot;: &quot;-&quot;}
+BOOLEAN = {&quot;or&quot;: &quot;and&quot;, &quot;and&quot;: &quot;or&quot;}
+THRESHOLD = 80  # percent
+
+
+def mutants(source: str) -&gt; list[tuple[int, str]]:
+    &quot;&quot;&quot;Return (line number, changed line) for each single operator swap in code, skipping strings and comments.&quot;&quot;&quot;
+    lines = source.splitlines()
+    found: list[tuple[int, str]] = []
+    for token in tokenize.generate_tokens(io.StringIO(source).readline):
+        old = new = None
+        if token.type == tokenize.OP and token.string in OPERATORS:
+            old, new = token.string, OPERATORS[token.string]
+        elif token.type == tokenize.NAME and token.string in BOOLEAN:
+            old, new = token.string, BOOLEAN[token.string]
+        if old is None:
+            continue
+        row, col = token.start
+        line = lines[row - 1]
+        end = token.end[1] if token.end[0] == row else len(line)
+        found.append((row, line[:col] + new + line[end:]))
+    return found
+
+
+def main() -&gt; int:
+    source = Path(&quot;cart.py&quot;).read_text(encoding=&quot;utf-8&quot;)
+    tests = Path(&quot;test_cart.py&quot;).read_text(encoding=&quot;utf-8&quot;)
+    all_mutants = mutants(source)
+    killed = 0
+    for number, changed in all_mutants:
+        lines = source.splitlines()
+        original = lines[number - 1]
+        lines[number - 1] = changed
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            (folder / &quot;cart.py&quot;).write_text(&quot;\n&quot;.join(lines) + &quot;\n&quot;, encoding=&quot;utf-8&quot;)
+            (folder / &quot;test_cart.py&quot;).write_text(tests, encoding=&quot;utf-8&quot;)
+            result = subprocess.run([sys.executable, &quot;test_cart.py&quot;], cwd=folder, capture_output=True, timeout=30, check=False)
+        if result.returncode != 0:
+            killed += 1
+        else:
+            print(f&quot;survived line {number}: {original.strip()} -&gt; {changed.strip()}&quot;)
+    score = 100 * killed // len(all_mutants) if all_mutants else 100
+    print(f&quot;mutation score: {killed}/{len(all_mutants)} = {score}% (threshold {THRESHOLD}%)&quot;)
+    return 0 if score &gt;= THRESHOLD else 1
+
+
+if __name__ == &quot;__main__&quot;:
+    raise SystemExit(main())</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что печатает первый запуск и как ответить на каждого выжившего:</p>
+<div class="codeblock"><pre class="code"><code>survived line 11: return subtotal &gt;= 5000 or member -&gt; return subtotal &gt; 5000 or member
+mutation score: 3/4 = 75% (threshold 80%)
+
+Verdict: missing assertion. Add the exact boundary to test_free_shipping:
+    self.assertTrue(is_free_shipping(5000, False))
+    self.assertFalse(is_free_shipping(4999, False))
+Second run: mutation score: 4/4 = 100% (threshold 80%)
+
+Other verdicts:
+equivalent mutant - the change cannot alter any observable behaviour: exclude it and write down why.
+dead code         - no input reaches the mutated branch: delete the branch instead of testing it.</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Выберите один модуль и убедитесь, что его тесты проходят до мутирования; красный набор делает каждого мутанта «убитым».</li>
+<li>Запустите харнесс по каталогу модуля и запишите оценку и каждого выжившего мутанта.</li>
+<li>Для каждого выжившего прочитайте изменённую строку и напишите конкретный вход, на котором поведение мутанта отличается от оригинала.</li>
+<li>Добавьте или ужесточите проверку для этого входа (точная граница, выброшенная ошибка, возвращённое значение) либо классифицируйте мутанта как эквивалентный или мёртвый код.</li>
+<li>Перезапустите харнесс, затем обычный набор тестов, чтобы убедиться, что новые проверки проходят на исходном коде.</li>
+<li>Поднимайте порог, только когда оценка стабильна; записывайте оценку и список эквивалентных мутантов в pull request.</li>
+<li>Для продакшен-кода переходите на инкрементальный инструмент мутаций и запускайте его по изменённым файлам в CI и ночью по всему пакету.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>python mutate.py</code> завершается с кодом 1 и <code>mutation score: 3/4 = 75%</code> на первом наборе и печатает выжившего мутанта <code>&gt;=</code> → <code>&gt;</code> в строке 11.</li>
+<li>После добавления <code>is_free_shipping(5000, False)</code> и <code>is_free_shipping(4999, False)</code> в <code>test_free_shipping</code> та же команда печатает <code>mutation score: 4/4 = 100%</code> и завершается с кодом 0.</li>
+<li>Обычный <code>python test_cart.py</code> проходит и до, и после мутационного тестирования, а операторы внутри строк и комментариев никогда не мутируются.</li>
+<li>Харнесс мутирует один оператор за запуск, использует свежий временный каталог для каждого мутанта и не изменяет рабочие файлы.</li>
+<li>Это небольшой обучающий харнесс, а не полноценный фреймворк мутаций: он знает пять операторов и один запускатель тестов и не умеет определять эквивалентных мутантов.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Выживают все мутанты: тесты не запускаются против мутированной копии; проверьте, что <code>test_cart.py</code> импортирует <code>cart</code> из временной папки (она же рабочий каталог) и что команда тестов возвращает ненулевой код при падении.</li>
+<li>Убиваются все мутанты, включая бессмысленные: возможно, мутированный файл синтаксически некорректен; не ломайте отступы (заменяйте только диапазон токена) и посмотрите на падение, чтобы отличить синтаксическую ошибку от проваленной проверки.</li>
+<li>Выживший мутант пришёл из строки или лога: харнесс сматчил текст, а не токен; используйте позиции токенов <code>tokenize</code>, как в примере.</li>
+<li>Прогон медленный на большом модуле: мутируйте только изменённые функции, запускайте тесты параллельно или переходите на инкрементальный инструмент; полные прогоны оставьте для ночного CI.</li>
+<li>Выживший мутант эквивалентен: задокументируйте его в списке исключений с причиной и одной строкой доказательства; никогда не глушите целый модуль.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://pitest.org/" rel="noopener">PIT mutation testing (JVM): concepts and operators</a> · <a href="https://pitest.org/quickstart/" rel="noopener">PIT: quick start</a></li>
+<li><a href="https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/" rel="noopener">Stryker Mutator: mutant states and metrics</a> · <a href="https://stryker-mutator.io/docs/stryker-js/introduction/" rel="noopener">Stryker: JavaScript/TypeScript</a></li>
+<li><a href="https://mutmut.readthedocs.io/en/latest/" rel="noopener">mutmut (Python mutation testing)</a> · <a href="https://cosmic-ray.readthedocs.io/en/latest/" rel="noopener">cosmic-ray (Python)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Mutation_testing" rel="noopener">Wikipedia: Mutation testing</a></li>
+</ul></div>
+      <div class="page-nav"><a class="page-nav-link" href="load-testing.html">← load-testing</a><a class="page-nav-link" href="pytest.html">pytest →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>

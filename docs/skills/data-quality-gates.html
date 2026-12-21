@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>data-quality-gates — Agent Skills Library</title>
+  <meta name="description" content="Gate a dataset with runnable data-quality checks: schema and types, uniqueness, allowed values, ranges, referential integrity and freshness, with row-level findings.">
+  <link rel="canonical" href="https://ssrjkk.github.io/agent-skills/skills/data-quality-gates.html">
+  <meta name="theme-color" content="#0b0f0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Agent Skills Library">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="data-quality-gates — Agent Skills Library">
+  <meta property="og:description" content="Gate a dataset with runnable data-quality checks: schema and types, uniqueness, allowed values, ranges, referential integrity and freshness, with row-level findings.">
+  <meta property="og:url" content="https://ssrjkk.github.io/agent-skills/skills/data-quality-gates.html">
+  <meta property="og:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="data-quality-gates — Agent Skills Library">
+  <meta name="twitter:description" content="Gate a dataset with runnable data-quality checks: schema and types, uniqueness, allowed values, ranges, referential integrity and freshness, with row-level findings.">
+  <meta name="twitter:image" content="https://github.com/ssrjkk/agent-skills/raw/main/.github/site-preview.png">
+  <link rel="alternate" type="application/atom+xml" href="https://ssrjkk.github.io/agent-skills/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22><rect x=%224%22 y=%224%22 width=%2288%22 height=%2288%22 rx=%2222%22 fill=%22%230e140d%22 stroke=%22%237dff4a%22 stroke-opacity=%22.45%22 stroke-width=%223%22/><polyline points=%2227,33 48,43 69,33%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,49 48,59 69,49%22 fill=%22none%22 stroke=%22%2300ffd1%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/><polyline points=%2227,65 48,75 69,65%22 fill=%22none%22 stroke=%22%237dff4a%22 stroke-opacity=%22.55%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+
+</head>
+<body data-theme="dark">
+  <div class="bg-glow" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Skip to content</a>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html"><span class="nav-logo"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="4" y="4" width="88" height="88" rx="22" fill="#0e140d" stroke="#7dff4a" stroke-opacity=".45" stroke-width="3"/><polyline points="27,33 48,43 69,33" fill="none" stroke="#7dff4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,49 48,59 69,49" fill="none" stroke="#00ffd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="27,65 48,75 69,65" fill="none" stroke="#7dff4a" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-name">Agent&nbsp;Skills</span></a>
+      <div class="nav-right">
+        <a class="nav-link" href="../index.html#catalog" data-i18n="nav_catalog">Catalog</a>
+        <a class="nav-link nav-hot" href="../roadmaps.html"><span data-i18n="nav_roadmaps">Roadmaps</span><span class="live-dot">live</span></a>
+        <a class="nav-link" href="../guides.html" data-i18n="nav_guides">Guides</a>
+        <a class="nav-link" href="../conveyors.html" data-i18n="nav_conveyors">Conveyors</a>
+        <a class="nav-link nav-hot" href="../hire.html" data-i18n="nav_hire">Hire</a>
+        <a class="nav-link" href="../index.html#stats" data-i18n="nav_stats">Stats</a>
+        <a class="nav-link" href="../index.html#how" data-i18n="nav_how">How&nbsp;it&nbsp;works</a>
+        <a class="nav-link" href="https://github.com/ssrjkk/agent-skills">GitHub</a>
+        <a class="nav-link" href="https://t.me/ssrjkk_bot">Telegram</a>
+        <button class="lang-toggle" onclick="toggleLang()" aria-label="Switch language">РУ</button>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container" id="main-content" role="main" tabindex="-1">
+
+    <article class="skill-page">
+      <div class="skill-page-head">
+        <div class="skill-page-badges">
+          <span class="domain-chip" style="background:#10b9811a;color:#10b981;border-color:#10b98144">data</span>
+          <span class="tag">data-quality</span><span class="tag">data-engineering</span><span class="tag">validation</span><span class="tag">csv</span><span class="tag">freshness</span><span class="tag">referential-integrity</span><span class="tag">etl</span><span class="tag">audit</span>
+        </div>
+        <h1 class="skill-page-title">data-quality-gates</h1>
+        <p class="skill-page-desc">Gate a dataset with runnable data-quality checks: schema and types, uniqueness, allowed values, ranges, referential integrity and freshness, with row-level findings.</p>
+        <div class="skill-page-meta">
+          <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>100%</strong></span>
+          <span><span data-i18n="blocks">Code blocks</span> <strong>4</strong></span>
+          <span><span data-i18n="sections">Sections</span> <strong>9</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>187</strong></span>
+          <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
+        </div>
+        <div class="skill-page-actions">
+          <button class="copy-btn" onclick="copyBtn(this,this.getAttribute('data-path'))" data-path=".claude/skills/data/data-quality-gates" data-i18n="copy_path">copy path</button>
+          <a class="btn-ghost" href="https://github.com/ssrjkk/agent-skills/tree/main/.claude/skills/data/data-quality-gates" data-i18n="view_source">view source</a>
+        </div>
+      </div>
+      <div class="skill-page-models"><span data-i18n="models">Models:</span> <span class="model-badge">sonnet</span><span class="model-badge">opus</span><span class="model-badge">gpt-6</span><span class="model-badge">gemini-3</span><span class="model-badge">glm-5</span></div>
+      <div class="page-nav"><a class="page-nav-link" href="apache-spark.html">← apache-spark</a><a class="page-nav-link" href="data-visualization.html">data-visualization →</a></div>
+      <div class="lang-tabs" role="group" aria-label="Lesson language" data-i18n-aria="lesson_language"><button class="lang-tab active" data-slang="en" aria-pressed="true" onclick="showSkillLang('en')">EN</button><button class="lang-tab" data-slang="ru" aria-pressed="false" onclick="showSkillLang('ru')">РУ</button></div>
+      <div class="skill-page-body" data-slang-body="en" lang="en">
+        <h1>Data Quality Gates</h1>
+<blockquote>A pipeline that silently accepts bad rows is worse than one that stops: the dashboard looks fine while every number on it is wrong.</blockquote>
+<h2>Quick Start</h2>
+<ol>
+<li>Write the expectations for the dataset: required columns, types, unique keys, allowed values, ranges, references and freshness.</li>
+<li>Save <code>quality_gate.py</code> from Examples next to the data and run it with an explicit as-of date:</li>
+</ol>
+<p><code>python quality_gate.py orders.csv customers.csv 2026-12-21</code>.</p>
+<ol start="3">
+<li>Route failures to quarantine with their reasons, fix the producer or the expectations, and only then let the data through.</li>
+</ol>
+<h2>When to Use</h2>
+<ul>
+<li>When loading CSV, database extracts or API dumps into a warehouse, dashboard or ML pipeline.</li>
+<li>When a bad deploy, a timezone bug or an upstream schema change could put wrong numbers in front of people.</li>
+<li>When a data contract between a producer team and a consumer team needs executable checks instead of a wiki page.</li>
+<li>For SQL transformations see <code>data/dbt</code> and <code>data/sql-querying</code>; for pandas joins see <code>data/pandas</code>; for charts see <code>data/data-visualization</code>.</li>
+</ul>
+<h2>Best Practices</h2>
+<ul>
+<li><strong>Write expectations, not hopes.</strong> Seven checks cover most production incidents: required columns, types, not-null keys, uniqueness, allowed values, ranges and referential integrity — plus freshness and row-count anomalies.</li>
+<li><strong>Fail loudly and separately.</strong> A gate returns a non-zero exit code, names the row and the column, and writes rejected rows to a quarantine file or table with the reason. Never drop or coerce bad rows silently.</li>
+<li><strong>Types are checked, not guessed.</strong> <code>&quot;ten&quot;</code> in an amount column is a failure, not zero. Use decimal arithmetic for money in production (<code>decimal.Decimal</code>); the demo uses <code>float</code> only to stay short.</li>
+<li><strong>Uniqueness on the real key.</strong> Check <code>order_id</code>, not row position; a duplicate key usually means a broken upsert or a double-delivered file. Decide explicitly whether the gate rejects the duplicate or keeps the first and quarantines the rest.</li>
+<li><strong>References must resolve.</strong> Every <code>customer_id</code> must exist in the customer snapshot used for that load. Orphans are either rejected, held for late-arriving dimensions or mapped to an &quot;unknown&quot; member on purpose — decide once and encode it.</li>
+<li><strong>Freshness has an as-of time.</strong> Compare the newest <code>updated_at</code> with an explicit as-of date in UTC and a stated SLA (for example seven days). Never call <code>date.today()</code> inside a check that must be reproducible.</li>
+<li><strong>Allowed values are a closed set.</strong> Model <code>status</code> as an enum in the contract; an unexpected value such as <code>shipped</code> is a producer change and must stop the load until the consumer agrees.</li>
+<li><strong>Watch volume, not only rows.</strong> Alert when the row count leaves the usual band (for example ±30 % of the trailing median) or when the file is empty; a passing but empty load is a silent outage.</li>
+<li><strong>Test the checks themselves.</strong> Keep fixtures with known bad rows (as in Examples) and assert that every rule fires; a gate that never failed in a test will not fail in production either.</li>
+<li><strong>Version the contract.</strong> When a producer adds a column or changes a type, bump the contract, update the gate first and only then roll out the producer change.</li>
+</ul>
+<h2>Dependencies</h2>
+<p>Python 3.10+ and the standard library (<code>csv</code>, <code>datetime</code>, <code>pathlib</code>) for the gate; no packages. A scheduler or orchestrator runs it between extract and load.</p>
+<h2>Examples</h2>
+<p>The reference table, <code>customers.csv</code>:</p>
+<div class="codeblock"><pre class="code"><code>customer_id,name
+C1,Ada Lovelace
+C2,Grace Hopper
+C3,Alan Turing</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>A bad extract, <code>orders-weak.csv</code>, with duplicates, an orphan customer, a non-numeric amount, a negative amount, an unknown status and stale dates:</p>
+<div class="codeblock"><pre class="code"><code>order_id,customer_id,amount,status,updated_at
+O-1001,C1,42.50,paid,2026-11-28
+O-1001,C2,15.00,paid,2026-11-29
+O-1002,C9,10.00,pending,2026-12-01
+O-1003,C3,ten,paid,2026-12-01
+O-1004,C1,-5.00,shipped,2026-12-02
+O-1005,C2,99.99,paid,2026-12-02</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>The gate, <code>quality_gate.py</code>: exit code 1 lists every finding with its row number; a clean dataset prints <code>Data quality gate OK</code> and the row count.</p>
+<div class="codeblock"><pre class="code"><code>from datetime import date, timedelta
+from pathlib import Path
+import csv
+import sys
+
+STATUSES = {&quot;paid&quot;, &quot;refunded&quot;, &quot;pending&quot;}
+REQUIRED = (&quot;order_id&quot;, &quot;customer_id&quot;, &quot;amount&quot;, &quot;status&quot;, &quot;updated_at&quot;)
+
+
+def load(path: Path) -&gt; tuple[list[str], list[dict[str, str]]]:
+    with path.open(encoding=&quot;utf-8&quot;, newline=&quot;&quot;) as handle:
+        reader = csv.DictReader(handle)
+        return list(reader.fieldnames or []), list(reader)
+
+
+def check_orders(orders_path: Path, customers_path: Path, as_of: date, max_age_days: int = 7) -&gt; list[str]:
+    problems: list[str] = []
+    fields, rows = load(orders_path)
+    for column in REQUIRED:
+        if column not in fields:
+            problems.append(f&quot;schema: missing column {column}&quot;)
+    if problems:
+        return problems
+    customer_fields, customer_rows = load(customers_path)
+    customers = {row[&quot;customer_id&quot;] for row in customer_rows} if &quot;customer_id&quot; in customer_fields else set()
+    seen: set[str] = set()
+    newest: date | None = None
+    for number, row in enumerate(rows, 2):  # the header is row 1
+        order_id = (row.get(&quot;order_id&quot;) or &quot;&quot;).strip()
+        if not order_id:
+            problems.append(f&quot;row {number}: order_id: missing value&quot;)
+        elif order_id in seen:
+            problems.append(f&quot;row {number}: order_id: duplicate {order_id}&quot;)
+        else:
+            seen.add(order_id)
+        customer = (row.get(&quot;customer_id&quot;) or &quot;&quot;).strip()
+        if customer not in customers:
+            problems.append(f&quot;row {number}: customer_id: {customer or &#x27;empty&#x27;} does not exist in {customers_path.name}&quot;)
+        raw_amount = (row.get(&quot;amount&quot;) or &quot;&quot;).strip()
+        try:
+            amount = float(raw_amount)
+        except ValueError:
+            problems.append(f&#x27;row {number}: amount: expected a number between 0.01 and 100000, got &quot;{raw_amount}&quot;&#x27;)
+        else:
+            if not 0.01 &lt;= amount &lt;= 100000:
+                problems.append(f&quot;row {number}: amount: {raw_amount} is outside 0.01..100000&quot;)
+        status = (row.get(&quot;status&quot;) or &quot;&quot;).strip()
+        if status not in STATUSES:
+            problems.append(f&#x27;row {number}: status: &quot;{status}&quot; is not one of {&quot;, &quot;.join(sorted(STATUSES))}&#x27;)
+        stamp = (row.get(&quot;updated_at&quot;) or &quot;&quot;).strip()
+        try:
+            day = date.fromisoformat(stamp)
+        except ValueError:
+            problems.append(f&#x27;row {number}: updated_at: expected YYYY-MM-DD, got &quot;{stamp}&quot;&#x27;)
+        else:
+            newest = day if newest is None or day &gt; newest else newest
+    if not rows:
+        problems.append(&quot;rows: the orders file has no data rows&quot;)
+    elif newest is not None and newest &lt; as_of - timedelta(days=max_age_days):
+        problems.append(f&quot;freshness: newest updated_at is {newest.isoformat()}, older than {max_age_days} days before {as_of.isoformat()}&quot;)
+    return problems
+
+
+if __name__ == &quot;__main__&quot;:
+    orders, customers, as_of = Path(sys.argv[1]), Path(sys.argv[2]), date.fromisoformat(sys.argv[3])
+    found = check_orders(orders, customers, as_of)
+    print(&quot;\n&quot;.join(found) if found else f&quot;Data quality gate OK ({len(load(orders)[1])} rows)&quot;)
+    raise SystemExit(1 if found else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>What the gate prints for the weak extract, and a clean extract (<code>orders-ok.csv</code>) that passes:</p>
+<div class="codeblock"><pre class="code"><code>row 3: order_id: duplicate O-1001
+row 4: customer_id: C9 does not exist in customers.csv
+row 5: amount: expected a number between 0.01 and 100000, got &quot;ten&quot;
+row 6: amount: -5.00 is outside 0.01..100000
+row 6: status: &quot;shipped&quot; is not one of paid, pending, refunded
+freshness: newest updated_at is 2026-12-02, older than 7 days before 2026-12-21
+
+Clean extract orders-ok.csv:
+order_id,customer_id,amount,status,updated_at
+O-1001,C1,42.50,paid,2026-12-19
+O-1002,C2,15.00,pending,2026-12-20
+O-1003,C3,10.00,refunded,2026-12-20
+O-1004,C1,5.00,paid,2026-12-20
+O-1005,C2,99.99,paid,2026-12-20
+Output: Data quality gate OK (5 rows)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>Step-by-Step</h2>
+<ol>
+<li>List the consumers of the dataset and what each one assumes: columns, key, ranges, freshness, referenced tables.</li>
+<li>Turn each assumption into an expectation and pick the failure mode: stop the load, quarantine the row or warn.</li>
+<li>Implement the gate next to the pipeline and pass the as-of date explicitly so runs are reproducible.</li>
+<li>Build bad-row fixtures for every rule and assert that each finding fires; keep the clean fixture as the passing case.</li>
+<li>Run the gate between extract and load; write rejected rows with reasons to quarantine and alert on failure.</li>
+<li>Add volume and freshness checks on top of row-level rules, because empty or stale data passes row checks trivially.</li>
+<li>Version the checks with the contract; when an expectation changes, update the gate and the fixtures together.</li>
+</ol>
+<h2>Validation</h2>
+<ul>
+<li><code>python quality_gate.py orders-weak.csv customers.csv 2026-12-21</code> exits 1 with six findings: duplicate <code>O-1001</code>, unknown customer <code>C9</code>, non-numeric amount <code>&quot;ten&quot;</code>, out-of-range <code>-5.00</code>, status <code>&quot;shipped&quot;</code> and stale freshness as of <code>2026-12-21</code>.</li>
+<li><code>python quality_gate.py orders-ok.csv customers.csv 2026-12-21</code> exits 0 and prints <code>Data quality gate OK (5 rows)</code>.</li>
+<li>Missing required columns stop the run before row checks (schema first); an empty file fails on <code>rows</code> instead of passing silently.</li>
+<li>The gate is deterministic for a fixed as-of date and input files; it does not repair or coerce data, and production money checks should use <code>Decimal</code>.</li>
+</ul>
+<h2>Troubleshooting</h2>
+<ul>
+<li>The gate passes but the dashboard is wrong: check volume and freshness, and confirm the gate runs on the file that is actually loaded, not on yesterday&#x27;s copy.</li>
+<li>A legitimate negative amount fails: replace the range with a per-status rule (refunds negative, paid positive) and update the fixtures.</li>
+<li>Orphans block every load: separate late-arriving references from truly bad keys; hold orphans for the next dimension load instead of dropping them.</li>
+<li>Freshness fails every weekend: compute the SLA from the producer&#x27;s schedule and an explicit as-of timestamp; never use the runner&#x27;s local clock.</li>
+<li>A new upstream column appears: the gate passes because it only checks required columns; decide whether extra columns are allowed or fail on unknown columns for strict contracts.</li>
+<li>Amount comparisons look off by a cent: switch to <code>decimal.Decimal</code> and compare exact values; floats are for the tutorial only.</li>
+</ul>
+<h2>Primary Sources</h2>
+<ul>
+<li><a href="https://docs.greatexpectations.io/docs/" rel="noopener">Great Expectations: data quality in pipelines</a> · <a href="https://docs.getdbt.com/docs/build/data-tests" rel="noopener">dbt: data tests</a></li>
+<li><a href="https://docs.soda.io/" rel="noopener">Soda: data quality documentation</a> · <a href="https://github.com/awslabs/deequ" rel="noopener">AWS Labs: Deequ for data quality at scale</a></li>
+<li><a href="https://sre.google/sre-book/data-integrity/" rel="noopener">Google SRE Book: data integrity</a> · <a href="https://docs.python.org/3/library/csv.html" rel="noopener">Python csv module</a> · <a href="https://docs.python.org/3/library/decimal.html" rel="noopener">Python decimal</a></li>
+</ul>
+      </div>
+      <div class="skill-page-body" data-slang-body="ru" lang="ru" hidden><h1>Гейты качества данных</h1>
+<blockquote>Конвейер, молча принимающий плохие строки, хуже остановившегося: дашборд выглядит нормально, а каждое число на нём неверно.</blockquote>
+<h2>Быстрый старт</h2>
+<ol>
+<li>Опишите ожидания для набора данных: обязательные столбцы, типы, уникальные ключи, допустимые значения, диапазоны, ссылки и свежесть.</li>
+<li>Сохраните <code>quality_gate.py</code> из раздела «Примеры» рядом с данными и запустите с явной датой отсчёта:</li>
+</ol>
+<p><code>python quality_gate.py orders.csv customers.csv 2026-12-21</code>.</p>
+<ol start="3">
+<li>Сбои отправляйте в карантин с причинами, чините продюсера или ожидания и только потом пропускайте данные дальше.</li>
+</ol>
+<h2>Когда использовать</h2>
+<ul>
+<li>Когда загружаете CSV, выгрузки из баз или дампы API в хранилище, дашборд или ML-конвейер.</li>
+<li>Когда плохой деплой, баг с часовыми поясами или изменение схемы у поставщика могут показать людям неверные числа.</li>
+<li>Когда контракт данных между командой-продюсером и командой-потребителем нужен в виде исполняемых проверок, а не страницы в вики.</li>
+<li>Для SQL-преобразований смотрите <code>data/dbt</code> и <code>data/sql-querying</code>; для джойнов в pandas — <code>data/pandas</code>; для графиков — <code>data/data-visualization</code>.</li>
+</ul>
+<h2>Лучшие практики</h2>
+<ul>
+<li><strong>Пишите ожидания, а не надежды.</strong> Семь проверок закрывают большинство производственных инцидентов: обязательные столбцы, типы, NOT NULL для ключей, уникальность, допустимые значения, диапазоны и ссылочная целостность — плюс свежесть и аномалии объёма.</li>
+<li><strong>Падайте громко и отдельно.</strong> Гейт возвращает ненулевой код выхода, называет строку и столбец, а отклонённые строки пишет в файл или таблицу карантина с причиной. Никогда не удаляйте и не «приводите» плохие строки молча.</li>
+<li><strong>Типы проверяются, а не угадываются.</strong> <code>&quot;ten&quot;</code> в столбце суммы — это сбой, а не ноль. Для денег в продакшене используйте десятичную арифметику (<code>decimal.Decimal</code>); в демо <code>float</code> только ради краткости.</li>
+<li><strong>Уникальность по настоящему ключу.</strong> Проверяйте <code>order_id</code>, а не позицию строки; дубликат ключа обычно означает сломанный upsert или повторно доставленный файл. Явно решите, отклоняет ли гейт дубликат или оставляет первый, а остальные отправляет в карантин.</li>
+<li><strong>Ссылки должны разрешаться.</strong> Каждый <code>customer_id</code> должен существовать в снимке клиентов, использованном для этой загрузки. Сироты либо отклоняются, либо ждут опаздывающего измерения, либо намеренно сводятся к члену «неизвестно» — решите один раз и закодируйте.</li>
+<li><strong>У свежести есть дата отсчёта.</strong> Сравнивайте самый новый <code>updated_at</code> с явной датой отсчёта в UTC и заявленным SLA (например, семь дней). Никогда не вызывайте <code>date.today()</code> внутри проверки, которая должна быть воспроизводимой.</li>
+<li><strong>Допустимые значения — замкнутое множество.</strong> Моделируйте <code>status</code> как перечисление в контракте; неожиданное значение вроде <code>shipped</code> — это изменение у продюсера, и оно должно останавливать загрузку, пока потребитель не согласится.</li>
+<li><strong>Следите за объёмом, а не только за строками.</strong> Оповещайте, когда число строк выходит из обычного коридора (например, ±30 % от скользящей медианы) или файл пуст; прошедшая, но пустая загрузка — тихий сбой.</li>
+<li><strong>Тестируйте сами проверки.</strong> Держите фикстуры с заведомо плохими строками (как в «Примерах») и убеждайтесь, что каждое правило срабатывает; гейт, который ни разу не падал в тесте, не упадёт и в продакшене.</li>
+<li><strong>Версионируйте контракт.</strong> Когда продюсер добавляет столбец или меняет тип, поднимите версию контракта, сначала обновите гейт и только потом раскатывайте изменение продюсера.</li>
+</ul>
+<h2>Зависимости</h2>
+<p>Для гейта нужен Python 3.10+ и стандартная библиотека (<code>csv</code>, <code>datetime</code>, <code>pathlib</code>); пакеты не нужны. Планировщик или оркестратор запускает его между извлечением и загрузкой.</p>
+<h2>Примеры</h2>
+<p>Справочная таблица <code>customers.csv</code>:</p>
+<div class="codeblock"><pre class="code"><code>customer_id,name
+C1,Ada Lovelace
+C2,Grace Hopper
+C3,Alan Turing</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Плохая выгрузка <code>orders-weak.csv</code> с дубликатами, сиротой-клиентом, нечисловой суммой, отрицательной суммой, неизвестным статусом и устаревшими датами:</p>
+<div class="codeblock"><pre class="code"><code>order_id,customer_id,amount,status,updated_at
+O-1001,C1,42.50,paid,2026-11-28
+O-1001,C2,15.00,paid,2026-11-29
+O-1002,C9,10.00,pending,2026-12-01
+O-1003,C3,ten,paid,2026-12-01
+O-1004,C1,-5.00,shipped,2026-12-02
+O-1005,C2,99.99,paid,2026-12-02</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Гейт <code>quality_gate.py</code>: код выхода 1 перечисляет каждую находку с номером строки; чистый набор печатает <code>Data quality gate OK</code> и число строк.</p>
+<div class="codeblock"><pre class="code"><code>from datetime import date, timedelta
+from pathlib import Path
+import csv
+import sys
+
+STATUSES = {&quot;paid&quot;, &quot;refunded&quot;, &quot;pending&quot;}
+REQUIRED = (&quot;order_id&quot;, &quot;customer_id&quot;, &quot;amount&quot;, &quot;status&quot;, &quot;updated_at&quot;)
+
+
+def load(path: Path) -&gt; tuple[list[str], list[dict[str, str]]]:
+    with path.open(encoding=&quot;utf-8&quot;, newline=&quot;&quot;) as handle:
+        reader = csv.DictReader(handle)
+        return list(reader.fieldnames or []), list(reader)
+
+
+def check_orders(orders_path: Path, customers_path: Path, as_of: date, max_age_days: int = 7) -&gt; list[str]:
+    problems: list[str] = []
+    fields, rows = load(orders_path)
+    for column in REQUIRED:
+        if column not in fields:
+            problems.append(f&quot;schema: missing column {column}&quot;)
+    if problems:
+        return problems
+    customer_fields, customer_rows = load(customers_path)
+    customers = {row[&quot;customer_id&quot;] for row in customer_rows} if &quot;customer_id&quot; in customer_fields else set()
+    seen: set[str] = set()
+    newest: date | None = None
+    for number, row in enumerate(rows, 2):  # the header is row 1
+        order_id = (row.get(&quot;order_id&quot;) or &quot;&quot;).strip()
+        if not order_id:
+            problems.append(f&quot;row {number}: order_id: missing value&quot;)
+        elif order_id in seen:
+            problems.append(f&quot;row {number}: order_id: duplicate {order_id}&quot;)
+        else:
+            seen.add(order_id)
+        customer = (row.get(&quot;customer_id&quot;) or &quot;&quot;).strip()
+        if customer not in customers:
+            problems.append(f&quot;row {number}: customer_id: {customer or &#x27;empty&#x27;} does not exist in {customers_path.name}&quot;)
+        raw_amount = (row.get(&quot;amount&quot;) or &quot;&quot;).strip()
+        try:
+            amount = float(raw_amount)
+        except ValueError:
+            problems.append(f&#x27;row {number}: amount: expected a number between 0.01 and 100000, got &quot;{raw_amount}&quot;&#x27;)
+        else:
+            if not 0.01 &lt;= amount &lt;= 100000:
+                problems.append(f&quot;row {number}: amount: {raw_amount} is outside 0.01..100000&quot;)
+        status = (row.get(&quot;status&quot;) or &quot;&quot;).strip()
+        if status not in STATUSES:
+            problems.append(f&#x27;row {number}: status: &quot;{status}&quot; is not one of {&quot;, &quot;.join(sorted(STATUSES))}&#x27;)
+        stamp = (row.get(&quot;updated_at&quot;) or &quot;&quot;).strip()
+        try:
+            day = date.fromisoformat(stamp)
+        except ValueError:
+            problems.append(f&#x27;row {number}: updated_at: expected YYYY-MM-DD, got &quot;{stamp}&quot;&#x27;)
+        else:
+            newest = day if newest is None or day &gt; newest else newest
+    if not rows:
+        problems.append(&quot;rows: the orders file has no data rows&quot;)
+    elif newest is not None and newest &lt; as_of - timedelta(days=max_age_days):
+        problems.append(f&quot;freshness: newest updated_at is {newest.isoformat()}, older than {max_age_days} days before {as_of.isoformat()}&quot;)
+    return problems
+
+
+if __name__ == &quot;__main__&quot;:
+    orders, customers, as_of = Path(sys.argv[1]), Path(sys.argv[2]), date.fromisoformat(sys.argv[3])
+    found = check_orders(orders, customers, as_of)
+    print(&quot;\n&quot;.join(found) if found else f&quot;Data quality gate OK ({len(load(orders)[1])} rows)&quot;)
+    raise SystemExit(1 if found else 0)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<p>Что гейт печатает для плохой выгрузки и для чистой (<code>orders-ok.csv</code>), которая проходит:</p>
+<div class="codeblock"><pre class="code"><code>row 3: order_id: duplicate O-1001
+row 4: customer_id: C9 does not exist in customers.csv
+row 5: amount: expected a number between 0.01 and 100000, got &quot;ten&quot;
+row 6: amount: -5.00 is outside 0.01..100000
+row 6: status: &quot;shipped&quot; is not one of paid, pending, refunded
+freshness: newest updated_at is 2026-12-02, older than 7 days before 2026-12-21
+
+Clean extract orders-ok.csv:
+order_id,customer_id,amount,status,updated_at
+O-1001,C1,42.50,paid,2026-12-19
+O-1002,C2,15.00,pending,2026-12-20
+O-1003,C3,10.00,refunded,2026-12-20
+O-1004,C1,5.00,paid,2026-12-20
+O-1005,C2,99.99,paid,2026-12-20
+Output: Data quality gate OK (5 rows)</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
+<h2>По шагам</h2>
+<ol>
+<li>Перечислите потребителей набора данных и что каждый из них предполагает: столбцы, ключ, диапазоны, свежесть, связанные таблицы.</li>
+<li>Превратите каждое предположение в ожидание и выберите режим отказа: остановить загрузку, отправить строку в карантин или предупредить.</li>
+<li>Реализуйте гейт рядом с конвейером и передавайте дату отсчёта явно, чтобы запуски были воспроизводимыми.</li>
+<li>Сделайте фикстуры с плохими строками для каждого правила и убедитесь, что каждая находка срабатывает; чистую фикстуру держите как проходящий случай.</li>
+<li>Запускайте гейт между извлечением и загрузкой; отклонённые строки с причинами пишите в карантин и оповещайте о сбое.</li>
+<li>Добавьте проверки объёма и свежести поверх построчных правил: пустые или устаревшие данные проходят построчные проверки тривиально.</li>
+<li>Версионируйте проверки вместе с контрактом; когда ожидание меняется, обновляйте гейт и фикстуры вместе.</li>
+</ol>
+<h2>Валидация</h2>
+<ul>
+<li><code>python quality_gate.py orders-weak.csv customers.csv 2026-12-21</code> завершается с кодом 1 и шестью находками: дубликат <code>O-1001</code>, неизвестный клиент <code>C9</code>, нечисловая сумма <code>&quot;ten&quot;</code>, сумма <code>-5.00</code> вне диапазона, статус <code>&quot;shipped&quot;</code> и устаревшая свежесть на <code>2026-12-21</code>.</li>
+<li><code>python quality_gate.py orders-ok.csv customers.csv 2026-12-21</code> завершается с кодом 0 и печатает <code>Data quality gate OK (5 rows)</code>.</li>
+<li>Отсутствующие обязательные столбцы останавливают запуск до построчных проверок (сначала схема); пустой файл падает на <code>rows</code>, а не проходит молча.</li>
+<li>Гейт детерминирован для фиксированной даты отсчёта и входных файлов; он не чинит и не приводит данные, а для денег в продакшене нужен <code>Decimal</code>.</li>
+</ul>
+<h2>Решение проблем</h2>
+<ul>
+<li>Гейт проходит, а дашборд врёт: проверьте объём и свежесть и убедитесь, что гейт запускается на том файле, который реально загружается, а не на вчерашней копии.</li>
+<li>Легитимная отрицательная сумма падает: замените диапазон правилом по статусу (возвраты отрицательные, оплаты положительные) и обновите фикстуры.</li>
+<li>Сироты блокируют каждую загрузку: отделите опаздывающие ссылки от действительно плохих ключей; держите сирот до следующей загрузки измерения, а не выбрасывайте.</li>
+<li>Свежесть падает каждые выходные: считайте SLA от расписания продюсера и явной метки времени отсчёта; никогда не используйте локальные часы раннера.</li>
+<li>Появился новый столбец у поставщика: гейт проходит, потому что проверяет только обязательные столбцы; решите, допустимы ли лишние столбцы, или падайте на неизвестных для строгих контрактов.</li>
+<li>Сравнения сумм расходятся на копейку: перейдите на <code>decimal.Decimal</code> и сравнивайте точные значения; <code>float</code> — только для урока.</li>
+</ul>
+<h2>Первоисточники</h2>
+<ul>
+<li><a href="https://docs.greatexpectations.io/docs/" rel="noopener">Great Expectations: data quality in pipelines</a> · <a href="https://docs.getdbt.com/docs/build/data-tests" rel="noopener">dbt: data tests</a></li>
+<li><a href="https://docs.soda.io/" rel="noopener">Soda: data quality documentation</a> · <a href="https://github.com/awslabs/deequ" rel="noopener">AWS Labs: Deequ for data quality at scale</a></li>
+<li><a href="https://sre.google/sre-book/data-integrity/" rel="noopener">Google SRE Book: data integrity</a> · <a href="https://docs.python.org/3/library/csv.html" rel="noopener">Python csv module</a> · <a href="https://docs.python.org/3/library/decimal.html" rel="noopener">Python decimal</a></li>
+</ul></div>
+      <div class="page-nav"><a class="page-nav-link" href="apache-spark.html">← apache-spark</a><a class="page-nav-link" href="data-visualization.html">data-visualization →</a></div>
+    </article>
+  </div>
+  <button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" data-i18n-aria="back_top" hidden>↑</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../site.js"></script>
+</body>
+</html>
