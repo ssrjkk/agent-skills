@@ -99,11 +99,13 @@ def test_pypi_cannot_publish_unverified_artifacts_or_skip_existing_version() -> 
     assert "PYPI_API_TOKEN" not in source
     checks = {step["name"]: (i, step) for i, step in enumerate(build["steps"]) if "name" in step}
     version_index, tag = checks["Require tag to match the package version"]
+    unused_index, unused = checks["Require an unused public PyPI version"]
     gate_index, gate = checks["Require green Validate and CodeQL for this main commit"]
     build_index, _ = checks["Build package"]
     smoke_index, test = checks["Test the wheel and sdist outside the checkout"]
     artifact_index, uploader = checks["Upload tested distribution"]
-    assert version_index < gate_index < build_index < smoke_index < artifact_index
+    assert version_index < unused_index < gate_index < build_index < smoke_index < artifact_index
+    assert 'scripts/check_release_version.py "${RELEASE_TAG#v}"' in unused["run"]
     assert 'os.environ["RELEASE_TAG"] != expected' in tag["run"]
     assert 'test "$tagged" = "$GITHUB_SHA"' in tag["run"]
     assert 'test "$main_sha" = "$GITHUB_SHA"' in gate["run"]

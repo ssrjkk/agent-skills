@@ -40,6 +40,19 @@ def check_distribution(archive: Path) -> None:
 
         run(python, "-m", "pip", "install", "--disable-pip-version-check", archive)
         installed = Path(run(python, "-I", "-c", "import claude_skills; print(claude_skills.__file__)").stdout.strip())
+        version_match = re.search(
+            r'^version = "([^"]+)"$', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.MULTILINE
+        )
+        if version_match is None:
+            raise RuntimeError("Missing package version in pyproject.toml")
+        expected_version = version_match.group(1)
+        versions = run(
+            python, "-I", "-c",
+            "from importlib.metadata import version; import claude_skills; "
+            "print(version('agent-skills-library')); print(claude_skills.__version__)",
+        ).stdout.splitlines()
+        if versions != [expected_version, expected_version]:
+            raise RuntimeError(f"Installed package versions differ: {versions}, expected {expected_version}")
         if not installed.is_relative_to(root / "env"):
             raise RuntimeError(f"Package was imported from outside the smoke environment: {installed}")
 
@@ -64,6 +77,9 @@ def check_distribution(archive: Path) -> None:
                 raise RuntimeError(f"Installed asset differs from its source: {relative}")
 
         agent = bins / f"agent-skills{suffix}"
+        for executable in (agent, bins / f"claude-skills{suffix}"):
+            if not run(executable, "--version").stdout.strip().endswith(f"version {expected_version}"):
+                raise RuntimeError(f"Installed {executable.name} reports the wrong version")
         target = work / "demo skills"
         run(agent, "stats", "--json", "stats.json")
         stats = json.loads((work / "stats.json").read_text(encoding="utf-8"))

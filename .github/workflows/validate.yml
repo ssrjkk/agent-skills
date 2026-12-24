@@ -174,6 +174,7 @@ jobs:
           tmp="$(mktemp -d)"
           npm --cache "$tmp/cache" pack --pack-destination "$tmp"
           npm --cache "$tmp/cache" install --offline --ignore-scripts --no-audit --no-fund --prefix "$tmp" "$tmp"/*.tgz
+          test "$("$tmp/node_modules/.bin/agent-skills" --version)" = "$(node -p 'require("./package.json").version')"
           (cd "$tmp"; HOME="$tmp" ./node_modules/.bin/agent-skills install margins)
           test -f "$tmp/.claude/skills/ai/margins/SKILL.md"
           test -f "$tmp/.claude/skills/ai/margins/SKILL.ru.md"

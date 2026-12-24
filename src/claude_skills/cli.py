@@ -19,7 +19,7 @@ from typing import Any
 import click
 from colorama import Fore, Style  # type: ignore[import-untyped]
 
-from claude_skills import ensure_utf8_console
+from claude_skills import __version__, ensure_utf8_console
 from claude_skills.catalog import CatalogBuilder, canonical_skill_path
 from claude_skills.margins.cli import margins_cli
 from claude_skills.models import QualityScore, SkillFile, ValidationResult, parse_frontmatter
@@ -63,8 +63,9 @@ def resolve_skills_dir(dir_value: str | None, *, use_bundle: bool = False) -> st
 
 
 @click.group(epilog="Made by ssrjkk.")
+@click.version_option(version=__version__)
 def cli() -> None:
-    """Claude Skills Library CLI v4.1.1 - Production Ready."""
+    """Validate and manage bilingual Agent Skills."""
     ensure_utf8_console()
 
 

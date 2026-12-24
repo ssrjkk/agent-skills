@@ -77,6 +77,12 @@ unscoped npm name `agent-skills-library` currently points to an unrelated packag
 checkout above, or run `node ./npm/bin/agent-skills.js list` from it. Do not substitute a bare npm/npx
 registry command.
 
+Version 4.1.2 is prepared in source as a replacement for the incomplete 4.1.1
+distribution. A local wheel or green CI alone is not evidence of a public release.
+Use the reviewed Git revision until the exact public replacement passes the
+[package release checks](https://github.com/ssrjkk/agent-skills/blob/main/docs/PACKAGE-RELEASE.md). The npm archive remains
+private; no new registry name is implied.
+
 ## What is this?
 
 A bilingual library of editorial skill sources, with a separate export for the

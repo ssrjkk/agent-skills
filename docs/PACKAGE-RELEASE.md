@@ -2,6 +2,12 @@
 
 The site, source tarballs and public registries are separate. A successful Pages deployment does not publish a package. Do not replace or describe an existing version as a new release.
 
+The prepared source version is **4.1.2**; PyPI 4.1.1 remains a known incomplete
+distribution. This is a candidate, not a publication. Use the reviewed Git
+checkout until the exact 4.1.2 registry artifacts have been installed and checked.
+The workflow rejects an already registered version before building; non-404
+registry errors also stop preparation.
+
 ## Before activating publishing
 
 1. Confirm the owner-controlled npm scope; the unscoped name is occupied by another project. The checkout npm package is intentionally marked private, but a locally packed tarball remains installable. Rename the package and update import examples after ownership is confirmed. Keep the `agent-skills` executable.
@@ -15,6 +21,8 @@ The site, source tarballs and public registries are separate. A successful Pages
 
 - GitHub's `Installed packages` jobs install the wheel and sdist on Ubuntu and Windows. The smoke check compares every bundled skill file to its checkout counterpart, runs stats, finds the exact `pytest` and `margins` search results, installs both languages to a disposable folder, and calls `margins --help`.
 - To run the same check against local builds: `python -m build`, then `python scripts/check_installed_package.py dist/*.whl dist/*.tar.gz` in Bash with a clean `dist/`. The script uses separate virtual environments and working directories for both archives.
+- The installed Python check also compares the metadata, imported SDK version
+  and both CLI version outputs to `pyproject.toml`.
 - npm CI packs and installs the private tarball offline, then runs the installed executable. This is evidence for that tarball, not for the unrelated registry package with the same name.
 
 ## Кратко по-русски

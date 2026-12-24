@@ -56,6 +56,11 @@ jobs:
           tagged="$(git rev-parse --verify "refs/tags/${RELEASE_TAG}^{commit}")"
           test "$tagged" = "$GITHUB_SHA"
 
+      - name: Require an unused public PyPI version
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: python scripts/check_release_version.py "${RELEASE_TAG#v}"
+
       - name: Require green Validate and CodeQL for this main commit
         env:
           GH_TOKEN: ${{ github.token }}

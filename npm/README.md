@@ -27,7 +27,7 @@ deletes that legacy directory.
 ```text
 npm test --prefix ./npm
 npm pack ./npm
-npm install --offline --ignore-scripts --no-audit --no-fund --prefix "./local npm" ./agent-skills-library-4.1.1.tgz
+npm install --offline --ignore-scripts --no-audit --no-fund --prefix "./local npm" ./agent-skills-library-4.1.2.tgz
 node "./local npm/node_modules/agent-skills-library/bin/agent-skills.js" list
 ```
 

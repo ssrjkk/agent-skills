@@ -25,6 +25,17 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { installTree } = require('../bin/install-skill');
 
+test('CLI reports package version rather than catalog schema version', () => {
+  const script = path.join(__dirname, '../bin/agent-skills.js');
+  const pkg = require('../package.json');
+  const actual = spawnSync(process.execPath, [script, '--version'], { encoding: 'utf8' });
+  assert.equal(actual.status, 0);
+  assert.equal(actual.stdout.trim(), pkg.version);
+  const listed = spawnSync(process.execPath, [script, 'list'], { encoding: 'utf8' });
+  assert.equal(listed.status, 0);
+  assert.ok(listed.stdout.includes(`Agent Skills Library v${pkg.version} (catalog schema v`));
+});
+
 function fixture(t) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'agent-skills-test-')));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

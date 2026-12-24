@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const packageVersion = require('../package.json').version;
 const { installTree, directoryOrMissing } = require('./install-skill');
 
 const CATALOG_PATH = path.join(__dirname, '..', 'skills_catalog.json');
@@ -29,7 +30,7 @@ function getTargetDir(agent) {
 
 function listSkills() {
   const catalog = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf8'));
-  console.log(`\nAgent Skills Library v${catalog.metadata.schema_version}`);
+  console.log(`\nAgent Skills Library v${packageVersion} (catalog schema v${catalog.metadata.schema_version})`);
   console.log(`${catalog.metadata.total_skills} skills across ${catalog.metadata.domains.length} domains\n`);
 
   const byDomain = {};
@@ -82,6 +83,7 @@ function showHelp() {
 agent-skills - Install and manage Agent Skills
 
 Usage:
+  agent-skills --version               Show the package version
   agent-skills list                    List all available skills
   agent-skills install <name>          Install a skill (default: claude)
   agent-skills install <name> --agent <agent>  Install under the agent's user skills root
@@ -103,6 +105,8 @@ const command = args[0];
 
 if (!command || command === 'help' || command === '--help') {
   showHelp();
+} else if (command === '--version') {
+  console.log(packageVersion);
 } else if (command === 'list') {
   listSkills();
 } else if (command === 'install') {
