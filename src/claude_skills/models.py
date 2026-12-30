@@ -158,6 +158,17 @@ class SkillSet:
         return sum(1 for s in self.skills if s.ru_path)
 
 
+def invalid_text_fields(metadata: dict[str, Any]) -> list[str]:
+    """Identify YAML values that cannot populate the catalog's text fields."""
+    return [
+        key for key in ("name", "description", "category")
+        if key in metadata and (
+            not isinstance(metadata[key], str)
+            or (key == "name" and not metadata[key].strip())
+        )
+    ]
+
+
 _FRONTMATTER_DELIMITER = re.compile(r"^---[ \t]*\r?$", re.MULTILINE)
 
 

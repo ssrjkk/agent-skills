@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from claude_skills.models import Catalog, CatalogMetadata, Skill, parse_frontmatter
+from claude_skills.models import Catalog, CatalogMetadata, Skill, invalid_text_fields, parse_frontmatter
 
 
 def canonical_skill_path(path: Path) -> str:
@@ -44,7 +44,7 @@ class CatalogBuilder:
         for sk_path in sorted(self.skills_dir.rglob("SKILL.md")):
             rel = sk_path.relative_to(self.skills_dir).as_posix()
             meta = self._parse_frontmatter(sk_path)
-            if not meta or "name" not in meta:
+            if not meta or "name" not in meta or invalid_text_fields(meta):
                 self.skipped.append(rel)
                 continue
 
@@ -162,6 +162,9 @@ class CatalogBuilder:
         for i, s in enumerate(data.get("skills", [])):
             if not isinstance(s, dict) or not s.get("name"):
                 raise ValueError(f"catalog entry #{i} has no 'name': {str(s)[:80]}")
+            invalid = invalid_text_fields(s)
+            if invalid:
+                raise ValueError(f"catalog entry #{i} has invalid text fields: {', '.join(invalid)}")
             skills.append(
                 Skill(
                     name=s["name"],

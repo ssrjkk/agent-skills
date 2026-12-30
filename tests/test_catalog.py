@@ -168,3 +168,45 @@ def test_canonical_skill_path_variants() -> None:
     )
     # кастомный каталог без маркера — путь не искажаем
     assert canonical_skill_path(Path("custom/dir/SKILL.md")) == "custom/dir/SKILL.md"
+
+
+@pytest.mark.parametrize(("field", "bad_yaml"), [
+    ("name", "[example]"), ("name", "null"), ("name", "false"),
+    ("name", "''"), ("description", "true"), ("category", "[qa]"),
+])
+def test_malformed_text_fields_do_not_abort_catalog_or_validation(
+    tmp_path: Path, field: str, bad_yaml: str,
+) -> None:
+    from claude_skills.models import Severity
+    from claude_skills.validator import ValidationPipeline
+
+    root = tmp_path / ".claude" / "skills"
+    fields = {"name": "bad", "description": "Example", "category": "qa"}
+    fields[field] = bad_yaml
+    metadata = "\n".join(f"{key}: {value}" for key, value in fields.items())
+    bad = root / "qa" / "bad" / "SKILL.md"
+    good = root / "qa" / "good" / "SKILL.md"
+    for path, frontmatter in [(bad, metadata), (good, "name: good\ndescription: Example\ncategory: qa")]:
+        path.parent.mkdir(parents=True)
+        path.write_text(
+            f"---\n{frontmatter}\ntags: []\nmodels: []\nversion: 1.0.0\n---\n"
+            "## Quick Start\nContent.\n## Validation\nContent.\n",
+            encoding="utf-8",
+        )
+
+    builder = CatalogBuilder(root=tmp_path)
+    assert [skill.name for skill in builder.build_catalog().skills] == ["good"]
+    assert builder.skipped == ["qa/bad/SKILL.md"]
+    results = ValidationPipeline(root).run_all()
+    assert any(r.severity == Severity.ERROR and r.code == "E021" and field in r.message
+               for r in results["qa/bad"])
+    assert not any(r.severity == Severity.ERROR for r in results["qa/good"])
+
+
+def test_from_json_rejects_invalid_text_fields(tmp_path: Path) -> None:
+    catalog = tmp_path / "catalog.json"
+    catalog.write_text(json.dumps({"metadata": {}, "skills": [
+        {"name": "example", "description": ["bad"], "category": "qa"}
+    ]}), encoding="utf-8")
+    with pytest.raises(ValueError, match="invalid text fields: description"):
+        CatalogBuilder.from_json(catalog)

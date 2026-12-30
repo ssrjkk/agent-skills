@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 from typing import Any, ClassVar
 
-from claude_skills.models import Severity, ValidationResult, parse_frontmatter
+from claude_skills.models import Severity, ValidationResult, invalid_text_fields, parse_frontmatter
 
 
 class SkillValidator:
@@ -61,15 +61,19 @@ class SkillValidator:
         if missing:
             results.append(ValidationResult(str(filepath), Severity.ERROR, "E020", f"Missing required fields: {sorted(missing)}"))
 
-        name = fm.get("name", "")
-        if name != expected_name:
-            results.append(ValidationResult(str(filepath), Severity.WARNING, "W010", f'Directory name "{expected_name}" != frontmatter name "{name}"'))
+        invalid = invalid_text_fields(fm)
+        for field in invalid:
+            results.append(ValidationResult(str(filepath), Severity.ERROR, "E021", f"Invalid text field: {field}"))
 
-        if self.PLACEHOLDER_NAMES.match(name):
-            results.append(ValidationResult(str(filepath), Severity.WARNING, "W011", f"Placeholder-style name: {name}"))
+        name = fm.get("name", "")
+        if "name" not in invalid:
+            if name != expected_name:
+                results.append(ValidationResult(str(filepath), Severity.WARNING, "W010", f'Directory name "{expected_name}" != frontmatter name "{name}"'))
+            if self.PLACEHOLDER_NAMES.match(name):
+                results.append(ValidationResult(str(filepath), Severity.WARNING, "W011", f"Placeholder-style name: {name}"))
 
         category = fm.get("category", "")
-        if category and category not in self.VALID_CATEGORIES:
+        if "category" not in invalid and category and category not in self.VALID_CATEGORIES:
             results.append(ValidationResult(str(filepath), Severity.WARNING, "W012", f'Unknown category "{category}"'))
 
         tags = fm.get("tags", [])
