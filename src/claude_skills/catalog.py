@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
+import stat
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -120,7 +123,20 @@ class CatalogBuilder:
         }
         text = json.dumps(data, indent=2, ensure_ascii=False)
         if path:
-            path.write_text(text, encoding="utf-8")
+            # Never truncate the last good catalog if a write or replacement
+            # fails. A sibling temporary file makes the commit atomic.
+            target = path.resolve()
+            fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}-", suffix=".tmp", dir=target.parent)
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                    stream.write(text)
+                if target.exists():
+                    os.chmod(tmp_name, stat.S_IMODE(target.stat().st_mode))
+                os.replace(tmp_name, target)
+            except BaseException:
+                with contextlib.suppress(OSError):
+                    Path(tmp_name).unlink()
+                raise
         return text
 
     def registry_path(self, path: Path) -> str:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -269,3 +270,33 @@ def test_to_json_derives_summary_for_caller_created_catalog(tmp_path: Path) -> N
     assert loaded.metadata.domains == ["qa"]
     assert loaded.skills[0].name == "example"
     assert catalog.metadata.total_skills == 0  # serialization must not mutate inputs
+
+
+def test_failed_catalog_commit_preserves_previous_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from claude_skills.models import Catalog
+
+    out = tmp_path / "catalog.json"
+    original = '{"metadata": {}, "skills": []}'
+    out.write_text(original, encoding="utf-8")
+    write_text = Path.write_text
+    replace_file = os.replace
+
+    def interrupted_direct_write(self, text, *args, **kwargs):
+        if self == out:
+            write_text(self, "{", encoding="utf-8")
+            raise OSError("fixture write interruption")
+        return write_text(self, text, *args, **kwargs)
+
+    def interrupted_replace(source, destination, *args, **kwargs):
+        if Path(destination) == out:
+            raise OSError("fixture commit interruption")
+        return replace_file(source, destination, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "write_text", interrupted_direct_write)
+        patch.setattr(os, "replace", interrupted_replace)
+        with pytest.raises(OSError, match="fixture"):
+            CatalogBuilder(root=tmp_path).to_json(Catalog(), path=out)
+
+    assert out.read_text(encoding="utf-8") == original
+    assert list(tmp_path.iterdir()) == [out]
