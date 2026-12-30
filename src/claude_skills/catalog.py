@@ -131,7 +131,7 @@ class CatalogBuilder:
             target = path.resolve()
             fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}-", suffix=".tmp", dir=target.parent)
             try:
-                with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as stream:
                     stream.write(text)
                 if target.exists():
                     os.chmod(tmp_name, stat.S_IMODE(target.stat().st_mode))

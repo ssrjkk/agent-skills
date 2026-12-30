@@ -47,6 +47,11 @@ class TestCatalogBuilder:
         )
         return CatalogBuilder(root=tmp_path)
 
+    def test_saved_bytes_match_returned_utf8_on_all_platforms(self, builder: CatalogBuilder, tmp_path: Path):
+        target = tmp_path / "catalog.json"
+        text = builder.to_json(builder.build_catalog(), target)
+        assert target.read_bytes() == text.encode("utf-8")
+
     def test_scan_returns_skills(self, builder: CatalogBuilder):
         skills = builder.scan()
         assert len(skills) == 1
