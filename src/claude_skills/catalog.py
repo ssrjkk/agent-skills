@@ -148,7 +148,19 @@ class CatalogBuilder:
     @staticmethod
     def from_json(path: Path) -> Catalog:
         data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError("catalog must be a JSON object")
         meta = data.get("metadata", {})
+        if not isinstance(meta, dict):
+            raise ValueError("catalog metadata must be an object")
+        if (
+            any(not isinstance(meta.get(k, ""), str) for k in ("schema_version", "generated_at"))
+            or any(type(meta.get(k, 0)) is not int or meta.get(k, 0) < 0 for k in ("total_skills", "total_ru"))
+            or not isinstance(meta.get("domains", []), list)
+            or any(not isinstance(domain, str) for domain in meta.get("domains", []))
+            or type(meta.get("bilingual", True)) is not bool
+        ):
+            raise ValueError("catalog metadata contains invalid field types")
         metadata = CatalogMetadata(
             schema_version=meta.get("schema_version", "3.0"),
             generated_at=meta.get("generated_at", ""),
@@ -158,13 +170,28 @@ class CatalogBuilder:
             bilingual=meta.get("bilingual", True),
         )
 
+        rows = data.get("skills", [])
+        if not isinstance(rows, list):
+            raise ValueError("catalog skills must be an array")
         skills = []
-        for i, s in enumerate(data.get("skills", [])):
+        seen: set[str] = set()
+        for i, s in enumerate(rows):
             if not isinstance(s, dict) or not s.get("name"):
                 raise ValueError(f"catalog entry #{i} has no 'name': {str(s)[:80]}")
             invalid = invalid_text_fields(s)
             if invalid:
                 raise ValueError(f"catalog entry #{i} has invalid text fields: {', '.join(invalid)}")
+            if s["name"] in seen:
+                raise ValueError(f"catalog entry #{i} has a duplicate name")
+            if (
+                not isinstance(s.get("path", ""), str)
+                or not isinstance(s.get("languages", ["en"]), list)
+                or any(not isinstance(lang, str) for lang in s.get("languages", ["en"]))
+                or type(s.get("has_ru", False)) is not bool
+                or any(s.get(k) is not None and not isinstance(s[k], str) for k in ("created", "updated"))
+            ):
+                raise ValueError(f"catalog entry #{i} has invalid field types")
+            seen.add(s["name"])
             skills.append(
                 Skill(
                     name=s["name"],

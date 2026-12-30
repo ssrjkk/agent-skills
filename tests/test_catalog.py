@@ -210,3 +210,21 @@ def test_from_json_rejects_invalid_text_fields(tmp_path: Path) -> None:
     ]}), encoding="utf-8")
     with pytest.raises(ValueError, match="invalid text fields: description"):
         CatalogBuilder.from_json(catalog)
+
+@pytest.mark.parametrize("payload", [
+    [],
+    {"metadata": []},
+    {"metadata": {"total_skills": "2"}},
+    {"metadata": {"domains": "qa"}},
+    {"metadata": {"bilingual": 1}},
+    {"skills": None},
+    {"skills": [{"name": "same"}, {"name": "same"}]},
+    {"skills": [{"name": "example", "path": []}]},
+    {"skills": [{"name": "example", "languages": "en"}]},
+    {"skills": [{"name": "example", "has_ru": "false"}]},
+])
+def test_from_json_rejects_ambiguous_or_wrongly_typed_catalog_records(tmp_path: Path, payload) -> None:
+    catalog = tmp_path / "catalog.json"
+    catalog.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="catalog"):
+        CatalogBuilder.from_json(catalog)
