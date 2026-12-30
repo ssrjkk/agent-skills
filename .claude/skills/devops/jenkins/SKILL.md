@@ -4,9 +4,9 @@ description: "Use Declarative Jenkins stages with bounded jobs and intentionally
 category: devops
 tags: [jenkins, ci, cd, pipelines, declarative, agents, credentials]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: "1.1.0"
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-30
 author: ssrjkk
 ---
 # Jenkins Pipeline
@@ -54,6 +54,8 @@ cat result.txt
 ## Step-by-Step
 
 Keep controllers separate from build execution and select an appropriate agent label in shared environments. Bound pipeline time, minimize plugin scope, and isolate untrusted checkouts. Archive only intentional output; do not pass secrets in pipeline source or expose them in command output.
+
+Prefer a disposable, specifically labeled agent for untrusted build code instead of a shared controller or a long-lived agent. Treat archived files and logs as potentially sensitive: choose only necessary paths, set a retention policy and do not publish workspace-wide archives. Distinguish deterministic source/test failures from transient agent allocation failures; do not add unconditional retries to stages that have side effects. Keep the generated fixture separate from credentials and inspect the archived output rather than accepting a successful stage label alone.
 
 ## Validation
 

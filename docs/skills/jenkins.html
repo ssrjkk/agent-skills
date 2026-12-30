@@ -62,7 +62,7 @@
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>71</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>73</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -106,6 +106,7 @@
 cat result.txt</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <p>Keep controllers separate from build execution and select an appropriate agent label in shared environments. Bound pipeline time, minimize plugin scope, and isolate untrusted checkouts. Archive only intentional output; do not pass secrets in pipeline source or expose them in command output.</p>
+<p>Prefer a disposable, specifically labeled agent for untrusted build code instead of a shared controller or a long-lived agent. Treat archived files and logs as potentially sensitive: choose only necessary paths, set a retention policy and do not publish workspace-wide archives. Distinguish deterministic source/test failures from transient agent allocation failures; do not add unconditional retries to stages that have side effects. Keep the generated fixture separate from credentials and inspect the archived output rather than accepting a successful stage label alone.</p>
 <h2>Validation</h2>
 <p>The shell body should produce <code>result.txt</code> containing <code>fixture OK</code>. Use the official pipeline linter and then verify the named stage and archived output on an authorized disposable controller/agent.</p>
 <h2>Limits and Troubleshooting</h2>
@@ -149,6 +150,7 @@ cat result.txt</code></pre><button class="copy-btn code-copy" type="button" data
 cat result.txt</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговая проверка</h2>
 <p>Отделите контроллер от выполнения сборок и выбирайте подходящий label агента в общей среде. Ограничивайте время, набор плагинов и доступ недоверенных сборок. Архивируйте только нужный вывод, не храните секреты в Jenkinsfile и не печатайте их.</p>
+<p>Для недоверенного кода сборки выбирайте одноразовый агент с подходящим label, а не общий контроллер или долгоживущий агент. Считайте архивированные файлы и логи потенциально чувствительными: выбирайте только нужные пути, задавайте срок хранения и не публикуйте архив всего workspace. Отличайте воспроизводимые ошибки кода или тестов от временных ошибок выделения агента; не добавляйте безусловные повторы этапов с побочными эффектами. Отделяйте тестовый файл от учётных данных и проверяйте содержимое архива, а не только успешный статус stage.</p>
 <h2>Валидация</h2>
 <p>Shell-часть должна создать <code>result.txt</code> с <code>fixture OK</code>. Запустите официальный Declarative linter, затем проверьте этап и артефакт на разрешённой временной установке.</p>
 <h2>Ограничения</h2>

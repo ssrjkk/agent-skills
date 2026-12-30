@@ -62,7 +62,7 @@
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>65</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>67</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -101,6 +101,7 @@ smoke:
 cat result.txt</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <p>Start with one test stage. Keep reusable dependencies in controlled caches and use artifacts for outputs needed by people or downstream jobs. Explain rules for merge-request versus branch pipelines before introducing workflow rules. Restrict access to any later deployment credentials.</p>
+<p>Keep artifacts and cache distinct: cache may be evicted or restored from an earlier job, while artifacts are the explicit outputs of a successful job. Validate the intended file is nonempty before archiving; do not hide a failed test behind a later successful command. For merge requests, review variable protection, runner tags and the effective merged CI configuration before running jobs that need credentials. Never rely on an unprotected branch for access to a protected deployment variable.</p>
 <h2>Validation</h2>
 <p>Expect a two-line sample file and <code>result.txt</code> containing <code>fixture OK</code>. Confirm artifact upload and retention in a real runner when authorized; <code>expire_in</code> is not a guarantee of immediate deletion.</p>
 <h2>Limits and Troubleshooting</h2>
@@ -139,6 +140,7 @@ smoke:
 cat result.txt</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговая проверка</h2>
 <p>Начните с одного этапа test. Кэшируйте переиспользуемые зависимости, а артефакты сохраняйте для людей или следующих задач. До добавления workflow rules определите правила для MR и веток. Ограничивайте доступ к учётным данным будущего деплоя.</p>
+<p>Различайте артефакты и кэш: кэш может быть удалён или восстановлен из более раннего задания, а артефакт — явный результат успешно завершённой job. До архивации убедитесь, что нужный файл непустой; не скрывайте сбой теста последующей успешной командой. Для merge request перед заданием с учётными данными проверьте защиту переменных, теги runner и итоговую сборную конфигурацию CI. Не рассчитывайте получить защищённую переменную деплоя из незащищённой ветки.</p>
 <h2>Валидация</h2>
 <p>Ожидайте файл из двух строк и <code>result.txt</code> с <code>fixture OK</code>. В разрешённом проекте проверьте загрузку и хранение артефакта настоящим runner. <code>expire_in</code> не гарантирует мгновенного удаления.</p>
 <h2>Ограничения</h2>

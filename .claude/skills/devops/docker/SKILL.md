@@ -4,9 +4,9 @@ description: "Build and verify small least-privilege Docker images for predictab
 category: devops
 tags: [docker, containers, images, dockerfile, compose, deployment, devops]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: "1.1.0"
 created: 2026-09-20
-updated: 2026-09-28
+updated: 2026-12-30
 author: ssrjkk
 ---
 # Docker Images & Runtime
@@ -42,6 +42,8 @@ docker run --rm -p 127.0.0.1:8080:8080 catalog-fixture
 ## Step-by-Step
 
 Keep a small build context and exclude credentials through `.dockerignore`. Use exec-form CMD, explicit WORKDIR and a non-root user when compatible. Use BuildKit secrets for authorized build-time credentials; do not bake secrets into layers, ARGs or environment metadata.
+
+Before sharing the image, inspect its configured user and entrypoint using `docker image inspect catalog-fixture` and run the fixture on a fresh container. Record the base-image digest used, the resulting image ID and the HTTP status. A port collision is a host problem: choose a different loopback host port, not a different container port. For a release, test with the intended runtime restrictions (read-only filesystem, dropped capabilities and resource limits) in an isolated environment; grant writable mounts only where the application needs them.
 
 ## Validation
 
