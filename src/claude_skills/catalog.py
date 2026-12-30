@@ -90,13 +90,15 @@ class CatalogBuilder:
         return Catalog(metadata=metadata, skills=skills)
 
     def to_json(self, catalog: Catalog, path: Path | None = None) -> str:
+        # Catalogs can be constructed and edited by SDK callers. Serialize a
+        # truthful summary from the rows without mutating their Catalog.
         data = {
             "metadata": {
                 "schema_version": catalog.metadata.schema_version,
                 "generated_at": catalog.metadata.generated_at,
-                "total_skills": catalog.metadata.total_skills,
-                "total_ru": catalog.metadata.total_ru,
-                "domains": catalog.metadata.domains,
+                "total_skills": len(catalog.skills),
+                "total_ru": sum(1 for skill in catalog.skills if skill.has_ru),
+                "domains": sorted({skill.category for skill in catalog.skills}),
                 "bilingual": catalog.metadata.bilingual,
             },
             "skills": [

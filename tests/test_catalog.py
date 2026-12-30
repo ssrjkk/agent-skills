@@ -254,3 +254,18 @@ def test_from_json_derives_missing_catalog_metadata(tmp_path: Path) -> None:
     assert loaded.metadata.total_skills == 1
     assert loaded.metadata.total_ru == 1
     assert loaded.metadata.domains == ["qa"]
+
+
+def test_to_json_derives_summary_for_caller_created_catalog(tmp_path: Path) -> None:
+    from claude_skills.models import Catalog, Skill
+
+    builder = CatalogBuilder(root=tmp_path)
+    row = Skill("example", "Example", "qa", [], [], "1.0.0", Path("example/SKILL.md"))
+    catalog = Catalog(skills=[row])
+    out = tmp_path / "catalog.json"
+    builder.to_json(catalog, path=out)
+    loaded = CatalogBuilder.from_json(out)
+    assert loaded.metadata.total_skills == 1
+    assert loaded.metadata.domains == ["qa"]
+    assert loaded.skills[0].name == "example"
+    assert catalog.metadata.total_skills == 0  # serialization must not mutate inputs
