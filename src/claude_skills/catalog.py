@@ -121,6 +121,9 @@ class CatalogBuilder:
                 for s in catalog.skills
             ],
         }
+        # One validation contract for both directions: do not replace a usable
+        # catalog with a serialization that our reader cannot deserialize.
+        self._from_payload(data)
         text = json.dumps(data, indent=2, ensure_ascii=False)
         if path:
             # Never truncate the last good catalog if a write or replacement
@@ -165,7 +168,10 @@ class CatalogBuilder:
 
     @staticmethod
     def from_json(path: Path) -> Catalog:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        return CatalogBuilder._from_payload(json.loads(path.read_text(encoding="utf-8")))
+
+    @staticmethod
+    def _from_payload(data: Any) -> Catalog:
         if not isinstance(data, dict):
             raise ValueError("catalog must be a JSON object")
         meta = data.get("metadata", {})

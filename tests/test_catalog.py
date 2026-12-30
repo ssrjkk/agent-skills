@@ -300,3 +300,20 @@ def test_failed_catalog_commit_preserves_previous_file(tmp_path: Path, monkeypat
 
     assert out.read_text(encoding="utf-8") == original
     assert list(tmp_path.iterdir()) == [out]
+
+
+@pytest.mark.parametrize("malformed", ["schema", "duplicate"])
+def test_writer_refuses_catalog_that_its_reader_would_reject(tmp_path: Path, malformed: str) -> None:
+    from claude_skills.models import Catalog, CatalogMetadata, Skill
+
+    builder = CatalogBuilder(root=tmp_path)
+    out = tmp_path / "catalog.json"
+    builder.to_json(Catalog(), path=out)
+    original = out.read_text(encoding="utf-8")
+    row = Skill("example", "Example", "qa", [], [], "1.0.0", Path("example/SKILL.md"))
+    invalid = (Catalog(metadata=CatalogMetadata(schema_version="999.0"), skills=[row])
+               if malformed == "schema" else Catalog(skills=[row, row]))
+    with pytest.raises(ValueError, match="catalog"):
+        builder.to_json(invalid, path=out)
+    assert out.read_text(encoding="utf-8") == original
+    assert CatalogBuilder.from_json(out).skills == []
