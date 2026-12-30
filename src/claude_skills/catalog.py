@@ -207,4 +207,20 @@ class CatalogBuilder:
                 updated=s.get("updated", ""),
                 )
             )
+        # Keep absent summary fields backward-compatible; supplied metadata
+        # must describe the actual contents rather than silently mislead callers.
+        if metadata.schema_version != "3.0":
+            raise ValueError("unsupported catalog schema version")
+        total_skills = len(skills)
+        total_ru = sum(1 for skill in skills if skill.has_ru)
+        domains = sorted({skill.category for skill in skills})
+        if (
+            ("total_skills" in meta and metadata.total_skills != total_skills)
+            or ("total_ru" in meta and metadata.total_ru != total_ru)
+            or ("domains" in meta and sorted(metadata.domains) != domains)
+        ):
+            raise ValueError("catalog metadata does not match its skills")
+        metadata.total_skills = total_skills
+        metadata.total_ru = total_ru
+        metadata.domains = domains
         return Catalog(metadata=metadata, skills=skills)

@@ -228,3 +228,29 @@ def test_from_json_rejects_ambiguous_or_wrongly_typed_catalog_records(tmp_path: 
     catalog.write_text(json.dumps(payload), encoding="utf-8")
     with pytest.raises(ValueError, match="catalog"):
         CatalogBuilder.from_json(catalog)
+
+
+@pytest.mark.parametrize("metadata", [
+    {"total_skills": 2},
+    {"total_ru": 1},
+    {"domains": ["other"]},
+    {"schema_version": "999.0"},
+])
+def test_from_json_rejects_inconsistent_catalog_metadata(tmp_path: Path, metadata) -> None:
+    path = tmp_path / "catalog.json"
+    path.write_text(json.dumps({"metadata": metadata, "skills": [
+        {"name": "example", "category": "qa"}
+    ]}), encoding="utf-8")
+    with pytest.raises(ValueError, match="catalog"):
+        CatalogBuilder.from_json(path)
+
+
+def test_from_json_derives_missing_catalog_metadata(tmp_path: Path) -> None:
+    path = tmp_path / "catalog.json"
+    path.write_text(json.dumps({"skills": [
+        {"name": "example", "category": "qa", "has_ru": True, "languages": ["en", "ru"]}
+    ]}), encoding="utf-8")
+    loaded = CatalogBuilder.from_json(path)
+    assert loaded.metadata.total_skills == 1
+    assert loaded.metadata.total_ru == 1
+    assert loaded.metadata.domains == ["qa"]
