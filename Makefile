@@ -20,7 +20,7 @@ help:
 	@echo "  check-readme  Fail if README.md is stale"
 	@echo "  consistency   Verify built site (links, CSS, index, roadmaps)"
 	@echo "  clean         Remove Python cache files"
-	@echo "  all           Full chain: lint > test > validate > catalog > docs"
+	@echo "  all           Full chain: lint > catalog > test > validate > docs"
 	@echo "  ci            Same as all (CI entrypoint)"
 
 install:
@@ -30,15 +30,15 @@ install-dev:
 	pip install -e ".[dev]"
 
 lint:
-	python -m ruff check src tests
+	python -m ruff check src tests scripts
 
 typecheck:
 	python -m mypy src tests
 
-test:
+test: catalog
 	python -m pytest tests/ -v --tb=short
 
-coverage:
+coverage: catalog
 	python -m pytest --cov=src/claude_skills --cov=scripts --cov-report=term-missing --cov-fail-under=90 tests/
 
 interop:

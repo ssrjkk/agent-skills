@@ -2612,13 +2612,13 @@ def build_roadmaps(output_dir: Path, source_dir: Path | None = None) -> list[dic
         maps_html = ""
         if track_maps:
 
-            def _map_chip(g: dict) -> str:
+            def _map_chip(g: dict, companion: int | None) -> str:
                 num = f"{g['number']:02d}"
                 href = f"../guides/{esc(g['slug'])}.html"
-                label = rm_pair("Map " + num + (" (Russian)" if g["number"] == companion_map else ""), "Карта " + num)
+                label = rm_pair("Map " + num + (" (Russian)" if g["number"] == companion else ""), "Карта " + num)
                 return f'<a class="rm-chip" href="{href}">{label}</a>'
 
-            chips = "".join(_map_chip(g) for g in track_maps)
+            chips = "".join(_map_chip(g, companion_map) for g in track_maps)
             maps_html = (
                 '<div class="rm-related"><h3>'
                 + rm_pair("Full maps", "Полные мапы")
