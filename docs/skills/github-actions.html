@@ -62,7 +62,7 @@
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>7</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>65</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>67</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -100,6 +100,7 @@ jobs:
 <div class="codeblock"><pre class="code"><code>actionlint .github/workflows/offline-fixture.yml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <p>Declare only needed token permissions; this workflow needs none. Separate privileged release workflows from untrusted PR inputs. Pin third-party actions to a verified full commit SHA and use designated update automation. Restore caches only as an optimization; preserve artifacts deliberately.</p>
+<p>Treat PR titles, branch names, issue text and artifact contents as untrusted input: pass input through environment variables and quote it in shell commands rather than inserting expressions into scripts. Make a failed command stop the job, and review permissions per job rather than adding a repository-wide write token. Check cache keys against the lockfile and OS; compare results with a clean cache if a build differs. A green job is evidence for the commit and matrix it actually ran, not proof that every deployment works.</p>
 <h2>Validation</h2>
 <p>A successful local step prints <code>fixture OK</code>. Keep it fail-fast so a later print cannot mask an earlier error. On an approved repository, review event filtering, token policy and actual runner logs separately.</p>
 <h2>Limits and Troubleshooting</h2>
@@ -137,6 +138,7 @@ jobs:
 <div class="codeblock"><pre class="code"><code>actionlint .github/workflows/offline-fixture.yml</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговая проверка</h2>
 <p>Выдавайте токену только нужные права; здесь они не нужны. Отделяйте привилегированный релиз от недоверенного входа из PR. Закрепляйте сторонние actions проверенным полным SHA и настройте обновления. Кэш нужен лишь для ускорения, артефакты сохраняйте осознанно.</p>
+<p>Считайте заголовки PR, имена веток, тексты issue и содержимое артефактов недоверенными данными: передавайте их через переменные окружения и экранируйте в shell-командах, а не вставляйте выражения в скрипт. При ошибке команды завершайте job и проверяйте права отдельно для каждого задания, вместо выдачи write-токена всему репозиторию. Связывайте ключи кэша с lockfile и ОС; если результаты различаются, повторите сборку с чистым кэшем. Зелёный job подтверждает конкретный commit и проверенную матрицу, но не доказывает работу любого деплоя.</p>
 <h2>Валидация</h2>
 <p>Успешный шаг печатает <code>fixture OK</code>. Выполняйте первую ошибку как завершение работы, чтобы финальная печать не скрывала сбой. В разрешённом репозитории отдельно проверьте фильтры событий, права токена и реальные логи runner.</p>
 <h2>Ограничения</h2>

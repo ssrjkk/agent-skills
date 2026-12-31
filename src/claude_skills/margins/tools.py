@@ -20,7 +20,10 @@ class ToolCall:
     def fingerprint(self) -> str:
         if not self.state_key:
             raise ValueError("tool state key must be explicit")
-        stable = json.dumps([self.name, self.arguments, self.state_key],
+        # json.dumps handles dicts, not arbitrary Mapping implementations.
+        # Normalize the public Mapping input while preserving the JSON-value
+        # contract, deterministic ordering and rejection of invalid values.
+        stable = json.dumps([self.name, dict(self.arguments), self.state_key],
                             sort_keys=True, separators=(",", ":"), allow_nan=False)
         return hashlib.sha256(stable.encode()).hexdigest()
 

@@ -4,8 +4,9 @@ description: "Build and verify small least-privilege Docker images for predictab
 category: devops
 tags: [docker, devops, russian]
 models: [sonnet, opus]
-version: "1.0"
+version: "1.1.0"
 language: ru
+updated: 2026-12-30
 original: docker
 author: ssrjkk
 ---
@@ -42,6 +43,8 @@ docker run --rm -p 127.0.0.1:8080:8080 catalog-fixture
 ## Пошаговая проверка
 
 Сократите контекст сборки и исключите секреты через `.dockerignore`. Используйте exec-форму CMD, WORKDIR и непривилегированного пользователя, если приложение это допускает. Для согласованных build-секретов используйте механизм BuildKit, не записывайте их в слои, ARG или метаданные окружения.
+
+Перед передачей образа проверьте настроенного пользователя и entrypoint через `docker image inspect catalog-fixture`, затем повторите тест в новом контейнере. Запишите digest базового образа, ID итогового образа и HTTP-статус. Конфликт порта — проблема хоста: выберите другой порт loopback на хосте, не меняя порт внутри контейнера. Перед релизом проверьте требуемые ограничения среды исполнения (read-only filesystem, сброшенные capabilities и лимиты ресурсов) в изолированной среде; разрешайте запись только в нужные приложению точки монтирования.
 
 ## Валидация
 

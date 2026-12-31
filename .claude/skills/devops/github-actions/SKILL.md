@@ -4,9 +4,9 @@ description: "Design and statically validate least-privilege GitHub Actions work
 category: devops
 tags: [github-actions, ci, cd, workflows, automation, pipelines, github]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: "1.1.0"
 created: 2026-09-20
-updated: 2026-09-28
+updated: 2026-12-30
 author: ssrjkk
 ---
 # GitHub Actions
@@ -48,6 +48,8 @@ actionlint .github/workflows/offline-fixture.yml
 ## Step-by-Step
 
 Declare only needed token permissions; this workflow needs none. Separate privileged release workflows from untrusted PR inputs. Pin third-party actions to a verified full commit SHA and use designated update automation. Restore caches only as an optimization; preserve artifacts deliberately.
+
+Treat PR titles, branch names, issue text and artifact contents as untrusted input: pass input through environment variables and quote it in shell commands rather than inserting expressions into scripts. Make a failed command stop the job, and review permissions per job rather than adding a repository-wide write token. Check cache keys against the lockfile and OS; compare results with a clean cache if a build differs. A green job is evidence for the commit and matrix it actually ran, not proof that every deployment works.
 
 ## Validation
 

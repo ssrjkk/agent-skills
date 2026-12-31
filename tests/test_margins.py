@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
+from types import MappingProxyType
 from typing import Any
 
 import pytest
@@ -143,6 +144,17 @@ def test_tool_history_reference_and_loop_after_other_action():
     h.record(write, succeeded=False)
     h.record(read, succeeded=False)
     assert h.advise(read).action == "replan"
+
+
+
+def test_tool_call_accepts_read_only_mappings():
+    mutable = ToolCall("read", {"path": "README.md", "offset": 0}, "rev-1", True, True)
+    immutable = replace(mutable, arguments=MappingProxyType({"offset": 0, "path": "README.md"}))
+    assert immutable.fingerprint() == mutable.fingerprint()
+
+    history = ToolHistory()
+    history.record(immutable, succeeded=True, result_reference="saved")
+    assert history.advise(mutable).previous_result == "saved"
 
 
 def test_only_budgeted_local_skills(tmp_path):

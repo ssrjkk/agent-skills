@@ -62,7 +62,7 @@
           <span><span data-i18n="quality" title="Automated structure check, not a technical review">Structure</span> <strong>80%</strong></span>
           <span><span data-i18n="blocks">Code blocks</span> <strong>2</strong></span>
           <span><span data-i18n="sections">Sections</span> <strong>8</strong></span>
-          <span><span data-i18n="lines">Lines</span> <strong>67</strong></span>
+          <span><span data-i18n="lines">Lines</span> <strong>69</strong></span>
           <span><span data-i18n="ru_tr">RU translation</span> <strong>yes</strong></span>
         </div>
         <div class="skill-page-actions">
@@ -94,6 +94,7 @@ docker run --rm -p 127.0.0.1:8080:8080 catalog-fixture
 # In a second terminal: curl --fail http://127.0.0.1:8080/</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Step-by-Step</h2>
 <p>Keep a small build context and exclude credentials through <code>.dockerignore</code>. Use exec-form CMD, explicit WORKDIR and a non-root user when compatible. Use BuildKit secrets for authorized build-time credentials; do not bake secrets into layers, ARGs or environment metadata.</p>
+<p>Before sharing the image, inspect its configured user and entrypoint using <code>docker image inspect catalog-fixture</code> and run the fixture on a fresh container. Record the base-image digest used, the resulting image ID and the HTTP status. A port collision is a host problem: choose a different loopback host port, not a different container port. For a release, test with the intended runtime restrictions (read-only filesystem, dropped capabilities and resource limits) in an isolated environment; grant writable mounts only where the application needs them.</p>
 <h2>Validation</h2>
 <p>Check HTTP body and process identity using an approved local container. A linter can check Dockerfile syntax and common pitfalls, but cannot demonstrate daemon behavior, mounts, kernel isolation or network reachability.</p>
 <h2>Limits and Troubleshooting</h2>
@@ -133,6 +134,7 @@ docker run --rm -p 127.0.0.1:8080:8080 catalog-fixture
 # In a second terminal: curl --fail http://127.0.0.1:8080/</code></pre><button class="copy-btn code-copy" type="button" data-i18n="copy" onclick="copyText(this.parentNode.querySelector('code').textContent)">copy</button></div>
 <h2>Пошаговая проверка</h2>
 <p>Сократите контекст сборки и исключите секреты через <code>.dockerignore</code>. Используйте exec-форму CMD, WORKDIR и непривилегированного пользователя, если приложение это допускает. Для согласованных build-секретов используйте механизм BuildKit, не записывайте их в слои, ARG или метаданные окружения.</p>
+<p>Перед передачей образа проверьте настроенного пользователя и entrypoint через <code>docker image inspect catalog-fixture</code>, затем повторите тест в новом контейнере. Запишите digest базового образа, ID итогового образа и HTTP-статус. Конфликт порта — проблема хоста: выберите другой порт loopback на хосте, не меняя порт внутри контейнера. Перед релизом проверьте требуемые ограничения среды исполнения (read-only filesystem, сброшенные capabilities и лимиты ресурсов) в изолированной среде; разрешайте запись только в нужные приложению точки монтирования.</p>
 <h2>Валидация</h2>
 <p>Проверьте ответ HTTP и пользователя процесса в разрешённом локальном контейнере. Линтер проверяет Dockerfile и частые ошибки, но не доказывает работу демона, монтирование, изоляцию ядра и сетевую доступность.</p>
 <h2>Ограничения</h2>

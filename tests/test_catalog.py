@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -45,6 +46,11 @@ class TestCatalogBuilder:
             "# Тестовый навык\n"
         )
         return CatalogBuilder(root=tmp_path)
+
+    def test_saved_bytes_match_returned_utf8_on_all_platforms(self, builder: CatalogBuilder, tmp_path: Path):
+        target = tmp_path / "catalog.json"
+        text = builder.to_json(builder.build_catalog(), target)
+        assert target.read_bytes() == text.encode("utf-8")
 
     def test_scan_returns_skills(self, builder: CatalogBuilder):
         skills = builder.scan()
@@ -168,3 +174,151 @@ def test_canonical_skill_path_variants() -> None:
     )
     # кастомный каталог без маркера — путь не искажаем
     assert canonical_skill_path(Path("custom/dir/SKILL.md")) == "custom/dir/SKILL.md"
+
+
+@pytest.mark.parametrize(("field", "bad_yaml"), [
+    ("name", "[example]"), ("name", "null"), ("name", "false"),
+    ("name", "''"), ("description", "true"), ("category", "[qa]"),
+])
+def test_malformed_text_fields_do_not_abort_catalog_or_validation(
+    tmp_path: Path, field: str, bad_yaml: str,
+) -> None:
+    from claude_skills.models import Severity
+    from claude_skills.validator import ValidationPipeline
+
+    root = tmp_path / ".claude" / "skills"
+    fields = {"name": "bad", "description": "Example", "category": "qa"}
+    fields[field] = bad_yaml
+    metadata = "\n".join(f"{key}: {value}" for key, value in fields.items())
+    bad = root / "qa" / "bad" / "SKILL.md"
+    good = root / "qa" / "good" / "SKILL.md"
+    for path, frontmatter in [(bad, metadata), (good, "name: good\ndescription: Example\ncategory: qa")]:
+        path.parent.mkdir(parents=True)
+        path.write_text(
+            f"---\n{frontmatter}\ntags: []\nmodels: []\nversion: 1.0.0\n---\n"
+            "## Quick Start\nContent.\n## Validation\nContent.\n",
+            encoding="utf-8",
+        )
+
+    builder = CatalogBuilder(root=tmp_path)
+    assert [skill.name for skill in builder.build_catalog().skills] == ["good"]
+    assert builder.skipped == ["qa/bad/SKILL.md"]
+    results = ValidationPipeline(root).run_all()
+    assert any(r.severity == Severity.ERROR and r.code == "E021" and field in r.message
+               for r in results["qa/bad"])
+    assert not any(r.severity == Severity.ERROR for r in results["qa/good"])
+
+
+def test_from_json_rejects_invalid_text_fields(tmp_path: Path) -> None:
+    catalog = tmp_path / "catalog.json"
+    catalog.write_text(json.dumps({"metadata": {}, "skills": [
+        {"name": "example", "description": ["bad"], "category": "qa"}
+    ]}), encoding="utf-8")
+    with pytest.raises(ValueError, match="invalid text fields: description"):
+        CatalogBuilder.from_json(catalog)
+
+@pytest.mark.parametrize("payload", [
+    [],
+    {"metadata": []},
+    {"metadata": {"total_skills": "2"}},
+    {"metadata": {"domains": "qa"}},
+    {"metadata": {"bilingual": 1}},
+    {"skills": None},
+    {"skills": [{"name": "same"}, {"name": "same"}]},
+    {"skills": [{"name": "example", "path": []}]},
+    {"skills": [{"name": "example", "languages": "en"}]},
+    {"skills": [{"name": "example", "has_ru": "false"}]},
+])
+def test_from_json_rejects_ambiguous_or_wrongly_typed_catalog_records(tmp_path: Path, payload) -> None:
+    catalog = tmp_path / "catalog.json"
+    catalog.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="catalog"):
+        CatalogBuilder.from_json(catalog)
+
+
+@pytest.mark.parametrize("metadata", [
+    {"total_skills": 2},
+    {"total_ru": 1},
+    {"domains": ["other"]},
+    {"schema_version": "999.0"},
+])
+def test_from_json_rejects_inconsistent_catalog_metadata(tmp_path: Path, metadata) -> None:
+    path = tmp_path / "catalog.json"
+    path.write_text(json.dumps({"metadata": metadata, "skills": [
+        {"name": "example", "category": "qa"}
+    ]}), encoding="utf-8")
+    with pytest.raises(ValueError, match="catalog"):
+        CatalogBuilder.from_json(path)
+
+
+def test_from_json_derives_missing_catalog_metadata(tmp_path: Path) -> None:
+    path = tmp_path / "catalog.json"
+    path.write_text(json.dumps({"skills": [
+        {"name": "example", "category": "qa", "has_ru": True, "languages": ["en", "ru"]}
+    ]}), encoding="utf-8")
+    loaded = CatalogBuilder.from_json(path)
+    assert loaded.metadata.total_skills == 1
+    assert loaded.metadata.total_ru == 1
+    assert loaded.metadata.domains == ["qa"]
+
+
+def test_to_json_derives_summary_for_caller_created_catalog(tmp_path: Path) -> None:
+    from claude_skills.models import Catalog, Skill
+
+    builder = CatalogBuilder(root=tmp_path)
+    row = Skill("example", "Example", "qa", [], [], "1.0.0", Path("example/SKILL.md"))
+    catalog = Catalog(skills=[row])
+    out = tmp_path / "catalog.json"
+    builder.to_json(catalog, path=out)
+    loaded = CatalogBuilder.from_json(out)
+    assert loaded.metadata.total_skills == 1
+    assert loaded.metadata.domains == ["qa"]
+    assert loaded.skills[0].name == "example"
+    assert catalog.metadata.total_skills == 0  # serialization must not mutate inputs
+
+
+def test_failed_catalog_commit_preserves_previous_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from claude_skills.models import Catalog
+
+    out = tmp_path / "catalog.json"
+    original = '{"metadata": {}, "skills": []}'
+    out.write_text(original, encoding="utf-8")
+    write_text = Path.write_text
+    replace_file = os.replace
+
+    def interrupted_direct_write(self, text, *args, **kwargs):
+        if self == out:
+            write_text(self, "{", encoding="utf-8")
+            raise OSError("fixture write interruption")
+        return write_text(self, text, *args, **kwargs)
+
+    def interrupted_replace(source, destination, *args, **kwargs):
+        if Path(destination) == out:
+            raise OSError("fixture commit interruption")
+        return replace_file(source, destination, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "write_text", interrupted_direct_write)
+        patch.setattr(os, "replace", interrupted_replace)
+        with pytest.raises(OSError, match="fixture"):
+            CatalogBuilder(root=tmp_path).to_json(Catalog(), path=out)
+
+    assert out.read_text(encoding="utf-8") == original
+    assert list(tmp_path.iterdir()) == [out]
+
+
+@pytest.mark.parametrize("malformed", ["schema", "duplicate"])
+def test_writer_refuses_catalog_that_its_reader_would_reject(tmp_path: Path, malformed: str) -> None:
+    from claude_skills.models import Catalog, CatalogMetadata, Skill
+
+    builder = CatalogBuilder(root=tmp_path)
+    out = tmp_path / "catalog.json"
+    builder.to_json(Catalog(), path=out)
+    original = out.read_text(encoding="utf-8")
+    row = Skill("example", "Example", "qa", [], [], "1.0.0", Path("example/SKILL.md"))
+    invalid = (Catalog(metadata=CatalogMetadata(schema_version="999.0"), skills=[row])
+               if malformed == "schema" else Catalog(skills=[row, row]))
+    with pytest.raises(ValueError, match="catalog"):
+        builder.to_json(invalid, path=out)
+    assert out.read_text(encoding="utf-8") == original
+    assert CatalogBuilder.from_json(out).skills == []

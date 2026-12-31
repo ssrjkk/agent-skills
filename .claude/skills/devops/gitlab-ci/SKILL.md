@@ -4,9 +4,9 @@ description: "Write minimal GitLab jobs and distinguish runner execution, CI Lin
 category: devops
 tags: [gitlab, ci-cd, pipelines, runner, devops]
 models: [sonnet, opus, gpt-6, gemini-3, glm-5]
-version: 1.0.0
+version: "1.1.0"
 created: 2026-05-14
-updated: 2026-09-29
+updated: 2026-12-30
 ---
 # GitLab CI/CD
 
@@ -48,6 +48,8 @@ cat result.txt
 ## Step-by-Step
 
 Start with one test stage. Keep reusable dependencies in controlled caches and use artifacts for outputs needed by people or downstream jobs. Explain rules for merge-request versus branch pipelines before introducing workflow rules. Restrict access to any later deployment credentials.
+
+Keep artifacts and cache distinct: cache may be evicted or restored from an earlier job, while artifacts are the explicit outputs of a successful job. Validate the intended file is nonempty before archiving; do not hide a failed test behind a later successful command. For merge requests, review variable protection, runner tags and the effective merged CI configuration before running jobs that need credentials. Never rely on an unprotected branch for access to a protected deployment variable.
 
 ## Validation
 
