@@ -717,6 +717,96 @@ def verify_project_roadmap_flow(browser, base_url: str) -> None:
         no_js.close()
 
 
+def verify_roadmap_progress_tabs(browser, base_url: str) -> None:
+    """Independent tabs must not overwrite previously completed steps."""
+    context = browser.new_context(viewport={"width": 390, "height": 760}, reduced_motion="reduce")
+    try:
+        en = context.new_page()
+        ru = context.new_page()
+        ru.add_init_script("""window.addEventListener('storage', event => {
+          if (window.holdRoadmapStorageEvent) event.stopImmediatePropagation();
+        })""")
+        other = context.new_page()
+        en.goto(base_url + "/roadmaps/backend.html?lang=en")
+        ru.goto(base_url + "/roadmaps/backend.html?lang=ru")
+        other.goto(base_url + "/roadmaps/qa.html?lang=en")
+        key = en.evaluate("""() => 'journey-progress:v1:' +
+          document.querySelector('[data-journey-route]').dataset.journeyRoute""")
+        def mark(page, step):
+            return page.locator(f'[data-journey-mark="{step}"]')
+
+        mark(other, 1).click()
+
+        mark(en, 1).click()
+        mark(ru, 2).click()
+        assert sorted(ru.evaluate("key => JSON.parse(localStorage.getItem(key))", key)) == ["1", "2"]
+        for page in (en, ru):
+            expect(mark(page, 1)).to_have_attribute("aria-pressed", "true")
+            expect(mark(page, 2)).to_have_attribute("aria-pressed", "true")
+        expect(mark(other, 1)).to_have_attribute("aria-pressed", "true")
+        expect(mark(other, 2)).to_have_attribute("aria-pressed", "false")
+
+        mark(en, 1).click()
+        expect(mark(ru, 1)).to_have_attribute("aria-pressed", "false")
+        expect(mark(ru, 2)).to_have_attribute("aria-pressed", "true")
+        ru.reload()
+        expect(mark(ru, 2)).to_have_attribute("aria-pressed", "true")
+
+        # A local quota error must preserve the unsaved mark. A succeeding
+        # edit should merge it with an unrelated mark saved by the other tab.
+        en.evaluate("""key => {
+          const real = Storage.prototype.setItem;
+          Storage.prototype.setItem = function(k, v) {
+            if (k === key) throw new DOMException('Test quota', 'QuotaExceededError');
+            return real.call(this, k, v);
+          };
+          window.restoreTestStorage = () => { Storage.prototype.setItem = real; };
+        }""", key)
+        mark(en, 3).click()
+        expect(en.locator("[data-journey-progress]")).to_contain_text("In this tab only")
+        mark(ru, 1).click()
+        expect(mark(en, 1)).to_have_attribute("aria-pressed", "true")
+        expect(mark(en, 3)).to_have_attribute("aria-pressed", "true")
+        expect(mark(ru, 3)).to_have_attribute("aria-pressed", "false")
+        en.evaluate("window.restoreTestStorage()")
+        mark(en, 2).click()
+        assert sorted(en.evaluate("key => JSON.parse(localStorage.getItem(key))", key)) == ["1", "3"]
+        expect(en.locator("[data-journey-progress]")).not_to_contain_text("In this tab only")
+        expect(mark(ru, 2)).to_have_attribute("aria-pressed", "false")
+        expect(mark(ru, 3)).to_have_attribute("aria-pressed", "true")
+        ru.evaluate("key => localStorage.removeItem(key)", key)
+        ru.reload()
+        expect(mark(en, 1)).to_have_attribute("aria-pressed", "false")
+        expect(mark(ru, 3)).to_have_attribute("aria-pressed", "false")
+        expect(mark(other, 1)).to_have_attribute("aria-pressed", "true")
+
+        # Hold a storage event to simulate an inactive tab showing stale
+        # unchecked state. Clicking the same step still means mark, not undo.
+        expect(mark(ru, 1)).to_have_attribute("aria-pressed", "false")
+        ru.evaluate("window.holdRoadmapStorageEvent = true")
+        mark(en, 1).click()
+        expect(mark(ru, 1)).to_have_attribute("aria-pressed", "false")
+        mark(ru, 1).click()
+        assert ru.evaluate("key => JSON.parse(localStorage.getItem(key))", key) == ["1"]
+        expect(mark(en, 1)).to_have_attribute("aria-pressed", "true")
+    finally:
+        context.close()
+
+    denied = browser.new_page(viewport={"width": 390, "height": 760})
+    try:
+        denied.add_init_script("""Object.defineProperty(window, 'localStorage', {
+          get() { throw new DOMException('Storage denied', 'SecurityError'); }
+        })""")
+        denied.goto(base_url + "/roadmaps/backend.html?lang=en")
+        expect(denied.locator("[data-journey-progress]")).to_contain_text("In this tab only")
+        mark(denied, 1).click()
+        expect(mark(denied, 1)).to_have_attribute("aria-pressed", "true")
+        mark(denied, 2).click()
+        expect(mark(denied, 1)).to_have_attribute("aria-pressed", "true")
+        expect(mark(denied, 2)).to_have_attribute("aria-pressed", "true")
+    finally:
+        denied.close()
+
 def verify_roadmap_keyboard_focus(browser, base_url: str) -> None:
     for width in (390, 1280):
         page = browser.new_page(viewport={"width": width, "height": 760}, reduced_motion="reduce")
@@ -837,6 +927,7 @@ def main() -> None:
                 verify_library_language_and_roadmap_anchor(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_roadmap_keyboard_focus(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_project_roadmap_flow(browser, f"http://127.0.0.1:{server.server_port}")
+                verify_roadmap_progress_tabs(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_theme_system(browser, f"http://127.0.0.1:{server.server_port}")
                 verify_matrix_entry(browser, f"http://127.0.0.1:{server.server_port}/")
                 verify_matrix_word_search(browser, f"http://127.0.0.1:{server.server_port}/")
