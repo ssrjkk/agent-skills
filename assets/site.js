@@ -229,14 +229,24 @@
     var status = route.querySelector('[data-journey-progress]');
     var marks = Array.from(route.querySelectorAll('[data-journey-mark]'));
     var done = new Set();
+    var pending = new Map();
     var stored = true;
-    try {
-      var saved = localStorage.getItem(key);
-      var parsed = saved ? JSON.parse(saved) : [];
-      if (Array.isArray(parsed)) {
-        done = new Set(parsed.filter(function (id) { return allowed.has(id); }));
-      }
-    } catch (e) { stored = false; }
+    function loadLatest() {
+      try {
+        var saved = localStorage.getItem(key);
+        var parsed = saved ? JSON.parse(saved) : [];
+        var latest = new Set(Array.isArray(parsed)
+          ? parsed.filter(function (id) { return allowed.has(id); }) : []);
+        // Keep local edits that could not yet be written (e.g. quota errors).
+        pending.forEach(function (marked, id) {
+          if (marked) latest.add(id);
+          else latest.delete(id);
+        });
+        done = latest;
+        return true;
+      } catch (e) { return false; }
+    }
+    stored = loadLatest();
 
     function refresh() {
       var ru = lang() === 'ru';
@@ -270,13 +280,29 @@
     marks.forEach(function (button) {
       button.addEventListener('click', function () {
         var id = button.dataset.journeyMark;
-        if (done.has(id)) done.delete(id);
-        else done.add(id);
-        try { localStorage.setItem(key, JSON.stringify(Array.from(done))); stored = true; }
-        catch (e) { stored = false; }
+        // Preserve the intent shown on this button even if another tab's
+        // storage event has not arrived yet, and merge unrelated latest marks.
+        var marked = !done.has(id);
+        loadLatest();
+        if (marked) done.add(id);
+        else done.delete(id);
+        pending.set(id, marked);
+        try {
+          localStorage.setItem(key, JSON.stringify(Array.from(done)));
+          pending.clear();
+          stored = true;
+        } catch (e) { stored = false; }
         refresh();
       });
     });
+    function refreshStoredProgress() {
+      stored = loadLatest() && pending.size === 0;
+      refresh();
+    }
+    window.addEventListener('storage', function (event) {
+      if (event.key === key || event.key === null) refreshStoredProgress();
+    });
+    window.addEventListener('pageshow', refreshStoredProgress);
     refreshJourney = refresh;
     refresh();
   })();
