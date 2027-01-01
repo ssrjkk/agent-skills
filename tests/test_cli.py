@@ -325,6 +325,39 @@ class TestCommandStale:
         assert "zulu-skill" in output
         assert "unknown date" not in output
 
+    def test_stale_compares_offset_timestamps_on_the_same_utc_day(self, tmp_path: Path):
+        import datetime
+
+        today = datetime.datetime.now(tz=datetime.timezone.utc).date()
+        cutoff = today - datetime.timedelta(days=30)
+        previous = cutoff - datetime.timedelta(days=1)
+        # Each pair represents exactly the same instant, on opposite sides
+        # of the strict age threshold in its respective local calendar.
+        for name, date in {
+            "old-utc": f"{previous}T23:30:00Z",
+            "old-east": f"{cutoff}T01:30:00+02:00",
+            "fresh-utc": f"{cutoff}T00:30:00Z",
+            "fresh-west": f"{previous}T22:30:00-02:00",
+        }.items():
+            self._make_dated_skill(tmp_path, name, date)
+        result = CliRunner().invoke(cli, ["stale", "--dir", str(tmp_path / ".claude/skills"), "--days", "30"])
+        assert result.exit_code == 0
+        output = _strip_ansi(result.output)
+        assert "old-utc" in output and "old-east" in output
+        assert "fresh-utc" not in output and "fresh-west" not in output
+
+    def test_stale_marks_implausibly_future_dates(self, tmp_path: Path):
+        import datetime
+
+        today = datetime.datetime.now(tz=datetime.timezone.utc).date()
+        self._make_dated_skill(tmp_path, "year-typo", (today + datetime.timedelta(days=366)).isoformat())
+        self._make_dated_skill(tmp_path, "clock-skew", (today + datetime.timedelta(days=1)).isoformat())
+        result = CliRunner().invoke(cli, ["stale", "--dir", str(tmp_path / ".claude/skills")])
+        assert result.exit_code == 0
+        output = _strip_ansi(result.output)
+        assert "year-typo" in output and "[future date]" in output
+        assert "clock-skew" not in output and "Nothing stale" not in output
+
     def test_stale_nonpositive_days_rejected(self, tmp_path: Path):
         _make_skill(tmp_path, "any-skill", "qa")
         result = CliRunner().invoke(cli, ["stale", "--dir", str(tmp_path / ".claude" / "skills"), "--days", "0"])

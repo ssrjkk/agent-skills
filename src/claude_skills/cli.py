@@ -506,19 +506,25 @@ def stale(dir: str | None, days: int) -> None:
     rows = []
     for skill in sorted(catalog.skills, key=lambda s: s.updated or ""):
         if not skill.updated:
-            rows.append((skill.name, skill.category, "never", -1))
+            rows.append((skill.name, skill.category, "never", "unknown date"))
             continue
         # same parsing as QualityAnalyzer._score_freshness: date-only,
         # datetime, and trailing-Z stamps are all accepted
         stamp = skill.updated
-        stamp = stamp.replace("Z", "+00:00") if stamp.endswith(("Z", "z")) else stamp
+        stamp = stamp[:-1] + "+00:00" if stamp.endswith(("Z", "z")) else stamp
         try:
-            age = (today - datetime.datetime.fromisoformat(stamp).date()).days
-        except (ValueError, TypeError):
-            rows.append((skill.name, skill.category, skill.updated, -1))
+            updated = datetime.datetime.fromisoformat(stamp)
+            if updated.tzinfo is not None:
+                updated = updated.astimezone(datetime.timezone.utc)
+            age = (today - updated.date()).days
+        except (ValueError, TypeError, OverflowError):
+            rows.append((skill.name, skill.category, skill.updated, "unknown date"))
             continue
         if age > days:
-            rows.append((skill.name, skill.category, skill.updated, age))
+            rows.append((skill.name, skill.category, skill.updated, f"{age}d"))
+        elif age < -1:
+            # Match the quality report: tolerate one day of clock skew, not a typo year.
+            rows.append((skill.name, skill.category, skill.updated, "future date"))
 
     print(f"\n{Fore.CYAN}{'=' * 60}{Style.RESET_ALL}")
     print(f"{Fore.GREEN}Stale skills (>{days}d without update){Style.RESET_ALL}")
@@ -528,9 +534,8 @@ def stale(dir: str | None, days: int) -> None:
         print(f"  {Fore.GREEN}Nothing stale - all {len(catalog.skills)} skills updated within {days} days{Style.RESET_ALL}\n")
         return
 
-    for name, category, updated, age in rows:
-        age_str = f"{age}d" if age >= 0 else "unknown date"
-        print(f"  {Fore.YELLOW}{name}{Style.RESET_ALL} ({category}) - {updated} [{age_str}]")
+    for name, category, last_update, age_str in rows:
+        print(f"  {Fore.YELLOW}{name}{Style.RESET_ALL} ({category}) - {last_update} [{age_str}]")
     print()
 
 
